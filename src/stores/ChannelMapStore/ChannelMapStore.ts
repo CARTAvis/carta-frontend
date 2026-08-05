@@ -46,8 +46,28 @@ export class ChannelMapStore {
         );
 
         reaction(
+            () => {
+                const frame = this.displayedFrame;
+                const contours = frame ? (AppStore.Instance.contourFrames?.get(frame) ?? []).map(contourFrame => `${contourFrame.frameInfo.fileId}:${contourFrame.contourConfig.levels.join(",")}`).join("|") : "";
+                return {frame, contours, channels: this.channelArray.join(","), stokes: frame?.requiredStokes, enabled: this.isChannelMapEnabled};
+            },
+            ({frame}) => {
+                const contourRequestStore = AppStore.Instance.contourRequestStore;
+                if (frame && contourRequestStore?.hasVisibleContours(frame)) {
+                    contourRequestStore.throttledRequestContours(frame);
+                }
+            }
+        );
+
+        reaction(
             () => [this.displayedFrame?.requiredChannel, this.totalChannelNum] as const,
-            ([channel]) => this.alignStartChannel(channel)
+            ([channel]) => {
+                if (channel === undefined) {
+                    this.setStartChannel(0);
+                } else if (!this.channelArray.includes(channel)) {
+                    this.setStartChannel(channel);
+                }
+            }
         );
     }
 

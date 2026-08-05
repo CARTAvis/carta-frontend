@@ -47,6 +47,7 @@ import {
     CatalogProfileStore,
     CatalogStore,
     ChannelMapStore,
+    ContourRequestStore,
     DialogStore,
     DynamicLayoutStore,
     FileBrowserStore,
@@ -275,6 +276,7 @@ export class AppStore {
     /** Management of the virtual time-series axis. */
     readonly timeSeriesStore: TimeSeriesStore;
     readonly loadingStateStore: LoadingStateStore;
+    readonly contourRequestStore: ContourRequestStore;
     /** Management of HiPS data queries. */
     readonly hipsQueryStore = HipsQueryStore.Instance;
     /** Configuration of the images in the image view widget. */
@@ -2370,6 +2372,7 @@ export class AppStore {
             () => this.activeFrame,
             () => this.imageViewConfigStore.visibleFrames
         );
+        this.contourRequestStore = ContourRequestStore.Instance;
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
@@ -2852,7 +2855,7 @@ export class AppStore {
 
     handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
         const updatedFrame = this.getFrame(contourImageData.fileId);
-        if (updatedFrame) {
+        if (updatedFrame && this.contourRequestStore.acceptsContourData(contourImageData)) {
             updatedFrame.updateFromContourData(contourImageData);
         }
     };
