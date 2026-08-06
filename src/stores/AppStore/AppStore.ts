@@ -39,7 +39,7 @@ import {
     type WorkspaceIssue,
     WorkspaceWriteError
 } from "models";
-import {ApiService, BackendService, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
+import {ApiService, BackendService, type ContourDataEvent, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
 import {
     AlertStore,
     AnimatorStore,
@@ -1252,6 +1252,7 @@ export class AppStore {
             this.statsRequirements.delete(fileId);
             this.histogramRequirements.delete(fileId);
 
+            this.contourRequestStore.reset(fileId);
             this.tileService.handleFileClosed(fileId);
             this.telemetryService.addFileCloseEntry(fileId);
 
@@ -1359,6 +1360,7 @@ export class AppStore {
         this.activeWorkspace = undefined;
         // The preferences of a workspace belong to its images. A restore applies its own after this.
         this.preferenceStore.clearSessionPreferences();
+        this.contourRequestStore.reset();
         if (this.backendService.closeFile(-1)) {
             // Nothing this session opened is left to name, so give every workspace ID back. A close
             // that did not go through leaves everything loaded, still to be named by a later save.
@@ -2853,10 +2855,10 @@ export class AppStore {
         regionStatsMap.set(regionStatsData.stokes, regionStatsData);
     };
 
-    handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
-        const updatedFrame = this.getFrame(contourImageData.fileId);
-        if (updatedFrame && this.contourRequestStore.acceptsContourData(contourImageData)) {
-            updatedFrame.updateFromContourData(contourImageData);
+    handleContourImageStream = ({eventId, contourData}: ContourDataEvent) => {
+        const updatedFrame = this.getFrame(contourData.fileId);
+        if (updatedFrame && this.contourRequestStore.acceptsContourData(eventId, contourData)) {
+            updatedFrame.updateFromContourData(contourData);
         }
     };
 

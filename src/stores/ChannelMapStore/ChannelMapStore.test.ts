@@ -14,6 +14,7 @@ rs.mock("services", () => ({
 
 rs.mock("stores", () => {
     const {observable} = rs.requireActual("mobx");
+    const throttledRequestContours = Object.assign(rs.fn(), {cancel: rs.fn()});
     const animatorStore = observable.object(
         {
             step: 1,
@@ -33,6 +34,11 @@ rs.mock("stores", () => {
         AppStore: {
             Instance: {
                 animatorStore,
+                contourFrames: observable.map(),
+                contourRequestStore: {
+                    reset: rs.fn(),
+                    throttledRequestContours
+                },
                 preferenceStore: {
                     imageCompressionQuality: 11
                 },
@@ -129,6 +135,9 @@ describe("ChannelMapStore", () => {
             store.setChannelMapEnabled(false);
 
             expect(cancel).toHaveBeenCalledTimes(1);
+            const contourRequestStore = rs.requireMock("stores").AppStore.Instance.contourRequestStore;
+            expect(contourRequestStore.throttledRequestContours.cancel).toHaveBeenCalled();
+            expect(contourRequestStore.reset).toHaveBeenCalled();
         });
 
         it("cancels the pending debounce when disabled", () => {
@@ -285,6 +294,44 @@ describe("ChannelMapStore", () => {
                 store.setNumColumns(2);
                 store.setChannelMapEnabled(false);
             }
+        });
+    });
+
+    describe("contour requests", () => {
+        it("requests the correct contour channels when spectral matching changes", () => {
+            rs.useFakeTimers();
+            const appStore = rs.requireMock("stores").AppStore.Instance;
+            const requestContours = appStore.contourRequestStore.throttledRequestContours as rs.Mock;
+            const frame = store.displayedFrame;
+            const contourFrame = observable.object(
+                {
+                    contourConfig: {levels: [1]},
+                    frameInfo: {fileId: 2},
+                    requiredChannel: 6,
+                    requiredStokes: 0,
+                    spectralReference: null
+                },
+                {},
+                {deep: false}
+            );
+            appStore.contourFrames.set(frame, [contourFrame]);
+            rs.runOnlyPendingTimers();
+            requestContours.mockClear();
+
+            runInAction(() => {
+                contourFrame.spectralReference = frame;
+            });
+            rs.advanceTimersByTime(100);
+            expect(requestContours).toHaveBeenCalledWith(frame);
+
+            requestContours.mockClear();
+            runInAction(() => {
+                contourFrame.spectralReference = null;
+            });
+            rs.advanceTimersByTime(100);
+            expect(requestContours).toHaveBeenCalledWith(frame);
+
+            appStore.contourFrames.clear();
         });
     });
 

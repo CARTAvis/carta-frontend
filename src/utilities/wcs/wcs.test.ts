@@ -1,6 +1,8 @@
 import {type Mock, rs} from "@rstest/core";
 import * as AST from "ast_wrapper";
 
+import {SPECTRAL_DEFAULT_UNIT} from "models";
+
 import {NumberFormatType, SpectralSystem, SpectralType, SpectralUnit, SystemType} from "../../enums";
 import type {Point2D, WCSPoint2D} from "../../models";
 
@@ -10,7 +12,11 @@ rs.mock("ast_wrapper", () => ({
     transformSpectralPoint: rs.fn(),
     transformSpectralPointArray: rs.fn(),
     getWCSValueFromFormattedString: rs.fn(),
-    transformPoint: rs.fn()
+    transformPoint: rs.fn(),
+    copy: rs.fn(transform => transform),
+    deleteObject: rs.fn(),
+    set: rs.fn(),
+    transform3DPoint: rs.fn()
 }));
 
 rs.mock("models", () => ({
@@ -49,7 +55,8 @@ import {
     getPixelValueFromWCS,
     getSwappedDirAxisInfo,
     isAstBadPoint,
-    isAstBadWCSPoint
+    isAstBadWCSPoint,
+    transformChannelToFrame
 } from "./wcs";
 
 describe("spectral WCS conversion helpers", () => {
@@ -266,5 +273,38 @@ describe("isAstBadWCSPoint", () => {
         {description: "no point", point: null, isBad: true}
     ])("returns $isBad for $description", ({point, isBad}) => {
         expect(isAstBadWCSPoint(point)).toBe(isBad);
+});
+
+describe("transformChannelToFrame", () => {
+    test("uses the selected target channel when frames are only spatially matched", () => {
+        const baseFrame = {requiredChannel: 2, spectralReference: null};
+        const targetFrame = {requiredChannel: 7, spectralReference: null};
+
+        expect(transformChannelToFrame(baseFrame as any, targetFrame as any, 4, SpectralType.FREQ)).toBe(7);
+    });
+
+    test("rounds only after transforming through a shared spectral reference", () => {
+        const referenceFrame = {wcsInfo3D: "reference"};
+        const baseFrame = {requiredChannel: 2, spectralReference: referenceFrame, wcsInfo3D: "base"};
+        const targetFrame = {requiredChannel: 7, spectralReference: referenceFrame, wcsInfo3D: "target"};
+        (SPECTRAL_DEFAULT_UNIT as Map<SpectralType, string>).set(SpectralType.FREQ, "Hz");
+        (AST.transform3DPoint as Mock).mockImplementation((transform, _x, _y, z, forward) => {
+            if (transform === "base" && forward) {
+                return {x: 0, y: 0, z: 16};
+            }
+            if (transform === "reference" && !forward) {
+                return {x: 0, y: 0, z: z / 10};
+            }
+            if (transform === "reference" && forward) {
+                return {x: 0, y: 0, z: z * 10};
+            }
+            if (transform === "target" && !forward) {
+                return {x: 0, y: 0, z: z / 4};
+            }
+            return {x: 0, y: 0, z: 0};
+        });
+
+        expect(transformChannelToFrame(baseFrame as any, targetFrame as any, 3, SpectralType.FREQ)).toBe(4);
+        expect(AST.transform3DPoint).toHaveBeenCalledWith("reference", 0, 0, 1.6, true);
     });
 });
