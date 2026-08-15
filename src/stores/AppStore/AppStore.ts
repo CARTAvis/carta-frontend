@@ -2365,7 +2365,12 @@ export class AppStore {
         this.imageFittingStore = ImageFittingStore.Instance;
         this.channelMapStore = ChannelMapStore.Instance;
         this.timeSeriesStore = TimeSeriesStore.Instance;
-        this.loadingStateStore = new LoadingStateStore(this.tileService, this.channelMapStore, () => this.activeFrame);
+        this.loadingStateStore = new LoadingStateStore(
+            this.tileService,
+            this.channelMapStore,
+            () => this.activeFrame,
+            () => this.imageViewConfigStore.visibleFrames
+        );
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
