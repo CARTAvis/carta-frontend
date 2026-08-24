@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 * Fixed incorrect flux density values in the spectral profiler after changing the intensity unit ([#2878](https://github.com/CARTAvis/carta-frontend/issues/2878)).
 * Fixed image, region, and catalog files failing to load when the initial folder is the same as the top-level folder ([#2964](https://github.com/CARTAvis/carta-frontend/issues/2964)).
+* Fixed Cmd/Ctrl+C copying the selected region instead of highlighted text in widgets such as the File Header ([#2892](https://github.com/CARTAvis/carta-frontend/issues/2892)).
 
 ## [6.0.0]
 
