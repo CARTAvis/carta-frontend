@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added an option to interpret catalog overlay angular-size columns as either diameters or radii ([#2679](https://github.com/CARTAvis/carta-frontend/issues/2679)).
 * Added support for loading and managing time-series datasets, sorting observations by time, and animating them with a configurable Time slider and label settings in the Animator ([#2651](https://github.com/CARTAvis/carta-frontend/issues/2651)).
 * Added optional rest-frame spectral-coordinate and flux-density corrections to the Spectral Profiler ([#2464](https://github.com/CARTAvis/carta-frontend/issues/2464)).
-* Supported for vector image export ([#1007](https://github.com/CARTAvis/carta-frontend/issues/1007)).
+* Added support for vector format image export ([#1007](https://github.com/CARTAvis/carta-frontend/issues/1007)).
 ### Fixed
 * Fixed gaps in closed contours at some contour rounding factors ([#3145](https://github.com/CARTAvis/carta-frontend/issues/3145)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
@@ -70,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed online SIMBAD and VizieR queries waiting forever for a mirror that does not respond; they now stop after 60 seconds ([#3058](https://github.com/CARTAvis/carta-frontend/issues/3058)).
 * Fixed spectral profile fitting guesses being cleared while the profile streams in or when the fitting settings open ([#3042](https://github.com/CARTAvis/carta-frontend/issues/3042)).
 * Fixed vector overlay edges being drawn solid and slightly larger than the set width and length, with bright seams inside intensity blocks. Edges now fade smoothly into the background, and fully transparent vector colors stay invisible ([#3143](https://github.com/CARTAvis/carta-frontend/issues/3143)).
+* Fixed hotkey `alt + E` not working for exporting image ([#2968](https://github.com/CARTAvis/carta-frontend/issues/2968)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
