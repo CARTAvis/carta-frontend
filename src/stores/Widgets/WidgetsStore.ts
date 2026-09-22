@@ -20,6 +20,7 @@ import {
     PvPreviewComponent,
     RegionListComponent,
     RenderConfigComponent,
+    SequentialProfilerComponent,
     SpatialProfilerComponent,
     SpectralLineQueryComponent,
     SpectralProfilerComponent,
@@ -166,6 +167,7 @@ export class WidgetsStore {
     @observable renderConfigWidgets: Map<string, RenderConfigWidgetStore> = new Map<string, RenderConfigWidgetStore>();
     @observable spatialProfileWidgets: Map<string, SpatialProfileWidgetStore> = new Map<string, SpatialProfileWidgetStore>();
     @observable spectralProfileWidgets: Map<string, SpectralProfileWidgetStore> = new Map<string, SpectralProfileWidgetStore>();
+    @observable sequentialProfileWidgets: Map<string, EmptyWidgetStore> = new Map<string, EmptyWidgetStore>();
     @observable statsWidgets: Map<string, StatsWidgetStore> = new Map<string, StatsWidgetStore>();
     @observable histogramWidgets: Map<string, HistogramWidgetStore> = new Map<string, HistogramWidgetStore>();
     @observable layerListWidgets: Map<string, LayerListWidgetStore> = new Map<string, LayerListWidgetStore>();
@@ -227,6 +229,15 @@ export class WidgetsStore {
                 icon: "spectralProfiler",
                 onClick: () => WidgetsStore.Instance.createFloatingWidgetOfType(SpectralProfilerComponent.WidgetConfig.type),
                 widgetConfig: SpectralProfilerComponent.WidgetConfig
+            }
+        ],
+        [
+            WidgetType.SequentialProfiler,
+            {
+                isCustomIcon: false,
+                icon: "timeline-line-chart",
+                onClick: () => WidgetsStore.Instance.createFloatingSequentialProfilerWidget(),
+                widgetConfig: SequentialProfilerComponent.WidgetConfig
             }
         ],
         [
@@ -392,6 +403,7 @@ export class WidgetsStore {
         this.widgetsMap = new Map<string, Map<string, object>>([
             [SpatialProfilerComponent.WidgetConfig.type, this.spatialProfileWidgets],
             [SpectralProfilerComponent.WidgetConfig.type, this.spectralProfileWidgets],
+            [SequentialProfilerComponent.WidgetConfig.type, this.sequentialProfileWidgets],
             [StatsComponent.WidgetConfig.type, this.statsWidgets],
             [HistogramComponent.WidgetConfig.type, this.histogramWidgets],
             [RenderConfigComponent.WidgetConfig.type, this.renderConfigWidgets],
@@ -693,6 +705,8 @@ export class WidgetsStore {
         switch (widgetType) {
             case ImageViewComponent.WidgetConfig.type:
                 return ImageViewComponent.WidgetConfig.id;
+            case SequentialProfilerComponent.WidgetConfig.type:
+                return this.addSequentialProfileWidget(preAssignedId);
             case CatalogOverlayComponent.WidgetConfig.type:
                 return this.initializeCatalogOverlayWidget(widgetSettings, preAssignedId, persistence);
             case CatalogPlotType.D2Scatter:
@@ -1802,6 +1816,21 @@ export class WidgetsStore {
     createFloatingLayerListWidget = () => this.createFloatingWidgetOfType(LayerListComponent.WidgetConfig.type);
     createFloatingCursorInfoWidget = () => this.createFloatingWidgetOfType(CursorInfoComponent.WidgetConfig.type);
     createFloatingPvGeneratorWidget = () => this.createFloatingWidgetOfType(PvGeneratorComponent.WidgetConfig.type);
+
+    // endregion
+
+    // region Sequential Profile Widgets
+    createFloatingSequentialProfilerWidget = () => this.createFloatingWidgetFromStore(() => this.addSequentialProfileWidget(), SequentialProfilerComponent.WidgetConfig);
+
+    @action addSequentialProfileWidget(id: string | null = null) {
+        if (!id) {
+            id = this.getNextId(SequentialProfilerComponent.WidgetConfig.type);
+        }
+        if (id) {
+            this.sequentialProfileWidgets.set(id, new EmptyWidgetStore());
+        }
+        return id;
+    }
 
     // endregion
 
