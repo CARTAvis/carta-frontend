@@ -18,6 +18,7 @@ import {
     PlaceholderComponent,
     PvGeneratorComponent,
     PvPreviewComponent,
+    RegionGroupManagerComponent,
     RegionListComponent,
     RenderConfigComponent,
     SequentialProfilerComponent,
@@ -64,6 +65,7 @@ import {
     type PvGeneratorWidgetStore,
     RegionWidgetStore,
     type RenderConfigWidgetStore,
+    SequentialProfileWidgetStore,
     type SpatialProfileWidgetStore,
     type SpectralLineQueryWidgetStore,
     type SpectralProfileWidgetStore,
@@ -167,7 +169,7 @@ export class WidgetsStore {
     @observable renderConfigWidgets: Map<string, RenderConfigWidgetStore> = new Map<string, RenderConfigWidgetStore>();
     @observable spatialProfileWidgets: Map<string, SpatialProfileWidgetStore> = new Map<string, SpatialProfileWidgetStore>();
     @observable spectralProfileWidgets: Map<string, SpectralProfileWidgetStore> = new Map<string, SpectralProfileWidgetStore>();
-    @observable sequentialProfileWidgets: Map<string, EmptyWidgetStore> = new Map<string, EmptyWidgetStore>();
+    @observable sequentialProfileWidgets: Map<string, SequentialProfileWidgetStore> = new Map<string, SequentialProfileWidgetStore>();
     @observable statsWidgets: Map<string, StatsWidgetStore> = new Map<string, StatsWidgetStore>();
     @observable histogramWidgets: Map<string, HistogramWidgetStore> = new Map<string, HistogramWidgetStore>();
     @observable layerListWidgets: Map<string, LayerListWidgetStore> = new Map<string, LayerListWidgetStore>();
@@ -198,7 +200,7 @@ export class WidgetsStore {
     private popoutPositions: Map<string, PopoutPositionInfo> = new Map();
     private floatingOriginPopouts: Map<string, WidgetConfig> = new Map();
 
-    private static readonly ShowCogWidgets = ["image-view", "spatial-profiler", "spectral-profiler", "histogram", "render-config", "stokes", "catalog-overlay", "layer-list", "animator"];
+    private static readonly ShowCogWidgets = ["image-view", "spatial-profiler", "spectral-profiler", "sequential-profiler", "histogram", "render-config", "stokes", "catalog-overlay", "layer-list", "animator"];
     private static readonly ImageViewerRestoredHeightPercent = smoothStepOffset(window.innerHeight, 720, 1080, 65, 75); // modify layoutConfig.ts as well if changing this
     private static readonly HideHelpButtonWidgets = ["pv-preview"];
 
@@ -706,7 +708,7 @@ export class WidgetsStore {
             case ImageViewComponent.WidgetConfig.type:
                 return ImageViewComponent.WidgetConfig.id;
             case SequentialProfilerComponent.WidgetConfig.type:
-                return this.addSequentialProfileWidget(preAssignedId);
+                return this.addSequentialProfileWidget(preAssignedId, widgetSettings);
             case CatalogOverlayComponent.WidgetConfig.type:
                 return this.initializeCatalogOverlayWidget(widgetSettings, preAssignedId, persistence);
             case CatalogPlotType.D2Scatter:
@@ -1507,6 +1509,7 @@ export class WidgetsStore {
             StokesAnalysisComponent.WidgetConfig.type,
             SpectralProfilerComponent.WidgetConfig.type,
             SpatialProfilerComponent.WidgetConfig.type,
+            SequentialProfilerComponent.WidgetConfig.type,
             RenderConfigComponent.WidgetConfig.type,
             HistogramComponent.WidgetConfig.type,
             CatalogOverlayComponent.WidgetConfig.type,
@@ -1822,12 +1825,16 @@ export class WidgetsStore {
     // region Sequential Profile Widgets
     createFloatingSequentialProfilerWidget = () => this.createFloatingWidgetFromStore(() => this.addSequentialProfileWidget(), SequentialProfilerComponent.WidgetConfig);
 
-    @action addSequentialProfileWidget(id: string | null = null) {
+    @action addSequentialProfileWidget(id: string | null = null, widgetSettings: object | null = null) {
         if (!id) {
             id = this.getNextId(SequentialProfilerComponent.WidgetConfig.type);
         }
         if (id) {
-            this.sequentialProfileWidgets.set(id, new EmptyWidgetStore());
+            const widgetStore = new SequentialProfileWidgetStore();
+            if (widgetSettings) {
+                widgetStore.applyConfig(widgetSettings);
+            }
+            this.sequentialProfileWidgets.set(id, widgetStore);
         }
         return id;
     }
@@ -2020,6 +2027,18 @@ export class WidgetsStore {
     // endregion
 
     // region Floating Settings
+    createFloatingRegionGroupManagerWidget = (parentId: string) => {
+        const id = `${parentId}-${RegionGroupManagerComponent.WidgetConfig.type}`;
+        if (this.floatingWidgets.some(widget => widget.id === id)) {
+            AppStore.Instance.zIndexManager.updateIndexOnSelect(id);
+            return;
+        }
+        const config = new WidgetConfig(id, RegionGroupManagerComponent.WidgetConfig);
+        config.parentId = parentId;
+        config.parentType = SequentialProfilerComponent.WidgetConfig.type;
+        this.addFloatingWidget(config);
+    };
+
     createFloatingSettingsWidget = (title: string, parentId: string, parentType: string) => {
         const defaultConfig = getWidgetMap().get(parentType)?.settingsConfig ?? PlaceholderComponent.WidgetConfig;
         const id = this.addFloatingSettingsWidget(null, parentId, defaultConfig.type);
@@ -2184,6 +2203,7 @@ export class WidgetsStore {
     public closePvPreviewViewer = (generatorId: string) => this.removeAssociatedFloatingSetting(generatorId);
 
     private removeAssociatedFloatingSetting = (widgetId: string) => {
+        this.floatingWidgets.filter(widget => widget.type === RegionGroupManagerComponent.WidgetConfig.type && widget.parentId === widgetId).forEach(widget => this.removeFloatingWidget(widget.id));
         if (this.floatingSettingsWidgets?.size) {
             let associatedFloatingSettingsId: string | null = null;
             this.floatingSettingsWidgets.forEach((value, key) => {

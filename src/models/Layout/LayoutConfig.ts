@@ -234,7 +234,7 @@ export class LayoutConfig {
         }
         floatingWidgets.forEach((config: WidgetConfig) => {
             // skip saving floating settings panel
-            if (config?.type === "floating-settings") {
+            if (config?.type === "floating-settings" || config?.type === "region-group-manager") {
                 return;
             }
             const floatingConfig: any = {
