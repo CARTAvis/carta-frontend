@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {Polarizations, RegionsType} from "enums";
+import {Polarizations, RegionGroupType, RegionsType} from "enums";
 import {type Persisted, VALID_COORDINATES, type WorkspaceConfigurableWidget, type WorkspaceIdReader, type WorkspaceIdWriter, type WorkspaceLayoutConfigurable, type WorkspaceStatsWidgetConfig} from "models";
 import {AppStore, type RegionGroupStore} from "stores";
 import {RegionWidgetStore} from "stores/Widgets";
@@ -106,6 +106,10 @@ export class StatsWidgetStore extends RegionWidgetStore implements WorkspaceLayo
         });
 
         regionGroups.forEach(group => {
+            const statsTypes = [CARTA.StatsType.Sum, CARTA.StatsType.FluxDensity];
+            if (group.regionGroupType === RegionGroupType.REGION_SERIES) {
+                statsTypes.push(CARTA.StatsType.Mean);
+            }
             group.entries.forEach(({frameId, region}) => {
                 if (region.regionId === undefined) {
                     return;
@@ -122,9 +126,9 @@ export class StatsWidgetStore extends RegionWidgetStore implements WorkspaceLayo
                 }
                 const statsConfig = regionRequirements.statsConfigs.find(config => config.coordinate === "z");
                 if (statsConfig) {
-                    statsConfig.statsTypes = Array.from(new Set([...(statsConfig.statsTypes ?? []), CARTA.StatsType.Sum, CARTA.StatsType.FluxDensity]));
+                    statsConfig.statsTypes = Array.from(new Set([...(statsConfig.statsTypes ?? []), ...statsTypes]));
                 } else {
-                    regionRequirements.statsConfigs.push({coordinate: "z", statsTypes: [CARTA.StatsType.Sum, CARTA.StatsType.FluxDensity]});
+                    regionRequirements.statsConfigs.push({coordinate: "z", statsTypes});
                 }
             });
         });
