@@ -9,7 +9,7 @@ import {action, autorun, computed, flow, makeObservable, observable, ObservableM
 import * as Path from "path-browserify";
 import * as Semver from "semver";
 
-import {getImageViewCanvas, getImageViewSvg, PvGeneratorComponent} from "components";
+import {getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
 import {AnimationMode, BrowserMode, CatalogType, ConnectionStatus, DialogId, ImageType, ImageViewLayer, PreferenceKeys, RegionId as RegionIdType, SpectralType, SystemType, TelemetryAction, WCSMatchingType, WorkspaceItemKind} from "enums";
 import * as Enums from "enums";
@@ -92,6 +92,7 @@ import {
     scriptingMapToObject
 } from "utilities";
 import * as Utils from "utilities";
+import {getImageViewSvg} from "utilities/export/imageViewSvgExport";
 import {downloadSvg} from "utilities/export/svgExport";
 
 import GitCommit from "../../static/gitInfo";
