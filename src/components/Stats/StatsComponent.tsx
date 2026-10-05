@@ -11,7 +11,7 @@ import {HelpType, Polarizations} from "enums";
 import {FULL_POLARIZATIONS} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {StatsWidgetStore} from "stores/Widgets";
-import {exportTsvFile, pixelToFluxDensityUnit, toExponential} from "utilities";
+import {exportTsvFile, getAnnulusSignalToNoise, pixelToFluxDensityUnit, toExponential} from "utilities";
 
 import "./StatsComponent.scss";
 
@@ -50,27 +50,43 @@ export class StatsComponent extends React.Component<WidgetProps> {
         return this.cachedWidgetStore;
     }
 
-    @computed get statsData(): CARTA.RegionStatsData | null {
-        const appStore = AppStore.Instance;
-        if (this.widgetStore.effectiveFrame) {
-            const frame = this.widgetStore.effectiveFrame;
-            const fileId = frame.frameInfo.fileId;
-            if (fileId === undefined) {
-                return null;
-            }
-            const regionId = this.widgetStore.effectiveRegionId;
-
-            const frameMap = appStore.regionStats.get(fileId);
-            if (!frameMap || !regionId) {
-                return null;
-            }
-            const regionMap = frameMap.get(regionId);
-            if (!regionMap) {
-                return null;
-            }
-            return regionMap.get(this.getEffectiveStokes(frame)) || null;
+    private getStatsData = (regionId: number | null): CARTA.RegionStatsData | null => {
+        const frame = this.widgetStore.effectiveFrame;
+        if (!frame || regionId === null) {
+            return null;
         }
-        return null;
+        const coordinate = this.widgetStore.coordinate;
+        const stokesIndex = frame.polarizationInfo.findIndex(polarization => polarization.replace("Stokes ", "") === coordinate.slice(0, coordinate.length - 1));
+        const stokes = stokesIndex >= frame.frameInfo.fileInfoExtended.stokes ? frame.polarizations[stokesIndex] : stokesIndex;
+        const data = AppStore.Instance.regionStats
+            .get(frame.frameInfo.fileId)
+            ?.get(regionId)
+            ?.get(stokes === -1 ? frame.requiredStokes : stokes);
+        return data?.channel === frame.requiredChannel ? data : null;
+    };
+
+    @computed get statsData(): CARTA.RegionStatsData | null {
+        return this.getStatsData(this.widgetStore.statsRegionId);
+    }
+
+    @computed get backgroundStatsData(): CARTA.RegionStatsData | null {
+        return this.getStatsData(this.widgetStore.backgroundStatsRegionId);
+    }
+
+    @computed get signalToNoise(): string | null {
+        if (!this.widgetStore.hasBackground) {
+            return null;
+        }
+        const data = this.statsData;
+        const background = this.backgroundStatsData;
+        if (!data || !background) {
+            return null;
+        }
+        return toExponential(getAnnulusSignalToNoise(data, background), 12);
+    }
+
+    @computed get statistics(): CARTA.StatisticsValue.$Properties[] {
+        return this.statsData?.statistics ?? [];
     }
 
     @action showMouseEnterWidget = () => {
@@ -126,7 +142,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
         // Update widget title when region or coordinate changes
         this.disposers.push(
             autorun(() => {
-                appStore.widgetsStore.setWidgetTitle(this.widgetId, this.widgetStore?.tabTitle ?? "Statistics");
+                appStore.widgetsStore.setWidgetTitle(this.widgetId, (this.widgetStore?.tabTitle ?? "Statistics") + (this.widgetStore?.isAnnulus ? (this.widgetStore.effectiveRegion?.statsArea === "inner" ? " (Inner disk)" : " (Annulus)") : ""));
             })
         );
 
@@ -258,7 +274,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
 
     exportData = () => {
         const frame = this.widgetStore.effectiveFrame;
-        if (this.statsData && frame) {
+        if (this.statsData && frame && (!this.widgetStore.hasBackground || this.signalToNoise !== null)) {
             const fileName = frame.filename;
             const plotName = "statistics";
             const title = `# ${fileName} ${plotName}\n`;
@@ -273,7 +289,8 @@ export class StatsComponent extends React.Component<WidgetProps> {
             }
             const channelInfo = frame.channelInfo ? `# channel: ${frame.spectralInfo.channel}\n` : "";
             const stokesInfo = frame.hasStokes ? `# stokes: ${frame.requiredPolarizationInfo}\n` : "";
-            const comment = `${channelInfo}${stokesInfo}${regionInfo}`;
+            const componentInfo = this.widgetStore.isAnnulus ? `# component: ${this.widgetStore.effectiveRegion?.statsArea}\n` : "";
+            const comment = `${channelInfo}${stokesInfo}${regionInfo}${componentInfo}`;
 
             const header = "# Statistic\tValue\tUnit\n";
 
@@ -282,6 +299,10 @@ export class StatsComponent extends React.Component<WidgetProps> {
                 const unit = value.unit === "" ? "N/A" : value.unit;
                 rows += `${name.padEnd(12)}\t${value.num}\t${unit}\n`;
             });
+            if (this.widgetStore.hasBackground) {
+                rows += `# background: ${this.widgetStore.effectiveRegion?.statsBackground}\n`;
+                rows += `S/N\t${this.signalToNoise}\tN/A\n`;
+            }
 
             exportTsvFile(fileName, plotName, `${title}${comment}${header}${rows}`);
         }
@@ -307,7 +328,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
 
         let formContent;
         let exportDataComponent: React.JSX.Element | null = null;
-        if (this.statsData) {
+        if (this.statsData && (!this.widgetStore.hasBackground || this.signalToNoise !== null)) {
             const rows = this.getTableRows().map(({name, type, value}) => (
                 <tr key={type}>
                     <td style={{width: StatsComponent.NameColumnWidth}}>{name}</td>
@@ -317,6 +338,14 @@ export class StatsComponent extends React.Component<WidgetProps> {
                 </tr>
             ));
 
+            if (widgetStore.hasBackground) {
+                rows.push(
+                    <tr key="signal-to-noise">
+                        <td>S/N</td>
+                        <td>{this.signalToNoise}</td>
+                    </tr>
+                );
+            }
             formContent = (
                 <HTMLTable data-testid="statistics-table">
                     <thead className={appStore.isDarkTheme ? "dark-theme" : ""}>
@@ -335,7 +364,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
                 </div>
             );
         } else {
-            formContent = <NonIdealState icon={"folder-open"} title={"No stats data"} description={"Select a valid region from the dropdown"} />;
+            formContent = <NonIdealState icon={"folder-open"} title={"No stats data"} description={widgetStore.shouldUseAnalysisRegions ? "Waiting for annulus and inner-disk statistics" : "Select a valid region from the dropdown"} />;
         }
 
         const className = classNames("stats-widget", {"dark-theme": appStore.isDarkTheme});
