@@ -1,5 +1,4 @@
 import Ajv from "ajv";
-import {CARTA} from "carta-protobuf";
 
 import {closedSchema} from "utilities/schema/closedSchema";
 
@@ -409,17 +408,5 @@ describe("getLelFileNames", () => {
 
     test("says that an expression with a quote that is not closed cannot be read to its end", () => {
         expect(getLelFileNames('a.fits + "b.fits')).toEqual({names: [{name: "a.fits", canBeRegion: false}], isComplete: false});
-    });
-});
-
-describe("workspace annulus statistics compatibility", () => {
-    const schema = require("carta-schemas/workspace_schema_1.json");
-    const validate = new Ajv({strictTypes: false}).compile({definitions: schema.definitions, $ref: "#/definitions/region"});
-    const region = {id: 1, points: [], rotation: 0, type: CARTA.RegionType.ANNULUS};
-
-    test("accepts legacy regions and statistics settings without schema extensions", () => {
-        expect(validate(region)).toBe(true);
-        expect(validate({...region, statsArea: "annulus", statsBackground: "inner"})).toBe(true);
-        expect(validate({...region, statsArea: "inner", statsBackground: "none"})).toBe(true);
     });
 });

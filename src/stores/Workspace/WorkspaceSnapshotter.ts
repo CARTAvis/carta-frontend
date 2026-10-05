@@ -575,8 +575,7 @@ export class WorkspaceSnapshotter {
                 annotationStyles: (region as any).getAnnotationStyles?.(),
                 lineRegionSampleWidth: region.regionType === CARTA.RegionType.LINE || region.regionType === CARTA.RegionType.POLYLINE ? region.lineRegionSampleWidth : undefined,
                 coordinate: region.coordinate,
-                opacity: region.opacity === RegionOpacity.Visible ? undefined : region.opacity,
-                ...(region.regionType === CARTA.RegionType.ANNULUS ? {statsArea: region.statsArea, statsBackground: region.statsBackground} : {})
+                opacity: region.opacity === RegionOpacity.Visible ? undefined : region.opacity
             }));
     }
 

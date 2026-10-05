@@ -281,8 +281,6 @@ export interface WorkspaceRegion {
     coordinate?: CoordinateMode;
     /** The opacity of the region: `SemiTransparent` (0.5) or `Invisible` (0). Left out when the region is `Visible` (1). */
     opacity?: RegionOpacity;
-    statsArea?: "annulus" | "inner";
-    statsBackground?: "none" | "annulus" | "inner";
 }
 
 export interface WorkspaceColorBlending {

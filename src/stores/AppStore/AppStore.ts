@@ -2807,14 +2807,6 @@ export class AppStore {
             return;
         }
 
-        // Discard late results for removed or superseded analysis regions.
-        if (regionStatsData.regionId > 0) {
-            const regions = this.getFrame(regionStatsData.fileId)?.regionSet?.regions;
-            if (!regions?.some(region => region.regionId === regionStatsData.regionId || region.hasAnnulusStatsRegion(regionStatsData.regionId))) {
-                return;
-            }
-        }
-
         let frameStatsMap = this.regionStats.get(regionStatsData.fileId);
         if (!frameStatsMap) {
             frameStatsMap = new ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>();
@@ -2828,11 +2820,6 @@ export class AppStore {
         }
 
         regionStatsMap.set(regionStatsData.stokes, regionStatsData);
-    };
-
-    @action clearRegionStats = (regionIds: number[]) => {
-        this.regionStats.forEach(frameStats => regionIds.forEach(id => frameStats.delete(id)));
-        this.statsRequirements.forEach(frameRequirements => regionIds.forEach(id => frameRequirements.delete(id)));
     };
 
     handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
@@ -3064,7 +3051,6 @@ export class AppStore {
         // Clear requirements once session has resumed
         this.initRequirements();
         this.isResumingSession = false;
-        new Set(this.frames.flatMap(frame => frame.regionSet.regions)).forEach(region => region.clearAnnulusStatsRegions(false));
         this.backendService.hasConnectionDropped = false;
 
         // The backend service drops the requests that wait for an answer when it reconnects, so an
@@ -4271,25 +4257,9 @@ export class AppStore {
     }
 
     private recalculateStatsRequirements() {
-        if (!this.activeFrame || this.backendService.connectionStatus !== ConnectionStatus.ACTIVE || this.isResumingSession || this.backendService.hasConnectionDropped) {
+        if (!this.activeFrame) {
             return;
         }
-
-        const analysisRegions = new Set<RegionStore>();
-        this.widgetsStore.statsWidgets.forEach(widget => {
-            if (widget.shouldUseAnalysisRegions && widget.effectiveRegion) {
-                analysisRegions.add(widget.effectiveRegion);
-                widget.effectiveRegion.ensureAnnulusStatsRegions().catch(error => console.error(error));
-            }
-        });
-        const regionSets = new Set(this.frames.map(frame => frame.regionSet));
-        regionSets.forEach(regionSet =>
-            regionSet.regions.forEach(region => {
-                if (!analysisRegions.has(region)) {
-                    region.clearAnnulusStatsRegions();
-                }
-            })
-        );
 
         const updatedRequirements = StatsWidgetStore.calculateRequirementsMap(this.widgetsStore.statsWidgets);
         const diffList = StatsWidgetStore.diffStatsRequirements(this.statsRequirements, updatedRequirements);

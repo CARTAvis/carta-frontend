@@ -48,13 +48,8 @@ rs.mock("stores/Frame", () => {
 });
 
 rs.mock("models", () => ({
-    Transform2D: rs.fn().mockImplementation(() => ({scale: 1, rotation: 0})),
+    Transform2D: rs.fn(),
     isValidWcsPoint: rs.fn(() => true)
-}));
-
-rs.mock("utilities", () => ({
-    ...rs.requireActual("utilities"),
-    transformPoint: rs.fn((_, point) => ({...point}))
 }));
 
 import {RegionSetStore} from "./RegionSetStore";
@@ -475,25 +470,5 @@ describe("RegionSetStore restoring an existing region", () => {
         expect(region).toBeUndefined();
         expect(regionSet.regions.length).toBe(before);
         expect(BACKEND_SERVICE.removeRegion).not.toHaveBeenCalled();
-    });
-});
-
-describe("annulus statistics settings during spatial migration", () => {
-    test.each([true, false])("preserves area and background when migrating forward=%s", async isForward => {
-        const source = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
-        const destination = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
-        const annulus = source.addAnnulusRegion({x: 50, y: 50}, 20, 10, 10, 5, true);
-        annulus.modifiedTimestamp = 12345;
-        annulus.setStatsArea("annulus");
-        annulus.setStatsBackground("inner");
-
-        destination.migrateRegionsFromExistingSet(source, 1, isForward);
-        await Promise.resolve();
-
-        const migrated = destination.regions.find(region => region.regionType === CARTA.RegionType.ANNULUS)!;
-        expect(migrated).toBeDefined();
-        expect(migrated.statsArea).toBe("annulus");
-        expect(migrated.statsBackground).toBe("inner");
-        expect(migrated.annulusStatsRegionIds).toBeNull();
     });
 });
