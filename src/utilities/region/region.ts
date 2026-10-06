@@ -174,6 +174,8 @@ export function getRegionWcsProperties(regionType: CARTA.RegionType, controlPoin
             return `rotbox(wcs:${system})[[${center}], [${formatSize(controlPoints[SIZE_POINT_INDEX])}], ${toFixed(rotation, 6)}deg]`;
         case CARTA.RegionType.ELLIPSE:
             return `ellipse(wcs:${system})[[${center}], [${formatSize(controlPoints[SIZE_POINT_INDEX])}], ${toFixed(rotation, 6)}deg]`;
+        case CARTA.RegionType.ANNULUS:
+            return `annulus(wcs:${system})[[${center}], [${formatSize(controlPoints[2])}], [${formatSize(controlPoints[SIZE_POINT_INDEX])}], ${toFixed(rotation, 6)}deg]`;
         case CARTA.RegionType.POLYGON:
             return `poly(wcs:${system})[${controlPoints.map(formatControlPoint).join(", ")}]`;
         case CARTA.RegionType.POLYLINE:
