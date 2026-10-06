@@ -82,6 +82,38 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
 
     afterEach(() => {
         component.componentWillUnmount();
+        rs.useRealTimers();
+    });
+
+    test("creates annulus inner and outer radii using independent axis zoom", () => {
+        rs.useFakeTimers();
+        const frame = (component as any).frame;
+        frame.effectiveZoomLevel = {x: 2, y: 4};
+        frame.regionSet.mode = RegionMode.CREATING;
+        frame.regionSet.newRegionType = CARTA.RegionType.ANNULUS;
+        frame.regionSet.selectSingleRegion = rs.fn();
+        frame.regionSet.setMode = rs.fn();
+        const region = {
+            regionType: CARTA.RegionType.ANNULUS,
+            controlPoints: [
+                {x: 0, y: 0},
+                {x: 0, y: 0},
+                {x: 0, y: 0}
+            ],
+            size: {x: 0, y: 0},
+            isValid: true,
+            setSize: rs.fn(function (size) {
+                this.size = size;
+            }),
+            setInnerSize: rs.fn(),
+            endCreating: rs.fn()
+        };
+        component.creatingRegion = region as any;
+        (component as any).regionCreationEnd();
+        expect(region.setSize).toHaveBeenCalledWith({x: 1.25, y: 2.5});
+        expect(region.setInnerSize).toHaveBeenCalledWith({x: 0.625, y: 1.25});
+        expect(region.endCreating).toHaveBeenCalled();
+        rs.runOnlyPendingTimers();
     });
 
     test("shift+drag box selection suppresses subsequent stage click to prevent clearSelection", () => {
