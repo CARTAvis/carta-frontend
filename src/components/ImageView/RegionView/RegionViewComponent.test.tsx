@@ -75,7 +75,9 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             current: {
                 getPosition: () => ({x: 0, y: 0}),
                 scaleX: () => 1,
-                scaleY: () => 1
+                scaleY: () => 1,
+                scale: rs.fn(),
+                position: rs.fn()
             }
         };
     });
@@ -88,9 +90,12 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
     test("creates annulus inner and outer radii using independent axis zoom", () => {
         rs.useFakeTimers();
         const frame = (component as any).frame;
-        frame.effectiveZoomLevel = {x: 2, y: 4};
-        frame.regionSet.mode = RegionMode.CREATING;
-        frame.regionSet.newRegionType = CARTA.RegionType.ANNULUS;
+        runInAction(() => {
+            frame.effectiveZoomLevel = {x: 2, y: 4};
+            frame.regionSet.mode = RegionMode.CREATING;
+            frame.regionSet.newRegionType = CARTA.RegionType.ANNULUS;
+        });
+        expect((component as any).stageRef.current.scale).toHaveBeenCalledWith({x: 2, y: 4});
         frame.regionSet.selectSingleRegion = rs.fn();
         frame.regionSet.setMode = rs.fn();
         const region = {
