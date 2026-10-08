@@ -146,6 +146,7 @@ export interface RegionWcsContext {
     isDegreesX: boolean;
     isDegreesY: boolean;
     pixelUnitSizeArcsec: Point2D | null;
+    annulusAxisScale?: Point2D;
     precision: number;
     centerOverride?: Partial<WCSPoint2D>;
 }
@@ -166,8 +167,8 @@ export function getRegionWcsProperties(regionType: CARTA.RegionType, controlPoin
         const wcsPoint = isFinite(point.x) && isFinite(point.y) ? getFormattedWCSPoint(context.wcsInfo, point) : null;
         return wcsPoint ? `[${formatPoint(wcsPoint)}]` : "[Invalid]";
     };
-    const formatSize = (size: Point2D | undefined) => {
-        const arcsec = size && context.pixelUnitSizeArcsec ? multiply2D(size, context.pixelUnitSizeArcsec) : {x: NaN, y: NaN};
+    const formatSize = (size: Point2D | undefined, scale = context.pixelUnitSizeArcsec) => {
+        const arcsec = size && scale ? multiply2D(size, scale) : {x: NaN, y: NaN};
         return `${formattedArcsec(arcsec.x, context.precision) ?? ""}, ${formattedArcsec(arcsec.y, context.precision) ?? ""}`;
     };
     const center = formatPoint(context.centerOverride ?? wcsCenter);
@@ -186,7 +187,7 @@ export function getRegionWcsProperties(regionType: CARTA.RegionType, controlPoin
         case CARTA.RegionType.ELLIPSE:
             return `ellipse(wcs:${system})[[${center}], [${formatSize(controlPoints[SIZE_POINT_INDEX])}], ${toFixed(rotation, 6)}deg]`;
         case CARTA.RegionType.ANNULUS:
-            return `annulus(wcs:${system})[[${center}], [${formatSize(controlPoints[2])}], [${formatSize(controlPoints[SIZE_POINT_INDEX])}], ${toFixed(rotation, 6)}deg]`;
+            return `annulus(wcs:${system})[[${center}], [${formatSize(controlPoints[2], context.annulusAxisScale)}], [${formatSize(controlPoints[SIZE_POINT_INDEX], context.annulusAxisScale)}], ${toFixed(rotation, 6)}deg]`;
         case CARTA.RegionType.POLYGON:
             return `poly(wcs:${system})[${controlPoints.map(formatControlPoint).join(", ")}]`;
         case CARTA.RegionType.POLYLINE:
