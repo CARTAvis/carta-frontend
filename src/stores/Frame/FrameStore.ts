@@ -2791,7 +2791,6 @@ export class FrameStore {
             isDegreesX: overlay.numbers.formatTypeX === NumberFormatType.Degrees,
             isDegreesY: overlay.numbers.formatTypeY === NumberFormatType.Degrees,
             pixelUnitSizeArcsec: this.pixelUnitSizeArcsec,
-            annulusAxisScale: regionType === CARTA.RegionType.ANNULUS ? this.getAnnulusWcsAxisScale(rotation) : undefined,
             precision: WCS_PRECISION,
             centerOverride: regionId === RegionId.CURSOR ? (this.cursorInfo?.infoWCS ?? {}) : undefined
         });
@@ -2825,7 +2824,6 @@ export class FrameStore {
                 isDegreesX: formats.x === NumberFormatType.Degrees,
                 isDegreesY: formats.y === NumberFormatType.Degrees,
                 pixelUnitSizeArcsec: this.pixelUnitSizeArcsec,
-            annulusAxisScale: regionType === CARTA.RegionType.ANNULUS ? this.getAnnulusWcsAxisScale(rotation) : undefined,
                 precision: WCS_PRECISION
             });
         } finally {

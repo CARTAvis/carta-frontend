@@ -14,6 +14,7 @@ import {AppStore, PreferenceStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {add2D, average2D, getRectFromPoints, length2D, pointDistanceSquared, type Rect2D, subtract2D, transformPoint} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
+import {isAnnulusRegionType} from "utilities/region/region";
 
 import {CompassAnnotation, RulerAnnotation} from "./CompassAndRulerAnnotationComponent";
 import {CursorRegionComponent} from "./CursorRegionComponent";
@@ -237,6 +238,10 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                 this.creatingRegion = frame.regionSet.addAnnulusRegion(cursorPosImageSpace, 0, 0, 0, 0, true);
                 this.regionStartPoint = cursorPosImageSpace;
                 break;
+            case CARTA.RegionType.ANNANNULUS:
+                this.creatingRegion = frame.regionSet.addAnnAnnulusRegion(cursorPosImageSpace, 0, 0, 0, 0, true);
+                this.regionStartPoint = cursorPosImageSpace;
+                break;
             case CARTA.RegionType.POLYGON:
                 this.creatingRegion = frame.regionSet.addPolygonalRegion([cursorPosImageSpace], true);
                 this.polygonRegionCreating(mouseEvent);
@@ -307,6 +312,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             case CARTA.RegionType.ELLIPSE:
             case CARTA.RegionType.ANNELLIPSE:
             case CARTA.RegionType.ANNULUS:
+            case CARTA.RegionType.ANNANNULUS:
             case CARTA.RegionType.LINE:
             case CARTA.RegionType.ANNLINE:
             case CARTA.RegionType.ANNVECTOR:
@@ -316,11 +322,11 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                     const sizeFactor = PreferenceStore.Instance.regionSize * (this.creatingRegion.regionType === CARTA.RegionType.RECTANGLE || this.creatingRegion.regionType === CARTA.RegionType.ANNRECTANGLE ? 1.0 : 0.5);
                     const zoom = frame.effectiveZoomLevel;
                     const size = this.creatingRegion.regionType === CARTA.RegionType.LINE ? {x: 2, y: 0} : {x: 1, y: 1};
-                    const zoomX = this.creatingRegion.regionType === CARTA.RegionType.ANNULUS ? zoom.y : zoom.x;
-                    const zoomY = this.creatingRegion.regionType === CARTA.RegionType.ANNULUS ? zoom.x : zoom.y;
+                    const zoomX = isAnnulusRegionType(this.creatingRegion.regionType) ? zoom.y : zoom.x;
+                    const zoomY = isAnnulusRegionType(this.creatingRegion.regionType) ? zoom.x : zoom.y;
                     this.creatingRegion.setSize({x: (size.x * sizeFactor) / zoomX, y: (size.y * sizeFactor) / zoomY});
-                    if (this.creatingRegion.regionType === CARTA.RegionType.ANNULUS) {
-                        this.creatingRegion.setInnerSize({x: sizeFactor / (2 * zoom.x), y: sizeFactor / (2 * zoom.y)});
+                    if (isAnnulusRegionType(this.creatingRegion.regionType)) {
+                        this.creatingRegion.setInnerSize(scale2D(this.creatingRegion.size, 0.5));
                     }
                 }
                 break;
@@ -417,9 +423,10 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                     break;
                 case CARTA.RegionType.ELLIPSE:
                 case CARTA.RegionType.ANNELLIPSE:
-                case CARTA.RegionType.ANNULUS: {
+                case CARTA.RegionType.ANNULUS:
+                case CARTA.RegionType.ANNANNULUS: {
                     const outerSize = {y: Math.abs(dx) / 2.0, x: Math.abs(dy) / 2.0};
-                    if (this.creatingRegion.regionType === CARTA.RegionType.ANNULUS) {
+                    if (isAnnulusRegionType(this.creatingRegion.regionType)) {
                         this.creatingRegion.setControlPoints([center, outerSize, {x: outerSize.x * 0.5, y: outerSize.y * 0.5}]);
                     } else {
                         this.creatingRegion.setControlPoints([center, outerSize]);
@@ -447,9 +454,10 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                     break;
                 case CARTA.RegionType.ELLIPSE:
                 case CARTA.RegionType.ANNELLIPSE:
-                case CARTA.RegionType.ANNULUS: {
+                case CARTA.RegionType.ANNULUS:
+                case CARTA.RegionType.ANNANNULUS: {
                     const outerSizeCC = {y: Math.abs(dx), x: Math.abs(dy)};
-                    if (this.creatingRegion.regionType === CARTA.RegionType.ANNULUS) {
+                    if (isAnnulusRegionType(this.creatingRegion.regionType)) {
                         this.creatingRegion.setControlPoints([this.regionStartPoint, outerSizeCC, {x: outerSizeCC.x * 0.5, y: outerSizeCC.y * 0.5}]);
                     } else {
                         this.creatingRegion.setControlPoints([this.regionStartPoint, outerSizeCC]);
@@ -826,6 +834,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             case CARTA.RegionType.ELLIPSE:
             case CARTA.RegionType.ANNELLIPSE:
             case CARTA.RegionType.ANNULUS:
+            case CARTA.RegionType.ANNANNULUS:
             case CARTA.RegionType.LINE:
             case CARTA.RegionType.ANNLINE:
             case CARTA.RegionType.ANNVECTOR:
@@ -865,6 +874,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             case CARTA.RegionType.ELLIPSE:
             case CARTA.RegionType.ANNELLIPSE:
             case CARTA.RegionType.ANNULUS:
+            case CARTA.RegionType.ANNANNULUS:
             case CARTA.RegionType.LINE:
             case CARTA.RegionType.ANNLINE:
             case CARTA.RegionType.ANNVECTOR:
@@ -920,6 +930,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                 case CARTA.RegionType.ELLIPSE:
                 case CARTA.RegionType.ANNELLIPSE:
                 case CARTA.RegionType.ANNULUS:
+                case CARTA.RegionType.ANNANNULUS:
                 case CARTA.RegionType.LINE:
                 case CARTA.RegionType.ANNLINE:
                 case CARTA.RegionType.ANNVECTOR:
