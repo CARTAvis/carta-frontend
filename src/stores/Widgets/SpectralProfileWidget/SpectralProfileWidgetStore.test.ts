@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import * as GSL from "gsl_wrapper";
 import {observable, runInAction} from "mobx";
 
-import {MomentSelectingMode, MultiProfileCategory, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SmoothingType, SpectralType, SpectralUnit, VelocityConvention} from "../../../enums";
+import {MomentSelectingMode, MultiProfileCategory, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SmoothingType, SpectralSystem, SpectralType, SpectralUnit, VelocityConvention} from "../../../enums";
 import {NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS} from "../../../models/MomentDefinition/MomentDefinition";
 import {type WorkspaceIdReader} from "../../../models/Widget/WidgetWorkspaceConfig";
 import {TelemetryService} from "../../../services";
@@ -40,6 +40,7 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
             restFreqStore: {restFreqInHz: undefined},
             setIsRequestingMoments: rs.fn(),
             spectralType: SpectralType.FREQ,
+            spectralSystem: SpectralSystem.LSRK,
             spectralTypeSecondary: SpectralType.FREQ,
             spectralUnit: SpectralUnit.GHZ,
             spectralUnitSecondary: SpectralUnit.GHZ,
@@ -114,6 +115,18 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         expect(widgetStore.supportedSelectedMoments).toEqual([]);
         widgetStore.requestMoment();
         expect(appStore.requestMoment).toHaveBeenCalledTimes(1);
+    });
+
+    test("sends the spectral coordinate used for the moment range", () => {
+        const {frame, appStore, widgetStore} = createWidgetStore(false);
+        runInAction(() => {
+            frame.spectralType = SpectralType.VOPT;
+        });
+        widgetStore.requestMoment();
+        const request = appStore.requestMoment.mock.calls[0][0];
+        const decoded = CARTA.MomentRequest.decode(CARTA.MomentRequest.encode(request).finish());
+        expect(decoded.spectralType).toBe(SpectralType.VOPT);
+        expect(decoded.spectralSystem).toBe(SpectralSystem.LSRK);
     });
 });
 
