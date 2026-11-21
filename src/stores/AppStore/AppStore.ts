@@ -2942,7 +2942,7 @@ export class AppStore {
     private *resumeSession() {
         // Some things should be reset when the user reconnects
         this.animatorStore.stopAnimation();
-        this.tileService.clearRequestQueue();
+        this.tileService.cancelChannelMapRequests();
 
         // Ignore & remove generated in-memory images
         const inMemoryImages = this.frames.filter(frame => frame?.frameInfo?.generated);
@@ -3052,6 +3052,7 @@ export class AppStore {
         this.initRequirements();
         this.isResumingSession = false;
         this.backendService.hasConnectionDropped = false;
+        this.channelMapStore.requestTilesAfterSessionResume();
 
         // The backend service drops the requests that wait for an answer when it reconnects, so an
         // image or a catalog that was being opened then is never opened. Forget it. Otherwise it
