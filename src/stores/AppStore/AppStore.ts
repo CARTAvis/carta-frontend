@@ -2733,7 +2733,7 @@ export class AppStore {
         }
 
         // update the render config widget histogram for channel map view mode
-        if (this.channelMapStore.isChannelMapEnabled && regionHistogramData.regionId === RegionIdType.IMAGE && regionHistogramData.stokes === this.activeFrame?.stokes) {
+        if (this.channelMapStore.isChannelMapEnabled && regionHistogramData.regionId === RegionIdType.IMAGE) {
             this.updateHistogram(regionHistogramData.fileId, regionHistogramData.stokes, regionHistogramData.channel);
         }
     };
@@ -2789,17 +2789,17 @@ export class AppStore {
             const isCurrent = channel === updatedFrame?.channel && stokes === updatedFrame.stokes;
             const isRequired = channel === updatedFrame?.requiredChannel && stokes === updatedFrame.requiredStokes;
             const isLeft = !!updatedFrame && !this.channelMapStore.isChannelMapEnabled && !this.animatorStore.isServerAnimationActive && !isCurrent && !isRequired;
-            if (updatedFrame && channelHist && !isLeft) {
+            if (updatedFrame && channelHist && !isLeft && (!this.channelMapStore.isChannelMapEnabled || isRequired)) {
                 const pendingHistogramStokes = pendingHistogram.stokes ?? 0;
                 const stokesIndex = COMPUTED_POLARIZATIONS.has(pendingHistogramStokes) && updatedFrame.polarizations.includes(pendingHistogramStokes) ? updatedFrame.polarizations.indexOf(pendingHistogramStokes) : pendingHistogramStokes;
                 updatedFrame.renderConfig.setStokesIndex(stokesIndex);
                 updatedFrame.renderConfig.setHistChannel(pendingHistogram.channel ?? 0);
                 updatedFrame.renderConfig.updateChannelHistogram(channelHist);
-                updatedFrame.channel = channel;
-                updatedFrame.stokes = stokes;
+                if (!isChannelMapEnabled) {
+                    updatedFrame.channel = channel;
+                    updatedFrame.stokes = stokes;
+                }
             }
-
-            this.pendingChannelHistograms.delete(key);
         }
     };
 
