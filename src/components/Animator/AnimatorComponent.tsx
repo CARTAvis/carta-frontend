@@ -543,6 +543,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 ) : (
                     <SafeNumericInput
                         value={appStore.animatorStore.step}
+                        intOnly={true}
                         min={appStore.animatorStore.minStep}
                         max={appStore.animatorStore.maxStep}
                         stepSize={1}

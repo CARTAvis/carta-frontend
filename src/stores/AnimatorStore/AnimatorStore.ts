@@ -95,14 +95,14 @@ export class AnimatorStore {
 
     /** Sets the frame rate, as a whole number of frames per second. */
     @action setFrameRate = (val: number) => {
-        if (Number.isFinite(val)) {
+        if (Number.isInteger(val) && val >= this.minStep && val <= this.maxStep) {
             this.frameRate = Math.round(val);
         }
     };
 
     /** Sets the step, as a whole number of channels. */
     @action setStep = (val: number) => {
-        if (Number.isFinite(val)) {
+        if (Number.isInteger(val) && val >= this.minStep && val <= this.maxStep) {
             this.step = Math.round(val);
         }
     };
