@@ -142,21 +142,18 @@ export class ChannelMapStore {
         this.modeVersion++;
         if (isEnabled) {
             AppStore.Instance.animatorStore.stopAnimation();
-            const frame = this.displayedFrame;
-            if (frame) {
-                if (frame.requiredChannel !== undefined) {
-                    frame.channel = frame.requiredChannel;
-                }
-                if (frame.requiredStokes !== undefined) {
-                    frame.stokes = frame.requiredStokes;
-                }
-            }
         }
         this.isChannelMapEnabled = isEnabled;
         if (isEnabled) {
-            const channel = this.displayedFrame?.requiredChannel;
-            if (channel !== undefined) {
-                this.alignStartChannel(channel);
+            const frame = this.displayedFrame;
+            if (frame) {
+                if (frame.requiredStokes !== undefined) {
+                    frame.stokes = frame.requiredStokes;
+                }
+                if (frame.requiredChannel !== undefined) {
+                    frame.channel = frame.requiredChannel;
+                    this.alignStartChannel(frame.requiredChannel);
+                }
             }
         } else {
             this.throttledRequestChannels.cancel();
