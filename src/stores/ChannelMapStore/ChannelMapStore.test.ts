@@ -128,13 +128,13 @@ describe("ChannelMapStore", () => {
         it("cancels delayed active-channel changes when disabled", () => {
             rs.useFakeTimers();
             const testStore = store as unknown as {
-                debouncedSetActiveChannel: () => void;
+                debouncedSetActiveChannel: (frame: typeof store.displayedFrame) => void;
             };
             const setChannel = store.displayedFrame?.setChannel as Mock;
             setChannel.mockClear();
 
             store.setChannelMapEnabled(true);
-            testStore.debouncedSetActiveChannel();
+            testStore.debouncedSetActiveChannel(store.displayedFrame);
             store.setChannelMapEnabled(false);
             rs.runOnlyPendingTimers();
 
@@ -275,6 +275,31 @@ describe("ChannelMapStore", () => {
     });
 
     describe("setChannelStep", () => {
+        it("keeps the selected channel when reversing a step change before the fallback", () => {
+            rs.useFakeTimers();
+            const frame = store.displayedFrame as unknown as {requiredChannel: number; setChannel: rs.Mock};
+            const previousChannel = frame.requiredChannel;
+            const previousStart = store.startChannel;
+            store.setStartChannel(0);
+            runInAction(() => {
+                frame.requiredChannel = 1;
+            });
+            frame.setChannel.mockClear();
+            store.setChannelMapEnabled(true);
+            try {
+                store.setChannelStep(2);
+                store.setChannelStep(1);
+                rs.advanceTimersByTime(200);
+                expect(frame.setChannel).not.toHaveBeenCalled();
+            } finally {
+                store.setChannelMapEnabled(false);
+                runInAction(() => {
+                    frame.requiredChannel = previousChannel;
+                });
+                store.setStartChannel(previousStart);
+            }
+        });
+
         it("shares the channel step with the animator and derives sparse channels", () => {
             store.setStartChannel(1);
             store.setChannelStep(2);
@@ -343,10 +368,10 @@ describe("ChannelMapStore", () => {
         });
 
         it("requests the new channel list when the last channel stays the same", () => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
             const frame = store.displayedFrame;
             const info = frame.frameInfo.fileInfoExtended;
-            const requestTiles = jest.mocked(TileService.Instance.requestChannelMapTiles);
+            const requestTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
             const depth = info.depth;
             store.setStartChannel(0);
             try {
@@ -356,12 +381,12 @@ describe("ChannelMapStore", () => {
                 });
                 store.setChannelMapEnabled(true);
                 store.setChannelStep(2);
-                jest.advanceTimersByTime(100);
+                rs.advanceTimersByTime(100);
                 expect(requestTiles.mock.lastCall?.[4]).toEqual([0, 2, 4, 6]);
                 requestTiles.mockClear();
 
                 store.setChannelStep(3);
-                jest.advanceTimersByTime(100);
+                rs.advanceTimersByTime(100);
                 expect(requestTiles.mock.lastCall?.[4]).toEqual([0, 3, 6]);
             } finally {
                 store.setChannelMapEnabled(false);

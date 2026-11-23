@@ -38,9 +38,10 @@ export class ChannelMapStore {
         reaction(
             () => this.channelArray,
             channelArray => {
-                const channel = this.displayedFrame?.channel;
-                if (this.isChannelMapEnabled && channel !== undefined && !channelArray.includes(channel)) {
-                    this.debouncedSetActiveChannel();
+                const frame = this.displayedFrame;
+                const channel = frame?.requiredChannel;
+                if (frame && this.isChannelMapEnabled && channelArray.length > 0 && channel !== undefined && !channelArray.includes(channel)) {
+                    this.debouncedSetActiveChannel(frame);
                 }
             }
         );
@@ -97,11 +98,10 @@ export class ChannelMapStore {
     }
 
     private throttledRequestChannels = throttle((frame: FrameStore) => this.requestChannels(frame), 100);
-    private debouncedSetActiveChannel = debounce(() => {
-        const frame = this.displayedFrame;
-        if (frame && this.channelArray.length && !this.channelArray.includes(frame.requiredChannel)) {
-            frame.setChannel(this.channelArray[0]);
-            frame.channel = this.channelArray[0];
+    private debouncedSetActiveChannel = debounce((frame: FrameStore) => {
+        const channels = this.channelArray;
+        if (this.isChannelMapEnabled && frame === this.displayedFrame && channels.length > 0 && !channels.includes(frame.requiredChannel)) {
+            frame.setChannel(channels[0]);
         }
     }, 200);
 
