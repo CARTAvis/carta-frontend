@@ -95,7 +95,7 @@ export class AnimatorStore {
 
     /** Sets the frame rate, as a whole number of frames per second. */
     @action setFrameRate = (val: number) => {
-        if (Number.isInteger(val) && val >= this.minStep && val <= this.maxStep) {
+        if (Number.isFinite(val)) {
             this.frameRate = Math.round(val);
         }
     };
