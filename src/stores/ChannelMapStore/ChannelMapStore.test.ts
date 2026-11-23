@@ -1,5 +1,5 @@
 import {type Mock, rs} from "@rstest/core";
-import {runInAction} from "mobx";
+import {autorun, runInAction} from "mobx";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
@@ -178,7 +178,7 @@ describe("ChannelMapStore", () => {
 
         it("does not request channel-map tiles after a hidden frame changes polarization", () => {
             const hiddenFrame = {...store.displayedFrame} as typeof store.displayedFrame;
-            const requestTiles = jest.mocked(TileService.Instance.requestChannelMapTiles);
+            const requestTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
             store.setChannelMapEnabled(true);
             requestTiles.mockClear();
             try {
@@ -225,31 +225,6 @@ describe("ChannelMapStore", () => {
             store.setChannelMapEnabled(false);
         });
 
-        it("promotes the fallback channel immediately when the active channel leaves the page", () => {
-            rs.useFakeTimers();
-            const frame = store.displayedFrame as unknown as {channel: number; requiredChannel: number; setChannel: Mock};
-            store.setChannelMapEnabled(true);
-            store.setStartChannel(0);
-            runInAction(() => {
-                frame.channel = 3;
-                frame.requiredChannel = 3;
-            });
-            frame.setChannel.mockClear();
-
-            store.setNumColumns(1);
-            rs.advanceTimersByTime(200);
-
-            expect(frame.setChannel).toHaveBeenCalledWith(0);
-            expect(frame.channel).toBe(0);
-
-            runInAction(() => {
-                frame.channel = 0;
-                frame.requiredChannel = 0;
-            });
-            store.setNumColumns(2);
-            store.setChannelMapEnabled(false);
-});
-
         it("aligns startChannel when enabling channel-map mode with requiredChannel outside channelArray", () => {
             const frame = store.displayedFrame as unknown as {requiredChannel: number};
             const previousChannel = frame.requiredChannel;
@@ -272,6 +247,44 @@ describe("ChannelMapStore", () => {
                     frame.requiredChannel = previousChannel;
                 });
                 store.setStartChannel(0);
+            }
+        });
+
+        it("promotes the fallback channel atomically when the active channel leaves the page", () => {
+            rs.useFakeTimers();
+            const frame = store.displayedFrame as unknown as {channel: number; requiredChannel: number; setChannel: Mock};
+            store.setChannelMapEnabled(true);
+            store.setStartChannel(0);
+            runInAction(() => {
+                frame.channel = 3;
+                frame.requiredChannel = 3;
+            });
+            frame.setChannel.mockClear();
+            frame.setChannel.mockImplementationOnce((channel: number) => {
+                runInAction(() => {
+                    frame.requiredChannel = channel;
+                });
+            });
+            const selections: number[][] = [];
+            const stopObserving = autorun(() => selections.push([frame.requiredChannel, frame.channel]));
+
+            try {
+                store.setNumColumns(1);
+                rs.advanceTimersByTime(200);
+
+                expect(frame.setChannel).toHaveBeenCalledWith(0);
+                expect(selections).toEqual([
+                    [3, 3],
+                    [0, 0]
+                ]);
+            } finally {
+                stopObserving();
+                runInAction(() => {
+                    frame.channel = 0;
+                    frame.requiredChannel = 0;
+                });
+                store.setNumColumns(2);
+                store.setChannelMapEnabled(false);
             }
         });
     });
@@ -315,7 +328,7 @@ describe("ChannelMapStore", () => {
         });
 
         it("re-selects the rendered channel when a different channel is pending", () => {
-            const frame = store.displayedFrame as unknown as {channel: number; requiredChannel: number; setChannel: jest.Mock};
+            const frame = store.displayedFrame as unknown as {channel: number; requiredChannel: number; setChannel: Mock};
             const previous = {channel: frame.channel, requiredChannel: frame.requiredChannel, start: store.startChannel};
             store.setChannelMapEnabled(true);
             store.setStartChannel(1);
@@ -468,6 +481,40 @@ describe("ChannelMapStore", () => {
                     info.depth = depth;
                     Object.assign(frame, {requiredFrameView: false});
                 });
+            }
+        });
+
+        it("waits for a valid channel list before requesting tiles after a depth change", () => {
+            rs.useFakeTimers();
+            const frame = store.displayedFrame;
+            const info = frame.frameInfo.fileInfoExtended;
+            const depth = info.depth;
+            const previous = {channel: frame.channel, requiredChannel: frame.requiredChannel, start: store.startChannel};
+            const requestTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
+            try {
+                store.setChannelMapEnabled(false);
+                runInAction(() => {
+                    Object.assign(frame, {channel: 8, requiredChannel: 8, requiredFrameView: true});
+                });
+                store.setStartChannel(8);
+                store.setChannelMapEnabled(true);
+                rs.advanceTimersByTime(101);
+                requestTiles.mockClear();
+
+                runInAction(() => {
+                    info.depth = 3;
+                    Object.assign(frame, {channel: 1, requiredChannel: 1});
+                });
+                rs.advanceTimersByTime(100);
+
+                expect(requestTiles.mock.calls.map(call => call[4])).toEqual([[1, 2]]);
+            } finally {
+                store.setChannelMapEnabled(false);
+                runInAction(() => {
+                    info.depth = depth;
+                    Object.assign(frame, {channel: previous.channel, requiredChannel: previous.requiredChannel, requiredFrameView: false});
+                });
+                store.setStartChannel(previous.start);
             }
         });
     });
