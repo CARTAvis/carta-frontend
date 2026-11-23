@@ -55,8 +55,10 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
         this.height = height;
     };
 
-    private throttledChannelChange = throttle((frame: FrameStore, val: number, selectionToken: object) => {
-        if (frame === AppStore.Instance.activeFrame && frame.channelSelectionToken === selectionToken) {
+
+    private throttledChannelChange = throttle((frame: FrameStore, val: number, selectionToken: object, modeVersion: number) => {
+        const {activeFrame, channelMapStore} = AppStore.Instance;
+        if (channelMapStore.isChannelMapEnabled && channelMapStore.modeVersion === modeVersion && frame === activeFrame && frame.channelSelectionToken === selectionToken) {
             frame.setChannel(this.wrapIndex(val, frame.frameInfo.fileInfoExtended.depth));
         }
     }, AnimatorComponent.ChannelChangeThrottleTime);
@@ -66,7 +68,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
         const frame = appStore.activeFrame;
         if (frame) {
             if (appStore.channelMapStore.isChannelMapEnabled) {
-                this.throttledChannelChange(frame, val, frame.channelSelectionToken);
+                this.throttledChannelChange(frame, val, frame.channelSelectionToken, appStore.channelMapStore.modeVersion);
             } else {
                 this.cancelPendingChannelChange();
                 frame.setChannel(this.wrapIndex(val, frame.frameInfo.fileInfoExtended.depth));

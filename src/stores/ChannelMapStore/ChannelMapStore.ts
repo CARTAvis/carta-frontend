@@ -27,7 +27,6 @@ export class ChannelMapStore {
             if (this.displayedFrame?.requiredFrameView && this.isChannelMapEnabled) {
                 /* eslint-disable @typescript-eslint/no-unused-vars */
                 const channelArray = this.channelArray;
-                const requiredFrameView = this.displayedFrame.requiredFrameView;
                 const requiredTiles = this.displayedFrame.requiredTiles;
                 const channel = this.displayedFrame.channel;
 
@@ -47,14 +46,8 @@ export class ChannelMapStore {
         );
 
         reaction(
-            () => ({frame: this.displayedFrame, channel: this.displayedFrame?.requiredChannel, depth: this.totalChannelNum}),
-            ({channel}) => {
-                if (channel === undefined) {
-                    this.setStartChannel(0);
-                } else if (!this.channelArray.includes(channel)) {
-                    this.setStartChannel(channel < totalChannelNum ? channel : 0);
-                }
-            }
+            () => [this.displayedFrame?.requiredChannel, this.totalChannelNum] as const,
+            ([channel]) => this.alignStartChannel(channel)
         );
     }
 
@@ -68,6 +61,8 @@ export class ChannelMapStore {
     @observable numRows: number = 2;
     /** Indicates whether the channel map mode is enabled. */
     @observable isChannelMapEnabled: boolean = false;
+    /** Invalidates pending Animator input when the mode changes. */
+    modeVersion = 0;
     /** Indicates whether to show the channel string. */
     @observable shouldShowChannelString: boolean = false;
     /** Indicates whether to show the frequency string. */
@@ -136,6 +131,7 @@ export class ChannelMapStore {
         if (isEnabled === this.isChannelMapEnabled) {
             return;
         }
+        this.modeVersion++;
         if (isEnabled) {
             AppStore.Instance.animatorStore.stopAnimation();
             const frame = this.displayedFrame;
@@ -151,8 +147,8 @@ export class ChannelMapStore {
         this.isChannelMapEnabled = isEnabled;
         if (isEnabled) {
             const channel = this.displayedFrame?.requiredChannel;
-            if (channel !== undefined && !this.channelArray.includes(channel)) {
-                this.setStartChannel(channel < this.totalChannelNum ? channel : 0);
+            if (channel !== undefined) {
+                this.alignStartChannel(channel);
             }
         } else {
             this.throttledRequestChannels.cancel();
@@ -162,6 +158,12 @@ export class ChannelMapStore {
             AppStore.Instance.updateChannels(updates);
         }
     };
+
+    private alignStartChannel(channel: number | undefined) {
+        if (channel === undefined || !this.channelArray.includes(channel)) {
+            this.setStartChannel(channel !== undefined && channel < this.totalChannelNum ? channel : 0);
+        }
+    }
 
     /**
      * Sets the first channel at the top-left corner. Skips when the channel is out of range.
@@ -175,7 +177,7 @@ export class ChannelMapStore {
         this.debouncedSetActiveChannel.cancel();
         this.startChannel = startChannel;
         const frame = this.displayedFrame;
-        if (this.isChannelMapEnabled && frame && frame.channel !== startChannel) {
+        if (this.isChannelMapEnabled && frame && (frame.requiredChannel !== startChannel || frame.channel !== startChannel)) {
             frame.setChannel(startChannel);
             frame.channel = startChannel;
         }
