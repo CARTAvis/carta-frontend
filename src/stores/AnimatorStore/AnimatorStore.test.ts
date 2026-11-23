@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import {flowResult} from "mobx";
 
 import * as AnimationPlayback from "models/AnimationPlayback/AnimationPlayback" with {rstest: "importActual"};
 
@@ -7,7 +8,11 @@ const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
         activeFrame: null as {frameInfo: {fileInfoExtended: {depth: number; stokes: number}}} | null,
         activeImageIndex: 3,
         imageViewConfigStore: {imageNum: 5},
-        setActiveImageByIndex: rs.fn()
+        setActiveImageByIndex: rs.fn(),
+        backendService: {startAnimation: rs.fn(), stopAnimation: rs.fn()},
+        tileService: {setAnimationEnabled: rs.fn()},
+        channelMapStore: {isChannelMapEnabled: false},
+        updateChannels: rs.fn()
     },
     MOCK_TIME_SERIES_STORE: {
         elements: [] as unknown[],
@@ -44,6 +49,35 @@ describe("AnimatorStore image playback", () => {
 
         expect(MOCK_APP_STORE.setActiveImageByIndex).toHaveBeenCalledWith(1);
     });
+});
+
+test("does not restart tile animation when a stopped request is acknowledged", async () => {
+    const store = new AnimatorStore();
+    const frame = {
+        frameInfo: {fileId: 1, fileInfoExtended: {depth: 3, stokes: 1}},
+        channel: 0,
+        stokes: 0,
+        requiredChannel: 0,
+        requiredStokes: 0,
+        requiredPolarizationIndex: 0,
+        requiredTiles: [[]],
+        animationChannelRange: [0, 2],
+        polarizations: [1],
+        spectralSiblings: [],
+        setChannels: rs.fn()
+    };
+    MOCK_APP_STORE.activeFrame = frame;
+    let acknowledge: () => void;
+    MOCK_APP_STORE.backendService.startAnimation.mockReturnValue(new Promise<void>(resolve => (acknowledge = resolve)));
+
+    const starting = flowResult(store.startAnimation());
+    store.stopAnimation();
+    acknowledge!();
+    await starting;
+
+    expect(store.isAnimationActive).toBe(false);
+    expect(MOCK_APP_STORE.tileService.setAnimationEnabled.mock.calls).toEqual([[false]]);
+    expect(MOCK_APP_STORE.backendService.stopAnimation).toHaveBeenCalledTimes(2);
 });
 
 describe("AnimatorStore animation mode", () => {
