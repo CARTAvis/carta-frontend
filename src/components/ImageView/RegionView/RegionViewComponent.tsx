@@ -325,9 +325,6 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                     const zoomX = isAnnulusRegionType(this.creatingRegion.regionType) ? zoom.y : zoom.x;
                     const zoomY = isAnnulusRegionType(this.creatingRegion.regionType) ? zoom.x : zoom.y;
                     this.creatingRegion.setSize({x: (size.x * sizeFactor) / zoomX, y: (size.y * sizeFactor) / zoomY});
-                    if (isAnnulusRegionType(this.creatingRegion.regionType)) {
-                        this.creatingRegion.setInnerSize(scale2D(this.creatingRegion.size, 0.5));
-                    }
                 }
                 break;
             case CARTA.RegionType.ANNCOMPASS:

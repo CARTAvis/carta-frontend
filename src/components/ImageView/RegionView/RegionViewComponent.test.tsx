@@ -123,13 +123,11 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             setSize: rs.fn(function (size) {
                 this.size = size;
             }),
-            setInnerSize: rs.fn(),
             endCreating: rs.fn()
         };
         component.creatingRegion = region as any;
         (component as any).regionCreationEnd();
         expect(region.setSize).toHaveBeenCalledWith({x: 1.25, y: 2.5});
-        expect(region.setInnerSize).toHaveBeenCalledWith({x: 0.625, y: 1.25});
         expect(region.endCreating).toHaveBeenCalled();
         rs.runOnlyPendingTimers();
     });
