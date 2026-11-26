@@ -22,7 +22,7 @@ const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
 
 rs.mock("stores", () => ({
     AppStore: {Instance: MOCK_APP_STORE},
-    PreferenceStore: {Instance: {}},
+    PreferenceStore: {Instance: {stopAnimationPlaybackMinutes: 5}},
     TimeSeriesStore: {Instance: MOCK_TIME_SERIES_STORE}
 }));
 rs.mock("models", () => AnimationPlayback);
