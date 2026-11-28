@@ -2,12 +2,39 @@
 
 .preference-dialog {
     // Put the note on the values of a workspace at the left of the footer, so that the tabs keep their height.
-    .session-preferences-note {
+    // The note and the buttons share one row. The text of the note wraps, and the buttons do not.
+    .#{$ns}-dialog-footer {
         display: flex;
         align-items: center;
-        gap: 6px;
-        margin-right: auto;
+        gap: 8px;
+    }
+
+    .session-preferences-note {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
         white-space: normal;
+
+        > .#{$ns}-icon {
+            flex-shrink: 0;
+        }
+
+        > .#{$ns}-popover-target {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+    }
+
+    .session-preferences-note > .#{$ns}-button,
+    .#{$ns}-dialog-footer-actions {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .#{$ns}-dialog-footer-actions {
+        margin-left: auto;
     }
 
     .#{$ns}-tabs {

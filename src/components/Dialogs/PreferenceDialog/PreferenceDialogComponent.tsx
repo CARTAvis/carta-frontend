@@ -1048,7 +1048,7 @@ export class PreferenceDialogComponent extends React.Component {
                             >
                                 <span>Some values come from the workspace, for this session only. Your stored preferences do not change.</span>
                             </Tooltip>
-                            <AnchorButton size="small" onClick={preference.clearSessionPreferences} data-testid="preference-dialog-use-own-button">
+                            <AnchorButton onClick={preference.clearSessionPreferences} data-testid="preference-dialog-use-own-button">
                                 Use my preferences
                             </AnchorButton>
                         </div>
