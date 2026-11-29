@@ -251,6 +251,11 @@ export class PreferenceStore {
         this.sessionPreferences.clear();
     };
 
+    /** Removes the session values of the given keys, so that the user's own values are in effect for them. */
+    @action clearSessionValues = (keys: PreferenceKeys[]) => {
+        keys.forEach(key => this.sessionPreferences.delete(key));
+    };
+
     /**
      * Get the minimum constraint from the schema for a preference key
      */

@@ -17,17 +17,37 @@
         min-width: 0;
         white-space: normal;
 
-        > .#{$ns}-icon {
-            flex-shrink: 0;
-        }
-
-        > .#{$ns}-popover-target {
+        > .session-preferences-text {
             flex: 1 1 auto;
             min-width: 0;
         }
     }
 
-    .session-preferences-note > .#{$ns}-button,
+    .session-value-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .session-value-icon {
+        vertical-align: middle;
+    }
+
+    .session-value-marker {
+        display: inline-flex;
+        cursor: pointer;
+    }
+
+    // The selected tab has a blue background, so use the color of its text.
+    .#{$ns}-tab[aria-selected="true"] .session-value-icon {
+        color: currentColor;
+    }
+
+    .session-preferences-hidden {
+        cursor: pointer;
+    }
+
+    .session-preferences-note > .#{$ns}-popover-target,
     .#{$ns}-dialog-footer-actions {
         flex-shrink: 0;
         white-space: nowrap;
@@ -132,4 +152,17 @@
     .#{$ns}-html-table {
         width: 90%;
     }
+}
+
+.session-value-popover {
+    max-width: 320px;
+    padding: 10px;
+
+    > p {
+        margin-bottom: 8px;
+    }
+}
+
+.preference-footer-tooltip {
+    max-width: 320px;
 }

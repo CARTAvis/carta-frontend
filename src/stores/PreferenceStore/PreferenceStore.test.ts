@@ -107,5 +107,14 @@ describe("PreferenceStore", () => {
 
             expect(store.regionColor).toBe("#2ee6d6");
         });
+
+        it("uses the stored preference again for one key and keeps the other session values", () => {
+            store.applySessionPreferences({regionColor: "#00ff00", regionLineWidth: 5});
+
+            store.clearSessionValues([PreferenceKeys.REGION_COLOR]);
+
+            expect(store.regionColor).toBe("#2ee6d6");
+            expect(store.regionLineWidth).toBe(5);
+        });
     });
 });

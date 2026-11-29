@@ -1,5 +1,5 @@
 import * as React from "react";
-import {AnchorButton, Button, Callout, Checkbox, Classes, Collapse, type DialogProps, FormGroup, HTMLSelect, Icon, Intent, MenuItem, Position, Radio, RadioGroup, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
+import {AnchorButton, Button, Callout, Checkbox, Classes, Collapse, type DialogProps, FormGroup, HTMLSelect, Icon, Intent, MenuItem, PopoverNext, Position, Radio, RadioGroup, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
 import {Select} from "@blueprintjs/select";
 import type {ColorResult} from "@uiw/react-color";
 import {CARTA} from "carta-protobuf";
@@ -25,7 +25,7 @@ import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, Dialo
 import {CompressionQuality, CursorPosition, Event, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
-import {clamp, getScalingParameterConfig, SWATCH_COLORS} from "utilities";
+import {clamp, getScalingParameterConfig, PARAMETERIZED_SCALINGS, SWATCH_COLORS} from "utilities";
 
 import "./PreferenceDialogComponent.scss";
 
@@ -33,6 +33,39 @@ import "./PreferenceDialogComponent.scss";
 const PercentileSelect = Select<string>;
 
 const PV_PREVIEW_CUBE_SIZE_LIMIT = 2; //in unit of GB
+
+/** Returns the label of a setting, marked when a workspace set one of its preferences for the session. */
+type SessionLabel = (tab: PreferenceDialogTabs, label: string, ...keys: PreferenceKeys[]) => React.ReactNode;
+
+const SESSION_VALUE_TEXT = "From the workspace, for this session only";
+
+/** Marks a value that a workspace set for the session. */
+const SessionValueIcon = () => <Icon className="session-value-icon" icon="projects" intent={Intent.PRIMARY} size={12} />;
+
+/** Opens the popover of the marker with the keyboard, as a click does. */
+function handleMarkerKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        event.currentTarget.click();
+    }
+}
+
+/** Marks a setting whose value a workspace set for the session. Its popover lets the user use their own value again. */
+const SessionValueMarker = ({keys}: {keys: PreferenceKeys[]}) => (
+    <PopoverNext
+        placement="top"
+        content={
+            <div className="session-value-popover" data-testid="preference-dialog-session-popover">
+                <p>{SESSION_VALUE_TEXT}. If you change it here, the new value is saved as your preference.</p>
+                <Button size="small" className={Classes.POPOVER_DISMISS} text="Use my value" onClick={() => PreferenceStore.Instance.clearSessionValues(keys)} data-testid="preference-dialog-use-own-value-button" />
+            </div>
+        }
+    >
+        <span className="session-value-marker" role="button" tabIndex={0} aria-label={SESSION_VALUE_TEXT} onKeyDown={handleMarkerKeyDown} data-testid="preference-dialog-session-marker">
+            <SessionValueIcon />
+        </span>
+    </PopoverNext>
+);
 
 @observer
 export class PreferenceDialogComponent extends React.Component {
@@ -166,7 +199,7 @@ export class PreferenceDialogComponent extends React.Component {
         }
     };
 
-    private renderScalingParameterInput(preference: PreferenceStore): React.ReactNode {
+    private renderScalingParameterInput(preference: PreferenceStore, sessionLabel: SessionLabel): React.ReactNode {
         const parameterConfig = getScalingParameterConfig(preference.scaling);
         if (!parameterConfig) {
             return null;
@@ -174,7 +207,7 @@ export class PreferenceDialogComponent extends React.Component {
         const parameterName = preference.scaling === FrameScaling.GAMMA ? "Gamma" : "Alpha";
 
         return (
-            <FormGroup label={parameterName} inline={true}>
+            <FormGroup label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, parameterName, parameterConfig.preferenceKey)} inline={true}>
                 <ScalingParameterControlComponent
                     scaling={preference.scaling}
                     min={parameterConfig.min}
@@ -190,6 +223,46 @@ export class PreferenceDialogComponent extends React.Component {
         const appStore = AppStore.Instance;
         const preference = appStore.preferenceStore;
         const layoutStore = appStore.layoutStore;
+
+        // Mark each value that a workspace set for this session, and the tabs that show one.
+        const shownKeys = new Set<PreferenceKeys>();
+        const markedTabs = new Set<PreferenceDialogTabs>();
+        const sessionLabel: SessionLabel = (tab, label, ...keys) => {
+            keys.forEach(key => shownKeys.add(key));
+            const sessionKeys = keys.filter(key => preference.sessionPreferences.has(key));
+            if (!sessionKeys.length) {
+                return label;
+            }
+            markedTabs.add(tab);
+            return (
+                <span className="session-value-label">
+                    {label}
+                    <SessionValueMarker keys={sessionKeys} />
+                </span>
+            );
+        };
+        const tabTitle = (tab: PreferenceDialogTabs, title: string) =>
+            markedTabs.has(tab) ? (
+                <span className="session-value-label">
+                    {title}
+                    <Tooltip content="Some values in this tab come from the workspace." position={Position.RIGHT}>
+                        <span aria-label="Some values in this tab come from the workspace">
+                            <SessionValueIcon />
+                        </span>
+                    </Tooltip>
+                </span>
+            ) : (
+                title
+            );
+
+        // The tab shows the parameter of the default scaling with its own label. The parameters of the
+        // other scalings take effect when the user picks their scaling, so mark them at the scaling.
+        const currentScalingKey = getScalingParameterConfig(preference.scaling)?.preferenceKey;
+        const otherScalingKeys = PARAMETERIZED_SCALINGS.map(scaling => getScalingParameterConfig(scaling)?.preferenceKey).filter((key): key is PreferenceKeys => key !== undefined && key !== currentScalingKey);
+        // The colors of a custom colormap matter only when the colormap is custom.
+        const customColormapKeys = [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START];
+        customColormapKeys.forEach(key => shownKeys.add(key));
+        const colormapKeys = preference.colormap === RenderConfigStore.COLOR_MAPS_CUSTOM ? [PreferenceKeys.RENDER_CONFIG_COLORMAP, ...customColormapKeys] : [PreferenceKeys.RENDER_CONFIG_COLORMAP];
 
         const globalPanel = (
             <React.Fragment>
@@ -219,7 +292,7 @@ export class PreferenceDialogComponent extends React.Component {
                         <Radio label="Tracking" value={CursorPosition.TRACKING} />
                     </RadioGroup>
                 </FormGroup>
-                <FormGroup inline={true} label="Initial zoom level">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.GLOBAL, "Initial zoom level", PreferenceKeys.GLOBAL_ZOOM_MODE)}>
                     <RadioGroup selectedValue={preference.zoomMode} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_ZOOM_MODE, ev.currentTarget.value)} inline={true}>
                         <Radio label="Zoom to fit" value={Zoom.FIT} />
                         <Radio label="Zoom to 1.0x" value={Zoom.FULL} />
@@ -234,7 +307,7 @@ export class PreferenceDialogComponent extends React.Component {
                 <FormGroup inline={true} label="Enable drag-to-pan">
                     <Switch checked={preference.isDragPanning} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_DRAG_PANNING, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Matching on append">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.GLOBAL, "Matching on append", PreferenceKeys.GLOBAL_AUTO_WCS_MATCHING)}>
                     {WCSMatching.MATCHING_TYPES.map(matchingType => (
                         <Checkbox
                             className="wcs-matching"
@@ -254,7 +327,7 @@ export class PreferenceDialogComponent extends React.Component {
                         ))}
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Transparent image background">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.GLOBAL, "Transparent image background", PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND)}>
                     <Switch checked={preference.hasTransparentImageBackground} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND, ev.currentTarget.checked)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Save last used directory">
@@ -265,10 +338,10 @@ export class PreferenceDialogComponent extends React.Component {
 
         const renderConfigPanel = (
             <React.Fragment>
-                <FormGroup inline={true} label="Default scaling">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default scaling", PreferenceKeys.RENDER_CONFIG_SCALING, ...otherScalingKeys)}>
                     <ScalingSelectComponent selectedItem={preference.scaling} onItemSelect={selected => preference.setPreference(PreferenceKeys.RENDER_CONFIG_SCALING, selected)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Default colormap">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default colormap", ...colormapKeys)}>
                     <ColormapComponent
                         inverted={preference.isColormapInverted}
                         selectedColormap={preference.colormap}
@@ -280,14 +353,14 @@ export class PreferenceDialogComponent extends React.Component {
                         customColorStart={preference.colormapHexStart}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Invert colormap">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Invert colormap", PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED)}>
                     <Switch
                         checked={preference.isColormapInverted}
                         onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED, ev.currentTarget.checked)}
                         data-testid="preference-render-config-invert-colormap-toggle"
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Default percentile ranks">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default percentile ranks", PreferenceKeys.RENDER_CONFIG_PERCENTILE)}>
                     <PercentileSelect
                         activeItem={preference.percentile.toString(10)}
                         onItemSelect={selected => preference.setPreference(PreferenceKeys.RENDER_CONFIG_PERCENTILE, Number(selected))}
@@ -299,8 +372,8 @@ export class PreferenceDialogComponent extends React.Component {
                         <Button text={preference.percentile.toString(10) + "%"} endIcon="double-caret-vertical" alignText={"right"} />
                     </PercentileSelect>
                 </FormGroup>
-                {this.renderScalingParameterInput(preference)}
-                <FormGroup inline={true} label="NaN color">
+                {this.renderScalingParameterInput(preference, sessionLabel)}
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "NaN color", PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX)}>
                     <ColorPickerComponent
                         color={tinycolor(preference.nanColorHex).toRgb()}
                         presetColors={[...SWATCH_COLORS, "transparent"]}
@@ -311,7 +384,7 @@ export class PreferenceDialogComponent extends React.Component {
                         darkTheme={appStore.isDarkTheme}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Smoothed bias/contrast">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Smoothed bias/contrast", PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST)}>
                     <Switch checked={preference.shouldUseSmoothedBiasContrast} onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST, ev.currentTarget.checked)} />
                 </FormGroup>
             </React.Fragment>
@@ -319,14 +392,14 @@ export class PreferenceDialogComponent extends React.Component {
 
         const contourConfigPanel = (
             <React.Fragment>
-                <FormGroup inline={true} label="Generator type">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Generator type", PreferenceKeys.CONTOUR_CONFIG_GENERATOR_TYPE)}>
                     <HTMLSelect
                         value={preference.contourGeneratorType}
                         options={Object.keys(ContourGeneratorType).map(key => ({label: ContourGeneratorType[key], value: ContourGeneratorType[key]}))}
                         onChange={ev => preference.setPreference(PreferenceKeys.CONTOUR_CONFIG_GENERATOR_TYPE, ev.currentTarget.value as ContourGeneratorType)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Smoothing mode">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Smoothing mode", PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_MODE)}>
                     <HTMLSelect value={preference.contourSmoothingMode} onChange={ev => preference.setPreference(PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_MODE, Number(ev.currentTarget.value))}>
                         <option key={CARTA.SmoothingMode.NoSmoothing} value={CARTA.SmoothingMode.NoSmoothing}>
                             No smoothing
@@ -339,7 +412,7 @@ export class PreferenceDialogComponent extends React.Component {
                         </option>
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Default smoothing factor">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Default smoothing factor", PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR)}>
                     <SafeNumericInput
                         placeholder="Default smoothing factor"
                         min={preference.getMinConstraint(PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR) ?? 1}
@@ -350,7 +423,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={value => preference.setPreference(PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR, value)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Default contour levels">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Default contour levels", PreferenceKeys.CONTOUR_CONFIG_NUM_LEVELS)}>
                     <SafeNumericInput
                         placeholder="Default contour levels"
                         min={preference.getMinConstraint(PreferenceKeys.CONTOUR_CONFIG_NUM_LEVELS) ?? 1}
@@ -361,7 +434,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={value => preference.setPreference(PreferenceKeys.CONTOUR_CONFIG_NUM_LEVELS, value)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Thickness">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Thickness", PreferenceKeys.CONTOUR_CONFIG_THICKNESS)}>
                     <SafeNumericInput
                         placeholder="Thickness"
                         min={preference.getMinConstraint(PreferenceKeys.CONTOUR_CONFIG_THICKNESS) ?? 0.5}
@@ -372,7 +445,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={value => preference.setPreference(PreferenceKeys.CONTOUR_CONFIG_THICKNESS, value)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Default color mode">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Default color mode", PreferenceKeys.CONTOUR_CONFIG_COLORMAP_ENABLED)}>
                     <HTMLSelect value={preference.isContourColormapEnabled ? 1 : 0} onChange={ev => preference.setPreference(PreferenceKeys.CONTOUR_CONFIG_COLORMAP_ENABLED, parseInt(ev.currentTarget.value) > 0)}>
                         <option key={0} value={0}>
                             Constant color
@@ -382,21 +455,21 @@ export class PreferenceDialogComponent extends React.Component {
                         </option>
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Default colormap">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Default colormap", PreferenceKeys.CONTOUR_CONFIG_COLORMAP)}>
                     <ColormapComponent
                         inverted={preference.isContourColormapInverted}
                         selectedColormap={preference.contourColormap}
                         onColormapSelect={selected => preference.setPreference(PreferenceKeys.CONTOUR_CONFIG_COLORMAP, selected)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Invert colormap">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Invert colormap", PreferenceKeys.CONTOUR_CONFIG_COLORMAP_INVERTED)}>
                     <Switch
                         checked={preference.isContourColormapInverted}
                         onChange={ev => preference.setPreference(PreferenceKeys.CONTOUR_CONFIG_COLORMAP_INVERTED, ev.currentTarget.checked)}
                         data-testid="preference-contour-invert-colormap-toggle"
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Default color">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Default color", PreferenceKeys.CONTOUR_CONFIG_COLOR)}>
                     <ColorPickerComponent
                         color={preference.contourColor}
                         presetColors={SWATCH_COLORS}
@@ -410,7 +483,7 @@ export class PreferenceDialogComponent extends React.Component {
 
         const vectorOverlayConfigPanel = (
             <React.Fragment>
-                <FormGroup inline={true} label="Default pixel averaging">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG, "Default pixel averaging", PreferenceKeys.VECTOR_OVERLAY_PIXEL_AVERAGING)}>
                     <SafeNumericInput
                         placeholder="Default pixel averaging"
                         min={1}
@@ -423,10 +496,10 @@ export class PreferenceDialogComponent extends React.Component {
                         onBlur={ev => (ev.currentTarget.value = preference.vectorOverlayPixelAveraging.toString())}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Use fractional intensity">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG, "Use fractional intensity", PreferenceKeys.VECTOR_OVERLAY_FRACTIONAL_INTENSITY)}>
                     <Switch checked={preference.isVectorOverlayFractionalIntensity} onChange={ev => preference.setPreference(PreferenceKeys.VECTOR_OVERLAY_FRACTIONAL_INTENSITY, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Thickness">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG, "Thickness", PreferenceKeys.VECTOR_OVERLAY_THICKNESS)}>
                     <SafeNumericInput
                         placeholder="Thickness"
                         min={preference.getMinConstraint(PreferenceKeys.VECTOR_OVERLAY_THICKNESS) ?? 0.5}
@@ -437,7 +510,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={value => preference.setPreference(PreferenceKeys.VECTOR_OVERLAY_THICKNESS, value)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Default color mode">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG, "Default color mode", PreferenceKeys.VECTOR_OVERLAY_COLORMAP_ENABLED)}>
                     <HTMLSelect value={preference.isVectorOverlayColormapEnabled ? 1 : 0} onChange={ev => preference.setPreference(PreferenceKeys.VECTOR_OVERLAY_COLORMAP_ENABLED, parseInt(ev.currentTarget.value) > 0)}>
                         <option key={0} value={0}>
                             Constant color
@@ -447,21 +520,21 @@ export class PreferenceDialogComponent extends React.Component {
                         </option>
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Default colormap">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG, "Default colormap", PreferenceKeys.VECTOR_OVERLAY_COLORMAP)}>
                     <ColormapComponent
                         inverted={preference.isVectorOverlayColormapInverted}
                         selectedColormap={preference.vectorOverlayColormap}
                         onColormapSelect={selected => preference.setPreference(PreferenceKeys.VECTOR_OVERLAY_COLORMAP, selected)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Invert colormap">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG, "Invert colormap", PreferenceKeys.VECTOR_OVERLAY_COLORMAP_INVERTED)}>
                     <Switch
                         checked={preference.isVectorOverlayColormapInverted}
                         onChange={ev => preference.setPreference(PreferenceKeys.VECTOR_OVERLAY_COLORMAP_INVERTED, ev.currentTarget.checked)}
                         data-testid="preference-vector-overlay-invert-colormap-toggle"
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Default color">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG, "Default color", PreferenceKeys.VECTOR_OVERLAY_COLOR)}>
                     <ColorPickerComponent
                         color={preference.vectorOverlayColor}
                         presetColors={SWATCH_COLORS}
@@ -475,16 +548,16 @@ export class PreferenceDialogComponent extends React.Component {
 
         const overlayConfigPanel = (
             <React.Fragment>
-                <FormGroup inline={true} label="Color">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Color", PreferenceKeys.WCS_OVERLAY_AST_COLOR)}>
                     <AutoColorPickerComponent color={preference.astColor} presetColors={SWATCH_COLORS} setColor={(color: string) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_AST_COLOR, color)} disableAlpha={true} />
                 </FormGroup>
-                <FormGroup inline={true} label="WCS grid visible">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "WCS grid visible", PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE)}>
                     <Switch checked={preference.isAstGridVisible} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Labels visible">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Labels visible", PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE)}>
                     <Switch checked={preference.isAstLabelsVisible} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Cursor info visible">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Cursor info visible", PreferenceKeys.WCS_OVERLAY_CURSOR_INFO)}>
                     <HTMLSelect value={preference.cursorInfoVisible} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_CURSOR_INFO, ev.currentTarget.value)}>
                         <option value={CursorInfoVisibility.Always}>Always</option>
                         <option value={CursorInfoVisibility.ActiveImage}>Active image only</option>
@@ -492,27 +565,27 @@ export class PreferenceDialogComponent extends React.Component {
                         <option value={CursorInfoVisibility.Never}>Never</option>
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="WCS format">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "WCS format", PreferenceKeys.WCS_OVERLAY_WCS_TYPE)}>
                     <HTMLSelect value={preference.wcsType} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_WCS_TYPE, event.currentTarget.value)}>
                         <option value={WCSType.AUTOMATIC}>Automatic</option>
                         <option value={WCSType.DEGREES}>Degrees</option>
                         <option value={WCSType.SEXAGESIMAL}>Sexagesimal</option>
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Colorbar visible">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Colorbar visible", PreferenceKeys.WCS_OVERLAY_COLORBAR_VISIBLE)}>
                     <Switch checked={preference.isColorbarVisible} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_VISIBLE, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Colorbar interactive">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Colorbar interactive", PreferenceKeys.WCS_OVERLAY_COLORBAR_INTERACTIVE)}>
                     <Switch checked={preference.isColorbarInteractive} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_INTERACTIVE, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Colorbar position">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Colorbar position", PreferenceKeys.WCS_OVERLAY_COLORBAR_POSITION)}>
                     <HTMLSelect value={preference.colorbarPosition} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_POSITION, ev.currentTarget.value)}>
                         <option value={"right"}>Right</option>
                         <option value={"top"}>Top</option>
                         <option value={"bottom"}>Bottom</option>
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Colorbar width" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Colorbar width", PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Colorbar width"
                         min={preference.getMinConstraint(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH) ?? 1}
@@ -525,7 +598,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={(value: number) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, value)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Colorbar ticks density" labelInfo="(per 100px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Colorbar ticks density", PreferenceKeys.WCS_OVERLAY_COLORBAR_TICKS_DENSITY)} labelInfo="(per 100px)">
                     <SafeNumericInput
                         placeholder="Colorbar ticks density"
                         min={preference.getMinConstraint(PreferenceKeys.WCS_OVERLAY_COLORBAR_TICKS_DENSITY) ?? 0.2}
@@ -537,16 +610,16 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={(value: number) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_TICKS_DENSITY, value)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Colorbar label visible">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Colorbar label visible", PreferenceKeys.WCS_OVERLAY_COLORBAR_LABEL_VISIBLE)}>
                     <Switch checked={preference.isColorbarLabelVisible} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_LABEL_VISIBLE, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Beam visible">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Beam visible", PreferenceKeys.WCS_OVERLAY_BEAM_VISIBLE)}>
                     <Switch checked={preference.isBeamVisible} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_BEAM_VISIBLE, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Beam color">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Beam color", PreferenceKeys.WCS_OVERLAY_BEAM_COLOR)}>
                     <AutoColorPickerComponent color={preference.beamColor} presetColors={SWATCH_COLORS} setColor={(color: string) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_BEAM_COLOR, color)} disableAlpha={true} />
                 </FormGroup>
-                <FormGroup inline={true} label="Beam type">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Beam type", PreferenceKeys.WCS_OVERLAY_BEAM_TYPE)}>
                     <HTMLSelect value={preference.beamType} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_BEAM_TYPE, event.currentTarget.value as BeamType)}>
                         <option key={0} value={BeamType.Open}>
                             Open
@@ -556,7 +629,7 @@ export class PreferenceDialogComponent extends React.Component {
                         </option>
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Beam width" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "Beam width", PreferenceKeys.WCS_OVERLAY_BEAM_WIDTH)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Beam width"
                         min={preference.getMinConstraint(PreferenceKeys.WCS_OVERLAY_BEAM_WIDTH) ?? 0.5}
@@ -611,7 +684,7 @@ export class PreferenceDialogComponent extends React.Component {
 
         const regionSettingsPanel = (
             <React.Fragment>
-                <FormGroup inline={true} label="Color">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.REGION, "Color", PreferenceKeys.REGION_COLOR)}>
                     <ColorPickerComponent
                         color={preference.regionColor}
                         presetColors={SWATCH_COLORS}
@@ -620,7 +693,7 @@ export class PreferenceDialogComponent extends React.Component {
                         darkTheme={appStore.isDarkTheme}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Line width" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.REGION, "Line width", PreferenceKeys.REGION_LINE_WIDTH)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Line width"
                         min={RegionStore.MIN_LINE_WIDTH}
@@ -630,7 +703,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={(value: number) => preference.setPreference(PreferenceKeys.REGION_LINE_WIDTH, Math.max(RegionStore.MIN_LINE_WIDTH, Math.min(RegionStore.MAX_LINE_WIDTH, value)))}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Dash length" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.REGION, "Dash length", PreferenceKeys.REGION_DASH_LENGTH)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Dash length"
                         min={0}
@@ -640,12 +713,12 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={(value: number) => preference.setPreference(PreferenceKeys.REGION_DASH_LENGTH, Math.max(0, Math.min(RegionStore.MAX_DASH_LENGTH, value)))}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Region type">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.REGION, "Region type", PreferenceKeys.REGION_TYPE)}>
                     <HTMLSelect value={preference.regionType} onChange={ev => preference.setPreference(PreferenceKeys.REGION_TYPE, Number(ev.currentTarget.value))}>
                         {regionTypes}
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Region size" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.REGION, "Region size", PreferenceKeys.REGION_SIZE)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Region size"
                         min={preference.getMinConstraint(PreferenceKeys.REGION_SIZE) ?? 10}
@@ -657,13 +730,13 @@ export class PreferenceDialogComponent extends React.Component {
                         }
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Creation mode">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.REGION, "Creation mode", PreferenceKeys.REGION_CREATION_MODE)}>
                     <RadioGroup selectedValue={preference.regionCreationMode} onChange={ev => preference.setPreference(PreferenceKeys.REGION_CREATION_MODE, ev.currentTarget.value)}>
                         <Radio label="Center to corner" value={RegionCreationMode.CENTER} />
                         <Radio label="Corner to corner" value={RegionCreationMode.CORNER} />
                     </RadioGroup>
                 </FormGroup>
-                <FormGroup inline={true} label="Paste offset">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.REGION, "Paste offset", PreferenceKeys.REGION_PASTE_OFFSET_UNIT)}>
                     <HTMLSelect value={preference.regionPasteOffsetUnit} onChange={ev => preference.setPreference(PreferenceKeys.REGION_PASTE_OFFSET_UNIT, ev.currentTarget.value)}>
                         <option value={PasteOffsetUnit.Auto}>Auto</option>
                         <option value={PasteOffsetUnit.ScreenPixel}>Screen px</option>
@@ -684,7 +757,7 @@ export class PreferenceDialogComponent extends React.Component {
 
         const annotationSettingsPanel = (
             <React.Fragment>
-                <FormGroup inline={true} label="Color">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.ANNOTATION, "Color", PreferenceKeys.ANNOTATION_COLOR)}>
                     <ColorPickerComponent
                         color={preference.annotationColor}
                         presetColors={SWATCH_COLORS}
@@ -693,7 +766,7 @@ export class PreferenceDialogComponent extends React.Component {
                         darkTheme={appStore.isDarkTheme}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Line width" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.ANNOTATION, "Line width", PreferenceKeys.ANNOTATION_LINE_WIDTH)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Line width"
                         min={RegionStore.MIN_LINE_WIDTH}
@@ -703,7 +776,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={(value: number) => preference.setPreference(PreferenceKeys.ANNOTATION_LINE_WIDTH, clamp(value, RegionStore.MIN_LINE_WIDTH, RegionStore.MAX_LINE_WIDTH))}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Dash length" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.ANNOTATION, "Dash length", PreferenceKeys.ANNOTATION_DASH_LENGTH)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Dash length"
                         min={0}
@@ -713,10 +786,10 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={(value: number) => preference.setPreference(PreferenceKeys.ANNOTATION_DASH_LENGTH, clamp(value, 0, RegionStore.MAX_DASH_LENGTH))}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Point shape">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.ANNOTATION, "Point shape", PreferenceKeys.POINT_ANNOTATION_SHAPE)}>
                     <PointShapeSelectComponent handleChange={this.handlePointAnnotationShapeChange} pointShape={preference.pointAnnotationShape} />
                 </FormGroup>
-                <FormGroup inline={true} label="Point size" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.ANNOTATION, "Point size", PreferenceKeys.POINT_ANNOTATION_WIDTH)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Point size"
                         min={preference.getMinConstraint(PreferenceKeys.POINT_ANNOTATION_WIDTH) ?? 1}
@@ -731,7 +804,7 @@ export class PreferenceDialogComponent extends React.Component {
                         }
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Text line width" labelInfo="(px)">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.ANNOTATION, "Text line width", PreferenceKeys.TEXT_ANNOTATION_LINE_WIDTH)} labelInfo="(px)">
                     <SafeNumericInput
                         placeholder="Text line width"
                         min={preference.getMinConstraint(PreferenceKeys.TEXT_ANNOTATION_LINE_WIDTH) ?? 0.5}
@@ -799,7 +872,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={this.handleSystemTileCacheChange}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Contour rounding factor">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.PERFORMANCE, "Contour rounding factor", PreferenceKeys.PERFORMANCE_CONTOUR_DECIMATION)}>
                     <SafeNumericInput
                         placeholder="Contour rounding factor"
                         min={preference.getMinConstraint(PreferenceKeys.PERFORMANCE_CONTOUR_DECIMATION) ?? 1}
@@ -843,7 +916,7 @@ export class PreferenceDialogComponent extends React.Component {
                         </option>
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label="Control map resolution">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.PERFORMANCE, "Control map resolution", PreferenceKeys.PERFORMANCE_CONTOUR_CONTROL_MAP_WIDTH)}>
                     <HTMLSelect value={preference.contourControlMapWidth} onChange={ev => preference.setPreference(PreferenceKeys.PERFORMANCE_CONTOUR_CONTROL_MAP_WIDTH, parseInt(ev.currentTarget.value))}>
                         <option key={0} value={128}>
                             128&times;128 (128 KB)
@@ -926,7 +999,7 @@ export class PreferenceDialogComponent extends React.Component {
 
         const catalogPanel = (
             <div className="panel-container">
-                <FormGroup inline={true} label="Displayed columns">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CATALOG, "Displayed columns", PreferenceKeys.CATALOG_DISPLAYED_COLUMN_SIZE)}>
                     <SafeNumericInput
                         placeholder="Default displayed columns"
                         min={preference.getMinConstraint(PreferenceKeys.CATALOG_DISPLAYED_COLUMN_SIZE) ?? 1}
@@ -935,7 +1008,7 @@ export class PreferenceDialogComponent extends React.Component {
                         onValueChange={(value: number) => preference.setPreference(PreferenceKeys.CATALOG_DISPLAYED_COLUMN_SIZE, value)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Auto-select image overlay columns">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CATALOG, "Auto-select image overlay columns", PreferenceKeys.CATALOG_AUTO_SELECT_IMAGE_OVERLAY_COLUMNS)}>
                     <Switch checked={preference.shouldAutoSelectImageOverlayCoordinateColumns} onChange={ev => preference.setPreference(PreferenceKeys.CATALOG_AUTO_SELECT_IMAGE_OVERLAY_COLUMNS, ev.currentTarget.checked)} />
                 </FormGroup>
             </div>
@@ -985,7 +1058,7 @@ export class PreferenceDialogComponent extends React.Component {
 
         const compatibilityPanel = (
             <div className="panel-container">
-                <FormGroup inline={true} label="AIPS cube beam support">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.COMPATIBILITY, "AIPS cube beam support", PreferenceKeys.COMPATIBILITY_AIPS_BEAM_SUPPORT)}>
                     <Switch checked={preference.hasAipsBeamSupport} onChange={ev => preference.setPreference(PreferenceKeys.COMPATIBILITY_AIPS_BEAM_SUPPORT, ev.currentTarget.checked)} />
                 </FormGroup>
             </div>
@@ -1003,6 +1076,9 @@ export class PreferenceDialogComponent extends React.Component {
             title: "Preferences"
         };
 
+        // The values that a workspace set, which the tabs do not show, such as the settings of a widget.
+        const hiddenSessionKeys = [...preference.sessionPreferences.keys()].filter(key => !shownKeys.has(key));
+
         return (
             <DraggableDialogComponent
                 dialogProps={dialogProps}
@@ -1016,45 +1092,62 @@ export class PreferenceDialogComponent extends React.Component {
             >
                 <div className={Classes.DIALOG_BODY}>
                     <Tabs id="preferenceTabs" vertical={true} selectedTabId={this.selectedTab} onChange={this.setSelectedTab}>
-                        <Tab id={PreferenceDialogTabs.GLOBAL} title="Global" panel={<ScrollShadow>{globalPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.RENDER_CONFIG} title="Render Configuration" panel={<ScrollShadow>{renderConfigPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.CONTOUR_CONFIG} title="Contour Configuration" panel={<ScrollShadow>{contourConfigPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG} title="Vector Overlay Configuration" panel={<ScrollShadow>{vectorOverlayConfigPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.WCS_OVERLAY_CONFIG} title="WCS and Image Overlay" panel={<ScrollShadow>{overlayConfigPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.LAYOUT} title="Layout" panel={<ScrollShadow>{layoutPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.CATALOG} title="Catalog" panel={<ScrollShadow>{catalogPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.REGION} title="Region" panel={<ScrollShadow>{regionSettingsPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.ANNOTATION} title="Annotation" panel={<ScrollShadow>{annotationSettingsPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.PERFORMANCE} title="Performance" panel={<ScrollShadow>{performancePanel}</ScrollShadow>} />
-                        {process.env.PUBLIC_REACT_APP_SKIP_TELEMETRY !== "true" && <Tab id={PreferenceDialogTabs.TELEMETRY} title="Telemetry" panel={<ScrollShadow>{telemetryPanel}</ScrollShadow>} />}
-                        <Tab id={PreferenceDialogTabs.COMPATIBILITY} title="Compatibility" panel={<ScrollShadow>{compatibilityPanel}</ScrollShadow>} />
-                        <Tab id={PreferenceDialogTabs.LOG_EVENT} title="Log Events" panel={<ScrollShadow>{logEventsPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.GLOBAL} title={tabTitle(PreferenceDialogTabs.GLOBAL, "Global")} panel={<ScrollShadow>{globalPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.RENDER_CONFIG} title={tabTitle(PreferenceDialogTabs.RENDER_CONFIG, "Render Configuration")} panel={<ScrollShadow>{renderConfigPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.CONTOUR_CONFIG} title={tabTitle(PreferenceDialogTabs.CONTOUR_CONFIG, "Contour Configuration")} panel={<ScrollShadow>{contourConfigPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG} title={tabTitle(PreferenceDialogTabs.VECTOR_OVERLAY_CONFIG, "Vector Overlay Configuration")} panel={<ScrollShadow>{vectorOverlayConfigPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.WCS_OVERLAY_CONFIG} title={tabTitle(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "WCS and Image Overlay")} panel={<ScrollShadow>{overlayConfigPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.LAYOUT} title={tabTitle(PreferenceDialogTabs.LAYOUT, "Layout")} panel={<ScrollShadow>{layoutPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.CATALOG} title={tabTitle(PreferenceDialogTabs.CATALOG, "Catalog")} panel={<ScrollShadow>{catalogPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.REGION} title={tabTitle(PreferenceDialogTabs.REGION, "Region")} panel={<ScrollShadow>{regionSettingsPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.ANNOTATION} title={tabTitle(PreferenceDialogTabs.ANNOTATION, "Annotation")} panel={<ScrollShadow>{annotationSettingsPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.PERFORMANCE} title={tabTitle(PreferenceDialogTabs.PERFORMANCE, "Performance")} panel={<ScrollShadow>{performancePanel}</ScrollShadow>} />
+                        {process.env.PUBLIC_REACT_APP_SKIP_TELEMETRY !== "true" && (
+                            <Tab id={PreferenceDialogTabs.TELEMETRY} title={tabTitle(PreferenceDialogTabs.TELEMETRY, "Telemetry")} panel={<ScrollShadow>{telemetryPanel}</ScrollShadow>} />
+                        )}
+                        <Tab id={PreferenceDialogTabs.COMPATIBILITY} title={tabTitle(PreferenceDialogTabs.COMPATIBILITY, "Compatibility")} panel={<ScrollShadow>{compatibilityPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.LOG_EVENT} title={tabTitle(PreferenceDialogTabs.LOG_EVENT, "Log Events")} panel={<ScrollShadow>{logEventsPanel}</ScrollShadow>} />
                     </Tabs>
                 </div>
                 <div className={Classes.DIALOG_FOOTER}>
                     {/* The dialog shows the values in effect, so say when a workspace set some of them for this session. */}
                     {preference.hasSessionPreferences && (
                         <div className="session-preferences-note" data-testid="preference-dialog-session-note">
-                            <Icon icon="info-sign" intent={Intent.PRIMARY} />
+                            <span className="session-preferences-text">
+                                Values marked with <SessionValueIcon /> come from the workspace, for this session only, and are not saved as your preferences.
+                                {hiddenSessionKeys.length > 0 && (
+                                    <>
+                                        {" "}
+                                        <PopoverNext
+                                            placement="top"
+                                            content={
+                                                <div className="session-value-popover">
+                                                    {hiddenSessionKeys.map(key => (
+                                                        <div key={key}>{SESSION_PREFERENCES[key]?.label ?? key}</div>
+                                                    ))}
+                                                </div>
+                                            }
+                                        >
+                                            <a className="session-preferences-hidden" role="button" tabIndex={0} onKeyDown={handleMarkerKeyDown} data-testid="preference-dialog-session-hidden">
+                                                {hiddenSessionKeys.length} more in other widgets and dialogs
+                                            </a>
+                                        </PopoverNext>
+                                    </>
+                                )}
+                            </span>
                             <Tooltip
-                                content={
-                                    <div>
-                                        {[...preference.sessionPreferences.keys()].map(key => (
-                                            <div key={key}>{SESSION_PREFERENCES[key]?.label ?? key}</div>
-                                        ))}
-                                    </div>
-                                }
+                                content="Stop using the workspace values, in all tabs, widgets and dialogs. The image view may change, such as its panels or pixel grid. Open the workspace again to get them back."
                                 position={Position.TOP}
+                                popoverClassName="preference-footer-tooltip"
                             >
-                                <span>Some values come from the workspace, for this session only. Your stored preferences do not change.</span>
+                                <AnchorButton onClick={preference.clearSessionPreferences} data-testid="preference-dialog-use-own-button">
+                                    Use my preferences
+                                </AnchorButton>
                             </Tooltip>
-                            <AnchorButton onClick={preference.clearSessionPreferences} data-testid="preference-dialog-use-own-button">
-                                Use my preferences
-                            </AnchorButton>
                         </div>
                     )}
                     <div className={Classes.DIALOG_FOOTER_ACTIONS}>
-                        <Tooltip content="Apply to current tab only." position={Position.TOP}>
+                        <Tooltip content="Reset this tab to the CARTA defaults. This also removes your preferences and the workspace values in this tab." position={Position.TOP} popoverClassName="preference-footer-tooltip">
                             <AnchorButton intent={Intent.WARNING} icon={"refresh"} onClick={this.reset} text="Restore defaults" />
                         </Tooltip>
                     </div>
