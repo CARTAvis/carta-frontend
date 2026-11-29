@@ -170,7 +170,9 @@ export class CatalogWidgetStore {
         if (settings.headerTableColumnWidths?.length === CatalogWidgetStore.HeaderTableColumnCount && settings.headerTableColumnWidths.every(width => Number.isFinite(width))) {
             this.headerTableColumnWidths = [...settings.headerTableColumnWidths];
         }
-        if (typeof settings.settingsTabId === "number") {
+        // A layout always names a section, the default one too. Keep only a section that differs
+        // from the one the widget shows anyway, so that a later save is the same as the saved one.
+        if (typeof settings.settingsTabId === "number" && settings.settingsTabId !== this.settingsTabFor(shownCatalogFileId)) {
             this.setSettingsTab(shownCatalogFileId, settings.settingsTabId);
         }
     };

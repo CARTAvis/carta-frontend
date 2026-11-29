@@ -820,6 +820,20 @@ describe("CatalogDisplayStore display config", () => {
         expect(restored.toLayoutSettings(7)).toEqual(widget.toLayoutSettings(7));
     });
 
+    test("keeps no section for a catalog when the layout names the default section", () => {
+        WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
+        WorkspaceIdRegistry.Instance.adopt(WorkspaceItemKind.Catalog, 7, 70);
+        const widget = new CatalogWidgetStore();
+
+        widget.applyLayoutSettings({tableSeparatorPosition: "60%", settingsTabId: CatalogSettingsTabs.SIZE}, 7);
+
+        expect(widget.settingsTabFor(7)).toBe(CatalogSettingsTabs.SIZE);
+        expect(widget.workspaceSettingsTabs()).toEqual({});
+        widget.applyLayoutSettings({tableSeparatorPosition: "60%", settingsTabId: CatalogSettingsTabs.COLOR}, 7);
+        expect(widget.workspaceSettingsTabs()).toEqual({"70": CatalogSettingsTabs.COLOR});
+        WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
+    });
+
     test("keeps header table widths out of the catalog's display config", () => {
         // The header table belongs to the widget, so two widgets on one catalog size it separately.
         const first = new CatalogWidgetStore();
