@@ -160,6 +160,8 @@ describe("WorkspaceSnapshotter", () => {
             stokes: 1,
             renderConfig: {colorMap: "inferno"}
         });
+        // The image was opened with the HDU "", as the file browser opens it. The workspace leaves it out.
+        expect(workspace.files?.[0].source).not.toHaveProperty("hdu");
         expect(workspace.selectedFile).toBe(1);
     });
 
@@ -1097,6 +1099,13 @@ describe("WorkspaceSnapshotter", () => {
 
         Object.assign(frame, {cursorInfo: {posImageSpace: {x: NaN, y: 4}}});
         expect(new WorkspaceSnapshotter().capture().workspace.cursor).toEqual({frozen: false});
+
+        // A restore puts the cursor back only on a saved image, such as not on a PV preview.
+        const preview = createFrame(5);
+        Object.assign(preview, {cursorInfo: {posImageSpace: {x: 1, y: 2}}});
+        Object.assign(appStore, {activeFrame: preview});
+        expect(new WorkspaceSnapshotter().capture().workspace.cursor).toEqual({frozen: false});
+        Object.assign(appStore, {activeFrame: frame});
 
         Object.assign(appStore, {isCursorMirrored: true});
         expect(new WorkspaceSnapshotter().capture().workspace.cursor).toEqual({frozen: false, mirrored: true});

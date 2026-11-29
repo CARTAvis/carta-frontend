@@ -689,7 +689,10 @@ export class WorkspaceSnapshotter {
 
     /** How an image would have to be opened to bring it back. */
     private static imageSourceOf(frame: FrameStore): WorkspaceImageSource {
-        const {directory, hdu} = frame.frameInfo;
+        const {directory} = frame.frameInfo;
+        // An image opened from the file browser has the HDU "" when the user chose none, and one opened
+        // otherwise has none. Save both alike.
+        const hdu = frame.frameInfo.hdu || undefined;
         const isLelExpr = frame.frameInfo.lelExpr;
         const name = frame.frameInfo.fileInfo.name;
         const stokesFiles = frame.stokesFiles;
@@ -1065,7 +1068,10 @@ export class WorkspaceSnapshotter {
         }
         this.captureWidgetSettings();
         const isCursorFrozen = this.appStore.isCursorFrozen === true;
-        const cursorPosition = this.appStore.activeFrame?.cursorInfo?.posImageSpace;
+        // A restore puts the cursor back only on a saved image. So leave out the position on an image
+        // that the workspace does not save, such as a PV preview.
+        const isOnSavedImage = this.imageIdOf(this.appStore.activeFrame) !== undefined;
+        const cursorPosition = isOnSavedImage ? this.appStore.activeFrame?.cursorInfo?.posImageSpace : undefined;
         // Leave out a position that is not a number, such as a point that matching could not transform.
         // The workspace schema checks the position, so such a value would stop the workspace from saving.
         const isFinitePosition = Number.isFinite(cursorPosition?.x) && Number.isFinite(cursorPosition?.y);
