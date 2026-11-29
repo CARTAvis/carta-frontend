@@ -129,7 +129,9 @@ export function restoreWorkspaceZoom(frame: FrameStore, workspaceZoom: Pick<Work
         if (zoomFrame.isAxisZoomable) {
             zoomFrame.setAxisZoom(workspaceZoom.zoomLevel, workspaceZoom.zoomLevel);
         } else {
+            // Set the zoom of each axis too. Matching copies it to an image that stops matching.
             frame.zoomLevel = workspaceZoom.zoomLevel;
+            frame.axisZoomLevel = {x: workspaceZoom.zoomLevel, y: workspaceZoom.zoomLevel};
         }
     }
     if (zoomFrame.isAxisZoomable && (workspaceZoom.zoomAxis === "x" || workspaceZoom.zoomAxis === "y")) {

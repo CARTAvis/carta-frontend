@@ -19,4 +19,11 @@ describe("restoreWorkspaceZoom", () => {
         restoreWorkspaceZoom(frame as unknown as FrameStore, {axisZoomLevel: {x: -1, y: 0}, zoomLevel: 3});
         expect(frame.setAxisZoom.mock.calls).toEqual([[3, 3]]);
     });
+
+    test("sets the zoom of each axis to the zoom level of an image whose axes zoom together", () => {
+        const frame = {spatialReference: null, isAxisZoomable: false, zoomLevel: 1, axisZoomLevel: {x: 40, y: 40}};
+        restoreWorkspaceZoom(frame as unknown as FrameStore, {zoomLevel: 3});
+        expect(frame.zoomLevel).toBe(3);
+        expect(frame.axisZoomLevel).toEqual({x: 3, y: 3});
+    });
 });
