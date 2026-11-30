@@ -23,7 +23,7 @@ jest.mock("components/Shared", () => ({AppToaster: {show: jest.fn()}, SuccessToa
 jest.mock("services", () => ({ApiService: {Instance: {}}}));
 
 import {Model} from "flexlayout-react";
-import {runInAction} from "mobx";
+import {autorun, runInAction} from "mobx";
 
 import {LayoutConfig, PresetLayout} from "models";
 import {REGULAR_LAYOUT} from "models/Layout/RegularLayout.fixture";
@@ -46,7 +46,7 @@ describe("LayoutStore layout configs", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         // flexlayout-react is mocked for every test; a model here gives back the JSON it was built from.
-        (Model.fromJson as jest.Mock).mockImplementation(json => ({setOnAllowDrop: jest.fn(), toJson: () => json}));
+        (Model.fromJson as jest.Mock).mockImplementation(json => ({setOnAllowDrop: jest.fn(), addChangeListener: jest.fn(), removeChangeListener: jest.fn(), toJson: () => json}));
         runInAction(() => {
             layoutStore.layoutModel = null;
             layoutStore.currentLayoutName = PresetLayout.DEFAULT;
@@ -63,6 +63,44 @@ describe("LayoutStore layout configs", () => {
         expect(floatingConfigs).toEqual([]);
         expect(layoutStore.layoutModel).not.toBeNull();
         expect(layoutStore.currentLayoutName).toBe("");
+    });
+
+    test("sees a widget pop out and dock in the same model while the value is observed", () => {
+        // A model that keeps its change listeners and adds a popout window, as FlexLayout does.
+        let subLayouts: any = {};
+        const listeners: Array<() => void> = [];
+        const model = {
+            setOnAllowDrop: jest.fn(),
+            addChangeListener: (listener: () => void) => listeners.push(listener),
+            removeChangeListener: jest.fn(),
+            toJson: () => ({layout: {}, subLayouts})
+        };
+        (Model.fromJson as jest.Mock).mockImplementation(() => model);
+        const changeModel = (nextSubLayouts: any) => {
+            subLayouts = nextSubLayouts;
+            listeners.forEach(listener => listener());
+        };
+        layoutStore.applyLayoutConfig(defaultConfig());
+        const values: boolean[] = [];
+        const dispose = autorun(() => values.push(layoutStore.hasPopoutWidget));
+
+        changeModel({popout: {type: "window"}});
+        expect(layoutStore.hasPopoutWidget).toBe(true);
+        changeModel({});
+        expect(layoutStore.hasPopoutWidget).toBe(false);
+
+        dispose();
+        expect(values).toEqual([false, true, false]);
+    });
+
+    test("stops counting the changes of a model that a new layout replaces", () => {
+        layoutStore.applyLayoutConfig(defaultConfig());
+        // Take the model from the mock. MobX wraps the plain object that `layoutModel` holds.
+        const oldModel = (Model.fromJson as jest.Mock).mock.results[0].value;
+
+        layoutStore.applyLayoutConfig(defaultConfig());
+
+        expect(oldModel.removeChangeListener).toHaveBeenCalledWith(oldModel.addChangeListener.mock.calls[0][0]);
     });
 
     test("names the saved layout it applies", () => {

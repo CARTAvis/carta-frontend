@@ -23,6 +23,11 @@ export class LayoutStore {
     private layoutNameToBeSaved: string;
 
     @observable layoutModel: Model | null = null;
+    /**
+     * Counts the changes inside `layoutModel`. MobX does not see a change inside the FlexLayout model, such as a pop-out,
+     * so a computed value that reads the model also reads this count.
+     */
+    @observable private layoutRevision = 0;
     @observable currentLayoutName: string;
     @observable private layouts: any = {};
     @observable hasServerSupport: boolean = false;
@@ -85,6 +90,8 @@ export class LayoutStore {
     }
 
     @computed get hasPopoutWidget(): boolean {
+        // Read the count, so that the value is worked out again after a widget pops out or docks.
+        void this.layoutRevision;
         if (!this.layoutModel) {
             return false;
         }
@@ -96,7 +103,12 @@ export class LayoutStore {
         const appStore = AppStore.Instance;
         appStore.widgetsStore.removeFloatingWidgets();
         appStore.widgetsStore.clearDockedWidgets();
+        this.layoutModel?.removeChangeListener(this.countLayoutModelChange);
         this.layoutModel = null;
+    };
+
+    @action private countLayoutModelChange = () => {
+        this.layoutRevision++;
     };
 
     @action applyLayout = (layoutName: string): boolean => {
@@ -153,6 +165,8 @@ export class LayoutStore {
             return !(dropInfo.className === "flexlayout__outline_rect_edge" && (dropInfo.location === DockLocation.TOP || dropInfo.location === DockLocation.BOTTOM));
         });
         orphanPvPreviews.forEach(id => nextLayoutModel.doAction(Actions.deleteTab(id)));
+        // The model calls its listeners after each action that changes it.
+        nextLayoutModel.addChangeListener(this.countLayoutModelChange);
 
         this.layoutModel = nextLayoutModel;
 
