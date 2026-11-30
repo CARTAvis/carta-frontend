@@ -374,6 +374,9 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         if (!_.isEqual(props.multiPlotPropsMap, nextProps.multiPlotPropsMap)) {
             return true;
         }
+        if (!_.isEqual(props.multiColorMultiLinesColors, nextProps.multiColorMultiLinesColors)) {
+            return true;
+        }
 
         if (!_.isEqual(props.extraPluginOptions, nextProps.extraPluginOptions)) {
             return true;

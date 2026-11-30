@@ -61,3 +61,10 @@ test("[unit] PlotContainerComponent updates when absent data comes with a change
 
     expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(2)})).toBe(true);
 });
+
+test("[unit] PlotContainerComponent updates when only the colours of a line in a profile map change", () => {
+    const component = new PlotContainerComponent({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#000000"]]])});
+
+    expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#000000"]]])})).toBe(false);
+    expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#808080"]]])})).toBe(true);
+});
