@@ -76,7 +76,7 @@ import {
     TimeSeriesStore,
     WidgetsStore
 } from "stores";
-import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
+import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, getWorkspaceAnnotationStyles, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {
     CatalogAxisEligibility,
@@ -2946,9 +2946,7 @@ export class AppStore {
                                 regionInfo.lineWidth ?? preferenceStore.regionLineWidth,
                                 regionInfo.dashes ?? [preferenceStore.regionDashLength],
                                 false,
-                                // The label offsets that a workspace saves for a compass are not offsets from the default places. CARTA did not use
-                                // them when it opened a workspace. Leave them out, so that the labels are at their default places, as before.
-                                regionInfo.type === CARTA.RegionType.ANNCOMPASS && regionInfo.annotationStyles ? _.omit(regionInfo.annotationStyles, ["northTextOffset", "eastTextOffset"]) : regionInfo.annotationStyles
+                                getWorkspaceAnnotationStyles(regionInfo.type, regionInfo.annotationStyles)
                             );
                             if (region) {
                                 region.setLocked(regionInfo.locked ?? false);
