@@ -46,7 +46,7 @@ describe("LayoutStore layout configs", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         // flexlayout-react is mocked for every test; a model here gives back the JSON it was built from.
-        (Model.fromJson as jest.Mock).mockImplementation(json => ({setOnAllowDrop: jest.fn(), addChangeListener: jest.fn(), removeChangeListener: jest.fn(), toJson: () => json}));
+        (Model.fromJson as jest.Mock).mockImplementation(json => ({setOnAllowDrop: jest.fn(), addChangeListener: jest.fn(), removeChangeListener: jest.fn(), getLayouts: () => new Map([["main", {}]]), toJson: () => json}));
         runInAction(() => {
             layoutStore.layoutModel = null;
             layoutStore.currentLayoutName = PresetLayout.DEFAULT;
@@ -73,6 +73,7 @@ describe("LayoutStore layout configs", () => {
             setOnAllowDrop: jest.fn(),
             addChangeListener: (listener: () => void) => listeners.push(listener),
             removeChangeListener: jest.fn(),
+            getLayouts: () => new Map([["main", {}], ...Object.entries(subLayouts)]),
             toJson: () => ({layout: {}, subLayouts})
         };
         (Model.fromJson as jest.Mock).mockImplementation(() => model);
@@ -85,9 +86,10 @@ describe("LayoutStore layout configs", () => {
         const dispose = autorun(() => values.push(layoutStore.hasPopoutWidget));
 
         changeModel({popout: {type: "window"}});
-        expect(layoutStore.hasPopoutWidget).toBe(true);
+        layoutStore.setLayoutToBeSaved("My layout");
+        layoutStore.saveLayout();
+        expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Cannot save layout while an image view is popped out. Please dock it first.");
         changeModel({});
-        expect(layoutStore.hasPopoutWidget).toBe(false);
 
         dispose();
         expect(values).toEqual([false, true, false]);

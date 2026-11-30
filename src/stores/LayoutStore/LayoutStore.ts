@@ -95,8 +95,8 @@ export class LayoutStore {
         if (!this.layoutModel) {
             return false;
         }
-        const currentModelJson = this.layoutModel.toJson();
-        return !!(currentModelJson.subLayouts && Object.values(currentModelJson.subLayouts).length > 0);
+        // The model always has the main layout. Each popout window adds one more layout.
+        return this.layoutModel.getLayouts().size > 1;
     }
 
     private clearCurrentLayout = () => {
@@ -165,7 +165,7 @@ export class LayoutStore {
             return !(dropInfo.className === "flexlayout__outline_rect_edge" && (dropInfo.location === DockLocation.TOP || dropInfo.location === DockLocation.BOTTOM));
         });
         orphanPvPreviews.forEach(id => nextLayoutModel.doAction(Actions.deleteTab(id)));
-        // The model calls its listeners after each action that changes it.
+        // The model calls its listeners after each action.
         nextLayoutModel.addChangeListener(this.countLayoutModelChange);
 
         this.layoutModel = nextLayoutModel;
