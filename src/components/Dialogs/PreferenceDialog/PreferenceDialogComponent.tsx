@@ -44,14 +44,6 @@ const SESSION_VALUE_TEXT = "From the workspace, for this session only";
 /** Marks a value that a workspace set for the session. */
 const SessionValueIcon = () => <Icon className="session-value-icon" icon="projects" intent={Intent.PRIMARY} size={12} />;
 
-/** Opens the popover of the marker with the keyboard, as a click does. */
-function handleMarkerKeyDown(event: React.KeyboardEvent<HTMLElement>) {
-    if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        event.currentTarget.click();
-    }
-}
-
 /** Marks a setting whose value a workspace set for the session. Its popover lets the user use their own value again. */
 const SessionValueMarker = ({keys}: {keys: PreferenceKeys[]}) => (
     <PopoverNext
@@ -63,7 +55,7 @@ const SessionValueMarker = ({keys}: {keys: PreferenceKeys[]}) => (
             </div>
         }
     >
-        <span className="session-value-marker" role="button" tabIndex={0} aria-label={SESSION_VALUE_TEXT} onKeyDown={handleMarkerKeyDown} data-testid="preference-dialog-session-marker">
+        <span className="session-value-marker" role="button" tabIndex={0} aria-label={SESSION_VALUE_TEXT} data-testid="preference-dialog-session-marker">
             <SessionValueIcon />
         </span>
     </PopoverNext>
@@ -1138,9 +1130,10 @@ export class PreferenceDialogComponent extends React.Component {
                                                 </div>
                                             }
                                         >
-                                            <a className="session-preferences-hidden" role="button" tabIndex={0} onKeyDown={handleMarkerKeyDown} data-testid="preference-dialog-session-hidden">
+                                            {/* A span, not a link, so that the popover opens it with Enter and Space. The popover leaves Enter on a link to the browser, and a link without an address does nothing. */}
+                                            <span className="session-preferences-hidden" role="button" tabIndex={0} data-testid="preference-dialog-session-hidden">
                                                 {hasMarkedValues ? `${hiddenSessionKeys.length} more in other widgets and dialogs` : `${hiddenSessionKeys.length} values`}
-                                            </a>
+                                            </span>
                                         </PopoverNext>
                                     </>
                                 )}

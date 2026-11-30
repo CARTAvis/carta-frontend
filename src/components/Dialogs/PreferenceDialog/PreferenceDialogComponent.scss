@@ -43,8 +43,18 @@
         color: currentColor;
     }
 
+    // Look like a link.
     .session-preferences-hidden {
         cursor: pointer;
+        color: $pt-link-color;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &.#{$ns}-dark .session-preferences-hidden {
+        color: $pt-dark-link-color;
     }
 
     .session-preferences-note > .#{$ns}-popover-target,
