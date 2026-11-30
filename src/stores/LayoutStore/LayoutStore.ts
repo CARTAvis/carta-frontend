@@ -95,7 +95,7 @@ export class LayoutStore {
         if (!this.layoutModel) {
             return false;
         }
-        // The model always has the main layout. Each popout window adds one more layout.
+        // The model always has the main layout. Each other layout, such as a popout window, adds one more.
         return this.layoutModel.getLayouts().size > 1;
     }
 

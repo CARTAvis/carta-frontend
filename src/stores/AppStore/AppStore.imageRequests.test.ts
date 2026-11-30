@@ -141,6 +141,19 @@ describe("AppStore requests that make moment and PV images", () => {
         expect(addFrame.mock.calls.map(call => call[1])).toEqual(["", ""]);
     });
 
+    test("save the folder of an opened image as the last used folder, and not the folder of a generated image", () => {
+        const saveFolder = jest.spyOn(appStore.fileBrowserStore, "saveStartingDirectory").mockImplementation(() => {});
+        const ack = (fileId: number, name: string) => ({fileId, fileInfo: {name}, fileInfoExtended: {width: 10, height: 10, dimensions: 2, depth: 1, stokes: 1}});
+
+        expect(appStore.addFrame(ack(31, "moment.fits"), "", false, "", true)).toBe(true);
+        expect(saveFolder).not.toHaveBeenCalled();
+
+        expect(appStore.addFrame(ack(32, "image.fits"), "some/folder", false, "")).toBe(true);
+        expect(saveFolder).toHaveBeenCalledWith("some/folder");
+
+        appStore.imageViewConfigStore.removeAllImages();
+    });
+
     test("throw an ImageRequestCancelledError when the user cancels a PV request that is asked to throw", async () => {
         // The backend answers a cancelled PV request with success false, so the request is rejected with the message.
         const cancellingFrame = frame as unknown as {isRequestPVCancelling: boolean};

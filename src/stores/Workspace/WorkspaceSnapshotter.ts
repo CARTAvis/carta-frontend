@@ -690,8 +690,7 @@ export class WorkspaceSnapshotter {
     /** How an image would have to be opened to bring it back. */
     private static imageSourceOf(frame: FrameStore): WorkspaceImageSource {
         const {directory} = frame.frameInfo;
-        // An image opened from the file browser has the HDU "" when the user chose none, and one opened
-        // otherwise has none. Save both alike.
+        // An image opened without an HDU has the HDU "". Leave it out, as a workspace that names no HDU does.
         const hdu = frame.frameInfo.hdu || undefined;
         const isLelExpr = frame.frameInfo.lelExpr;
         const name = frame.frameInfo.fileInfo.name;

@@ -717,7 +717,7 @@ export class AppStore {
      * @param directory - The path to the parent directory of the file.
      * @param isLelExpr - Whether the file is opened with an image arithmetic (CASA lattice expression) string.
      * @param hdu - The Header Data Unit (HDU) identifier of the file.
-     * @param isGenerated - Whether the frame is a generated in-memory image. Used for the telemetry message.
+     * @param isGenerated - Whether the frame is a generated in-memory image. Used for the telemetry message. A generated image has no folder, so its folder is not saved as the last used folder.
      * @param shouldSetAsActive - Whether the frame should be set as the active frame.
      * @param shouldUpdateStartingDirectory - Whether to update the starting directory in the file browser. Required for carta-python.
      * @returns Whether the frame was successfully added.

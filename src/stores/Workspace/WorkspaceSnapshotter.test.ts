@@ -1100,7 +1100,7 @@ describe("WorkspaceSnapshotter", () => {
         Object.assign(frame, {cursorInfo: {posImageSpace: {x: NaN, y: 4}}});
         expect(new WorkspaceSnapshotter().capture().workspace.cursor).toEqual({frozen: false});
 
-        // A restore puts the cursor back only on a saved image, such as not on a PV preview.
+        // A restore puts the cursor back only on a saved image. A PV preview is not saved.
         const preview = createFrame(5);
         Object.assign(preview, {cursorInfo: {posImageSpace: {x: 1, y: 2}}});
         Object.assign(appStore, {activeFrame: preview});

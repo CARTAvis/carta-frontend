@@ -25,7 +25,9 @@ import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, Dialo
 import {CompressionQuality, CursorPosition, Event, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
-import {clamp, getScalingParameterConfig, PARAMETERIZED_SCALINGS, SWATCH_COLORS} from "utilities";
+import {clamp, getScalingParameterConfig, SWATCH_COLORS} from "utilities";
+
+import {colormapSessionKeys, otherScalingParameterKeys, splitSessionKeys} from "./sessionValueKeys";
 
 import "./PreferenceDialogComponent.scss";
 
@@ -255,14 +257,9 @@ export class PreferenceDialogComponent extends React.Component {
                 title
             );
 
-        // The tab shows the parameter of the default scaling with its own label. The parameters of the
-        // other scalings take effect when the user picks their scaling, so mark them at the scaling.
-        const currentScalingKey = getScalingParameterConfig(preference.scaling)?.preferenceKey;
-        const otherScalingKeys = PARAMETERIZED_SCALINGS.map(scaling => getScalingParameterConfig(scaling)?.preferenceKey).filter((key): key is PreferenceKeys => key !== undefined && key !== currentScalingKey);
-        // The colors of a custom colormap matter only when the colormap is custom.
-        const customColormapKeys = [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START];
-        customColormapKeys.forEach(key => shownKeys.add(key));
-        const colormapKeys = preference.colormap === RenderConfigStore.COLOR_MAPS_CUSTOM ? [PreferenceKeys.RENDER_CONFIG_COLORMAP, ...customColormapKeys] : [PreferenceKeys.RENDER_CONFIG_COLORMAP];
+        // The tab shows the parameter of the default scaling with its own label.
+        const otherScalingKeys = otherScalingParameterKeys(preference.scaling);
+        const colormapKeys = colormapSessionKeys(preference.colormap === RenderConfigStore.COLOR_MAPS_CUSTOM);
 
         const globalPanel = (
             <React.Fragment>
@@ -339,7 +336,14 @@ export class PreferenceDialogComponent extends React.Component {
         const renderConfigPanel = (
             <React.Fragment>
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default scaling", PreferenceKeys.RENDER_CONFIG_SCALING, ...otherScalingKeys)}>
-                    <ScalingSelectComponent selectedItem={preference.scaling} onItemSelect={selected => preference.setPreference(PreferenceKeys.RENDER_CONFIG_SCALING, selected)} />
+                    <ScalingSelectComponent
+                        selectedItem={preference.scaling}
+                        onItemSelect={selected => {
+                            // The mark at the scaling also covers the parameters of the other scalings. Drop their workspace values too, as the mark says.
+                            preference.clearSessionValues(otherScalingKeys);
+                            preference.setPreference(PreferenceKeys.RENDER_CONFIG_SCALING, selected);
+                        }}
+                    />
                 </FormGroup>
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default colormap", ...colormapKeys)}>
                     <ColormapComponent
@@ -1077,7 +1081,7 @@ export class PreferenceDialogComponent extends React.Component {
         };
 
         // The values that a workspace set, which the tabs do not show, such as the settings of a widget.
-        const hiddenSessionKeys = [...preference.sessionPreferences.keys()].filter(key => !shownKeys.has(key));
+        const {hiddenKeys: hiddenSessionKeys, hasMarkedValues} = splitSessionKeys(preference.sessionPreferences.keys(), shownKeys);
 
         return (
             <DraggableDialogComponent
@@ -1114,7 +1118,13 @@ export class PreferenceDialogComponent extends React.Component {
                     {preference.hasSessionPreferences && (
                         <div className="session-preferences-note" data-testid="preference-dialog-session-note">
                             <span className="session-preferences-text">
-                                Values marked with <SessionValueIcon /> come from the workspace, for this session only, and are not saved as your preferences.
+                                {hasMarkedValues ? (
+                                    <>
+                                        Values marked with <SessionValueIcon /> come from the workspace, for this session only, and are not saved as your preferences.
+                                    </>
+                                ) : (
+                                    "Some values come from the workspace, for this session only, and are not saved as your preferences. They are in other widgets and dialogs:"
+                                )}
                                 {hiddenSessionKeys.length > 0 && (
                                     <>
                                         {" "}
@@ -1129,7 +1139,7 @@ export class PreferenceDialogComponent extends React.Component {
                                             }
                                         >
                                             <a className="session-preferences-hidden" role="button" tabIndex={0} onKeyDown={handleMarkerKeyDown} data-testid="preference-dialog-session-hidden">
-                                                {hiddenSessionKeys.length} more in other widgets and dialogs
+                                                {hasMarkedValues ? `${hiddenSessionKeys.length} more in other widgets and dialogs` : `${hiddenSessionKeys.length} values`}
                                             </a>
                                         </PopoverNext>
                                     </>
