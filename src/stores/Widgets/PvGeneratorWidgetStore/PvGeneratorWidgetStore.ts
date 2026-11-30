@@ -2,6 +2,7 @@ import type {OptionProps} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import {action, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 
+import {AppToaster, ErrorToast} from "components/Shared";
 import {PreferenceKeys, RegionId, RegionsType, type SpectralSystem, TelemetryAction} from "enums";
 import {
     type Persisted,
@@ -16,7 +17,7 @@ import {
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, restoreWorkspaceZoom, scaleFrameZoom} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {PV_DEFAULT_WIDTH} from "stores/ImageGeneration/ImageGenerationRequests";
+import {PV_DEFAULT_WIDTH, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {getFieldOfViewScale, isValidImageViewSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {length2D, toFixed} from "utilities";
 
@@ -305,6 +306,12 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                 // A flow is typed as the generator that it was written as, but it returns a promise.
                 previewRequest = AppStore.Instance.requestPreviewPV(requestMessage, frame, pvGeneratorId) as unknown as Promise<void>;
             } else {
+                // Check the request first, as AppStore.requestPV does. A request that cannot be made shows no progress dialog.
+                const problem = pvProblemOf(frame, settings.regionId, settings.spectralRange ?? undefined);
+                if (problem) {
+                    AppToaster.show(ErrorToast(`Cannot make the PV image: ${problem}.`));
+                    return undefined;
+                }
                 AppStore.Instance.requestPV(requestMessage, frame, this.shouldKeep);
                 const region = frame.getRegion(settings.regionId);
                 if (region) {

@@ -1,6 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
+import {AppToaster} from "components/Shared";
 import {FloatingObjzIndexManager} from "models/zindex/zindex";
 
 import {TelemetryService} from "../../../services";
@@ -72,6 +73,22 @@ describe("PvGeneratorWidgetStore on a nonlinear spectral axis", () => {
         expect(appStore.requestPV).not.toHaveBeenCalled();
         expect(appStore.requestPreviewPV).not.toHaveBeenCalled();
         expect(frame.setIsRequestingPV).not.toHaveBeenCalled();
+    });
+
+    test("shows an error and no progress dialog for a line that does not cross the image", () => {
+        const {store, appStore, frame} = createStore(false);
+        const region = frame.getRegion();
+        region.controlPoints = [
+            {x: 12, y: 12},
+            {x: 20, y: 20}
+        ];
+        const toast = jest.spyOn(AppToaster, "show").mockImplementation(() => Promise.resolve());
+
+        store.requestPV();
+
+        expect(appStore.requestPV).not.toHaveBeenCalled();
+        expect(frame.setIsRequestingPV).not.toHaveBeenCalled();
+        expect(toast).toHaveBeenCalledTimes(1);
     });
 });
 
