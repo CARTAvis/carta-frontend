@@ -2946,7 +2946,9 @@ export class AppStore {
                                 regionInfo.lineWidth ?? preferenceStore.regionLineWidth,
                                 regionInfo.dashes ?? [preferenceStore.regionDashLength],
                                 false,
-                                regionInfo.annotationStyles
+                                // The label offsets that a workspace saves for a compass are not offsets from the default places. CARTA did not use
+                                // them when it opened a workspace. Leave them out, so that the labels are at their default places, as before.
+                                regionInfo.type === CARTA.RegionType.ANNCOMPASS && regionInfo.annotationStyles ? _.omit(regionInfo.annotationStyles, ["northTextOffset", "eastTextOffset"]) : regionInfo.annotationStyles
                             );
                             if (region) {
                                 region.setLocked(regionInfo.locked ?? false);
