@@ -810,7 +810,8 @@ export class AppStore {
         }
 
         // A workspace restore does not change the preferences, so it does not save the folder of its images as the last used folder.
-        if (shouldUpdateStartingDirectory && !this.isLoadingWorkspace) {
+        // A generated image has no folder.
+        if (shouldUpdateStartingDirectory && !isGenerated && !this.isLoadingWorkspace) {
             this.fileBrowserStore.saveStartingDirectory(newFrame.frameInfo.directory);
         }
 
@@ -1733,7 +1734,7 @@ export class AppStore {
                 };
                 const moments = momentsMade(message.moments ?? [], ack.openFileAcks.length);
                 for (const [index, openFileAck] of ack.openFileAcks.entries()) {
-                    if (this.addFrame(CARTA.OpenFileAck.create(openFileAck), this.fileBrowserStore.startingDirectory ?? "", false, "", true)) {
+                    if (this.addFrame(CARTA.OpenFileAck.create(openFileAck), "", false, "", true)) {
                         this.fileCounter++;
                         const newMomentImage = this.frames.find(f => f.frameInfo.fileId === openFileAck.fileId);
                         if (!newMomentImage) {
@@ -1828,7 +1829,7 @@ export class AppStore {
             if (!ack.cancel && ack.openFileAck && !isStillWanted()) {
                 this.discardGeneratedImages([ack.openFileAck]);
             } else if (!ack.cancel && ack.openFileAck) {
-                if (this.addFrame(CARTA.OpenFileAck.create(ack.openFileAck), this.fileBrowserStore.startingDirectory ?? "", false, "", true)) {
+                if (this.addFrame(CARTA.OpenFileAck.create(ack.openFileAck), "", false, "", true)) {
                     this.fileCounter++;
                     const newPVImage = this.frames.find(f => f.frameInfo.fileId === ack.openFileAck.fileId);
                     if (newPVImage) {
@@ -1894,7 +1895,7 @@ export class AppStore {
                         // The initial next() function call executes the FrameStore.updatePreviewData until the first yield keyword
                         pvGeneratorWidgetStore.previewFrame.updatePreviewDataGenerator.next();
                     } else {
-                        const newFrame = this.addPreviewFrame(ack.previewData, this.fileBrowserStore.startingDirectory ?? "$BASE", "", message.fileId ?? undefined, pvGeneratorWidgetStore);
+                        const newFrame = this.addPreviewFrame(ack.previewData, "", "", message.fileId ?? undefined, pvGeneratorWidgetStore);
                         pvGeneratorWidgetStore.setPreviewFrame(newFrame ?? null);
                         pvGeneratorWidgetStore.setPvCutRegionId(message.regionId ?? null);
                         WidgetsStore.Instance.openPvPreviewViewer(id, pvGeneratorWidgetStore);
@@ -1994,7 +1995,7 @@ export class AppStore {
                     ack.log
                 );
                 if (ack.modelImage) {
-                    if (this.addFrame(CARTA.OpenFileAck.create(ack.modelImage), this.fileBrowserStore.startingDirectory ?? "", false, "", true)) {
+                    if (this.addFrame(CARTA.OpenFileAck.create(ack.modelImage), "", false, "", true)) {
                         this.fileCounter++;
                         const newModelFrame = this.getFrame(ack.modelImage.fileId);
                         if (newModelFrame) {
@@ -2010,7 +2011,7 @@ export class AppStore {
                     }
                 }
                 if (ack.residualImage) {
-                    if (this.addFrame(CARTA.OpenFileAck.create(ack.residualImage), this.fileBrowserStore.startingDirectory ?? "", false, "", true)) {
+                    if (this.addFrame(CARTA.OpenFileAck.create(ack.residualImage), "", false, "", true)) {
                         this.fileCounter++;
                         const newResidualFrame = this.getFrame(ack.residualImage.fileId);
                         if (newResidualFrame) {

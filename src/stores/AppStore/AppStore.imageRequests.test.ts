@@ -128,6 +128,19 @@ describe("AppStore requests that make moment and PV images", () => {
         );
     });
 
+    test("add moment and PV images with no folder, whatever folder the file browser shows", async () => {
+        jest.spyOn(appStore.fileBrowserStore, "startingDirectory", "get").mockReturnValue("some/folder");
+        const addFrame = jest.spyOn(appStore, "addFrame").mockReturnValue(false);
+        jest.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, openFileAcks: [{fileId: 8}]} as CARTA.MomentResponse.$Properties);
+        jest.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
+
+        await appStore.requestMoment(momentMessage, frame);
+        await appStore.requestPV(pvMessage, frame, true);
+
+        expect(addFrame).toHaveBeenCalledTimes(2);
+        expect(addFrame.mock.calls.map(call => call[1])).toEqual(["", ""]);
+    });
+
     test("throw an ImageRequestCancelledError when the user cancels a PV request that is asked to throw", async () => {
         // The backend answers a cancelled PV request with success false, so the request is rejected with the message.
         const cancellingFrame = frame as unknown as {isRequestPVCancelling: boolean};

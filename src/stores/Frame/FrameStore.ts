@@ -97,6 +97,7 @@ import {RegionSetStore} from "./Region/RegionSetStore";
 
 export interface FrameInfo {
     fileId: number;
+    /** The folder of the image file. It is empty for a generated image, which only the backend holds. */
     directory: string;
     lelExpr: boolean;
     hdu: string;
