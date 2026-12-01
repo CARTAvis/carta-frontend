@@ -532,6 +532,14 @@ describe("AppStore.saveWorkspace", () => {
             expect(appStore.alertStore.alertText).toBe("Deleting workspace test-workspace failed! The server is in read-only mode, so it cannot delete workspaces.");
         });
 
+        test("passes on the message of a controller's 400 in read-only mode, instead of blaming read-only mode", async () => {
+            runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
+            jest.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400, {status: "error", message: "Invalid workspace update"}));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server refused it: Invalid workspace update");
+        });
+
         test("says that a workspace is too large for the server, and how large it is", async () => {
             jest.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(413));
             const {workspace} = new WorkspaceSnapshotter().capture();

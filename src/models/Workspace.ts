@@ -63,7 +63,6 @@ export function describeNewerWorkspace(version: number): string {
     return `A newer version of CARTA saved this workspace, with workspace version ${version}. This version of CARTA reads workspace version ${WORKSPACE_VERSION}, so it may not restore every setting.`;
 }
 
-/** Thrown when a newer version of CARTA saved a workspace that this version cannot read. */
 /** A save or a delete of a workspace that the storage refused. The message says why, for the user. */
 export class WorkspaceWriteError extends Error {
     constructor(message: string) {
@@ -72,6 +71,7 @@ export class WorkspaceWriteError extends Error {
     }
 }
 
+/** Thrown when a newer version of CARTA saved a workspace that this version cannot read. */
 export class NewerWorkspaceError extends Error {
     constructor(public readonly version: number) {
         super(`A newer version of CARTA saved this workspace, with workspace version ${version}. This version of CARTA cannot read it.`);
@@ -700,6 +700,10 @@ export type WorkspaceCatalogSource = WorkspaceCatalogFileSource | WorkspaceCatal
 export interface WorkspaceCatalogSelection {
     /** The selected rows, by their index in the catalog data. A restore applies the saved table settings first, so that the same rows get the same indices. */
     rowRanges: [number, number][];
+    /** The columns that `contentHash` is taken over. */
+    columns?: string[];
+    /** A fingerprint of the rows up to the last selected row. A restore that finds other rows there does not select any. */
+    contentHash?: string;
     isShowingSelectedData?: boolean;
 }
 

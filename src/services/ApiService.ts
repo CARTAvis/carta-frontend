@@ -693,7 +693,7 @@ export class ApiService {
                 return {...workspace, editable: res.data?.workspace?.editable, name: workspaceName};
             } catch (err) {
                 console.error(err);
-                throw new WorkspaceWriteError(ApiService.workspaceWriteFailure(err, "save", JSON.stringify(body).length));
+                throw new WorkspaceWriteError(ApiService.workspaceWriteFailure(err, "save", new Blob([JSON.stringify(body)]).size));
             }
         } else {
             try {
@@ -723,11 +723,11 @@ export class ApiService {
             return `The workspace is too large for the server${megabytes}.`;
         }
         // A backend in read-only mode refuses writes to the workspaces that it keeps, with a status
-        // of 400 and no message.
-        if (status === 400 && AppStore.Instance.isReadOnly) {
+        // of 400 and no message. A controller gives a message with its 400.
+        const message = err.response.data?.message;
+        if (status === 400 && AppStore.Instance.isReadOnly && !message) {
             return `The server is in read-only mode, so it cannot ${action} workspaces.`;
         }
-        const message = err.response.data?.message;
         return typeof message === "string" && message ? `The server refused it: ${message}` : `The server refused it (HTTP ${status}).`;
     }
 

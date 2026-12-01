@@ -2,11 +2,13 @@ import {CARTA} from "carta-protobuf";
 
 import {CatalogDatabase, DialogId, type HipsCoord, type HipsProjection, ImageType, RegionId, RegionOpacity, WORKSPACE_DIALOG_TABS, WORKSPACE_DIALOGS, WorkspaceItemKind} from "enums";
 import {
+    type AbstractCatalogProfileStore,
     CARTA_INFO,
     type Point2D,
     type Workspace,
     WORKSPACE_VERSION,
     type WorkspaceCatalog,
+    type WorkspaceCatalogSelection,
     type WorkspaceCatalogSource,
     type WorkspaceColorBlending,
     type WorkspaceContourDialogSettings,
@@ -23,7 +25,7 @@ import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryS
 import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
-import {hashCatalogContent, toRowRanges} from "utilities";
+import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, toRowRanges} from "utilities";
 
 /** What a capture produced, and what it could not take with it. */
 export interface WorkspaceSnapshot {
@@ -749,6 +751,17 @@ export class WorkspaceSnapshotter {
     }
 
     /** Stage 3: every loaded catalog, with the image it is overlaid on and how it is drawn. */
+    /**
+     * Returns a fingerprint of the rows up to the last selected row, so that a restore can tell
+     * whether they are still the same rows. It is taken over the columns that hold all those rows.
+     */
+    private fingerprintSelection(profileStore: AbstractCatalogProfileStore, rowRanges: [number, number][]): Pick<WorkspaceCatalogSelection, "columns" | "contentHash"> {
+        const rowCount = rowRanges.length ? rowRanges[rowRanges.length - 1][1] + 1 : 0;
+        const columns = rowCount ? catalogColumnsHolding(profileStore.catalogHeader, profileStore.rows.data, rowCount) : [];
+        const contentHash = columns.length ? hashCatalogRows(profileStore.catalogHeader, profileStore.rows.data, columns, rowCount) : undefined;
+        return contentHash ? {columns, contentHash} : {};
+    }
+
     private captureCatalogs(): void {
         const catalogs: WorkspaceCatalog[] = [];
         this.savedSelectionRuns = 0;
@@ -812,7 +825,7 @@ export class WorkspaceSnapshotter {
             if (this.isCheckOnly) {
                 return;
             }
-            const selection = isSelectionTooLarge ? undefined : {rowRanges, isShowingSelectedData: displayStore?.isShowingSelectedData || undefined};
+            const selection = isSelectionTooLarge ? undefined : {rowRanges, ...this.fingerprintSelection(profileStore, rowRanges), isShowingSelectedData: displayStore?.isShowingSelectedData || undefined};
 
             catalogs.push({
                 id: workspaceCatalogId,

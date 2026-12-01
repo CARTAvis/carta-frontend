@@ -43,6 +43,7 @@ import {
     WorkspaceRestorer
 } from "stores";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
+import {hashCatalogRows} from "utilities";
 
 /** The parts of the render config of an image that the restorer uses. The progress of the cube histogram is observable, as in the real store. */
 function createRenderConfig() {
@@ -1594,6 +1595,26 @@ describe("WorkspaceRestorer", () => {
 
         expect(await restore(createWorkspace({catalogs: [{...CATALOG, selection: {rowRanges: [[3, 6]]}}]}))).toEqual(["Restored 2 of 4 selected rows of the catalog sources.vot; the other rows are no longer available"]);
         expect(profileStore.setSelectedPointIndices).toHaveBeenCalledWith([3, 4], false);
+    });
+
+    test("does not select rows when the rows up to the last selected one have changed", async () => {
+        const {profileStore, displayStore} = createSession();
+        const selection = {rowRanges: [[1, 1]] as [number, number][], columns: ["Name"], contentHash: hashCatalogRows(profileStore.catalogHeader as any, profileStore.rows.data as any, ["Name"], 2)};
+        profileStore.rows.data.get(0)!.data[1] = "changed";
+
+        expect(await restore(createWorkspace({catalogs: [{...CATALOG, selection: {...selection, isShowingSelectedData: true}}]}))).toEqual([
+            "Could not restore the selected rows of the catalog sources.vot: the rows of the catalog have changed"
+        ]);
+        expect(profileStore.setSelectedPointIndices).not.toHaveBeenCalled();
+        expect(displayStore.setShowSelectedData).toHaveBeenCalledWith(false);
+    });
+
+    test("selects the rows when the rows up to the last selected one are the same", async () => {
+        const {profileStore} = createSession();
+        const selection = {rowRanges: [[1, 1]] as [number, number][], columns: ["Name"], contentHash: hashCatalogRows(profileStore.catalogHeader as any, profileStore.rows.data as any, ["Name"], 2)};
+
+        expect(await restore(createWorkspace({catalogs: [{...CATALOG, selection}]}))).toEqual([]);
+        expect(profileStore.setSelectedPointIndices).toHaveBeenCalledWith([1], false);
     });
 
     test("reports selected rows that did not finish loading", async () => {

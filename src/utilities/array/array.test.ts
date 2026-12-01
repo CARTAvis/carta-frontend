@@ -100,6 +100,16 @@ describe("row ranges", () => {
         expect(countRowRanges([[3, 6]])).toBe(4);
     });
 
+    test("counts a row in two runs once", () => {
+        const ranges = [
+            [4, 8],
+            [0, 5],
+            [9, 9]
+        ];
+        expect(fromRowRanges(ranges, 20)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        expect(countRowRanges(ranges)).toBe(10);
+    });
+
     test("leaves out runs that are not valid", () => {
         const ranges = [[2, 1], [1], [-1, 0], [0.5, 2], "0", [4, 4]];
         expect(fromRowRanges(ranges, 10)).toEqual([4]);

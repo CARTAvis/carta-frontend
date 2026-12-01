@@ -79,7 +79,7 @@ import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitForStableSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice, type WorkspaceRecoveryItem, WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
-import {awaited, awaitedFlow, clamp, countRowRanges, fromRowRanges, hashCatalogContent, isValidRedshift} from "utilities";
+import {awaited, awaitedFlow, clamp, countRowRanges, fromRowRanges, hashCatalogContent, hashCatalogRows, isValidRedshift} from "utilities";
 
 /** Returns the host of a URL, such as "simbad.u-strasbg.fr", or the whole URL when it cannot be parsed. */
 function hostOf(url: string): string {
@@ -3049,6 +3049,14 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         const loadedRows = Math.max(0, ...[...profileStore.rows.data.values()].map(column => column?.data?.length ?? 0));
         if (loadedRows < requiredRows) {
             this.report(WorkspaceItemKind.CatalogSelection, description, `Could not restore the selected rows of the catalog ${description}: the rows were not fully loaded`);
+            displayStore?.setShowSelectedData(false);
+            return;
+        }
+        // The rows up to the last selected row must still be the rows that were saved. Otherwise the
+        // same indices would select other sources.
+        const {columns, contentHash} = catalogInfo.selection;
+        if (contentHash !== undefined && (!columns || hashCatalogRows(profileStore.catalogHeader, profileStore.rows.data, columns, savedRows) !== contentHash)) {
+            this.report(WorkspaceItemKind.CatalogSelection, description, `Could not restore the selected rows of the catalog ${description}: the rows of the catalog have changed`);
             displayStore?.setShowSelectedData(false);
             return;
         }

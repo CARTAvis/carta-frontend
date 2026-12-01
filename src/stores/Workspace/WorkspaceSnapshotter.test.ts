@@ -378,7 +378,7 @@ describe("WorkspaceSnapshotter", () => {
         const {workspace, issues} = new WorkspaceSnapshotter().capture();
 
         expect(issues).toEqual([]);
-        expect(workspace.catalogs?.[0].selection).toEqual({rowRanges: [[1, 1]], isShowingSelectedData: true});
+        expect(workspace.catalogs?.[0].selection).toEqual({rowRanges: [[1, 1]], columns: ["Name"], contentHash: expect.any(String), isShowingSelectedData: true});
     });
 
     test("captures the same workspace twice in a row, so that the check of the Workspace dialog leaves the session as it was", () => {

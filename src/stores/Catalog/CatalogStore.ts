@@ -714,6 +714,8 @@ export class CatalogStore {
             this.clearImageCoordsData(catalogFileId);
         }
 
+        // The columns that the fingerprint of the selection is taken over, which the table may not show.
+        const selectionColumnIndices = (selection?.columns ?? []).map(columnName => profileStore.catalogControlHeader.get(columnName)?.columnIndex).filter((columnIndex): columnIndex is number => columnIndex !== undefined);
         const rowLimit = profileStore.rows.rowLimit;
         let minRows = 0;
         if (selection) {
@@ -733,7 +735,7 @@ export class CatalogStore {
         }
         // Only a file catalog gets this far, and only its streaming rows are restored this way.
         const request = (profileStore as CatalogProfileStore).rows.restore({
-            columnIndices: profileStore.columnIndices,
+            columnIndices: [...new Set([...profileStore.columnIndices, ...selectionColumnIndices])],
             minRows,
             isForOverlay: !!overlay
         });

@@ -143,29 +143,41 @@ export function toRowRanges(rows: readonly number[]): [number, number][] {
 }
 
 /**
- * Returns the rows of runs that `toRowRanges` made, in increasing order. Rows from `rowCount` on are
- * left out, and so is a run that is not two integers of 0 or more with the first not after the last.
+ * Returns the valid runs in increasing order, with runs that overlap or touch joined into one. A
+ * valid run is two integers of 0 or more, with the first not after the last.
  */
-export function fromRowRanges(ranges: unknown, rowCount: number): number[] {
+function mergeRowRanges(ranges: unknown): [number, number][] {
     if (!Array.isArray(ranges)) {
         return [];
     }
-    const rows = new Set<number>();
-    for (const range of ranges) {
-        if (!Array.isArray(range) || range.length !== 2 || !range.every(row => Number.isInteger(row) && row >= 0) || range[0] > range[1]) {
-            continue;
-        }
-        for (let row = range[0]; row <= Math.min(range[1], rowCount - 1); row++) {
-            rows.add(row);
+    const valid = ranges.filter((range): range is [number, number] => Array.isArray(range) && range.length === 2 && range.every(row => Number.isInteger(row) && row >= 0) && range[0] <= range[1]);
+    const merged: [number, number][] = [];
+    for (const [first, last] of [...valid].sort((a, b) => a[0] - b[0])) {
+        const previous = merged[merged.length - 1];
+        if (previous && first <= previous[1] + 1) {
+            previous[1] = Math.max(previous[1], last);
+        } else {
+            merged.push([first, last]);
         }
     }
-    return [...rows].sort((a, b) => a - b);
+    return merged;
 }
 
-/** Returns the number of rows in runs that `toRowRanges` made. A run that `fromRowRanges` leaves out is not counted. */
-export function countRowRanges(ranges: unknown): number {
-    if (!Array.isArray(ranges)) {
-        return 0;
+/**
+ * Returns the rows of runs that `toRowRanges` made, in increasing order. Rows from `rowCount` on are
+ * left out, and so is a run that is not valid.
+ */
+export function fromRowRanges(ranges: unknown, rowCount: number): number[] {
+    const rows: number[] = [];
+    for (const [first, last] of mergeRowRanges(ranges)) {
+        for (let row = first; row <= Math.min(last, rowCount - 1); row++) {
+            rows.push(row);
+        }
     }
-    return ranges.reduce((count: number, range) => (Array.isArray(range) && range.length === 2 && range.every(row => Number.isInteger(row) && row >= 0) && range[0] <= range[1] ? count + range[1] - range[0] + 1 : count), 0);
+    return rows;
+}
+
+/** Returns the number of rows in runs that `toRowRanges` made. A row in two runs is counted once, and a run that is not valid is not counted. */
+export function countRowRanges(ranges: unknown): number {
+    return mergeRowRanges(ranges).reduce((count, [first, last]) => count + last - first + 1, 0);
 }

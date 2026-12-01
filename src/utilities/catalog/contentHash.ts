@@ -90,6 +90,43 @@ export function hashCatalogContent(catalogHeader: Array<CARTA.CatalogHeader>, ca
     return hash.digest;
 }
 
+/**
+ * A short digest of the first rows of some columns of a catalog. A workspace saves it with a row
+ * selection, so that a restore can tell whether the rows up to the last selected row are still the
+ * same rows.
+ *
+ * @param columnNames - the columns to take, by name.
+ * @param rowCount - the number of rows to take, from the first row.
+ * @returns the digest, or undefined when a column is missing or holds fewer rows.
+ */
+export function hashCatalogRows(catalogHeader: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, columnNames: string[], rowCount: number): string | undefined {
+    const hash = new ContentHash();
+    hash.addNumber(rowCount);
+    for (const name of [...columnNames].sort(compareColumnNames)) {
+        const header = catalogHeader.find(candidate => candidate.name === name);
+        const data = header ? (catalogData.get(header.columnIndex)?.data as ArrayLike<string | number | boolean | null | undefined> | null | undefined) : undefined;
+        if (!data || data.length < rowCount) {
+            return undefined;
+        }
+        hash.add(name);
+        for (let i = 0; i < rowCount; i++) {
+            const value = data[i];
+            if (typeof value === "number") {
+                hash.addNumber(value);
+            } else {
+                hash.add(value === null || value === undefined ? "" : String(value));
+            }
+        }
+    }
+    return hash.digest;
+}
+
+/** Returns the names of the columns that hold at least `rowCount` rows, in name order. */
+export function catalogColumnsHolding(catalogHeader: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, rowCount: number): string[] {
+    const names = catalogHeader.filter(header => !!header.name && (catalogData.get(header.columnIndex)?.data?.length ?? 0) >= rowCount).map(header => header.name as string);
+    return [...new Set(names)].sort(compareColumnNames);
+}
+
 function compareColumnNames(a: string, b: string): number {
     return a < b ? -1 : a > b ? 1 : 0;
 }

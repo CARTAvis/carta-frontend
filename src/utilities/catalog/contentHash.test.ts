@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 
 import {type ProcessedColumnData} from "../Processed/Processed";
 
-import {hashCatalogContent} from "./contentHash";
+import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows} from "./contentHash";
 
 describe("hashCatalogContent", () => {
     const headers = ["RA", "DEC", "NAME"].map((name, index) => new CARTA.CatalogHeader({columnIndex: index, dataType: index < 2 ? CARTA.ColumnType.Double : CARTA.ColumnType.String, name}));
@@ -80,5 +80,22 @@ describe("hashCatalogContent", () => {
         const second = hashCatalogContent(headers, catalogData([1, 2], [3, 4], ["a", "bc"]));
 
         expect(first).not.toBe(second);
+    });
+
+    test("fingerprints the first rows of some columns, and tells other rows apart", () => {
+        const data = catalogData([1, 2, 3], [4, 5, 6], ["a", "b"]);
+        const fingerprint = hashCatalogRows(headers, data, ["RA", "DEC"], 2);
+
+        expect(fingerprint).toBeDefined();
+        expect(hashCatalogRows(headers, catalogData([1, 2, 9], [4, 5, 9], []), ["DEC", "RA"], 2)).toBe(fingerprint);
+        expect(hashCatalogRows(headers, catalogData([2, 1, 3], [5, 4, 6], []), ["RA", "DEC"], 2)).not.toBe(fingerprint);
+    });
+
+    test("cannot fingerprint a column that is missing or holds fewer rows", () => {
+        const data = catalogData([1, 2, 3], [4, 5, 6], ["a"]);
+
+        expect(hashCatalogRows(headers, data, ["NAME"], 2)).toBeUndefined();
+        expect(hashCatalogRows(headers, data, ["Missing"], 1)).toBeUndefined();
+        expect(catalogColumnsHolding(headers, data, 2)).toEqual(["DEC", "RA"]);
     });
 });
