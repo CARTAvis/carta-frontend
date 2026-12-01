@@ -36,7 +36,8 @@ import {
     type Workspace,
     WorkspaceConfig,
     type WorkspaceFile,
-    type WorkspaceIssue
+    type WorkspaceIssue,
+    WorkspaceWriteError
 } from "models";
 import {ApiService, BackendService, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
 import {
@@ -197,8 +198,8 @@ export type WorkspaceSourceWriteResult =
     | {state: "earlier-version"}
     /** The stored workspace no longer has the sources that the changes start from. */
     | {state: "outdated"}
-    /** The workspace could not be read or written. */
-    | {state: "failed"};
+    /** The workspace could not be read or written. `reason` says why the storage refused the write, when it did. */
+    | {state: "failed"; reason?: string};
 
 /**
  * Tells the user how writing new locations to a workspace ended.
@@ -217,7 +218,7 @@ export function showSourceWriteToast(result: WorkspaceSourceWriteResult, name: s
             AppToaster.show({icon: "warning-sign", message: `Workspace "${name}" was saved again after it was ${since}, so the new locations were not saved in it`, intent: "warning", timeout: 5000});
             break;
         default:
-            AppToaster.show({icon: "warning-sign", message: `Could not save the new locations in workspace "${name}"`, intent: "danger", timeout: 3000});
+            AppToaster.show({icon: "warning-sign", message: `Could not save the new locations in workspace "${name}"${result.reason ? `. ${result.reason}` : ""}`, intent: "danger", timeout: result.reason ? 6000 : 3000});
     }
 }
 
@@ -3164,7 +3165,7 @@ export class AppStore {
     public *writeBackRepointedLocations() {
         const report = this.workspaceRestoreReport;
         const storedName = report?.storedName;
-        if (!report?.repointed || storedName === undefined || this.workspaceWriteBack !== "none" || this.isReadOnly) {
+        if (!report?.repointed || storedName === undefined || this.workspaceWriteBack !== "none") {
             return false;
         }
         // Change the state only while the report that started the write is still shown. A later
@@ -3190,9 +3191,6 @@ export class AppStore {
      * restore reads.
      */
     public writeWorkspaceSourceChanges = async (storedName: string, changes: WorkspaceSourceChanges): Promise<WorkspaceSourceWriteResult> => {
-        if (this.isReadOnly) {
-            return {state: "failed"};
-        }
         try {
             // Read the workspace as it is stored. The form that a restore reads is upgraded. If that
             // form were written back, the write would change more than the sources.
@@ -3220,6 +3218,9 @@ export class AppStore {
             return {state: "written", workspace};
         } catch (err) {
             console.error(err);
+            if (err instanceof WorkspaceWriteError) {
+                return {state: "failed", reason: err.message};
+            }
             return {state: "failed"};
         }
     };
@@ -3275,10 +3276,6 @@ export class AppStore {
      * Workspace dialog shows the reason before the user saves.
      */
     @computed get workspaceSaveBlocker(): string | undefined {
-        if (this.isReadOnly) {
-            return "Cannot save workspace in read-only mode.";
-        }
-
         if (this.layoutStore?.hasPopoutWidget) {
             return "Cannot save workspace while an image view is popped out. Please dock it first.";
         }
@@ -3366,10 +3363,9 @@ export class AppStore {
      * one alert for the workspaces that could not be deleted.
      */
     async deleteWorkspaces(names: string[]) {
-        if (this.isReadOnly) {
-            return;
-        }
         const failed: string[] = [];
+        // The reason that the storage gave for the first refused delete. The others usually fail for the same reason.
+        let reason: string | undefined;
         for (const name of names) {
             try {
                 if (!(await this.apiService.clearWorkspace(name))) {
@@ -3378,6 +3374,9 @@ export class AppStore {
             } catch (err) {
                 console.error(err);
                 failed.push(name);
+                if (err instanceof WorkspaceWriteError) {
+                    reason ??= err.message;
+                }
             }
         }
         const deletedCount = names.length - failed.length;
@@ -3386,7 +3385,7 @@ export class AppStore {
             AppToaster.show(SuccessToast("console", text, SnippetStore.TOASTER_TIMEOUT));
         }
         if (failed.length) {
-            AlertStore.Instance.showAlert(`Deleting workspace${failed.length === 1 ? "" : "s"} ${failed.join(", ")} failed!`);
+            AlertStore.Instance.showAlert(`Deleting workspace${failed.length === 1 ? "" : "s"} ${failed.join(", ")} failed!${reason ? ` ${reason}` : ""}`);
         }
     }
 

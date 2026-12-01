@@ -8,7 +8,7 @@ import moment from "moment/moment";
 
 import {DraggableDialogComponent} from "components/Dialogs";
 import {DialogId, HelpType, WorkspaceDialogMode} from "enums";
-import {NewerWorkspaceError, type Workspace, type WorkspaceIssue, type WorkspaceListItem} from "models";
+import {NewerWorkspaceError, type Workspace, type WorkspaceIssue, type WorkspaceListItem, WorkspaceWriteError} from "models";
 import {AppStore} from "stores";
 import {WorkspacePreflightStore} from "stores/Workspace/WorkspacePreflightStore";
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
@@ -135,7 +135,7 @@ export const WorkspaceDialogComponent = observer(() => {
                 setReadErrorMessage(errorMessage);
                 return;
             }
-            const store = new WorkspacePreflightStore(entry.name, workspace, workspace.editable !== false && !appStore.isReadOnly);
+            const store = new WorkspacePreflightStore(entry.name, workspace, workspace.editable !== false);
             setPreflight(store);
             if (appStore.dialogStore.workspaceDialogMode === WorkspaceDialogMode.Open) {
                 store.check();
@@ -159,6 +159,7 @@ export const WorkspaceDialogComponent = observer(() => {
             }
 
             setIsFetching(true);
+            let reason: string | undefined;
             try {
                 const res = await appStore.saveWorkspace(name);
                 if (res) {
@@ -168,8 +169,11 @@ export const WorkspaceDialogComponent = observer(() => {
                 }
             } catch (err) {
                 console.error(err);
+                if (err instanceof WorkspaceWriteError) {
+                    reason = err.message;
+                }
             }
-            AppToaster.show(ErrorToast("Error saving workspace"));
+            AppToaster.show(ErrorToast(reason ? `Error saving workspace. ${reason}` : "Error saving workspace"));
             setIsFetching(false);
         },
         [appStore, handleCloseClicked, workspaceList]
@@ -439,7 +443,7 @@ export const WorkspaceDialogComponent = observer(() => {
             <div className={Classes.DIALOG_FOOTER}>
                 <div className={Classes.DIALOG_FOOTER_ACTIONS}>
                     {isOpenMode && checkedPreflight && <WorkspaceSaveChanges preflight={checkedPreflight} onSaved={fetchWorkspaces} />}
-                    <AnchorButton intent={Intent.DANGER} icon="trash" onClick={handleDeleteClicked} text="Delete" disabled={isFetching || !hasSelection || appStore.isReadOnly} />
+                    <AnchorButton intent={Intent.DANGER} icon="trash" onClick={handleDeleteClicked} text="Delete" disabled={isFetching || !hasSelection} />
                     {isOpenMode && checkedPreflight && hasSelection && <WorkspaceOpenInWindow preflight={checkedPreflight} isDisabled={isFetching} onOpened={handleCloseClicked} />}
                     {mode === WorkspaceDialogMode.Save ? (
                         <AnchorButton intent={Intent.PRIMARY} onClick={handleSaveClicked} text={saveText} disabled={isFetching || !workspaceName.trim() || !isSaveCheckDone} data-testid="workspace-save-button" />

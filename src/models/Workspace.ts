@@ -64,6 +64,14 @@ export function describeNewerWorkspace(version: number): string {
 }
 
 /** Thrown when a newer version of CARTA saved a workspace that this version cannot read. */
+/** A save or a delete of a workspace that the storage refused. The message says why, for the user. */
+export class WorkspaceWriteError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "WorkspaceWriteError";
+    }
+}
+
 export class NewerWorkspaceError extends Error {
     constructor(public readonly version: number) {
         super(`A newer version of CARTA saved this workspace, with workspace version ${version}. This version of CARTA cannot read it.`);

@@ -1,11 +1,11 @@
 import Ajv from "ajv";
-import axios, {type AxiosInstance} from "axios";
+import axios, {type AxiosInstance, isAxiosError} from "axios";
 import {action, computed, makeObservable, observable} from "mobx";
 import tinycolor from "tinycolor2";
 
 import {AppToaster} from "components/Shared";
 import {ConvertToGB, FrameScaling, LegacyASTColor, PreferenceKeys} from "enums";
-import {LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, type Workspace, WorkspaceConfig, type WorkspaceListItem} from "models";
+import {LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, type Workspace, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
 import {AppStore} from "stores";
 import {sanitizeScalingParameter} from "utilities/scaling/scaling";
 
@@ -682,23 +682,18 @@ export class ApiService {
             console.error("Workspace validation failed:", ApiService.workspaceValidator.errors);
             return undefined;
         }
-        // The frontend may keep workspaces where the backend cannot refuse a write, such as in the
-        // browser storage. So the frontend refuses it in read-only mode.
-        if (AppStore.Instance.isReadOnly) {
-            console.error("Saving workspace is not allowed in read-only mode");
-            return undefined;
-        }
         if (ApiService.runtimeConfig.apiAddress) {
+            const body = {workspaceName, workspace};
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace`;
-                const res = await this.axiosInstance.put(url, {workspaceName, workspace});
+                const res = await this.axiosInstance.put(url, body);
                 if (res.data?.workspace?.id) {
                     workspace.id = res.data?.workspace?.id;
                 }
                 return {...workspace, editable: res.data?.workspace?.editable, name: workspaceName};
             } catch (err) {
                 console.error(err);
-                return undefined;
+                throw new WorkspaceWriteError(ApiService.workspaceWriteFailure(err, "save", JSON.stringify(body).length));
             }
         } else {
             try {
@@ -708,10 +703,33 @@ export class ApiService {
                 return workspace;
             } catch (err) {
                 console.error(err);
-                return undefined;
+                throw new WorkspaceWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
             }
         }
     };
+
+    /**
+     * Returns why the server refused to save or delete a workspace, for the user.
+     *
+     * @param size - the size of the request, in bytes. A save that is too large says it.
+     */
+    private static workspaceWriteFailure(err: unknown, action: "save" | "delete", size?: number): string {
+        if (!isAxiosError(err) || !err.response) {
+            return "The server could not be reached.";
+        }
+        const status = err.response.status;
+        if (status === 413) {
+            const megabytes = size === undefined ? "" : ` (${(size / 1024 / 1024).toFixed(1)} MB)`;
+            return `The workspace is too large for the server${megabytes}.`;
+        }
+        // A backend in read-only mode refuses writes to the workspaces that it keeps, with a status
+        // of 400 and no message.
+        if (status === 400 && AppStore.Instance.isReadOnly) {
+            return `The server is in read-only mode, so it cannot ${action} workspaces.`;
+        }
+        const message = err.response.data?.message;
+        return typeof message === "string" && message ? `The server refused it: ${message}` : `The server refused it (HTTP ${status}).`;
+    }
 
     public getSharedWorkspaceKey = async (workspaceId: string): Promise<string | undefined> => {
         if (ApiService.runtimeConfig.apiAddress) {
@@ -729,10 +747,6 @@ export class ApiService {
     };
 
     public clearWorkspace = async (workspaceName: string) => {
-        if (AppStore.Instance.isReadOnly) {
-            console.error("Deleting workspace is not allowed in read-only mode");
-            return false;
-        }
         if (ApiService.runtimeConfig.apiAddress) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace`;
@@ -740,7 +754,7 @@ export class ApiService {
                 return response?.data?.success;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new WorkspaceWriteError(ApiService.workspaceWriteFailure(err, "delete"));
             }
         } else {
             try {
