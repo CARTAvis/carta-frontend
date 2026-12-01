@@ -136,11 +136,11 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Checkout carta-python compatibility branch
+      - name: Checkout carta-python
         uses: actions/checkout@v6
         with:
           repository: CARTAvis/carta-python
-          ref: zhenkai/157_validate_enums
+          ref: dev
           path: carta-python
 
       - name: Install uv and set Python version
