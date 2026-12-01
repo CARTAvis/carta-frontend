@@ -378,8 +378,7 @@ describe("WorkspaceSnapshotter", () => {
         const {workspace, issues} = new WorkspaceSnapshotter().capture();
 
         expect(issues).toEqual([]);
-        expect(workspace.catalogs?.[0].selection).toMatchObject({columns: ["Name"], isShowingSelectedData: true});
-        expect(workspace.catalogs?.[0].selection?.rowHashes).toHaveLength(1);
+        expect(workspace.catalogs?.[0].selection).toEqual({rowRanges: [[1, 1]], isShowingSelectedData: true});
     });
 
     test("captures the same workspace twice in a row, so that the check of the Workspace dialog leaves the session as it was", () => {
@@ -393,16 +392,27 @@ describe("WorkspaceSnapshotter", () => {
         expect(second.issues).toEqual(first.issues);
     });
 
-    test("leaves out a selection of more rows than a workspace keeps, and says so", () => {
+    test("saves consecutive selected rows as one run, however many there are", () => {
+        const {profileStore} = createSession();
+        profileStore.selectedPointIndices = Array.from({length: WorkspaceSnapshotter.MAX_SAVED_SELECTION_RUNS * 2}, (_, index) => index);
+
+        const {workspace, issues} = new WorkspaceSnapshotter().capture();
+
+        expect(issues).toEqual([]);
+        expect(workspace.catalogs?.[0].selection?.rowRanges).toEqual([[0, WorkspaceSnapshotter.MAX_SAVED_SELECTION_RUNS * 2 - 1]]);
+    });
+
+    test("leaves out a selection of more runs of rows than a workspace keeps, and says so", () => {
         const {profileStore, displayStore} = createSession();
-        profileStore.selectedPointIndices = Array.from({length: WorkspaceSnapshotter.MAX_SAVED_SELECTED_ROWS + 1}, (_, index) => index);
+        // Every other row, so that each selected row is a run of its own.
+        profileStore.selectedPointIndices = Array.from({length: WorkspaceSnapshotter.MAX_SAVED_SELECTION_RUNS + 1}, (_, index) => index * 2);
         displayStore.isShowingSelectedData = true;
 
         const {workspace, issues} = new WorkspaceSnapshotter().capture();
 
         expect(workspace.catalogs?.[0].selection).toBeUndefined();
-        expect(issues).toEqual([expect.objectContaining({kind: WorkspaceItemKind.CatalogSelection, message: expect.stringContaining(`${WorkspaceSnapshotter.MAX_SAVED_SELECTED_ROWS + 1} rows are selected`)})]);
-        // The check of the Workspace dialog finds the same issue, without the fingerprints of the rows.
+        expect(issues).toEqual([expect.objectContaining({kind: WorkspaceItemKind.CatalogSelection, message: expect.stringContaining("runs of consecutive rows")})]);
+        // The check of the Workspace dialog finds the same issue.
         expect(new WorkspaceSnapshotter().findIssues()).toEqual(issues);
     });
 

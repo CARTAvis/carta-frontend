@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 
 import {type ProcessedColumnData} from "../Processed/Processed";
 
-import {fingerprintCatalogSelection, hashCatalogContent, resolveCatalogSelection} from "./contentHash";
+import {hashCatalogContent} from "./contentHash";
 
 describe("hashCatalogContent", () => {
     const headers = ["RA", "DEC", "NAME"].map((name, index) => new CARTA.CatalogHeader({columnIndex: index, dataType: index < 2 ? CARTA.ColumnType.Double : CARTA.ColumnType.String, name}));
@@ -80,53 +80,5 @@ describe("hashCatalogContent", () => {
         const second = hashCatalogContent(headers, catalogData([1, 2], [3, 4], ["a", "bc"]));
 
         expect(first).not.toBe(second);
-    });
-
-    test("resolves selected rows after their indices change", () => {
-        const selection = fingerprintCatalogSelection(headers, catalogData([1, 2], [3, 4], ["a", "b"]), [0]);
-
-        expect(resolveCatalogSelection(headers, catalogData([2, 1], [4, 3], ["b", "a"]), selection!)).toEqual([1]);
-    });
-
-    test("does not reuse an index when the selected row content changes", () => {
-        const selection = fingerprintCatalogSelection(headers, catalogData([1, 2], [3, 4], ["a", "b"]), [0]);
-
-        expect(resolveCatalogSelection(headers, catalogData([9, 2], [8, 4], ["z", "b"]), selection!)).toEqual([]);
-    });
-
-    test("uses the same locale-independent column order when saving and resolving", () => {
-        const mixedCaseHeaders = ["RA", "_r", "dec"].map((name, index) => new CARTA.CatalogHeader({columnIndex: index, dataType: CARTA.ColumnType.String, name}));
-        const mixedCaseData = new Map<number, ProcessedColumnData>(mixedCaseHeaders.map((header, index) => [header.columnIndex, {dataType: CARTA.ColumnType.String, data: [`row-${index}`]}]));
-        const selection = fingerprintCatalogSelection(mixedCaseHeaders, mixedCaseData, [0]);
-
-        expect(selection?.columns).toEqual(["RA", "_r", "dec"]);
-        expect(selection?.searchRows).toBe(1);
-        expect(resolveCatalogSelection(mixedCaseHeaders, mixedCaseData, selection!)).toEqual([0]);
-    });
-
-    test("keeps a selected row that a column the table stopped showing never loaded", () => {
-        // NAME was hidden after the first two rows arrived, so it holds only those.
-        const partlyLoaded = catalogData([1, 2, 3, 4], [5, 6, 7, 8], ["a", "b"]);
-
-        const selection = fingerprintCatalogSelection(headers, partlyLoaded, [0, 3]);
-
-        expect(selection?.columns).toEqual(["DEC", "RA"]);
-        expect(selection?.rowHashes).toHaveLength(2);
-        expect(selection?.searchRows).toBe(4);
-        expect(resolveCatalogSelection(headers, catalogData([1, 2, 3, 4], [5, 6, 7, 8], ["a", "b", "c", "d"]), selection!)).toEqual([0, 3]);
-    });
-
-    test("still names rows by every column when each holds all the selected rows", () => {
-        const selection = fingerprintCatalogSelection(headers, catalogData([1, 2, 3, 4], [5, 6, 7, 8], ["a", "b"]), [1]);
-
-        expect(selection?.columns).toEqual(["DEC", "NAME", "RA"]);
-    });
-
-    test("cannot resolve a selection when an identifying column is absent", () => {
-        const selection = fingerprintCatalogSelection(headers, catalogData([1, 2], [3, 4], ["a", "b"]), [0]);
-        const missingNameColumn = catalogData([1, 2], [3, 4], ["a", "b"]);
-        missingNameColumn.delete(2);
-
-        expect(resolveCatalogSelection(headers, missingNameColumn, selection!)).toBeUndefined();
     });
 });

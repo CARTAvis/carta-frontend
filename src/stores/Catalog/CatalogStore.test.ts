@@ -1287,13 +1287,13 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
         expect(catalogStore.getCatalogDisplayStore(1)?.hasPlottedImageOverlay).toBe(false);
     });
 
-    test("requests the selection identity columns and every row needed to find it", () => {
+    test("requests the shown columns and every row up to the last selected one", () => {
         const profileStore = openFileCatalog(200);
         profileStore.setDisplayedColumns(["RA"]);
 
-        catalogStore.restoreCatalogFromWorkspace(1, {selection: {columns: ["FLUX"], rowHashes: ["selected-row"], searchRows: 125}});
+        catalogStore.restoreCatalogFromWorkspace(1, {selection: {rowRanges: [[124, 124]]}});
 
-        expect(sendCatalogFilter.mock.calls[0][0].columnIndices).toEqual([0, 2]);
+        expect(sendCatalogFilter.mock.calls[0][0].columnIndices).toEqual([0]);
         expect(sendCatalogFilter.mock.calls[0][0].subsetStartIndex).toBe(0);
         expect(sendCatalogFilter.mock.calls[0][0].subsetDataSize).toBe(125);
         expect(profileStore.displayedColumnHeaders.map(header => header.name)).toEqual(["RA"]);

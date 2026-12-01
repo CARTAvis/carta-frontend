@@ -245,7 +245,7 @@ describe("SpectralLineQueryWidgetStore in a workspace", () => {
                 },
                 filtered: true,
                 sort: {columnName: SpectralLineHeaders.Species, sortingType: CARTA.SortingType.Descending},
-                selectedRows: [2]
+                selectedRowRanges: [[2, 2]]
             });
 
             // The form shows other settings than the query of the result. The restore queries with the saved query.

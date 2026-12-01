@@ -9,6 +9,7 @@ import {SplatalogueService} from "services";
 import {AppStore, type ControlHeader} from "stores";
 import {
     booleanFiltering,
+    fromRowRanges,
     getHasFilter,
     getInitIndexMap,
     getSortedIndexMap,
@@ -20,6 +21,7 @@ import {
     type ProcessedColumnData,
     ProtobufProcessing,
     stringFiltering,
+    toRowRanges,
     wavelengthToFrequency
 } from "utilities";
 
@@ -682,7 +684,7 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
             columns,
             filtered: this.isDataFiltered,
             ...(columnName && sortingType !== null ? {sort: {columnName, sortingType}} : {}),
-            selectedRows: selection.flatMap((isSelected, row) => (isSelected ? [row] : []))
+            selectedRowRanges: toRowRanges(selection.flatMap((isSelected, row) => (isSelected ? [row] : [])))
         };
     }
 
@@ -805,12 +807,10 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
             }
         });
         const selection = this.queryResult.get(LINE_SELECTION_COLUMN_INDEX)?.data as boolean[] | undefined;
-        if (Array.isArray(result.selectedRows) && result.selectedRows.length > 0) {
+        if (Array.isArray(result.selectedRowRanges) && result.selectedRowRanges.length > 0) {
             if (result.rowCount === this.numDataRows && selection) {
-                result.selectedRows.forEach(row => {
-                    if (Number.isInteger(row) && row >= 0 && row < selection.length) {
-                        selection[row] = true;
-                    }
+                fromRowRanges(result.selectedRowRanges, selection.length).forEach(row => {
+                    selection[row] = true;
                 });
             } else {
                 problems.push(`the spectral line query now returns ${this.numDataRows} lines instead of ${result.rowCount}, so the selected lines were not restored`);

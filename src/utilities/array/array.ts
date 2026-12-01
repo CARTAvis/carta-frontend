@@ -122,3 +122,50 @@ export function binarySearchByX(sortedArray: readonly Point2D[], x: number): {po
 export const Distinct = (value: any, index: number, self: Array<any>) => {
     return self.indexOf(value) === index;
 };
+
+/**
+ * Returns the rows as runs of consecutive rows, in increasing order. Each run is the first and the
+ * last row, both included. For example, [5, 0, 2, 1] becomes [[0, 2], [5, 5]]. Rows that are not
+ * integers of 0 or more are left out, and a row given twice is kept once.
+ */
+export function toRowRanges(rows: readonly number[]): [number, number][] {
+    const sorted = [...new Set(rows.filter(row => Number.isInteger(row) && row >= 0))].sort((a, b) => a - b);
+    const ranges: [number, number][] = [];
+    for (const row of sorted) {
+        const last = ranges[ranges.length - 1];
+        if (last && row === last[1] + 1) {
+            last[1] = row;
+        } else {
+            ranges.push([row, row]);
+        }
+    }
+    return ranges;
+}
+
+/**
+ * Returns the rows of runs that `toRowRanges` made, in increasing order. Rows from `rowCount` on are
+ * left out, and so is a run that is not two integers of 0 or more with the first not after the last.
+ */
+export function fromRowRanges(ranges: unknown, rowCount: number): number[] {
+    if (!Array.isArray(ranges)) {
+        return [];
+    }
+    const rows = new Set<number>();
+    for (const range of ranges) {
+        if (!Array.isArray(range) || range.length !== 2 || !range.every(row => Number.isInteger(row) && row >= 0) || range[0] > range[1]) {
+            continue;
+        }
+        for (let row = range[0]; row <= Math.min(range[1], rowCount - 1); row++) {
+            rows.add(row);
+        }
+    }
+    return [...rows].sort((a, b) => a - b);
+}
+
+/** Returns the number of rows in runs that `toRowRanges` made. A run that `fromRowRanges` leaves out is not counted. */
+export function countRowRanges(ranges: unknown): number {
+    if (!Array.isArray(ranges)) {
+        return 0;
+    }
+    return ranges.reduce((count: number, range) => (Array.isArray(range) && range.length === 2 && range.every(row => Number.isInteger(row) && row >= 0) && range[0] <= range[1] ? count + range[1] - range[0] + 1 : count), 0);
+}

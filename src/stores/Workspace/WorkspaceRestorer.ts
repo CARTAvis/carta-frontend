@@ -79,7 +79,7 @@ import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitForStableSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice, type WorkspaceRecoveryItem, WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
-import {awaited, awaitedFlow, clamp, hashCatalogContent, isValidRedshift, resolveCatalogSelection} from "utilities";
+import {awaited, awaitedFlow, clamp, countRowRanges, fromRowRanges, hashCatalogContent, isValidRedshift} from "utilities";
 
 /** Returns the host of a URL, such as "simbad.u-strasbg.fr", or the whole URL when it cannot be parsed. */
 function hostOf(url: string): string {
@@ -3041,36 +3041,23 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (!profileStore) {
             return;
         }
-        const selectionHeaders = catalogInfo.selection.columns.map(columnName => profileStore.catalogHeader.find(header => header.name === columnName));
-        if (selectionHeaders.some(header => !header)) {
-            this.report(WorkspaceItemKind.CatalogSelection, description, `Could not restore the selected rows of the catalog ${description}: one or more identifying columns are unavailable`);
+        // The rows were saved by their index in the catalog data. Rows that the catalog no longer
+        // has, or that are not loaded, cannot be selected.
+        const savedRowCount = countRowRanges(catalogInfo.selection.rowRanges);
+        const savedRows = catalogInfo.selection.rowRanges.reduce((most, range) => (Number.isInteger(range?.[1]) ? Math.max(most, range[1] + 1) : most), 0);
+        const requiredRows = Math.min(savedRows, profileStore.rows.matchingRowCount);
+        const loadedRows = Math.max(0, ...[...profileStore.rows.data.values()].map(column => column?.data?.length ?? 0));
+        if (loadedRows < requiredRows) {
+            this.report(WorkspaceItemKind.CatalogSelection, description, `Could not restore the selected rows of the catalog ${description}: the rows were not fully loaded`);
             displayStore?.setShowSelectedData(false);
             return;
         }
-        const selectionData = selectionHeaders.map(header => profileStore.rows.data.get(header?.columnIndex ?? NaN)?.data);
-        const loadedRows = selectionData.length ? Math.min(...selectionData.map(data => data?.length ?? 0)) : 0;
-        const availableRows = profileStore.rows.matchingRowCount;
-        const requiredRows = Math.min(catalogInfo.selection.searchRows ?? loadedRows, availableRows);
-        if (selectionData.some(data => !data) || loadedRows < requiredRows) {
-            this.report(WorkspaceItemKind.CatalogSelection, description, `Could not restore the selected rows of the catalog ${description}: the identifying data was not fully loaded`);
-            displayStore?.setShowSelectedData(false);
-            return;
-        }
-        const selectedDataIndices = resolveCatalogSelection(profileStore.catalogHeader, profileStore.rows.data, catalogInfo.selection);
-        if (!selectedDataIndices) {
-            this.report(WorkspaceItemKind.CatalogSelection, description, `Could not restore the selected rows of the catalog ${description}: the identifying data was not fully loaded`);
-            displayStore?.setShowSelectedData(false);
-            return;
-        }
+        const selectedDataIndices = fromRowRanges(catalogInfo.selection.rowRanges, loadedRows);
         const selectedPointIndices = profileStore.rows.getOriginIndices(selectedDataIndices).filter(Number.isInteger);
         profileStore.setSelectedPointIndices(selectedPointIndices, false);
         displayStore?.setShowSelectedData(!!catalogInfo.selection.isShowingSelectedData && selectedPointIndices.length > 0);
-        if (selectedPointIndices.length !== catalogInfo.selection.rowHashes.length) {
-            this.report(
-                WorkspaceItemKind.CatalogSelection,
-                description,
-                `Restored ${selectedPointIndices.length} of ${catalogInfo.selection.rowHashes.length} selected rows of the catalog ${description}; the other sources are no longer available`
-            );
+        if (selectedPointIndices.length !== savedRowCount) {
+            this.report(WorkspaceItemKind.CatalogSelection, description, `Restored ${selectedPointIndices.length} of ${savedRowCount} selected rows of the catalog ${description}; the other rows are no longer available`);
         }
     }
 

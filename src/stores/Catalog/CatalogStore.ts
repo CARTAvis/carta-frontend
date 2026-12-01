@@ -714,11 +714,12 @@ export class CatalogStore {
             this.clearImageCoordsData(catalogFileId);
         }
 
-        const selectionColumnIndices = selection?.columns.map(columnName => profileStore.catalogControlHeader.get(columnName)?.columnIndex).filter((columnIndex): columnIndex is number => columnIndex !== undefined) ?? [];
         const rowLimit = profileStore.rows.rowLimit;
         let minRows = 0;
         if (selection) {
-            minRows = Math.max(minRows, Math.min(profileStore.catalogInfo.dataSize, selection.searchRows ?? rowLimit));
+            // Load the rows up to the last selected row, so that the selection can be restored.
+            const selectedRows = selection.rowRanges.reduce((most, range) => (Number.isInteger(range?.[1]) ? Math.max(most, range[1] + 1) : most), 0);
+            minRows = Math.max(minRows, Math.min(profileStore.catalogInfo.dataSize, selectedRows));
         }
         if (typeof loadedRows === "number" && Number.isFinite(loadedRows)) {
             // The rows it was scrolled or plotted to, which its plots were drawn from, not only the
@@ -732,7 +733,7 @@ export class CatalogStore {
         }
         // Only a file catalog gets this far, and only its streaming rows are restored this way.
         const request = (profileStore as CatalogProfileStore).rows.restore({
-            columnIndices: [...new Set([...profileStore.columnIndices, ...selectionColumnIndices])],
+            columnIndices: profileStore.columnIndices,
             minRows,
             isForOverlay: !!overlay
         });

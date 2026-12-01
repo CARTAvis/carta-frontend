@@ -23,7 +23,7 @@ import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryS
 import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
-import {fingerprintCatalogSelection, hashCatalogContent} from "utilities";
+import {hashCatalogContent, toRowRanges} from "utilities";
 
 /** What a capture produced, and what it could not take with it. */
 export interface WorkspaceSnapshot {
@@ -59,10 +59,10 @@ type WorkspaceUnderConstruction = Workspace & Required<Pick<Workspace, "files" |
  */
 export class WorkspaceSnapshotter {
     /**
-     * The most selected rows of one catalog a workspace keeps. Each is saved as a fingerprint of its
-     * own, so a selection of a million rows would make the workspace tens of megabytes.
+     * The most runs of consecutive selected rows that a workspace keeps, over all of its catalogs.
+     * A run takes about 14 bytes, so the selections take at most about 1.4 MB.
      */
-    public static readonly MAX_SAVED_SELECTED_ROWS = 100_000;
+    public static readonly MAX_SAVED_SELECTION_RUNS = 100_000;
 
     /**
      * The reasons that a request for generated images is not saved. Each reason has a hint that says
@@ -98,6 +98,8 @@ export class WorkspaceSnapshotter {
      * workspace needs, such as the hashes of the catalogs.
      */
     private isCheckOnly = false;
+    /** The runs of selected rows that the catalogs captured so far keep. */
+    private savedSelectionRuns = 0;
     /** The requests for generated images that are saved, in an order in which each can be made again. */
     private readonly generatedImageGroups: GeneratedImageGroup[] = [];
     /** The generated images saved with the request that made them. */
@@ -749,6 +751,7 @@ export class WorkspaceSnapshotter {
     /** Stage 3: every loaded catalog, with the image it is overlaid on and how it is drawn. */
     private captureCatalogs(): void {
         const catalogs: WorkspaceCatalog[] = [];
+        this.savedSelectionRuns = 0;
         this.appStore.catalogStore.catalogProfileStores.forEach((profileStore, catalogFileId) => {
             const catalogInfo = profileStore.catalogInfo;
             let source: WorkspaceCatalogSource | undefined = catalogInfo.query;
@@ -792,23 +795,24 @@ export class WorkspaceSnapshotter {
 
             // Deliberately do not create display state while saving.
             const displayStore = this.appStore.catalogStore.getCatalogDisplayStore(catalogFileId);
-            const selectedDataIndices = profileStore.rows.getSortedIndices(profileStore.selectedPointIndices);
-            // Too large a selection is left out whole, along with showing only the selected rows,
-            // which would show nothing without it.
-            const isSelectionTooLarge = selectedDataIndices.length > WorkspaceSnapshotter.MAX_SAVED_SELECTED_ROWS;
+            const rowRanges = toRowRanges(profileStore.rows.getSortedIndices(profileStore.selectedPointIndices));
+            // A selection that would go over the limit is left out whole, along with showing only
+            // the selected rows, which would show nothing without it.
+            const isSelectionTooLarge = this.savedSelectionRuns + rowRanges.length > WorkspaceSnapshotter.MAX_SAVED_SELECTION_RUNS;
             if (isSelectionTooLarge) {
                 this.issues.push({
                     kind: WorkspaceItemKind.CatalogSelection,
                     subject: catalogInfo.fileInfo.name ?? "",
-                    message: `Could not save the selected rows of the catalog ${catalogInfo.fileInfo.name}: ${selectedDataIndices.length} rows are selected, more than the ${WorkspaceSnapshotter.MAX_SAVED_SELECTED_ROWS} a workspace keeps`,
-                    hint: `Select at most ${WorkspaceSnapshotter.MAX_SAVED_SELECTED_ROWS.toLocaleString("en-US")} rows`
+                    message: `Could not save the selected rows of the catalog ${catalogInfo.fileInfo.name}: the selected rows of the catalogs form more than ${WorkspaceSnapshotter.MAX_SAVED_SELECTION_RUNS.toLocaleString("en-US")} runs of consecutive rows, which a workspace keeps at most`,
+                    hint: "Select fewer separate rows, or select runs of consecutive rows"
                 });
+            } else {
+                this.savedSelectionRuns += rowRanges.length;
             }
             if (this.isCheckOnly) {
                 return;
             }
-            const rowSelection = isSelectionTooLarge ? undefined : fingerprintCatalogSelection(profileStore.catalogHeader, profileStore.rows.data, selectedDataIndices);
-            const selection = rowSelection ? {...rowSelection, isShowingSelectedData: displayStore?.isShowingSelectedData || undefined} : undefined;
+            const selection = isSelectionTooLarge ? undefined : {rowRanges, isShowingSelectedData: displayStore?.isShowingSelectedData || undefined};
 
             catalogs.push({
                 id: workspaceCatalogId,
@@ -821,7 +825,7 @@ export class WorkspaceSnapshotter {
                 // stored, and it is the only kind that holds all of its rows in the session.
                 contentHash: profileStore.isFileBasedCatalog ? undefined : hashCatalogContent(profileStore.catalogHeader, profileStore.rows.originalData),
                 displayConfig: displayStore?.toConfig(),
-                selection: selection && (selection.rowHashes.length || selection.isShowingSelectedData) ? selection : undefined
+                selection: selection && (selection.rowRanges.length || selection.isShowingSelectedData) ? selection : undefined
             });
         });
 

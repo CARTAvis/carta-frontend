@@ -133,7 +133,13 @@ describe("workspace schema 2", () => {
             columnSettings: {Fmag: {filter: "> 2", width: 180}},
             sorting: {columnName: "Fmag", sortingType: 2}
         },
-        selection: {columns: ["RA", "DEC", "Fmag"], rowHashes: ["1234567890abcdef"], searchRows: 25, isShowingSelectedData: true},
+        selection: {
+            rowRanges: [
+                [0, 2],
+                [7, 7]
+            ],
+            isShowingSelectedData: true
+        },
         displayConfig: {
             color: "#112233",
             size: 10,
@@ -226,7 +232,7 @@ describe("workspace schema 2", () => {
                 "spectral-line-query-0": {
                     type: "spectral-line-query",
                     headerTableColumnWidths: [150, 70, 250],
-                    result: {frequencyRange: [230000, 231000], rowCount: 3, columns: {Species: {display: true, filter: "CO", width: 80}}, filtered: true, sort: {columnName: "Species", sortingType: 1}, selectedRows: [2]}
+                    result: {frequencyRange: [230000, 231000], rowCount: 3, columns: {Species: {display: true, filter: "CO", width: 80}}, filtered: true, sort: {columnName: "Species", sortingType: 1}, selectedRowRanges: [[2, 2]]}
                 },
                 "render-config-0": {type: "render-config", biasContrastOpen: true},
                 "pv-generator-0": {

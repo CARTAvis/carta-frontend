@@ -43,7 +43,6 @@ import {
     WorkspaceRestorer
 } from "stores";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
-import {fingerprintCatalogSelection} from "utilities";
 
 /** The parts of the render config of an image that the restorer uses. The progress of the cube histogram is observable, as in the real store. */
 function createRenderConfig() {
@@ -1580,24 +1579,29 @@ describe("WorkspaceRestorer", () => {
         expect(problems).toEqual(["Could not restore the rows of the catalog sources.vot"]);
     });
 
-    test("restores selected catalog rows by content identity in the selection index space", async () => {
+    test("restores selected catalog rows by their index in the catalog data", async () => {
         const {profileStore, displayStore} = createSession();
-        const selection = fingerprintCatalogSelection(profileStore.catalogHeader as any, profileStore.rows.data as any, [1]);
         profileStore.rows.getOriginIndices.mockReturnValue([3]);
 
-        expect(await restore(createWorkspace({catalogs: [{...CATALOG, selection: {...selection!, isShowingSelectedData: true}}]}))).toEqual([]);
+        expect(await restore(createWorkspace({catalogs: [{...CATALOG, selection: {rowRanges: [[1, 1]], isShowingSelectedData: true}}]}))).toEqual([]);
         expect(profileStore.rows.getOriginIndices).toHaveBeenCalledWith([1]);
         expect(profileStore.setSelectedPointIndices).toHaveBeenCalledWith([3], false);
         expect(displayStore.setShowSelectedData).toHaveBeenCalledWith(true);
     });
 
-    test("reports selection identity data that did not finish loading separately from missing rows", async () => {
+    test("reports selected rows that the catalog no longer has", async () => {
+        const {profileStore} = createSession();
+
+        expect(await restore(createWorkspace({catalogs: [{...CATALOG, selection: {rowRanges: [[3, 6]]}}]}))).toEqual(["Restored 2 of 4 selected rows of the catalog sources.vot; the other rows are no longer available"]);
+        expect(profileStore.setSelectedPointIndices).toHaveBeenCalledWith([3, 4], false);
+    });
+
+    test("reports selected rows that did not finish loading", async () => {
         const {profileStore, displayStore} = createSession();
-        const selection = fingerprintCatalogSelection(profileStore.catalogHeader as any, profileStore.rows.data as any, [1]);
         profileStore.catalogInfo.dataSize = 10;
 
-        expect(await restore(createWorkspace({catalogs: [{...CATALOG, selection: {...selection!, searchRows: 10, isShowingSelectedData: true}}]}))).toEqual([
-            "Could not restore the selected rows of the catalog sources.vot: the identifying data was not fully loaded"
+        expect(await restore(createWorkspace({catalogs: [{...CATALOG, selection: {rowRanges: [[8, 9]], isShowingSelectedData: true}}]}))).toEqual([
+            "Could not restore the selected rows of the catalog sources.vot: the rows were not fully loaded"
         ]);
         expect(profileStore.setSelectedPointIndices).not.toHaveBeenCalled();
         expect(displayStore.setShowSelectedData).toHaveBeenCalledWith(false);

@@ -1,6 +1,6 @@
 import {type Point2D} from "models";
 
-import {binarySearchByX, computeHistogramBins} from "./array";
+import {binarySearchByX, computeHistogramBins, countRowRanges, fromRowRanges, toRowRanges} from "./array";
 
 test("handles empty and all-invalid histogram input", () => {
     expect(computeHistogramBins([], 10)).toEqual({bins: [], binSize: 0, start: 0, binIndices: []});
@@ -81,4 +81,30 @@ test("test binarySearchByX with sparse spatial profile arrays", () => {
 
     expect(binarySearchByX(sparseSpatialProfile as Point2D[], 2)).toEqual(null);
     expect(binarySearchByX(sparseSpatialProfile as Point2D[], 10)).toEqual(null);
+});
+
+describe("row ranges", () => {
+    test("joins consecutive rows into runs and keeps each row once", () => {
+        expect(toRowRanges([5, 0, 2, 1, 2, 7])).toEqual([
+            [0, 2],
+            [5, 5],
+            [7, 7]
+        ]);
+        expect(toRowRanges([])).toEqual([]);
+        expect(toRowRanges([-1, 1.5, NaN, 3])).toEqual([[3, 3]]);
+    });
+
+    test("gives back the rows of the runs, below the row count", () => {
+        expect(fromRowRanges(toRowRanges([5, 0, 2, 1]), 10)).toEqual([0, 1, 2, 5]);
+        expect(fromRowRanges([[3, 6]], 5)).toEqual([3, 4]);
+        expect(countRowRanges([[3, 6]])).toBe(4);
+    });
+
+    test("leaves out runs that are not valid", () => {
+        const ranges = [[2, 1], [1], [-1, 0], [0.5, 2], "0", [4, 4]];
+        expect(fromRowRanges(ranges, 10)).toEqual([4]);
+        expect(countRowRanges(ranges)).toBe(1);
+        expect(fromRowRanges(undefined, 10)).toEqual([]);
+        expect(countRowRanges(undefined)).toBe(0);
+    });
 });

@@ -690,9 +690,8 @@ export interface WorkspaceCatalogQuerySource {
 export type WorkspaceCatalogSource = WorkspaceCatalogFileSource | WorkspaceCatalogQuerySource;
 
 export interface WorkspaceCatalogSelection {
-    columns: string[];
-    rowHashes: string[];
-    searchRows?: number;
+    /** The selected rows, by their index in the catalog data. A restore applies the saved table settings first, so that the same rows get the same indices. */
+    rowRanges: [number, number][];
     isShowingSelectedData?: boolean;
 }
 
@@ -865,7 +864,7 @@ export interface WorkspaceSpectralLineQueryResult {
     filtered: boolean;
     sort?: {columnName: string; sortingType: CARTA.SortingType};
     /** The selected lines, by their row in the result of the query. */
-    selectedRows: number[];
+    selectedRowRanges: [number, number][];
 }
 
 /** The settings of a PV generator widget. The PV image itself is saved with the request that made it. */
