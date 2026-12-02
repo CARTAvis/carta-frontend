@@ -1,10 +1,14 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {BrowserMode, FileFilteringType} from "enums";
 
 import {FileListTableComponent, type FileListTableComponentProps} from "./FileListTableComponent";
 
-jest.mock("stores", () => ({
+// The real "utilities" index imports stores, which this test mocks.
+rs.mock("utilities", () => ({toFixed: (value: number, decimals: number = 0) => value.toFixed(decimals)}));
+
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             preferenceStore: {
@@ -32,12 +36,12 @@ describe("FileListTableComponent", () => {
         selectedHDU: "",
         filterType: FileFilteringType.Fuzzy,
         fileBrowserMode: BrowserMode.File,
-        onSortingChanged: jest.fn(),
-        onFileClicked: jest.fn(),
-        onSelectionChanged: jest.fn(),
-        onFileDoubleClicked: jest.fn(),
-        onFolderClicked: jest.fn(),
-        onListCancelled: jest.fn()
+        onSortingChanged: rs.fn(),
+        onFileClicked: rs.fn(),
+        onSelectionChanged: rs.fn(),
+        onFileDoubleClicked: rs.fn(),
+        onFolderClicked: rs.fn(),
+        onListCancelled: rs.fn()
     };
 
     test("displays Zarr image files with a Zarr type label", () => {

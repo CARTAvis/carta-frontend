@@ -1,12 +1,19 @@
-jest.mock("stores", () => ({
+import {rs} from "@rstest/core";
+
+import {ZoomPoint} from "models/Zoom/ZoomPoint" with {rstest: "importActual"};
+
+// Loading the models barrel also initializes frame stores through a circular dependency.
+rs.mock("models", () => ({ZoomPoint}));
+
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             imageRatio: 1,
-            updateActiveLayer: jest.fn(),
-            updateLayerPixelRatio: jest.fn(),
+            updateActiveLayer: rs.fn(),
+            updateLayerPixelRatio: rs.fn(),
             isCursorFrozen: false,
             hoveredFrame: null,
-            setHoveredFrame: jest.fn(),
+            setHoveredFrame: rs.fn(),
             preferenceStore: {
                 isRegionCornerMode: false
             },
@@ -25,7 +32,7 @@ jest.mock("stores", () => ({
 
 import {RegionMode} from "enums";
 
-import {RegionViewComponent} from "./RegionViewComponent";
+import {RegionComponents, RegionViewComponent} from "./RegionViewComponent";
 
 describe("RegionViewComponent shift+drag box selection click suppression", () => {
     let mockFrame: any;
@@ -39,8 +46,8 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             newRegionType: 0,
             regionsAndAnnotationsForRender: [],
             selectedRegionIds: new Set(),
-            applyRegionBoxSelection: jest.fn(),
-            clearSelection: jest.fn()
+            applyRegionBoxSelection: rs.fn(),
+            clearSelection: rs.fn()
         };
 
         mockFrame = {
@@ -61,7 +68,7 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             height: 600,
             left: 0,
             top: 0,
-            onClickToCenter: jest.fn()
+            onClickToCenter: rs.fn()
         });
 
         (component as any).stageRef = {
@@ -234,5 +241,26 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
 
         // Anchor drag start calls onSelect without a mouse event and must keep updating the selection.
         expect((component as any).shouldSuppressRegionSelection()).toBe(false);
+    });
+});
+
+describe("RegionComponents", () => {
+    const makeProps = (isDisposed: boolean): any => {
+        const regionSet = {focusedRegion: null, selectedRegionIds: new Set(), mode: RegionMode.MOVING};
+        return {
+            frame: {isDisposed, regionSet},
+            regions: [{regionId: 1, regionType: 14}],
+            width: 800,
+            height: 600,
+            stageRef: {current: null}
+        };
+    };
+
+    test("draws the regions of an open image", () => {
+        expect(new RegionComponents(makeProps(false)).render()).toHaveLength(1);
+    });
+
+    test("draws nothing for a closed image", () => {
+        expect(new RegionComponents(makeProps(true)).render()).toBeNull();
     });
 });

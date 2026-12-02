@@ -1,21 +1,23 @@
+import {type Mock, rs} from "@rstest/core";
 import * as AST from "ast_wrapper";
 
-import {SpectralSystem, SpectralType, SpectralUnit} from "../../enums";
+import {NumberFormatType, SpectralSystem, SpectralType, SpectralUnit, SystemType} from "../../enums";
 
-jest.mock("ast_wrapper", () => ({
+rs.mock("ast_wrapper", () => ({
     __esModule: true,
     fonts: [],
-    transformSpectralPoint: jest.fn(),
-    transformSpectralPointArray: jest.fn()
+    transformSpectralPoint: rs.fn(),
+    transformSpectralPointArray: rs.fn()
 }));
 
-jest.mock("models", () => ({
+rs.mock("models", () => ({
     __esModule: true,
     SPECTRAL_DEFAULT_UNIT: new Map(),
-    SPECTRAL_TYPE_STRING: new Map([["FREQ", "Frequency"]])
+    SPECTRAL_TYPE_STRING: new Map([["FREQ", "Frequency"]]),
+    WCSType: rs.requireActual("models/Wcs/WCSType").WCSType
 }));
 
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     __esModule: true,
     OverlaySettings: {
         Instance: {
@@ -24,7 +26,7 @@ jest.mock("stores", () => ({
     }
 }));
 
-jest.mock("stores/Frame", () => ({
+rs.mock("stores/Frame", () => ({
     __esModule: true,
     RenderConfigStore: {
         COLOR_MAPS_CUSTOM: "custom",
@@ -33,22 +35,22 @@ jest.mock("stores/Frame", () => ({
     CURSOR_REGION_ID: 0
 }));
 
-import {buildSwappedZWcsSettings, convertFreqMHzToSettingWCS, convertFreqMHzToSettingWCSArray, convertSettingWCSToFreqMHz, convertSettingWCSToFreqMHzArray, convertToNativeWCS, getSwappedDirAxisInfo} from "./wcs";
+import {buildSwappedZWcsSettings, convertFreqMHzToSettingWCS, convertFreqMHzToSettingWCSArray, convertSettingWCSToFreqMHz, convertSettingWCSToFreqMHzArray, convertToNativeWCS, getDefaultWcsFormats, getSwappedDirAxisInfo} from "./wcs";
 
 describe("spectral WCS conversion helpers", () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        rs.clearAllMocks();
     });
 
     test("converts a selected WCS value to native WCS", () => {
-        (AST.transformSpectralPoint as jest.Mock).mockReturnValue(34);
+        (AST.transformSpectralPoint as Mock).mockReturnValue(34);
 
         expect(convertToNativeWCS(1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, 500)).toBe(34);
         expect(AST.transformSpectralPoint).toHaveBeenCalledWith(1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, 500, false);
     });
 
     test("converts frequency in MHz to a selected WCS value", () => {
-        (AST.transformSpectralPoint as jest.Mock).mockReturnValueOnce(12).mockReturnValueOnce(34);
+        (AST.transformSpectralPoint as Mock).mockReturnValueOnce(12).mockReturnValueOnce(34);
 
         expect(convertFreqMHzToSettingWCS(1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, 100)).toBe(34);
         expect(AST.transformSpectralPoint).toHaveBeenNthCalledWith(1, 1, SpectralType.FREQ, SpectralUnit.MHZ, SpectralSystem.LSRK, 100, false);
@@ -56,13 +58,13 @@ describe("spectral WCS conversion helpers", () => {
     });
 
     test("preserves zero when converting frequency in MHz to a selected WCS value", () => {
-        (AST.transformSpectralPoint as jest.Mock).mockReturnValueOnce(0).mockReturnValueOnce(0);
+        (AST.transformSpectralPoint as Mock).mockReturnValueOnce(0).mockReturnValueOnce(0);
 
         expect(convertFreqMHzToSettingWCS(1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, 100)).toBe(0);
     });
 
     test("converts selected WCS values to frequency arrays", () => {
-        (AST.transformSpectralPointArray as jest.Mock).mockReturnValueOnce(new Float64Array([12, 24])).mockReturnValueOnce(new Float64Array([34, 68]));
+        (AST.transformSpectralPointArray as Mock).mockReturnValueOnce(new Float64Array([12, 24])).mockReturnValueOnce(new Float64Array([34, 68]));
 
         expect(convertSettingWCSToFreqMHzArray(1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, [500, 1000])).toEqual([34, 68]);
         expect(AST.transformSpectralPointArray).toHaveBeenNthCalledWith(1, 1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, [500, 1000], false);
@@ -70,7 +72,7 @@ describe("spectral WCS conversion helpers", () => {
     });
 
     test("converts frequency arrays to a selected WCS", () => {
-        (AST.transformSpectralPointArray as jest.Mock).mockReturnValueOnce(new Float64Array([12, 24])).mockReturnValueOnce(new Float64Array([34, 68]));
+        (AST.transformSpectralPointArray as Mock).mockReturnValueOnce(new Float64Array([12, 24])).mockReturnValueOnce(new Float64Array([34, 68]));
 
         expect(convertFreqMHzToSettingWCSArray(1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, [100, 200])).toEqual([34, 68]);
         expect(AST.transformSpectralPointArray).toHaveBeenNthCalledWith(1, 1, SpectralType.FREQ, SpectralUnit.MHZ, SpectralSystem.LSRK, [100, 200], false);
@@ -78,13 +80,13 @@ describe("spectral WCS conversion helpers", () => {
     });
 
     test("returns undefined when a scalar AST conversion is invalid", () => {
-        (AST.transformSpectralPoint as jest.Mock).mockReturnValue(NaN);
+        (AST.transformSpectralPoint as Mock).mockReturnValue(NaN);
 
         expect(convertSettingWCSToFreqMHz(1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, 500)).toBeUndefined();
     });
 
     test("returns undefined when an array AST conversion is invalid", () => {
-        (AST.transformSpectralPointArray as jest.Mock).mockReturnValue(new Float64Array([NaN, NaN]));
+        (AST.transformSpectralPointArray as Mock).mockReturnValue(new Float64Array([NaN, NaN]));
 
         expect(convertSettingWCSToFreqMHzArray(1, SpectralType.AWAV, SpectralUnit.NM, SpectralSystem.LSRK, [500, 1000])).toBeUndefined();
         expect(AST.transformSpectralPointArray).toHaveBeenCalledTimes(1);
@@ -168,5 +170,24 @@ describe("buildSwappedZWcsSettings", () => {
         });
 
         expect(settings).toBe('Format(2)=hms.*,Unit(2)="",System(1)=FREQ,RestFreq=1420405751 Hz');
+    });
+});
+
+describe("getDefaultWcsFormats", () => {
+    const sexagesimal = {x: NumberFormatType.HMS, y: NumberFormatType.DMS};
+    const degrees = {x: NumberFormatType.Degrees, y: NumberFormatType.Degrees};
+
+    test("uses sexagesimal for equatorial systems and degrees otherwise in the automatic mode", () => {
+        for (const system of [SystemType.FK4, SystemType.FK5, SystemType.ICRS]) {
+            expect(getDefaultWcsFormats("automatic", system)).toEqual(sexagesimal);
+        }
+        for (const system of [SystemType.Galactic, SystemType.Ecliptic, SystemType.Image, undefined]) {
+            expect(getDefaultWcsFormats("automatic", system)).toEqual(degrees);
+        }
+    });
+
+    test("follows an explicit degrees or sexagesimal preference for any system", () => {
+        expect(getDefaultWcsFormats("degrees", SystemType.ICRS)).toEqual(degrees);
+        expect(getDefaultWcsFormats("sexagesimal", SystemType.Galactic)).toEqual(sexagesimal);
     });
 });

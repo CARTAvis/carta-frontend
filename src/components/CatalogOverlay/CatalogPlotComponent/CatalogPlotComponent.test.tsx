@@ -1,7 +1,9 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
-import {CatalogOverlay, CatalogPlotType} from "enums";
+import {CatalogOverlay, CatalogPlotType, DragMode} from "enums";
 import {AppStore, CatalogStore, WidgetsStore} from "stores";
+import {CatalogHistogramInteraction} from "utilities";
 
 import {CatalogPlotComponent} from "./CatalogPlotComponent";
 
@@ -21,6 +23,8 @@ function loadCatalog(fileId: number, filename: string) {
         catalogInfo: {fileId, directory: "/catalogs", fileInfo: {name: filename}},
         catalogHeader,
         catalogControlHeader,
+        get2DPlotData: rs.fn(() => ({wcsX: [], wcsY: []})),
+        get1DPlotData: rs.fn(() => ({wcsData: new Float32Array()})),
         getColumnHeader: (columnName: string) => {
             const dataIndex = catalogControlHeader.get(columnName)?.dataIndex;
             return dataIndex !== undefined ? catalogHeader[dataIndex] : undefined;
@@ -32,7 +36,7 @@ function loadCatalog(fileId: number, filename: string) {
 describe("CatalogPlotComponent catalog selection", () => {
     afterEach(() => {
         WidgetsStore.Instance.catalogWidgets.clear();
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("updates the widget selection when a plot selection is made", () => {
@@ -40,14 +44,20 @@ describe("CatalogPlotComponent catalog selection", () => {
         const widgetsStore = WidgetsStore.Instance;
         const profileStore = {
             catalogInfo: {fileId: 7, fileInfo: {name: "test-catalog"}},
-            getOriginIndices: jest.fn(() => [12]),
-            setSelectedPointIndices: jest.fn()
+            catalogData: [],
+            numVisibleRows: 4,
+            get2DPlotData: rs.fn(() => ({wcsX: [0, 10, 20, 30], wcsY: [0, 10, 20, 30]})),
+            getOriginIndices: rs.fn(() => [12]),
+            setSelectedPointIndices: rs.fn()
         };
         const catalogDisplayStore = {
-            setCatalogTableAutoScroll: jest.fn()
+            requestCatalogTableAutoScroll: rs.fn()
         };
         const widgetStore = {
-            dragMode: "lasso",
+            dragMode: DragMode.Lasso,
+            xColumnName: "Fmag",
+            yColumnName: "Bmag",
+            setIndicator: rs.fn(),
             plotType: CatalogPlotType.D2Scatter
         };
         catalogStore.catalogProfileStores.set(7, profileStore as any);
@@ -57,13 +67,84 @@ describe("CatalogPlotComponent catalog selection", () => {
         const widget = widgetsStore.getCatalogWidgetStore("catalog-overlay-component-0", 1);
         const component = new CatalogPlotComponent({id: "catalog-plot-0", docked: false} as any);
 
-        component["onLassoSelected"]({points: [{pointIndex: 3}]} as any);
+        component["onLassoSelected"]([
+            {x: 25, y: 25},
+            {x: 35, y: 25},
+            {x: 35, y: 35},
+            {x: 25, y: 35}
+        ]);
         component.componentWillUnmount();
 
         expect(widget.selectedCatalogId).toBe(7);
         expect(profileStore.getOriginIndices).toHaveBeenCalledWith([3]);
         expect(profileStore.setSelectedPointIndices).toHaveBeenCalledWith([12], true);
-        expect(catalogDisplayStore.setCatalogTableAutoScroll).toHaveBeenCalledWith(true);
+        expect(catalogDisplayStore.requestCatalogTableAutoScroll).toHaveBeenCalledTimes(1);
+    });
+
+    test("clears the selection when a plot selection contains no sources", () => {
+        const component = new CatalogPlotComponent({id: "catalog-plot-0", docked: false} as any);
+        const onDeselect = rs.spyOn(component as any, "onDeselect").mockImplementation(() => undefined);
+
+        component["selectCatalogPoints"]([]);
+
+        expect(onDeselect).toHaveBeenCalledTimes(1);
+        component.componentWillUnmount();
+    });
+
+    test("clears histogram pan state when released outside the plot", () => {
+        const interaction = new CatalogHistogramInteraction({
+            getChart: () => null,
+            getData: () => ({bins: [], binSize: 0, binIndices: []}),
+            getBorder: () => undefined,
+            setBorder: rs.fn(),
+            selectPoints: rs.fn()
+        });
+        interaction["panPreviousX"] = 10;
+        interaction["hasHandledDrag"] = true;
+
+        interaction["onWindowMouseUp"]({clientX: 0} as MouseEvent);
+
+        expect(interaction.consumeHandledDrag()).toBe(false);
+    });
+
+    test("selects histogram bins when released outside the plot", () => {
+        const selectPoints = rs.fn();
+        const interaction = new CatalogHistogramInteraction({
+            getChart: () => ({chartArea: {left: 0, right: 100}, canvas: {getBoundingClientRect: () => ({left: 100})}, scales: {x: {getValueForPixel: (pixel: number) => pixel}}, draw: rs.fn()}) as any,
+            getData: () => ({
+                bins: [
+                    {x: 20, y: 1},
+                    {x: 60, y: 1}
+                ],
+                binSize: 20,
+                binIndices: [[7], [8]]
+            }),
+            getBorder: () => undefined,
+            setBorder: rs.fn(),
+            selectPoints
+        });
+        interaction["dragStartX"] = 10;
+        interaction["dragCurrentX"] = 30;
+
+        interaction["onWindowMouseUp"]({clientX: 170} as MouseEvent);
+
+        expect(selectPoints).toHaveBeenCalledWith([7, 8]);
+    });
+
+    test("selects histogram bins on release when no mousemove was recorded", () => {
+        const selectPoints = rs.fn();
+        const interaction = new CatalogHistogramInteraction({
+            getChart: () => ({chartArea: {left: 0, right: 100}, canvas: {getBoundingClientRect: () => ({left: 100})}, scales: {x: {getValueForPixel: (pixel: number) => pixel}}, draw: rs.fn()}) as any,
+            getData: () => ({bins: [{x: 20, y: 1}], binSize: 20, binIndices: [[7]]}),
+            getBorder: () => undefined,
+            setBorder: rs.fn(),
+            selectPoints
+        });
+        interaction["dragStartX"] = 10;
+
+        interaction["onWindowMouseUp"]({clientX: 130} as MouseEvent);
+
+        expect(selectPoints).toHaveBeenCalledWith([7]);
     });
 });
 
@@ -92,11 +173,11 @@ describe("CatalogPlotComponent restored plots", () => {
         Array.from(catalogStore.catalogPlots.keys()).forEach(plotComponentId => catalogStore.clearCatalogPlotsByComponentId(plotComponentId));
         catalogStore.catalogProfileStores.clear();
         widgetsStore.catalogPlotWidgets.clear();
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("drops restored columns the catalog lacks when the layout is applied against a loaded one", () => {
-        const addWarning = jest.spyOn(AppStore.Instance.logStore, "addWarning").mockImplementation(jest.fn());
+        const addWarning = rs.spyOn(AppStore.Instance.logStore, "addWarning").mockImplementation(rs.fn());
         loadCatalog(11, "first.xml");
 
         const plotId = (widgetsStore as any).initializeCatalogPlotWidget(plotProps, "catalog-plot-0", {
@@ -117,7 +198,7 @@ describe("CatalogPlotComponent restored plots", () => {
     });
 
     test("drops restored plot columns whose catalog type is unsupported", () => {
-        const addWarning = jest.spyOn(AppStore.Instance.logStore, "addWarning").mockImplementation(jest.fn());
+        const addWarning = rs.spyOn(AppStore.Instance.logStore, "addWarning").mockImplementation(rs.fn());
         loadCatalog(11, "first.xml");
 
         const plotId = (widgetsStore as any).initializeCatalogPlotWidget(plotProps, "catalog-plot-0", {

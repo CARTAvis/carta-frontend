@@ -1,6 +1,8 @@
+import {rs} from "@rstest/core";
+
 import {ChannelMapStore} from "./ChannelMapStore";
 
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             imageViewConfigStore: {
@@ -12,6 +14,10 @@ jest.mock("stores", () => ({
 
 describe("ChannelMapStore", () => {
     const store = ChannelMapStore.Instance;
+
+    afterEach(() => {
+        rs.useRealTimers();
+    });
 
     describe("setChannelMapEnabled", () => {
         it("updates the channel map mode correctly", () => {

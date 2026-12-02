@@ -1,14 +1,16 @@
-const BACKEND_MOCK = {
-    getFileInfo: jest.fn()
-};
+import {rs} from "@rstest/core";
 
-jest.mock("stores", () => ({
+const BACKEND_MOCK = rs.hoisted(() => ({
+    getFileInfo: rs.fn()
+}));
+
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {preferenceStore: {fileFilterMode: 0}}
     },
     DialogStore: {
         Instance: {
-            showDialog: jest.fn()
+            showDialog: rs.fn()
         }
     },
     PreferenceStore: {
@@ -16,7 +18,7 @@ jest.mock("stores", () => ({
     }
 }));
 
-jest.mock("services", () => ({
+rs.mock("services", () => ({
     BackendService: {
         Instance: BACKEND_MOCK
     }
