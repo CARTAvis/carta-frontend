@@ -1,3 +1,4 @@
+import {PlotType} from "enums";
 import {type Point2D} from "models";
 
 jest.mock("utilities", () => ({
@@ -6,7 +7,7 @@ jest.mock("utilities", () => ({
     toFixed: (value: number) => `${value}`
 }));
 
-import {PlotContainerComponent, type PlotContainerProps} from "./PlotContainerComponent";
+import {type MultiPlotProps, PlotContainerComponent, type PlotContainerProps} from "./PlotContainerComponent";
 
 test("[unit] PlotContainerComponent shouldComponentUpdate handles sparse spatial profile arrays", () => {
     const sparseSpatialProfile = new Array<Point2D | undefined>(3);
@@ -42,4 +43,28 @@ test("[unit] PlotContainerComponent treats two absent multicolor arrays as uncha
     const component = new PlotContainerComponent(currentProps);
 
     expect(component.shouldComponentUpdate(nextProps)).toBe(false);
+});
+
+function profileMap(y: number): Map<string, MultiPlotProps> {
+    const profile: MultiPlotProps = {imageName: "image", plotName: "profile", data: [{x: 0, y}], type: PlotType.STEPS};
+    return new Map([["profile0", profile]]);
+}
+
+test("[unit] PlotContainerComponent skips an update when only absent data and an equal profile map are passed", () => {
+    const component = new PlotContainerComponent({multiPlotPropsMap: profileMap(1)});
+
+    expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1)})).toBe(false);
+});
+
+test("[unit] PlotContainerComponent updates when absent data comes with a changed profile map", () => {
+    const component = new PlotContainerComponent({multiPlotPropsMap: profileMap(1)});
+
+    expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(2)})).toBe(true);
+});
+
+test("[unit] PlotContainerComponent updates when only the colours of a line in a profile map change", () => {
+    const component = new PlotContainerComponent({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#000000"]]])});
+
+    expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#000000"]]])})).toBe(false);
+    expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#808080"]]])})).toBe(true);
 });
