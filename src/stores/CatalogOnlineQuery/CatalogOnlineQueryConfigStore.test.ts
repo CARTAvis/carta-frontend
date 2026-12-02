@@ -1,9 +1,11 @@
+import {rs} from "@rstest/core";
+
 import {RadiusUnits} from "enums";
 
 import {CatalogOnlineQueryConfigStore, type VizierItem} from "./CatalogOnlineQueryConfigStore";
 
-jest.mock("ast_wrapper", () => ({}));
-jest.mock("stores", () => ({
+rs.mock("ast_wrapper", () => ({}));
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             activeFrame: null,
@@ -11,13 +13,13 @@ jest.mock("stores", () => ({
         }
     }
 }));
-jest.mock("utilities", () => ({
-    ...jest.requireActual("utilities/catalog/radius"),
-    ASTSettingsString: jest.fn(),
-    clamp: jest.fn(),
-    getPixelValueFromWCS: jest.fn(),
-    setAstSystem: jest.fn(),
-    transformPoint: jest.fn()
+rs.mock("utilities", () => ({
+    ...rs.requireActual<object>("utilities/catalog/radius"),
+    ASTSettingsString: rs.fn(),
+    clamp: rs.fn(),
+    getPixelValueFromWCS: rs.fn(),
+    setAstSystem: rs.fn(),
+    transformPoint: rs.fn()
 }));
 
 describe("CatalogOnlineQueryConfigStore VizieR selection", () => {
