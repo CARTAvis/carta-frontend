@@ -29,7 +29,7 @@ rs.mock("models", () => ({
 
 import {MIN_EDITED_REGION_DIMENSION, SIMPLE_SHAPE_RIGHT_POINT_INDEX, SIMPLE_SHAPE_ROTATION_POINT_INDEX, SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX, SIMPLE_SHAPE_TOP_POINT_INDEX, SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX} from "utilities";
 
-import {CompassAnnotationStore} from "../AnnotationStore";
+import {CompassAnnotationStore, getWorkspaceAnnotationStyles} from "../AnnotationStore";
 
 import {CURSOR_REGION_ID, RegionStore} from "./RegionStore";
 
@@ -291,5 +291,20 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
 
         compass.moveSelectedPoint(-100, 0);
         expect(compass.length).toBe(MIN_EDITED_REGION_DIMENSION);
+    });
+});
+
+describe("getWorkspaceAnnotationStyles", () => {
+    test("leaves out the label offsets of a compass and keeps its other styles", () => {
+        const styles = {textLabel0: "N", fontSize: 30, northTextOffset: {x: 7, y: 24}, eastTextOffset: {x: 20, y: 10}};
+
+        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNCOMPASS, styles)).toEqual({textLabel0: "N", fontSize: 30});
+    });
+
+    test("keeps the styles of other regions, and a compass without styles", () => {
+        const styles = {textOffset: {x: 1, y: 2}};
+
+        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNRULER, styles)).toBe(styles);
+        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNCOMPASS, undefined)).toBeUndefined();
     });
 });
