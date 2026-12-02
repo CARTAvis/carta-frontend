@@ -24,3 +24,19 @@ describe("SequentialProfileWidgetStore", () => {
         expect(store.statistic).toBe(CARTA.StatsType.Max);
     });
 });
+
+describe("SequentialProfileWidgetStore config", () => {
+    const preferenceAccessors = {
+        getVisibleXAxisFormats: () => undefined,
+        setVisibleXAxisFormats: () => undefined
+    };
+
+    test("saves and restores the Y-axis statistic", () => {
+        const store = new SequentialProfileWidgetStore(preferenceAccessors);
+        store.setStatistic(CARTA.StatsType.Sum);
+
+        const restored = new SequentialProfileWidgetStore(preferenceAccessors);
+        restored.applyConfig(store.toConfig());
+        expect(restored.statistic).toBe(CARTA.StatsType.Sum);
+    });
+});
