@@ -572,14 +572,14 @@ export class AppStore {
         return this.isOpenFileDisabled || !this.activeFrame;
     }
 
-    /** Whether the backend refuses to write files, such as images, region files and workspaces. */
+    /** Whether the backend refuses to write files on the server, such as images and region files. */
     @computed get isReadOnly(): boolean {
         return this.backendService?.serverHasFeature(CARTA.ServerFeatureFlags.READ_ONLY) ?? false;
     }
 
-    /** Whether the server stores workspaces and refuses to write them in read-only mode. Read-only mode does not stop the browser's local storage. */
-    @computed get isWorkspaceStorageReadOnly(): boolean {
-        return this.isReadOnly && ApiService.isUserDataOnServer;
+    /** Whether the server stores workspaces but does not accept changes to them. */
+    get isWorkspaceStorageReadOnly(): boolean {
+        return ApiService.isUserDataReadOnly;
     }
 
     // Frame actions

@@ -3,7 +3,7 @@ import {rs} from "@rstest/core";
 import {NewerWorkspaceError, WORKSPACE_VERSION} from "models/Workspace";
 import {AppStore} from "stores";
 
-import {ApiService} from "./ApiService";
+import {ApiService, type RuntimeConfig} from "./ApiService";
 
 describe("ApiService.getWorkspace from the browser storage", () => {
     const apiService = AppStore.Instance.apiService;
@@ -50,7 +50,7 @@ describe("ApiService.getWorkspace from the browser storage", () => {
     });
 });
 
-describe("ApiService.isUserDataOnServer", () => {
+describe("ApiService.isUserDataOnServer and isUserDataReadOnly", () => {
     afterEach(() => {
         ApiService.runtimeConfig = {};
         localStorage.removeItem("savedLayouts");
@@ -58,19 +58,22 @@ describe("ApiService.isUserDataOnServer", () => {
     });
 
     test.each([
-        [{}, false],
-        [{apiAddress: "/api", hasDatabase: false}, false],
-        [{apiAddress: "/api", hasDatabase: true}, true],
-        [{apiAddress: "/api"}, false]
-    ])("for the runtime config %p is %p", (runtimeConfig, isExpected) => {
+        [{}, false, false],
+        [{apiAddress: "/api"}, false, false],
+        [{apiAddress: "/api", database: "none"}, false, false],
+        [{apiAddress: "/api", database: "readOnly"}, true, true],
+        [{apiAddress: "/api", database: "readWrite"}, true, false],
+        [{database: "readWrite"}, false, false]
+    ] as [RuntimeConfig, boolean, boolean][])("for the runtime config %p are %p and %p", (runtimeConfig, isOnServer, isReadOnly) => {
         ApiService.runtimeConfig = runtimeConfig;
-        expect(ApiService.isUserDataOnServer).toBe(isExpected);
+        expect(ApiService.isUserDataOnServer).toBe(isOnServer);
+        expect(ApiService.isUserDataReadOnly).toBe(isReadOnly);
     });
 
     test("keeps layouts in the browser storage when the server has no database", async () => {
         const apiService = AppStore.Instance.apiService;
         const get = rs.spyOn((apiService as any).axiosInstance, "get");
-        ApiService.runtimeConfig = {apiAddress: "/api", hasDatabase: false};
+        ApiService.runtimeConfig = {apiAddress: "/api", database: "none"};
         localStorage.setItem("savedLayouts", JSON.stringify({}));
 
         await expect(apiService.getLayouts()).resolves.toEqual({});

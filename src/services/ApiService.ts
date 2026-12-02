@@ -20,8 +20,11 @@ export interface RuntimeConfig {
     apiAddress?: string;
     tokenRefreshAddress?: string;
     logoutAddress?: string;
-    /** Whether the server stores preferences, layouts, snippets and workspaces. The backend and the controller always report it with `apiAddress`. */
-    hasDatabase?: boolean;
+    /**
+     * Whether the server stores preferences, layouts, snippets and workspaces, and whether it accepts changes to them. The
+     * backend and the controller always report it with `apiAddress`.
+     */
+    database?: "none" | "readOnly" | "readWrite";
 }
 
 export class ApiService {
@@ -36,9 +39,15 @@ export class ApiService {
 
     public static runtimeConfig: RuntimeConfig = {};
 
-    /** Whether user data goes to the server. Otherwise the frontend keeps it in the browser's local storage. */
+    /** Whether user data goes to the server. Otherwise the frontend keeps it in the browser's local storage. A missing or unknown `database` counts as none. */
     public static get isUserDataOnServer(): boolean {
-        return !!ApiService.runtimeConfig.apiAddress && ApiService.runtimeConfig.hasDatabase === true;
+        const database = ApiService.runtimeConfig.database;
+        return !!ApiService.runtimeConfig.apiAddress && (database === "readOnly" || database === "readWrite");
+    }
+
+    /** Whether the server stores user data but does not accept changes to it. The browser's local storage always accepts them. */
+    public static get isUserDataReadOnly(): boolean {
+        return ApiService.isUserDataOnServer && ApiService.runtimeConfig.database !== "readWrite";
     }
 
     public static setRuntimeConfig(data: any) {
@@ -731,10 +740,10 @@ export class ApiService {
             const megabytes = size === undefined ? "" : ` (${(size / 1024 / 1024).toFixed(1)} MB)`;
             return `The workspace is too large for the server${megabytes}.`;
         }
-        // A backend in read-only mode refuses writes to the workspaces that it keeps, with a status
-        // of 400 and no message. A controller gives a message with its 400.
+        // A server that does not accept changes refuses them with a status of 400 and no message. The
+        // callers do not send changes to it, so this only explains a write that is sent anyway.
         const message = response.data?.message;
-        if (status === 400 && AppStore.Instance.isReadOnly && !message) {
+        if (status === 400 && ApiService.isUserDataReadOnly && !message) {
             return `The server is in read-only mode, so it cannot ${action} workspaces.`;
         }
         return typeof message === "string" && message ? `The server refused it: ${message}` : `The server refused it (HTTP ${status}).`;
