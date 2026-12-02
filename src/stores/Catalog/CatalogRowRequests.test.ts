@@ -1,3 +1,4 @@
+import {type MockInstance, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, PreferenceKeys} from "enums";
@@ -24,7 +25,7 @@ const IMAGE = {frameInfo: {fileId: IMAGE_FILE_ID, fileInfo: {}}, restFreqStore: 
 const ValueAt = (row: number, column: number) => row * 10 + column;
 
 let sent: {requestId: number; payload: CARTA.CatalogFilterRequest.$Properties}[];
-let sendFilter: jest.SpyInstance;
+let sendFilter: MockInstance;
 let shouldAutoSelectOriginally: boolean;
 let displayedColumnSizeOriginally: number;
 
@@ -42,19 +43,19 @@ afterAll(() => {
 });
 
 beforeEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
     CatalogStore.Instance.resetRequests("test setup");
     CatalogStore.Instance.catalogProfileStores.clear();
     CatalogStore.Instance.catalogImageIds.clear();
     CatalogStore.Instance.catalogDisplayStores.forEach(displayStore => displayStore.dispose());
     CatalogStore.Instance.catalogDisplayStores.clear();
     AppStore.Instance.setActiveImage({type: ImageType.FRAME, store: IMAGE} as any);
-    jest.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === IMAGE_FILE_ID ? IMAGE : undefined) as any);
-    jest.spyOn(CatalogStore.Instance, "convertToImageCoordinate").mockImplementation(jest.fn());
+    rs.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === IMAGE_FILE_ID ? IMAGE : undefined) as any);
+    rs.spyOn(CatalogStore.Instance, "convertToImageCoordinate").mockImplementation(rs.fn());
 
     sent = [];
     let nextRequestId = 100;
-    sendFilter = jest.spyOn(AppStore.Instance.backendService, "setCatalogFilterRequest").mockImplementation(filter => {
+    sendFilter = rs.spyOn(AppStore.Instance.backendService, "setCatalogFilterRequest").mockImplementation(filter => {
         const wire = CARTA.CatalogFilterRequest.encode(filter).finish();
         const requestId = nextRequestId++;
         sent.push({requestId, payload: CARTA.CatalogFilterRequest.toObject(CARTA.CatalogFilterRequest.decode(wire)) as CARTA.CatalogFilterRequest.$Properties});
@@ -314,7 +315,7 @@ describe("file catalog rows on restore", () => {
     const overlay = {xAxis: "RA", yAxis: "DEC", system: CatalogSystemType.ICRS};
 
     beforeEach(() => {
-        jest.spyOn(CatalogStore.Instance, "imageIdOf").mockReturnValue(IMAGE_FILE_ID);
+        rs.spyOn(CatalogStore.Instance, "imageIdOf").mockReturnValue(IMAGE_FILE_ID);
     });
 
     /** A catalog whose saved table config has been applied: a FLUX filter, sorted on RA, 150 rows at most. */

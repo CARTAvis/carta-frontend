@@ -1,32 +1,35 @@
-import axios, {type AxiosInstance} from "axios";
+import {rs} from "@rstest/core";
+import {type AxiosInstance} from "axios";
 
 import {CatalogDatabase, CatalogSystemType, CatalogType, RadiusUnits} from "enums";
 import {type WorkspaceCatalogQuerySource} from "models";
 import {AppStore, CatalogOnlineQueryConfigStore, CatalogOnlineQueryProfileStore, CatalogStore, MirrorSiteStore} from "stores";
 import {CatalogApiProcessing} from "utilities";
 
+import type * as Radius from "../utilities/catalog/radius";
+
 import {CatalogApiService} from "./CatalogApiService";
 
-jest.mock("components/Shared", () => ({
-    AppToaster: {show: jest.fn()},
-    ErrorToast: jest.fn(),
-    WarningToast: jest.fn()
+rs.mock("components/Shared", () => ({
+    AppToaster: {show: rs.fn()},
+    ErrorToast: rs.fn(),
+    WarningToast: rs.fn()
 }));
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AppStore: {Instance: {}},
     CatalogOnlineQueryConfigStore: {Instance: {}},
-    CatalogOnlineQueryProfileStore: jest.fn(),
+    CatalogOnlineQueryProfileStore: rs.fn(),
     CatalogStore: {Instance: {}},
     MirrorSiteStore: {
         Instance: {
-            getMirrorSites: jest.fn(() => ["https://active.example/", "https://unused.example/"]),
-            getActiveMirror: jest.fn(() => "https://active.example/"),
-            isMirrorUnavailable: jest.fn(() => false)
+            getMirrorSites: rs.fn(() => ["https://active.example/", "https://unused.example/"]),
+            getActiveMirror: rs.fn(() => "https://active.example/"),
+            isMirrorUnavailable: rs.fn(() => false)
         }
     }
 }));
-jest.mock("utilities", () => ({CatalogApiProcessing: {}, convertRadius: jest.requireActual("../utilities/catalog/radius").convertRadius}));
-jest.mock("./TelemetryService", () => ({TelemetryService: {Instance: {addTelemetryEntry: jest.fn()}}}));
+rs.mock("utilities", () => ({CatalogApiProcessing: {}, convertRadius: rs.requireActual<typeof Radius>("../utilities/catalog/radius").convertRadius}));
+rs.mock("./TelemetryService", () => ({TelemetryService: {Instance: {addTelemetryEntry: rs.fn()}}}));
 
 interface TestableCatalogApiService {
     axiosInstanceSimbad: AxiosInstance;
@@ -39,7 +42,7 @@ interface TestableCatalogApiService {
 describe("CatalogApiService active mirror", () => {
     test("identifies the active mirror and does not try another mirror when the request fails", async () => {
         const service = new CatalogApiService() as unknown as TestableCatalogApiService;
-        const get = jest.fn().mockRejectedValue(new Error("Network Error"));
+        const get = rs.fn().mockRejectedValue(new Error("Network Error"));
         service.axiosInstanceSimbad = {get} as unknown as AxiosInstance;
 
         await expect(service.getSimbadCatalog("test")).rejects.toThrow("Request to mirror active.example failed. The mirror may be unavailable. Select another mirror site and retry. Details: Network Error");
@@ -51,7 +54,7 @@ describe("CatalogApiService active mirror", () => {
     test("preserves user cancellation without reporting a mirror failure", async () => {
         const service = new CatalogApiService() as unknown as TestableCatalogApiService;
         const cancellation = {__CANCEL__: true, message: "Simbad query canceled by the user."};
-        const get = jest.fn().mockRejectedValue(cancellation);
+        const get = rs.fn().mockRejectedValue(cancellation);
         service.axiosInstanceSimbad = {get} as unknown as AxiosInstance;
 
         await expect(service.getSimbadCatalog("test")).rejects.toBe(cancellation);
@@ -59,10 +62,10 @@ describe("CatalogApiService active mirror", () => {
 
     test("reports an actionable error when all mirrors are unavailable", async () => {
         const service = new CatalogApiService() as unknown as TestableCatalogApiService;
-        const get = jest.fn();
+        const get = rs.fn();
         service.axiosInstanceSimbad = {get} as unknown as AxiosInstance;
-        const unavailable = jest.mocked(MirrorSiteStore.Instance.isMirrorUnavailable);
-        const activeMirror = jest.mocked(MirrorSiteStore.Instance.getActiveMirror);
+        const unavailable = rs.mocked(MirrorSiteStore.Instance.isMirrorUnavailable);
+        const activeMirror = rs.mocked(MirrorSiteStore.Instance.getActiveMirror);
         unavailable.mockImplementation(() => true);
         activeMirror.mockImplementation(() => undefined);
 
@@ -83,14 +86,14 @@ describe("CatalogApiService active mirror", () => {
 
     test("links SIMBAD objects to the active mirror", () => {
         const service = new CatalogApiService() as unknown as TestableCatalogApiService;
-        jest.mocked(MirrorSiteStore.Instance.getActiveMirror).mockReturnValueOnce("https://simbad.idia.ac.za/simbad/sim-tap/");
+        rs.mocked(MirrorSiteStore.Instance.getActiveMirror).mockReturnValueOnce("https://simbad.idia.ac.za/simbad/sim-tap/");
 
         expect(service.getSimbadObjectBaseUrl()).toBe("https://simbad.idia.ac.za/simbad/sim-id?Ident=");
     });
 
     test("links SIMBAD objects to the first SIMBAD mirror when no mirror is available", () => {
         const service = new CatalogApiService() as unknown as TestableCatalogApiService;
-        jest.mocked(MirrorSiteStore.Instance.getActiveMirror).mockReturnValueOnce(undefined);
+        rs.mocked(MirrorSiteStore.Instance.getActiveMirror).mockReturnValueOnce(undefined);
 
         expect(service.getSimbadObjectBaseUrl()).toBe("https://simbad.u-strasbg.fr/simbad/sim-id?Ident=");
     });
@@ -109,7 +112,7 @@ describe("CatalogApiService.captureQuery", () => {
     function configureDialog(center: {x: string | undefined; y: string | undefined}) {
         const configStore = CatalogOnlineQueryConfigStore.Instance as any;
         configStore.centerPixelCoordAsPoint2D = {x: 100, y: 200};
-        configStore.convertToDeg = jest.fn(() => center);
+        configStore.convertToDeg = rs.fn(() => center);
         configStore.coordsType = CatalogSystemType.ICRS;
         configStore.searchRadius = 2;
         configStore.radiusUnits = RadiusUnits.ARCMINUTES;
@@ -135,7 +138,7 @@ describe("CatalogApiService.captureQuery", () => {
 
         // What the dialog says next belongs to the next query, not to this one.
         configStore.searchRadius = 99;
-        configStore.convertToDeg = jest.fn(() => ({x: "0", y: "0"}));
+        configStore.convertToDeg = rs.fn(() => ({x: "0", y: "0"}));
 
         expect(captured?.radius).toBe(2);
         expect(captured?.center).toEqual({x: 12.5, y: -30.25});
@@ -156,20 +159,20 @@ describe("CatalogApiService.captureQuery", () => {
 
 /** Open a catalog the way CatalogStore does, giving each one `fileId`. */
 function mockCatalogOpen(fileId: number) {
-    return jest.fn(async (_frame: unknown, load: (catalogFileId: number) => Promise<unknown>) => ((await load(fileId)) ? fileId : undefined));
+    return rs.fn(async (_frame: unknown, load: (catalogFileId: number) => Promise<unknown>) => ((await load(fileId)) ? fileId : undefined));
 }
 
 describe("CatalogApiService VizieR loading", () => {
     test("passes on a table that cannot be read", async () => {
         const service = new CatalogApiService();
         const frame = {frameInfo: {fileId: 4}};
-        Object.assign(AppStore.Instance, {activeFrame: frame, getFrame: jest.fn(() => frame)});
+        Object.assign(AppStore.Instance, {activeFrame: frame, getFrame: rs.fn(() => frame)});
         Object.assign(CatalogStore.Instance, {open: mockCatalogOpen(7)});
-        (CatalogApiProcessing as any).processVizierTableData = jest.fn(() => {
+        (CatalogApiProcessing as any).processVizierTableData = rs.fn(() => {
             throw new Error("malformed VOTable");
         });
         const resources = new Map([["a", {table: {tableElement: {}, name: "t"}, coosys: {system: "ICRS"}} as any]]);
-        jest.spyOn(service, "queryVizierSource").mockResolvedValue(resources);
+        rs.spyOn(service, "queryVizierSource").mockResolvedValue(resources);
         const source: WorkspaceCatalogQuerySource = {type: "vizier", center: {x: 1, y: 2}, system: CatalogSystemType.ICRS, radius: 1, radiusUnits: RadiusUnits.DEGREES, maxObjects: 100, table: "t"};
 
         await expect(service.loadVizierCatalogs(source, ["t"])).rejects.toThrow("malformed VOTable");
@@ -185,21 +188,21 @@ describe("CatalogApiService source-driven loading", () => {
         const appStore = AppStore.Instance as any;
         Object.assign(appStore, {
             activeFrame: frame,
-            getFrame: jest.fn((fileId: number) => (fileId === 4 ? frame : undefined)),
-            dialogStore: {hideDialog: jest.fn()}
+            getFrame: rs.fn((fileId: number) => (fileId === 4 ? frame : undefined)),
+            dialogStore: {hideDialog: rs.fn()}
         });
         const catalogStore = CatalogStore.Instance as any;
         Object.assign(catalogStore, {open: mockCatalogOpen(7), catalogProfileStores: new Map()});
-        jest.mocked(CatalogOnlineQueryProfileStore).mockClear();
+        rs.mocked(CatalogOnlineQueryProfileStore).mockClear();
         return {appStore, catalogStore, frame};
     }
 
     test("queries SIMBAD in ICRS degrees and pins the image selected at dispatch", async () => {
         const service = new CatalogApiService();
         const {appStore, catalogStore, frame} = configureSession();
-        const getSimbadCatalog = jest.spyOn(service, "getSimbadCatalog").mockResolvedValue({status: 200, data: {metadata: [], data: [["source"]]}} as any);
-        (CatalogApiProcessing as any).processSimbadMetaData = jest.fn(() => []);
-        (CatalogApiProcessing as any).processSimbadData = jest.fn(() => new Map());
+        const getSimbadCatalog = rs.spyOn(service, "getSimbadCatalog").mockResolvedValue({status: 200, data: {metadata: [], data: [["source"]]}} as any);
+        (CatalogApiProcessing as any).processSimbadMetaData = rs.fn(() => []);
+        (CatalogApiProcessing as any).processSimbadData = rs.fn(() => new Map());
 
         const loading = service.loadSimbadCatalog(simbadSource);
         appStore.activeFrame = {frameInfo: {fileId: 8}};
@@ -208,7 +211,7 @@ describe("CatalogApiService source-driven loading", () => {
         expect(result).toEqual({dataSize: 1, fileId: 7});
         expect(getSimbadCatalog).toHaveBeenCalledWith(expect.stringContaining("CIRCLE('ICRS',12.5,-30.25,0.0333333)"));
         expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function));
-        expect(jest.mocked(CatalogOnlineQueryProfileStore)).toHaveBeenCalledWith(
+        expect(rs.mocked(CatalogOnlineQueryProfileStore)).toHaveBeenCalledWith(
             expect.objectContaining({fileId: 7, fileInfo: expect.objectContaining({name: "SIMBAD_ICRS_12.5_-30.25_2arcmin"}), query: simbadSource}),
             [],
             expect.any(Map),
@@ -223,8 +226,8 @@ describe("CatalogApiService source-driven loading", () => {
         catalogStore.open = mockCatalogOpen(9);
         const resource = {table: {name: "I/355/gaiadr3", tableElement: {}}, coosys: {system: CatalogSystemType.ICRS}} as any;
         let finishQuery!: (resources: Map<string, any>) => void;
-        const query = jest.spyOn(service, "queryVizierSource").mockReturnValue(new Promise(resolve => (finishQuery = resolve)));
-        (CatalogApiProcessing as any).processVizierTableData = jest.fn(() => ({headers: [], dataMap: new Map(), size: 1}));
+        const query = rs.spyOn(service, "queryVizierSource").mockReturnValue(new Promise(resolve => (finishQuery = resolve)));
+        (CatalogApiProcessing as any).processVizierTableData = rs.fn(() => ({headers: [], dataMap: new Map(), size: 1}));
 
         const loading = service.loadVizierCatalogs(vizierSource, ["I/355/gaiadr3"]);
         appStore.activeFrame = {frameInfo: {fileId: 8}};
@@ -235,7 +238,7 @@ describe("CatalogApiService source-driven loading", () => {
         expect(fileIds).toEqual([9]);
         expect(query).toHaveBeenCalledWith({x: "12.5", y: "-30.25"}, 2, RadiusUnits.ARCMINUTES, 500, ["I/355/gaiadr3"]);
         expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function));
-        expect(jest.mocked(CatalogOnlineQueryProfileStore)).toHaveBeenCalledWith(
+        expect(rs.mocked(CatalogOnlineQueryProfileStore)).toHaveBeenCalledWith(
             expect.objectContaining({fileId: 9, fileInfo: expect.objectContaining({name: "VizieR_ICRS_I/355/gaiadr3_2arcmin"}), query: expect.objectContaining({center: vizierSource.center, radius: 2, table: "I/355/gaiadr3"})}),
             [],
             expect.any(Map),
@@ -245,7 +248,7 @@ describe("CatalogApiService source-driven loading", () => {
 
     test("does not query from an invalid saved source", async () => {
         const service = new CatalogApiService();
-        const query = jest.spyOn(service, "queryVizierSource");
+        const query = rs.spyOn(service, "queryVizierSource");
 
         await expect(service.loadVizierCatalogs({...vizierSource, center: {x: NaN, y: 1}}, ["I/355/gaiadr3"], 4)).resolves.toEqual([]);
         await expect(service.loadVizierCatalogs(vizierSource, [""], 4)).resolves.toEqual([]);
@@ -256,10 +259,10 @@ describe("CatalogApiService source-driven loading", () => {
     test("opens no catalog when its SIMBAD query is canceled, and passes the cancellation on", async () => {
         const service = new CatalogApiService();
         const {appStore} = configureSession();
-        jest.spyOn(service, "getSimbadCatalog").mockRejectedValue(new axios.CanceledError("query canceled"));
+        rs.spyOn(service, "getSimbadCatalog").mockRejectedValue(Object.assign(new Error("query canceled"), {__CANCEL__: true}));
 
         await expect(service.loadSimbadCatalog(simbadSource)).rejects.toThrow("query canceled");
-        expect(jest.mocked(CatalogOnlineQueryProfileStore)).not.toHaveBeenCalled();
+        expect(rs.mocked(CatalogOnlineQueryProfileStore)).not.toHaveBeenCalled();
         expect(appStore.dialogStore.hideDialog).not.toHaveBeenCalled();
     });
 });
