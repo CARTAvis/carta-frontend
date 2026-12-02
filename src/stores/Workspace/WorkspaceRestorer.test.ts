@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, jest, test} from "@jest/globals";
+import {rs} from "@rstest/core";
 
 import {CatalogSystemType, ImageType, RadiusUnits, WorkspaceItemKind} from "enums";
 import {type Workspace, type WorkspaceCatalogQuerySource, type WorkspaceIssue} from "models";
@@ -14,13 +14,13 @@ function createFrame(fileId: number) {
         isAxisZoomable: false,
         zoomLevel: 1,
         spatialReference: undefined,
-        setChannels: jest.fn(),
-        renderConfig: {applyConfig: jest.fn(), updateSiblings: jest.fn()},
-        contourConfig: {applyConfig: jest.fn()},
-        vectorOverlayConfig: {applyConfig: jest.fn()},
-        applyContours: jest.fn(),
-        applyVectorOverlay: jest.fn(),
-        regionSet: {addExistingRegion: jest.fn(), selectSingleRegion: jest.fn()}
+        setChannels: rs.fn(),
+        renderConfig: {applyConfig: rs.fn(), updateSiblings: rs.fn()},
+        contourConfig: {applyConfig: rs.fn()},
+        vectorOverlayConfig: {applyConfig: rs.fn()},
+        applyContours: rs.fn(),
+        applyVectorOverlay: rs.fn(),
+        regionSet: {addExistingRegion: rs.fn(), selectSingleRegion: rs.fn()}
     };
 }
 
@@ -42,89 +42,89 @@ function createSession() {
         catalogData,
         catalogOriginalData: catalogData,
         selectedPointIndices: [] as number[],
-        getOriginIndices: jest.fn((indices: number[]) => indices),
-        setSelectedPointIndices: jest.fn(),
-        setCatalogCoordinateSystem: jest.fn(),
-        applyTableConfig: jest.fn(() => calls.push("applyTableConfig")),
-        ensureColumnsRequested: jest.fn()
+        getOriginIndices: rs.fn((indices: number[]) => indices),
+        setSelectedPointIndices: rs.fn(),
+        setCatalogCoordinateSystem: rs.fn(),
+        applyTableConfig: rs.fn(() => calls.push("applyTableConfig")),
+        ensureColumnsRequested: rs.fn()
     };
     const displayStore = {
-        applyConfig: jest.fn((): {success: boolean; errors: string[]} => {
+        applyConfig: rs.fn((): {success: boolean; errors: string[]} => {
             calls.push("applyDisplayConfig");
             return {success: true, errors: []};
         }),
-        setShowSelectedData: jest.fn()
+        setShowSelectedData: rs.fn()
     };
 
     const appStore = {
-        animatorStore: {stopAnimation: jest.fn()},
-        tileService: {clearRequestQueue: jest.fn()},
-        removeAllFrames: jest.fn(),
+        animatorStore: {stopAnimation: rs.fn()},
+        tileService: {clearRequestQueue: rs.fn()},
+        removeAllFrames: rs.fn(),
         /** The images the session currently holds, in the order they were opened. */
         frames: [] as ReturnType<typeof createFrame>[],
-        appendFile: jest.fn(() => {
+        appendFile: rs.fn(() => {
             const frame = createFrame(++nextFileId);
             frames.set(frame.frameInfo.fileId, frame);
             appStore.frames.push(frame);
             return Promise.resolve(frame);
         }),
-        closeFile: jest.fn((frame: ReturnType<typeof createFrame>, _shouldConfirmClose?: boolean) => {
+        closeFile: rs.fn((frame: ReturnType<typeof createFrame>, _shouldConfirmClose?: boolean) => {
             appStore.frames = appStore.frames.filter(f => f !== frame);
         }),
-        appendConcatFile: jest.fn(),
-        appendCatalog: jest.fn(() => {
+        appendConcatFile: rs.fn(),
+        appendCatalog: rs.fn(() => {
             calls.push("appendCatalog");
             return Promise.resolve(10);
         }),
-        getFrame: jest.fn((fileId: number) => frames.get(fileId)),
+        getFrame: rs.fn((fileId: number) => frames.get(fileId)),
         frameMap: frames,
-        setSpatialReference: jest.fn(),
-        setSpectralReference: jest.fn(),
-        setRasterScalingReference: jest.fn(),
-        setSpatialMatchingEnabled: jest.fn(),
-        setSpectralMatchingEnabled: jest.fn(),
-        setRasterScalingMatchingEnabled: jest.fn(),
-        setTimeSeriesMember: jest.fn(),
+        setSpatialReference: rs.fn(),
+        setSpectralReference: rs.fn(),
+        setRasterScalingReference: rs.fn(),
+        setSpatialMatchingEnabled: rs.fn(),
+        setSpectralMatchingEnabled: rs.fn(),
+        setRasterScalingMatchingEnabled: rs.fn(),
+        setTimeSeriesMember: rs.fn(),
         activeFrame: undefined as ReturnType<typeof createFrame> | undefined,
         activeImage: undefined as unknown,
-        updateActiveImageByFrame: jest.fn((frame: ReturnType<typeof createFrame>) => {
+        updateActiveImageByFrame: rs.fn((frame: ReturnType<typeof createFrame>) => {
             appStore.activeFrame = frame;
             appStore.activeImage = {type: ImageType.FRAME, store: frame};
         }),
-        updateActiveImage: jest.fn((image: unknown) => {
+        updateActiveImage: rs.fn((image: unknown) => {
             appStore.activeImage = image;
         }),
-        reorderFrame: jest.fn(),
+        reorderFrame: rs.fn(),
         spatialReference: undefined,
         spectralReference: undefined,
         rasterScalingReference: undefined,
         preferenceStore: {regionColor: "#ffffff", regionLineWidth: 2, regionDashLength: 0},
-        imageViewConfigStore: {createColorBlending: jest.fn(), imageNum: 1},
+        imageViewConfigStore: {createColorBlending: rs.fn(), imageNum: 1},
         catalogStore: {
-            close: jest.fn(),
-            interruptRequests: jest.fn(),
-            failRequest: jest.fn(),
+            close: rs.fn(),
+            interruptRequests: rs.fn(),
+            failRequest: rs.fn(),
             catalogProfileStores: new Map<number, unknown>([[10, profileStore]]),
-            getCatalogDisplayStore: jest.fn(() => displayStore),
-            restoreCatalogFromWorkspace: jest.fn((_catalogFileId?: number, _options?: unknown): Promise<{success: boolean; didStart: boolean; message?: string}> => {
+            getCatalogDisplayStore: rs.fn(() => displayStore),
+            restoreCatalogFromWorkspace: rs.fn((_catalogFileId?: number, _options?: unknown): Promise<{success: boolean; didStart: boolean; message?: string}> => {
                 calls.push("restoreCatalogRows");
                 return Promise.resolve({success: true, didStart: true});
             }),
-            widgetBindings: {restore: jest.fn((_catalogWidgets?: unknown, _catalogs?: unknown, _catalogIds?: Map<number, number>): unknown[] => [])}
+            widgetBindings: {restore: rs.fn((_catalogWidgets?: unknown, _catalogs?: unknown, _catalogIds?: Map<number, number>): unknown[] => [])}
         },
         widgetsStore: {
             catalogWidgets: new Map(),
             catalogPlotWidgets: new Map()
         },
         layoutStore: {
-            applyLayoutConfig: jest.fn((_layout?: unknown) => {
+            applyLayoutConfig: rs.fn((_layout?: unknown) => {
                 calls.push("applyLayout");
                 return true;
             })
         }
     };
 
-    jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
     return {appStore, calls, profileStore, displayStore};
 }
 
@@ -153,7 +153,7 @@ function createWorkspace(overrides: Partial<Workspace> = {}): Workspace {
 
 describe("WorkspaceRestorer", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("restores nothing but reports no problems for an empty workspace", async () => {
@@ -167,10 +167,10 @@ describe("WorkspaceRestorer", () => {
         createSession();
         const source: WorkspaceCatalogQuerySource = {type: "simbad", center: {x: 12.5, y: -30.25}, system: CatalogSystemType.ICRS, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 500};
         const configStore = CatalogOnlineQueryConfigStore.Instance;
-        const setDatabase = jest.spyOn(configStore, "setCatalogDB");
-        const setRadius = jest.spyOn(configStore, "setSearchRadius");
-        const updateCenter = jest.spyOn(configStore, "updateCenterPixelCoord");
-        const load = jest.spyOn(CatalogApiService.Instance, "loadSimbadCatalog").mockResolvedValue({fileId: 10, dataSize: 5});
+        const setDatabase = rs.spyOn(configStore, "setCatalogDB");
+        const setRadius = rs.spyOn(configStore, "setSearchRadius");
+        const updateCenter = rs.spyOn(configStore, "updateCenterPixelCoord");
+        const load = rs.spyOn(CatalogApiService.Instance, "loadSimbadCatalog").mockResolvedValue({fileId: 10, dataSize: 5});
 
         expect(await restore(createWorkspace({catalogs: [{id: 1, source, associatedImageId: 1}]}))).toEqual([]);
 
@@ -183,7 +183,7 @@ describe("WorkspaceRestorer", () => {
     test("loads a saved VizieR table through its source and reports one without a table", async () => {
         createSession();
         const source: WorkspaceCatalogQuerySource = {type: "vizier", center: {x: 12.5, y: -30.25}, system: CatalogSystemType.FK5, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 500, table: "I/355/gaiadr3"};
-        const load = jest.spyOn(CatalogApiService.Instance, "loadVizierCatalogs").mockResolvedValue([10]);
+        const load = rs.spyOn(CatalogApiService.Instance, "loadVizierCatalogs").mockResolvedValue([10]);
 
         expect(await restore(createWorkspace({catalogs: [{id: 1, source, associatedImageId: 1}]}))).toEqual([]);
         expect(load).toHaveBeenCalledWith(source, ["I/355/gaiadr3"], 1);
@@ -266,7 +266,7 @@ describe("WorkspaceRestorer", () => {
         appStore.imageViewConfigStore.createColorBlending.mockImplementation(() => {
             const colorBlending = colorBlendings.shift();
             appStore.activeImage = {type: ImageType.COLOR_BLENDING, store: colorBlending};
-            return {...colorBlending, selectedFrames: [], deleteSelectedFrame: jest.fn(), setAlpha: jest.fn(), addSelectedFrame: jest.fn()};
+            return {...colorBlending, selectedFrames: [], deleteSelectedFrame: rs.fn(), setAlpha: rs.fn(), addSelectedFrame: rs.fn()};
         });
 
         await restore(
@@ -423,7 +423,7 @@ describe("WorkspaceRestorer", () => {
 
     test("gives up on an online query that is still on its way", async () => {
         createSession();
-        const cancelPendingQueries = jest.spyOn(CatalogApiService.Instance, "cancelPendingQueries").mockImplementation(jest.fn());
+        const cancelPendingQueries = rs.spyOn(CatalogApiService.Instance, "cancelPendingQueries").mockImplementation(rs.fn());
 
         await restore(createWorkspace());
 
@@ -547,7 +547,7 @@ describe("WorkspaceRestorer", () => {
 
     test("says what kind of thing each report is about, and which one", async () => {
         const {appStore} = createSession();
-        appStore.appendFile = jest.fn(() => Promise.resolve(undefined));
+        appStore.appendFile = rs.fn(() => Promise.resolve(undefined));
         appStore.layoutStore.applyLayoutConfig.mockReturnValue(false);
 
         const issues = await restoreIssues(createWorkspace({catalogs: [CATALOG], layout: {...LAYOUT, docked: {type: "row", content: []}}}));

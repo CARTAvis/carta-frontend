@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
@@ -12,7 +13,7 @@ describe("AppStore.handleCatalogFilterStream", () => {
     const widgetsStore = appStore.widgetsStore;
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogDisplayStores.forEach(displayStore => displayStore.dispose?.());
         catalogStore.catalogDisplayStores.clear();
@@ -30,15 +31,15 @@ describe("AppStore.handleCatalogFilterStream", () => {
         const processedData = new Map<number, unknown>();
         const profileStore = {
             catalogCoordinateSystem: {system: CatalogSystemType.ICRS},
-            get2DCoordinateData: jest.fn(),
-            setLoadingDataStatus: jest.fn(),
-            setProgress: jest.fn(),
-            setUpdatingDataStream: jest.fn(),
-            updateCatalogData: jest.fn(),
+            get2DCoordinateData: rs.fn(),
+            setLoadingDataStatus: rs.fn(),
+            setProgress: rs.fn(),
+            setUpdatingDataStream: rs.fn(),
+            updateCatalogData: rs.fn(),
             updateMode: CatalogUpdateMode.ViewUpdate
         };
         const widgetStore = {
-            setPlottedImageOverlayState: jest.fn(),
+            setPlottedImageOverlayState: rs.fn(),
             xAxis: CatalogOverlay.NONE,
             yAxis: "dec"
         };
@@ -46,10 +47,10 @@ describe("AppStore.handleCatalogFilterStream", () => {
         catalogStore.catalogProfileStores.set(1, profileStore as any);
         catalogStore.catalogDisplayStores.set(1, widgetStore as any);
 
-        jest.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
-        jest.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
+        rs.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         appStore.handleCatalogFilterStream({
             requestId: 1,
@@ -72,21 +73,21 @@ describe("AppStore.handleCatalogFilterStream", () => {
         const processedData = new Map<number, unknown>();
         const profileStore = {
             catalogCoordinateSystem: {system: CatalogSystemType.FK5},
-            get2DCoordinateData: jest.fn(() => ({
+            get2DCoordinateData: rs.fn(() => ({
                 wcsX: [1.1],
                 wcsY: [2.2],
                 xHeaderInfo: {units: "deg"},
                 yHeaderInfo: {units: "deg"}
             })),
-            getCoordinateEligibility: jest.fn(() => ({status: CatalogAxisEligibility.Eligible})),
-            setLoadingDataStatus: jest.fn(),
-            setProgress: jest.fn(),
-            setUpdatingDataStream: jest.fn(),
-            updateCatalogData: jest.fn(),
+            getCoordinateEligibility: rs.fn(() => ({status: CatalogAxisEligibility.Eligible})),
+            setLoadingDataStatus: rs.fn(),
+            setProgress: rs.fn(),
+            setUpdatingDataStream: rs.fn(),
+            updateCatalogData: rs.fn(),
             updateMode: CatalogUpdateMode.ViewUpdate
         };
         const widgetStore = {
-            setPlottedImageOverlayState: jest.fn(),
+            setPlottedImageOverlayState: rs.fn(),
             xAxis: "_RAJ2000",
             yAxis: "_DEJ2000"
         };
@@ -95,10 +96,10 @@ describe("AppStore.handleCatalogFilterStream", () => {
         catalogStore.catalogProfileStores.set(1, profileStore as any);
         catalogStore.catalogDisplayStores.set(1, widgetStore as any);
 
-        jest.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
-        jest.spyOn(appStore, "getFrame").mockReturnValue(frame);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         appStore.handleCatalogFilterStream({
             requestId: 1,
@@ -122,21 +123,21 @@ describe("AppStore.handleCatalogFilterStream", () => {
         const processedData = new Map<number, unknown>();
         const profileStore = {
             catalogCoordinateSystem: {system: CatalogSystemType.Galactic},
-            get2DCoordinateData: jest.fn(() => ({
+            get2DCoordinateData: rs.fn(() => ({
                 wcsX: [150],
                 wcsY: [2.476567],
                 xHeaderInfo: {units: ""},
                 yHeaderInfo: {units: ""}
             })),
-            getCoordinateEligibility: jest.fn(() => ({status: CatalogAxisEligibility.Eligible})),
-            setLoadingDataStatus: jest.fn(),
-            setProgress: jest.fn(),
-            setUpdatingDataStream: jest.fn(),
-            updateCatalogData: jest.fn(),
+            getCoordinateEligibility: rs.fn(() => ({status: CatalogAxisEligibility.Eligible})),
+            setLoadingDataStatus: rs.fn(),
+            setProgress: rs.fn(),
+            setUpdatingDataStream: rs.fn(),
+            updateCatalogData: rs.fn(),
             updateMode: CatalogUpdateMode.ViewUpdate
         };
         const widgetStore = {
-            setPlottedImageOverlayState: jest.fn(),
+            setPlottedImageOverlayState: rs.fn(),
             xAxis: "GLON1",
             yAxis: "GLAT1"
         };
@@ -144,10 +145,10 @@ describe("AppStore.handleCatalogFilterStream", () => {
         catalogStore.catalogProfileStores.set(1, profileStore as any);
         catalogStore.catalogDisplayStores.set(1, widgetStore as any);
 
-        jest.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
-        jest.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
+        rs.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         appStore.handleCatalogFilterStream({
             requestId: 1,
@@ -168,17 +169,17 @@ describe("AppStore.handleCatalogFilterStream", () => {
         const processedData = new Map<number, unknown>();
         const profileStore = {
             catalogCoordinateSystem: {system: CatalogSystemType.Galactic},
-            get2DCoordinateData: jest.fn(() => ({
+            get2DCoordinateData: rs.fn(() => ({
                 wcsX: [1.1],
                 wcsY: [2.2],
                 xHeaderInfo: {units: "deg"},
                 yHeaderInfo: {units: "deg"}
             })),
-            getCoordinateEligibility: jest.fn(() => ({status: CatalogAxisEligibility.Eligible})),
-            setLoadingDataStatus: jest.fn(),
-            setProgress: jest.fn(),
-            setUpdatingDataStream: jest.fn(),
-            updateCatalogData: jest.fn(),
+            getCoordinateEligibility: rs.fn(() => ({status: CatalogAxisEligibility.Eligible})),
+            setLoadingDataStatus: rs.fn(),
+            setProgress: rs.fn(),
+            setUpdatingDataStream: rs.fn(),
+            updateCatalogData: rs.fn(),
             updateMode: CatalogUpdateMode.ViewUpdate
         };
         // The widget has been moved on to other columns since the overlay was drawn, which does not
@@ -189,7 +190,7 @@ describe("AppStore.handleCatalogFilterStream", () => {
             plottedImageOverlayXAxis: "_RAJ2000",
             plottedImageOverlayYAxis: "_DEJ2000",
             plottedImageOverlayMaxRows: 1,
-            setPlottedImageOverlayState: jest.fn(),
+            setPlottedImageOverlayState: rs.fn(),
             xAxis: "Fmag",
             yAxis: "Bmag"
         };
@@ -197,10 +198,10 @@ describe("AppStore.handleCatalogFilterStream", () => {
         catalogStore.catalogProfileStores.set(1, profileStore as any);
         catalogStore.catalogDisplayStores.set(1, widgetStore as any);
 
-        jest.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
-        jest.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
+        rs.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         appStore.handleCatalogFilterStream({
             requestId: 1,
@@ -225,11 +226,11 @@ describe("AppStore.handleCatalogFilterStream", () => {
         // Ordinary filtering does not start a tracked wait, but its responses still have to be
         // checked: the user changed the filter, and the first request's rows arrive afterwards.
         const profileStore = {
-            get2DCoordinateData: jest.fn(),
-            setLoadingDataStatus: jest.fn(),
-            setProgress: jest.fn(),
-            setUpdatingDataStream: jest.fn(),
-            updateCatalogData: jest.fn(),
+            get2DCoordinateData: rs.fn(),
+            setLoadingDataStatus: rs.fn(),
+            setProgress: rs.fn(),
+            setUpdatingDataStream: rs.fn(),
+            updateCatalogData: rs.fn(),
             updateMode: CatalogUpdateMode.TableUpdate
         };
         catalogStore.catalogProfileStores.set(1, profileStore as any);
@@ -249,23 +250,23 @@ describe("AppStore.handleCatalogFilterStream", () => {
         const processedData = new Map<number, unknown>();
         const profileStore = {
             catalogCoordinateSystem: {system: CatalogSystemType.FK5},
-            get2DCoordinateData: jest.fn(() => ({
+            get2DCoordinateData: rs.fn(() => ({
                 wcsX: [1.1],
                 wcsY: [2.2],
                 xHeaderInfo: {units: "deg"},
                 yHeaderInfo: {units: "deg"}
             })),
             isUpdateColumnMode: true,
-            setLoadingDataStatus: jest.fn(),
-            setProgress: jest.fn(),
-            setUpdatingDataStream: jest.fn(),
-            updateCatalogData: jest.fn(() => {
+            setLoadingDataStatus: rs.fn(),
+            setProgress: rs.fn(),
+            setUpdatingDataStream: rs.fn(),
+            updateCatalogData: rs.fn(() => {
                 profileStore.isUpdateColumnMode = false;
             }),
             updateMode: CatalogUpdateMode.ViewUpdate
         };
         const widgetStore = {
-            setPlottedImageOverlayState: jest.fn(),
+            setPlottedImageOverlayState: rs.fn(),
             xAxis: "RAJ2000",
             yAxis: "_DEJ2000"
         };
@@ -273,10 +274,10 @@ describe("AppStore.handleCatalogFilterStream", () => {
         catalogStore.catalogProfileStores.set(1, profileStore as any);
         catalogStore.catalogDisplayStores.set(1, widgetStore as any);
 
-        jest.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
-        jest.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
+        rs.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         appStore.handleCatalogFilterStream({
             requestId: 1,
@@ -302,21 +303,21 @@ describe("AppStore.handleCatalogFilterStream", () => {
         const profileStore = {
             catalogCoordinateSystem: {system: CatalogSystemType.Ecliptic, equinox: "B1950.0", epoch: "B1950.0"},
             catalogData: accumulatedData,
-            get2DCoordinateData: jest
+            get2DCoordinateData: rs
                 .fn()
                 .mockReturnValueOnce({wcsX: [3], wcsY: [4], xHeaderInfo: {units: "deg"}, yHeaderInfo: {units: "deg"}})
                 .mockReturnValueOnce({wcsX: [1, 2, 3], wcsY: [4, 5, 6], xHeaderInfo: {units: "deg"}, yHeaderInfo: {units: "deg"}}),
-            getCoordinateEligibility: jest.fn(() => ({status: isFormatKnown ? CatalogAxisEligibility.Eligible : CatalogAxisEligibility.Unknown})),
-            setLoadingDataStatus: jest.fn(),
-            setProgress: jest.fn(),
-            setUpdatingDataStream: jest.fn(),
-            updateCatalogData: jest.fn(() => {
+            getCoordinateEligibility: rs.fn(() => ({status: isFormatKnown ? CatalogAxisEligibility.Eligible : CatalogAxisEligibility.Unknown})),
+            setLoadingDataStatus: rs.fn(),
+            setProgress: rs.fn(),
+            setUpdatingDataStream: rs.fn(),
+            updateCatalogData: rs.fn(() => {
                 isFormatKnown = true;
             }),
             updateMode: CatalogUpdateMode.ViewUpdate
         };
         const widgetStore = {
-            setPlottedImageOverlayState: jest.fn(),
+            setPlottedImageOverlayState: rs.fn(),
             xAxis: "elon",
             yAxis: "elat"
         };
@@ -324,11 +325,11 @@ describe("AppStore.handleCatalogFilterStream", () => {
         catalogStore.catalogProfileStores.set(1, profileStore as any);
         catalogStore.catalogDisplayStores.set(1, widgetStore as any);
 
-        jest.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
-        jest.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        const clearSpy = jest.spyOn(catalogStore, "clearImageCoordsData").mockImplementation(jest.fn());
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(processedData as any);
+        rs.spyOn(appStore, "getFrame").mockReturnValue({isValidWcs: true, wcsInfo: "wcs"} as any);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        const clearSpy = rs.spyOn(catalogStore, "clearImageCoordsData").mockImplementation(rs.fn());
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         appStore.handleCatalogFilterStream({
             requestId: 1,
@@ -372,12 +373,12 @@ describe("AppStore.handleErrorStream", () => {
     const image = {frameInfo: {fileId: 10, fileInfo: {}}, restFreqStore: {customRestFreq: {}}, isValidWcs: false, wcsInfo: 0};
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogImageIds.clear();
         appStore.setActiveImage({type: ImageType.FRAME, store: image} as any);
-        jest.spyOn(appStore, "getFrame").mockImplementation(fileId => (fileId === image.frameInfo.fileId ? image : undefined) as any);
-        jest.spyOn(appStore.backendService, "setCatalogFilterRequest").mockReturnValue(1);
+        rs.spyOn(appStore, "getFrame").mockImplementation(fileId => (fileId === image.frameInfo.fileId ? image : undefined) as any);
+        rs.spyOn(appStore.backendService, "setCatalogFilterRequest").mockReturnValue(1);
     });
 
     afterEach(() => {
@@ -442,7 +443,7 @@ describe("AppStore.handleErrorStream", () => {
         catalogStore.catalogRequests.finish(9, false, "restore timed out");
         await expect(completion).resolves.toEqual({success: false, didStart: true, message: "restore timed out"});
 
-        const updateSpy = jest.spyOn(profileStore, "updateCatalogData");
+        const updateSpy = rs.spyOn(profileStore, "updateCatalogData");
         appStore.handleCatalogFilterStream({
             requestId: 1,
             message: {
@@ -487,7 +488,7 @@ describe("AppStore.saveWorkspace", () => {
     const catalogStore = appStore.catalogStore;
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.catalogProfileStores.clear();
         CatalogOnlineQueryStore.Instance.setIsQuerying(false);
         appStore.endFileLoading();
@@ -502,7 +503,7 @@ describe("AppStore.saveWorkspace", () => {
     test("refuses to save while a catalog is still streaming", async () => {
         addCatalog(1, "streaming.vot").setLoadingDataStatus(true);
         addCatalog(2, "loaded.vot");
-        const saveSpy = jest.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
 
@@ -518,7 +519,7 @@ describe("AppStore.saveWorkspace", () => {
         // A restore opens its images and catalogs one after another, so part of it may already be
         // in the session while the rest is still on its way.
         runInAction(() => (appStore.isLoadingWorkspace = true));
-        const saveSpy = jest.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
 
@@ -532,7 +533,7 @@ describe("AppStore.saveWorkspace", () => {
         // The image is not a frame yet and the catalog has no profile store yet, so nothing the
         // other two gates look at is holding the save up -- it would just be saved without them.
         appStore.startFileLoading();
-        const saveSpy = jest.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
 
@@ -547,7 +548,7 @@ describe("AppStore.saveWorkspace", () => {
         const opening = catalogStore.open({} as any, () => new Promise(resolve => (finishOpening = resolve)));
         // Some other load or generator, finishing first, clears the flag for everything.
         appStore.endFileLoading();
-        const saveSpy = jest.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
 
@@ -561,10 +562,10 @@ describe("AppStore.saveWorkspace", () => {
 
     test("refuses to save while an image is still being opened, after another load has cleared the shared loading flag", async () => {
         let failOpening!: (error: Error) => void;
-        jest.spyOn(appStore.backendService, "loadFile").mockReturnValue(new Promise((_resolve, reject) => (failOpening = reject)) as any);
+        rs.spyOn(appStore.backendService, "loadFile").mockReturnValue(new Promise((_resolve, reject) => (failOpening = reject)) as any);
         const opening = appStore.loadFile("", "image.fits", "", false);
         appStore.endFileLoading();
-        const saveSpy = jest.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
 
@@ -580,7 +581,7 @@ describe("AppStore.saveWorkspace", () => {
         // The catalog is not in the session yet, so nothing is streaming: the query itself is what
         // the save has to wait for.
         CatalogOnlineQueryStore.Instance.setIsQuerying(true);
-        const saveSpy = jest.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
 
@@ -594,10 +595,10 @@ describe("AppStore.saveWorkspace", () => {
             {kind: WorkspaceItemKind.Catalog, subject: "a.vot", message: "Could not save the catalog a.vot"},
             {kind: WorkspaceItemKind.Catalog, subject: "b.vot", message: "Could not save the catalog b.vot"}
         ];
-        jest.spyOn(WorkspaceSnapshotter.prototype, "capture").mockReturnValue({workspace: {workspaceVersion: 2, frontendVersion: "5.0.0"} as any, issues});
-        const addWarning = jest.spyOn(appStore.logStore, "addWarning");
-        const showToast = jest.spyOn(AppToaster, "show").mockResolvedValue();
-        jest.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+        rs.spyOn(WorkspaceSnapshotter.prototype, "capture").mockReturnValue({workspace: {workspaceVersion: 2, frontendVersion: "5.0.0"} as any, issues});
+        const addWarning = rs.spyOn(appStore.logStore, "addWarning");
+        const showToast = rs.spyOn(AppToaster, "show").mockResolvedValue();
+        rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await appStore.saveWorkspace("test-workspace");
 

@@ -2,7 +2,7 @@ import {ImageType, WorkspaceItemKind} from "enums";
 import {describeCatalogSource, describeImageSource, type Workspace, type WorkspaceCatalog, type WorkspaceCatalogSource, type WorkspaceFile, type WorkspaceImageSource, type WorkspaceIssue} from "models";
 import {CatalogApiService} from "services";
 import {AppStore, CatalogProfileStore, type CatalogRestoreOutcome, type ColorBlendingStore, restoreWorkspaceZoom} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, getWorkspaceAnnotationStyles} from "stores/Frame";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {awaited, awaitedFlow, hashCatalogContent, resolveCatalogSelection} from "utilities";
 
@@ -282,7 +282,8 @@ export class WorkspaceRestorer {
                 regionInfo.lineWidth ?? preferenceStore.regionLineWidth,
                 regionInfo.dashes ?? [preferenceStore.regionDashLength],
                 false,
-                regionInfo.annotationStyles
+                // Workspace version 1 saved the compass label offsets as places, not as offsets from the default places
+                this.workspace.workspaceVersion < 2 ? getWorkspaceAnnotationStyles(regionInfo.type, regionInfo.annotationStyles) : regionInfo.annotationStyles
             );
             if (region) {
                 region.setLocked(regionInfo.locked ?? false);

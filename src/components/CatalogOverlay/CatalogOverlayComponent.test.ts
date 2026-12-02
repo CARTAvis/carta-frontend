@@ -1,4 +1,5 @@
 import {Regions} from "@blueprintjs/table";
+import {type Mock, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
@@ -25,10 +26,10 @@ type MockDisplayStore = {
     hasAttemptedAutoSelectImageOverlayAxes: boolean;
     catalogPlotType: CatalogPlotType;
     hasPlottedImageOverlay: boolean;
-    setAutoSelectImageOverlayAxesAttempted: jest.Mock<void, [boolean]>;
-    setCatalogPlotType: jest.Mock<void, [CatalogPlotType]>;
-    setxAxis: jest.Mock<void, [string]>;
-    setyAxis: jest.Mock<void, [string]>;
+    setAutoSelectImageOverlayAxesAttempted: Mock<(attempted: boolean) => void>;
+    setxAxis: Mock<(axis: string) => void>;
+    setyAxis: Mock<(axis: string) => void>;
+    setCatalogPlotType: Mock<(plotType: CatalogPlotType) => void>;
     xAxis: string;
     yAxis: string;
 };
@@ -43,12 +44,12 @@ type MockProfileStore = {
     isNumericColumn: (columnName: string) => boolean;
     isFileBasedCatalog: boolean;
     maxRows: number;
+    setCatalogCoordinateSystem: Mock<(system: CatalogSystemType) => void>;
+    setIsUpdateColumn: Mock<(isUpdate: boolean) => void>;
+    setHeaderDisplay: Mock<(display: boolean, column: string) => void>;
+    setUpdateMode: Mock<(mode: CatalogUpdateMode) => void>;
     shouldUpdateData?: boolean;
-    getCoordinateEligibility: jest.Mock<CatalogAxisEligibilityResult, [string]>;
-    setCatalogCoordinateSystem: jest.Mock<void, [CatalogSystemType]>;
-    setIsUpdateColumn: jest.Mock<void, [boolean]>;
-    setHeaderDisplay: jest.Mock<void, [boolean, string]>;
-    setUpdateMode: jest.Mock<void, [CatalogUpdateMode]>;
+    getCoordinateEligibility: Mock<(columnName: string) => CatalogAxisEligibilityResult>;
 };
 
 const SYSTEM_OVERLAY_MAP = new Map<CatalogSystemType, {x: CatalogOverlay; y: CatalogOverlay}>([
@@ -73,16 +74,16 @@ const CreateDisplayStore = (xAxis: string = CatalogOverlay.NONE, yAxis: string =
         yAxis
     } as MockDisplayStore;
 
-    displayStore.setCatalogPlotType = jest.fn((nextPlotType: CatalogPlotType) => {
+    displayStore.setCatalogPlotType = rs.fn((nextPlotType: CatalogPlotType) => {
         displayStore.catalogPlotType = nextPlotType;
     });
-    displayStore.setxAxis = jest.fn((nextXAxis: string) => {
+    displayStore.setxAxis = rs.fn((nextXAxis: string) => {
         displayStore.xAxis = nextXAxis;
     });
-    displayStore.setyAxis = jest.fn((nextYAxis: string) => {
+    displayStore.setyAxis = rs.fn((nextYAxis: string) => {
         displayStore.yAxis = nextYAxis;
     });
-    displayStore.setAutoSelectImageOverlayAxesAttempted = jest.fn((isAttempted: boolean) => {
+    displayStore.setAutoSelectImageOverlayAxesAttempted = rs.fn((isAttempted: boolean) => {
         displayStore.hasAttemptedAutoSelectImageOverlayAxes = isAttempted;
     });
 
@@ -131,11 +132,11 @@ const CreateProfileStore = (system: CatalogSystemType, columns: MockColumn[]): M
         isNumericColumn,
         isFileBasedCatalog: false,
         maxRows: 100,
-        getCoordinateEligibility: jest.fn(),
-        setCatalogCoordinateSystem: jest.fn(),
-        setIsUpdateColumn: jest.fn(),
-        setHeaderDisplay: jest.fn(),
-        setUpdateMode: jest.fn()
+        setCatalogCoordinateSystem: rs.fn(),
+        setIsUpdateColumn: rs.fn(),
+        setHeaderDisplay: rs.fn(),
+        setUpdateMode: rs.fn(),
+        getCoordinateEligibility: rs.fn()
     } as MockProfileStore;
 
     profileStore.getCoordinateEligibility.mockImplementation((columnName: string) => {
@@ -256,13 +257,13 @@ afterEach(() => {
         });
     });
     CONSTRUCTED_COMPONENTS.length = 0;
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
 });
 
 describe("CatalogOverlayComponent", () => {
     test("restores the workspace table scroll position once without an auto-scroll request", () => {
         const {component, profileStore} = CreateConstructedComponentHarness(CatalogSystemType.ICRS, []);
-        const scrollToPosition = jest.fn();
+        const scrollToPosition = rs.fn();
         component["catalogTableRef"] = {quadrantStackInstance: {scrollToPosition}} as any;
         profileStore.applyTableConfig({scrollPosition: {left: 12.5, top: 437}});
         profileStore.setNumVisibleRows(150);
@@ -270,7 +271,7 @@ describe("CatalogOverlayComponent", () => {
         runInAction(() => {
             profileStore.selectedPointIndices = [100];
         });
-        const scrollToRegion = jest.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
+        const scrollToRegion = rs.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
 
         component["onCompleteRender"]();
         component["onCompleteRender"]();
@@ -291,7 +292,7 @@ describe("CatalogOverlayComponent", () => {
             profileStore: first.profileStore,
             displayStore: first.displayStore
         });
-        const scrollToRegion = jest.spyOn(second.component, "scrollToRegion").mockImplementation(() => undefined);
+        const scrollToRegion = rs.spyOn(second.component, "scrollToRegion").mockImplementation(() => undefined);
 
         second.component["onCompleteRender"]();
 
@@ -307,7 +308,7 @@ describe("CatalogOverlayComponent", () => {
             second.profileStore.selectedPointIndices = [100];
         });
         second.displayStore.requestCatalogTableAutoScroll();
-        const scrollToRegion = jest.spyOn(first.component, "scrollToRegion").mockImplementation(() => undefined);
+        const scrollToRegion = rs.spyOn(first.component, "scrollToRegion").mockImplementation(() => undefined);
 
         // Adoption and the selection request can happen within the same MobX action.
         runInAction(() => {
@@ -332,7 +333,7 @@ describe("CatalogOverlayComponent", () => {
             CatalogStore.Instance.catalogDisplayStores.delete(catalogFileId);
         });
         displayStore.requestCatalogTableAutoScroll();
-        const scrollToRegion = jest.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
+        const scrollToRegion = rs.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
 
         runInAction(() => {
             CatalogStore.Instance.catalogDisplayStores.set(catalogFileId, displayStore);
@@ -355,7 +356,7 @@ describe("CatalogOverlayComponent", () => {
         runInAction(() => {
             profileStore.selectedPointIndices = [100];
         });
-        const scrollToRegion = jest.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
+        const scrollToRegion = rs.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
 
         component["onCompleteRender"]();
 
@@ -379,8 +380,8 @@ describe("CatalogOverlayComponent", () => {
 
         displayStore.setShowSelectedData(true);
         displayStore.requestCatalogTableAutoScroll();
-        const firstScroll = jest.spyOn(first.component, "scrollToRegion").mockImplementation(() => undefined);
-        const secondScroll = jest.spyOn(second.component, "scrollToRegion").mockImplementation(() => undefined);
+        const firstScroll = rs.spyOn(first.component, "scrollToRegion").mockImplementation(() => undefined);
+        const secondScroll = rs.spyOn(second.component, "scrollToRegion").mockImplementation(() => undefined);
 
         first.component["onCompleteRender"]();
         second.component["onCompleteRender"]();
@@ -395,7 +396,7 @@ describe("CatalogOverlayComponent", () => {
             profileStore.selectedPointIndices = Array.from({length: 50}, (_, index) => index + 100);
         });
         displayStore.setShowSelectedData(false);
-        const scrollToRegion = jest.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
+        const scrollToRegion = rs.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
 
         component["onCompleteRender"]();
         expect(scrollToRegion).not.toHaveBeenCalled();
@@ -421,7 +422,7 @@ describe("CatalogOverlayComponent", () => {
         const {component, componentId, displayStore} = CreateConstructedComponentHarness(CatalogSystemType.ICRS, [{name: "ra"}, {name: "dec"}]);
         const widgetStore = WidgetsStore.Instance.catalogWidgets.get(componentId);
         displayStore.setSizeAxisTab(CatalogSettingsTabs.SIZE_MINOR);
-        jest.spyOn(WidgetsStore.Instance, "createFloatingSettingsWidget").mockImplementation(jest.fn());
+        rs.spyOn(WidgetsStore.Instance, "createFloatingSettingsWidget").mockImplementation(rs.fn());
 
         component["shortcutoOnClick"](CatalogSettingsTabs.COLOR);
 
