@@ -20,6 +20,8 @@ export interface RuntimeConfig {
     apiAddress?: string;
     tokenRefreshAddress?: string;
     logoutAddress?: string;
+    /** Whether the server stores preferences, layouts, snippets and workspaces. The backend and the controller always report it with `apiAddress`. */
+    hasDatabase?: boolean;
 }
 
 export class ApiService {
@@ -33,6 +35,11 @@ export class ApiService {
     }
 
     public static runtimeConfig: RuntimeConfig = {};
+
+    /** Whether user data goes to the server. Otherwise the frontend keeps it in the browser's local storage. */
+    public static get isUserDataOnServer(): boolean {
+        return !!ApiService.runtimeConfig.apiAddress && ApiService.runtimeConfig.hasDatabase === true;
+    }
 
     public static setRuntimeConfig(data: any) {
         console.log("Setting runtime config");
@@ -180,7 +187,7 @@ export class ApiService {
 
     public getPreferences = async () => {
         let preferences;
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/preferences`;
                 const response = await this.axiosInstance.get(url);
@@ -352,7 +359,7 @@ export class ApiService {
             return false;
         }
 
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/preferences`;
                 const response = await this.axiosInstance.put(url, preferences);
@@ -373,7 +380,7 @@ export class ApiService {
     };
 
     public clearPreferences = async (keys: string[]) => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/preferences`;
                 const response = await this.axiosInstance.delete(url, {data: {keys}});
@@ -399,7 +406,7 @@ export class ApiService {
 
     public getLayouts = async () => {
         let savedLayouts: {[name: string]: any};
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/layouts`;
                 const response = await this.axiosInstance.get(url);
@@ -444,7 +451,7 @@ export class ApiService {
             console.error("Layout validation failed:", LayoutConfig.layoutValidator.errors);
             return false;
         }
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/layout`;
                 const response = await this.axiosInstance.put(url, {layoutName, layout});
@@ -467,7 +474,7 @@ export class ApiService {
     };
 
     public clearLayout = async (layoutName: string) => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/layout`;
                 const response = await this.axiosInstance.delete(url, {data: {layoutName}});
@@ -491,7 +498,7 @@ export class ApiService {
 
     public getSnippets = async () => {
         let savedSnippets: {[name: string]: Snippet};
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/snippets`;
                 const response = await this.axiosInstance.get(url);
@@ -535,7 +542,7 @@ export class ApiService {
             console.error("Snippet validation failed:", ApiService.snippetValidator.errors);
             return false;
         }
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/snippet`;
                 const response = await this.axiosInstance.put(url, {snippetName, snippet});
@@ -558,7 +565,7 @@ export class ApiService {
     };
 
     public clearSnippet = async (snippetName: string) => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/snippet`;
                 const response = await this.axiosInstance.delete(url, {data: {snippetName}});
@@ -581,7 +588,7 @@ export class ApiService {
     };
 
     public getWorkspaceList = async () => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/list/workspaces`;
                 const response = await this.axiosInstance.get<{workspaces: WorkspaceListItem[]; success: boolean}>(url);
@@ -633,7 +640,7 @@ export class ApiService {
     public getWorkspace = async (name: string, isKey = false): Promise<Workspace | undefined> => {
         let stored: Workspace | undefined;
         try {
-            if (ApiService.runtimeConfig.apiAddress) {
+            if (ApiService.isUserDataOnServer) {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace/${isKey ? "key/" : ""}${name}`;
                 const response = await this.axiosInstance.get<{workspace: Workspace; success: boolean}>(url);
                 stored = response?.data?.success ? response.data.workspace : undefined;
@@ -664,7 +671,7 @@ export class ApiService {
      */
     public getStoredWorkspace = async (name: string): Promise<Workspace | undefined> => {
         try {
-            if (ApiService.runtimeConfig.apiAddress) {
+            if (ApiService.isUserDataOnServer) {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace/${name}`;
                 const response = await this.axiosInstance.get<{workspace: Workspace; success: boolean}>(url);
                 return response?.data?.success ? response.data.workspace : undefined;
@@ -682,7 +689,7 @@ export class ApiService {
             console.error("Workspace validation failed:", ApiService.workspaceValidator.errors);
             return undefined;
         }
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             const body = {workspaceName, workspace};
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace`;
@@ -732,7 +739,7 @@ export class ApiService {
     }
 
     public getSharedWorkspaceKey = async (workspaceId: string): Promise<string | undefined> => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/share/workspace/${workspaceId}`;
                 const response = await this.axiosInstance.post(url);
@@ -747,7 +754,7 @@ export class ApiService {
     };
 
     public clearWorkspace = async (workspaceName: string) => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace`;
                 const response = await this.axiosInstance.delete(url, {data: {workspaceName}});

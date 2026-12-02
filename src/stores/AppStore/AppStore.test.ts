@@ -504,7 +504,7 @@ describe("AppStore.saveWorkspace", () => {
 
         beforeEach(() => {
             flags = appStore.backendService.serverFeatureFlags;
-            ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api", hasDatabase: true};
         });
 
         afterEach(() => {
@@ -514,22 +514,28 @@ describe("AppStore.saveWorkspace", () => {
             runInAction(() => (appStore.backendService.serverFeatureFlags = flags));
         });
 
-        test("sends the save and the delete in read-only mode, and says that the server is read-only", async () => {
-            // A controller keeps the workspaces itself, so a backend in read-only mode does not stop
-            // the save. A backend that keeps them refuses it with a status of 400.
+        test("refuses to save, delete or write back workspaces in read-only mode", async () => {
+            // The flag is checked as a bit, so other server features do not hide it.
             runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY | CARTA.ServerFeatureFlags.SCRIPTING));
             const axiosInstance = (appStore.apiService as any).axiosInstance;
-            const put = jest.spyOn(axiosInstance, "put").mockRejectedValue(httpError(400));
-            const remove = jest.spyOn(axiosInstance, "delete").mockRejectedValue(httpError(400));
+            const get = jest.spyOn(axiosInstance, "get");
+            const remove = jest.spyOn(axiosInstance, "delete");
+
+            expect(appStore.isWorkspaceStorageReadOnly).toBe(true);
+            expect(appStore.workspaceSaveBlocker).toBe("Cannot save workspace in read-only mode.");
+            await appStore.deleteWorkspaces(["test-workspace"]);
+            await expect(appStore.writeWorkspaceSourceChanges("test-workspace", {images: new Map(), catalogs: new Map()})).resolves.toEqual({state: "failed", reason: "The server is in read-only mode, so it cannot save workspaces."});
+
+            expect(remove).not.toHaveBeenCalled();
+            expect(get).not.toHaveBeenCalled();
+        });
+
+        test("says that the server is read-only when it refuses a save with 400 and no message", async () => {
+            runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
+            jest.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400));
             const {workspace} = new WorkspaceSnapshotter().capture();
 
-            expect(appStore.workspaceSaveBlocker).toBeUndefined();
             await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server is in read-only mode, so it cannot save workspaces.");
-            await appStore.deleteWorkspaces(["test-workspace"]);
-
-            expect(put).toHaveBeenCalledTimes(1);
-            expect(remove).toHaveBeenCalledTimes(1);
-            expect(appStore.alertStore.alertText).toBe("Deleting workspace test-workspace failed! The server is in read-only mode, so it cannot delete workspaces.");
         });
 
         test("passes on the message of a controller's 400 in read-only mode, instead of blaming read-only mode", async () => {
@@ -555,18 +561,25 @@ describe("AppStore.saveWorkspace", () => {
         });
     });
 
-    test("keeps workspaces in the browser storage in read-only mode", async () => {
-        // Without a server address, the workspaces are kept in the browser, which read-only mode
-        // does not protect.
+    test.each([
+        ["no runtime config", {}],
+        ["a server without a database", {apiAddress: "http://localhost/api", hasDatabase: false}]
+    ])("keeps workspaces in the browser storage in read-only mode, with %s", async (_, runtimeConfig) => {
         const {workspace} = new WorkspaceSnapshotter().capture();
         const flags = appStore.backendService.serverFeatureFlags;
+        const put = jest.spyOn((appStore.apiService as any).axiosInstance, "put");
+        ApiService.runtimeConfig = runtimeConfig;
         localStorage.setItem("savedWorkspaces", JSON.stringify({stored: workspace}));
         runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
         try {
+            expect(appStore.isWorkspaceStorageReadOnly).toBe(false);
             await expect(appStore.apiService.setWorkspace("new", workspace)).resolves.toBeDefined();
             await expect(appStore.apiService.clearWorkspace("stored")).resolves.toBe(true);
             expect(Object.keys(JSON.parse(localStorage.getItem("savedWorkspaces") ?? "{}"))).toEqual(["new"]);
+            expect(put).not.toHaveBeenCalled();
         } finally {
+            put.mockRestore();
+            ApiService.runtimeConfig = {};
             localStorage.removeItem("savedWorkspaces");
             runInAction(() => (appStore.backendService.serverFeatureFlags = flags));
         }

@@ -577,6 +577,11 @@ export class AppStore {
         return this.backendService?.serverHasFeature(CARTA.ServerFeatureFlags.READ_ONLY) ?? false;
     }
 
+    /** Whether the server stores workspaces and refuses to write them in read-only mode. Read-only mode does not stop the browser's local storage. */
+    @computed get isWorkspaceStorageReadOnly(): boolean {
+        return this.isReadOnly && ApiService.isUserDataOnServer;
+    }
+
     // Frame actions
     @computed get activeFrameFileId(): number | undefined {
         return this.activeFrame?.frameInfo.fileId;
@@ -3083,7 +3088,9 @@ export class AppStore {
             }
             if (!workspace) {
                 this.finishLoadingWorkspace();
-                AppToaster.show({icon: "warning-sign", message: `Could not load workspace "${name}"`, intent: "danger", timeout: 3000});
+                // A shared workspace is kept on the server, so it cannot be opened when the browser keeps the workspaces.
+                const message = isKey && !ApiService.isUserDataOnServer ? "This server does not keep workspaces, so it cannot open shared workspaces" : `Could not load workspace "${name}"`;
+                AppToaster.show({icon: "warning-sign", message, intent: "danger", timeout: 3000});
                 return false;
             }
             this.setLoadingWorkspaceName(workspace.name || name);
@@ -3165,7 +3172,7 @@ export class AppStore {
     public *writeBackRepointedLocations() {
         const report = this.workspaceRestoreReport;
         const storedName = report?.storedName;
-        if (!report?.repointed || storedName === undefined || this.workspaceWriteBack !== "none") {
+        if (!report?.repointed || storedName === undefined || this.workspaceWriteBack !== "none" || this.isWorkspaceStorageReadOnly) {
             return false;
         }
         // Change the state only while the report that started the write is still shown. A later
@@ -3191,6 +3198,9 @@ export class AppStore {
      * restore reads.
      */
     public writeWorkspaceSourceChanges = async (storedName: string, changes: WorkspaceSourceChanges): Promise<WorkspaceSourceWriteResult> => {
+        if (this.isWorkspaceStorageReadOnly) {
+            return {state: "failed", reason: "The server is in read-only mode, so it cannot save workspaces."};
+        }
         try {
             // Read the workspace as it is stored. The form that a restore reads is upgraded. If that
             // form were written back, the write would change more than the sources.
@@ -3276,6 +3286,10 @@ export class AppStore {
      * Workspace dialog shows the reason before the user saves.
      */
     @computed get workspaceSaveBlocker(): string | undefined {
+        if (this.isWorkspaceStorageReadOnly) {
+            return "Cannot save workspace in read-only mode.";
+        }
+
         if (this.layoutStore?.hasPopoutWidget) {
             return "Cannot save workspace while an image view is popped out. Please dock it first.";
         }
@@ -3363,6 +3377,9 @@ export class AppStore {
      * one alert for the workspaces that could not be deleted.
      */
     async deleteWorkspaces(names: string[]) {
+        if (this.isWorkspaceStorageReadOnly) {
+            return;
+        }
         const failed: string[] = [];
         // The reason that the storage gave for the first refused delete. The others usually fail for the same reason.
         let reason: string | undefined;

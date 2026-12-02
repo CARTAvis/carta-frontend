@@ -47,3 +47,31 @@ describe("ApiService.getWorkspace from the browser storage", () => {
         await expect(apiService.getWorkspaceList()).resolves.toEqual([{name: "newer", date: 1700000000}]);
     });
 });
+
+describe("ApiService.isUserDataOnServer", () => {
+    afterEach(() => {
+        ApiService.runtimeConfig = {};
+        localStorage.removeItem("savedLayouts");
+        jest.restoreAllMocks();
+    });
+
+    test.each([
+        [{}, false],
+        [{apiAddress: "/api", hasDatabase: false}, false],
+        [{apiAddress: "/api", hasDatabase: true}, true],
+        [{apiAddress: "/api"}, false]
+    ])("for the runtime config %p is %p", (runtimeConfig, isExpected) => {
+        ApiService.runtimeConfig = runtimeConfig;
+        expect(ApiService.isUserDataOnServer).toBe(isExpected);
+    });
+
+    test("keeps layouts in the browser storage when the server has no database", async () => {
+        const apiService = AppStore.Instance.apiService;
+        const get = jest.spyOn((apiService as any).axiosInstance, "get");
+        ApiService.runtimeConfig = {apiAddress: "/api", hasDatabase: false};
+        localStorage.setItem("savedLayouts", JSON.stringify({}));
+
+        await expect(apiService.getLayouts()).resolves.toEqual({});
+        expect(get).not.toHaveBeenCalled();
+    });
+});

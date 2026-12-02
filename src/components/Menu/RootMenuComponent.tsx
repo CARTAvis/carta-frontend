@@ -322,8 +322,12 @@ export class RootMenuComponent extends React.Component {
                 </MenuItem>
                 <MenuDivider />
                 <MenuItem text="Open Workspace" disabled={appStore.isOpenFileDisabled} onClick={() => appStore.dialogStore.showDialog(DialogId.Workspace, {mode: WorkspaceDialogMode.Open})} />
-                <Tooltip content={appStore.workspaceSaveBlocker} disabled={!appStore.animatorStore.isAnimationActive} position={Position.LEFT}>
-                    <MenuItem text="Save Workspace" disabled={appStore.isOpenFileDisabled || appStore.animatorStore.isAnimationActive} onClick={() => appStore.dialogStore.showDialog(DialogId.Workspace, {mode: WorkspaceDialogMode.Save})} />
+                <Tooltip content={appStore.workspaceSaveBlocker} disabled={!appStore.isWorkspaceStorageReadOnly && !appStore.animatorStore.isAnimationActive} position={Position.LEFT}>
+                    <MenuItem
+                        text="Save Workspace"
+                        disabled={appStore.isOpenFileDisabled || appStore.isWorkspaceStorageReadOnly || appStore.animatorStore.isAnimationActive}
+                        onClick={() => appStore.dialogStore.showDialog(DialogId.Workspace, {mode: WorkspaceDialogMode.Save})}
+                    />
                 </Tooltip>
                 <MenuDivider />
                 <MenuItem text="Preferences" onClick={() => appStore.dialogStore.showDialog(DialogId.Preference)} />
@@ -532,7 +536,7 @@ export class RootMenuComponent extends React.Component {
                         </Tooltip>
                     </PopoverNext>
                 )}
-                {ApiService.runtimeConfig.apiAddress && appStore.activeWorkspace?.id && !appStore.layoutStore?.hasPopoutWidget && (
+                {ApiService.isUserDataOnServer && appStore.activeWorkspace?.id && !appStore.layoutStore?.hasPopoutWidget && (
                     <Tooltip
                         content={
                             <span>
