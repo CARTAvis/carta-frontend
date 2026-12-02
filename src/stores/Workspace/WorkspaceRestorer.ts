@@ -59,7 +59,7 @@ import {
 } from "models";
 import {BackendService, CatalogApiService, MirrorTimeoutError} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type CatalogRestoreOutcome, type ColorBlendingStore, type DialogGeometry, HipsQueryStore, MirrorSiteStore, restoreWorkspaceZoom, StreamingRowSource, type WorkspaceLoadingStep} from "stores";
-import {type FrameStore, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN} from "stores/Frame";
+import {type FrameStore, getWorkspaceAnnotationStyles, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN} from "stores/Frame";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice, type WorkspaceRecoveryItem, WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
 import {awaited, awaitedFlow, hashCatalogContent, isValidRedshift, resolveCatalogSelection} from "utilities";
@@ -1967,7 +1967,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                     regionInfo.color ?? preferenceStore.regionColor,
                     regionInfo.lineWidth ?? preferenceStore.regionLineWidth,
                     regionInfo.dashes ?? [preferenceStore.regionDashLength],
-                    regionInfo.annotationStyles
+                    // Workspace version 1 saved the compass label offsets as places, not as offsets from the default places
+                    this.workspace.workspaceVersion < 2 ? getWorkspaceAnnotationStyles(regionInfo.type, regionInfo.annotationStyles) : regionInfo.annotationStyles
                 );
                 if (!region) {
                     const imageName = describeImageSource(fileInfo.source);

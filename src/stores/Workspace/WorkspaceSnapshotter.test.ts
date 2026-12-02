@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, jest, test} from "@jest/globals";
+import {type Mock, rs} from "@rstest/core";
 import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 
@@ -37,9 +37,9 @@ function createFrame(fileId: number, overrides: Record<string, any> = {}) {
         spectralReference: undefined,
         rasterScalingReference: undefined,
         regionSet: {regions: [], focusedRegion: undefined},
-        renderConfig: {toConfig: jest.fn(() => ({colorMap: "inferno", bias: 0, contrast: 1}))},
-        contourConfig: {toConfig: jest.fn(() => undefined), toUnappliedConfig: jest.fn(() => undefined)},
-        vectorOverlayConfig: {toConfig: jest.fn(() => undefined), toUnappliedConfig: jest.fn(() => undefined)},
+        renderConfig: {toConfig: rs.fn(() => ({colorMap: "inferno", bias: 0, contrast: 1}))},
+        contourConfig: {toConfig: rs.fn(() => undefined), toUnappliedConfig: rs.fn(() => undefined)},
+        vectorOverlayConfig: {toConfig: rs.fn(() => undefined), toUnappliedConfig: rs.fn(() => undefined)},
         ...overrides
     };
 }
@@ -53,9 +53,9 @@ function createCatalog() {
         isFileBasedCatalog: true,
         catalogCoordinateSystem: {system: CatalogSystemType.FK5},
         catalogHeader,
-        rows: {data: catalogData, originalData: catalogData, getSortedIndices: jest.fn((indices: number[]) => indices)},
+        rows: {data: catalogData, originalData: catalogData, getSortedIndices: rs.fn((indices: number[]) => indices)},
         selectedPointIndices: [] as number[],
-        toTableConfig: jest.fn(() => ({displayedColumns: ["Name"], maxRows: 3}))
+        toTableConfig: rs.fn(() => ({displayedColumns: ["Name"], maxRows: 3}))
     };
 }
 
@@ -65,7 +65,7 @@ function createSession(overrides: Record<string, any> = {}) {
     // two apart rather than letting an image's file ID pass for the ID the workspace knows it by.
     const frame = createFrame(0);
     const profileStore = createCatalog();
-    const displayStore = {isShowingSelectedData: false, toConfig: jest.fn(() => ({color: "#ff0000", shape: 0}))};
+    const displayStore = {isShowingSelectedData: false, toConfig: rs.fn(() => ({color: "#ff0000", shape: 0}))};
 
     // The session gives an item its workspace ID when it opens it; saving only reads it back.
     WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);
@@ -80,37 +80,37 @@ function createSession(overrides: Record<string, any> = {}) {
         spatialReference: undefined,
         spectralReference: undefined,
         rasterScalingReference: undefined,
-        timeSeriesStore: {isMember: jest.fn(() => false)},
+        timeSeriesStore: {isMember: rs.fn(() => false)},
         animatorStore: {frameRate: 5, step: 1, playMode: 0, animationMode: 0},
         logStore: {logLevel: 1, hiddenTags: [] as string[]},
         isToolbarExpanded: true,
         activeLayer: "regionMoving",
-        imageViewConfigStore: {colorBlendingImageMap: new Map(), getImageListIndex: jest.fn((_type: ImageType, _id: number) => 0)},
+        imageViewConfigStore: {colorBlendingImageMap: new Map(), getImageListIndex: rs.fn((_type: ImageType, _id: number) => 0)},
         catalogStore: {
             imageIdOf: (catalogFileId: number): number | undefined => (catalogFileId === 10 ? 0 : undefined),
             catalogProfileStores: new Map<number, unknown>([[10, profileStore]]),
-            getCatalogDisplayStore: jest.fn(() => displayStore),
-            widgetBindings: {savedCatalogWidgets: jest.fn((_savedCatalogIds: ReadonlySet<number>): Record<string, unknown> => ({}))}
+            getCatalogDisplayStore: rs.fn(() => displayStore),
+            widgetBindings: {savedCatalogWidgets: rs.fn((_savedCatalogIds: ReadonlySet<number>): Record<string, unknown> => ({}))}
         },
         widgetsStore: {
             catalogWidgets: new Map(),
-            savedPlotWidgets: jest.fn((ids: {imageIdOf: (fileId: number) => number | undefined}): Record<string, unknown> => ({
+            savedPlotWidgets: rs.fn((ids: {imageIdOf: (fileId: number) => number | undefined}): Record<string, unknown> => ({
                 "stats-0": {type: "stats", imageId: ids.imageIdOf(0), coordinate: "z"},
                 "stats-1": {type: "stats", imageId: ids.imageIdOf(5)}
             }))
         },
         getFrame: (fileId: number) => (fileId === 0 ? frame : undefined),
-        layoutStore: {currentLayoutConfig: jest.fn(() => ({layoutVersion: 2, docked: {type: "row", content: [{type: "component", id: "image-view"}]}, floating: []}))},
+        layoutStore: {currentLayoutConfig: rs.fn(() => ({layoutVersion: 2, docked: {type: "row", content: [{type: "component", id: "image-view"}]}, floating: []}))},
         ...overrides
     };
 
-    jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
     return {appStore, frame, profileStore, displayStore};
 }
 
 describe("WorkspaceSnapshotter", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("captures a workspace that validates against the schema", () => {
@@ -338,7 +338,7 @@ describe("WorkspaceSnapshotter", () => {
         appStore.frames.push(generatedFrame as never);
         // The session registers a generated image like any other, so its workspace ID resolves.
         WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 2);
-        jest.spyOn(appStore.catalogStore, "imageIdOf").mockReturnValue(2);
+        rs.spyOn(appStore.catalogStore, "imageIdOf").mockReturnValue(2);
 
         const {workspace, issues} = new WorkspaceSnapshotter().capture();
 
@@ -350,7 +350,7 @@ describe("WorkspaceSnapshotter", () => {
 
     test("reports a catalog that no longer names an image instead of saving it without one", () => {
         const {appStore} = createSession();
-        jest.spyOn(appStore.catalogStore, "imageIdOf").mockReturnValue(undefined);
+        rs.spyOn(appStore.catalogStore, "imageIdOf").mockReturnValue(undefined);
 
         const {workspace, issues} = new WorkspaceSnapshotter().capture();
 
@@ -519,7 +519,7 @@ describe("WorkspaceSnapshotter", () => {
 
     test("saves the settings that the Contour and Vector Overlay dialogs show but that are not applied, by the image that they are for", () => {
         const unappliedContourConfig = {levels: [], thickness: 3};
-        const frame = createFrame(0, {contourConfig: {toConfig: jest.fn(() => undefined), toUnappliedConfig: jest.fn(() => unappliedContourConfig)}});
+        const frame = createFrame(0, {contourConfig: {toConfig: rs.fn(() => undefined), toUnappliedConfig: rs.fn(() => unappliedContourConfig)}});
         createSession({
             frames: [frame],
             activeFrame: frame,
@@ -779,7 +779,7 @@ describe("WorkspaceSnapshotter", () => {
         const {appStore, frame} = createSession();
         const colorBlending = {id: 0, selectedFrames: [frame], alpha: [1, 0.5]};
         appStore.imageViewConfigStore.colorBlendingImageMap = new Map([[0, colorBlending]]) as never;
-        appStore.imageViewConfigStore.getImageListIndex = jest.fn(() => 1);
+        appStore.imageViewConfigStore.getImageListIndex = rs.fn(() => 1);
         (appStore as any).activeImage = {type: ImageType.COLOR_BLENDING, store: colorBlending};
 
         const {workspace} = new WorkspaceSnapshotter().capture();
@@ -882,7 +882,7 @@ describe("WorkspaceSnapshotter", () => {
 
     test("leaves the floating viewer of a PV preview out of the layout, because a restore makes the preview again", () => {
         const {appStore} = createSession();
-        (appStore.layoutStore.currentLayoutConfig as jest.Mock).mockReturnValue({
+        (appStore.layoutStore.currentLayoutConfig as Mock).mockReturnValue({
             layoutVersion: 2,
             docked: {type: "row", content: [{type: "component", id: "image-view"}]},
             floating: [
@@ -896,7 +896,7 @@ describe("WorkspaceSnapshotter", () => {
 
     test("leaves a docked viewer of a PV preview out of the layout too, keeps the shown tab on its widget and removes a container left empty", () => {
         const {appStore} = createSession();
-        (appStore.layoutStore.currentLayoutConfig as jest.Mock).mockReturnValue({
+        (appStore.layoutStore.currentLayoutConfig as Mock).mockReturnValue({
             layoutVersion: 2,
             docked: {
                 type: "row",
