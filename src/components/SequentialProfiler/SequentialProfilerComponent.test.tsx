@@ -63,7 +63,7 @@ const MOCK_APP_STORE = {
     get regionGroupStores() {
         return Array.from(GROUPS.values());
     },
-    timeSeriesStore: {elements: [{frame: {id: 1}}]},
+    timeSeriesStore: observable({elements: [{frame: {id: 1}}]}, {elements: observable.ref}),
     frames: [FRAME],
     activeFrame: FRAME,
     frameNames: [{value: 2, label: "frame.fits"}],
@@ -170,6 +170,25 @@ test("region-series creation is not exposed in management", () => {
     );
     expect(screen.getByText("No series")).toBeInTheDocument();
     expect(screen.queryByRole("button", {name: "Region series"})).not.toBeInTheDocument();
+    unmount();
+    GROUPS.clear();
+});
+
+test("creates a light curve when a series loads while the widget is open", () => {
+    runInAction(() => {
+        GROUPS.clear();
+        MOCK_APP_STORE.timeSeriesStore.elements = [];
+    });
+    const {unmount} = render(<SequentialProfilerComponent id="sequential-profiler-0" docked={true} />);
+    expect(GROUPS.size).toBe(0);
+
+    act(() => {
+        runInAction(() => {
+            MOCK_APP_STORE.timeSeriesStore.elements = [{frame: {id: 1}}];
+        });
+    });
+
+    expect(GROUPS.size).toBe(1);
     unmount();
     GROUPS.clear();
 });

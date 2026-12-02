@@ -23,6 +23,7 @@ export class SequentialProfilerComponent extends React.Component<WidgetProps> {
     private readonly widgetId: string;
     private disposeGroupSelection?: IReactionDisposer;
     private disposeManagerSelection?: IReactionDisposer;
+    private disposeSeriesWatch?: IReactionDisposer;
     @observable private isMultiRegionGroupEnabled = false;
     @observable private selectedRegionGroupIds: string[] = [];
 
@@ -67,16 +68,22 @@ export class SequentialProfilerComponent extends React.Component<WidgetProps> {
                 }
             }
         );
-        this.ensureRegionGroup();
-    }
-
-    componentDidUpdate() {
-        this.ensureRegionGroup();
+        // Render does not read the series when no curve exists, so watch it here.
+        this.disposeSeriesWatch = reaction(
+            () => AppStore.Instance.timeSeriesStore.elements.length > 0 && !this.regionGroups.length,
+            shouldCreate => {
+                if (shouldCreate) {
+                    this.ensureRegionGroup();
+                }
+            },
+            {fireImmediately: true}
+        );
     }
 
     componentWillUnmount() {
         this.disposeGroupSelection?.();
         this.disposeManagerSelection?.();
+        this.disposeSeriesWatch?.();
     }
 
     @action private ensureRegionGroup = () => {

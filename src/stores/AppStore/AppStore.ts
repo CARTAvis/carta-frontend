@@ -3575,6 +3575,12 @@ export class AppStore {
                     this.widgetsStore.removeRegionFromRegionWidgets(image.frameInfo.fileId, region.regionId);
                 });
                 frame.regionSet.deleteRegion(region);
+                // A new region can reuse this ID. Drop the cached statistics so they are not shown for it, and
+                // the record of requirements sent, which the backend dropped with the region, so they are sent again.
+                for (const fileId of [region.fileId, ...frame.secondarySpatialImages.map(image => image.frameInfo.fileId)]) {
+                    this.regionStats.get(fileId)?.delete(region.regionId);
+                    this.statsRequirements?.get(fileId)?.delete(region.regionId);
+                }
             }
         }
     };
