@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, jest, test} from "@jest/globals";
+import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
 import {CatalogDatabase, CatalogSystemType, PreferenceKeys, RadiusUnits} from "enums";
@@ -12,11 +12,11 @@ import {getChangedFolderPrefix, WorkspacePreflightStore} from "./WorkspacePrefli
 function mockFiles(paths: string[], writeResult: WorkspaceSourceWriteResult = {state: "failed"}) {
     const exists = (directory: string, filename: string) => paths.includes(directory ? `${directory}/${filename}` : filename);
     const backendService = {
-        getFileInfo: jest.fn(async (directory: string, filename: string) => ({success: exists(directory, filename)})),
-        getCatalogFileInfo: jest.fn(async (directory: string, filename: string) => ({success: exists(directory, filename)}))
+        getFileInfo: rs.fn(async (directory: string, filename: string) => ({success: exists(directory, filename)})),
+        getCatalogFileInfo: rs.fn(async (directory: string, filename: string) => ({success: exists(directory, filename)}))
     };
-    const writeWorkspaceSourceChanges = jest.fn(async (_name: string, _changes: unknown) => writeResult);
-    jest.spyOn(AppStore, "Instance", "get").mockReturnValue({backendService, writeWorkspaceSourceChanges} as unknown as AppStore);
+    const writeWorkspaceSourceChanges = rs.fn(async (_name: string, _changes: unknown) => writeResult);
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({backendService, writeWorkspaceSourceChanges} as unknown as AppStore);
     return {backendService, writeWorkspaceSourceChanges};
 }
 
@@ -46,7 +46,7 @@ function createWorkspace(overrides: Partial<Workspace> = {}): Workspace {
 const MOVED = ["mnt/x/band6/cube.fits", "mnt/x/band6/cont 1.fits", "mnt/x/pol/q.fits", "mnt/x/pol/u.fits", "mnt/x/catalogs/sources.xml"];
 
 afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
 });
 
 describe("getChangedFolderPrefix", () => {
@@ -173,7 +173,7 @@ describe("WorkspacePreflightStore", () => {
 
     test("gives each image, each catalog and each group the level of its worst check", async () => {
         mockFiles(["data/alice/band6/cube.fits", "data/alice/band6/cont 1.fits", "data/alice/pol/q.fits", "data/alice/pol/u.fits"]);
-        jest.spyOn(CatalogApiService.Instance, "benchmarkMirror").mockResolvedValue(null);
+        rs.spyOn(CatalogApiService.Instance, "benchmarkMirror").mockResolvedValue(null);
         const store = new WorkspacePreflightStore("copied", createWorkspace(), true);
         expect(store.imagesLevel).toBe("checking");
 
@@ -198,7 +198,7 @@ describe("WorkspacePreflightStore", () => {
     test("tests the mirror, and leaves out the online catalogs while it does not answer", async () => {
         mockFiles(MOVED);
         const [first, second] = MirrorSiteStore.Instance.getMirrorSites(CatalogDatabase.SIMBAD);
-        const benchmark = jest.spyOn(CatalogApiService.Instance, "benchmarkMirror").mockImplementation(async (_database, mirror) => (mirror === second ? 400 : null));
+        const benchmark = rs.spyOn(CatalogApiService.Instance, "benchmarkMirror").mockImplementation(async (_database, mirror) => (mirror === second ? 400 : null));
         const store = new WorkspacePreflightStore("copied", createWorkspace({catalogMirrors: {[CatalogDatabase.SIMBAD]: first}}), true);
 
         await store.testMirrors();

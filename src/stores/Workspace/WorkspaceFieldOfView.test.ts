@@ -1,5 +1,3 @@
-import {describe, expect, test} from "@jest/globals";
-
 import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitForStableSize, workspaceWindowUrl} from "./WorkspaceFieldOfView";
 
 describe("WorkspaceFieldOfView", () => {

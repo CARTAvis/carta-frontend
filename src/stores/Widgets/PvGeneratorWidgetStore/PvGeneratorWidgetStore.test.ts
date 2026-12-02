@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
@@ -15,23 +16,23 @@ describe("PvGeneratorWidgetStore on a nonlinear spectral axis", () => {
         const frame = {
             isSpectralAxisNonlinear,
             channelValueBounds: {min: 0, max: 10},
-            findChannelIndexByValue: jest.fn((value: number) => value),
+            findChannelIndexByValue: rs.fn((value: number) => value),
             frameInfo: {fileId: 3},
-            getRegion: jest.fn(() => region),
+            getRegion: rs.fn(() => region),
             regionSet: {focusedRegion: undefined, regions: [region]},
-            resetPvRequestState: jest.fn(),
-            setIsRequestingPV: jest.fn()
+            resetPvRequestState: rs.fn(),
+            setIsRequestingPV: rs.fn()
         };
-        const appStore = {activeFrame: frame, frames: [frame], getFrame: jest.fn(() => frame), focusedRegion: undefined, requestPV: jest.fn(), requestPreviewPV: jest.fn()};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
-        jest.spyOn(TelemetryService.Instance, "addTelemetryEntry").mockResolvedValue(undefined);
+        const appStore = {activeFrame: frame, frames: [frame], getFrame: rs.fn(() => frame), focusedRegion: undefined, requestPV: rs.fn(), requestPreviewPV: rs.fn()};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
+        rs.spyOn(TelemetryService.Instance, "addTelemetryEntry").mockResolvedValue(undefined);
         const store = new PvGeneratorWidgetStore();
         store.setRegionId(ACTIVE_FILE_ID, region.regionId);
         return {store, appStore};
     };
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("requests neither a PV image nor a preview", () => {
@@ -56,11 +57,11 @@ describe("PvGeneratorWidgetStore in a workspace", () => {
             spectralCoordinate: "Frequency (GHz)",
             spectralSystem: "LSRK",
             frameInfo: {fileId: 3},
-            getRegion: jest.fn(),
+            getRegion: rs.fn(),
             regionSet: {focusedRegion: undefined, regions: []}
         };
-        const appStore = {activeFrame: frame, frames: [frame], getFrame: jest.fn(() => frame), focusedRegion: undefined};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
+        const appStore = {activeFrame: frame, frames: [frame], getFrame: rs.fn(() => frame), focusedRegion: undefined};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
         return {store: new PvGeneratorWidgetStore(), frame};
     };
     const ids = {imageIdOf: (fileId: number) => (fileId === 3 ? 1 : undefined)};
@@ -72,7 +73,7 @@ describe("PvGeneratorWidgetStore in a workspace", () => {
     };
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("saves the settings, the range in its spectral coordinate and the preview region, and applies them again", () => {
@@ -106,8 +107,8 @@ describe("PvGeneratorWidgetStore in a workspace", () => {
     });
 
     test("keeps the range of the image of the cut while a PV image is active, and saves that image with the range", () => {
-        const cube = {channelValueBounds: {min: 0, max: 10}, spectralCoordinate: "Frequency (GHz)", spectralSystem: "LSRK", frameInfo: {fileId: 3}, getRegion: jest.fn(), regionSet: {regions: []}};
-        const pvImage = {channelValueBounds: null, spectralCoordinate: "", spectralSystem: "", frameInfo: {fileId: 4}, getRegion: jest.fn(), regionSet: {regions: []}};
+        const cube = {channelValueBounds: {min: 0, max: 10}, spectralCoordinate: "Frequency (GHz)", spectralSystem: "LSRK", frameInfo: {fileId: 3}, getRegion: rs.fn(), regionSet: {regions: []}};
+        const pvImage = {channelValueBounds: null, spectralCoordinate: "", spectralSystem: "", frameInfo: {fileId: 4}, getRegion: rs.fn(), regionSet: {regions: []}};
         const state = observable({activeFrame: cube as object}, {activeFrame: observable.ref});
         const frames = [cube, pvImage];
         const appStore = {
@@ -115,10 +116,10 @@ describe("PvGeneratorWidgetStore in a workspace", () => {
                 return state.activeFrame;
             },
             frames,
-            getFrame: jest.fn((fileId: number) => frames.find(frame => frame.frameInfo.fileId === fileId)),
+            getFrame: rs.fn((fileId: number) => frames.find(frame => frame.frameInfo.fileId === fileId)),
             focusedRegion: undefined
         };
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
         const store = new PvGeneratorWidgetStore();
         store.setSpectralRange({min: 2, max: 8});
         runInAction(() => (state.activeFrame = pvImage));
@@ -158,27 +159,27 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             channelValueBounds: {min: 0, max: 9},
             spectralCoordinate: "Frequency (GHz)",
             spectralSystem: "LSRK",
-            findChannelIndexByValue: jest.fn((value: number) => value),
+            findChannelIndexByValue: rs.fn((value: number) => value),
             frameInfo: {fileId: 3, fileInfoExtended: {width: 1000, height: 1000, depth: 10, headerEntries: [{name: "BITPIX", numericValue: -32}]}},
-            getRegion: jest.fn((regionId: number) => (regionId === 1 ? region : undefined)),
+            getRegion: rs.fn((regionId: number) => (regionId === 1 ? region : undefined)),
             regionSet: {focusedRegion: undefined, regions: [region]},
-            resetPvRequestState: jest.fn(),
-            setIsRequestingPV: jest.fn()
+            resetPvRequestState: rs.fn(),
+            setIsRequestingPV: rs.fn()
         };
-        const panel = {type: "pv-preview", parentId: "pv-generator-0", defaultX: 10, defaultY: 20, defaultWidth: 300, defaultHeight: 200, setDefaultPosition: jest.fn(), setDefaultSize: jest.fn()};
-        const previewFrame = {renderConfig: {toConfig: jest.fn(() => ({colorMap: "viridis"})), applyConfig: jest.fn()}};
-        const widgetsStore = {pvGeneratorWidgets: new Map(), floatingWidgets: [panel], spectralProfilerList: [], closePvPreviewViewer: jest.fn()};
+        const panel = {type: "pv-preview", parentId: "pv-generator-0", defaultX: 10, defaultY: 20, defaultWidth: 300, defaultHeight: 200, setDefaultPosition: rs.fn(), setDefaultSize: rs.fn()};
+        const previewFrame = {renderConfig: {toConfig: rs.fn(() => ({colorMap: "viridis"})), applyConfig: rs.fn()}};
+        const widgetsStore = {pvGeneratorWidgets: new Map(), floatingWidgets: [panel], spectralProfilerList: [], closePvPreviewViewer: rs.fn()};
         const appStore = {
             activeFrame: frame,
             frames: [frame],
-            getFrame: jest.fn(() => frame),
+            getFrame: rs.fn(() => frame),
             widgetsStore,
-            requestPreviewPV: jest.fn(async (_message: unknown, _frame: unknown, id: string) => {
+            requestPreviewPV: rs.fn(async (_message: unknown, _frame: unknown, id: string) => {
                 widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
             })
         };
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
-        jest.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({pvPreviewCubeSizeLimit: limit, isPVAxesOrderReverse: false} as unknown as PreferenceStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
+        rs.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({pvPreviewCubeSizeLimit: limit, isPVAxesOrderReverse: false} as unknown as PreferenceStore);
         const store = new PvGeneratorWidgetStore();
         store.setRegionId(ACTIVE_FILE_ID, region.regionId);
         widgetsStore.pvGeneratorWidgets.set("pv-generator-0", store);
@@ -186,7 +187,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
     };
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("saves whether the preview is the active image, and how many other floating widgets are below its viewer", () => {

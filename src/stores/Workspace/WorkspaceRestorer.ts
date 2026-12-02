@@ -72,7 +72,7 @@ import {
     StreamingRowSource,
     type WorkspaceLoadingStep
 } from "stores";
-import {type FrameStore, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN} from "stores/Frame";
+import {type FrameStore, getWorkspaceAnnotationStyles, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitForStableSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -2119,7 +2119,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                     regionInfo.color ?? preferenceStore.regionColor,
                     regionInfo.lineWidth ?? preferenceStore.regionLineWidth,
                     regionInfo.dashes ?? [preferenceStore.regionDashLength],
-                    regionInfo.annotationStyles
+                    // Workspace version 1 saved the compass label offsets as places, not as offsets from the default places
+                    this.workspace.workspaceVersion < 2 ? getWorkspaceAnnotationStyles(regionInfo.type, regionInfo.annotationStyles) : regionInfo.annotationStyles
                 );
                 if (!region) {
                     const imageName = describeImageSource(fileInfo.source);

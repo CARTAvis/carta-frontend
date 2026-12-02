@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
@@ -22,7 +23,7 @@ describe("ImageFittingStore region info log", () => {
     };
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("lists the field of view in pixel and world coordinates", () => {
@@ -45,11 +46,11 @@ describe("ImageFittingStore region info log", () => {
 
 describe("ImageFittingStore in a workspace", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("saves the dialog settings, with an empty initial value as null, and applies them again", () => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, frameNames: []} as unknown as AppStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, frameNames: []} as unknown as AppStore);
         const saved = new ImageFittingStore();
         saved.setComponents(2);
         saved.components[0].setCenterX(10);
@@ -92,7 +93,7 @@ describe("ImageFittingStore in a workspace", () => {
 
     test("applies saved world coordinates only to an image with square pixels", () => {
         const frame = {hasSquarePixels: false, frameInfo: {fileId: 0}};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, frameNames: [], getFrame: () => frame} as unknown as AppStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, frameNames: [], getFrame: () => frame} as unknown as AppStore);
         const store = new ImageFittingStore();
 
         store.applyWorkspaceConfig({coordinate: CoordinateMode.World} as never, -1, 0);
@@ -101,7 +102,7 @@ describe("ImageFittingStore in a workspace", () => {
     });
 
     test("keeps the default of each saved value that is not valid", () => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, frameNames: []} as unknown as AppStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, frameNames: []} as unknown as AppStore);
         const store = new ImageFittingStore();
 
         store.applyWorkspaceConfig({components: [{center: {x: "1"}, fwhm: {x: -2}}], solver: 99, backgroundOffset: "x"} as never, -1, 0);
