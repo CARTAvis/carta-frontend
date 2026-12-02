@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
@@ -20,7 +21,7 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
     const newerWorkspace = {workspaceVersion: 2, frontendVersion: 0, description: "newer"} as Workspace;
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         runInAction(() => {
             appStore.activeWorkspace = undefined;
             appStore.isLoadingWorkspace = false;
@@ -28,7 +29,7 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         runInAction(() => {
             appStore.activeWorkspace = undefined;
             appStore.isLoadingWorkspace = false;
@@ -38,8 +39,8 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
     test("an older fetch cannot restore over a newer completed workspace", async () => {
         const olderFetch = deferred<Workspace | undefined>();
         const newerFetch = deferred<Workspace | undefined>();
-        const getWorkspace = jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : newerFetch.promise));
-        const restore = jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        const getWorkspace = rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : newerFetch.promise));
+        const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             return [];
         });
 
@@ -61,10 +62,10 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
 
     test("an older fetch failure cannot show a warning or undo a newer success", async () => {
         const olderFetch = deferred<Workspace | undefined>();
-        jest.spyOn(console, "error").mockImplementation(jest.fn());
-        const toaster = jest.spyOn(AppToaster, "show").mockImplementation(jest.fn());
-        jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : Promise.resolve(newerWorkspace)));
-        jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        const toaster = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : Promise.resolve(newerWorkspace)));
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             return [];
         });
 
@@ -83,9 +84,9 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
         const newerFetch = deferred<Workspace | undefined>();
         let notifyStarted!: () => void;
         const started = new Promise<void>(resolve => (notifyStarted = resolve));
-        jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? Promise.resolve(olderWorkspace) : newerFetch.promise));
+        rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? Promise.resolve(olderWorkspace) : newerFetch.promise));
         let restoreCount = 0;
-        const restore = jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             if (++restoreCount === 1) {
                 notifyStarted();
                 yield olderRestore.promise;
@@ -115,9 +116,9 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
         runInAction(() => {
             appStore.activeWorkspace = priorWorkspace;
         });
-        jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : Promise.resolve(undefined)));
-        const restore = jest.spyOn(WorkspaceRestorer.prototype, "restore");
-        jest.spyOn(AppToaster, "show").mockImplementation(jest.fn());
+        rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : Promise.resolve(undefined)));
+        const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore");
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
 
         const olderLoad = appStore.loadWorkspace("older");
         await expect(appStore.loadWorkspace("newer")).resolves.toBe(false);
