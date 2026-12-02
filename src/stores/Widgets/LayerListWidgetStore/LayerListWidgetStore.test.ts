@@ -1,8 +1,10 @@
+import {rs} from "@rstest/core";
+
 import {LayerListSettingsTabs} from "enums";
 
 import {LayerListWidgetStore} from "./LayerListWidgetStore";
 
-jest.mock("stores", () => ({AppStore: {Instance: {frames: []}}}));
+rs.mock("stores", () => ({AppStore: {Instance: {frames: []}}}));
 
 describe("LayerListWidgetStore in the layout copy of a workspace", () => {
     test("saves the tab of the settings panel, the rest frequency image and the column widths, and applies them again", () => {

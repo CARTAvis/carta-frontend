@@ -1,6 +1,11 @@
-const MOCK_CATALOG_STORE = {widgetBindings: {layoutSettingsFor: jest.fn((_widgetId: string): {plotType: string} | undefined => undefined)}};
-jest.mock("stores", () => ({AppStore: {}, CatalogStore: {Instance: MOCK_CATALOG_STORE}}));
+import {rs} from "@rstest/core";
 
+const MOCK_CATALOG_STORE = rs.hoisted(() => ({widgetBindings: {layoutSettingsFor: rs.fn((_widgetId: string): {plotType: string} | undefined => undefined)}}));
+rs.mock("stores", () => ({AppStore: {}, CatalogStore: {Instance: MOCK_CATALOG_STORE}}));
+
+// Load the services before the models. Loading the models first runs into an import cycle.
+// eslint-disable-next-line simple-import-sort/imports
+import "services";
 import {LayoutConfig} from "./LayoutConfig";
 import {REGULAR_WIDGET_SETTINGS} from "./RegularLayout.fixture";
 
@@ -15,7 +20,7 @@ const CreateSession = (toWidgetSettingsConfig: (type: string, id: string, persis
         ["stats-0", 1]
     ]);
     return {
-        widgetsStore: {floatingWidgets: widgets, toWidgetSettingsConfig: jest.fn(toWidgetSettingsConfig), catalogPlotWidgets: new Map()},
+        widgetsStore: {floatingWidgets: widgets, toWidgetSettingsConfig: rs.fn(toWidgetSettingsConfig), catalogPlotWidgets: new Map()},
         zIndexManager: {findIndex: (id: string) => zIndexes.get(id) ?? 0}
     };
 };
@@ -147,11 +152,11 @@ describe("LayoutConfig.createConfigToApply", () => {
 
 describe("LayoutConfig.prepareLayout", () => {
     beforeEach(() => {
-        jest.spyOn(console, "error").mockImplementation(jest.fn());
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("applies a regular layout without validating it", () => {
