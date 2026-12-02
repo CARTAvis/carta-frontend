@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import {observable, runInAction} from "mobx";
 
@@ -5,28 +6,34 @@ import {WorkspaceDialogMode, WorkspaceItemKind} from "enums";
 
 const MOCK_APP_STORE = observable(
     {
-        dialogStore: {workspaceDialogMode: WorkspaceDialogMode.Save, hideDialog: jest.fn()},
-        apiService: {getWorkspaceList: jest.fn(() => Promise.resolve([] as {name: string; date: number}[])), getWorkspace: jest.fn(() => Promise.resolve(undefined))},
-        alertStore: {showInteractiveAlert: jest.fn((_text: unknown) => Promise.resolve(true))},
-        deleteWorkspaces: jest.fn((_names: string[]) => Promise.resolve()),
-        loadWorkspace: jest.fn(() => Promise.resolve(true)),
+        dialogStore: {workspaceDialogMode: WorkspaceDialogMode.Save, hideDialog: rs.fn()},
+        apiService: {getWorkspaceList: rs.fn(() => Promise.resolve([] as {name: string; date: number}[])), getWorkspace: rs.fn(() => Promise.resolve(undefined))},
+        alertStore: {showInteractiveAlert: rs.fn((_text: unknown) => Promise.resolve(true))},
+        deleteWorkspaces: rs.fn((_names: string[]) => Promise.resolve()),
+        loadWorkspace: rs.fn(() => Promise.resolve(true)),
         workspaceSaveBlocker: undefined as string | undefined,
-        saveWorkspace: jest.fn(() => Promise.resolve(true)),
+        saveWorkspace: rs.fn(() => Promise.resolve(true)),
         isDarkTheme: false
     },
     {saveWorkspace: false, apiService: false, alertStore: false, deleteWorkspaces: false, loadWorkspace: false}
 );
-const MockFindIssues = jest.fn();
+const MockFindIssues = rs.hoisted(() => rs.fn());
 
-jest.mock("stores", () => ({
-    AppStore: {Instance: MOCK_APP_STORE},
+rs.mock("stores", () => ({
+    // Read the store through a getter. The mock is made before this file's constants exist.
+    AppStore: {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        get Instance() {
+            return MOCK_APP_STORE;
+        }
+    },
     MirrorSiteStore: {Instance: {}}
 }));
-jest.mock("stores/Workspace/WorkspacePreflightStore", () => ({WorkspacePreflightStore: jest.fn()}));
-jest.mock("stores/Workspace/WorkspaceSnapshotter", () => ({WorkspaceSnapshotter: jest.fn(() => ({findIssues: MockFindIssues}))}));
+rs.mock("stores/Workspace/WorkspacePreflightStore", () => ({WorkspacePreflightStore: rs.fn()}));
+rs.mock("stores/Workspace/WorkspaceSnapshotter", () => ({WorkspaceSnapshotter: rs.fn(() => ({findIssues: MockFindIssues}))}));
 // Render the dialog as a plain element, so that the test needs no layout of draggable dialogs.
-jest.mock("components/Dialogs", () => ({DraggableDialogComponent: (props: {children: unknown}) => <div>{props.children as never}</div>}));
-jest.mock("../../Shared", () => ({AppToaster: {show: jest.fn()}, ErrorToast: jest.fn(), ScrollShadow: (props: {children: unknown}) => <div>{props.children as never}</div>, SuccessToast: jest.fn()}));
+rs.mock("components/Dialogs", () => ({DraggableDialogComponent: (props: {children: unknown}) => <div>{props.children as never}</div>}));
+rs.mock("../../Shared", () => ({AppToaster: {show: rs.fn()}, ErrorToast: rs.fn(), ScrollShadow: (props: {children: unknown}) => <div>{props.children as never}</div>, SuccessToast: rs.fn()}));
 
 import {NewerWorkspaceError} from "models";
 
@@ -36,8 +43,8 @@ const ISSUE = {kind: WorkspaceItemKind.Catalog, subject: "a.vot", message: "Coul
 
 describe("WorkspaceDialogComponent in the Save mode", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
-        jest.clearAllMocks();
+        rs.useFakeTimers();
+        rs.clearAllMocks();
         MockFindIssues.mockReturnValue([ISSUE]);
         runInAction(() => {
             MOCK_APP_STORE.dialogStore.workspaceDialogMode = WorkspaceDialogMode.Save;
@@ -46,7 +53,7 @@ describe("WorkspaceDialogComponent in the Save mode", () => {
     });
 
     afterEach(() => {
-        jest.useRealTimers();
+        rs.useRealTimers();
     });
 
     async function renderDialog() {
@@ -83,7 +90,7 @@ describe("WorkspaceDialogComponent in the Save mode", () => {
         expect(saveButton()).toHaveTextContent("Checking…");
         fireEvent.keyDown(screen.getByPlaceholderText("Enter workspace name"), {key: "Enter"});
         expect(MOCK_APP_STORE.saveWorkspace).not.toHaveBeenCalled();
-        act(() => jest.advanceTimersByTime(300));
+        act(() => rs.advanceTimersByTime(300));
         expect(saveButton()).toHaveTextContent("Save without 1 item");
     });
 
@@ -94,7 +101,7 @@ describe("WorkspaceDialogComponent in the Save mode", () => {
         act(() => runInAction(() => (MOCK_APP_STORE.dialogStore.workspaceDialogMode = WorkspaceDialogMode.Hidden)));
         act(() => runInAction(() => (MOCK_APP_STORE.workspaceSaveBlocker = "blocked")));
         act(() => runInAction(() => (MOCK_APP_STORE.workspaceSaveBlocker = undefined)));
-        act(() => jest.advanceTimersByTime(1000));
+        act(() => rs.advanceTimersByTime(1000));
 
         expect(MockFindIssues).toHaveBeenCalledTimes(1);
     });
@@ -109,7 +116,7 @@ describe("WorkspaceDialogComponent with several workspaces selected", () => {
     ];
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        rs.clearAllMocks();
         MockFindIssues.mockReturnValue([]);
         MOCK_APP_STORE.apiService.getWorkspaceList.mockImplementation(() => Promise.resolve(workspaces));
         runInAction(() => {

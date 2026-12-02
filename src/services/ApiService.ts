@@ -1,5 +1,5 @@
 import Ajv from "ajv";
-import axios, {type AxiosInstance, isAxiosError} from "axios";
+import axios, {type AxiosInstance} from "axios";
 import {action, computed, makeObservable, observable} from "mobx";
 import tinycolor from "tinycolor2";
 
@@ -721,17 +721,19 @@ export class ApiService {
      * @param size - the size of the request, in bytes. A save that is too large says it.
      */
     private static workspaceWriteFailure(err: unknown, action: "save" | "delete", size?: number): string {
-        if (!isAxiosError(err) || !err.response) {
+        // Read the response of an axios error. A request that got no response has none.
+        const response = (err as {response?: {status: number; data?: {message?: unknown}}} | undefined)?.response;
+        if (!response) {
             return "The server could not be reached.";
         }
-        const status = err.response.status;
+        const status = response.status;
         if (status === 413) {
             const megabytes = size === undefined ? "" : ` (${(size / 1024 / 1024).toFixed(1)} MB)`;
             return `The workspace is too large for the server${megabytes}.`;
         }
         // A backend in read-only mode refuses writes to the workspaces that it keeps, with a status
         // of 400 and no message. A controller gives a message with its 400.
-        const message = err.response.data?.message;
+        const message = response.data?.message;
         if (status === 400 && AppStore.Instance.isReadOnly && !message) {
             return `The server is in read-only mode, so it cannot ${action} workspaces.`;
         }

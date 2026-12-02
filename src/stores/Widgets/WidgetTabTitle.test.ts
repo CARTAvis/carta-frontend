@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
@@ -20,11 +21,11 @@ describe("the tab title of a region widget", () => {
     beforeEach(() => {
         // Observable, because the spatial profiler store keeps its computed values alive with a reaction.
         appStoreMock = observable({activeFrame: frame, frames: [frame], focusedRegion: {regionId: 0}}, {}, {deep: false});
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStoreMock as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStoreMock as any);
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("names the region that a spatial profiler shows, without the coordinate for a line", () => {

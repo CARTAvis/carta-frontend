@@ -1,30 +1,37 @@
-const MOCK_UTILITIES = {
-    booleanFiltering: jest.fn(),
-    getHasFilter: jest.fn(),
-    getInitIndexMap: jest.fn(() => []),
-    getSortedIndexMap: jest.fn(() => []),
-    numericFiltering: jest.fn(),
-    ProtobufProcessing: {},
-    stringFiltering: jest.fn(),
-    wavelengthToFrequency: jest.fn()
-};
+import {type Mock, rs} from "@rstest/core";
 
-const MOCK_APP_STORE = {
-    alertStore: {showAlert: jest.fn()},
-    widgetsStore: {
-        spectralProfilerList: [],
-        getSpectralWidgetStoreByID: jest.fn()
+import * as ArrayUtilities from "utilities/array/array" with {rstest: "importActual"};
+import * as CosmologyUtilities from "utilities/cosmology/cosmology" with {rstest: "importActual"};
+
+const {MOCK_UTILITIES, MOCK_APP_STORE} = rs.hoisted(() => ({
+    MOCK_UTILITIES: {
+        booleanFiltering: rs.fn(),
+        getHasFilter: rs.fn(),
+        getInitIndexMap: rs.fn(() => []),
+        getSortedIndexMap: rs.fn(() => []),
+        numericFiltering: rs.fn(),
+        ProtobufProcessing: {},
+        stringFiltering: rs.fn(),
+        wavelengthToFrequency: rs.fn()
+    },
+    MOCK_APP_STORE: {
+        alertStore: {showAlert: rs.fn()},
+        widgetsStore: {
+            spectralProfilerList: [],
+            getSpectralWidgetStoreByID: rs.fn()
+        }
     }
-};
+}));
 
-jest.mock("services", () => ({SplatalogueService: {Instance: {}}}));
-jest.mock("stores", () => ({
+rs.mock("services", () => ({SplatalogueService: {Instance: {}}}));
+rs.mock("stores", () => ({
     AppStore: {
         Instance: MOCK_APP_STORE
     }
 }));
-jest.mock("utilities", () => ({
-    ...jest.requireActual("utilities"),
+rs.mock("utilities", () => ({
+    ...CosmologyUtilities,
+    ...ArrayUtilities,
     ...MOCK_UTILITIES
 }));
 
@@ -192,7 +199,7 @@ describe("SpectralLineQueryWidgetStore in a workspace", () => {
     });
 
     describe("with a result table", () => {
-        const query = jest.fn();
+        const query = rs.fn();
         // The answer of Splatalogue with three columns: the species, its name and the frequency.
         const ackOf = (rows: number) => ({
             dataSize: rows,
@@ -203,8 +210,8 @@ describe("SpectralLineQueryWidgetStore in a workspace", () => {
         beforeEach(() => {
             query.mockReset();
             query.mockResolvedValue(ackOf(3));
-            (SplatalogueService.Instance as unknown as {query: jest.Mock}).query = query;
-            (MOCK_UTILITIES.ProtobufProcessing as {processCatalogData?: jest.Mock}).processCatalogData = jest.fn((data: {rows: number}) => {
+            (SplatalogueService.Instance as unknown as {query: Mock}).query = query;
+            (MOCK_UTILITIES.ProtobufProcessing as {processCatalogData?: Mock}).processCatalogData = rs.fn((data: {rows: number}) => {
                 const columnOf = (values: string[]) => ({dataType: CARTA.ColumnType.String, data: values.slice(0, data.rows)});
                 return new Map([
                     [0, columnOf(["CO", "CS", "HCN"])],

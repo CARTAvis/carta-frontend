@@ -1,3 +1,4 @@
+import {type Mock, rs} from "@rstest/core";
 import Ajv from "ajv";
 import * as AST from "ast_wrapper";
 import {runInAction} from "mobx";
@@ -81,12 +82,12 @@ function setPreference(key: PreferenceKeys, value: unknown) {
 describe("the WCS overlay in the layout copy of a workspace", () => {
     beforeEach(() => {
         mockAppStore = {frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(mockAppStore as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(mockAppStore as any);
         runInAction(() => PREFERENCE_KEYS.forEach(key => PreferenceStore.Instance.preferences.delete(key)));
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("saves every setting and applies it again", () => {
@@ -250,7 +251,7 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
 
     test("passes the colors to AST", () => {
         const overlay = createOverlay();
-        (AST.setColor as jest.Mock).mockClear();
+        (AST.setColor as Mock).mockClear();
 
         overlay.applyConfig(CUSTOM_OVERLAY);
         expect(AST.setColor).toHaveBeenCalledWith(expect.anything(), AstColorsIndex.GLOBAL);
@@ -261,8 +262,8 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
     test("sets the coordinate system at once, without asking the user and without turning off spatial matching", () => {
         const overlay = createOverlay();
         overlay.applyConfig({global: {system: SystemType.Image}});
-        const reference = {spatialReference: null, clearSpatialReference: jest.fn()};
-        mockAppStore.frames = [reference, {spatialReference: reference, clearSpatialReference: jest.fn()}];
+        const reference = {spatialReference: null, clearSpatialReference: rs.fn()};
+        mockAppStore.frames = [reference, {spatialReference: reference, clearSpatialReference: rs.fn()}];
 
         const problems = overlay.applyConfig({global: {system: SystemType.FK5}});
 
@@ -370,11 +371,11 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
 
 describe("the custom texts of the WCS overlay in a workspace", () => {
     beforeEach(() => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}} as any);
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("saves the texts and their switches, and applies them again", () => {
@@ -408,7 +409,7 @@ describe("the custom texts of the WCS overlay in a workspace", () => {
 
 describe("the settings of the WCS overlay that follow the preferences when an image opens", () => {
     beforeEach(() => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}} as any);
         runInAction(() => {
             PREFERENCE_KEYS.forEach(key => PreferenceStore.Instance.preferences.delete(key));
             PreferenceStore.Instance.sessionPreferences.clear();
@@ -419,7 +420,7 @@ describe("the settings of the WCS overlay that follow the preferences when an im
 
     afterEach(() => {
         runInAction(() => PreferenceStore.Instance.sessionPreferences.clear());
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("take the preferences when no workspace restored the overlay", () => {

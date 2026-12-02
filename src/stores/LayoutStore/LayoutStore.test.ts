@@ -1,26 +1,29 @@
-const MOCK_APP_STORE = {
+import {type Mock, rs} from "@rstest/core";
+
+const MOCK_APP_STORE = rs.hoisted(() => ({
     widgetsStore: {
-        removeFloatingWidgets: jest.fn(),
-        clearDockedWidgets: jest.fn(),
-        clearPopoutPositions: jest.fn(),
-        initWidgets: jest.fn((_docked: any[], _floating: any[], _persistence: string): string[] => []),
-        attachDockedPvPreviews: jest.fn(() => []),
-        updateImageWidgetTitle: jest.fn(),
+        removeFloatingWidgets: rs.fn(),
+        clearDockedWidgets: rs.fn(),
+        clearPopoutPositions: rs.fn(),
+        initWidgets: rs.fn((_docked: any[], _floating: any[], _persistence: string): string[] => []),
+        attachDockedPvPreviews: rs.fn(() => []),
+        updateImageWidgetTitle: rs.fn(),
         floatingWidgets: [] as any[],
-        toWidgetSettingsConfig: jest.fn(),
+        toWidgetSettingsConfig: rs.fn(),
         catalogPlotWidgets: new Map()
     },
     catalogStore: {widgetBindings: {displayedForWidget: () => ({widgetId: ""})}},
-    alertStore: {showAlert: jest.fn()}
-};
+    alertStore: {showAlert: rs.fn()}
+}));
 
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AppStore: {Instance: MOCK_APP_STORE},
     AlertStore: {Instance: MOCK_APP_STORE.alertStore},
     CatalogStore: {Instance: {widgetBindings: {layoutSettingsFor: () => undefined}}}
 }));
-jest.mock("components/Shared", () => ({AppToaster: {show: jest.fn()}, SuccessToast: jest.fn()}));
-jest.mock("services", () => ({ApiService: {Instance: {}}}));
+rs.mock("components/Shared", () => ({AppToaster: {show: rs.fn()}, SuccessToast: rs.fn()}));
+rs.mock("services", () => ({ApiService: {Instance: {}}}));
+rs.mock("flexlayout-react", () => require("../../__mocks__/flexlayout-react"));
 
 import {Model} from "flexlayout-react";
 import {autorun, runInAction} from "mobx";
@@ -44,9 +47,9 @@ describe("LayoutStore layout configs", () => {
     const defaultConfig = () => LayoutConfig.getPresetConfig(PresetLayout.DEFAULT);
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        rs.clearAllMocks();
         // flexlayout-react is mocked for every test; a model here gives back the JSON it was built from.
-        (Model.fromJson as jest.Mock).mockImplementation(json => ({setOnAllowDrop: jest.fn(), addChangeListener: jest.fn(), removeChangeListener: jest.fn(), getLayouts: () => new Map([["main", {}]]), toJson: () => json}));
+        (Model.fromJson as Mock).mockImplementation(json => ({setOnAllowDrop: rs.fn(), addChangeListener: rs.fn(), removeChangeListener: rs.fn(), getLayouts: () => new Map([["main", {}]]), toJson: () => json}));
         runInAction(() => {
             layoutStore.layoutModel = null;
             layoutStore.currentLayoutName = PresetLayout.DEFAULT;
@@ -70,13 +73,13 @@ describe("LayoutStore layout configs", () => {
         let subLayouts: any = {};
         const listeners: Array<() => void> = [];
         const model = {
-            setOnAllowDrop: jest.fn(),
+            setOnAllowDrop: rs.fn(),
             addChangeListener: (listener: () => void) => listeners.push(listener),
-            removeChangeListener: jest.fn(),
+            removeChangeListener: rs.fn(),
             getLayouts: () => new Map([["main", {}], ...Object.entries(subLayouts)]),
             toJson: () => ({layout: {}, subLayouts})
         };
-        (Model.fromJson as jest.Mock).mockImplementation(() => model);
+        (Model.fromJson as Mock).mockImplementation(() => model);
         const changeModel = (nextSubLayouts: any) => {
             subLayouts = nextSubLayouts;
             listeners.forEach(listener => listener());
@@ -98,7 +101,7 @@ describe("LayoutStore layout configs", () => {
     test("stops counting the changes of a model that a new layout replaces", () => {
         layoutStore.applyLayoutConfig(defaultConfig());
         // Take the model from the mock. MobX wraps the plain object that `layoutModel` holds.
-        const oldModel = (Model.fromJson as jest.Mock).mock.results[0].value;
+        const oldModel = (Model.fromJson as Mock).mock.results[0].value;
 
         layoutStore.applyLayoutConfig(defaultConfig());
 
@@ -145,7 +148,7 @@ describe("LayoutStore layout configs", () => {
         const layoutModel = layoutStore.layoutModel;
         MOCK_APP_STORE.widgetsStore.clearDockedWidgets.mockClear();
         MOCK_APP_STORE.widgetsStore.initWidgets.mockClear();
-        jest.spyOn(console, "error").mockImplementation(jest.fn());
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
 
         expect(layoutStore.applyLayoutConfig({docked: {type: "not-a-layout"}}, "", "workspace")).toBe(false);
         expect(layoutStore.applyLayoutConfig(undefined)).toBe(false);

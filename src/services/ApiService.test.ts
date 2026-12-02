@@ -1,3 +1,5 @@
+import {rs} from "@rstest/core";
+
 import {NewerWorkspaceError, WORKSPACE_VERSION} from "models/Workspace";
 import {AppStore} from "stores";
 
@@ -12,12 +14,12 @@ describe("ApiService.getWorkspace from the browser storage", () => {
 
     beforeEach(() => {
         ApiService.runtimeConfig = {};
-        jest.spyOn(console, "error").mockImplementation(jest.fn());
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
     });
 
     afterEach(() => {
         localStorage.removeItem("savedWorkspaces");
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("returns a valid workspace that a newer version of CARTA saved", async () => {
@@ -52,7 +54,7 @@ describe("ApiService.isUserDataOnServer", () => {
     afterEach(() => {
         ApiService.runtimeConfig = {};
         localStorage.removeItem("savedLayouts");
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test.each([
@@ -67,7 +69,7 @@ describe("ApiService.isUserDataOnServer", () => {
 
     test("keeps layouts in the browser storage when the server has no database", async () => {
         const apiService = AppStore.Instance.apiService;
-        const get = jest.spyOn((apiService as any).axiosInstance, "get");
+        const get = rs.spyOn((apiService as any).axiosInstance, "get");
         ApiService.runtimeConfig = {apiAddress: "/api", hasDatabase: false};
         localStorage.setItem("savedLayouts", JSON.stringify({}));
 

@@ -1,6 +1,7 @@
 import {Colors} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
+import * as _ from "lodash";
 import {action, makeObservable, observable} from "mobx";
 
 import {Font, FontStyle} from "enums";
@@ -201,6 +202,18 @@ export class VectorAnnotationStore extends RegionStore {
     };
 }
 
+/**
+ * Returns the annotation styles of a region from a workspace, ready to restore. For a compass, leaves out the label offsets.
+ * The label offsets that a workspace saves for a compass are not offsets from the default places. CARTA did not use them
+ * when it opened a workspace. Leaving them out puts the labels at their default places, as before.
+ */
+export function getWorkspaceAnnotationStyles(regionType: CARTA.RegionType, annotationStyles: any): any {
+    if (regionType === CARTA.RegionType.ANNCOMPASS && annotationStyles) {
+        return _.omit(annotationStyles, ["northTextOffset", "eastTextOffset"]);
+    }
+    return annotationStyles;
+}
+
 export class CompassAnnotationStore extends RegionStore {
     @observable length: number = 100;
     @observable northLabel: string = "N";
@@ -210,6 +223,10 @@ export class CompassAnnotationStore extends RegionStore {
     @observable font: Font = Font.HELVETICA;
     @observable pointerWidth: number = 10;
     @observable pointerLength: number = 10;
+    /**
+     * The offsets of the north and east labels from their default places, in pixels. The compass component works out the default places from the size of the labels.
+     * A positive x moves a label left, and a positive y moves it up.
+     */
     @observable northTextOffset: Point2D = {x: 0, y: 0};
     @observable eastTextOffset: Point2D = {x: 0, y: 0};
     @observable hasNorthArrowhead: boolean = true;
@@ -292,26 +309,22 @@ export class CompassAnnotationStore extends RegionStore {
         }
     }
 
-    @action setNorthTextOffset = (offset: number, isX: boolean, shouldSkipTimestampUpdate: boolean = false) => {
+    @action setNorthTextOffset = (offset: number, isX: boolean) => {
         if (isX) {
             this.northTextOffset = {...this.northTextOffset, x: offset};
         } else {
             this.northTextOffset = {...this.northTextOffset, y: offset};
         }
-        if (!shouldSkipTimestampUpdate) {
-            this.modifiedTimestamp = performance.now();
-        }
+        this.modifiedTimestamp = performance.now();
     };
 
-    @action setEastTextOffset = (offset: number, isX: boolean, shouldSkipTimestampUpdate: boolean = false) => {
+    @action setEastTextOffset = (offset: number, isX: boolean) => {
         if (isX) {
             this.eastTextOffset = {...this.eastTextOffset, x: offset};
         } else {
             this.eastTextOffset = {...this.eastTextOffset, y: offset};
         }
-        if (!shouldSkipTimestampUpdate) {
-            this.modifiedTimestamp = performance.now();
-        }
+        this.modifiedTimestamp = performance.now();
     };
 
     @action setNorthArrowhead = (hasNorthArrowhead: boolean) => {

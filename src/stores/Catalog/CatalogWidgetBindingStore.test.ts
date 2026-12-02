@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {CatalogOverlay, CatalogPlotType, CatalogSettingsTabs, PreferenceKeys, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
@@ -28,7 +29,7 @@ describe("CatalogWidgetBindingStore", () => {
         catalogs.catalogImageIds.clear();
         widgets.catalogWidgets.clear();
         WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("takes the fallback as the plot's catalog when Restore cannot bring back the saved one", () => {
@@ -125,7 +126,7 @@ describe("CatalogWidgetBindingStore", () => {
     });
 
     test("validates numeric columns when their Catalog arrives", () => {
-        const addWarning = jest.spyOn(AppStore.Instance.logStore, "addWarning").mockImplementation(jest.fn());
+        const addWarning = rs.spyOn(AppStore.Instance.logStore, "addWarning").mockImplementation(rs.fn());
         const widgetId = widgets.addCatalogPlotWidget({...plot, yColumnName: "Text"}, "catalog-plot-0") as string;
         bindings.register("catalog-plot-component-0", 5, widgetId);
         catalogs.catalogProfileStores.set(5, {
@@ -309,7 +310,7 @@ describe("CatalogWidgetBindingStore", () => {
                 })
             );
             const frame = activeImageFileId === undefined ? null : {frameInfo: {fileId: activeImageFileId}, spatialSiblings: []};
-            jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: frame ? [frame] : []}, zIndexManager: {assignIndex: jest.fn()}} as any);
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: frame ? [frame] : []}, zIndexManager: {assignIndex: rs.fn()}} as any);
         }
 
         afterEach(() => {

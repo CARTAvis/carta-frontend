@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
@@ -26,27 +27,27 @@ describe("AppStore requests that make moment and PV images", () => {
                 : undefined,
         momentImages: [],
         pvImages: [],
-        removeMomentImage: jest.fn(),
-        removePvImage: jest.fn(),
-        resetMomentRequestState: jest.fn(),
-        resetPvRequestState: jest.fn(),
-        setIsRequestPVCancelling: jest.fn()
+        removeMomentImage: rs.fn(),
+        removePvImage: rs.fn(),
+        resetMomentRequestState: rs.fn(),
+        resetPvRequestState: rs.fn(),
+        setIsRequestPVCancelling: rs.fn()
     } as unknown as FrameStore;
     const momentMessage = {fileId: 5, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM], keep: true};
     const pvMessage = {fileId: 5, regionId: 1};
 
     beforeEach(() => {
-        jest.spyOn(AppToaster, "show").mockImplementation(() => Promise.resolve());
-        jest.spyOn(console, "error").mockImplementation(() => {});
+        rs.spyOn(AppToaster, "show").mockImplementation(() => Promise.resolve());
+        rs.spyOn(console, "error").mockImplementation(() => {});
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("return no images for an error of the backend, unless they are asked to throw it", async () => {
-        jest.spyOn(appStore.backendService, "requestMoment").mockRejectedValue("Moment generation failed");
-        jest.spyOn(appStore.backendService, "requestPV").mockRejectedValue("PV generation failed");
+        rs.spyOn(appStore.backendService, "requestMoment").mockRejectedValue("Moment generation failed");
+        rs.spyOn(appStore.backendService, "requestPV").mockRejectedValue("PV generation failed");
 
         await expect(appStore.requestMoment(momentMessage, frame)).resolves.toEqual([]);
         await expect(appStore.requestMoment(momentMessage, frame, {shouldThrow: true})).rejects.toBe("Moment generation failed");
@@ -59,8 +60,8 @@ describe("AppStore requests that make moment and PV images", () => {
     });
 
     test("throw an ImageRequestCancelledError for a cancelled request, only when they are asked to throw", async () => {
-        jest.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, cancel: true} as CARTA.MomentResponse.$Properties);
-        jest.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, cancel: true} as CARTA.PvResponse.$Properties);
+        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, cancel: true} as CARTA.MomentResponse.$Properties);
+        rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, cancel: true} as CARTA.PvResponse.$Properties);
 
         await expect(appStore.requestMoment(momentMessage, frame)).resolves.toEqual([]);
         await expect(appStore.requestMoment(momentMessage, frame, {shouldThrow: true})).rejects.toBeInstanceOf(ImageRequestCancelledError);
@@ -72,7 +73,7 @@ describe("AppStore requests that make moment and PV images", () => {
     });
 
     test("check the cut of a PV request by the shape that they are given, for a region that only the backend knows", async () => {
-        const requestPV = jest.spyOn(appStore.backendService, "requestPV").mockRejectedValue("PV generation failed");
+        const requestPV = rs.spyOn(appStore.backendService, "requestPV").mockRejectedValue("PV generation failed");
         const regionShape = {
             regionType: CARTA.RegionType.LINE,
             controlPoints: [
@@ -98,8 +99,8 @@ describe("AppStore requests that make moment and PV images", () => {
             ],
             rotation: 45
         };
-        const movingFrame = {...frame, getRegion: (regionId: number) => (regionId === 1 ? cut : undefined), addPvImage: jest.fn()} as unknown as FrameStore;
-        jest.spyOn(appStore.backendService, "requestPV").mockImplementation(() => {
+        const movingFrame = {...frame, getRegion: (regionId: number) => (regionId === 1 ? cut : undefined), addPvImage: rs.fn()} as unknown as FrameStore;
+        rs.spyOn(appStore.backendService, "requestPV").mockImplementation(() => {
             // The user rotates the cut while the backend makes the PV image.
             cut.controlPoints = [
                 {x: 1, y: 8},
@@ -109,8 +110,8 @@ describe("AppStore requests that make moment and PV images", () => {
             return Promise.resolve({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
         });
         const pvImage = {frameInfo: {fileId: 9}} as unknown as FrameStore;
-        jest.spyOn(appStore, "addFrame").mockReturnValue(true);
-        jest.spyOn(appStore, "frames", "get").mockReturnValue([pvImage]);
+        rs.spyOn(appStore, "addFrame").mockReturnValue(true);
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([pvImage]);
 
         await appStore.requestPV(pvMessage, movingFrame, true);
 
@@ -129,10 +130,10 @@ describe("AppStore requests that make moment and PV images", () => {
     });
 
     test("add moment and PV images with no folder, whatever folder the file browser shows", async () => {
-        jest.spyOn(appStore.fileBrowserStore, "startingDirectory", "get").mockReturnValue("some/folder");
-        const addFrame = jest.spyOn(appStore, "addFrame").mockReturnValue(false);
-        jest.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, openFileAcks: [{fileId: 8}]} as CARTA.MomentResponse.$Properties);
-        jest.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
+        rs.spyOn(appStore.fileBrowserStore, "startingDirectory", "get").mockReturnValue("some/folder");
+        const addFrame = rs.spyOn(appStore, "addFrame").mockReturnValue(false);
+        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, openFileAcks: [{fileId: 8}]} as CARTA.MomentResponse.$Properties);
+        rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
 
         await appStore.requestMoment(momentMessage, frame);
         await appStore.requestPV(pvMessage, frame, true);
@@ -142,7 +143,7 @@ describe("AppStore requests that make moment and PV images", () => {
     });
 
     test("save the folder of an opened image as the last used folder, and not the folder of a generated image", () => {
-        const saveFolder = jest.spyOn(appStore.fileBrowserStore, "saveStartingDirectory").mockImplementation(() => {});
+        const saveFolder = rs.spyOn(appStore.fileBrowserStore, "saveStartingDirectory").mockImplementation(() => {});
         const ack = (fileId: number, name: string) => ({fileId, fileInfo: {name}, fileInfoExtended: {width: 10, height: 10, dimensions: 2, depth: 1, stokes: 1}});
 
         expect(appStore.addFrame(ack(31, "moment.fits"), "", false, "", true)).toBe(true);
@@ -157,14 +158,14 @@ describe("AppStore requests that make moment and PV images", () => {
     test("throw an ImageRequestCancelledError when the user cancels a PV request that is asked to throw", async () => {
         // The backend answers a cancelled PV request with success false, so the request is rejected with the message.
         const cancellingFrame = frame as unknown as {isRequestPVCancelling: boolean};
-        jest.spyOn(appStore.backendService, "requestPV").mockImplementation(() => {
+        rs.spyOn(appStore.backendService, "requestPV").mockImplementation(() => {
             cancellingFrame.isRequestPVCancelling = true;
             return Promise.reject("PV image generator cancelled.");
         });
         await expect(appStore.requestPV(pvMessage, frame, true, {shouldThrow: true})).rejects.toBeInstanceOf(ImageRequestCancelledError);
 
         cancellingFrame.isRequestPVCancelling = false;
-        jest.spyOn(appStore.backendService, "requestPV").mockRejectedValue("PV generation failed");
+        rs.spyOn(appStore.backendService, "requestPV").mockRejectedValue("PV generation failed");
         await expect(appStore.requestPV(pvMessage, frame, true, {shouldThrow: true})).rejects.toBe("PV generation failed");
     });
 });

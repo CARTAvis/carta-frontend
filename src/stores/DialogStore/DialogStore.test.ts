@@ -1,5 +1,7 @@
-jest.mock("stores", () => ({
-    AppStore: {Instance: {zIndexManager: {assignIndex: jest.fn(), updateIndexOnRemove: jest.fn(), updateIndexOnSelect: jest.fn()}}},
+import {rs} from "@rstest/core";
+
+rs.mock("stores", () => ({
+    AppStore: {Instance: {zIndexManager: {assignIndex: rs.fn(), updateIndexOnRemove: rs.fn(), updateIndexOnSelect: rs.fn()}}},
     SnippetStore: {Instance: {}}
 }));
 

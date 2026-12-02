@@ -1,4 +1,3 @@
-import {describe, expect, test} from "@jest/globals";
 import {CARTA} from "carta-protobuf";
 
 import {RegionId} from "enums";

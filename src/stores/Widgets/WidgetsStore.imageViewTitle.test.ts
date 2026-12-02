@@ -1,10 +1,12 @@
+import {rs} from "@rstest/core";
+
 import {ImageType} from "enums";
 import {AppStore} from "stores/AppStore/AppStore";
 
 import {WidgetsStore} from "./WidgetsStore";
 
 function titleOf(activeImage: unknown, visibleImages: unknown[]): string {
-    jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
         activeImage,
         imageViewConfigStore: {visibleImages},
         isActiveImage: (image: any) => image?.type === (activeImage as any)?.type && image?.store === (activeImage as any)?.store

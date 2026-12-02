@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, jest, test} from "@jest/globals";
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
@@ -76,12 +76,12 @@ function createSession() {
             ]),
             spectralSystemsSupported: [SpectralSystem.LSRK, SpectralSystem.BARY],
             getRegion: (regionId: number) => regions.get(regionId),
-            findChannelPositionInCoordinate: jest.fn((value: number, _type?: unknown, _unit?: unknown, _system?: unknown): number | undefined => value),
-            resetMomentRequestState: jest.fn(),
-            setIsRequestingMoments: jest.fn(),
-            resetPvRequestState: jest.fn(),
-            setIsRequestingPV: jest.fn(),
-            setIsRequestPVCancelling: jest.fn()
+            findChannelPositionInCoordinate: rs.fn((value: number, _type?: unknown, _unit?: unknown, _system?: unknown): number | undefined => value),
+            resetMomentRequestState: rs.fn(),
+            setIsRequestingMoments: rs.fn(),
+            resetPvRequestState: rs.fn(),
+            setIsRequestingPV: rs.fn(),
+            setIsRequestPVCancelling: rs.fn()
         },
         {
             getRegion: false,
@@ -115,25 +115,25 @@ function createSession() {
                 return state.connectionStatus;
             }
         },
-        requestMoment: jest.fn((_message: CARTA.MomentRequest.$Properties, _frame: unknown, _options: {isStillWanted?: () => boolean; shouldThrow?: boolean}) => moments.promise),
-        requestPV: jest.fn((_message: CARTA.PvRequest.$Properties, _frame: unknown, _shouldKeep: boolean, _options: {isStillWanted?: () => boolean; shouldThrow?: boolean}) => pv.promise),
-        cancelRequestingMoment: jest.fn(),
-        cancelRequestingPV: jest.fn(),
-        endFileLoading: jest.fn(),
-        statsRequirementsOf: jest.fn((_fileId: number, _regionId: number): {statsConfigs: unknown[]} | undefined => undefined)
+        requestMoment: rs.fn((_message: CARTA.MomentRequest.$Properties, _frame: unknown, _options: {isStillWanted?: () => boolean; shouldThrow?: boolean}) => moments.promise),
+        requestPV: rs.fn((_message: CARTA.PvRequest.$Properties, _frame: unknown, _shouldKeep: boolean, _options: {isStillWanted?: () => boolean; shouldThrow?: boolean}) => pv.promise),
+        cancelRequestingMoment: rs.fn(),
+        cancelRequestingPV: rs.fn(),
+        endFileLoading: rs.fn(),
+        statsRequirementsOf: rs.fn((_fileId: number, _regionId: number): {statsConfigs: unknown[]} | undefined => undefined)
     };
     // The backend answers a statistics request for a region with the statistics of that region.
     const statsStream = new Subject<{fileId: number; regionId: number}>();
     const backend = {
         statsStream,
-        setStatsRequirements: jest.fn((message: {fileId: number; regionId: number; statsConfigs: unknown[]}) => {
+        setStatsRequirements: rs.fn((message: {fileId: number; regionId: number; statsConfigs: unknown[]}) => {
             if (message.statsConfigs.length) {
                 setTimeout(() => statsStream.next({fileId: message.fileId, regionId: message.regionId}));
             }
             return true;
         })
     };
-    jest.spyOn(BackendService, "Instance", "get").mockReturnValue(backend as never);
+    rs.spyOn(BackendService, "Instance", "get").mockReturnValue(backend as never);
     const store = new ImageGenerationJobStore(appStore as unknown as AppStore);
     const madeImage = (fileId: number, moment?: CARTA.Moment) => ({frameInfo: {fileId}, generation: {moment}});
     return {store, appStore, state, frame, regions, moments, pv, backend, madeImage};
@@ -141,7 +141,7 @@ function createSession() {
 
 describe("ImageGenerationJobStore", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     describe("moment jobs", () => {
@@ -524,7 +524,7 @@ describe("ImageGenerationJobStore", () => {
         });
 
         test.each([true, false])("draw the position axis as the user preference says when no order is given (preference %s)", isReverse => {
-            jest.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({isPVAxesOrderReverse: isReverse} as unknown as PreferenceStore);
+            rs.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({isPVAxesOrderReverse: isReverse} as unknown as PreferenceStore);
             const {store, appStore} = createSession();
             const jobId = store.startPv(1, {regionId: LINE_REGION});
             expect(appStore.requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({reverse: isReverse}));
@@ -536,7 +536,7 @@ describe("ImageGenerationJobStore", () => {
         });
 
         test("report the settings that they used, while they run and after they fail", async () => {
-            jest.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({isPVAxesOrderReverse: true} as unknown as PreferenceStore);
+            rs.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({isPVAxesOrderReverse: true} as unknown as PreferenceStore);
             const {store, pv} = createSession();
             const wholeAxisJob = store.startPv(1, {regionId: LINE_REGION});
             const expected = {regionId: LINE_REGION, width: PV_DEFAULT_WIDTH, channelRange: null, reverse: true, keep: false};

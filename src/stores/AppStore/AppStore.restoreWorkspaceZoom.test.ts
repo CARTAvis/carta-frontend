@@ -1,9 +1,11 @@
+import {rs} from "@rstest/core";
+
 import {type FrameStore} from "stores/Frame";
 
 import {restoreWorkspaceZoom} from "./AppStore";
 
 function createAxisZoomableFrame() {
-    return {spatialReference: null, isAxisZoomable: true, setAxisZoom: jest.fn(), setZoomAxis: jest.fn(), zoomLevel: 1};
+    return {spatialReference: null, isAxisZoomable: true, setAxisZoom: rs.fn(), setZoomAxis: rs.fn(), zoomLevel: 1};
 }
 
 describe("restoreWorkspaceZoom", () => {

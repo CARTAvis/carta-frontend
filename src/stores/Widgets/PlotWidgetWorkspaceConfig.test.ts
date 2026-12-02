@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 // Import the stores before the widget stores. If a widget store is imported alone, a circular import reaches ColormapComponent before "utilities" is initialized.
 import {observable, runInAction} from "mobx";
 
@@ -24,7 +25,7 @@ function createSession() {
     });
     const frames = [createFrame(3), createFrame(7)];
     const session = observable({activeFrame: frames[0], frames}, {activeFrame: observable.ref, frames: observable.ref});
-    jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
         get activeFrame() {
             return session.activeFrame;
         },
@@ -48,7 +49,7 @@ const READER: WorkspaceIdReader = {
 
 describe("which image and region a widget shows, in a workspace", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("names the image and regions by the IDs the workspace saves them with", () => {
@@ -102,7 +103,7 @@ describe("which image and region a widget shows, in a workspace", () => {
 
 describe("what a widget shows of its image, in a workspace", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("a spatial profiler keeps the Stokes it was saved in, though pointing it at another image resets it", () => {
@@ -142,7 +143,7 @@ describe("what a widget shows of its image, in a workspace", () => {
 
 describe("the range a widget was zoomed to, in a workspace", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("a spatial profiler is zoomed back to the range it was saved at, on each axis that was zoomed", () => {
@@ -263,14 +264,14 @@ describe("the range a widget was zoomed to, in a workspace", () => {
 
 describe("the range of a widget that shows the PV preview in front, in a workspace", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     /** A session whose image in front is the PV preview of a generator. The workspace saves the preview when `isSaved` is true. */
     function createPreviewSession(isSaved: boolean) {
         const preview = {frameInfo: {fileId: -2}, hasStokes: false, coordinateOptions: [], regionSet: {focusedRegion: undefined}, getRegion: () => undefined, renderConfig: {histogramMin: 0, histogramMax: 1}};
         const generator = {previewFrame: preview, isPreviewSaved: () => isSaved};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: preview, frames: [preview], getFrame: () => undefined, widgetsStore: {pvGeneratorWidgets: new Map([["pv-generator-0", generator]])}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: preview, frames: [preview], getFrame: () => undefined, widgetsStore: {pvGeneratorWidgets: new Map([["pv-generator-0", generator]])}} as any);
     }
 
     test.each([

@@ -1,4 +1,5 @@
 import type React from "react";
+import {type Mock, rs} from "@rstest/core";
 import Ajv from "ajv";
 import {Actions} from "flexlayout-react";
 import {runInAction} from "mobx";
@@ -19,19 +20,19 @@ describe("WidgetsStore PV preview test ids", () => {
     const appStoreMock = {
         activeImage: null,
         isDarkTheme: false,
-        imageViewConfigStore: {visibleImages: [], applyConfig: jest.fn()},
-        overlaySettings: {applyConfig: jest.fn(() => [])}
+        imageViewConfigStore: {visibleImages: [], applyConfig: rs.fn()},
+        overlaySettings: {applyConfig: rs.fn(() => [])}
     };
     const layoutModelMock = {
-        doAction: jest.fn(),
-        getNodeById: jest.fn(),
-        visitNodes: jest.fn()
+        doAction: rs.fn(),
+        getNodeById: rs.fn(),
+        visitNodes: rs.fn()
     };
 
     beforeEach(() => {
-        (Actions as any).selectTab = jest.fn(tabNodeId => ({type: "FlexLayout_SelectTab", data: {tabNode: tabNodeId}}));
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStoreMock as any);
-        jest.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: layoutModelMock} as any);
+        (Actions as any).selectTab = rs.fn(tabNodeId => ({type: "FlexLayout_SelectTab", data: {tabNode: tabNodeId}}));
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStoreMock as any);
+        rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: layoutModelMock} as any);
         layoutModelMock.getNodeById.mockReset();
         layoutModelMock.doAction.mockReset();
         layoutModelMock.visitNodes.mockReset();
@@ -42,7 +43,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     afterEach(() => {
         (Actions as any).selectTab = originalSelectTab;
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("uses the docked tab id for PV preview test ids while preserving the parent widget id for rendering", () => {
@@ -217,7 +218,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     test.each(Array.from(getWidgetMap()).filter(([, registration]) => registration.createStore))("creates a store for a %s widget from its registration", widgetType => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, widgetsStore} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, widgetsStore} as any);
 
         const firstId = widgetsStore.addWidget(widgetType);
         const secondId = widgetsStore.addWidget(widgetType);
@@ -243,7 +244,7 @@ describe("WidgetsStore PV preview test ids", () => {
         ["createFloatingPvGeneratorWidget", "pv-generator"]
     ] as const)("%s opens a floating %s widget", (method, widgetType) => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        const createFloatingWidgetOfType = jest.spyOn(widgetsStore, "createFloatingWidgetOfType").mockImplementation(jest.fn());
+        const createFloatingWidgetOfType = rs.spyOn(widgetsStore, "createFloatingWidgetOfType").mockImplementation(rs.fn());
 
         widgetsStore[method]();
 
@@ -267,7 +268,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     test("gives a profile widget an ID of its own, kept in the settings that the layout copy of a workspace saves", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, widgetsStore} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, widgetsStore} as any);
 
         const id = widgetsStore.addWidget("spatial-profiler")!;
 
@@ -331,7 +332,7 @@ describe("WidgetsStore PV preview test ids", () => {
         expect(widgetsStore.titleOfWidget("stats-0")).toBe("Statistics: Region 1");
         expect(widgetsStore.titleOfWidget("spatial-profiler-0")).toBe("Y Profile: Cursor");
         // A catalog plot keeps its stable ID with the catalog binding.
-        jest.spyOn(CatalogStore.Instance.widgetBindings, "shownPlotOf").mockImplementation(widgetId => (widgetId === "plot-a" ? "catalog-plot-4" : undefined));
+        rs.spyOn(CatalogStore.Instance.widgetBindings, "shownPlotOf").mockImplementation(widgetId => (widgetId === "plot-a" ? "catalog-plot-4" : undefined));
         layoutModelMock.getNodeById.mockImplementation(id => (id === "stats-3" ? {getName: () => "Statistics: Region 1"} : id === "catalog-plot-4" ? {getName: () => "Catalog Histogram : sources.vot"} : undefined));
         expect(widgetsStore.titleOfWidget("plot-a")).toBe("Catalog Histogram : sources.vot");
         // A widget that is not open is named by the default title of the type that its ID starts with.
@@ -362,7 +363,7 @@ describe("WidgetsStore PV preview test ids", () => {
         widgetsStore.addWidget("stats", "stats-3", {widgetId: "stats-1"}, "workspace");
         widgetsStore.addWidget("stokes", "stokes-4", {widgetId: "stokes-0"}, "workspace");
         widgetsStore.addWidget("histogram", "histogram-5", {widgetId: "histogram-0"}, "workspace");
-        const setWidgetTitle = jest.spyOn(widgetsStore, "setWidgetTitle").mockImplementation(() => {});
+        const setWidgetTitle = rs.spyOn(widgetsStore, "setWidgetTitle").mockImplementation(() => {});
 
         // The histogram is not in the workspace, so its tab keeps its name. With no image open, the Stokes analysis widget has no title to set.
         widgetsStore.nameRestoredWidgetTabs({"spatial-profiler-0": {type: "spatial-profiler"}, "stats-1": {type: "stats"}, "stokes-0": {type: "stokes"}, "histogram-9": {type: "histogram"}});
@@ -384,7 +385,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     test("does not reuse a catalog plot ID retained by an existing layout tab", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
+        rs.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
         const props = {xColumnName: "None", yColumnName: "None", plotType: CatalogPlotType.D2Scatter};
         const oldWidgetId = widgetsStore.addCatalogPlotWidget(props)!;
         const componentId = "catalog-plot-component-retained";
@@ -402,7 +403,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     test("restores the settings section of a layout copy of a workspace that names a catalog this session does not have", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
+        rs.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
 
         // Layout V2 named the catalog by the file ID of the session that saved it. Nothing is open
         // here, so the widget shows no catalog, and the section it was left on waits for whichever
@@ -435,11 +436,11 @@ describe("WidgetsStore reloadFloatingCatalogWidget", () => {
 
     beforeEach(() => {
         // A new WidgetsStore titles the image view from the images on screen, of which there are none.
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: null,
-            imageViewConfigStore: {visibleImages: [], applyConfig: jest.fn()},
-            overlaySettings: {applyConfig: jest.fn(() => [])},
-            zIndexManager: {assignIndex: jest.fn()}
+            imageViewConfigStore: {visibleImages: [], applyConfig: rs.fn()},
+            overlaySettings: {applyConfig: rs.fn(() => [])},
+            zIndexManager: {assignIndex: rs.fn()}
         } as any);
         catalogStore.catalogProfileStores.clear();
     });
@@ -447,7 +448,7 @@ describe("WidgetsStore reloadFloatingCatalogWidget", () => {
     afterEach(() => {
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogImageIds.clear();
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("shows a catalog that is still loaded after one in the middle is closed", () => {
@@ -468,11 +469,11 @@ describe("WidgetsStore reloadFloatingCatalogWidget", () => {
         catalogStore.catalogProfileStores.set(3, {} as any);
         // The active image still lists catalog 2, which has no profile store.
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: frame,
-            imageViewConfigStore: {visibleFrames: [frame], applyConfig: jest.fn()},
-            overlaySettings: {applyConfig: jest.fn(() => [])},
-            zIndexManager: {assignIndex: jest.fn()}
+            imageViewConfigStore: {visibleFrames: [frame], applyConfig: rs.fn()},
+            overlaySettings: {applyConfig: rs.fn(() => [])},
+            zIndexManager: {assignIndex: rs.fn()}
         } as any);
         [2, 3].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 7));
 
@@ -503,24 +504,24 @@ describe("WidgetConfig", () => {
 
 describe("WidgetsStore initWidgets", () => {
     beforeEach(() => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: null,
-            imageViewConfigStore: {visibleImages: [], applyConfig: jest.fn()},
-            overlaySettings: {applyConfig: jest.fn(() => [])},
-            zIndexManager: {assignIndex: jest.fn()}
+            imageViewConfigStore: {visibleImages: [], applyConfig: rs.fn()},
+            overlaySettings: {applyConfig: rs.fn(() => [])},
+            zIndexManager: {assignIndex: rs.fn()}
         } as any);
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("applies the image view settings and the WCS overlay that the layout copy of a workspace saved, and saves the session's settings and overlay in it", () => {
         const imageViewSettings = {settingsTab: "Beam", panAndZoomCoordinate: "Image"};
         const wcsOverlay = {isVisible: true, grid: {isVisible: false}};
-        const imageViewConfigStore = {visibleImages: [], applyConfig: jest.fn(), toConfig: jest.fn(() => imageViewSettings)};
-        const overlaySettings = {applyConfig: jest.fn((_config: unknown): string[] => ["The overlay problem"]), toConfig: jest.fn(() => wcsOverlay)};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: jest.fn()}} as any);
+        const imageViewConfigStore = {visibleImages: [], applyConfig: rs.fn(), toConfig: rs.fn(() => imageViewSettings)};
+        const overlaySettings = {applyConfig: rs.fn((_config: unknown): string[] => ["The overlay problem"]), toConfig: rs.fn(() => wcsOverlay)};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: rs.fn()}} as any);
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
 
         const problems = widgetsStore.initWidgets([{id: "image-view", props: {id: "image-view", docked: true}, widgetSettings: {...imageViewSettings, wcsOverlay}}], [], "workspace");
@@ -532,9 +533,9 @@ describe("WidgetsStore initWidgets", () => {
     });
 
     test("sets the image view settings and the WCS overlay back to the defaults when the layout copy of a workspace has no image view", () => {
-        const imageViewConfigStore = {visibleImages: [], applyConfig: jest.fn()};
-        const overlaySettings = {applyConfig: jest.fn((_config: unknown): string[] => [])};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: jest.fn()}} as any);
+        const imageViewConfigStore = {visibleImages: [], applyConfig: rs.fn()};
+        const overlaySettings = {applyConfig: rs.fn((_config: unknown): string[] => [])};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: rs.fn()}} as any);
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
 
         widgetsStore.initWidgets([{id: "log", props: {id: "log-0", docked: true}}], [], "workspace");
@@ -547,9 +548,9 @@ describe("WidgetsStore initWidgets", () => {
         ["saved image view settings", {settingsTab: "Beam", panAndZoomCoordinate: "Image"}],
         ["saved none", undefined]
     ])("leaves the image view settings and the WCS overlay alone when a regular layout %s, and saves neither in it", (_, imageViewSettings) => {
-        const imageViewConfigStore = {visibleImages: [], applyConfig: jest.fn(), toConfig: jest.fn(() => ({settingsTab: "Beam"}))};
-        const overlaySettings = {applyConfig: jest.fn((_config: unknown): string[] => []), toConfig: jest.fn(() => ({isVisible: true}))};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: jest.fn()}} as any);
+        const imageViewConfigStore = {visibleImages: [], applyConfig: rs.fn(), toConfig: rs.fn(() => ({settingsTab: "Beam"}))};
+        const overlaySettings = {applyConfig: rs.fn((_config: unknown): string[] => []), toConfig: rs.fn(() => ({isVisible: true}))};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: rs.fn()}} as any);
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
         const widgetSettings = imageViewSettings ? {...imageViewSettings, wcsOverlay: {grid: {isVisible: false}}} : undefined;
 
@@ -564,9 +565,9 @@ describe("WidgetsStore initWidgets", () => {
     test("keeps the image view settings and the WCS overlay that the layout copy of a workspace saved when another image view in it saved none", () => {
         const imageViewSettings = {settingsTab: "Beam", panAndZoomCoordinate: "Image"};
         const wcsOverlay = {grid: {isVisible: false}};
-        const imageViewConfigStore = {visibleImages: [], applyConfig: jest.fn()};
-        const overlaySettings = {applyConfig: jest.fn((_config: unknown): string[] => [])};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: jest.fn()}} as any);
+        const imageViewConfigStore = {visibleImages: [], applyConfig: rs.fn()};
+        const overlaySettings = {applyConfig: rs.fn((_config: unknown): string[] => [])};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: rs.fn()}} as any);
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
 
         widgetsStore.initWidgets([{id: "image-view", props: {id: "image-view", docked: true}, widgetSettings: {...imageViewSettings, wcsOverlay}}], [{type: "component", id: "image-view"}], "workspace");
@@ -576,9 +577,9 @@ describe("WidgetsStore initWidgets", () => {
     });
 
     test("returns the image view settings to their defaults, and leaves the WCS overlay as it is, when the layout copy of a workspace saved none", () => {
-        const imageViewConfigStore = {visibleImages: [], applyConfig: jest.fn()};
-        const overlaySettings = {applyConfig: jest.fn((_config: unknown): string[] => [])};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: jest.fn()}} as any);
+        const imageViewConfigStore = {visibleImages: [], applyConfig: rs.fn()};
+        const overlaySettings = {applyConfig: rs.fn((_config: unknown): string[] => [])};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore, overlaySettings, zIndexManager: {assignIndex: rs.fn()}} as any);
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
 
         widgetsStore.initWidgets([{id: "image-view", props: {id: "image-view", docked: true}}], [], "workspace");
@@ -589,7 +590,7 @@ describe("WidgetsStore initWidgets", () => {
 
     test("brings a floating histogram that the layout copy of a workspace restored to the front when selected", () => {
         const zIndexManager = new FloatingObjzIndexManager();
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore: {visibleImages: [], applyConfig: jest.fn()}, overlaySettings: {applyConfig: jest.fn(() => [])}, zIndexManager} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore: {visibleImages: [], applyConfig: rs.fn()}, overlaySettings: {applyConfig: rs.fn(() => [])}, zIndexManager} as any);
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
 
         widgetsStore.initWidgets([], [{id: "catalog-plot", widgetSettings: {plotType: CatalogPlotType.Histogram}, defaultX: 40, defaultY: 60}], "workspace");
@@ -619,7 +620,7 @@ describe("WidgetsStore initWidgets", () => {
             [0, 0]
         ]);
         // Only the workspace copy gives the widget a stacking order.
-        expect((AppStore.Instance.zIndexManager.assignIndex as jest.Mock).mock.calls).toEqual([[widgetsStore.floatingWidgets[1].id]]);
+        expect((AppStore.Instance.zIndexManager.assignIndex as Mock).mock.calls).toEqual([[widgetsStore.floatingWidgets[1].id]]);
     });
 
     test("gives a catalog plot of a regular layout no settings, and the plot type that the layout keeps beside them", () => {
@@ -725,8 +726,8 @@ describe("WidgetsStore layout copy of a workspace", () => {
 
     test("opens a new PV Preview Viewer at the default size, and fits a preview to the size of a viewer that is open already", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        const createViewer = jest.spyOn(widgetsStore, "createFloatingSettingsWidget").mockReturnValue(undefined as never);
-        const generator = {previewFullViewWidth: 300, previewFullViewHeight: 200, onResizePreviewWidget: jest.fn()};
+        const createViewer = rs.spyOn(widgetsStore, "createFloatingSettingsWidget").mockReturnValue(undefined as never);
+        const generator = {previewFullViewWidth: 300, previewFullViewHeight: 200, onResizePreviewWidget: rs.fn()};
 
         widgetsStore.openPvPreviewViewer("pv-generator-0", generator as never);
         expect(createViewer).toHaveBeenCalledWith("PV Preview Viewer", "pv-generator-0", "pv-generator");
@@ -755,21 +756,21 @@ describe("WidgetsStore layout copy of a workspace", () => {
 
     afterEach(() => {
         CatalogStore.Instance.widgetBindings.componentIds().forEach(componentId => CatalogStore.Instance.widgetBindings.closeComponent(componentId));
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("writes a layout copy that the whole workspace schema and the layout definition accept, with catalog plot borders and floating widgets", () => {
         // Required here: importing the models before the stores reaches a component before its config is set.
         const layoutConfig = require("models/Layout/LayoutConfig").LayoutConfig;
         const zIndexManager = new FloatingObjzIndexManager();
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: null,
-            imageViewConfigStore: {visibleImages: [], toConfig: () => ({}), applyConfig: jest.fn()},
-            overlaySettings: {applyConfig: jest.fn(() => [])},
+            imageViewConfigStore: {visibleImages: [], toConfig: () => ({}), applyConfig: rs.fn()},
+            overlaySettings: {applyConfig: rs.fn(() => [])},
             zIndexManager
         } as any);
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
+        rs.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
         widgetsStore.initWidgets(
             [
                 {id: "catalog-plot", props: {id: "catalog-plot-0", docked: true}, widgetSettings: {widgetId: "plot-a", plotType: CatalogPlotType.D2Scatter, scatterBorder: {xMin: 0, xMax: 1, yMin: 2, yMax: 3}}},
