@@ -1,13 +1,15 @@
-jest.mock("components/Dialogs", () => ({DraggableDialogComponent: jest.fn(), TaskProgressDialogComponent: jest.fn()}));
-jest.mock("components/Shared", () => ({genMeanRmsMarkers: jest.fn(), LinePlotComponent: jest.fn(), SafeNumericInput: jest.fn(), SCALING_POPOVER_PROPS: {}, ScrollShadow: jest.fn()}));
-jest.mock("icons/CustomIcons", () => ({CustomIcon: {}}));
-jest.mock("stores", () => ({AppStore: {Instance: {}}}));
-jest.mock("stores/Widgets", () => ({
-    RenderConfigWidgetStore: jest.fn(() => ({clearXYBounds: jest.fn(), initXYBoundaries: jest.fn(), isAutoScaledX: true}))
+import {rs} from "@rstest/core";
+
+rs.mock("components/Dialogs", () => ({DraggableDialogComponent: rs.fn(), TaskProgressDialogComponent: rs.fn()}));
+rs.mock("components/Shared", () => ({genMeanRmsMarkers: rs.fn(), LinePlotComponent: rs.fn(), SafeNumericInput: rs.fn(), SCALING_POPOVER_PROPS: {}, ScrollShadow: rs.fn()}));
+rs.mock("icons/CustomIcons", () => ({CustomIcon: {}}));
+rs.mock("stores", () => ({AppStore: {Instance: {}}}));
+rs.mock("stores/Widgets", () => ({
+    RenderConfigWidgetStore: rs.fn(() => ({clearXYBounds: rs.fn(), initXYBoundaries: rs.fn(), isAutoScaledX: true}))
 }));
-jest.mock("utilities", () => ({getColorForTheme: jest.fn(), getHistogramPlotData: jest.fn(() => null), toExponential: jest.fn(), toFixed: jest.fn()}));
-jest.mock("./ContourGeneratorPanel/ContourGeneratorPanelComponent", () => ({ContourGeneratorPanelComponent: jest.fn()}));
-jest.mock("./ContourStylePanel/ContourStylePanelComponent", () => ({ContourStylePanelComponent: jest.fn()}));
+rs.mock("utilities", () => ({getColorForTheme: rs.fn(), getHistogramPlotData: rs.fn(() => null), toExponential: rs.fn(), toFixed: rs.fn()}));
+rs.mock("./ContourGeneratorPanel/ContourGeneratorPanelComponent", () => ({ContourGeneratorPanelComponent: rs.fn()}));
+rs.mock("./ContourStylePanel/ContourStylePanelComponent", () => ({ContourStylePanelComponent: rs.fn()}));
 
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
@@ -112,7 +114,7 @@ describe("ContourDialogComponent", () => {
             const frame = createFrame();
             runInAction(() => (appStore.contourDataSource = frame));
             dialog = new ContourDialogComponent({appStore} as any);
-            (dialog as any).setGeneratorPanel({toSettings: () => ({numLevels: 8}), applySettings: jest.fn()});
+            (dialog as any).setGeneratorPanel({toSettings: () => ({numLevels: 8}), applySettings: rs.fn()});
 
             expect(captureOf(dialog)).toBeUndefined();
             (appStore as any).dialogStore.dialogVisible.set("contour-dialog", true);
@@ -127,7 +129,7 @@ describe("ContourDialogComponent", () => {
             (appStore as any).dialogStore.dialogVisible.set("contour-dialog", true);
 
             applyTo(dialog, {frame, values: {levels: [3, 4], smoothingMode: CARTA.SmoothingMode.BlockAverage, smoothingFactor: 2, generator: {numLevels: 8}}});
-            const panel = {applySettings: jest.fn()};
+            const panel = {applySettings: rs.fn()};
             (dialog as any).setGeneratorPanel(panel);
 
             expect(dialog.levels).toEqual([3, 4]);

@@ -1,18 +1,19 @@
 import {Classes} from "@blueprintjs/core";
+import {type Mock, rs} from "@rstest/core";
 import html2canvas from "html2canvas-pro";
 
 import {exportScreenshot, exportTsvFile, getExportFileName} from "./export";
 
-jest.mock("html2canvas-pro", () => jest.fn());
+rs.mock("html2canvas-pro", () => rs.fn());
 
 describe("export file names", () => {
     beforeEach(() => {
-        jest.useFakeTimers().setSystemTime(new Date(2026, 8, 23, 21, 40, 14));
+        rs.useFakeTimers().setSystemTime(new Date(2026, 8, 23, 21, 40, 14));
     });
 
     afterEach(() => {
-        jest.useRealTimers();
-        jest.restoreAllMocks();
+        rs.useRealTimers();
+        rs.restoreAllMocks();
     });
 
     test("follow the {file name}-{content}-{timestamp} pattern", () => {
@@ -31,7 +32,7 @@ describe("export file names", () => {
 
     test("are used for the TSV download", () => {
         let downloadName = "";
-        jest.spyOn(HTMLAnchorElement.prototype, "dispatchEvent").mockImplementation(function (this: HTMLAnchorElement) {
+        rs.spyOn(HTMLAnchorElement.prototype, "dispatchEvent").mockImplementation(function (this: HTMLAnchorElement) {
             downloadName = this.download;
             return true;
         });
@@ -47,14 +48,14 @@ describe("exportScreenshot", () => {
 
     beforeEach(() => {
         document.body.innerHTML = '<div class="App"><div class="image-view-div"></div></div>';
-        (html2canvas as unknown as jest.Mock).mockResolvedValue(captured);
-        jest.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({drawImage: jest.fn()} as never);
-        jest.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/jpeg;base64,");
+        (html2canvas as unknown as Mock).mockResolvedValue(captured);
+        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({drawImage: rs.fn()} as never);
+        rs.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/jpeg;base64,");
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
-        (html2canvas as unknown as jest.Mock).mockReset();
+        rs.restoreAllMocks();
+        (html2canvas as unknown as Mock).mockReset();
     });
 
     test("captures only the image viewer by default", async () => {
@@ -66,7 +67,7 @@ describe("exportScreenshot", () => {
     test("captures the whole app without its overlays, such as dialogs, toasts and popovers", async () => {
         await exportScreenshot(false);
 
-        const [element, options] = (html2canvas as unknown as jest.Mock).mock.calls[0];
+        const [element, options] = (html2canvas as unknown as Mock).mock.calls[0];
         expect(element).toBe(document.querySelector(".App"));
         const ignores = (className: string) => {
             const node = document.createElement("div");
@@ -85,7 +86,7 @@ describe("exportScreenshot", () => {
         </div>`;
         await exportScreenshot(false);
 
-        const [, options] = (html2canvas as unknown as jest.Mock).mock.calls[0];
+        const [, options] = (html2canvas as unknown as Mock).mock.calls[0];
         const ignores = (selector: string) => options.ignoreElements(document.querySelector(selector));
         expect(ignores('[data-dialog-id="contour-dialog"]')).toBe(false);
         expect(ignores("#contour-overlay")).toBe(false);
@@ -96,15 +97,15 @@ describe("exportScreenshot", () => {
 
     test("draws the page at the width of the screenshot, and not larger than the pixel ratio of the screen", async () => {
         const app = document.querySelector(".App") as HTMLElement;
-        jest.spyOn(app, "clientWidth", "get").mockReturnValue(3840);
+        rs.spyOn(app, "clientWidth", "get").mockReturnValue(3840);
         const pixelRatio = window.devicePixelRatio;
         window.devicePixelRatio = 2;
         await exportScreenshot(false, 1024);
-        expect((html2canvas as unknown as jest.Mock).mock.calls[0][1].scale).toBeCloseTo(1024 / 3840);
+        expect((html2canvas as unknown as Mock).mock.calls[0][1].scale).toBeCloseTo(1024 / 3840);
 
-        jest.spyOn(app, "clientWidth", "get").mockReturnValue(400);
+        rs.spyOn(app, "clientWidth", "get").mockReturnValue(400);
         await exportScreenshot(false, 1024);
-        expect((html2canvas as unknown as jest.Mock).mock.calls[1][1].scale).toBe(2);
+        expect((html2canvas as unknown as Mock).mock.calls[1][1].scale).toBe(2);
         window.devicePixelRatio = pixelRatio;
     });
 
@@ -112,6 +113,6 @@ describe("exportScreenshot", () => {
         const thumbnail = await exportScreenshot(false, 512);
 
         expect(thumbnail).toBe("data:image/jpeg;base64,");
-        expect((HTMLCanvasElement.prototype.toDataURL as jest.Mock).mock.instances[0]).toMatchObject({width: 512, height: 256});
+        expect((HTMLCanvasElement.prototype.toDataURL as Mock).mock.instances[0]).toMatchObject({width: 512, height: 256});
     });
 });
