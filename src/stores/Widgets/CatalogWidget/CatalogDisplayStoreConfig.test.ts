@@ -1,7 +1,9 @@
-jest.mock("services/CatalogWebGLService", () => ({
+import {rs} from "@rstest/core";
+
+rs.mock("services/CatalogWebGLService", () => ({
     CatalogWebGLService: {
         Instance: {
-            updateDataTexture: jest.fn()
+            updateDataTexture: rs.fn()
         }
     }
 }));
@@ -152,7 +154,7 @@ afterEach(() => {
     CREATED_STORES.forEach(store => store.dispose());
     CREATED_STORES.length = 0;
     runInAction(() => CatalogStore.Instance.catalogProfileStores.clear());
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
 });
 
 describe("CatalogDisplayStore display config", () => {

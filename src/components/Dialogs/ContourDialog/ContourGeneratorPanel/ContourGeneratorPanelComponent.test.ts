@@ -1,4 +1,6 @@
-jest.mock("stores", () => ({
+import {rs} from "@rstest/core";
+
+rs.mock("stores", () => ({
     PreferenceStore: {Instance: {contourNumLevels: 5, scalingAlphaLog: 1000, scalingAlphaPower: 1, scalingAlphaSinh: 3, scalingAlphaAsinh: 0.1, scalingGamma: 1}}
 }));
 
@@ -29,7 +31,7 @@ describe("generateMinMaxLevels", () => {
 });
 
 describe("ContourGeneratorPanelComponent settings", () => {
-    const createPanel = () => new ContourGeneratorPanelComponent({frame: {} as any, generatorType: ContourGeneratorType.StartStepMultiplier, onLevelsGenerated: jest.fn()});
+    const createPanel = () => new ContourGeneratorPanelComponent({frame: {} as any, generatorType: ContourGeneratorType.StartStepMultiplier, onLevelsGenerated: rs.fn()});
 
     test("gives nothing when no value changed", () => {
         expect(createPanel().toSettings()).toBeUndefined();
