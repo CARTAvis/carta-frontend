@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, jest, test} from "@jest/globals";
+import {type Mock, rs} from "@rstest/core";
 
 // Imported directly: the tracker depends on nothing, and the barrel would pull in the app.
 import {PendingRequestTracker} from "./PendingRequestTracker";
@@ -6,12 +6,12 @@ import {PendingRequestTracker} from "./PendingRequestTracker";
 const TIMEOUT_MS = 1000;
 
 describe("PendingRequestTracker", () => {
-    let onFailure: jest.Mock<(key: number) => void>;
+    let onFailure: Mock<(key: number) => void>;
     let tracker: PendingRequestTracker<number>;
 
     beforeEach(() => {
-        jest.useFakeTimers();
-        onFailure = jest.fn();
+        rs.useFakeTimers();
+        onFailure = rs.fn();
         tracker = new PendingRequestTracker<number>({
             timeoutMs: TIMEOUT_MS,
             timeoutMessage: "timed out",
@@ -21,7 +21,7 @@ describe("PendingRequestTracker", () => {
     });
 
     afterEach(() => {
-        jest.useRealTimers();
+        rs.useRealTimers();
     });
 
     test("ends a wait when the last response has been seen", async () => {
@@ -35,7 +35,7 @@ describe("PendingRequestTracker", () => {
 
     test("gives up on a request that nothing answers", async () => {
         const outcome = tracker.start(1);
-        jest.advanceTimersByTime(TIMEOUT_MS);
+        rs.advanceTimersByTime(TIMEOUT_MS);
 
         await expect(outcome).resolves.toEqual({success: false, message: "timed out"});
         expect(onFailure).toHaveBeenCalledWith(1);
@@ -43,13 +43,13 @@ describe("PendingRequestTracker", () => {
 
     test("keeps waiting while responses are still arriving", async () => {
         const outcome = tracker.start(1);
-        jest.advanceTimersByTime(TIMEOUT_MS - 1);
+        rs.advanceTimersByTime(TIMEOUT_MS - 1);
         tracker.noteProgress(1);
-        jest.advanceTimersByTime(TIMEOUT_MS - 1);
+        rs.advanceTimersByTime(TIMEOUT_MS - 1);
 
         expect(tracker.isPending(1)).toBe(true);
 
-        jest.advanceTimersByTime(1);
+        rs.advanceTimersByTime(1);
         await expect(outcome).resolves.toEqual({success: false, message: "timed out"});
     });
 
