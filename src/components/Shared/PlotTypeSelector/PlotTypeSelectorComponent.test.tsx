@@ -1,9 +1,11 @@
+import {rs} from "@rstest/core";
+
 import {PlotType} from "enums";
 
 import {PlotTypeSelectorComponent} from "./PlotTypeSelectorComponent";
 
 test("[unit] plot style toggles points and mutually exclusive line types", () => {
-    const onValueChanged = jest.fn();
+    const onValueChanged = rs.fn();
     const selector = new PlotTypeSelectorComponent({value: PlotType.POINTS, onValueChanged, toggleStyle: true});
 
     (selector as any).handleToggle(PlotType.STEPS);

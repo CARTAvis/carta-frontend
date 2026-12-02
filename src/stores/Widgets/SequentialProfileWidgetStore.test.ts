@@ -1,8 +1,9 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {PlotType} from "enums";
 
-jest.mock("utilities", () => ({SELECTABLE_COLORS: ["blue"]}));
+rs.mock("utilities", () => ({SELECTABLE_COLORS: ["blue"]}));
 
 import {SequentialProfileWidgetStore} from "./SequentialProfileWidgetStore";
 

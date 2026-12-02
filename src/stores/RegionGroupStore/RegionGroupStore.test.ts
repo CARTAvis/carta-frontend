@@ -1,12 +1,10 @@
-jest.mock(
-    "carta-protobuf",
-    () => ({
-        CARTA: {
-            StatsType: {Sum: 2, FluxDensity: 3, Mean: 4, Max: 5}
-        }
-    }),
-    {virtual: true}
-);
+import {rs} from "@rstest/core";
+
+rs.mock("carta-protobuf", () => ({
+    CARTA: {
+        StatsType: {Sum: 2, FluxDensity: 3, Mean: 4, Max: 5}
+    }
+}));
 
 import {RegionGroupType} from "enums";
 
