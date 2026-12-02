@@ -1,3 +1,4 @@
+import {type MockInstance, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {autorun, runInAction} from "mobx";
 
@@ -38,7 +39,7 @@ describe("CatalogStore.plotImageOverlay", () => {
 
     beforeEach(() => {
         // These tests spy on the store itself, which the next suite must not inherit.
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogGLData.clear();
         catalogStore.catalogCounts.clear();
@@ -59,7 +60,7 @@ describe("CatalogStore.plotImageOverlay", () => {
     });
 
     test("does nothing until the position columns have been chosen", () => {
-        catalogStore.catalogProfileStores.set(1, {setUpdateMode: jest.fn()} as any);
+        catalogStore.catalogProfileStores.set(1, {setUpdateMode: rs.fn()} as any);
         const widgetStore = catalogStore.getOrCreateCatalogDisplayStore(1);
         widgetStore?.setCatalogPlotType(CatalogPlotType.ImageOverlay);
 
@@ -77,9 +78,9 @@ describe("CatalogStore.plotImageOverlay", () => {
         // The coordinate control was moved on after the overlay was drawn, which does not redraw it.
         profileStore.setCatalogCoordinateSystem(CatalogSystemType.Galactic);
 
-        jest.spyOn(AppStore.Instance, "getFrame").mockReturnValue({isValidWcs: false, wcsInfo: 0} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(AppStore.Instance, "getFrame").mockReturnValue({isValidWcs: false, wcsInfo: 0} as any);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         expect(catalogStore.plotImageOverlay(1, {xAxis: "RA", yAxis: "DEC", system: CatalogSystemType.ICRS})).toBe(true);
 
@@ -95,9 +96,9 @@ describe("CatalogStore.plotImageOverlay", () => {
         const catalogData = new Map<number, ProcessedColumnData>(names.map((name, index) => [index, {dataType: CARTA.ColumnType.Double, data: [index, index + 1]}]));
         catalogStore.catalogProfileStores.set(1, new CatalogOnlineQueryProfileStore({dataSize: 2, directory: "", fileId: 1, fileInfo: new CARTA.CatalogFileInfo({name: "simbad"})}, catalogHeader, catalogData, CatalogType.SIMBAD));
 
-        jest.spyOn(AppStore.Instance, "getFrame").mockReturnValue({isValidWcs: false, wcsInfo: 0} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(AppStore.Instance, "getFrame").mockReturnValue({isValidWcs: false, wcsInfo: 0} as any);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         expect(catalogStore.plotImageOverlay(1, {xAxis: "RA", yAxis: "DEC", system: CatalogSystemType.ICRS})).toBe(false);
 
@@ -111,15 +112,15 @@ describe("CatalogStore.convertToImageCoordinate", () => {
     const catalogStore = CatalogStore.Instance;
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.catalogGLData.clear();
         catalogStore.catalogCounts.clear();
         WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
-        jest.spyOn(CatalogWebGLService.Instance, "updatePositionArray").mockImplementation(jest.fn());
+        rs.spyOn(CatalogWebGLService.Instance, "updatePositionArray").mockImplementation(rs.fn());
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     function plotRows(startIndex: number, count: number) {
@@ -180,7 +181,7 @@ describe("CatalogStore.open", () => {
     }
 
     beforeEach(() => {
-        jest.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === 7 ? frame : undefined));
+        rs.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === 7 ? frame : undefined));
         catalogStore.catalogProfileStores.clear();
         WidgetsStore.Instance.catalogWidgets.clear();
         initialFloatingWidgetIds = new Set(WidgetsStore.Instance.floatingWidgets.map(widget => widget.id));
@@ -198,7 +199,7 @@ describe("CatalogStore.open", () => {
         WidgetsStore.Instance.floatingWidgets.filter(widget => !initialFloatingWidgetIds.has(widget.id)).forEach(widget => WidgetsStore.Instance.removeFloatingWidget(widget.id));
         AppStore.Instance.imageViewConfigStore.removeFrame(frame.id);
         AppStore.Instance.setActiveImage(null);
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("sets up a loaded catalog on the image it was given, not the active one", async () => {
@@ -300,8 +301,8 @@ describe("CatalogStore.open", () => {
     });
 
     test("drops a catalog whose image was closed while it loaded", async () => {
-        const closeCatalogFile = jest.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(true);
-        jest.mocked(AppStore.Instance.getFrame).mockReturnValue(undefined);
+        const closeCatalogFile = rs.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(true);
+        rs.mocked(AppStore.Instance.getFrame).mockReturnValue(undefined);
 
         await expect(open(async id => rowsFor(id))).resolves.toBeUndefined();
 
@@ -346,7 +347,7 @@ describe("Catalog plot workspace binding", () => {
     /** An active image showing one catalog, which is what a plot can be bound to. */
     function showCatalog(catalogFileId: number) {
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame]}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame]}} as any);
         [catalogFileId].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 7));
         catalogStore.catalogProfileStores.set(catalogFileId, CreateEmptyProfileStore());
     }
@@ -358,7 +359,7 @@ describe("Catalog plot workspace binding", () => {
     };
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.widgetBindings.componentIds().forEach(id => catalogStore.widgetBindings.closeComponent(id));
         catalogStore.catalogProfileStores.clear();
         WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
@@ -445,7 +446,7 @@ describe("Catalog plot workspace binding", () => {
     test("saves and restores the plot store the tab shows after switching from catalog A to catalog B", () => {
         // Catalog A (fileId 1, workspaceId 10) and Catalog B (fileId 2, workspaceId 20)
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame]}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame]}} as any);
         [1, 2].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 7));
         catalogStore.catalogProfileStores.set(1, CreateEmptyProfileStore());
         catalogStore.catalogProfileStores.set(2, CreateEmptyProfileStore());
@@ -553,7 +554,7 @@ describe("Catalog table widget selection", () => {
     }
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogGLData.clear();
         catalogStore.catalogCounts.clear();
@@ -579,7 +580,7 @@ describe("Catalog table widget selection", () => {
         catalogStore.catalogProfileStores.set(1, CreateEmptyProfileStore());
         // Catalog 1 is on the active image, which is what a widget can show.
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame]}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame]}} as any);
         catalogStore.catalogImageIds.set(1, 7);
         catalogStore.catalogGLData.set(1, {x: new Float32Array(0), y: new Float32Array(0)});
 
@@ -832,7 +833,7 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
     const names = ["RA", "DEC", "FLUX"];
     const catalogHeader = names.map((name, index) => new CARTA.CatalogHeader({columnIndex: index, dataType: CARTA.ColumnType.Double, name, units: "deg"}));
     const overlay = {xAxis: "RA", yAxis: "DEC", system: CatalogSystemType.ICRS};
-    let sendCatalogFilter: jest.SpyInstance;
+    let sendCatalogFilter: MockInstance;
 
     function catalogData(): Map<number, ProcessedColumnData> {
         return new Map<number, ProcessedColumnData>(names.map((name, index) => [index, {dataType: CARTA.ColumnType.Double, data: [index, index + 1]}]));
@@ -846,18 +847,18 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
     }
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogGLData.clear();
         catalogStore.catalogCounts.clear();
         catalogStore.catalogDisplayStores.forEach(displayStore => displayStore.dispose());
         catalogStore.catalogDisplayStores.clear();
         catalogStore.resetRequests("test setup");
-        jest.spyOn(AppStore.Instance, "getFrame").mockReturnValue({isValidWcs: false, wcsInfo: 0} as any);
+        rs.spyOn(AppStore.Instance, "getFrame").mockReturnValue({isValidWcs: false, wcsInfo: 0} as any);
         AppStore.Instance.setActiveImage({type: ImageType.FRAME, store: {frameInfo: {fileId: 10, fileInfo: {}}, restFreqStore: {customRestFreq: {}}}} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
-        jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
-        sendCatalogFilter = jest.spyOn(AppStore.Instance.backendService, "setCatalogFilterRequest").mockReturnValue(1);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(10);
+        rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
+        sendCatalogFilter = rs.spyOn(AppStore.Instance.backendService, "setCatalogFilterRequest").mockReturnValue(1);
         // Restore runs while a workspace is loading, which keeps axis auto-selection out of its requests.
         runInAction(() => (AppStore.Instance.isLoadingWorkspace = true));
     });
@@ -888,7 +889,7 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
         sendCatalogFilter.mockImplementation(() => {
             throw new Error("connection lost");
         });
-        jest.spyOn(console, "error").mockImplementation(jest.fn());
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
 
         await expect(catalogStore.restoreCatalogFromWorkspace(1)).resolves.toEqual({success: false, didStart: false, message: "The catalog request could not be sent"});
 
@@ -920,7 +921,7 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
     test("uses the saved overlay row limit independently of the table row limit", () => {
         openFileCatalog(200);
         const displayStore = catalogStore.getOrCreateCatalogDisplayStore(1);
-        const convertSpy = jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        const convertSpy = rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
 
         catalogStore.restoreCatalogFromWorkspace(1, {overlay: {...overlay, maxRows: 3}});
 
@@ -944,8 +945,8 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
     });
 
     test("limits every streamed overlay batch to the saved overlay row limit", () => {
-        jest.spyOn(catalogStore, "convertToImageCoordinate").mockRestore();
-        const updatePositionArray = jest.spyOn(CatalogWebGLService.Instance, "updatePositionArray").mockImplementation(jest.fn());
+        rs.spyOn(catalogStore, "convertToImageCoordinate").mockRestore();
+        const updatePositionArray = rs.spyOn(CatalogWebGLService.Instance, "updatePositionArray").mockImplementation(rs.fn());
         catalogStore.addCatalog(1, 10);
         expect(catalogStore.catalogGLData.has(1)).toBe(true);
 
@@ -987,13 +988,13 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
     });
 
     test("keeps refusing a closed catalog's responses once its file ID is opened again", () => {
-        jest.spyOn(AppStore.Instance, "getFrame").mockReturnValue(undefined as any);
-        jest.spyOn(CatalogWebGLService.Instance, "clearTexture").mockImplementation(jest.fn());
+        rs.spyOn(AppStore.Instance, "getFrame").mockReturnValue(undefined as any);
+        rs.spyOn(CatalogWebGLService.Instance, "clearTexture").mockImplementation(rs.fn());
         openFileCatalog(200);
         sendCatalogFilter.mockReturnValue(4);
         catalogStore.restoreCatalogFromWorkspace(1);
 
-        jest.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(true);
+        rs.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(true);
         catalogStore.close(1);
         // The lowest free file ID is handed to the next catalog opened, which has not yet asked for
         // anything of its own.
@@ -1019,21 +1020,21 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
     });
 
     test("uses an idle timeout that is refreshed by catalog responses", async () => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
         try {
             openFileCatalog(200);
             sendCatalogFilter.mockReturnValue(1);
             const completion = catalogStore.restoreCatalogFromWorkspace(1);
 
-            jest.advanceTimersByTime(29_999);
+            rs.advanceTimersByTime(29_999);
             catalogStore.handleFilterStream({requestId: 1, message: new CARTA.CatalogFilterResponse({fileId: 1, progress: 0.5, subsetDataSize: 0, subsetEndIndex: 0})});
-            jest.advanceTimersByTime(29_999);
-            expect(jest.getTimerCount()).toBeGreaterThan(0);
+            rs.advanceTimersByTime(29_999);
+            expect(rs.getTimerCount()).toBeGreaterThan(0);
 
-            jest.advanceTimersByTime(1);
+            rs.advanceTimersByTime(1);
             await expect(completion).resolves.toEqual({success: false, didStart: true, message: "Timed out waiting for catalog data"});
         } finally {
-            jest.useRealTimers();
+            rs.useRealTimers();
         }
     });
 
@@ -1115,7 +1116,7 @@ describe("CatalogStore request lifecycle", () => {
     const catalogFileId = 30_001;
     const names = ["RA", "DEC", "FLUX"];
     const catalogHeader = names.map((name, index) => new CARTA.CatalogHeader({columnIndex: index, dataType: CARTA.ColumnType.Double, name, units: "deg"}));
-    let sendFilter: jest.SpyInstance;
+    let sendFilter: MockInstance;
 
     function openCatalog(): CatalogProfileStore {
         const data = new Map<number, ProcessedColumnData>(names.map((name, index) => [index, {dataType: CARTA.ColumnType.Double, data: [index, index + 1]}]));
@@ -1130,15 +1131,15 @@ describe("CatalogStore request lifecycle", () => {
     const image = {frameInfo: {fileId: 10, fileInfo: {}}, restFreqStore: {customRestFreq: {}}, isValidWcs: false, wcsInfo: 0};
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.resetRequests("test setup");
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogImageIds.clear();
         catalogStore.catalogDisplayStores.forEach(displayStore => displayStore.dispose());
         catalogStore.catalogDisplayStores.clear();
         AppStore.Instance.setActiveImage({type: ImageType.FRAME, store: image} as any);
-        jest.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === image.frameInfo.fileId ? image : undefined) as any);
-        sendFilter = jest.spyOn(AppStore.Instance.backendService, "setCatalogFilterRequest").mockReturnValue(11);
+        rs.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === image.frameInfo.fileId ? image : undefined) as any);
+        sendFilter = rs.spyOn(AppStore.Instance.backendService, "setCatalogFilterRequest").mockReturnValue(11);
     });
 
     afterEach(() => {
@@ -1209,7 +1210,7 @@ describe("CatalogStore request lifecycle", () => {
         const displayStore = catalogStore.getCatalogDisplayStore(catalogFileId)!;
         runInAction(() => (profileStore.rows.isFetchingColumns = true));
         displayStore.setPlottedImageOverlayState("RA", "DEC", CatalogSystemType.ICRS);
-        const clearPositions = jest.spyOn(catalogStore, "clearImageCoordsData");
+        const clearPositions = rs.spyOn(catalogStore, "clearImageCoordsData");
 
         catalogStore.requestFilteredRows(catalogFileId);
 
@@ -1223,7 +1224,7 @@ describe("CatalogStore request lifecycle", () => {
         const displayStore = catalogStore.getCatalogDisplayStore(catalogFileId)!;
         displayStore.setPlottedImageOverlayState("RA", "DEC", CatalogSystemType.ICRS);
         profileStore.setColumnFilter("> 1", "FLUX");
-        const clearPositions = jest.spyOn(catalogStore, "clearImageCoordsData");
+        const clearPositions = rs.spyOn(catalogStore, "clearImageCoordsData");
 
         catalogStore.requestFilteredRows(catalogFileId);
 
@@ -1252,7 +1253,7 @@ describe("CatalogStore request lifecycle", () => {
         runInAction(() => (profileStore.rows.isFetchingColumns = true));
         displayStore.setxAxis("RA");
         displayStore.setyAxis("DEC");
-        const clearPositions = jest.spyOn(catalogStore, "clearImageCoordsData");
+        const clearPositions = rs.spyOn(catalogStore, "clearImageCoordsData");
 
         catalogStore.requestFilteredRows(catalogFileId);
 
@@ -1263,7 +1264,7 @@ describe("CatalogStore request lifecycle", () => {
     test("asks again from the first row for a mapped column the rows held were read without", () => {
         const profileStore = openCatalog();
         const displayStore = catalogStore.getCatalogDisplayStore(catalogFileId)!;
-        jest.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(jest.fn());
+        rs.spyOn(catalogStore, "convertToImageCoordinate").mockImplementation(rs.fn());
         /** Answer the request just sent with the rows and columns it asked for; each value says its row and column. */
         const respond = () => {
             const request = sendFilter.mock.calls[sendFilter.mock.calls.length - 1][0];
@@ -1382,7 +1383,7 @@ describe("CatalogStore request lifecycle", () => {
     test("ignores a superseded stream and accepts the latest response", () => {
         const profileStore = openCatalog();
         sendFilter.mockReturnValueOnce(11).mockReturnValueOnce(12);
-        const updateData = jest.spyOn(profileStore.rows, "accept");
+        const updateData = rs.spyOn(profileStore.rows, "accept");
         catalogStore.requestSortedRows(catalogFileId, "RA", CARTA.SortingType.Ascending);
         catalogStore.requestSortedRows(catalogFileId, "FLUX", CARTA.SortingType.Descending);
         const response = new CARTA.CatalogFilterResponse({fileId: catalogFileId, progress: 1, subsetDataSize: 0, subsetEndIndex: 0});
@@ -1402,7 +1403,7 @@ describe("Catalog plot component selection", () => {
     const scatterProps = {xColumnName: "RA", yColumnName: "DEC", plotType: CatalogPlotType.D2Scatter};
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         catalogStore.widgetBindings.componentIds().forEach(id => catalogStore.widgetBindings.closeComponent(id));
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogImageIds.clear();
@@ -1504,10 +1505,10 @@ describe("CatalogStore widget selection", () => {
 
     test("moves a widget onto a catalog the image still has when the one it showed is closed", () => {
         [7, 8].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 103));
-        jest.spyOn(AppStore.Instance, "getFrame").mockReturnValue({frameInfo: {fileId: 103}} as any);
-        jest.spyOn(catalogStore, "imageIdOf").mockReturnValue(103);
-        jest.spyOn(CatalogWebGLService.Instance, "clearTexture").mockImplementation(jest.fn());
-        jest.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(true);
+        rs.spyOn(AppStore.Instance, "getFrame").mockReturnValue({frameInfo: {fileId: 103}} as any);
+        rs.spyOn(catalogStore, "imageIdOf").mockReturnValue(103);
+        rs.spyOn(CatalogWebGLService.Instance, "clearTexture").mockImplementation(rs.fn());
+        rs.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(true);
         catalogStore.catalogProfileStores.set(8, CreateEmptyProfileStore());
         widgetsStore.getCatalogWidgetStore("catalog-widget-0", 7);
 
@@ -1521,7 +1522,7 @@ describe("CatalogStore widget selection", () => {
     test("closes nothing when the backend cannot be told", () => {
         catalogStore.catalogImageIds.set(7, 103);
         catalogStore.catalogProfileStores.set(7, CreateEmptyProfileStore());
-        jest.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(false);
+        rs.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(false);
 
         expect(catalogStore.close(7)).toBe(false);
 
@@ -1532,7 +1533,7 @@ describe("CatalogStore widget selection", () => {
 
     test("forgets the catalogs of a closed image that the backend could not close", () => {
         [7, 8].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 103));
-        jest.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(false);
+        rs.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(false);
 
         catalogStore.closeCatalogsOn(103);
 
