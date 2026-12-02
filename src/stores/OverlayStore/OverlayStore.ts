@@ -40,6 +40,18 @@ function savedOr<T>(value: unknown, isValid: (value: unknown) => value is T, fal
     return isValid(value) ? value : fallback;
 }
 
+/** The sky systems that AUTO can show, as a workspace saves them. */
+const SKY_SYSTEMS = [SystemType.Ecliptic, SystemType.FK4, SystemType.FK5, SystemType.Galactic, SystemType.ICRS] as const;
+
+function isSkySystem(value: unknown): value is SystemType {
+    return isOneOf<SystemType>(SKY_SYSTEMS)(value);
+}
+
+/** Returns whether the value is an equinox or an epoch that AST gives, such as "2000.0" or "B1950.0". */
+function isEquinox(value: unknown): value is string {
+    return typeof value === "string" && /^[BJ]?\d+(\.\d+)?$/.test(value);
+}
+
 function isFontSize(value: unknown): value is number {
     return numberIn(7, 96)(value);
 }
@@ -82,6 +94,13 @@ export interface OverlayGlobalConfig {
     /** The tolerance of the curves, in percent. */
     tolerance: number;
     system: SystemType;
+    /**
+     * The system that AUTO shows, with its equinox and epoch. They come from the header of the image
+     * that was loaded last. They are left out when no image has world coordinates.
+     */
+    defaultSystem?: SystemType;
+    defaultEquinox?: string;
+    defaultEpoch?: string;
 }
 
 export interface OverlayTitleConfig {
@@ -298,7 +317,17 @@ export class OverlayGlobalSettings {
     };
 
     toConfig(): OverlayGlobalConfig {
-        return {labelType: this.labelType, color: this.color, tolerance: this.tolerance, system: this.system};
+        const config: OverlayGlobalConfig = {labelType: this.labelType, color: this.color, tolerance: this.tolerance, system: this.system};
+        if (this.isValidWcs && isSkySystem(this.defaultSystem)) {
+            config.defaultSystem = this.defaultSystem;
+            if (isEquinox(this.defaultEquinox)) {
+                config.defaultEquinox = this.defaultEquinox;
+            }
+            if (isEquinox(this.defaultEpoch)) {
+                config.defaultEpoch = this.defaultEpoch;
+            }
+        }
+        return config;
     }
 
     /**
@@ -1457,6 +1486,7 @@ export class OverlaySettings {
             problems.push("Showed the WCS overlay in automatic coordinates instead of image coordinates, because the images are matched spatially");
         }
         this.global.system = system;
+        const hasSavedDefaults = this.applySavedDefaults(global);
         // Set the default number formats of the new system before the number settings are applied.
         // A custom format that the config leaves out then takes the default of the new system.
         this.setFormatsFromSystem();
@@ -1471,7 +1501,13 @@ export class OverlaySettings {
         this.colorbar.applyConfig(sectionOf(config?.colorbar));
         // Set the formats from the system again. Without a custom format, the formats follow the system.
         this.setFormatsFromSystem();
-        this.keepSavedFormats(sectionOf<OverlayNumberConfig>(config?.numbers), system === SystemType.Auto);
+        // Saved formats in AUTO belong to the system that AUTO showed. Without that system, the formats follow the system of this session.
+        if (system !== SystemType.Auto || hasSavedDefaults) {
+            this.keepSavedFormats(sectionOf<OverlayNumberConfig>(config?.numbers));
+        }
+        if (hasSavedDefaults) {
+            this.updateFrameSystems();
+        }
         this.restoredPreferences = new Map(this.settingsWithPreference.map(setting => [setting.key, setting.preference()]));
         return problems;
     }
@@ -1495,16 +1531,37 @@ export class OverlaySettings {
     }
 
     /**
+     * Shows the system that AUTO showed when the workspace was saved, with its equinox and epoch.
+     * AUTO takes the system of the image loaded last. A restore can open the images in another
+     * order, or fail to open one, so the image loaded last can have another system.
+     *
+     * @returns whether the saved system was applied. It is not applied when no image has world coordinates.
+     */
+    @action private applySavedDefaults(global: Persisted<OverlayGlobalConfig> | undefined): boolean {
+        if (!this.global.isValidWcs || !isSkySystem(global?.defaultSystem)) {
+            return false;
+        }
+        this.global.setDefaultSystem(global.defaultSystem);
+        this.global.setDefaultEquinox(savedOr(global.defaultEquinox, isEquinox, this.global.defaultEquinox));
+        this.global.setDefaultEpoch(savedOr(global.defaultEpoch, isEquinox, this.global.defaultEpoch));
+        return true;
+    }
+
+    /** Sets the system and the number formats of the overlay on the WCS of every image. */
+    @action private updateFrameSystems() {
+        const formatStringX = this.numbers.formatStringX;
+        const formatStringY = this.numbers.formatStringY;
+        const explicitSystem = this.global.explicitSystem;
+        AppStore.Instance.frames.forEach(frame => frame?.updateWcsSystem(formatStringX, formatStringY, explicitSystem));
+    }
+
+    /**
      * Keeps the number formats that a workspace showed. Without a custom format, the formats follow
      * the WCS type in the preferences of the user. A user with another WCS type would see other
      * formats. So when the saved formats are not the formats of this user, apply them as a custom
      * format. The preferences do not change.
-     *
-     * @param isAutomaticSystem - whether the overlay shows the system of the image in front. The
-     *                            saved formats were then made for the image that was in front.
      */
-    @action private keepSavedFormats(numbers: Persisted<OverlayNumberConfig> | undefined, isAutomaticSystem: boolean) {
-        this.hasFormatsOfSavedFrontImage = false;
+    @action private keepSavedFormats(numbers: Persisted<OverlayNumberConfig> | undefined) {
         const formatX = numbers?.formatX;
         const formatY = numbers?.formatY;
         if (this.numbers.hasCustomFormat || !this.global.isValidWcs || !isNumberFormat(formatX) || !isNumberFormat(formatY)) {
@@ -1514,31 +1571,7 @@ export class OverlaySettings {
             this.numbers.hasCustomFormat = true;
             this.numbers.formatX = formatX;
             this.numbers.formatY = formatY;
-            this.hasFormatsOfSavedFrontImage = isAutomaticSystem;
         }
-    }
-
-    /**
-     * Whether the number formats are custom only because a workspace kept the formats that it showed
-     * in the automatic system. Those formats were made for the image that was in front.
-     */
-    private hasFormatsOfSavedFrontImage = false;
-
-    /**
-     * Lets the number formats follow the system again, when a workspace kept the formats that it
-     * made for an image in front that was not restored. The image now in front can show another
-     * system, such as galactic coordinates instead of FK5.
-     *
-     * @returns whether the kept formats were dropped.
-     */
-    @action dropFormatsOfSavedFrontImage(): boolean {
-        if (!this.hasFormatsOfSavedFrontImage) {
-            return false;
-        }
-        this.hasFormatsOfSavedFrontImage = false;
-        this.numbers.hasCustomFormat = false;
-        this.setFormatsFromSystem();
-        return true;
     }
 
     @action setFormatsFromSystem() {

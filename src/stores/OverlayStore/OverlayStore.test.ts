@@ -346,17 +346,67 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         overlay.applyConfig({global: {system: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.Degrees, formatY: NumberFormatType.Degrees}});
         expect(overlay.numbers.hasCustomFormat).toBe(false);
 
-        // Formats kept in an explicit system stay. Formats kept in the automatic system were made for
-        // the image in front, so they follow the system again when that image is not back.
-        overlay.applyConfig({global: {system: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.HMS, formatY: NumberFormatType.DMS}});
-        expect(overlay.dropFormatsOfSavedFrontImage()).toBe(false);
-        expect(overlay.numbers.hasCustomFormat).toBe(true);
+        // In AUTO, the formats are kept with the system that AUTO showed. Without that system, they follow the system of this session.
+        overlay.global.setDefaultSystem(SystemType.Galactic);
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.HMS, formatY: NumberFormatType.DMS}});
+        expect([overlay.global.explicitSystem, overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([SystemType.FK5, true, NumberFormatType.HMS]);
+        overlay.global.setDefaultSystem(SystemType.Galactic);
         overlay.applyConfig({global: {system: SystemType.Auto}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.HMS, formatY: NumberFormatType.DMS}});
-        expect(overlay.numbers.hasCustomFormat).toBe(true);
-        expect(overlay.dropFormatsOfSavedFrontImage()).toBe(true);
-        expect([overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([false, NumberFormatType.Degrees]);
-        expect(overlay.dropFormatsOfSavedFrontImage()).toBe(false);
+        expect([overlay.global.explicitSystem, overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([SystemType.Galactic, false, NumberFormatType.Degrees]);
         runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.WCS_OVERLAY_WCS_TYPE));
+    });
+
+    test("saves the system that AUTO shows, with its equinox and epoch, only when an image has world coordinates", () => {
+        const overlay = createOverlay();
+        overlay.global.setDefaultSystem(SystemType.FK4);
+        overlay.global.setDefaultEquinox("1950.0");
+        overlay.global.setDefaultEpoch("B1950.0");
+        expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
+
+        overlay.global.setValidWcs(true);
+        const global = overlay.toConfig().global;
+        expect(global).toMatchObject({defaultSystem: SystemType.FK4, defaultEquinox: "1950.0", defaultEpoch: "B1950.0"});
+        const validateWidget = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/layout-carta-widget", definitions: WORKSPACE_SCHEMA.definitions});
+        expect(validateWidget({type: "component", id: "image-view", widgetSettings: {wcsOverlay: overlay.toConfig()}})).toBe(true);
+
+        // A system of the header that the overlay cannot select, and values that AST would not take, are left out.
+        overlay.global.setDefaultSystem("SUPERGALACTIC" as SystemType);
+        expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
+        overlay.global.setDefaultSystem(SystemType.FK5);
+        overlay.global.setDefaultEquinox("2000.0, System=GALACTIC");
+        expect(overlay.toConfig().global).toEqual(expect.not.objectContaining({defaultEquinox: expect.anything()}));
+    });
+
+    test("shows the system that AUTO showed in the workspace, whichever image was loaded last, and sets it on the WCS of each image", () => {
+        const frame = {updateWcsSystem: rs.fn()};
+        mockAppStore.frames = [frame];
+        const overlay = createOverlay();
+        overlay.global.setValidWcs(true);
+        overlay.numbers.setValidWcs(true);
+        overlay.global.setDefaultSystem(SystemType.ICRS);
+        overlay.global.setDefaultEquinox("2000.0");
+        overlay.global.setDefaultEpoch("2000.0");
+
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK4, defaultEquinox: "B1950.0", defaultEpoch: "B1950.0"}});
+
+        expect([overlay.global.explicitSystem, overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual([SystemType.FK4, "B1950.0", "B1950.0"]);
+        expect(frame.updateWcsSystem).toHaveBeenLastCalledWith(overlay.numbers.formatStringX, overlay.numbers.formatStringY, SystemType.FK4);
+
+        // A saved equinox that AST would not take keeps the equinox of the image.
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5, defaultEquinox: "J2000, Epoch=0"}});
+        expect([overlay.global.explicitSystem, overlay.global.defaultEquinox]).toEqual([SystemType.FK5, "B1950.0"]);
+    });
+
+    test("keeps the system of the images when no image has world coordinates or the workspace saved no valid system", () => {
+        const overlay = createOverlay();
+        overlay.global.setDefaultSystem(SystemType.ICRS);
+
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}});
+        expect(overlay.global.defaultSystem).toBe(SystemType.ICRS);
+
+        overlay.global.setValidWcs(true);
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.Image}});
+        expect(overlay.global.explicitSystem).toBe(SystemType.ICRS);
     });
 
     test("leaves the custom texts and their switches alone, because a workspace saves them", () => {
