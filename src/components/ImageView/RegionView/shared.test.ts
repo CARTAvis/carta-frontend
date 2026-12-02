@@ -12,6 +12,7 @@ import {
     adjustPosToMutatedStage,
     adjustPosToUnityStage,
     getCanvasPathAtScreenDistance,
+    getCompassLabelDefaultOffset,
     getDirectionalStageScale,
     getWheelDelta,
     getZoomAxisForWheel,
@@ -121,5 +122,26 @@ describe("region view stage coordinate helpers", () => {
             {x: 1, y: 2},
             {x: 3, y: 4}
         ]);
+    });
+});
+
+describe("getCompassLabelDefaultOffset", () => {
+    const textSize = {width: 20, height: 10};
+
+    test("moves the label up past the tip of an arrow that points up", () => {
+        // The arrow goes from (0, 0) up to (0, -50) in canvas coordinates.
+        const offset = getCompassLabelDefaultOffset(textSize, [0, 0, 0, -50]);
+        expect(offset.x).toBeCloseTo(10);
+        expect(offset.y).toBeCloseTo(15);
+    });
+
+    test("moves the label left past the tip of an arrow that points left", () => {
+        const offset = getCompassLabelDefaultOffset(textSize, [0, 0, -50, 0]);
+        expect(offset.x).toBeCloseTo(20);
+        expect(offset.y).toBeCloseTo(5);
+    });
+
+    test("moves the label left when the arrow has no points", () => {
+        expect(getCompassLabelDefaultOffset(textSize, [])).toEqual({x: 20, y: 5});
     });
 });
