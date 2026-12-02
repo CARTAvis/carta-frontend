@@ -131,6 +131,7 @@ export class SequentialProfileWidgetStore {
         if (!this.visibleXAxisFormats.includes(this.selectedXAxisFormat)) {
             this.selectedXAxisFormat = this.visibleXAxisFormats[0] ?? TimeLabelFormat.AUTO;
         }
+        this.setStatistic(config?.statistic);
         this.setLineWidth(config?.lineWidth);
         this.setLinePlotPointSize(config?.linePlotPointSize);
         if (config?.lineColors && typeof config.lineColors === "object") {
@@ -144,6 +145,7 @@ export class SequentialProfileWidgetStore {
 
     toConfig = () => ({
         plotType: this.plotType,
+        statistic: this.statistic,
         lineWidth: this.lineWidth,
         linePlotPointSize: this.linePlotPointSize,
         xAxisFormat: this.xAxisFormat,

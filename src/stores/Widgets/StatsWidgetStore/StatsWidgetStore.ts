@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {Polarizations, RegionGroupType, RegionsType} from "enums";
+import {Polarizations, RegionsType} from "enums";
 import {VALID_COORDINATES} from "models";
 import {AppStore, type RegionGroupStore} from "stores";
 import {RegionWidgetStore} from "stores/Widgets";
@@ -66,10 +66,7 @@ export class StatsWidgetStore extends RegionWidgetStore {
         });
 
         regionGroups.forEach(group => {
-            const statsTypes = [CARTA.StatsType.Sum, CARTA.StatsType.FluxDensity];
-            if (group.regionGroupType === RegionGroupType.REGION_SERIES) {
-                statsTypes.push(CARTA.StatsType.Mean);
-            }
+            const statsTypes = [CARTA.StatsType.Sum, CARTA.StatsType.FluxDensity, CARTA.StatsType.Mean, CARTA.StatsType.Max];
             group.entries.forEach(({frameId, region}) => {
                 if (region.regionId === undefined) {
                     return;
