@@ -33,7 +33,8 @@ jobs:
     outputs:
       node-v22: ${{ steps.result.outputs.node-v22 }}
       node-v24: ${{ steps.result.outputs.node-v24 }}
-      carta-python: ${{ steps.carta-python-result.outputs.carta-python }}
+      carta-python-v22: ${{ steps.carta-python-result.outputs.carta-python-v22 }}
+      carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
     runs-on: [self-hosted, Linux, X64, Docker]
     container:
       image: carta/frontend-builder
@@ -86,7 +87,7 @@ jobs:
           n exec "$NODE_VERSION" npm test
 
       - name: Checkout carta-python
-        if: matrix.version == 24 && !cancelled()
+        if: ${{ !cancelled() }}
         uses: actions/checkout@v6
         with:
           repository: CARTAvis/carta-python
@@ -94,19 +95,19 @@ jobs:
           path: carta-python
 
       - name: Check uv and Python 3.11 in the builder image
-        if: matrix.version == 24 && !cancelled()
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           uv --version
           uv python find 3.11
 
       - name: Sync Python environment
-        if: matrix.version == 24 && !cancelled()
+        if: ${{ !cancelled() }}
         working-directory: carta-python
         run: uv sync --locked --no-group dev
 
       - name: Generate carta-python manifests
-        if: matrix.version == 24 && !cancelled()
+        if: ${{ !cancelled() }}
         working-directory: carta-python
         run: |
           uv run --no-sync python scripts/extract_api.py \
@@ -119,19 +120,19 @@ jobs:
 
       - name: Check carta-python API manifest
         id: carta-python-api
-        if: matrix.version == 24 && !cancelled()
+        if: ${{ !cancelled() }}
         shell: bash
         run: n exec "$NODE_VERSION" npm run check-python-api -- --manifest "$RUNNER_TEMP/carta-python-api.json"
 
       - name: Check carta-python enum manifest
         id: carta-python-enum
-        if: matrix.version == 24 && !cancelled()
+        if: ${{ !cancelled() }}
         shell: bash
         run: n exec "$NODE_VERSION" npm run check-python-enum -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
 
       - name: Record carta-python result
         id: carta-python-result
-        if: matrix.version == 24 && always()
+        if: always()
         shell: bash
         run: |
           if [ "${{ steps.carta-python-api.outcome }}" = success ] && [ "${{ steps.carta-python-enum.outcome }}" = success ]; then
@@ -139,7 +140,7 @@ jobs:
           else
             result=failure
           fi
-          printf 'carta-python=%s\n' "$result" >> "$GITHUB_OUTPUT"
+          printf 'carta-python-v%s=%s\n' "$NODE_VERSION" "$result" >> "$GITHUB_OUTPUT"
 
       - name: Record result
         id: result
@@ -160,5 +161,6 @@ jobs:
           | Formatting | ${{ needs.format-check.result }} |
           | Node.js 22 | ${{ needs.node.outputs.node-v22 || 'unavailable' }} |
           | Node.js 24 | ${{ needs.node.outputs.node-v24 || 'unavailable' }} |
-          | carta-python | ${{ needs.node.outputs.carta-python || 'unavailable' }} |
+          | carta-python (Node.js 22) | ${{ needs.node.outputs.carta-python-v22 || 'unavailable' }} |
+          | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || 'unavailable' }} |
           EOF
