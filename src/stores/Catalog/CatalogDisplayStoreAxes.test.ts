@@ -1,3 +1,4 @@
+import {type Mock, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
@@ -24,17 +25,17 @@ type MockProfileStore = {
         isLoading: boolean;
         isStreaming: boolean;
         mode: CatalogUpdateMode;
-        fetchColumns: jest.Mock;
+        fetchColumns: Mock;
     };
     columnIndices: number[];
-    getTableFilters: jest.Mock;
+    getTableFilters: Mock;
     catalogHeader: Array<{columnIndex: number; dataType: CARTA.ColumnType; name: string; units?: string}>;
     displayedNumericColumnNames: string[];
     isNumericColumn: (columnName: string) => boolean;
     isFileBasedCatalog: boolean;
-    getCoordinateEligibility: jest.Mock<CatalogAxisEligibilityResult, [string]>;
-    setCatalogCoordinateSystem: jest.Mock<void, [CatalogSystemType]>;
-    setHeaderDisplay: jest.Mock<void, [boolean, string]>;
+    getCoordinateEligibility: Mock<CatalogAxisEligibilityResult, [string]>;
+    setCatalogCoordinateSystem: Mock<void, [CatalogSystemType]>;
+    setHeaderDisplay: Mock<void, [boolean, string]>;
 };
 
 const SYSTEM_OVERLAY_MAP = new Map<CatalogSystemType, {x: CatalogOverlay; y: CatalogOverlay}>([
@@ -70,9 +71,9 @@ function createMockProfileStore(system: CatalogSystemType, columns: MockColumn[]
         catalogControlHeader,
         catalogCoordinateSystem: {system},
         // Every row held, as an online catalog holds them, so no columns are asked for.
-        rows: {data: catalogData, canLoadMore: false, isLoading: false, isStreaming: false, mode: CatalogUpdateMode.TableUpdate, fetchColumns: jest.fn()},
+        rows: {data: catalogData, canLoadMore: false, isLoading: false, isStreaming: false, mode: CatalogUpdateMode.TableUpdate, fetchColumns: rs.fn()},
         columnIndices: [],
-        getTableFilters: jest.fn(),
+        getTableFilters: rs.fn(),
         catalogHeader,
         get displayedNumericColumnNames(): string[] {
             return Array.from(catalogControlHeader)
@@ -81,9 +82,9 @@ function createMockProfileStore(system: CatalogSystemType, columns: MockColumn[]
         },
         isNumericColumn,
         isFileBasedCatalog: false,
-        getCoordinateEligibility: jest.fn(),
-        setCatalogCoordinateSystem: jest.fn(),
-        setHeaderDisplay: jest.fn()
+        getCoordinateEligibility: rs.fn(),
+        setCatalogCoordinateSystem: rs.fn(),
+        setHeaderDisplay: rs.fn()
     } as MockProfileStore;
 
     profileStore.getCoordinateEligibility.mockImplementation((columnName: string) => {
@@ -186,7 +187,7 @@ describe("CatalogDisplayStore overlay axes", () => {
             AppStore.Instance.isLoadingWorkspace = false;
         });
         OPENED.length = 0;
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     afterAll(() => {
@@ -348,7 +349,7 @@ describe("CatalogDisplayStore overlay axes", () => {
         });
 
         test("enables hidden matching columns when no visible coordinate columns are available", () => {
-            const requestColumns = jest.spyOn(CatalogStore.Instance, "requestColumns").mockImplementation(jest.fn());
+            const requestColumns = rs.spyOn(CatalogStore.Instance, "requestColumns").mockImplementation(rs.fn());
             const {catalogFileId, profileStore, displayStore} = openMockCatalog(CatalogSystemType.Pixel0, [{name: "flux"}, {name: "xcentroid", display: false}, {name: "ycentroid", display: false}], {
                 configure: profileStore => (profileStore.isFileBasedCatalog = true)
             });
@@ -362,7 +363,7 @@ describe("CatalogDisplayStore overlay axes", () => {
 
         test("does nothing when preference is disabled", () => {
             setAutoSelect(false);
-            const requestColumns = jest.spyOn(CatalogStore.Instance, "requestColumns").mockImplementation(jest.fn());
+            const requestColumns = rs.spyOn(CatalogStore.Instance, "requestColumns").mockImplementation(rs.fn());
             const {profileStore, displayStore} = openMockCatalog(CatalogSystemType.Pixel0, [{name: "flux"}, {name: "xcentroid", display: false}, {name: "ycentroid", display: false}], {
                 configure: profileStore => (profileStore.isFileBasedCatalog = true)
             });
@@ -381,7 +382,7 @@ describe("CatalogDisplayStore overlay axes", () => {
         };
 
         test("requests another streamed chunk while coordinate formats are unknown", () => {
-            const requestMoreRows = jest.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(jest.fn());
+            const requestMoreRows = rs.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(rs.fn());
             const {catalogFileId, displayStore} = openMockCatalog(
                 CatalogSystemType.ICRS,
                 [
@@ -398,7 +399,7 @@ describe("CatalogDisplayStore overlay axes", () => {
         });
 
         test("stops streaming once the coordinate sniff scan limit is loaded", () => {
-            const requestMoreRows = jest.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(jest.fn());
+            const requestMoreRows = rs.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(rs.fn());
             const sample = new Array<string>(COORDINATE_SNIFF_SCAN_LIMIT).fill("not a coordinate");
             const {displayStore} = openMockCatalog(
                 CatalogSystemType.ICRS,
@@ -415,7 +416,7 @@ describe("CatalogDisplayStore overlay axes", () => {
         });
 
         test("does not stream ordinary string columns while looking for axes", () => {
-            const requestMoreRows = jest.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(jest.fn());
+            const requestMoreRows = rs.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(rs.fn());
             const {displayStore} = openMockCatalog(
                 CatalogSystemType.ICRS,
                 [
@@ -442,7 +443,7 @@ describe("CatalogDisplayStore overlay axes", () => {
                     200
                 );
                 runInAction(() => (profileStore.rows.loadedRowCount = 2));
-                jest.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(() => runInAction(() => (profileStore.rows.isLoading = true)));
+                rs.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(() => runInAction(() => (profileStore.rows.isLoading = true)));
                 return profileStore;
             });
 
@@ -662,7 +663,7 @@ describe("CatalogDisplayStore overlay axes", () => {
 
     describe("setColumnDisplayed", () => {
         test("asks for the rows of a column that is shown again", () => {
-            const requestColumns = jest.spyOn(CatalogStore.Instance, "requestColumns").mockImplementation(jest.fn());
+            const requestColumns = rs.spyOn(CatalogStore.Instance, "requestColumns").mockImplementation(rs.fn());
             const {catalogFileId, displayStore} = openMockCatalog(CatalogSystemType.FK5, [{name: "_RAJ2000", display: false}, {name: "_DEJ2000"}], {
                 xAxis: "RAJ2000",
                 yAxis: "_DEJ2000",
@@ -705,7 +706,7 @@ describe("CatalogDisplayStore overlay axes", () => {
         });
 
         test("reselects a hidden xAxis without drawing the overlay again", () => {
-            const plotImageOverlay = jest.spyOn(CatalogStore.Instance, "plotImageOverlay").mockImplementation(jest.fn(() => true));
+            const plotImageOverlay = rs.spyOn(CatalogStore.Instance, "plotImageOverlay").mockImplementation(rs.fn(() => true));
             const {displayStore} = openMockCatalog(CatalogSystemType.Pixel0, [{name: "x"}, {name: "y"}, {name: "xcentroid"}, {name: "ycentroid"}], {xAxis: "x", yAxis: "y"});
 
             displayStore.setColumnDisplayed("x", false);
@@ -749,7 +750,7 @@ describe("CatalogDisplayStore overlay axes", () => {
 
         test("retries after a coordinate-system change leaves string axes unresolved", () => {
             const {profileStore, displayStore} = openCatalog(catalogFileId => {
-                jest.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(jest.fn());
+                rs.spyOn(CatalogStore.Instance, "requestMoreRows").mockImplementation(rs.fn());
                 return createProfileStore(catalogFileId, CatalogSystemType.ICRS, [{name: "ra"}, {name: "dec"}, {name: "GLON", dataType: CARTA.ColumnType.String}, {name: "GLAT", dataType: CARTA.ColumnType.String}], 200);
             });
             expect(displayStore.xAxis).toBe("ra");
