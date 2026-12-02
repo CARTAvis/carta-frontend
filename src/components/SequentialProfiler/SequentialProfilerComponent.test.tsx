@@ -1,19 +1,20 @@
 import * as React from "react";
+import {rs} from "@rstest/core";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import {observable, runInAction} from "mobx";
 
 import {RegionGroupType} from "enums";
 
-jest.mock("carta-protobuf", () => ({CARTA: {StatsType: {Sum: 2, FluxDensity: 3, Mean: 4, Max: 5}}}), {virtual: true});
-jest.mock("components/Shared", () => ({
+rs.mock("carta-protobuf", () => ({CARTA: {StatsType: {Sum: 2, FluxDensity: 3, Mean: 4, Max: 5}}}));
+rs.mock("components/Shared", () => ({
     LinePlotComponent: ({xMin, xMax, multiPlotPropsMap}) => (
         <div data-testid="plot-data" data-x-min={xMin} data-x-max={xMax}>
             {JSON.stringify(Array.from(multiPlotPropsMap, ([name, props]) => ({name, data: props.data})))}
         </div>
     )
 }));
-jest.mock("utilities", () => ({getColorForTheme: () => "#000", SELECTABLE_COLORS: ["blue"]}));
-jest.mock("stores", () => ({
+rs.mock("utilities", () => ({getColorForTheme: () => "#000", SELECTABLE_COLORS: ["blue"]}));
+rs.mock("stores", () => ({
     AppStore: {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         get Instance() {
