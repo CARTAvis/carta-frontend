@@ -420,3 +420,39 @@ describe("AppStore region copy-paste", () => {
         expect(regionSet.setSelectionByIds).toHaveBeenCalledWith([-1, -2], -1);
     });
 });
+
+describe("AppStore.deleteRegion", () => {
+    const appStore = AppStore.Instance as any;
+
+    test("forgets the deleted region's statistics and stats requirements in its frame and matched frames", () => {
+        const deleted = MakeRegion(5);
+        const frame = {frameInfo: {fileId: 1}, regionSet: {deleteRegion: rs.fn()}, secondarySpatialImages: [{frameInfo: {fileId: 2}}]};
+        Object.defineProperty(appStore, "imageViewConfigStore", {configurable: true, value: {frames: [frame], visibleFrames: []}});
+        Object.defineProperty(appStore, "widgetsStore", {configurable: true, value: {removeRegionFromRegionWidgets: rs.fn()}});
+        const statsFor = (regionIds: number[]) => new Map(regionIds.map(regionId => [regionId, new Map([[0, {regionId}]])]));
+        appStore.regionStats = new Map([
+            [1, statsFor([5, 6])],
+            [2, statsFor([5])]
+        ]);
+        appStore.statsRequirements = new Map([
+            [
+                1,
+                new Map([
+                    [5, {}],
+                    [6, {}]
+                ])
+            ],
+            [2, new Map([[5, {}]])]
+        ]);
+
+        appStore.deleteRegion(deleted);
+
+        expect(frame.regionSet.deleteRegion).toHaveBeenCalledWith(deleted);
+        // A new region can reuse ID 5: no stale values to show, and its
+        // requirements differ from the last ones sent, so they are sent again.
+        expect(Array.from(appStore.regionStats.get(1).keys())).toEqual([6]);
+        expect(Array.from(appStore.regionStats.get(2).keys())).toEqual([]);
+        expect(Array.from(appStore.statsRequirements.get(1).keys())).toEqual([6]);
+        expect(Array.from(appStore.statsRequirements.get(2).keys())).toEqual([]);
+    });
+});
