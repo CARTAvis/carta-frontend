@@ -28,7 +28,7 @@ rs.mock("flexlayout-react", () => require("../../__mocks__/flexlayout-react"));
 import {Model} from "flexlayout-react";
 import {autorun, runInAction} from "mobx";
 
-import {LayoutConfig, PresetLayout} from "models";
+import {LayoutConfig, PresetLayout, UserDataWriteError} from "models";
 import {REGULAR_LAYOUT} from "models/Layout/RegularLayout.fixture";
 import {findDeep} from "utilities";
 
@@ -288,5 +288,42 @@ describe("LayoutStore.isComponentHidden", () => {
             layoutStore.layoutModel = null;
         });
         expect(layoutStore.isComponentHidden("image-view")).toBe(false);
+    });
+});
+
+describe("LayoutStore.saveLayout", () => {
+    const layoutStore = LayoutStore.Instance;
+    const savedLayouts = () => (layoutStore as any).layouts;
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        (Model.fromJson as Mock).mockImplementation(json => ({setOnAllowDrop: rs.fn(), addChangeListener: rs.fn(), removeChangeListener: rs.fn(), getLayouts: () => new Map([["main", {}]]), toJson: () => json}));
+        layoutStore.applyLayoutConfig(LayoutConfig.getPresetConfig(PresetLayout.DEFAULT));
+        runInAction(() => {
+            (layoutStore as any).layouts = {mine: {old: true}};
+        });
+    });
+
+    test.each([
+        ["mine", {mine: {old: true}}],
+        ["new", {mine: {old: true}}]
+    ])("shows why the server refused to save layout %p, and keeps the layouts as before", async (name, expectedLayouts) => {
+        (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockRejectedValue(new UserDataWriteError("The server refused it: You can store at most 10 layouts."))};
+        layoutStore.setLayoutToBeSaved(name);
+
+        await layoutStore.saveLayout();
+
+        expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Saving user-defined layout failed! The server refused it: You can store at most 10 layouts.");
+        expect(savedLayouts()).toEqual(expectedLayouts);
+    });
+
+    test("says that the save failed when the server does not report success", async () => {
+        (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(false)};
+        layoutStore.setLayoutToBeSaved("new");
+
+        await layoutStore.saveLayout();
+
+        expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Saving user-defined layout failed!");
+        expect(savedLayouts()).toEqual({mine: {old: true}});
     });
 });

@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
 
-import {NewerWorkspaceError, WORKSPACE_VERSION} from "models/Workspace";
+import {REGULAR_LAYOUT} from "models/Layout/RegularLayout.fixture";
+import {NewerWorkspaceError, UserDataWriteError, WORKSPACE_VERSION} from "models/Workspace";
 import {AppStore} from "stores";
 
 import {ApiService, type RuntimeConfig} from "./ApiService";
@@ -80,5 +81,37 @@ describe("ApiService.isUserDataOnServer and isUserDataReadOnly", () => {
 
         await expect(apiService.getLayouts()).resolves.toEqual({});
         expect(get).not.toHaveBeenCalled();
+    });
+});
+
+describe("ApiService saves of layouts and snippets that the server refuses", () => {
+    const httpError = (status: number, data: unknown = "") => Object.assign(new Error(`Request failed with status code ${status}`), {isAxiosError: true, response: {status, data}});
+    const snippet = {snippetVersion: 1, frontendVersion: "6.1.0", code: ""};
+
+    beforeEach(() => {
+        ApiService.runtimeConfig = {apiAddress: "/api", database: "readWrite"};
+    });
+
+    afterEach(() => {
+        ApiService.runtimeConfig = {};
+        rs.restoreAllMocks();
+    });
+
+    test.each([
+        ["layout", () => AppStore.Instance.apiService.setLayout("mine", REGULAR_LAYOUT)],
+        ["snippet", () => AppStore.Instance.apiService.setSnippet("mine", snippet)]
+    ])("passes on the message of the server for a %s", async (_item, save) => {
+        rs.spyOn((AppStore.Instance.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(403, {status: "error", message: "You can store at most 10 layouts."}));
+        const result = save();
+        await expect(result).rejects.toBeInstanceOf(UserDataWriteError);
+        await expect(result).rejects.toThrow("The server refused it: You can store at most 10 layouts.");
+    });
+
+    test.each([
+        ["layout", () => AppStore.Instance.apiService.setLayout("mine", REGULAR_LAYOUT)],
+        ["snippet", () => AppStore.Instance.apiService.setSnippet("mine", snippet)]
+    ])("says that a %s is too large for the server", async (item, save) => {
+        rs.spyOn((AppStore.Instance.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(413));
+        await expect(save()).rejects.toThrow(`The ${item} is too large for the server.`);
     });
 });

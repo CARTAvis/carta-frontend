@@ -63,8 +63,16 @@ export function describeNewerWorkspace(version: number): string {
     return `A newer version of CARTA saved this workspace, with workspace version ${version}. This version of CARTA reads workspace version ${WORKSPACE_VERSION}, so it may not restore every setting.`;
 }
 
+/** A save or a delete of a workspace, layout or snippet that the storage refused. The message says why, for the user. */
+export class UserDataWriteError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "UserDataWriteError";
+    }
+}
+
 /** A save or a delete of a workspace that the storage refused. The message says why, for the user. */
-export class WorkspaceWriteError extends Error {
+export class WorkspaceWriteError extends UserDataWriteError {
     constructor(message: string) {
         super(message);
         this.name = "WorkspaceWriteError";

@@ -5,7 +5,7 @@ import tinycolor from "tinycolor2";
 
 import {AppToaster} from "components/Shared";
 import {ConvertToGB, FrameScaling, LegacyASTColor, PreferenceKeys} from "enums";
-import {LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, type Workspace, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
+import {LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, UserDataWriteError, type Workspace, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
 import {AppStore} from "stores";
 import {sanitizeScalingParameter} from "utilities/scaling/scaling";
 
@@ -467,7 +467,7 @@ export class ApiService {
                 return response?.data?.success;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new UserDataWriteError(ApiService.writeFailure(err, "layout", "save"));
             }
         } else {
             try {
@@ -477,7 +477,7 @@ export class ApiService {
                 return true;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new UserDataWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
             }
         }
     };
@@ -558,7 +558,7 @@ export class ApiService {
                 return response?.data?.success;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new UserDataWriteError(ApiService.writeFailure(err, "snippet", "save"));
             }
         } else {
             try {
@@ -568,7 +568,7 @@ export class ApiService {
                 return true;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new UserDataWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
             }
         }
     };
@@ -709,7 +709,7 @@ export class ApiService {
                 return {...workspace, editable: res.data?.workspace?.editable, name: workspaceName};
             } catch (err) {
                 console.error(err);
-                throw new WorkspaceWriteError(ApiService.workspaceWriteFailure(err, "save", new Blob([JSON.stringify(body)]).size));
+                throw new WorkspaceWriteError(ApiService.writeFailure(err, "workspace", "save", new Blob([JSON.stringify(body)]).size));
             }
         } else {
             try {
@@ -725,11 +725,11 @@ export class ApiService {
     };
 
     /**
-     * Returns why the server refused to save or delete a workspace, for the user.
+     * Returns why the server refused to save or delete a workspace, layout or snippet, for the user.
      *
      * @param size - the size of the request, in bytes. A save that is too large says it.
      */
-    private static workspaceWriteFailure(err: unknown, action: "save" | "delete", size?: number): string {
+    private static writeFailure(err: unknown, item: "workspace" | "layout" | "snippet", action: "save" | "delete", size?: number): string {
         // Read the response of an axios error. A request that got no response has none.
         const response = (err as {response?: {status: number; data?: {message?: unknown}}} | undefined)?.response;
         if (!response) {
@@ -738,13 +738,13 @@ export class ApiService {
         const status = response.status;
         if (status === 413) {
             const megabytes = size === undefined ? "" : ` (${(size / 1024 / 1024).toFixed(1)} MB)`;
-            return `The workspace is too large for the server${megabytes}.`;
+            return `The ${item} is too large for the server${megabytes}.`;
         }
         // A server that does not accept changes refuses them with a status of 400 and no message. The
         // callers do not send changes to it, so this only explains a write that is sent anyway.
         const message = response.data?.message;
         if (status === 400 && ApiService.isUserDataReadOnly && !message) {
-            return `The server is in read-only mode, so it cannot ${action} workspaces.`;
+            return `The server is in read-only mode, so it cannot ${action} ${item}s.`;
         }
         return typeof message === "string" && message ? `The server refused it: ${message}` : `The server refused it (HTTP ${status}).`;
     }
@@ -772,7 +772,7 @@ export class ApiService {
                 return response?.data?.success;
             } catch (err) {
                 console.error(err);
-                throw new WorkspaceWriteError(ApiService.workspaceWriteFailure(err, "delete"));
+                throw new WorkspaceWriteError(ApiService.writeFailure(err, "workspace", "delete"));
             }
         } else {
             try {

@@ -3,7 +3,7 @@ import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
 import {LayoutDialogMode} from "enums";
-import {LayoutConfig, type LayoutPersistence, PresetLayout} from "models";
+import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore, AppStore} from "stores";
 
@@ -253,27 +253,35 @@ export class LayoutStore {
         }
 
         // save layout to layouts[] & server/local storage
+        const previousConfig = this.layouts[this.layoutNameToBeSaved];
         this.layouts[this.layoutNameToBeSaved] = configToSave;
         if (!PresetLayout.isPreset(this.layoutNameToBeSaved)) {
             try {
                 const success = yield appStore.apiService.setLayout(this.layoutNameToBeSaved, configToSave);
-                if (success) {
-                    this.handleSaveResult(success);
-                }
+                this.handleSaveResult(success, previousConfig);
             } catch (err) {
                 console.error(err);
-                this.handleSaveResult(false);
+                this.handleSaveResult(false, previousConfig, err instanceof UserDataWriteError ? err.message : undefined);
             }
         }
     }
 
-    private handleSaveResult = (isSuccessful: boolean) => {
+    /**
+     * Shows the result of saving a layout. When the save failed, puts back the layout that was saved under the name before.
+     *
+     * @param reason - why the storage refused the save, for the user
+     */
+    private handleSaveResult = (isSuccessful: boolean, previousConfig: any, reason?: string) => {
         if (isSuccessful) {
             AppToaster.show(SuccessToast("layout-grid", `Layout ${this.layoutNameToBeSaved} saved successfully.`, LayoutStore.TOASTER_TIMEOUT));
             this.currentLayoutName = this.layoutNameToBeSaved;
         } else {
-            delete this.layouts[this.layoutNameToBeSaved];
-            AlertStore.Instance.showAlert("Saving user-defined layout failed! ");
+            if (previousConfig) {
+                this.layouts[this.layoutNameToBeSaved] = previousConfig;
+            } else {
+                delete this.layouts[this.layoutNameToBeSaved];
+            }
+            AlertStore.Instance.showAlert(reason ? `Saving user-defined layout failed! ${reason}` : "Saving user-defined layout failed!");
         }
     };
 
@@ -315,22 +323,27 @@ export class LayoutStore {
                     }
                     this.handleRenameResult(oldName, newName, success);
                     yield dynamicLayout.modifyLayoutMapping(oldName, newName);
+                } else {
+                    delete this.layouts[newName];
+                    this.handleRenameResult(oldName, newName, false);
                 }
             } catch (err) {
                 console.error(err);
-                this.handleRenameResult(oldName, newName, false);
+                delete this.layouts[newName];
+                this.handleRenameResult(oldName, newName, false, err instanceof UserDataWriteError ? err.message : undefined);
             }
         }
     }
 
-    private handleRenameResult = (oldName: string, newName: string, isSuccessful: boolean) => {
+    /** @param reason - why the storage refused the save under the new name, for the user */
+    private handleRenameResult = (oldName: string, newName: string, isSuccessful: boolean, reason?: string) => {
         if (isSuccessful) {
             AppToaster.show(SuccessToast("layout-grid", `Layout ${oldName} renamed to ${newName} successfully.`, LayoutStore.TOASTER_TIMEOUT));
             if (oldName === this.currentLayoutName) {
                 this.currentLayoutName = newName;
             }
         } else {
-            AlertStore.Instance.showAlert("Renaming user-defined layout failed!");
+            AlertStore.Instance.showAlert(reason ? `Renaming user-defined layout failed! ${reason}` : "Renaming user-defined layout failed!");
         }
     };
 
