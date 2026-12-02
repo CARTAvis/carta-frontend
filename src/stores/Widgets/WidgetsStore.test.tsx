@@ -1,4 +1,5 @@
 import type React from "react";
+import {rs} from "@rstest/core";
 import {Actions} from "flexlayout-react";
 
 import {CatalogPlotType, CatalogSettingsTabs, HelpType, IsoTimePrecision, RelativeTimeReference, RelativeTimeUnit, TimeLabelFormat, TimeScale, TimeZoneMode, WorkspaceItemKind} from "enums";
@@ -18,15 +19,15 @@ describe("WidgetsStore PV preview test ids", () => {
         imageViewConfigStore: {visibleImages: []}
     };
     const layoutModelMock = {
-        doAction: jest.fn(),
-        getNodeById: jest.fn(),
-        visitNodes: jest.fn()
+        doAction: rs.fn(),
+        getNodeById: rs.fn(),
+        visitNodes: rs.fn()
     };
 
     beforeEach(() => {
-        (Actions as any).selectTab = jest.fn(tabNodeId => ({type: "FlexLayout_SelectTab", data: {tabNode: tabNodeId}}));
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStoreMock as any);
-        jest.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: layoutModelMock} as any);
+        (Actions as any).selectTab = rs.fn(tabNodeId => ({type: "FlexLayout_SelectTab", data: {tabNode: tabNodeId}}));
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStoreMock as any);
+        rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: layoutModelMock} as any);
         layoutModelMock.getNodeById.mockReset();
         layoutModelMock.doAction.mockReset();
         layoutModelMock.visitNodes.mockReset();
@@ -37,7 +38,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     afterEach(() => {
         (Actions as any).selectTab = originalSelectTab;
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("uses the docked tab id for PV preview test ids while preserving the parent widget id for rendering", () => {
@@ -201,7 +202,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     test.each(Array.from(getWidgetMap()).filter(([, registration]) => registration.createStore))("creates a store for a %s widget from its registration", widgetType => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, widgetsStore} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, widgetsStore} as any);
 
         const firstId = widgetsStore.addWidget(widgetType);
         const secondId = widgetsStore.addWidget(widgetType);
@@ -227,7 +228,7 @@ describe("WidgetsStore PV preview test ids", () => {
         ["createFloatingPvGeneratorWidget", "pv-generator"]
     ] as const)("%s opens a floating %s widget", (method, widgetType) => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        const createFloatingWidgetOfType = jest.spyOn(widgetsStore, "createFloatingWidgetOfType").mockImplementation(jest.fn());
+        const createFloatingWidgetOfType = rs.spyOn(widgetsStore, "createFloatingWidgetOfType").mockImplementation(rs.fn());
 
         widgetsStore[method]();
 
@@ -251,7 +252,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     test("gives a profile widget an ID of its own, kept in the settings its layout saves", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, widgetsStore} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, widgetsStore} as any);
 
         const id = widgetsStore.addWidget("spatial-profiler")!;
 
@@ -304,7 +305,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     test("does not reuse a catalog plot ID retained by an existing layout tab", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
+        rs.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
         const props = {xColumnName: "None", yColumnName: "None", plotType: CatalogPlotType.D2Scatter};
         const oldWidgetId = widgetsStore.addCatalogPlotWidget(props)!;
         const componentId = "catalog-plot-component-retained";
@@ -322,7 +323,7 @@ describe("WidgetsStore PV preview test ids", () => {
 
     test("restores the settings section of a layout that names a catalog this session does not have", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        jest.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
+        rs.spyOn(WidgetsStore, "Instance", "get").mockReturnValue(widgetsStore);
 
         // Layout V2 named the catalog by the file ID of the session that saved it. Nothing is open
         // here, so the widget shows no catalog, and the section it was left on waits for whichever
@@ -355,14 +356,14 @@ describe("WidgetsStore reloadFloatingCatalogWidget", () => {
 
     beforeEach(() => {
         // A new WidgetsStore titles the image view from the images on screen, of which there are none.
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore: {visibleImages: []}, zIndexManager: {assignIndex: jest.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore: {visibleImages: []}, zIndexManager: {assignIndex: rs.fn()}} as any);
         catalogStore.catalogProfileStores.clear();
     });
 
     afterEach(() => {
         catalogStore.catalogProfileStores.clear();
         catalogStore.catalogImageIds.clear();
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("shows a catalog that is still loaded after one in the middle is closed", () => {
@@ -383,7 +384,7 @@ describe("WidgetsStore reloadFloatingCatalogWidget", () => {
         catalogStore.catalogProfileStores.set(3, {} as any);
         // The active image still lists catalog 2, which has no profile store.
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame]}, zIndexManager: {assignIndex: jest.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame]}, zIndexManager: {assignIndex: rs.fn()}} as any);
         [2, 3].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 7));
 
         widgetsStore.reloadFloatingCatalogWidget();
@@ -413,16 +414,16 @@ describe("WidgetConfig", () => {
 
 describe("WidgetsStore initWidgets", () => {
     beforeEach(() => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore: {visibleImages: []}, zIndexManager: {assignIndex: jest.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore: {visibleImages: []}, zIndexManager: {assignIndex: rs.fn()}} as any);
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("brings a restored floating histogram to the front when selected", () => {
         const zIndexManager = new FloatingObjzIndexManager();
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore: {visibleImages: []}, zIndexManager} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, imageViewConfigStore: {visibleImages: []}, zIndexManager} as any);
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
 
         widgetsStore.initWidgets([], [{id: "catalog-plot", widgetSettings: {plotType: CatalogPlotType.Histogram}, defaultX: 40, defaultY: 60}]);
