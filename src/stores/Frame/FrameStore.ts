@@ -70,6 +70,7 @@ import {
     getUnformattedWCSPoint,
     getValueFromArcsecString,
     isAstBadPoint,
+    isAstBadWCSPoint,
     isRestFrameSpectralType,
     isUniformlySpaced,
     isValidRedshift,
@@ -2445,10 +2446,14 @@ export class FrameStore {
      * Note: This function is used by carta-python and must not be removed.
      *
      * @param posList - An array of positions in image coordinates.
-     * @returns An array of corresponding positions in WCS coordinates.
+     * @returns An array of corresponding positions in WCS coordinates, one for each position. A position that cannot
+     * be converted, such as a pixel outside the sky of an all-sky image, has NaN for x and y.
      */
-    getWCSFromImagePos = (posList: Point2D[]): WCSPoint2D[] => {
-        return posList.map(p => getFormattedWCSPoint(this.wcsInfoForTransformation, p)).filter((point): point is WCSPoint2D => point !== null);
+    getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | Point2D)[] => {
+        return posList.map(p => {
+            const point = getFormattedWCSPoint(this.wcsInfoForTransformation, p);
+            return point && !isAstBadWCSPoint(point) ? point : {x: NaN, y: NaN};
+        });
     };
 
     public getRegion = (regionId: number): RegionStore | undefined => {

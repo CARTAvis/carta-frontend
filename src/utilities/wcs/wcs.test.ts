@@ -46,7 +46,8 @@ import {
     convertToNativeWCS,
     getDefaultWcsFormats,
     getPixelValueFromWCS,
-    getSwappedDirAxisInfo
+    getSwappedDirAxisInfo,
+    isAstBadWCSPoint
 } from "./wcs";
 
 describe("spectral WCS conversion helpers", () => {
@@ -224,5 +225,15 @@ describe("getPixelValueFromWCS", () => {
     ])("returns null when AST returns %s, as for a point outside the projection", (_description, point) => {
         (AST.transformPoint as Mock).mockReturnValue(point);
         expect(getPixelValueFromWCS(astTransform, {x: "89", y: "22"})).toBeNull();
+    });
+});
+
+describe("isAstBadWCSPoint", () => {
+    test.each([
+        [{x: "269.1", y: "-22.0"}, false],
+        [{x: "<bad>", y: "<bad>"}, true],
+        [{x: "269.1", y: "<bad>"}, true]
+    ])("returns whether %p is AST's text for a point it cannot convert", (point, isBad) => {
+        expect(isAstBadWCSPoint(point)).toBe(isBad);
     });
 });

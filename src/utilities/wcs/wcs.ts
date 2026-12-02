@@ -420,6 +420,11 @@ export function isAstBadPoint(point: Point2D) {
     return !point || isAstBad(point.x) || isAstBad(point.y);
 }
 
+/** Whether a formatted world coordinate is AST's text for a point it cannot convert, such as a pixel outside the sky. */
+export function isAstBadWCSPoint(point: WCSPoint2D) {
+    return point.x === "<bad>" || point.y === "<bad>";
+}
+
 export function getApproximateEllipsePoints(astTransform: AST.FrameSet, centerReferenceImage: Point2D, radA: number, radB: number, rotation: number, targetVertexCount: number): Point2D[] {
     const dTheta = (2.0 * Math.PI) / targetVertexCount;
     const xCoords = new Float64Array(targetVertexCount);
