@@ -533,13 +533,16 @@ describe("AppStore.saveWorkspace", () => {
             expect(get).not.toHaveBeenCalled();
         });
 
-        test("saves workspaces to a server that accepts changes when the backend does not write files", () => {
+        test("saves workspaces to a server that accepts changes when the backend does not write files", async () => {
             // A controller keeps the workspaces, and the backend that it starts may be in read-only mode.
             runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY | CARTA.ServerFeatureFlags.SCRIPTING));
+            const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockResolvedValue({data: {success: true}});
 
             expect(appStore.isReadOnly).toBe(true);
             expect(appStore.isWorkspaceStorageReadOnly).toBe(false);
             expect(appStore.workspaceSaveBlocker).toBeUndefined();
+            await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(true);
+            expect(put).toHaveBeenCalledTimes(1);
         });
 
         test("says that the server is read-only when it refuses a save with 400 and no message", async () => {

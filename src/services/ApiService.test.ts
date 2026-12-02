@@ -63,8 +63,10 @@ describe("ApiService.isUserDataOnServer and isUserDataReadOnly", () => {
         [{apiAddress: "/api", database: "none"}, false, false],
         [{apiAddress: "/api", database: "readOnly"}, true, true],
         [{apiAddress: "/api", database: "readWrite"}, true, false],
-        [{database: "readWrite"}, false, false]
-    ] as [RuntimeConfig, boolean, boolean][])("for the runtime config %p are %p and %p", (runtimeConfig, isOnServer, isReadOnly) => {
+        [{database: "readWrite"}, false, false],
+        // A value that the frontend does not know counts as no database.
+        [{apiAddress: "/api", database: "readonly"}, false, false]
+    ] as unknown as [RuntimeConfig, boolean, boolean][])("for the runtime config %p are %p and %p", (runtimeConfig, isOnServer, isReadOnly) => {
         ApiService.runtimeConfig = runtimeConfig;
         expect(ApiService.isUserDataOnServer).toBe(isOnServer);
         expect(ApiService.isUserDataReadOnly).toBe(isReadOnly);
