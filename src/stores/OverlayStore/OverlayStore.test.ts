@@ -347,6 +347,7 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         expect(overlay.numbers.hasCustomFormat).toBe(false);
 
         // In AUTO, the formats are kept with the system that AUTO showed. Without that system, they follow the system of this session.
+        mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
         overlay.global.setDefaultSystem(SystemType.Galactic);
         overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.HMS, formatY: NumberFormatType.DMS}});
         expect([overlay.global.explicitSystem, overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([SystemType.FK5, true, NumberFormatType.HMS]);
@@ -356,14 +357,20 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.WCS_OVERLAY_WCS_TYPE));
     });
 
-    test("saves the system that AUTO shows, with its equinox and epoch, only when an image has world coordinates", () => {
+    test("saves the system that AUTO shows, with its equinox and epoch, only when an open image has world coordinates", () => {
         const overlay = createOverlay();
         overlay.global.setDefaultSystem(SystemType.FK4);
         overlay.global.setDefaultEquinox("1950.0");
         overlay.global.setDefaultEpoch("B1950.0");
+        mockAppStore.frames = [{isValidWcs: true}];
         expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
 
+        // The overlay keeps the system of an earlier image when only a PV image is open.
         overlay.global.setValidWcs(true);
+        mockAppStore.frames = [{isValidWcs: false}];
+        expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
+
+        mockAppStore.frames = [{isValidWcs: false}, {isValidWcs: true}];
         const global = overlay.toConfig().global;
         expect(global).toMatchObject({defaultSystem: SystemType.FK4, defaultEquinox: "1950.0", defaultEpoch: "B1950.0"});
         const validateWidget = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/layout-carta-widget", definitions: WORKSPACE_SCHEMA.definitions});
@@ -378,7 +385,7 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
     });
 
     test("shows the system that AUTO showed in the workspace, whichever image was loaded last, and sets it on the WCS of each image", () => {
-        const frame = {updateWcsSystem: rs.fn()};
+        const frame = {isValidWcs: true, updateWcsSystem: rs.fn()};
         mockAppStore.frames = [frame];
         const overlay = createOverlay();
         overlay.global.setValidWcs(true);
@@ -397,14 +404,21 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         expect([overlay.global.explicitSystem, overlay.global.defaultEquinox]).toEqual([SystemType.FK5, "B1950.0"]);
     });
 
-    test("keeps the system of the images when no image has world coordinates or the workspace saved no valid system", () => {
+    test("keeps the system of the images when no open image has world coordinates or the workspace saved no valid system", () => {
         const overlay = createOverlay();
         overlay.global.setDefaultSystem(SystemType.ICRS);
+        mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
 
         overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}});
         expect(overlay.global.defaultSystem).toBe(SystemType.ICRS);
 
+        // Only a PV image is open. The overlay still has the system of an earlier image.
         overlay.global.setValidWcs(true);
+        mockAppStore.frames = [{isValidWcs: false, updateWcsSystem: rs.fn()}];
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}});
+        expect(overlay.global.defaultSystem).toBe(SystemType.ICRS);
+
+        mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
         overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.Image}});
         expect(overlay.global.explicitSystem).toBe(SystemType.ICRS);
     });

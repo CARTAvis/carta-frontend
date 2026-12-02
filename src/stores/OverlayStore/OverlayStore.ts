@@ -52,6 +52,14 @@ function isEquinox(value: unknown): value is string {
     return typeof value === "string" && /^[BJ]?\d+(\.\d+)?$/.test(value);
 }
 
+/**
+ * Returns whether an open image has world coordinates. The overlay keeps the system of the last image
+ * with world coordinates, also after that image is closed, or when only a PV image is open.
+ */
+function hasImageWithWcs(): boolean {
+    return AppStore.Instance.frames.some(frame => frame?.isValidWcs);
+}
+
 function isFontSize(value: unknown): value is number {
     return numberIn(7, 96)(value);
 }
@@ -96,7 +104,7 @@ export interface OverlayGlobalConfig {
     system: SystemType;
     /**
      * The system that AUTO shows, with its equinox and epoch. They come from the header of the image
-     * that was loaded last. They are left out when no image has world coordinates.
+     * that was loaded last. They are left out when no open image has world coordinates.
      */
     defaultSystem?: SystemType;
     defaultEquinox?: string;
@@ -318,7 +326,7 @@ export class OverlayGlobalSettings {
 
     toConfig(): OverlayGlobalConfig {
         const config: OverlayGlobalConfig = {labelType: this.labelType, color: this.color, tolerance: this.tolerance, system: this.system};
-        if (this.isValidWcs && isSkySystem(this.defaultSystem)) {
+        if (this.isValidWcs && hasImageWithWcs() && isSkySystem(this.defaultSystem)) {
             config.defaultSystem = this.defaultSystem;
             if (isEquinox(this.defaultEquinox)) {
                 config.defaultEquinox = this.defaultEquinox;
@@ -1535,10 +1543,10 @@ export class OverlaySettings {
      * AUTO takes the system of the image loaded last. A restore can open the images in another
      * order, or fail to open one, so the image loaded last can have another system.
      *
-     * @returns whether the saved system was applied. It is not applied when no image has world coordinates.
+     * @returns whether the saved system was applied. It is not applied when no open image has world coordinates.
      */
     @action private applySavedDefaults(global: Persisted<OverlayGlobalConfig> | undefined): boolean {
-        if (!this.global.isValidWcs || !isSkySystem(global?.defaultSystem)) {
+        if (!this.global.isValidWcs || !hasImageWithWcs() || !isSkySystem(global?.defaultSystem)) {
             return false;
         }
         this.global.setDefaultSystem(global.defaultSystem);
