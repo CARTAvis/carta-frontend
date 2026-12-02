@@ -2433,10 +2433,11 @@ export class FrameStore {
      * Note: This function is used by carta-python and must not be removed.
      *
      * @param wcsList - An array of positions in WCS coordinates.
-     * @returns An array of corresponding positions in image coordinates.
+     * @returns An array of corresponding positions in image coordinates, one for each position. A position that cannot
+     * be converted, such as one outside the projection, has NaN for x and y.
      */
     getImagePosFromWCS = (wcsList: WCSPoint2D[]): Point2D[] => {
-        return wcsList.map(wcs => getPixelValueFromWCS(this.wcsInfoForTransformation, wcs)).filter((point): point is Point2D => point !== null);
+        return wcsList.map(wcs => getPixelValueFromWCS(this.wcsInfoForTransformation, wcs) ?? {x: NaN, y: NaN});
     };
 
     /**

@@ -7,7 +7,9 @@ rs.mock("ast_wrapper", () => ({
     __esModule: true,
     fonts: [],
     transformSpectralPoint: rs.fn(),
-    transformSpectralPointArray: rs.fn()
+    transformSpectralPointArray: rs.fn(),
+    getWCSValueFromFormattedString: rs.fn(),
+    transformPoint: rs.fn()
 }));
 
 rs.mock("models", () => ({
@@ -35,7 +37,17 @@ rs.mock("stores/Frame", () => ({
     CURSOR_REGION_ID: 0
 }));
 
-import {buildSwappedZWcsSettings, convertFreqMHzToSettingWCS, convertFreqMHzToSettingWCSArray, convertSettingWCSToFreqMHz, convertSettingWCSToFreqMHzArray, convertToNativeWCS, getDefaultWcsFormats, getSwappedDirAxisInfo} from "./wcs";
+import {
+    buildSwappedZWcsSettings,
+    convertFreqMHzToSettingWCS,
+    convertFreqMHzToSettingWCSArray,
+    convertSettingWCSToFreqMHz,
+    convertSettingWCSToFreqMHzArray,
+    convertToNativeWCS,
+    getDefaultWcsFormats,
+    getPixelValueFromWCS,
+    getSwappedDirAxisInfo
+} from "./wcs";
 
 describe("spectral WCS conversion helpers", () => {
     beforeEach(() => {
@@ -189,5 +201,28 @@ describe("getDefaultWcsFormats", () => {
     test("follows an explicit degrees or sexagesimal preference for any system", () => {
         expect(getDefaultWcsFormats("degrees", SystemType.ICRS)).toEqual(degrees);
         expect(getDefaultWcsFormats("sexagesimal", SystemType.Galactic)).toEqual(sexagesimal);
+    });
+});
+
+describe("getPixelValueFromWCS", () => {
+    const astTransform = 1 as unknown as AST.FrameSet;
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        (AST.getWCSValueFromFormattedString as Mock).mockReturnValue({x: 1.5, y: 0.4});
+    });
+
+    test("returns the image coordinates of a world coordinate", () => {
+        (AST.transformPoint as Mock).mockReturnValue({x: 12, y: 34});
+        expect(getPixelValueFromWCS(astTransform, {x: "89", y: "22"})).toEqual({x: 12, y: 34});
+        expect(AST.transformPoint).toHaveBeenCalledWith(astTransform, 1.5, 0.4, false);
+    });
+
+    test.each([
+        ["the bad value of AST", {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}],
+        ["NaN", {x: NaN, y: 34}]
+    ])("returns null when AST returns %s, as for a point outside the projection", (_description, point) => {
+        (AST.transformPoint as Mock).mockReturnValue(point);
+        expect(getPixelValueFromWCS(astTransform, {x: "89", y: "22"})).toBeNull();
     });
 });

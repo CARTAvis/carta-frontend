@@ -316,10 +316,17 @@ export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: 
     return null;
 }
 
+/**
+ * Converts a formatted world coordinate to image coordinates.
+ *
+ * @returns null when there is no transform, or when AST cannot convert the point. For example, a SIN projection
+ * cannot show the far side of the sky. AST then returns -Number.MAX_VALUE, which `isFinite` does not catch.
+ */
 export function getPixelValueFromWCS(astTransform: AST.FrameSet, formattedWCSPoint: WCSPoint2D): Point2D | null {
     if (astTransform) {
         const pointWCS = AST.getWCSValueFromFormattedString(astTransform, formattedWCSPoint);
-        return transformPoint(astTransform, pointWCS, false);
+        const point = transformPoint(astTransform, pointWCS, false);
+        return isAstBadPoint(point) ? null : point;
     }
     return null;
 }
