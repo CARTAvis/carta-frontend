@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, jest, test} from "@jest/globals";
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
@@ -20,18 +20,18 @@ function createRenderConfig() {
         get cubeHistogramProgress() {
             return state.cubeHistogramProgress;
         },
-        applyConfig: jest.fn((config: {useCubeHistogram?: boolean}) => runInAction(() => (state.isUsingCubeHistogram = config.useCubeHistogram ?? false))),
-        updateSiblings: jest.fn(),
-        setStokesIndex: jest.fn(),
-        awaitCompleteCubeHistogram: jest.fn(),
-        keepRangeWithoutCubeHistogram: jest.fn(),
+        applyConfig: rs.fn((config: {useCubeHistogram?: boolean}) => runInAction(() => (state.isUsingCubeHistogram = config.useCubeHistogram ?? false))),
+        updateSiblings: rs.fn(),
+        setStokesIndex: rs.fn(),
+        awaitCompleteCubeHistogram: rs.fn(),
+        keepRangeWithoutCubeHistogram: rs.fn(),
         /** Report the progress of the cube histogram, as the messages from the backend do. */
         reportCubeHistogramProgress: (progress: number) => runInAction(() => (state.cubeHistogramProgress = progress))
     };
 }
 
 /** The ID that the backend gives a restored region. It is a new ID, not related to the saved ID. */
-const RegisterRegion = jest.fn((savedRegionId: number): Promise<number | undefined> => Promise.resolve(savedRegionId + 100));
+const RegisterRegion = rs.fn((savedRegionId: number): Promise<number | undefined> => Promise.resolve(savedRegionId + 100));
 
 /** The properties that a test sets on every image that the restorer opens, such as whether the image has a beam or supports a rest frame. */
 let frameOverrides: Record<string, unknown> = {};
@@ -44,9 +44,9 @@ function createFrame(fileId: number) {
         isAxisZoomable: false,
         zoomLevel: 1,
         spatialReference: undefined,
-        setCursorPosition: jest.fn(),
-        updateCursorRegion: jest.fn(),
-        setChannels: jest.fn((_channel: number, stokes: number) => {
+        setCursorPosition: rs.fn(),
+        updateCursorRegion: rs.fn(),
+        setChannels: rs.fn((_channel: number, stokes: number) => {
             frame.requiredPolarizationIndex = stokes;
         }),
         requiredPolarizationIndex: 0,
@@ -55,40 +55,40 @@ function createFrame(fileId: number) {
             {value: "Qz", label: "Q"}
         ],
         renderConfig: createRenderConfig(),
-        contourConfig: {applyConfig: jest.fn()},
-        vectorOverlayConfig: {applyConfig: jest.fn()},
-        applyContours: jest.fn(),
-        applyVectorOverlay: jest.fn(),
+        contourConfig: {applyConfig: rs.fn()},
+        vectorOverlayConfig: {applyConfig: rs.fn()},
+        applyContours: rs.fn(),
+        applyVectorOverlay: rs.fn(),
         headerUnit: "Jy/beam",
         intensityConfig: {nativeIntensityUnit: "Jy/beam"},
-        setSpectralCoordinate: jest.fn((coordinate: string, _shouldAlignSiblings?: boolean) => coordinate !== "Unsupported"),
-        setSpectralCoordinateSecondary: jest.fn((coordinate: string, _shouldAlignSiblings?: boolean) => coordinate !== "Unsupported"),
-        setSpectralSystem: jest.fn((system: string, _shouldAlignSiblings?: boolean) => system !== "Unsupported"),
-        setIntensityUnit: jest.fn(),
-        restFreqStore: {setCustomUnit: jest.fn(), setCustomVal: jest.fn()},
+        setSpectralCoordinate: rs.fn((coordinate: string, _shouldAlignSiblings?: boolean) => coordinate !== "Unsupported"),
+        setSpectralCoordinateSecondary: rs.fn((coordinate: string, _shouldAlignSiblings?: boolean) => coordinate !== "Unsupported"),
+        setSpectralSystem: rs.fn((system: string, _shouldAlignSiblings?: boolean) => system !== "Unsupported"),
+        setIntensityUnit: rs.fn(),
+        restFreqStore: {setCustomUnit: rs.fn(), setCustomVal: rs.fn()},
         isRestFrameSupported: true,
-        setRestFrameShiftMode: jest.fn(),
-        setRestFrameVelocityConvention: jest.fn(),
-        setRestFrameRedshift: jest.fn(),
-        setRestFrameEnabled: jest.fn(),
+        setRestFrameShiftMode: rs.fn(),
+        setRestFrameVelocityConvention: rs.fn(),
+        setRestFrameRedshift: rs.fn(),
+        setRestFrameEnabled: rs.fn(),
         beamProperties: {},
-        overlayBeamSettings: {setVisible: jest.fn(), setColor: jest.fn(), setType: jest.fn(), setWidth: jest.fn(), setShiftX: jest.fn(), setShiftY: jest.fn()},
+        overlayBeamSettings: {setVisible: rs.fn(), setColor: rs.fn(), setType: rs.fn(), setWidth: rs.fn(), setShiftX: rs.fn(), setShiftY: rs.fn()},
         isPVImage: false,
         isSwappedZ: false,
         isUVImage: false,
         isOffsetCoord: false,
-        setOffsetCenter: jest.fn((x: number, y: number) => isFinite(x) && isFinite(y)),
-        setSkyRefIs: jest.fn(),
-        toggleOffsetCoord: jest.fn(),
+        setOffsetCenter: rs.fn((x: number, y: number) => isFinite(x) && isFinite(y)),
+        setSkyRefIs: rs.fn(),
+        toggleOffsetCoord: rs.fn(),
         regionSet: {
-            setNewRegionType: jest.fn(),
-            setMode: jest.fn(),
-            addExistingRegionAsync: jest.fn(async (points: unknown) => {
+            setNewRegionType: rs.fn(),
+            setMode: rs.fn(),
+            addExistingRegionAsync: rs.fn(async (points: unknown) => {
                 const regionId = await RegisterRegion(savedRegionIdOf(points));
-                return regionId === undefined ? undefined : {regionId, setLocked: jest.fn(), setLineRegionSampleWidth: jest.fn(), setCoordinate: jest.fn(), setOpacity: jest.fn(), setDashLength: jest.fn()};
+                return regionId === undefined ? undefined : {regionId, setLocked: rs.fn(), setLineRegionSampleWidth: rs.fn(), setCoordinate: rs.fn(), setOpacity: rs.fn(), setDashLength: rs.fn()};
             }),
-            selectSingleRegion: jest.fn(),
-            setSelectionByIds: jest.fn()
+            selectSingleRegion: rs.fn(),
+            setSelectionByIds: rs.fn()
         },
         ...frameOverrides
     };
@@ -117,122 +117,122 @@ function createSession() {
             get matchingRowCount() {
                 return profileStore.catalogInfo.dataSize;
             },
-            getOriginIndices: jest.fn((indices: number[]) => indices)
+            getOriginIndices: rs.fn((indices: number[]) => indices)
         },
         selectedPointIndices: [] as number[],
-        setSelectedPointIndices: jest.fn(),
-        setCatalogCoordinateSystem: jest.fn(),
-        applyTableConfig: jest.fn(() => calls.push("applyTableConfig")),
-        ensureColumnsRequested: jest.fn()
+        setSelectedPointIndices: rs.fn(),
+        setCatalogCoordinateSystem: rs.fn(),
+        applyTableConfig: rs.fn(() => calls.push("applyTableConfig")),
+        ensureColumnsRequested: rs.fn()
     };
     const displayStore = {
-        applyConfig: jest.fn((): {success: boolean; errors: string[]} => {
+        applyConfig: rs.fn((): {success: boolean; errors: string[]} => {
             calls.push("applyDisplayConfig");
             return {success: true, errors: []};
         }),
-        setShowSelectedData: jest.fn()
+        setShowSelectedData: rs.fn()
     };
 
     const appStore = {
-        logStore: {setLevel: jest.fn(), setHiddenTags: jest.fn()},
-        animatorStore: {stopAnimation: jest.fn(), minFrameRate: 1, maxFrameRate: 15, minStep: 1, maxStep: 50, setFrameRate: jest.fn(), setStep: jest.fn(), setPlayMode: jest.fn(), setAnimationMode: jest.fn(), setNumericInputType: jest.fn()},
-        tileService: {clearRequestQueue: jest.fn()},
-        removeAllFrames: jest.fn(),
+        logStore: {setLevel: rs.fn(), setHiddenTags: rs.fn()},
+        animatorStore: {stopAnimation: rs.fn(), minFrameRate: 1, maxFrameRate: 15, minStep: 1, maxStep: 50, setFrameRate: rs.fn(), setStep: rs.fn(), setPlayMode: rs.fn(), setAnimationMode: rs.fn(), setNumericInputType: rs.fn()},
+        tileService: {clearRequestQueue: rs.fn()},
+        removeAllFrames: rs.fn(),
         /** The images the session currently holds, in the order they were opened. */
         frames: [] as ReturnType<typeof createFrame>[],
-        appendFile: jest.fn(() => {
+        appendFile: rs.fn(() => {
             const frame = createFrame(++nextFileId);
             frames.set(frame.frameInfo.fileId, frame);
             appStore.frames.push(frame);
             return Promise.resolve(frame);
         }),
-        closeFile: jest.fn((frame: ReturnType<typeof createFrame>, _shouldConfirmClose?: boolean) => {
+        closeFile: rs.fn((frame: ReturnType<typeof createFrame>, _shouldConfirmClose?: boolean) => {
             appStore.frames = appStore.frames.filter(f => f !== frame);
         }),
-        appendConcatFile: jest.fn(),
-        appendCatalog: jest.fn(() => {
+        appendConcatFile: rs.fn(),
+        appendCatalog: rs.fn(() => {
             calls.push("appendCatalog");
             return Promise.resolve(10);
         }),
-        getFrame: jest.fn((fileId: number) => frames.get(fileId)),
-        requestCubeHistogram: jest.fn((_fileId?: number, _coordinate?: string) => {
+        getFrame: rs.fn((fileId: number) => frames.get(fileId)),
+        requestCubeHistogram: rs.fn((_fileId?: number, _coordinate?: string) => {
             calls.push("requestCubeHistogram");
         }),
-        cancelCubeHistogramRequest: jest.fn(),
-        setWorkspaceLoadingStep: jest.fn(),
+        cancelCubeHistogramRequest: rs.fn(),
+        setWorkspaceLoadingStep: rs.fn(),
         frameMap: frames,
-        setSpatialReference: jest.fn((frame: unknown) => {
+        setSpatialReference: rs.fn((frame: unknown) => {
             appStore.spatialReference = frame as never;
         }),
-        setSpectralReference: jest.fn((frame: unknown) => {
+        setSpectralReference: rs.fn((frame: unknown) => {
             appStore.spectralReference = frame as never;
         }),
-        setRasterScalingReference: jest.fn((frame: unknown) => {
+        setRasterScalingReference: rs.fn((frame: unknown) => {
             appStore.rasterScalingReference = frame as never;
         }),
         spectralMatchingType: "VRAD",
-        setSpectralMatchingType: jest.fn((type: string) => {
+        setSpectralMatchingType: rs.fn((type: string) => {
             appStore.spectralMatchingType = type;
         }),
-        setSpatialMatchingEnabled: jest.fn(),
-        setSpectralMatchingEnabled: jest.fn(),
-        setRasterScalingMatchingEnabled: jest.fn(),
-        setTimeSeriesMember: jest.fn(),
+        setSpatialMatchingEnabled: rs.fn(),
+        setSpectralMatchingEnabled: rs.fn(),
+        setRasterScalingMatchingEnabled: rs.fn(),
+        setTimeSeriesMember: rs.fn(),
         activeFrame: undefined as ReturnType<typeof createFrame> | undefined,
         activeImage: undefined as unknown,
-        setContourDataSourceUnlocked: jest.fn(),
+        setContourDataSourceUnlocked: rs.fn(),
         isFrameLockedToContour: true,
-        toggleFrameContourLock: jest.fn(),
-        setCursorFrozen: jest.fn(),
+        toggleFrameContourLock: rs.fn(),
+        setCursorFrozen: rs.fn(),
         isCursorMirrored: false,
-        toggleCursorMirror: jest.fn(),
-        setToolbarExpanded: jest.fn(),
-        updateActiveLayer: jest.fn(),
-        dialogStore: {dialogVisible: new Map([["vector-dialog", true]]), showDialog: jest.fn(), hideDialog: jest.fn(), setDialogGeometry: jest.fn(), selectTab: jest.fn(), resetPlaceAndTab: jest.fn(), applyUnappliedSettings: jest.fn()},
-        updateActiveImageByFrame: jest.fn((frame: ReturnType<typeof createFrame>) => {
+        toggleCursorMirror: rs.fn(),
+        setToolbarExpanded: rs.fn(),
+        updateActiveLayer: rs.fn(),
+        dialogStore: {dialogVisible: new Map([["vector-dialog", true]]), showDialog: rs.fn(), hideDialog: rs.fn(), setDialogGeometry: rs.fn(), selectTab: rs.fn(), resetPlaceAndTab: rs.fn(), applyUnappliedSettings: rs.fn()},
+        updateActiveImageByFrame: rs.fn((frame: ReturnType<typeof createFrame>) => {
             appStore.activeFrame = frame;
             appStore.activeImage = {type: ImageType.FRAME, store: frame};
         }),
-        updateActiveImage: jest.fn((image: unknown) => {
+        updateActiveImage: rs.fn((image: unknown) => {
             appStore.activeImage = image;
         }),
-        reorderFrame: jest.fn(),
+        reorderFrame: rs.fn(),
         spatialReference: undefined,
         spectralReference: undefined,
         rasterScalingReference: undefined,
         preferenceStore: {regionColor: "#ffffff", regionLineWidth: 2, regionDashLength: 0},
-        imageViewConfigStore: {createColorBlending: jest.fn(), imageNum: 1},
+        imageViewConfigStore: {createColorBlending: rs.fn(), imageNum: 1},
         catalogStore: {
-            close: jest.fn(),
-            interruptRequests: jest.fn(),
-            failRequest: jest.fn(),
+            close: rs.fn(),
+            interruptRequests: rs.fn(),
+            failRequest: rs.fn(),
             catalogProfileStores: new Map<number, unknown>([[10, profileStore]]),
-            getCatalogDisplayStore: jest.fn(() => displayStore),
-            restoreCatalogFromWorkspace: jest.fn((_catalogFileId?: number, _options?: unknown): Promise<{success: boolean; didStart: boolean; message?: string}> => {
+            getCatalogDisplayStore: rs.fn(() => displayStore),
+            restoreCatalogFromWorkspace: rs.fn((_catalogFileId?: number, _options?: unknown): Promise<{success: boolean; didStart: boolean; message?: string}> => {
                 calls.push("restoreCatalogRows");
                 return Promise.resolve({success: true, didStart: true});
             }),
-            widgetBindings: {restore: jest.fn((_catalogWidgets?: unknown, _catalogs?: unknown, _catalogIds?: Map<number, number>): unknown[] => [])}
+            widgetBindings: {restore: rs.fn((_catalogWidgets?: unknown, _catalogs?: unknown, _catalogIds?: Map<number, number>): unknown[] => [])}
         },
         widgetsStore: {
             catalogWidgets: new Map(),
             catalogPlotWidgets: new Map(),
             pvGeneratorWidgets: new Map<string, unknown>(),
             floatingWidgets: [] as unknown[],
-            restorePlotWidgetBindings: jest.fn((_plotWidgets?: unknown, _ids?: unknown): unknown[] => []),
-            restorePlotWidgets: jest.fn((_plotWidgets?: unknown, _ids?: unknown): unknown[] => []),
-            restorePlotWidgetViews: jest.fn((_plotWidgets?: unknown): void => undefined),
-            restorePlotWidgetResults: jest.fn((_plotWidgets?: unknown): Promise<unknown[]> => Promise.resolve([]))
+            restorePlotWidgetBindings: rs.fn((_plotWidgets?: unknown, _ids?: unknown): unknown[] => []),
+            restorePlotWidgets: rs.fn((_plotWidgets?: unknown, _ids?: unknown): unknown[] => []),
+            restorePlotWidgetViews: rs.fn((_plotWidgets?: unknown): void => undefined),
+            restorePlotWidgetResults: rs.fn((_plotWidgets?: unknown): Promise<unknown[]> => Promise.resolve([]))
         },
         layoutStore: {
-            applyLayoutConfig: jest.fn((_layout?: unknown) => {
+            applyLayoutConfig: rs.fn((_layout?: unknown) => {
                 calls.push("applyLayout");
                 return true;
             })
         }
     };
 
-    jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
     return {appStore, calls, profileStore, displayStore};
 }
 
@@ -282,7 +282,7 @@ function createWorkspace(overrides: Partial<Workspace> = {}): Workspace {
 
 describe("WorkspaceRestorer", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         frameOverrides = {};
     });
 
@@ -296,7 +296,7 @@ describe("WorkspaceRestorer", () => {
     test("applies the animator settings, and the channels that it plays of an image, keeping the defaults of values that are not valid", async () => {
         const {appStore} = createSession();
         appStore.appendFile.mockImplementationOnce(() => {
-            const frame = {...createFrame(1), frameInfo: {fileId: 1, fileInfoExtended: {depth: 10}}, setAnimationRange: jest.fn()};
+            const frame = {...createFrame(1), frameInfo: {fileId: 1, fileInfoExtended: {depth: 10}}, setAnimationRange: rs.fn()};
             appStore.frameMap.set(1, frame as never);
             appStore.frames.push(frame as never);
             return Promise.resolve(frame as never);
@@ -365,7 +365,7 @@ describe("WorkspaceRestorer", () => {
 
         // The opener has turned code snippets off. The restore turns them on for this session only.
         appStore.dialogStore.showDialog.mockClear();
-        const setCodeSnippetsEnabledForSession = jest.fn();
+        const setCodeSnippetsEnabledForSession = rs.fn();
         Object.assign(appStore, {preferenceStore: {...appStore.preferenceStore, areCodeSnippetsShown: false, setCodeSnippetsEnabledForSession}});
         const offProblems = await restore(createWorkspace({openDialogs: ["snippet-dialog"], dialogSettings: {snippet: {name: "Open a file"}}}));
         expect(setCodeSnippetsEnabledForSession).toHaveBeenCalledWith(true);
@@ -383,9 +383,9 @@ describe("WorkspaceRestorer", () => {
         const dialogStore = appStore.dialogStore as any;
         const calls: string[] = [];
         dialogStore.dialogVisible = new Map([["file-info-dialog", true]]);
-        dialogStore.hideDialog = jest.fn((id: string) => calls.push(`hide ${id}`));
-        dialogStore.setFileInfoSearchString = jest.fn((text?: string) => calls.push(`search ${text}`));
-        dialogStore.showDialog = jest.fn((id: string) => calls.push(`show ${id}`));
+        dialogStore.hideDialog = rs.fn((id: string) => calls.push(`hide ${id}`));
+        dialogStore.setFileInfoSearchString = rs.fn((text?: string) => calls.push(`search ${text}`));
+        dialogStore.showDialog = rs.fn((id: string) => calls.push(`show ${id}`));
 
         await restore(createWorkspace({openDialogs: ["file-info-dialog"], dialogs: {"file-info-dialog": {tab: "image-header", search: "CRVAL"}}}));
 
@@ -398,7 +398,7 @@ describe("WorkspaceRestorer", () => {
         ["stats-0", "catalog-plot-component-0", "histogram-0"].forEach(id => zIndexManager.assignIndex(id));
         const dialogStore = appStore.dialogStore as any;
         dialogStore.dialogVisible = new Map();
-        dialogStore.showDialog = jest.fn((id: string) => {
+        dialogStore.showDialog = rs.fn((id: string) => {
             dialogStore.dialogVisible.set(id, true);
             zIndexManager.assignIndex(id);
         });
@@ -471,12 +471,12 @@ describe("WorkspaceRestorer", () => {
 
     test("opens the saved settings panels where they were, closes the other floating settings panels, and reports a panel whose widget was not restored", async () => {
         const {appStore} = createSession();
-        const config = {type: "floating-settings", id: "new", parentId: "spectral-profiler-1", setDefaultPosition: jest.fn(), setDefaultSize: jest.fn()};
+        const config = {type: "floating-settings", id: "new", parentId: "spectral-profiler-1", setDefaultPosition: rs.fn(), setDefaultSize: rs.fn()};
         const widgetsStore = appStore.widgetsStore as any;
         widgetsStore.floatingWidgets = [{type: "floating-settings", id: "old", parentId: "histogram-0"}];
-        widgetsStore.removeFloatingWidget = jest.fn((id: string) => (widgetsStore.floatingWidgets = widgetsStore.floatingWidgets.filter((w: {id: string}) => w.id !== id)));
-        widgetsStore.layoutIdOf = jest.fn((_type: string, id: string) => (id === "spectral-profiler-3" ? "spectral-profiler-1" : undefined));
-        widgetsStore.createFloatingSettingsWidget = jest.fn(() => widgetsStore.floatingWidgets.push(config));
+        widgetsStore.removeFloatingWidget = rs.fn((id: string) => (widgetsStore.floatingWidgets = widgetsStore.floatingWidgets.filter((w: {id: string}) => w.id !== id)));
+        widgetsStore.layoutIdOf = rs.fn((_type: string, id: string) => (id === "spectral-profiler-3" ? "spectral-profiler-1" : undefined));
+        widgetsStore.createFloatingSettingsWidget = rs.fn(() => widgetsStore.floatingWidgets.push(config));
 
         const problems = await restore(
             createWorkspace({
@@ -502,10 +502,10 @@ describe("WorkspaceRestorer", () => {
         // The layout opened the floating widgets. A catalog plot is stacked by its component ID.
         widgetsStore.floatingWidgets = [{id: "pv-generator-0"}, {id: "catalog-plot-0", componentId: "catalog-plot-component-0"}];
         ["pv-generator-0", "catalog-plot-component-0"].forEach(id => zIndexManager.assignIndex(id));
-        widgetsStore.removeFloatingWidget = jest.fn();
-        widgetsStore.layoutIdOf = jest.fn((_type: string, id: string) => id);
-        widgetsStore.createFloatingSettingsWidget = jest.fn((_title: string, parentId: string) => {
-            widgetsStore.floatingWidgets.push({type: "floating-settings", id: `${parentId}-settings`, parentId, setDefaultPosition: jest.fn(), setDefaultSize: jest.fn()});
+        widgetsStore.removeFloatingWidget = rs.fn();
+        widgetsStore.layoutIdOf = rs.fn((_type: string, id: string) => id);
+        widgetsStore.createFloatingSettingsWidget = rs.fn((_title: string, parentId: string) => {
+            widgetsStore.floatingWidgets.push({type: "floating-settings", id: `${parentId}-settings`, parentId, setDefaultPosition: rs.fn(), setDefaultSize: rs.fn()});
             zIndexManager.assignIndex(`${parentId}-settings`);
         });
 
@@ -622,10 +622,10 @@ describe("WorkspaceRestorer", () => {
         createSession();
         const source: WorkspaceCatalogQuerySource = {type: "simbad", center: {x: 12.5, y: -30.25}, system: CatalogSystemType.ICRS, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 500};
         const configStore = CatalogOnlineQueryConfigStore.Instance;
-        const setDatabase = jest.spyOn(configStore, "setCatalogDB");
-        const setRadius = jest.spyOn(configStore, "setSearchRadius");
-        const updateCenter = jest.spyOn(configStore, "updateCenterPixelCoord");
-        const load = jest.spyOn(CatalogApiService.Instance, "loadSimbadCatalog").mockResolvedValue({fileId: 10, dataSize: 5});
+        const setDatabase = rs.spyOn(configStore, "setCatalogDB");
+        const setRadius = rs.spyOn(configStore, "setSearchRadius");
+        const updateCenter = rs.spyOn(configStore, "updateCenterPixelCoord");
+        const load = rs.spyOn(CatalogApiService.Instance, "loadSimbadCatalog").mockResolvedValue({fileId: 10, dataSize: 5});
 
         expect(await restore(createWorkspace({catalogs: [{id: 1, source, associatedImageId: 1}]}))).toEqual([]);
 
@@ -638,7 +638,7 @@ describe("WorkspaceRestorer", () => {
     test("loads a saved VizieR table through its source and reports one without a table", async () => {
         createSession();
         const source: WorkspaceCatalogQuerySource = {type: "vizier", center: {x: 12.5, y: -30.25}, system: CatalogSystemType.FK5, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 500, table: "I/355/gaiadr3"};
-        const load = jest.spyOn(CatalogApiService.Instance, "loadVizierCatalogs").mockResolvedValue([10]);
+        const load = rs.spyOn(CatalogApiService.Instance, "loadVizierCatalogs").mockResolvedValue([10]);
 
         expect(await restore(createWorkspace({catalogs: [{id: 1, source, associatedImageId: 1}]}))).toEqual([]);
         expect(load).toHaveBeenCalledWith(source, ["I/355/gaiadr3"], 1);
@@ -720,15 +720,15 @@ describe("WorkspaceRestorer", () => {
         const colorBlending = {
             id: 0,
             selectedFrames: [],
-            deleteSelectedFrame: jest.fn(),
-            setAlpha: jest.fn(),
-            addSelectedFrame: jest.fn(),
+            deleteSelectedFrame: rs.fn(),
+            setAlpha: rs.fn(),
+            addSelectedFrame: rs.fn(),
             isRasterVisible: true,
             isContourVisible: true,
             isVectorOverlayVisible: true,
-            toggleRasterVisible: jest.fn(),
-            toggleContourVisible: jest.fn(),
-            toggleVectorOverlayVisible: jest.fn()
+            toggleRasterVisible: rs.fn(),
+            toggleContourVisible: rs.fn(),
+            toggleVectorOverlayVisible: rs.fn()
         };
         appStore.imageViewConfigStore.createColorBlending.mockImplementation(() => colorBlending);
 
@@ -780,7 +780,7 @@ describe("WorkspaceRestorer", () => {
 
     test("shows the saved image on the Beam tab after the image in front is chosen", async () => {
         const {appStore} = createSession();
-        const setSelectedFrame = jest.fn();
+        const setSelectedFrame = rs.fn();
         Object.assign(appStore, {overlaySettings: {...(appStore as any).overlaySettings, beam: {setSelectedFrame}}});
 
         await restore(createWorkspace({files: [IMAGE, {id: 2, source: {type: "file", filename: "other.fits"}}], beamSettingsImageId: 2}));
@@ -824,7 +824,7 @@ describe("WorkspaceRestorer", () => {
         appStore.imageViewConfigStore.createColorBlending.mockImplementation(() => {
             const colorBlending = colorBlendings.shift();
             appStore.activeImage = {type: ImageType.COLOR_BLENDING, store: colorBlending};
-            return {...colorBlending, selectedFrames: [], deleteSelectedFrame: jest.fn(), setAlpha: jest.fn(), addSelectedFrame: jest.fn()};
+            return {...colorBlending, selectedFrames: [], deleteSelectedFrame: rs.fn(), setAlpha: rs.fn(), addSelectedFrame: rs.fn()};
         });
 
         await restore(
@@ -981,7 +981,7 @@ describe("WorkspaceRestorer", () => {
 
     test("gives up on an online query that is still on its way", async () => {
         createSession();
-        const cancelPendingQueries = jest.spyOn(CatalogApiService.Instance, "cancelPendingQueries").mockImplementation(jest.fn());
+        const cancelPendingQueries = rs.spyOn(CatalogApiService.Instance, "cancelPendingQueries").mockImplementation(rs.fn());
 
         await restore(createWorkspace());
 
@@ -1142,7 +1142,7 @@ describe("WorkspaceRestorer", () => {
 
     test("says what kind of thing each report is about, and which one", async () => {
         const {appStore} = createSession();
-        appStore.appendFile = jest.fn(() => Promise.resolve(undefined));
+        appStore.appendFile = rs.fn(() => Promise.resolve(undefined));
         appStore.layoutStore.applyLayoutConfig.mockReturnValue(false);
 
         const issues = await restoreIssues(createWorkspace({catalogs: [CATALOG], layout: {...LAYOUT, docked: {type: "row", content: []}}}));
@@ -1373,7 +1373,7 @@ describe("WorkspaceRestorer", () => {
                 })
             );
 
-            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setLineRegionSampleWidth: jest.Mock}[];
+            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setLineRegionSampleWidth: Mock}[];
             expect(restoredRegions.map(restoredRegion => restoredRegion.setLineRegionSampleWidth.mock.calls)).toEqual([[[7]], []]);
         });
 
@@ -1382,7 +1382,7 @@ describe("WorkspaceRestorer", () => {
             const workspace = createWorkspace({files: [{...IMAGE, regionsSet: {regions: [{...region(1), coordinate: "Image" as never}, {...region(2), coordinate: "World" as never}, region(3)]}}]});
 
             await restore(workspace);
-            const regionsOf = async () => (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setCoordinate: jest.Mock}[];
+            const regionsOf = async () => (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setCoordinate: Mock}[];
             expect((await regionsOf()).map(restoredRegion => restoredRegion.setCoordinate.mock.calls)).toEqual([[["Image"]], [], []]);
 
             appStore.appendFile.mockImplementationOnce(() => {
@@ -1404,7 +1404,7 @@ describe("WorkspaceRestorer", () => {
                 })
             );
 
-            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setOpacity: jest.Mock}[];
+            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setOpacity: Mock}[];
             expect(restoredRegions.map(restoredRegion => restoredRegion.setOpacity.mock.calls)).toEqual([[[0]], [[0.5]], [], []]);
         });
 
@@ -1413,7 +1413,7 @@ describe("WorkspaceRestorer", () => {
 
             await restore(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [{...region(1), dashes: []}, {...region(2), dashes: [4]}, region(3)]}}]}));
 
-            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setDashLength: jest.Mock}[];
+            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setDashLength: Mock}[];
             expect(restoredRegions.map(restoredRegion => restoredRegion.setDashLength.mock.calls)).toEqual([[[0]], [], []]);
         });
 
@@ -1431,7 +1431,7 @@ describe("WorkspaceRestorer", () => {
         const cubeImage = {...IMAGE, renderConfig: {useCubeHistogram: true, selectedPercentile: [99.5], scaleMin: [1], scaleMax: [2]}};
 
         afterEach(() => {
-            jest.useRealTimers();
+            rs.useRealTimers();
         });
 
         test("computes its cube histogram again while the catalogs open, and waits for it before the layout", async () => {
@@ -1484,11 +1484,11 @@ describe("WorkspaceRestorer", () => {
         });
 
         test("leaves no image waiting on its cube histogram once a later load has taken over without clearing the session", async () => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
             const {appStore} = createSession();
 
             const pending = restoreIssues(createWorkspace({files: [cubeImage, {...cubeImage, id: 2, stokes: 1}]}));
-            await jest.advanceTimersByTimeAsync(0);
+            await rs.advanceTimersByTimeAsync(0);
             // A later load takes over the session and then fails to fetch its workspace, so these images stay open.
             WorkspaceRestorer.claimGeneration();
             const issues = await pending;
@@ -1545,7 +1545,7 @@ describe("WorkspaceRestorer", () => {
 
         /** A session that makes generated images as the backend does: moment images come back in the order of the request. */
         function createGeneratingSession(momentsMade?: Promise<unknown>, shouldAnswerStats = true) {
-            frameOverrides = {resetMomentRequestState: jest.fn(), resetPvRequestState: jest.fn(), requestingMomentsProgress: 0.5, requestingPVProgress: 0};
+            frameOverrides = {resetMomentRequestState: rs.fn(), resetPvRequestState: rs.fn(), requestingMomentsProgress: 0.5, requestingPVProgress: 0};
             const session = createSession();
             const {appStore} = session;
             let nextFileId = 100;
@@ -1556,30 +1556,30 @@ describe("WorkspaceRestorer", () => {
                 return frame;
             };
             const generating = {
-                requestMoment: jest.fn((message: CARTA.MomentRequest.$Properties, _frame?: unknown, _isStillWanted?: () => boolean) => momentsMade ?? Promise.resolve((message.moments ?? []).map(moment => addFrame({moment})))),
-                cancelRequestingMoment: jest.fn(),
-                requestPV: jest.fn((_message: CARTA.PvRequest.$Properties, _frame: unknown, _shouldKeep: boolean) => Promise.resolve(addFrame({}))),
-                cancelRequestingPV: jest.fn(),
-                loadRemoteFile: jest.fn((_query: CARTA.RemoteFileRequest.$Properties) => Promise.resolve(addFrame({}))),
-                requestFitting: jest.fn((message: CARTA.FittingRequest.$Properties, _isStillWanted?: () => boolean) =>
+                requestMoment: rs.fn((message: CARTA.MomentRequest.$Properties, _frame?: unknown, _isStillWanted?: () => boolean) => momentsMade ?? Promise.resolve((message.moments ?? []).map(moment => addFrame({moment})))),
+                cancelRequestingMoment: rs.fn(),
+                requestPV: rs.fn((_message: CARTA.PvRequest.$Properties, _frame: unknown, _shouldKeep: boolean) => Promise.resolve(addFrame({}))),
+                cancelRequestingPV: rs.fn(),
+                loadRemoteFile: rs.fn((_query: CARTA.RemoteFileRequest.$Properties) => Promise.resolve(addFrame({}))),
+                requestFitting: rs.fn((message: CARTA.FittingRequest.$Properties, _isStillWanted?: () => boolean) =>
                     Promise.resolve([...(message.createModelImage ? [addFrame({fittingImage: "model"})] : []), ...(message.createResidualImage ? [addFrame({fittingImage: "residual"})] : [])])
                 ),
-                imageFittingStore: {setIsFitting: jest.fn(), setIsCancelling: jest.fn(), progress: 0.3},
-                backendService: {cancelRequestingFitting: jest.fn()}
+                imageFittingStore: {setIsFitting: rs.fn(), setIsCancelling: rs.fn(), progress: 0.3},
+                backendService: {cancelRequestingFitting: rs.fn()}
             };
             Object.assign(appStore, generating);
             // The backend answers a statistics request for a region with that region's statistics.
             const statsStream = new Subject<{fileId: number; regionId: number}>();
             const backend = {
                 statsStream,
-                setStatsRequirements: jest.fn((message: {fileId: number; regionId: number; statsConfigs: unknown[]}) => {
+                setStatsRequirements: rs.fn((message: {fileId: number; regionId: number; statsConfigs: unknown[]}) => {
                     if (message.statsConfigs.length && shouldAnswerStats) {
                         setTimeout(() => statsStream.next({fileId: message.fileId, regionId: message.regionId}));
                     }
                     return true;
                 })
             };
-            jest.spyOn(BackendService, "Instance", "get").mockReturnValue(backend as never);
+            rs.spyOn(BackendService, "Instance", "get").mockReturnValue(backend as never);
             return {...session, ...generating, backend};
         }
 
@@ -1722,7 +1722,7 @@ describe("WorkspaceRestorer", () => {
         });
 
         test("waits for the backend to take on the region with no time limit, until the user skips it", async () => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
             const {appStore, requestMoment, backend} = createGeneratingSession(undefined, false);
             let skipPreparing: (() => void) | undefined;
             appStore.setWorkspaceLoadingStep.mockImplementation((step: any) => {
@@ -1737,14 +1737,14 @@ describe("WorkspaceRestorer", () => {
 
             const restoring = restore(workspace);
             // Much longer than any fixed limit: the restore still waits for the backend.
-            await jest.advanceTimersByTimeAsync(10 * 60 * 1000);
+            await rs.advanceTimersByTimeAsync(10 * 60 * 1000);
             expect(skipPreparing).toBeDefined();
             expect(requestMoment).not.toHaveBeenCalled();
 
             skipPreparing?.();
-            await jest.advanceTimersByTimeAsync(0);
+            await rs.advanceTimersByTimeAsync(0);
             const problems = await restoring;
-            jest.useRealTimers();
+            rs.useRealTimers();
 
             expect(requestMoment).not.toHaveBeenCalled();
             expect(backend.setStatsRequirements.mock.calls.map(([message]) => message.statsConfigs.length)).toEqual([1, 0]);

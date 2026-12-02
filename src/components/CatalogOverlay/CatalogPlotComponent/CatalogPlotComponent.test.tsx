@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import * as GSL from "gsl_wrapper";
 import {observable, runInAction} from "mobx";
@@ -27,8 +28,8 @@ function loadCatalog(fileId: number, filename: string, workspaceCatalogId?: numb
         catalogHeader,
         catalogControlHeader,
         rows: {data: new Map(), visibleRowCount: 0, getSortedIndices: (indices: number[]) => indices},
-        get2DPlotData: jest.fn(() => ({wcsX: [], wcsY: []})),
-        get1DPlotData: jest.fn(() => ({wcsData: new Float32Array()})),
+        get2DPlotData: rs.fn(() => ({wcsX: [], wcsY: []})),
+        get1DPlotData: rs.fn(() => ({wcsData: new Float32Array()})),
         getColumnHeader: (columnName: string) => {
             const dataIndex = catalogControlHeader.get(columnName)?.dataIndex;
             return dataIndex !== undefined ? catalogHeader[dataIndex] : undefined;
@@ -48,7 +49,7 @@ describe("CatalogPlotComponent catalog selection", () => {
         // Plot widget IDs are handed out again from the start of each suite, so a component left
         // holding one here would be found by the next suite's lookups.
         CatalogStore.Instance.widgetBindings.componentIds().forEach(plotComponentId => CatalogStore.Instance.widgetBindings.closeComponent(plotComponentId));
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("updates the widget selection when a plot selection is made", () => {
@@ -57,18 +58,18 @@ describe("CatalogPlotComponent catalog selection", () => {
         const profileStore = {
             catalogInfo: {fileId: 7, fileInfo: {name: "test-catalog"}},
             selectedPointIndices: [],
-            rows: {data: new Map(), visibleRowCount: 4, getOriginIndices: jest.fn(() => [12])},
-            get2DPlotData: jest.fn(() => ({wcsX: [0, 10, 20, 30], wcsY: [0, 10, 20, 30]})),
-            setSelectedPointIndices: jest.fn()
+            rows: {data: new Map(), visibleRowCount: 4, getOriginIndices: rs.fn(() => [12])},
+            get2DPlotData: rs.fn(() => ({wcsX: [0, 10, 20, 30], wcsY: [0, 10, 20, 30]})),
+            setSelectedPointIndices: rs.fn()
         };
         const catalogDisplayStore = {
-            requestCatalogTableAutoScroll: jest.fn()
+            requestCatalogTableAutoScroll: rs.fn()
         };
         const widgetStore = {
             dragMode: DragMode.Lasso,
             xColumnName: "Fmag",
             yColumnName: "Bmag",
-            setIndicator: jest.fn(),
+            setIndicator: rs.fn(),
             plotType: CatalogPlotType.D2Scatter
         };
         catalogStore.catalogProfileStores.set(7, profileStore as any);
@@ -94,7 +95,7 @@ describe("CatalogPlotComponent catalog selection", () => {
 
     test("clears the selection when a plot selection contains no sources", () => {
         const component = new CatalogPlotComponent({id: "catalog-plot-0", docked: false} as any);
-        const onDeselect = jest.spyOn(component as any, "onDeselect").mockImplementation(() => undefined);
+        const onDeselect = rs.spyOn(component as any, "onDeselect").mockImplementation(() => undefined);
 
         component["selectCatalogPoints"]([]);
 
@@ -107,8 +108,8 @@ describe("CatalogPlotComponent catalog selection", () => {
             getChart: () => null,
             getData: () => ({bins: [], binSize: 0, binIndices: []}),
             getBorder: () => undefined,
-            setBorder: jest.fn(),
-            selectPoints: jest.fn()
+            setBorder: rs.fn(),
+            selectPoints: rs.fn()
         });
         interaction["panPreviousX"] = 10;
         interaction["hasHandledDrag"] = true;
@@ -119,9 +120,9 @@ describe("CatalogPlotComponent catalog selection", () => {
     });
 
     test("selects histogram bins when released outside the plot", () => {
-        const selectPoints = jest.fn();
+        const selectPoints = rs.fn();
         const interaction = new CatalogHistogramInteraction({
-            getChart: () => ({chartArea: {left: 0, right: 100}, canvas: {getBoundingClientRect: () => ({left: 100})}, scales: {x: {getValueForPixel: (pixel: number) => pixel}}, draw: jest.fn()}) as any,
+            getChart: () => ({chartArea: {left: 0, right: 100}, canvas: {getBoundingClientRect: () => ({left: 100})}, scales: {x: {getValueForPixel: (pixel: number) => pixel}}, draw: rs.fn()}) as any,
             getData: () => ({
                 bins: [
                     {x: 20, y: 1},
@@ -131,7 +132,7 @@ describe("CatalogPlotComponent catalog selection", () => {
                 binIndices: [[7], [8]]
             }),
             getBorder: () => undefined,
-            setBorder: jest.fn(),
+            setBorder: rs.fn(),
             selectPoints
         });
         interaction["dragStartX"] = 10;
@@ -143,12 +144,12 @@ describe("CatalogPlotComponent catalog selection", () => {
     });
 
     test("selects histogram bins on release when no mousemove was recorded", () => {
-        const selectPoints = jest.fn();
+        const selectPoints = rs.fn();
         const interaction = new CatalogHistogramInteraction({
-            getChart: () => ({chartArea: {left: 0, right: 100}, canvas: {getBoundingClientRect: () => ({left: 100})}, scales: {x: {getValueForPixel: (pixel: number) => pixel}}, draw: jest.fn()}) as any,
+            getChart: () => ({chartArea: {left: 0, right: 100}, canvas: {getBoundingClientRect: () => ({left: 100})}, scales: {x: {getValueForPixel: (pixel: number) => pixel}}, draw: rs.fn()}) as any,
             getData: () => ({bins: [{x: 20, y: 1}], binSize: 20, binIndices: [[7]]}),
             getBorder: () => undefined,
-            setBorder: jest.fn(),
+            setBorder: rs.fn(),
             selectPoints
         });
         interaction["dragStartX"] = 10;
@@ -187,7 +188,7 @@ describe("CatalogPlotComponent restored plots", () => {
         catalogStore.catalogProfileStores.clear();
         widgetsStore.catalogPlotWidgets.clear();
         WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("drops restored columns the catalog lacks, and reports them", () => {
@@ -310,31 +311,31 @@ describe("CatalogPlotComponent linear fit", () => {
         CatalogStore.Instance.widgetBindings.componentIds().forEach(plotComponentId => CatalogStore.Instance.widgetBindings.closeComponent(plotComponentId));
         CatalogStore.Instance.catalogProfileStores.delete(7);
         WidgetsStore.Instance.catalogPlotWidgets.delete("catalog-plot-0");
-        jest.clearAllMocks();
+        rs.clearAllMocks();
     });
 
     function createPlot() {
         const profileStore = {
             catalogInfo: {fileId: 7, fileInfo: {name: "test-catalog"}},
             selectedPointIndices: [],
-            rows: {data: new Map(), getSortedIndices: jest.fn((indices: number[]) => indices)},
-            get2DPlotData: jest.fn(() => ({wcsX: [1, 2, 3], wcsY: [2, 4, NaN]}))
+            rows: {data: new Map(), getSortedIndices: rs.fn((indices: number[]) => indices)},
+            get2DPlotData: rs.fn(() => ({wcsX: [1, 2, 3], wcsY: [2, 4, NaN]}))
         };
         const widgetStore = {
             plotType: CatalogPlotType.D2Scatter,
             xColumnName: "Fmag",
             yColumnName: "Bmag",
             isFittingEnabled: true,
-            setFitting: jest.fn(),
-            setIndicator: jest.fn(),
-            setMinMaxX: jest.fn()
+            setFitting: rs.fn(),
+            setIndicator: rs.fn(),
+            setMinMaxX: rs.fn()
         };
         CatalogStore.Instance.catalogProfileStores.set(7, profileStore as any);
         CatalogStore.Instance.widgetBindings.register("catalog-plot-component-0", 7, "catalog-plot-0");
         WidgetsStore.Instance.catalogPlotWidgets.set("catalog-plot-0", widgetStore as any);
         const component = new CatalogPlotComponent({id: "catalog-plot-0", docked: false} as any);
         // With fitting on, the plot fits what is shown as soon as it is created.
-        jest.clearAllMocks();
+        rs.clearAllMocks();
         return {component, widgetStore};
     }
 

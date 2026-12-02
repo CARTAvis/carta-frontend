@@ -6,9 +6,10 @@ import type Konva from "konva";
 import * as _ from "lodash";
 import {action, type IReactionDisposer, makeObservable, observable, reaction, runInAction} from "mobx";
 import {observer} from "mobx-react";
+import type {CursorInfo, FrameView, Point2D} from "models";
 
 import {DialogId, ImageViewLayer, RegionMode} from "enums";
-import {type CursorInfo, type FrameView, type Point2D, ZoomPoint} from "models";
+import {ZoomPoint} from "models/Zoom/ZoomPoint";
 import {AppStore, PreferenceStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {add2D, average2D, getRectFromPoints, length2D, pointDistanceSquared, type Rect2D, subtract2D, transformPoint} from "utilities";
@@ -61,10 +62,9 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
     @observable private regionSelectionBox: RegionSelectionBox | null = null;
     @observable private frame: FrameStore;
     /**
-     * The scale of the stage. The regions read the scale from the stage when they are drawn, and the
-     * stage gets its scale only after the regions are first drawn. So a change of the scale draws the
-     * regions again. Without this, an annotation that the view shows when it opens, such as one that a
-     * workspace restores, keeps a size that is not zoom invariant until the zoom changes.
+     * The scale of the stage. A change draws the regions again, because the stage gets its scale only
+     * after the first draw. Otherwise an annotation that the view opens with, such as a restored one,
+     * keeps the wrong size until the zoom changes.
      */
     @observable private stageScale: Point2D = {x: 1, y: 1};
 

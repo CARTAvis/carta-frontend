@@ -346,14 +346,16 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         }
 
         // Deep check of arrays (this should be optimised!)
-        if (!props.data || !nextProps.data || props.data.length !== nextProps.data.length) {
+        if (props.data?.length !== nextProps.data?.length) {
             return true;
         }
-        for (let i = 0; i < props.data.length; i++) {
-            const currentPoint = props.data[i];
-            const nextPoint = nextProps.data[i];
-            if (!currentPoint || !nextPoint || currentPoint.x !== nextPoint.x || currentPoint.y !== nextPoint.y) {
-                return true;
+        if (props.data && nextProps.data) {
+            for (let i = 0; i < props.data.length; i++) {
+                const currentPoint = props.data[i];
+                const nextPoint = nextProps.data[i];
+                if (!currentPoint || !nextPoint || currentPoint.x !== nextPoint.x || currentPoint.y !== nextPoint.y) {
+                    return true;
+                }
             }
         }
 
@@ -370,6 +372,9 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
 
         // Deep check of maps
         if (!_.isEqual(props.multiPlotPropsMap, nextProps.multiPlotPropsMap)) {
+            return true;
+        }
+        if (!_.isEqual(props.multiColorMultiLinesColors, nextProps.multiColorMultiLinesColors)) {
             return true;
         }
 

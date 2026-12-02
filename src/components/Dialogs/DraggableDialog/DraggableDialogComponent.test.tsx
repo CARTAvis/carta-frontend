@@ -1,6 +1,8 @@
-const MOCK_DIALOG_STORE = {dialogGeometries: new Map<string, {x: number; y: number; width: number; height: number}>(), setDialogGeometry: jest.fn()};
-jest.mock("stores", () => ({
-    AppStore: {Instance: {dialogStore: MOCK_DIALOG_STORE, zIndexManager: {findIndex: jest.fn(), updateIndexOnSelect: jest.fn()}}},
+import {rs} from "@rstest/core";
+
+const MOCK_DIALOG_STORE = rs.hoisted(() => ({dialogGeometries: new Map<string, {x: number; y: number; width: number; height: number}>(), setDialogGeometry: rs.fn()}));
+rs.mock("stores", () => ({
+    AppStore: {Instance: {dialogStore: MOCK_DIALOG_STORE, zIndexManager: {findIndex: rs.fn(), updateIndexOnSelect: rs.fn()}}},
     HelpStore: {Instance: {}}
 }));
 
@@ -16,7 +18,7 @@ interface TestableDraggableDialog {
 /** Returns an element whose box is the given rectangle, in pixels of the browser window. */
 function elementAt(rect: {left: number; top: number; width: number; height: number}, offsetParent?: HTMLElement): HTMLElement {
     const element = document.createElement("div");
-    jest.spyOn(element, "getBoundingClientRect").mockReturnValue({...rect, right: rect.left + rect.width, bottom: rect.top + rect.height, x: rect.left, y: rect.top} as DOMRect);
+    rs.spyOn(element, "getBoundingClientRect").mockReturnValue({...rect, right: rect.left + rect.width, bottom: rect.top + rect.height, x: rect.left, y: rect.top} as DOMRect);
     Object.defineProperty(element, "offsetWidth", {value: rect.width});
     Object.defineProperty(element, "offsetHeight", {value: rect.height});
     Object.defineProperty(element, "offsetParent", {value: offsetParent ?? null});
@@ -35,7 +37,7 @@ function createDialog(props: {isResizingEnabled?: boolean} = {}) {
     }) as unknown as TestableDraggableDialog;
     const app = elementAt({left: 0, top: 0, width: 1000, height: 800});
     const self = elementAt({left: 100, top: 100, width: 500, height: 600}, app);
-    const rnd = {getDraggablePosition: jest.fn(() => ({x: 100, y: 100})), getSelfElement: () => self, updatePosition: jest.fn(), updateSize: jest.fn()};
+    const rnd = {getDraggablePosition: rs.fn(() => ({x: 100, y: 100})), getSelfElement: () => self, updatePosition: rs.fn(), updateSize: rs.fn()};
     return {dialog, rnd, self};
 }
 

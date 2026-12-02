@@ -21,7 +21,7 @@ describe("ImageFittingStore region info log", () => {
     };
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("lists the field of view in pixel and world coordinates", () => {
