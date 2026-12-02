@@ -1,6 +1,7 @@
-jest.mock("stores", () => ({AppStore: {}}));
-
-import {LayoutConfig} from "./LayoutConfig";
+// Load the stores before the models. Loading the models first runs into an import cycle.
+// eslint-disable-next-line simple-import-sort/imports
+import "stores";
+import {LayoutConfig} from "models";
 
 describe("LayoutConfig.createConfigToSave", () => {
     /** A session with two floating widgets. The first widget opened is now on top of the second. */
@@ -14,7 +15,7 @@ describe("LayoutConfig.createConfigToSave", () => {
             ["stats-0", 1]
         ]);
         return {
-            widgetsStore: {floatingWidgets: widgets, toWidgetSettingsConfig: jest.fn(() => undefined)},
+            widgetsStore: {floatingWidgets: widgets, toWidgetSettingsConfig: rs.fn(() => undefined)},
             zIndexManager: {findIndex: (id: string) => zIndexes.get(id) ?? 0}
         };
     };
