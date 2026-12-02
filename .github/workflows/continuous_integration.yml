@@ -29,6 +29,7 @@ jobs:
     env:
       NODE_VERSION: ${{ matrix.version }}
       UV_PYTHON: "3.11"
+      UV_PYTHON_DOWNLOADS: never
     outputs:
       node-v22: ${{ steps.result.outputs.node-v22 }}
       node-v24: ${{ steps.result.outputs.node-v24 }}
@@ -92,14 +93,12 @@ jobs:
           ref: dev
           path: carta-python
 
-      - name: Ensure uv is available
+      - name: Check uv and Python 3.11 in the builder image
         if: matrix.version == 24 && !cancelled()
         shell: bash
         run: |
-          if ! command -v uv >/dev/null; then
-            curl -LsSf https://astral.sh/uv/0.13.12/install.sh | sh
-            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          fi
+          uv --version
+          uv python find 3.11
 
       - name: Sync Python environment
         if: matrix.version == 24 && !cancelled()
