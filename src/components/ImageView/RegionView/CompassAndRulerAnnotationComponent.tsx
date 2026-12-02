@@ -1,7 +1,7 @@
 import React from "react";
 import {Arrow, Group, Line, Text} from "react-konva";
 import * as AST from "ast_wrapper";
-import type Konva from "konva";
+import Konva from "konva";
 import {observer} from "mobx-react";
 
 import {SelectionType} from "enums";
@@ -15,6 +15,7 @@ import {
     adjustPosToUnityStage,
     canvasToTransformedImagePos,
     getCanvasPathAtScreenDistance,
+    getCompassLabelDefaultOffset,
     getDirectionalStageScale,
     getEffectiveZoomLevel,
     getScreenDistance,
@@ -32,7 +33,7 @@ interface CompassRulerAnnotationProps {
     selected: boolean;
     isFocused: boolean;
     stageRef: any;
-    /** The scale of the stage. A change draws the region again, so that its zoom-invariant parts read the new scale. */
+    /** Not read. A change draws the region again with the new stage scale. */
     stageScale?: Point2D;
     onSelect?: (region: RegionStore, evt?: MouseEvent) => void;
     onDoubleClick?: (region: RegionStore) => void;
@@ -40,10 +41,18 @@ interface CompassRulerAnnotationProps {
 
 const NEW_ANCHOR_MAX_DISTANCE = 16;
 
+/** Returns the width and height of a text drawn with the given font. */
+function useTextSize(text: string, fontSize: number, fontFamily: string, fontStyle: string): {width: number; height: number} {
+    return React.useMemo(() => {
+        const textNode = new Konva.Text({text, fontSize, fontFamily, fontStyle});
+        const size = {width: textNode.textWidth, height: textNode.textHeight};
+        textNode.destroy();
+        return size;
+    }, [text, fontSize, fontFamily, fontStyle]);
+}
+
 export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) => {
     const shapeRef = React.useRef<Konva.Group>(null);
-    const northLabelRef = React.useRef<Konva.Text>(null);
-    const eastLabelRef = React.useRef<Konva.Text>(null);
     const frame = props.frame;
     const region = props.region as CompassAnnotationStore;
     const mousePoint = React.useRef({x: 0, y: 0});
@@ -210,36 +219,10 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
     const pixelRatio = AppStore.Instance.pixelRatio;
     /* eslint-enable @typescript-eslint/no-unused-vars */
 
-    const updateOffset = () => {
-        const northDiffX = northPointArray[northPointArray.length - 4] - northPointArray[northPointArray.length - 2];
-        const northDiffY = northPointArray[northPointArray.length - 3] - northPointArray[northPointArray.length - 1];
-        const eastDiffX = eastPointArray[eastPointArray.length - 4] - eastPointArray[eastPointArray.length - 2];
-        const eastDiffY = eastPointArray[eastPointArray.length - 3] - eastPointArray[eastPointArray.length - 1];
-        const northAngle = Math.atan2(northDiffY, northDiffX);
-        const eastAngle = Math.atan2(eastDiffY, eastDiffX);
-
-        let northXOffset = (northLabelRef?.current?.textWidth ?? 0) / 2;
-        let northYOffset = (northLabelRef?.current?.textHeight ?? 0) / 2;
-        let eastXOffset = (eastLabelRef?.current?.textWidth ?? 0) / 2;
-        let eastYOffset = (eastLabelRef?.current?.textHeight ?? 0) / 2;
-
-        const northTranslation = Math.min(northLabelRef?.current?.textWidth ?? 0, northLabelRef?.current?.textHeight ?? 0);
-        const eastTranslation = Math.min(eastLabelRef?.current?.textWidth ?? 0, eastLabelRef?.current?.textHeight ?? 0);
-
-        northXOffset += Math.cos(northAngle) * northTranslation;
-        northYOffset += Math.sin(northAngle) * northTranslation;
-        eastXOffset += Math.cos(eastAngle) * eastTranslation;
-        eastYOffset += Math.sin(eastAngle) * eastTranslation;
-
-        region.setNorthTextOffset(northXOffset, true, true);
-        region.setNorthTextOffset(northYOffset, false, true);
-        region.setEastTextOffset(eastXOffset, true, true);
-        region.setEastTextOffset(eastYOffset, false, true);
-    };
-
-    React.useEffect(() => {
-        updateOffset();
-    }, []);
+    const northTextSize = useTextSize(region.northLabel, region.fontSize, region.font, region.fontStyle);
+    const eastTextSize = useTextSize(region.eastLabel, region.fontSize, region.font, region.fontStyle);
+    const northDefaultOffset = getCompassLabelDefaultOffset(northTextSize, northPointArray);
+    const eastDefaultOffset = getCompassLabelDefaultOffset(eastTextSize, eastPointArray);
 
     const northArrowScales = getDirectionalStageScale(northPointArray, props.stageRef.current);
     const eastArrowScales = getDirectionalStageScale(eastPointArray, props.stageRef.current);
@@ -297,20 +280,18 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
                 {region.hasEastArrowhead ? <Arrow {...generateProps(false)} /> : <Line {...generateProps(false)} />}
                 {region.hasNorthArrowhead ? <Arrow {...generateProps(true)} /> : <Line {...generateProps(true)} />}
                 <Text
-                    ref={northLabelRef}
                     x={northPointArray[northPointArray.length - 2]}
                     y={northPointArray[northPointArray.length - 1]}
-                    offsetX={region.northTextOffset.x}
-                    offsetY={region.northTextOffset.y}
+                    offsetX={northDefaultOffset.x + region.northTextOffset.x}
+                    offsetY={northDefaultOffset.y + region.northTextOffset.y}
                     text={region.northLabel}
                     {...textCommonProps}
                 />
                 <Text
-                    ref={eastLabelRef}
                     x={eastPointArray[eastPointArray.length - 2]}
                     y={eastPointArray[eastPointArray.length - 1]}
-                    offsetX={region.eastTextOffset.x}
-                    offsetY={region.eastTextOffset.y}
+                    offsetX={eastDefaultOffset.x + region.eastTextOffset.x}
+                    offsetY={eastDefaultOffset.y + region.eastTextOffset.y}
                     text={region.eastLabel}
                     {...textCommonProps}
                 />

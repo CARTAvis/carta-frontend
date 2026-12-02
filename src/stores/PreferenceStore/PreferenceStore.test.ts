@@ -1,8 +1,10 @@
+import {rs} from "@rstest/core";
+
 import {PreferenceKeys} from "enums";
 import {PreferenceStore} from "stores";
 
-jest.mock("services", () => ({
-    ApiService: {Instance: {setPreference: jest.fn().mockResolvedValue(true), clearPreferences: jest.fn().mockResolvedValue(true)}}
+rs.mock("services", () => ({
+    ApiService: {Instance: {setPreference: rs.fn().mockResolvedValue(true), clearPreferences: rs.fn().mockResolvedValue(true)}}
 }));
 
 describe("PreferenceStore", () => {

@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
@@ -21,7 +22,7 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
     const newerWorkspace = {workspaceVersion: 2, frontendVersion: 0, description: "newer"} as Workspace;
 
     beforeEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         runInAction(() => {
             appStore.activeWorkspace = undefined;
             appStore.isLoadingWorkspace = false;
@@ -29,7 +30,7 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         runInAction(() => {
             appStore.activeWorkspace = undefined;
             appStore.isLoadingWorkspace = false;
@@ -39,8 +40,8 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
     test("an older fetch cannot restore over a newer completed workspace", async () => {
         const olderFetch = deferred<Workspace | undefined>();
         const newerFetch = deferred<Workspace | undefined>();
-        const getWorkspace = jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : newerFetch.promise));
-        const restore = jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        const getWorkspace = rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : newerFetch.promise));
+        const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             return [];
         });
 
@@ -62,10 +63,10 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
 
     test("an older fetch failure cannot show a warning or undo a newer success", async () => {
         const olderFetch = deferred<Workspace | undefined>();
-        jest.spyOn(console, "error").mockImplementation(jest.fn());
-        const toaster = jest.spyOn(AppToaster, "show").mockImplementation(jest.fn());
-        jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : Promise.resolve(newerWorkspace)));
-        jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        const toaster = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : Promise.resolve(newerWorkspace)));
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             return [];
         });
 
@@ -84,9 +85,9 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
         const newerFetch = deferred<Workspace | undefined>();
         let notifyStarted!: () => void;
         const started = new Promise<void>(resolve => (notifyStarted = resolve));
-        jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? Promise.resolve(olderWorkspace) : newerFetch.promise));
+        rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? Promise.resolve(olderWorkspace) : newerFetch.promise));
         let restoreCount = 0;
-        const restore = jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             if (++restoreCount === 1) {
                 notifyStarted();
                 yield olderRestore.promise;
@@ -112,8 +113,8 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
 
     test("a newer load skips the step that the older restore waits for, and does not show it", async () => {
         const newerFetch = deferred<Workspace | undefined>();
-        jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(() => newerFetch.promise);
-        const onSkip = jest.fn();
+        rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(() => newerFetch.promise);
+        const onSkip = rs.fn();
         appStore.setWorkspaceLoadingStep({description: "Computing the moment images of cube.fits", progress: 0.5, onSkip});
 
         const newerLoad = appStore.loadWorkspace("newer");
@@ -121,7 +122,7 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
         expect(onSkip).toHaveBeenCalledTimes(1);
         expect(appStore.workspaceLoadingStep).toBeUndefined();
         newerFetch.resolve(undefined);
-        jest.spyOn(AppToaster, "show").mockImplementation(jest.fn());
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
         await expect(newerLoad).resolves.toBe(false);
     });
 
@@ -131,9 +132,9 @@ describe("AppStore.loadWorkspace overlapping loads", () => {
         runInAction(() => {
             appStore.activeWorkspace = priorWorkspace;
         });
-        jest.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : Promise.resolve(undefined)));
-        const restore = jest.spyOn(WorkspaceRestorer.prototype, "restore");
-        jest.spyOn(AppToaster, "show").mockImplementation(jest.fn());
+        rs.spyOn(appStore.apiService, "getWorkspace").mockImplementation(name => (name === "older" ? olderFetch.promise : Promise.resolve(undefined)));
+        const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore");
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
 
         const olderLoad = appStore.loadWorkspace("older");
         await expect(appStore.loadWorkspace("newer")).resolves.toBe(false);
@@ -151,7 +152,7 @@ describe("AppStore.cancelLoadingWorkspace", () => {
     const workspace = {workspaceVersion: 2, frontendVersion: 0, name: "cubes", description: "cubes"} as Workspace;
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         runInAction(() => {
             appStore.activeWorkspace = undefined;
             appStore.isLoadingWorkspace = false;
@@ -162,17 +163,17 @@ describe("AppStore.cancelLoadingWorkspace", () => {
         const stage = deferred<void>();
         let notifyStarted!: () => void;
         const started = new Promise<void>(resolve => (notifyStarted = resolve));
-        jest.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(workspace);
+        rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(workspace);
         let isRestoreFinished = false;
-        jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             notifyStarted();
             yield stage.promise;
             isRestoreFinished = true;
             return [];
         });
-        const clearSession = jest.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(jest.fn());
-        const toaster = jest.spyOn(AppToaster, "show").mockImplementation(jest.fn());
-        const onSkip = jest.fn();
+        const clearSession = rs.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(rs.fn());
+        const toaster = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        const onSkip = rs.fn();
 
         const load = appStore.loadWorkspace("cubes");
         await started;
@@ -198,10 +199,10 @@ describe("AppStore.cancelLoadingWorkspace", () => {
 
     test("keeps the open images when the load is still reading the workspace", async () => {
         const fetch = deferred<Workspace | undefined>();
-        jest.spyOn(appStore.apiService, "getWorkspace").mockReturnValue(fetch.promise);
-        const restore = jest.spyOn(WorkspaceRestorer.prototype, "restore");
-        const clearSession = jest.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(jest.fn());
-        jest.spyOn(AppToaster, "show").mockImplementation(jest.fn());
+        rs.spyOn(appStore.apiService, "getWorkspace").mockReturnValue(fetch.promise);
+        const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore");
+        const clearSession = rs.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(rs.fn());
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
 
         const load = appStore.loadWorkspace("cubes");
         appStore.cancelLoadingWorkspace();
@@ -214,7 +215,7 @@ describe("AppStore.cancelLoadingWorkspace", () => {
     });
 
     test("does nothing when no workspace is loading", () => {
-        const clearSession = jest.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(jest.fn());
+        const clearSession = rs.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(rs.fn());
 
         appStore.cancelLoadingWorkspace();
 
@@ -231,7 +232,7 @@ describe("AppStore workspace restore report", () => {
     ];
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         runInAction(() => {
             appStore.activeWorkspace = undefined;
             appStore.isLoadingWorkspace = false;
@@ -240,11 +241,11 @@ describe("AppStore workspace restore report", () => {
     });
 
     test("shows the report when a restore brought something back differently, instead of a toast", async () => {
-        jest.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(workspace);
-        jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(workspace);
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             return issues;
         });
-        const toaster = jest.spyOn(AppToaster, "show").mockImplementation(jest.fn());
+        const toaster = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
 
         await expect(appStore.loadWorkspace("cubes")).resolves.toBe(true);
 
@@ -256,9 +257,9 @@ describe("AppStore workspace restore report", () => {
     });
 
     test("shows no report when everything was restored, and closes the report of the previous restore", async () => {
-        jest.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(workspace);
+        rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(workspace);
         let restoreIssues = issues;
-        jest.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             return restoreIssues;
         });
 
@@ -279,7 +280,7 @@ describe("AppStore load error alerts", () => {
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         appStore.alertStore.dismissAlert();
         runInAction(() => {
             appStore.isLoadingWorkspace = false;
@@ -288,8 +289,8 @@ describe("AppStore load error alerts", () => {
 
     test("shows no alert for a file that a cancelled restore was still opening", async () => {
         const ack = deferred<never>();
-        jest.spyOn(console, "error").mockImplementation(jest.fn());
-        jest.spyOn(appStore.backendService, "loadFile").mockReturnValue(ack.promise);
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        rs.spyOn(appStore.backendService, "loadFile").mockReturnValue(ack.promise);
         runInAction(() => {
             appStore.isLoadingWorkspace = true;
         });
@@ -305,8 +306,8 @@ describe("AppStore load error alerts", () => {
     });
 
     test("shows the alert for a file that the user opens", async () => {
-        jest.spyOn(console, "error").mockImplementation(jest.fn());
-        jest.spyOn(appStore.backendService, "loadFile").mockRejectedValue(new Error("File /data/missing.fits does not exist"));
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        rs.spyOn(appStore.backendService, "loadFile").mockRejectedValue(new Error("File /data/missing.fits does not exist"));
 
         await expect(appStore.loadFile("/data", "missing.fits", "", false)).rejects.toThrow("does not exist");
         expect(appStore.alertStore.isAlertVisible).toBe(true);
