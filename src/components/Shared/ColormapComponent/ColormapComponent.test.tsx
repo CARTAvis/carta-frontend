@@ -1,4 +1,3 @@
-import * as React from "react";
 import {Classes} from "@blueprintjs/core";
 import {rs} from "@rstest/core";
 import {fireEvent, render, screen} from "@testing-library/react";
