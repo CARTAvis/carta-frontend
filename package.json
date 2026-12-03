@@ -79,13 +79,11 @@
         "tinycolor2": "^1.6.0",
         "typescript": "^6.0.3",
         "uuid": "^14.0.3",
-        "worker-loader": "^3.0.8",
         "worker-rspack-loader": "^3.1.5"
     },
     "scripts": {
         "git-info": "./git-info.sh",
         "analyze": "source-map-explorer build/static/js/main.*",
-        "postinstall": "patch-package",
         "prepare": "husky",
         "start": "npm run git-info; rsbuild dev --config-loader jiti",
         "build": "npm run git-info; npm-run-all build-wrappers build-protobuf link-schemas build-ts",
@@ -138,7 +136,6 @@
         ]
     },
     "dependencies": {
-        "patch-package": "^8.0.1",
         "usehooks-ts": "^3.1.1"
     },
     "optionalDependencies": {
