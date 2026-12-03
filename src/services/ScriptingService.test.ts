@@ -23,7 +23,7 @@ import type {CARTA} from "carta-protobuf";
 
 import {markAsScriptingMap} from "utilities/scripting/returnPath";
 
-import {ScriptingService} from "./ScriptingService";
+import {APP_STORE_MACRO, ScriptingService} from "./ScriptingService";
 
 const MakeRequest = (action: string, parameters: unknown[] = [], returnPath = ""): CARTA.ScriptingRequest.$Properties => ({
     scriptingRequestId: 1,
@@ -307,6 +307,36 @@ describe("ScriptingService", () => {
             const response = await request("missing?");
 
             expect(response).toMatchObject({success: false, message: "Response path not found: missing?"});
+        });
+    });
+
+    describe("the AppStore macro", () => {
+        const appStoreMacro = {macroTarget: "", macroVariable: APP_STORE_MACRO};
+
+        test("gives fields of the AppStore to fetchParameter with a dict return path", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [appStoreMacro], JSON.stringify({scalar: "undefinedTargets.length", missing: "activeFrame.cursorInfo?"})));
+
+            expect(response.success).toBe(true);
+            expect(JSON.parse(response.response ?? "null")).toEqual({scalar: 1, missing: null});
+        });
+
+        test.each([
+            ["fetchParameter without a return path", "fetchParameter", ""],
+            ["fetchParameter with a plain string return path", "fetchParameter", "undefinedTargets"],
+            ["another action", "acceptUndefined", JSON.stringify(["value"])]
+        ])("refuses the macro for %s", async (_name, action, returnPath) => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest(action, [appStoreMacro], returnPath));
+
+            expect(response).toMatchObject({
+                success: false,
+                message: `The ${APP_STORE_MACRO} macro is allowed only as the parameter of fetchParameter with a list or dict return path`
+            });
+        });
+
+        test("resolves a macro with a target and the same variable as a normal path", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "undefinedTargets", macroVariable: APP_STORE_MACRO}], JSON.stringify(["value"])));
+
+            expect(response).toMatchObject({success: false, message: `Missing macro target: undefinedTargets.${APP_STORE_MACRO}`});
         });
     });
 });

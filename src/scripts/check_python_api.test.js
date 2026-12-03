@@ -104,6 +104,46 @@ describe("check_python_api", () => {
         ]);
     });
 
+    test("checks a list or dict path without its optional marker, and keeps a plain string path literal", () => {
+        const results = CHECKER.checkManifest(
+            manifest([
+                {kind: "action", path: "appendFile", return_path: ["frameInfo.fileId?"], runtime_types: ["AppStore"]},
+                {kind: "action", path: "appendFile", return_path: {id: "frameInfo.missing?"}, runtime_types: ["AppStore"]},
+                {kind: "action", path: "appendFile", return_path: "frameInfo.fileId?", runtime_types: ["AppStore"]}
+            ]),
+            typeInfo
+        );
+
+        expect(results.map(result => result.found)).toEqual([true, false, false]);
+        expect(results[1]).toMatchObject({missing: "appendFile -> frameInfo.missing"});
+        expect(results[2]).toMatchObject({missing: "appendFile -> frameInfo.fileId?"});
+    });
+
+    test.each([
+        [["?"], "return_path[0] must not contain an empty path"],
+        [{id: "frameInfo.fileId??"}, 'return_path.id may have "?" only once, at the end']
+    ])("rejects the optional marker in %j", (returnPath, message) => {
+        expect(() => CHECKER.returnPathEntries(returnPath)).toThrow(message);
+    });
+
+    test("checks the paths of the AppStore macro against the AppStore type", () => {
+        const results = CHECKER.checkManifest(
+            manifest([
+                {kind: "parameter", path: "@app", return_path: {fileId: "activeFrame.frameInfo.fileId?", missing: "activeFrame.missing?"}},
+                {kind: "parameter", path: "@app", return_path: "activeFrame"},
+                {kind: "parameter", path: "@app"}
+            ]),
+            typeInfo
+        );
+
+        expect(results[0]).toMatchObject({found: false, missing: "@app -> activeFrame.missing"});
+        expect(results[1]).toMatchObject({found: false, reason: "the AppStore macro needs a list or dict return_path"});
+        expect(results[2]).toMatchObject({found: false, reason: "the AppStore macro needs a list or dict return_path"});
+
+        const [valid] = CHECKER.checkManifest(manifest([{kind: "parameter", path: "@app", return_path: {fileId: "activeFrame.frameInfo.fileId?"}}]), typeInfo);
+        expect(valid.found).toBe(true);
+    });
+
     test("runs successfully as a CLI", () => {
         const result = runChecker(
             manifest([

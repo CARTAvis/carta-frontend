@@ -5,7 +5,8 @@
  *
  * The manifest paths are relative to AppStore, which is exposed as both
  * `window.app` and `window.carta` by the frontend.  `[*]` denotes a Map/Array
- * lookup and `*` denotes a wildcard member name.
+ * lookup and `*` denotes a wildcard member name. The parameter path `@app` is
+ * the AppStore itself.
  */
 
 "use strict";
@@ -16,6 +17,10 @@ const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "..");
 const APP_STORE_SOURCE = path.resolve(ROOT, "src/stores/AppStore/AppStore.ts");
+// Must match APP_STORE_MACRO in src/services/ScriptingService.ts.
+const APP_STORE_MACRO = "@app";
+// Must match OPTIONAL_PATH_MARKER in src/utilities/scripting/returnPath.ts.
+const OPTIONAL_PATH_MARKER = "?";
 
 function usage() {
     console.log(`Usage: npm run check-python-api -- --manifest FILE [--json]
@@ -306,21 +311,30 @@ function checkPath(checker, rootType, apiPath, location, derivedTypes, runtimeTy
     return {found: true, terminalTypes: currentTypes};
 }
 
-function returnPathEntries(returnPath, label = "return_path") {
-    if (returnPath === "") {
+/**
+ * Lists the paths of a return path. In a list or dict, a path may end with one optional marker. The
+ * marker means only that the value may be missing at runtime, so the path without it must still exist.
+ */
+function returnPathEntries(returnPath, label = "return_path", isStructured = false) {
+    if (returnPath === "" && !isStructured) {
         return [];
     }
     if (typeof returnPath === "string") {
-        if (!returnPath) {
+        const isOptional = isStructured && returnPath.endsWith(OPTIONAL_PATH_MARKER);
+        const entryPath = isOptional ? returnPath.slice(0, -OPTIONAL_PATH_MARKER.length) : returnPath;
+        if (!entryPath) {
             throw new Error(`${label} must not contain an empty path`);
         }
-        return [{path: returnPath, label}];
+        if (isOptional && entryPath.includes(OPTIONAL_PATH_MARKER)) {
+            throw new Error(`${label} may have "${OPTIONAL_PATH_MARKER}" only once, at the end`);
+        }
+        return [{path: entryPath, label}];
     }
     if (Array.isArray(returnPath)) {
-        return returnPath.flatMap((path, index) => returnPathEntries(path, `${label}[${index}]`));
+        return returnPath.flatMap((path, index) => returnPathEntries(path, `${label}[${index}]`, true));
     }
     if (returnPath && typeof returnPath === "object") {
-        return Object.entries(returnPath).flatMap(([name, path]) => returnPathEntries(path, `${label}.${name}`));
+        return Object.entries(returnPath).flatMap(([name, path]) => returnPathEntries(path, `${label}.${name}`, true));
     }
     throw new Error(`${label} must be a string, an array, or an object of paths`);
 }
@@ -429,7 +443,11 @@ function checkManifest(manifest, typeInfo) {
             return {...api, skipped: true, skip_reason: "legacy compatibility entry"};
         }
 
-        const pathResult = checkPath(typeInfo.checker, typeInfo.appStoreType, api.path, typeInfo.appStoreDeclaration, typeInfo.derivedTypes, api.runtime_types);
+        const isAppStoreMacro = api.kind === "parameter" && api.path === APP_STORE_MACRO;
+        if (isAppStoreMacro && (!api.return_path || typeof api.return_path !== "object")) {
+            return {...api, found: false, missing: api.path, reason: "the AppStore macro needs a list or dict return_path"};
+        }
+        const pathResult = isAppStoreMacro ? {found: true, terminalTypes: [typeInfo.appStoreType]} : checkPath(typeInfo.checker, typeInfo.appStoreType, api.path, typeInfo.appStoreDeclaration, typeInfo.derivedTypes, api.runtime_types);
         if (pathResult.found && api.kind === "action" && !pathResult.terminalTypes.some(type => type.getCallSignatures().length > 0)) {
             return {...api, found: false, missing: api.path, reason: "not callable"};
         }

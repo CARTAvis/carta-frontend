@@ -5,6 +5,13 @@ import {toJS} from "mobx";
 import {AppStore} from "stores";
 import {isScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath} from "utilities/scripting/returnPath";
 
+/**
+ * A macro with this variable and an empty target gives the AppStore itself. It has no "$", because
+ * "$" in the parameters starts a macro in the string form. Only fetchParameter with a list or dict
+ * return path may use it, so that a response never holds the whole AppStore.
+ */
+export const APP_STORE_MACRO = "@app";
+
 export class ExecutionEntry {
     target: string | null | undefined;
     action: string | null | undefined;
@@ -12,6 +19,7 @@ export class ExecutionEntry {
     isValid: boolean;
     isAsync: boolean | null | undefined;
     hasResolvedUndefinedMacro = false;
+    canUseAppStoreMacro = false;
 
     public static fromString(entryString: string): ExecutionEntry {
         const executionEntry = new ExecutionEntry();
@@ -134,6 +142,12 @@ export class ExecutionEntry {
             if (parameter.macroVariable === "undefined") {
                 return undefined;
             }
+            if (parameter.macroVariable === APP_STORE_MACRO && !parameter.macroTarget) {
+                if (!this.canUseAppStoreMacro) {
+                    throw new Error(`The ${APP_STORE_MACRO} macro is allowed only as the parameter of fetchParameter with a list or dict return path`);
+                }
+                return AppStore.Instance;
+            }
             const targetString = parameter?.macroTarget ? `${parameter.macroTarget}.${parameter.macroVariable}` : parameter.macroVariable;
             const {hasTarget, value} = ExecutionEntry.resolveTargetObject(AppStore.Instance, targetString);
             if (!hasTarget) {
@@ -177,6 +191,10 @@ export class ScriptingService {
                 return [key, ScriptingService.getReturnPathValue(value, path, isOptional)];
             })
         );
+    }
+
+    private static isStructuredReturnPath(returnPath: string | null | undefined): boolean {
+        return !!returnPath && typeof parseReturnPath(returnPath) !== "string";
     }
 
     private static applyReturnPath(response: any, returnPath: string): any {
@@ -234,6 +252,7 @@ export class ScriptingService {
         }
 
         try {
+            entry.canUseAppStoreMacro = entry.action === "fetchParameter" && !entry.target && ScriptingService.isStructuredReturnPath(requestMessage.returnPath);
             let response: any;
             if (entry.isAsync) {
                 // If entry is asynchronous, don't wait for it to complete before moving to the next entry
