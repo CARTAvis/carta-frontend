@@ -277,6 +277,30 @@ describe("ScriptingService", () => {
             expect(JSON.parse(response.response ?? "null")).toEqual({first: {id: 1, beam: null}, second: {id: 2, beam: 3}});
         });
 
+        test("gives the value of an optional path that exists in a list, and applies optional paths to every value of a native Map", async () => {
+            MOCK_APP_STORE.getResponse = () =>
+                new Map([
+                    ["first", {beam: {majorAxis: 2}}],
+                    ["second", {}]
+                ]);
+
+            const response = await request(["beam.majorAxis?"]);
+
+            expect(JSON.parse(response.response ?? "null")).toEqual({first: {"beam.majorAxis": 2}, second: {"beam.majorAxis": null}});
+        });
+
+        test.each([
+            [["?"], 'Invalid return path at index 0: expected a path before "?", got "?"'],
+            [{beam: "beam.majorAxis??"}, 'Invalid return path for key "beam": "?" is allowed only once, at the end, got "beam.majorAxis??"'],
+            [{beam: "beam?.majorAxis?"}, 'Invalid return path for key "beam": "?" is allowed only once, at the end, got "beam?.majorAxis?"']
+        ])("refuses an optional path %j that names nothing or has another marker", async (returnPath, message) => {
+            MOCK_APP_STORE.getResponse = () => ({beam: {majorAxis: 2}});
+
+            const response = await request(returnPath);
+
+            expect(response).toMatchObject({success: false, message});
+        });
+
         test("does not treat a question mark at the end of a plain string return path as a marker", async () => {
             MOCK_APP_STORE.getResponse = () => ({id: 1});
 

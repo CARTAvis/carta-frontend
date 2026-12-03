@@ -15,6 +15,24 @@ export function parseStructuredPath(path: string): {path: string; isOptional: bo
     return {path: isOptional ? path.slice(0, -OPTIONAL_PATH_MARKER.length) : path, isOptional};
 }
 
+/**
+ * Returns why an optional path is not valid, or nothing. An optional path must name something before
+ * the marker, and has no other marker. So "?", "a??" and "a?.b?" are refused instead of giving null.
+ */
+function invalidOptionalPath(path: string): string | undefined {
+    const parsed = parseStructuredPath(path);
+    if (!parsed.isOptional) {
+        return undefined;
+    }
+    if (!parsed.path) {
+        return `expected a path before "${OPTIONAL_PATH_MARKER}", got ${JSON.stringify(path)}`;
+    }
+    if (parsed.path.includes(OPTIONAL_PATH_MARKER)) {
+        return `"${OPTIONAL_PATH_MARKER}" is allowed only once, at the end, got ${JSON.stringify(path)}`;
+    }
+    return undefined;
+}
+
 export function markAsScriptingMap<T extends object>(value: T): T {
     Object.defineProperty(value, SCRIPTING_MAP_MARKER, {value: true});
     return value;
@@ -39,6 +57,12 @@ export function parseReturnPath(value: string): ReturnPath {
             if (invalidIndex !== -1) {
                 throw new Error(`Invalid return path at index ${invalidIndex}: expected a string, got ${JSON.stringify(parsed[invalidIndex])}`);
             }
+            parsed.forEach((path, index) => {
+                const reason = invalidOptionalPath(path);
+                if (reason) {
+                    throw new Error(`Invalid return path at index ${index}: ${reason}`);
+                }
+            });
             return parsed as string[];
         }
 
@@ -46,6 +70,12 @@ export function parseReturnPath(value: string): ReturnPath {
             const invalidEntry = Object.entries(parsed).find(([, path]) => typeof path !== "string");
             if (invalidEntry) {
                 throw new Error(`Invalid return path for key "${invalidEntry[0]}": expected a string, got ${JSON.stringify(invalidEntry[1])}`);
+            }
+            for (const [key, path] of Object.entries(parsed as Record<string, string>)) {
+                const reason = invalidOptionalPath(path);
+                if (reason) {
+                    throw new Error(`Invalid return path for key "${key}": ${reason}`);
+                }
             }
             return parsed as Record<string, string>;
         }
