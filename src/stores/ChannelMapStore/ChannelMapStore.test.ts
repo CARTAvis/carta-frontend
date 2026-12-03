@@ -1,28 +1,30 @@
+import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
 import {SpectralType} from "enums/spectral";
+import {AppStore} from "stores";
 import {getTransformedChannelList} from "utilities";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
-jest.mock("utilities", () => ({getTransformedChannelList: jest.fn()}));
+rs.mock("utilities", () => ({getTransformedChannelList: rs.fn()}));
 
-jest.mock("services", () => ({
+rs.mock("services", () => ({
     TileService: {
         Instance: {
-            cancelChannelMapRequests: jest.fn(),
-            requestChannelMapTiles: jest.fn()
+            cancelChannelMapRequests: rs.fn(),
+            requestChannelMapTiles: rs.fn()
         }
     }
 }));
 
-jest.mock("stores", () => {
-    const {observable} = jest.requireActual("mobx");
+rs.mock("stores", () => {
+    const {observable} = rs.requireActual("mobx");
     const animatorStore = observable.object(
         {
             step: 1,
             maxStep: 50,
-            stopAnimation: jest.fn(),
+            stopAnimation: rs.fn(),
             setStep(step: number) {
                 this.step = step;
             }
@@ -37,7 +39,7 @@ jest.mock("stores", () => {
                 preferenceStore: {
                     imageCompressionQuality: 11
                 },
-                getImageCompressionQuality: jest.fn(() => 11),
+                getImageCompressionQuality: rs.fn(() => 11),
                 imageViewConfigStore: observable.object(
                     {
                         visibleImages: [
@@ -53,7 +55,7 @@ jest.mock("stores", () => {
                                         requiredTiles: [[], {x: 0, y: 0}],
                                         spectralSiblings: [],
                                         wcsInfo3D: {},
-                                        setChannel: jest.fn()
+                                        setChannel: rs.fn()
                                     },
                                     {},
                                     {deep: false}
@@ -66,7 +68,7 @@ jest.mock("stores", () => {
                     {deep: false}
                 ),
                 spectralMatchingType: "CHANNEL",
-                updateChannels: jest.fn()
+                updateChannels: rs.fn()
             }
         }
     };
@@ -78,7 +80,7 @@ describe("ChannelMapStore", () => {
     const store = ChannelMapStore.Instance;
 
     afterEach(() => {
-        jest.useRealTimers();
+        rs.useRealTimers();
     });
 
     describe("setChannelMapEnabled", () => {
@@ -201,9 +203,9 @@ describe("ChannelMapStore", () => {
         });
     });
     test("a leading tile refresh does not subscribe to active channel changes within the page", () => {
-        jest.useFakeTimers();
-        const frame = jest.requireMock("stores").AppStore.Instance.imageViewConfigStore.visibleImages[0].store;
-        const requestTiles = jest.mocked(TileService.Instance.requestChannelMapTiles);
+        rs.useFakeTimers();
+        const frame = AppStore.Instance.imageViewConfigStore.visibleImages[0].store;
+        const requestTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
         const originalChannel = frame.channel;
         store.setChannelMapEnabled(false);
         store.setStartChannel(0);
@@ -218,7 +220,7 @@ describe("ChannelMapStore", () => {
             });
             store.setChannelMapEnabled(true);
             runInAction(() => (frame.channel = 1));
-            jest.advanceTimersByTime(100);
+            rs.advanceTimersByTime(100);
             expect(requestTiles).toHaveBeenCalledTimes(1);
         } finally {
             store.setChannelMapEnabled(false);
@@ -233,12 +235,12 @@ describe("ChannelMapStore", () => {
     describe("color blending", () => {
         const setDisplayedImage = image => {
             runInAction(() => {
-                jest.requireMock("stores").AppStore.Instance.imageViewConfigStore.visibleImages = image ? [image] : [];
+                AppStore.Instance.imageViewConfigStore.visibleImages = image ? [image] : [];
             });
         };
 
         it("maps matched layers and leaves cells outside their spectral range empty", () => {
-            const frameImage = jest.requireMock("stores").AppStore.Instance.imageViewConfigStore.visibleImages[0];
+            const frameImage = AppStore.Instance.imageViewConfigStore.visibleImages[0];
             const baseFrame = frameImage.store;
             store.setNumColumns(2);
             store.setNumRows(2);
@@ -254,14 +256,14 @@ describe("ChannelMapStore", () => {
         });
 
         it("preserves descending cell order and requests valid transformed channels in ascending order", () => {
-            const appStore = jest.requireMock("stores").AppStore.Instance;
+            const appStore = AppStore.Instance;
             const frameImage = appStore.imageViewConfigStore.visibleImages[0];
             const baseFrame = frameImage.store;
             const matchedFrame = {...baseFrame, frameInfo: {fileId: 2, fileInfoExtended: {depth: 3}}};
             store.setNumColumns(2);
             store.setNumRows(3);
             store.setStartChannel(0);
-            jest.mocked(getTransformedChannelList).mockReturnValue([2.49, 2.5, 2.51, NaN, 1, 0]);
+            rs.mocked(getTransformedChannelList).mockReturnValue([2.49, 2.5, 2.51, NaN, 1, 0]);
             appStore.spectralMatchingType = SpectralType.FREQ;
             baseFrame.spectralSiblings = [matchedFrame];
             setDisplayedImage({type: 1, store: {frames: [baseFrame, matchedFrame]}});
@@ -280,13 +282,13 @@ describe("ChannelMapStore", () => {
         });
 
         it("repeats an unmatched layer channel and requests it only once", () => {
-            const frameImage = jest.requireMock("stores").AppStore.Instance.imageViewConfigStore.visibleImages[0];
+            const frameImage = AppStore.Instance.imageViewConfigStore.visibleImages[0];
             const baseFrame = frameImage.store;
             store.setNumColumns(2);
             store.setNumRows(2);
             store.setStartChannel(0);
             const unmatchedFrame = {...baseFrame, channel: 7, frameInfo: {fileId: 2, fileInfoExtended: {depth: 12}}, spectralSiblings: []};
-            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as jest.Mock;
+            const requestChannelMapTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
             setDisplayedImage({type: 1, store: {frames: [baseFrame, unmatchedFrame]}});
             store.setChannelMapEnabled(true);
             requestChannelMapTiles.mockClear();
@@ -301,7 +303,7 @@ describe("ChannelMapStore", () => {
             expect(requestChannelMapTiles.mock.calls[0][4]).toEqual([0, 1, 2, 3]);
             expect(requestChannelMapTiles.mock.calls[1][4]).toEqual([7]);
 
-            const cancelRequests = jest.mocked(TileService.Instance.cancelChannelMapRequests);
+            const cancelRequests = rs.mocked(TileService.Instance.cancelChannelMapRequests);
             cancelRequests.mockClear();
             setDisplayedImage(null);
             expect(cancelRequests.mock.calls).toEqual([[baseFrame.frameInfo.fileId], [2]]);

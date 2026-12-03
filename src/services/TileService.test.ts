@@ -1,36 +1,38 @@
-jest.mock("models", () => ({TileCoordinate: {addFileIdAndChannel: (coordinate: number) => coordinate}}));
-jest.mock("services", () => ({BackendService: {Instance: {}}, TileWebGLService: {Instance: {gl: null}}}));
-jest.mock("stores", () => ({
+import {rs} from "@rstest/core";
+
+rs.mock("models", () => ({TileCoordinate: {addFileIdAndChannel: (coordinate: number) => coordinate}}));
+rs.mock("services", () => ({BackendService: {Instance: {}}, TileWebGLService: {Instance: {gl: null}}}));
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
-            alertStore: {dismissInteractiveAlert: jest.fn(), showInteractiveAlert: jest.fn()},
+            alertStore: {dismissInteractiveAlert: rs.fn(), showInteractiveAlert: rs.fn()},
             channelMapStore: {channelArray: [], isChannelMapEnabled: false}
         }
     },
     PREVIEW_PV_FILEID: -1
 }));
-jest.mock("utilities", () => ({clamp: jest.fn(), copyToFP32Texture: jest.fn(), createFP32Texture: jest.fn(), GL2: {}}));
-jest.mock("!worker-loader!zfp_wrapper", () => jest.fn());
+rs.mock("utilities", () => ({clamp: rs.fn(), copyToFP32Texture: rs.fn(), createFP32Texture: rs.fn(), GL2: {}}));
+rs.mock("!worker-loader!zfp_wrapper", () => rs.fn());
 
 import {TileService} from "./TileService";
 
 describe("channel-map color blending", () => {
     const makeService = () =>
         Object.assign(Object.create(TileService.prototype), {
-            backendService: {setChannels: jest.fn(() => true)},
+            backendService: {setChannels: rs.fn(() => true)},
             channelMapRequestedChannels: new Map(),
             streamingTileRanges: new Map(),
             pendingRequests: new Map(),
             channelMap: new Map(),
-            getRequiredRequestTiles: jest.fn(tiles => tiles),
-            updateRemainingTileCount: jest.fn()
+            getRequiredRequestTiles: rs.fn(tiles => tiles),
+            updateRemainingTileCount: rs.fn()
         });
 
     test("drops late decompression from an obsolete Stokes before writing to the cache", () => {
         const service = makeService();
         service.channelMap.set(1, {channel: 4, stokes: 1});
         service.pendingDecompressions = new Map([["1_0_4", new Map([[7, new Map([[42, true]])]])]]);
-        service.cachedTiles = {setpop: jest.fn()};
+        service.cachedTiles = {setpop: rs.fn()};
 
         service.updateStream(1, 4, 0, new Float32Array([1]), 1, 1, 0, 42, 7);
 

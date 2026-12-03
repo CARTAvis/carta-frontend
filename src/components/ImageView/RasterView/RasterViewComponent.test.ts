@@ -1,9 +1,11 @@
-jest.mock("services", () => ({
+import {rs} from "@rstest/core";
+
+rs.mock("services", () => ({
     PreviewWebGLService: {Instance: {}},
-    TileService: {Instance: {tileStream: {subscribe: jest.fn()}}},
+    TileService: {Instance: {tileStream: {subscribe: rs.fn()}}},
     TileWebGLService: {Instance: {cmapTexture: {}}}
 }));
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AppStore: Object.defineProperty({}, "Instance", {configurable: true, get: () => undefined})
 }));
 
@@ -13,16 +15,16 @@ import {AppStore} from "stores";
 import {RasterViewComponent} from "./RasterViewComponent";
 
 describe("RasterViewComponent", () => {
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => rs.restoreAllMocks());
 
     test("composites every channel-map layer without clearing earlier layers", () => {
-        const clearRect = jest.fn();
+        const clearRect = rs.fn();
         const compositeStates: Array<{alpha: number; operation: string}> = [];
         const context = {
             clearRect,
             globalAlpha: 1,
             globalCompositeOperation: "source-over",
-            drawImage: jest.fn(() => compositeStates.push({alpha: context.globalAlpha, operation: context.globalCompositeOperation}))
+            drawImage: rs.fn(() => compositeStates.push({alpha: context.globalAlpha, operation: context.globalCompositeOperation}))
         };
         const makeFrame = (channel: number) => ({
             channel,
@@ -44,11 +46,11 @@ describe("RasterViewComponent", () => {
         const component = new RasterViewComponent({image, channel: [0, 1], column: 0, row: 0, pixelHighlightValue: NaN} as any) as any;
         component.canvas = {width: 10, height: 10, getContext: () => context};
         component.gl = {canvas: {height: 10}};
-        component.updateCanvasSize = jest.fn();
-        component.updateUniforms = jest.fn();
-        component.renderMultipleCanvas = jest.fn();
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
-            setCanvasUpdated: jest.fn(),
+        component.updateCanvasSize = rs.fn();
+        component.updateUniforms = rs.fn();
+        component.renderMultipleCanvas = rs.fn();
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            setCanvasUpdated: rs.fn(),
             imageViewConfigStore: {numImageColumns: 1, numImageRows: 1},
             channelMapStore: {isChannelMapEnabled: true, getChannelsForFrame: frame => (frame === baseFrame ? [0, 1] : [2, 2])},
             pixelRatio: 1
@@ -78,7 +80,7 @@ describe("RasterViewComponent", () => {
         expect(compositeStates).toEqual([{alpha: 0.25, operation: "lighter"}]);
 
         component.props = {...component.props, image: {type: ImageType.FRAME, store: baseFrame}, channel: undefined};
-        component.renderCanvas = jest.fn();
+        component.renderCanvas = rs.fn();
         component.updateCanvas();
         expect(compositeStates.at(-1)).toEqual({alpha: 1, operation: "source-over"});
     });
