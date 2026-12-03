@@ -16,18 +16,15 @@ export function parseStructuredPath(path: string): {path: string; isOptional: bo
 }
 
 /**
- * Returns why an optional path is not valid, or nothing. An optional path must name something before
- * the marker, and has no other marker. So "?", "a??" and "a?.b?" are refused instead of giving null.
+ * Returns why a path of a list or dict return path is not valid, or nothing. A path must name something,
+ * and may have one optional marker, at the end. So "", "?", "a??" and "a?.b?" are refused.
  */
-function invalidOptionalPath(path: string): string | undefined {
+function invalidStructuredPath(path: string): string | undefined {
     const parsed = parseStructuredPath(path);
-    if (!parsed.isOptional) {
-        return undefined;
-    }
     if (!parsed.path) {
-        return `expected a path before "${OPTIONAL_PATH_MARKER}", got ${JSON.stringify(path)}`;
+        return parsed.isOptional ? `expected a path before "${OPTIONAL_PATH_MARKER}", got ${JSON.stringify(path)}` : "expected a path, got an empty string";
     }
-    if (parsed.path.includes(OPTIONAL_PATH_MARKER)) {
+    if (parsed.isOptional && parsed.path.includes(OPTIONAL_PATH_MARKER)) {
         return `"${OPTIONAL_PATH_MARKER}" is allowed only once, at the end, got ${JSON.stringify(path)}`;
     }
     return undefined;
@@ -58,7 +55,7 @@ export function parseReturnPath(value: string): ReturnPath {
                 throw new Error(`Invalid return path at index ${invalidIndex}: expected a string, got ${JSON.stringify(parsed[invalidIndex])}`);
             }
             parsed.forEach((path, index) => {
-                const reason = invalidOptionalPath(path);
+                const reason = invalidStructuredPath(path);
                 if (reason) {
                     throw new Error(`Invalid return path at index ${index}: ${reason}`);
                 }
@@ -72,7 +69,7 @@ export function parseReturnPath(value: string): ReturnPath {
                 throw new Error(`Invalid return path for key "${invalidEntry[0]}": expected a string, got ${JSON.stringify(invalidEntry[1])}`);
             }
             for (const [key, path] of Object.entries(parsed as Record<string, string>)) {
-                const reason = invalidOptionalPath(path);
+                const reason = invalidStructuredPath(path);
                 if (reason) {
                     throw new Error(`Invalid return path for key "${key}": ${reason}`);
                 }

@@ -178,28 +178,19 @@ export class ScriptingService {
         });
     }
 
-    private static selectReturnPath(value: any, returnPath: ReturnPath): any {
+    private static applyReturnPath(response: any, returnPath: ReturnPath): any {
+        let selectValue: (value: any) => any;
         if (typeof returnPath === "string") {
-            return ScriptingService.getReturnPathValue(value, returnPath);
-        }
-
-        // A list path is also its key, without the optional marker. A dict keeps its own keys.
-        const paths = Array.isArray(returnPath) ? returnPath.map(path => [parseStructuredPath(path).path, path] as const) : Object.entries(returnPath);
-        return Object.fromEntries(
-            paths.map(([key, structuredPath]) => {
+            selectValue = value => ScriptingService.getReturnPathValue(value, returnPath);
+        } else {
+            // A list path is also its key, without the optional marker. A dict keeps its own keys.
+            const entries = Array.isArray(returnPath) ? returnPath.map(path => [undefined, path] as const) : Object.entries(returnPath);
+            const paths = entries.map(([key, structuredPath]) => {
                 const {path, isOptional} = parseStructuredPath(structuredPath);
-                return [key, ScriptingService.getReturnPathValue(value, path, isOptional)];
-            })
-        );
-    }
-
-    private static isStructuredReturnPath(returnPath: string | null | undefined): boolean {
-        return !!returnPath && typeof parseReturnPath(returnPath) !== "string";
-    }
-
-    private static applyReturnPath(response: any, returnPath: string): any {
-        const parsedPath = parseReturnPath(returnPath);
-        const selectValue = (value: any) => ScriptingService.selectReturnPath(value, parsedPath);
+                return {key: key ?? path, path, isOptional};
+            });
+            selectValue = value => Object.fromEntries(paths.map(({key, path, isOptional}) => [key, ScriptingService.getReturnPathValue(value, path, isOptional)]));
+        }
 
         if (Array.isArray(response)) {
             return response.map(selectValue);
@@ -252,7 +243,9 @@ export class ScriptingService {
         }
 
         try {
-            entry.canUseAppStoreMacro = entry.action === "fetchParameter" && !entry.target && ScriptingService.isStructuredReturnPath(requestMessage.returnPath);
+            // Check the return path before the action runs, so that an invalid one does not leave a change behind
+            const returnPath = requestMessage.returnPath ? parseReturnPath(requestMessage.returnPath) : undefined;
+            entry.canUseAppStoreMacro = entry.action === "fetchParameter" && !entry.target && returnPath !== undefined && typeof returnPath !== "string";
             let response: any;
             if (entry.isAsync) {
                 // If entry is asynchronous, don't wait for it to complete before moving to the next entry
@@ -262,11 +255,11 @@ export class ScriptingService {
             }
 
             // Adjust the response to just the specified path if it is non-empty
-            if (requestMessage.returnPath) {
+            if (returnPath !== undefined) {
                 if (response === null || typeof response !== "object") {
                     throw new Error(`Cannot read response path from a non-object response: ${requestMessage.returnPath}`);
                 }
-                response = ScriptingService.applyReturnPath(response, requestMessage.returnPath);
+                response = ScriptingService.applyReturnPath(response, returnPath);
             }
 
             if (response === undefined && entry.hasResolvedUndefinedMacro) {

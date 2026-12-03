@@ -308,6 +308,35 @@ describe("ScriptingService", () => {
 
             expect(response).toMatchObject({success: false, message: "Response path not found: missing?"});
         });
+
+        test.each([
+            [[""], "Invalid return path at index 0: expected a path, got an empty string"],
+            [{id: ""}, 'Invalid return path for key "id": expected a path, got an empty string']
+        ])("refuses an empty path in %j, also for an empty response", async (returnPath, message) => {
+            MOCK_APP_STORE.getResponse = () => [];
+
+            const response = await request(returnPath);
+
+            expect(response).toMatchObject({success: false, message});
+        });
+
+        test("refuses an invalid return path before the action runs", async () => {
+            const action = rs.fn(() => ({id: 1}));
+            MOCK_APP_STORE.getResponse = action;
+
+            const response = await request(["?"]);
+
+            expect(response.success).toBe(false);
+            expect(action).not.toHaveBeenCalled();
+        });
+
+        test("treats a path with a question mark only in the middle as required", async () => {
+            MOCK_APP_STORE.getResponse = () => ({id: 1});
+
+            const response = await request(["a?.b"]);
+
+            expect(response).toMatchObject({success: false, message: "Response path not found: a?.b"});
+        });
     });
 
     describe("the AppStore macro", () => {
@@ -318,6 +347,22 @@ describe("ScriptingService", () => {
 
             expect(response.success).toBe(true);
             expect(JSON.parse(response.response ?? "null")).toEqual({scalar: 1, missing: null});
+        });
+
+        test("gives fields of the AppStore to fetchParameter with a list return path", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [appStoreMacro], JSON.stringify(["undefinedTargets.length", "activeFrame?"])));
+
+            expect(response.success).toBe(true);
+            expect(JSON.parse(response.response ?? "null")).toEqual({"undefinedTargets.length": 1, activeFrame: null});
+        });
+
+        test("refuses the macro for fetchParameter on another target", async () => {
+            const response = await scriptingService.handleScriptingRequest({...MakeRequest("fetchParameter", [appStoreMacro], JSON.stringify(["length"])), target: "undefinedTargets"});
+
+            expect(response).toMatchObject({
+                success: false,
+                message: `The ${APP_STORE_MACRO} macro is allowed only as the parameter of fetchParameter with a list or dict return path`
+            });
         });
 
         test.each([
