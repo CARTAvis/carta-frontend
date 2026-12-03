@@ -420,9 +420,12 @@ export function isAstBadPoint(point: Point2D) {
     return !point || isAstBad(point.x) || isAstBad(point.y);
 }
 
-/** Whether a formatted world coordinate is AST's text for a point it cannot convert, such as a pixel outside the sky. */
-export function isAstBadWCSPoint(point: WCSPoint2D) {
-    return point.x === "<bad>" || point.y === "<bad>";
+/**
+ * Whether a formatted world coordinate is missing, or is AST's text for a point it cannot convert, such as a pixel
+ * outside the sky. AST gives an empty string when it cannot format a value.
+ */
+export function isAstBadWCSPoint(point: WCSPoint2D | null | undefined) {
+    return !point || !point.x || !point.y || point.x === "<bad>" || point.y === "<bad>";
 }
 
 export function getApproximateEllipsePoints(astTransform: AST.FrameSet, centerReferenceImage: Point2D, radA: number, radB: number, rotation: number, targetVertexCount: number): Point2D[] {

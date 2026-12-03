@@ -2447,12 +2447,14 @@ export class FrameStore {
      *
      * @param posList - An array of positions in image coordinates.
      * @returns An array of corresponding positions in WCS coordinates, one for each position. A position that cannot
-     * be converted, such as a pixel outside the sky of an all-sky image, has NaN for x and y.
+     * be converted, such as a pixel outside the sky of an all-sky image or a pixel that is not finite, has null for
+     * x and y.
      */
-    getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | Point2D)[] => {
+    getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | {x: null; y: null})[] => {
         return posList.map(p => {
-            const point = getFormattedWCSPoint(this.wcsInfoForTransformation, p);
-            return point && !isAstBadWCSPoint(point) ? point : {x: NaN, y: NaN};
+            // A pixel that is not finite gives text such as "NAN" for a linear WCS, so it is refused before AST
+            const point = isAstBadPoint(p) ? null : getFormattedWCSPoint(this.wcsInfoForTransformation, p);
+            return point && !isAstBadWCSPoint(point) ? point : {x: null, y: null};
         });
     };
 

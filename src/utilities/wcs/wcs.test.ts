@@ -230,10 +230,12 @@ describe("getPixelValueFromWCS", () => {
 
 describe("isAstBadWCSPoint", () => {
     test.each([
-        [{x: "269.1", y: "-22.0"}, false],
-        [{x: "<bad>", y: "<bad>"}, true],
-        [{x: "269.1", y: "<bad>"}, true]
-    ])("returns whether %p is AST's text for a point it cannot convert", (point, isBad) => {
+        {description: "a converted point", point: {x: "269.1", y: "-22.0"}, isBad: false},
+        {description: "a point AST cannot convert", point: {x: "<bad>", y: "<bad>"}, isBad: true},
+        {description: "a point with one axis AST cannot convert", point: {x: "269.1", y: "<bad>"}, isBad: true},
+        {description: "a point AST cannot format", point: {x: "", y: ""}, isBad: true},
+        {description: "no point", point: null, isBad: true}
+    ])("returns $isBad for $description", ({point, isBad}) => {
         expect(isAstBadWCSPoint(point)).toBe(isBad);
     });
 });
