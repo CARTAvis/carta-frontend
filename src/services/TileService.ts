@@ -332,6 +332,11 @@ export class TileService {
             this.channelMapRequestedChannels.clear();
             this.streamingTileRanges.clear();
         } else {
+            // Tell the backend to stop streaming this file's channel-map range
+            const current = this.channelMap.get(fileId);
+            if (this.channelMapRequestedChannels.has(fileId) && current?.channel != null && current.stokes != null) {
+                this.backendService.setChannels(fileId, current.channel, current.stokes, {}, false);
+            }
             this.channelMapRequestedChannels.delete(fileId);
             this.streamingTileRanges.delete(fileId);
         }

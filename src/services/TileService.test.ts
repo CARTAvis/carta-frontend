@@ -112,4 +112,13 @@ describe("channel-map color blending", () => {
         expect(service.pendingRequests.get("1_0_0").size).toBe(0);
         expect(service.pendingRequests.get("10_0_7").size).toBe(1);
     });
+
+    test("cancelling a layer tells the backend to stop its channel-map stream once", () => {
+        const service = makeService();
+        service.requestChannelMapTiles([{encode: () => 42}], {frameInfo: {fileId: 2}, channel: 7, stokes: 0}, {x: 0, y: 0}, 11, [7, 8]);
+        service.backendService.setChannels.mockClear();
+        service.cancelChannelMapRequests(2);
+        service.cancelChannelMapRequests(2);
+        expect(service.backendService.setChannels.mock.calls).toEqual([[2, 7, 0, {}, false]]);
+    });
 });
