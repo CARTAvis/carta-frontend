@@ -28,7 +28,6 @@ jobs:
         version: [22, 24]
     env:
       NODE_VERSION: ${{ matrix.version }}
-      N_OFFLINE: "1"
       UV_PYTHON: "3.11"
       UV_PYTHON_DOWNLOADS: never
     outputs:
