@@ -30,8 +30,6 @@ jobs:
       NODE_VERSION: ${{ matrix.version }}
       UV_PYTHON: "3.11"
       UV_PYTHON_DOWNLOADS: never
-      # The npm cache lives on the runner host, so later runs download only new packages
-      npm_config_cache: /npm-cache
     outputs:
       node-v22: ${{ steps.result.outputs.node-v22 }}
       node-v24: ${{ steps.result.outputs.node-v24 }}
@@ -41,8 +39,6 @@ jobs:
     container:
       image: carta/frontend-builder
       options: --security-opt seccomp=unconfined
-      volumes:
-        - /home/acdc/ci-cache/npm:/npm-cache
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -75,7 +71,7 @@ jobs:
         run: |
           n "$NODE_VERSION"
           n exec "$NODE_VERSION" node -v
-          n exec "$NODE_VERSION" npm install --prefer-offline --no-audit --fund=false
+          n exec "$NODE_VERSION" npm install --no-audit --fund=false
 
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
