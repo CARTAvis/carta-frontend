@@ -71,7 +71,7 @@ jobs:
         run: |
           n "$NODE_VERSION"
           n exec "$NODE_VERSION" node -v
-          n exec "$NODE_VERSION" npm install
+          n exec "$NODE_VERSION" npm ci --prefer-offline --no-audit --fund=false
 
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash

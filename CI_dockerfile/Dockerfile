@@ -37,6 +37,14 @@ RUN bash -c 'set -e; \
     cd /opt/carta; \
     bash ./wasm_libs/build_libs.sh'
 
+# Pre-populate the npm cache so CI can install with --prefer-offline;
+# packages changed after the image was built are still fetched from the registry
+ENV npm_config_cache=/opt/carta/npm-cache
+COPY package.json package-lock.json /tmp/npm-seed/
+RUN cd /tmp/npm-seed && \
+    npm ci --ignore-scripts --no-audit --fund=false && \
+    rm -rf /tmp/npm-seed
+
 # Keep the precompiled libraries in the image
 WORKDIR /src
 
