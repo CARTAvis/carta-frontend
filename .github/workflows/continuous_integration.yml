@@ -39,6 +39,8 @@ jobs:
     runs-on: [self-hosted, Linux, X64, Docker]
     container:
       image: carta/frontend-builder
+      volumes:
+        - carta-node-cache-${{ matrix.version }}:/usr/local/n
       options: --security-opt seccomp=unconfined
     steps:
       - name: Checkout
@@ -70,21 +72,25 @@ jobs:
       - name: npm install with Node.js ${{ matrix.version }}
         shell: bash
         run: |
-          n exec "$NODE_VERSION" node -v
-          n exec "$NODE_VERSION" npm install
+          n ls
+          n "$NODE_VERSION"
+          n ls
+          NODE_BIN="$(dirname "$(n which "$NODE_VERSION")")"
+          export PATH="$NODE_BIN:$PATH"
+          node -v
+          npm install
 
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
         run: |
           source /emsdk/emsdk_env.sh
-          export PATH="$(dirname "$(find /usr/local/n/versions/node -path "*/$NODE_VERSION.*/bin/node" -print -quit)"):$PATH"
           node -v
           npm run build
 
       - name: Run unit tests
         shell: bash
         run: |
-          n exec "$NODE_VERSION" npm test
+          npm test
 
       - name: Checkout carta-python
         if: ${{ !cancelled() }}
@@ -122,13 +128,13 @@ jobs:
         id: carta-python-api
         if: ${{ !cancelled() }}
         shell: bash
-        run: n exec "$NODE_VERSION" npm run check-python-api -- --manifest "$RUNNER_TEMP/carta-python-api.json"
+        run: npm run check-python-api -- --manifest "$RUNNER_TEMP/carta-python-api.json"
 
       - name: Check carta-python enum manifest
         id: carta-python-enum
         if: ${{ !cancelled() }}
         shell: bash
-        run: n exec "$NODE_VERSION" npm run check-python-enum -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
+        run: npm run check-python-enum -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
 
       - name: Record carta-python result
         id: carta-python-result
