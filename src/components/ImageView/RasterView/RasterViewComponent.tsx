@@ -534,7 +534,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                 const ratio = appStore.imageRatio;
                 if (this.props.channel) {
                     void frame.stokes;
-                    const channelMapChannels = appStore.channelMapStore.getChannelsForFrame(frame);
+                    void appStore.channelMapStore.getChannelsForFrame(frame);
                 }
             }
         }
