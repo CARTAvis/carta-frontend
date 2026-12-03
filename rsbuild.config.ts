@@ -5,6 +5,8 @@ import {pluginReact} from "@rsbuild/plugin-react";
 import {pluginSass} from "@rsbuild/plugin-sass";
 import {pluginTypeCheck} from '@rsbuild/plugin-type-check';
 
+import blueprintColorCompat from "./config/postcss-blueprint-color-compat.cjs";
+
 export default defineConfig({
     plugins: [
         pluginEslint({
@@ -51,6 +53,10 @@ export default defineConfig({
         title: "CARTA",
     },
     tools: {
+        postcss: (_config, {addPlugins}) => {
+            // Keeps Blueprint's OKLCH colors as in @blueprintjs/core 6.22
+            addPlugins(blueprintColorCompat());
+        },
         rspack: {
             ignoreWarnings: [
                 {
