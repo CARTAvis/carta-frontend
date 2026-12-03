@@ -69,7 +69,6 @@ jobs:
       - name: npm install with Node.js ${{ matrix.version }}
         shell: bash
         run: |
-          n "$NODE_VERSION"
           n exec "$NODE_VERSION" node -v
           n exec "$NODE_VERSION" npm install
 
