@@ -3,7 +3,7 @@ import * as _ from "lodash";
 import {toJS} from "mobx";
 
 import {AppStore} from "stores";
-import {isScriptingMap, parseReturnPath, type ReturnPath} from "utilities/scripting/returnPath";
+import {isScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath} from "utilities/scripting/returnPath";
 
 export class ExecutionEntry {
     target: string | null | undefined;
@@ -169,8 +169,14 @@ export class ScriptingService {
             return ScriptingService.getReturnPathValue(value, returnPath);
         }
 
-        const paths = Array.isArray(returnPath) ? returnPath.map(path => [path, path] as const) : Object.entries(returnPath);
-        return Object.fromEntries(paths.map(([key, path]) => [key, ScriptingService.getReturnPathValue(value, path)]));
+        // A list path is also its key, without the optional marker. A dict keeps its own keys.
+        const paths = Array.isArray(returnPath) ? returnPath.map(path => [parseStructuredPath(path).path, path] as const) : Object.entries(returnPath);
+        return Object.fromEntries(
+            paths.map(([key, structuredPath]) => {
+                const {path, isOptional} = parseStructuredPath(structuredPath);
+                return [key, ScriptingService.getReturnPathValue(value, path, isOptional)];
+            })
+        );
     }
 
     private static applyReturnPath(response: any, returnPath: string): any {
@@ -193,10 +199,14 @@ export class ScriptingService {
         return response;
     }
 
-    private static getReturnPathValue(value: any, returnPath: string): any {
+    /** @param isOptional - whether a missing path gives null instead of an error */
+    private static getReturnPathValue(value: any, returnPath: string, isOptional: boolean = false): any {
         const hasResponsePath = _.hasIn(value, returnPath);
         const selectedResponse = _.get(value, returnPath);
         if (!hasResponsePath) {
+            if (isOptional) {
+                return null;
+            }
             throw new Error(`Response path not found: ${returnPath}`);
         }
         // JSON cannot represent undefined. Preserve the distinction between a

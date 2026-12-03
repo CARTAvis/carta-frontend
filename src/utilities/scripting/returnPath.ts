@@ -3,6 +3,18 @@ const SCRIPTING_MAP_MARKER = Symbol("cartaScriptingMap");
 export type StructuredReturnPath = string[] | Record<string, string>;
 export type ReturnPath = string | StructuredReturnPath;
 
+/** A path in a list or dict return path that ends with this marker is optional. */
+const OPTIONAL_PATH_MARKER = "?";
+
+/**
+ * Splits the optional marker off a path of a list or dict return path. A missing optional path gives
+ * null instead of an error. A plain string return path does not use the marker.
+ */
+export function parseStructuredPath(path: string): {path: string; isOptional: boolean} {
+    const isOptional = path.endsWith(OPTIONAL_PATH_MARKER);
+    return {path: isOptional ? path.slice(0, -OPTIONAL_PATH_MARKER.length) : path, isOptional};
+}
+
 export function markAsScriptingMap<T extends object>(value: T): T {
     Object.defineProperty(value, SCRIPTING_MAP_MARKER, {value: true});
     return value;

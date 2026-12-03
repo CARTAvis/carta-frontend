@@ -235,4 +235,54 @@ describe("ScriptingService", () => {
             second: {id: 2, type: "colorBlending"}
         });
     });
+
+    describe("optional paths in a list or dict return path", () => {
+        const request = (returnPath: unknown) => scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], typeof returnPath === "string" ? returnPath : JSON.stringify(returnPath)));
+
+        test("gives null for a missing optional path, and the value for an optional path that exists", async () => {
+            MOCK_APP_STORE.getResponse = () => ({name: "image.fits", beam: {majorAxis: 2}, contour: null});
+
+            const response = await request({name: "name", beam: "beam.majorAxis?", missing: "contourConfig.levels?", nested: "contour.levels?"});
+
+            expect(response.success).toBe(true);
+            expect(JSON.parse(response.response ?? "null")).toEqual({name: "image.fits", beam: 2, missing: null, nested: null});
+        });
+
+        test("uses a list path without the optional marker as its key", async () => {
+            MOCK_APP_STORE.getResponse = () => ({id: 1});
+
+            const response = await request(["id", "beam.majorAxis?"]);
+
+            expect(JSON.parse(response.response ?? "null")).toEqual({id: 1, "beam.majorAxis": null});
+        });
+
+        test("still rejects a missing path without the optional marker", async () => {
+            MOCK_APP_STORE.getResponse = () => ({id: 1});
+
+            const response = await request({id: "id?", renamed: "oldName"});
+
+            expect(response).toMatchObject({success: false, message: "Response path not found: oldName"});
+        });
+
+        test("applies optional paths to every element of an array and every value of a map", async () => {
+            MOCK_APP_STORE.getResponse = () => [{id: 1, beam: {majorAxis: 2}}, {id: 2}];
+            let response = await request({id: "id", beam: "beam.majorAxis?"});
+            expect(JSON.parse(response.response ?? "null")).toEqual([
+                {id: 1, beam: 2},
+                {id: 2, beam: null}
+            ]);
+
+            MOCK_APP_STORE.getResponse = () => markAsScriptingMap({first: {id: 1}, second: {id: 2, beam: {majorAxis: 3}}});
+            response = await request({id: "id", beam: "beam.majorAxis?"});
+            expect(JSON.parse(response.response ?? "null")).toEqual({first: {id: 1, beam: null}, second: {id: 2, beam: 3}});
+        });
+
+        test("does not treat a question mark at the end of a plain string return path as a marker", async () => {
+            MOCK_APP_STORE.getResponse = () => ({id: 1});
+
+            const response = await request("missing?");
+
+            expect(response).toMatchObject({success: false, message: "Response path not found: missing?"});
+        });
+    });
 });
