@@ -26,8 +26,8 @@ export function getImageViewSvg(backgroundColor: string = "rgba(255, 255, 255, 0
     const config = appStore.imageViewConfigStore;
     const catalogMappedArrays = new WeakMap<CatalogDisplayStore, CatalogMappedArrays>();
 
-    const totalWidth = appStore.fullViewWidth * appStore.pixelRatio;
-    const totalHeight = appStore.fullViewHeight * appStore.pixelRatio;
+    const totalWidth = Math.floor(appStore.fullViewWidth * appStore.pixelRatio);
+    const totalHeight = Math.floor(appStore.fullViewHeight * appStore.pixelRatio);
     const svgDoc = buildSvgDocument(totalWidth, totalHeight, backgroundColor);
 
     config.visibleImages.forEach((image, index) => {
