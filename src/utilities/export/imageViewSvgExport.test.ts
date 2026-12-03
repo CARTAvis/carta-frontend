@@ -1,3 +1,4 @@
+import {type MockInstance, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {AstFonts} from "components/Shared";
@@ -9,19 +10,19 @@ import {renderColorbarToSvg} from "utilities/export/colorbarSvgExport";
 
 import {getImageViewSvg, getPanelSvg} from "./imageViewSvgExport";
 
-jest.mock("utilities/export/astSvgExport", () => ({
-    renderAstOverlayToSvg: jest.fn(() => null)
+rs.mock("utilities/export/astSvgExport", () => ({
+    renderAstOverlayToSvg: rs.fn(() => null)
 }));
-jest.mock("utilities/export/colorbarSvgExport", () => ({
-    renderColorbarToSvg: jest.fn(() => null)
+rs.mock("utilities/export/colorbarSvgExport", () => ({
+    renderColorbarToSvg: rs.fn(() => null)
 }));
 
 describe("getPanelSvg", () => {
     const padding = {left: 5, right: 0, top: 7, bottom: 0};
-    const renderAstOverlayToSvgMock = jest.mocked(renderAstOverlayToSvg);
-    const renderColorbarToSvgMock = jest.mocked(renderColorbarToSvg);
-    let getColorsForValuesSpy: jest.SpyInstance;
-    let appStoreSpy: jest.SpyInstance;
+    const renderAstOverlayToSvgMock = rs.mocked(renderAstOverlayToSvg);
+    const renderColorbarToSvgMock = rs.mocked(renderColorbarToSvg);
+    let getColorsForValuesSpy: MockInstance<typeof colorUtils.getColorsForValues>;
+    let appStoreSpy: MockInstance<() => AppStore>;
     let mockAppStore: any;
     let frame: any;
 
@@ -115,16 +116,16 @@ describe("getPanelSvg", () => {
                 visibleCatalogFiles: new Map([[frame, [11]]]),
                 catalogGLData: new Map([[11, {x: new Float32Array([30]), y: new Float32Array([40])}]]),
                 catalogCounts: new Map([[11, 1]]),
-                getCatalogDisplayStore: jest.fn(() => ({isSourceSizeDefined: true, catalogShape: 3, catalogSize: 6, catalogColor: "#00ff00", isImagePixelSize: false, shapeSettings: {diameterBase: 0}})),
-                getFrameIdByCatalogId: jest.fn(() => 1)
+                getCatalogDisplayStore: rs.fn(() => ({isSourceSizeDefined: true, catalogShape: 3, catalogSize: 6, catalogColor: "#00ff00", isImagePixelSize: false, shapeSettings: {diameterBase: 0}})),
+                getFrameIdByCatalogId: rs.fn(() => 1)
             },
-            getFrame: jest.fn(() => frame)
+            getFrame: rs.fn(() => frame)
         };
 
         renderAstOverlayToSvgMock.mockReturnValue(null);
         renderColorbarToSvgMock.mockReturnValue(null);
-        getColorsForValuesSpy = jest.spyOn(colorUtils, "getColorsForValues").mockReturnValue({color: new Uint8ClampedArray([0, 10, 20, 255, 100, 110, 120, 255]), size: 2});
-        appStoreSpy = jest.spyOn(AppStore, "Instance", "get").mockReturnValue(mockAppStore as never);
+        getColorsForValuesSpy = rs.spyOn(colorUtils, "getColorsForValues").mockReturnValue({color: new Uint8ClampedArray([0, 10, 20, 255, 100, 110, 120, 255]), size: 2});
+        appStoreSpy = rs.spyOn(AppStore, "Instance", "get").mockReturnValue(mockAppStore as never);
     });
 
     afterEach(() => {
@@ -369,8 +370,8 @@ describe("getPanelSvg", () => {
     });
 
     test("maps only the vector center through a spatial control map", () => {
-        const transformPoint = jest.fn(({x, y}) => ({x: x * 2, y: y * 2}));
-        const getControlMap = jest.fn(() => ({transformPoint}));
+        const transformPoint = rs.fn(({x, y}) => ({x: x * 2, y: y * 2}));
+        const getControlMap = rs.fn(() => ({transformPoint}));
         const sourceFrame = {...frame, getControlMap};
         sourceFrame.vectorOverlayStore = {
             tiles: [{numVertices: 2, vertexData: new Float32Array([20, 20, 1, 0, 30, 30, 1, 0])}],
@@ -389,7 +390,7 @@ describe("getPanelSvg", () => {
     });
 
     test("resolves a contour control map once across levels and raw vertices", () => {
-        const getControlMap = jest.fn(() => ({transformPoint: (point: {x: number; y: number}) => point}));
+        const getControlMap = rs.fn(() => ({transformPoint: (point: {x: number; y: number}) => point}));
         const chunk = {vertices: new Float32Array([10, 10, 20, 20]), indexOffsets: new Int32Array([0])};
         const sourceFrame = {
             ...frame,
@@ -409,7 +410,7 @@ describe("getPanelSvg", () => {
     test("exports only selected catalog sources using their sorted position indices", () => {
         mockAppStore.catalogStore.catalogCounts.set(11, 2);
         mockAppStore.catalogStore.catalogGLData.set(11, {x: new Float32Array([30, 50]), y: new Float32Array([40, 40])});
-        mockAppStore.catalogStore.catalogProfileStores = new Map([[11, {selectedPointIndices: [0], getSortedIndices: jest.fn(() => [1])}]]);
+        mockAppStore.catalogStore.catalogProfileStores = new Map([[11, {selectedPointIndices: [0], getSortedIndices: rs.fn(() => [1])}]]);
         const displayStore = mockAppStore.catalogStore.getCatalogDisplayStore();
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, isShowingSelectedData: true, highlightColor: "#ff00ff"});
 
@@ -445,7 +446,7 @@ describe("getPanelSvg", () => {
 
     test("ignores stale minor-size maps after switching away from an ellipse", () => {
         const displayStore = mockAppStore.catalogStore.getCatalogDisplayStore();
-        const sizeMinorArray = jest.fn(() => new Float32Array([1000]));
+        const sizeMinorArray = rs.fn(() => new Float32Array([1000]));
         mockAppStore.catalogStore.catalogGLData.set(11, {x: new Float32Array([-100]), y: new Float32Array([40])});
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, catalogShape: 3, sizeMinorArray});
         expect(getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay")).toBeNull();
@@ -504,7 +505,7 @@ describe("getPanelSvg", () => {
 
     test("omits catalogs without a defined source size until a size is selected", () => {
         const displayStore = mockAppStore.catalogStore.getCatalogDisplayStore();
-        const sizeArray = jest.fn(() => new Float32Array([10]));
+        const sizeArray = rs.fn(() => new Float32Array([10]));
         const store = {...displayStore, isSourceSizeDefined: false, isImagePixelSize: true, sizeArray};
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue(store);
         expect(getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay")).toBeNull();
@@ -514,7 +515,7 @@ describe("getPanelSvg", () => {
     });
 
     test("skips style work when selected-only mode has no selection", () => {
-        const sizeArray = jest.fn(() => new Float32Array([100]));
+        const sizeArray = rs.fn(() => new Float32Array([100]));
         const displayStore = mockAppStore.catalogStore.getCatalogDisplayStore();
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, isShowingSelectedData: true, sizeArray});
 
@@ -531,7 +532,7 @@ describe("getPanelSvg", () => {
             zoomLevel: 2
         };
         frame.spatialTransform = {
-            transformCoordinate: jest.fn(({x, y}: {x: number; y: number}) => {
+            transformCoordinate: rs.fn(({x, y}: {x: number; y: number}) => {
                 transformedCoordinates.push({x, y});
                 return {x: x + 10, y: y + 20};
             }),
@@ -778,11 +779,11 @@ describe("getPanelSvg", () => {
 
     test("initializes a matched catalog control map once before sampling sources", () => {
         let isReady = false;
-        const updateCatalogBoundary = jest.fn(() => {
+        const updateCatalogBoundary = rs.fn(() => {
             isReady = true;
         });
-        const transformPoint = jest.fn(point => (isReady ? point : null));
-        const getCatalogControlMap = jest.fn(() => ({updateCatalogBoundary, transformPoint}));
+        const transformPoint = rs.fn(point => (isReady ? point : null));
+        const getCatalogControlMap = rs.fn(() => ({updateCatalogBoundary, transformPoint}));
         mockAppStore.getFrame.mockReturnValue({...frame, getCatalogControlMap});
         mockAppStore.catalogStore.catalogCounts.set(11, 2);
         mockAppStore.catalogStore.catalogGLData.set(11, {x: new Float32Array([30, 50]), y: new Float32Array([40, 40])});

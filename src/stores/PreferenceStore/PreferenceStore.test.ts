@@ -1,7 +1,9 @@
+import {rs} from "@rstest/core";
+
 import {ExportBackgroundColor, PreferenceKeys} from "enums";
 import {PreferenceStore} from "stores";
 
-jest.mock("services", () => ({ApiService: {Instance: {}}}));
+rs.mock("services", () => ({ApiService: {Instance: {}}}));
 
 describe("exportBackgroundColor preference migration", () => {
     const store = PreferenceStore.Instance;

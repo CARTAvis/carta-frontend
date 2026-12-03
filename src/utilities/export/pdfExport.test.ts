@@ -1,9 +1,10 @@
+import {rs} from "@rstest/core";
 import {jsPDF} from "jspdf";
 import {svg2pdf} from "svg2pdf.js";
 
 import {downloadPdf, prepareSvgForPdf} from "./pdfExport";
 
-jest.mock("svg2pdf.js", () => ({svg2pdf: jest.fn()}));
+rs.mock("svg2pdf.js", () => ({svg2pdf: rs.fn()}));
 
 test.each([
     [16000, 8000],
@@ -17,8 +18,8 @@ test.each([
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.innerHTML = `<image x="0" y="0" width="${width}" height="${height}" href="data:image/png;base64,pixels"/>`;
     const scale = Math.min(1, 14400 / Math.max(width, height));
-    const save = jest.fn();
-    jest.mocked(svg2pdf).mockImplementation(async (element, pdf, options) => {
+    const save = rs.fn();
+    rs.mocked(svg2pdf).mockImplementation(async (element, pdf, options) => {
         expect(pdf.internal.pageSize.getWidth()).toBeCloseTo(width * scale);
         expect(pdf.internal.pageSize.getHeight()).toBeCloseTo(height * scale);
         expect(options).toMatchObject({width: width * scale, height: height * scale});
@@ -43,8 +44,8 @@ test("compresses the embedded raster and its alpha mask", async () => {
     svg.setAttribute("height", "10");
     // A 2×2 PNG with partially transparent red pixels.
     const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFUlEQVR4nGP8z8DQwMDAwMAEIkAYABglAYOd/VRoAAAAAElFTkSuQmCC";
-    const save = jest.fn();
-    jest.mocked(svg2pdf).mockImplementation(async (_element, pdf) => {
+    const save = rs.fn();
+    rs.mocked(svg2pdf).mockImplementation(async (_element, pdf) => {
         pdf.addImage(png, "PNG", 0, 0, 2, 2);
         const images = Array.from(pdf.output().matchAll(/\/Subtype \/Image\b([\s\S]*?)\nstream\r?\n/g), ([, dictionary]) => dictionary);
         expect(images).toHaveLength(2);
@@ -97,8 +98,8 @@ describe("prepareSvgForPdf", () => {
         secondUse.removeAttribute("href");
         secondUse.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#line");
         const pdf = new jsPDF({unit: "pt", format: [220, 100], orientation: "landscape"});
-        const lineTo = jest.spyOn(pdf, "lineTo");
-        const actualSvg2pdf = jest.requireActual<{svg2pdf: typeof svg2pdf}>("svg2pdf.js").svg2pdf;
+        const lineTo = rs.spyOn(pdf, "lineTo");
+        const actualSvg2pdf = (await rs.importActual<{svg2pdf: typeof svg2pdf}>("svg2pdf.js/dist/svg2pdf.es.min.js")).svg2pdf;
         await actualSvg2pdf(prepareSvgForPdf(svg), pdf, {width: 220, height: 100});
         expect(lineTo).toHaveBeenCalledTimes(2);
         expect(pdf.output()).not.toContain("/Subtype /Form");

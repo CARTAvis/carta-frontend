@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {Group} from "konva/lib/Group";
@@ -36,7 +37,7 @@ function baseRegion(regionType: CARTA.RegionType, controlPoints: {x: number; y: 
 }
 
 describe("renderRegionsToSvg", () => {
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => rs.restoreAllMocks());
 
     it.each([
         [2, 1, 1],
@@ -136,7 +137,7 @@ describe("renderRegionsToSvg", () => {
             {x: 10, y: 10},
             {x: 40, y: 20}
         ];
-        const getRegionApproximation = jest.fn(() => points);
+        const getRegionApproximation = rs.fn(() => points);
         const hiddenVector = {
             ...baseRegion(CARTA.RegionType.ANNVECTOR, points),
             visualOpacity: 0,
@@ -146,7 +147,7 @@ describe("renderRegionsToSvg", () => {
         const temporaryVector = {...hiddenVector, isTemporary: true, visualOpacity: 0.5};
         const visibleLine = {...baseRegion(CARTA.RegionType.LINE, points), visualOpacity: 0.5, getRegionApproximation: () => points};
         const frame = matchedFrame();
-        const transformPoint = jest.spyOn(AST, "transformPoint");
+        const transformPoint = rs.spyOn(AST, "transformPoint");
 
         const group = renderRegionsToSvg([hiddenVector, hiddenText, temporaryVector, visibleLine] as any, FRAME_VIEW, 1000, 1000, 0, 0, {frame: frame as any});
 
@@ -160,15 +161,15 @@ describe("renderRegionsToSvg", () => {
     it.each([true, false])("uses viewer ruler WCS selection and centers two-point labels (WCS=%s)", isWcsCoordinates => {
         const pixelWcs = 1;
         const skyWcs = 2;
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {isWcsCoordinates}} as any);
-        jest.mocked(AST.getString).mockReturnValue("");
-        jest.mocked(AST.geodesicDistance).mockReturnValue((5 * 3600 * 180) / Math.PI);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {isWcsCoordinates}} as any);
+        rs.mocked(AST.getString).mockReturnValue("");
+        rs.mocked(AST.geodesicDistance).mockReturnValue((5 * 3600 * 180) / Math.PI);
         const approximateCurve = (start: {x: number; y: number}, finish: {x: number; y: number}) =>
             Array.from({length: 201}, (_, index) => {
                 const fraction = index / 201;
                 return [start.x + (finish.x - start.x) * fraction, start.y + (finish.y - start.y) * fraction];
             }).flat();
-        const getCurveApproximation = jest.fn(() => ({
+        const getCurveApproximation = rs.fn(() => ({
             xApproximatePoints: approximateCurve({x: 70, y: 20}, {x: 20, y: 20}),
             yApproximatePoints: approximateCurve({x: 70, y: 60}, {x: 70, y: 20}),
             hypotenuseApproximatePoints: approximateCurve({x: 20, y: 20}, {x: 70, y: 60}),
@@ -405,10 +406,10 @@ describe("renderRegionsToSvg", () => {
             expect(text).toHaveAttribute("stroke", "#00ffff");
             expect(text).toHaveAttribute("stroke-width", "2");
         });
-        expect(Number(compassTexts[0].getAttribute("x"))).toBeCloseTo(180.5);
-        expect(Number(compassTexts[0].getAttribute("y"))).toBeCloseTo(825);
-        expect(Number(compassTexts[1].getAttribute("x"))).toBeCloseTo(140.5);
-        expect(Number(compassTexts[1].getAttribute("y"))).toBeCloseTo(785);
+        expect(Number(compassTexts[0].getAttribute("x"))).toBeCloseTo(180);
+        expect(Number(compassTexts[0].getAttribute("y"))).toBeCloseTo(819);
+        expect(Number(compassTexts[1].getAttribute("x"))).toBeCloseTo(139);
+        expect(Number(compassTexts[1].getAttribute("y"))).toBeCloseTo(780);
     });
 
     it("matches the viewer stroke on text annotations and scales it with export resolution", () => {

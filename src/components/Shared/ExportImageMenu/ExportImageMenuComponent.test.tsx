@@ -1,4 +1,5 @@
 import React from "react";
+import {type MockInstance, rs} from "@rstest/core";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 
 import {PreferenceKeys, VectorGraphicFormat} from "enums";
@@ -7,19 +8,19 @@ import {AppStore} from "stores";
 import {ExportImageMenuComponent} from "./ExportImageMenuComponent";
 
 describe("ExportImageMenuComponent", () => {
-    let mockExportImage: jest.SpyInstance;
-    let mockExportSvgImage: jest.SpyInstance;
-    let mockExportPdfImage: jest.SpyInstance;
+    let mockExportImage: MockInstance<AppStore["exportImage"]>;
+    let mockExportSvgImage: MockInstance<AppStore["exportSvgImage"]>;
+    let mockExportPdfImage: MockInstance<AppStore["exportPdfImage"]>;
 
     beforeEach(() => {
-        mockExportImage = jest.spyOn(AppStore.Instance, "exportImage");
-        mockExportSvgImage = jest.spyOn(AppStore.Instance, "exportSvgImage");
-        mockExportPdfImage = jest.spyOn(AppStore.Instance, "exportPdfImage");
+        mockExportImage = rs.spyOn(AppStore.Instance, "exportImage").mockResolvedValue(undefined);
+        mockExportSvgImage = rs.spyOn(AppStore.Instance, "exportSvgImage").mockResolvedValue(undefined);
+        mockExportPdfImage = rs.spyOn(AppStore.Instance, "exportPdfImage").mockResolvedValue(undefined);
     });
 
     afterEach(() => {
         act(() => AppStore.Instance.setIsExportingImage(false));
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test.each([VectorGraphicFormat.SVG, VectorGraphicFormat.PDF])("disables PNG and %s export buttons while exporting", format => {

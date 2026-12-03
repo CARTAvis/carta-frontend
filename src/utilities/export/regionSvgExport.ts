@@ -2,6 +2,7 @@ import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {Text} from "konva/lib/shapes/Text";
 
+import {getCompassLabelDefaultOffset} from "components/ImageView/RegionView/shared";
 import {type FrameView, type Point2D} from "models";
 import {AppStore} from "stores";
 import {type CompassAnnotationStore, type FrameStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
@@ -370,14 +371,19 @@ function renderCompassAnnotation(region: CompassAnnotationStore, frameView: Fram
     addArrow(northPath, region.hasNorthArrowhead);
     addArrow(eastPath, region.hasEastArrowhead);
 
-    const getLabelCenter = (text: string, tip: Point2D, offset: Point2D): Point2D => {
+    const getLabelCenter = (text: string, path: Point2D[], offset: Point2D): Point2D => {
         const layout = new Text({text, fontSize: region.fontSize, fontFamily: region.font, fontStyle: region.fontStyle});
-        const center = getTextCenterFromOffset(tip, offset, layout.width(), layout.height(), options.pixelRatio);
+        const defaultOffset = getCompassLabelDefaultOffset(
+            {width: layout.width(), height: layout.height()},
+            path.slice(-2).flatMap(point => [point.x, point.y])
+        );
+        const combinedOffset = {x: defaultOffset.x + offset.x, y: defaultOffset.y + offset.y};
+        const center = getTextCenterFromOffset(path[path.length - 1], combinedOffset, layout.width(), layout.height(), options.pixelRatio);
         layout.destroy();
         return center;
     };
-    const northText = renderAnnotationText(region.northLabel, getLabelCenter(region.northLabel, northPath[northPath.length - 1], region.northTextOffset), region, options.pixelRatio);
-    const eastText = renderAnnotationText(region.eastLabel, getLabelCenter(region.eastLabel, eastPath[eastPath.length - 1], region.eastTextOffset), region, options.pixelRatio);
+    const northText = renderAnnotationText(region.northLabel, getLabelCenter(region.northLabel, northPath, region.northTextOffset), region, options.pixelRatio);
+    const eastText = renderAnnotationText(region.eastLabel, getLabelCenter(region.eastLabel, eastPath, region.eastTextOffset), region, options.pixelRatio);
     group.append(northText, eastText);
     return group;
 }

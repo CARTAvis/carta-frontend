@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import * as AST from "ast_wrapper";
 
 import {ImageType, SkyRefIs} from "enums/imageView";
@@ -5,17 +6,17 @@ import {configureAstOverlayWcs, getAstOverlayStyle, plotAstOverlay} from "utilit
 
 import {renderAstOverlayToSvg} from "./astSvgExport";
 
-jest.mock("ast_wrapper", () => ({...jest.requireActual("ast_wrapper"), setCanvas: jest.fn(), plot: jest.fn()}));
-jest.mock("svgcanvas", () => ({Context: jest.fn().mockImplementation(() => ({scale: jest.fn(), translate: jest.fn(), getSvg: () => document.createElementNS("http://www.w3.org/2000/svg", "svg")}))}));
+rs.mock("ast_wrapper", () => ({...rs.requireActual("ast_wrapper"), setCanvas: rs.fn(), plot: rs.fn()}));
+rs.mock("svgcanvas", () => ({Context: rs.fn().mockImplementation(() => ({scale: rs.fn(), translate: rs.fn(), getSvg: () => document.createElementNS("http://www.w3.org/2000/svg", "svg")}))}));
 
 describe("AST export coordinate parity", () => {
     let frame: any;
     let settings: any;
     beforeEach(() => {
-        jest.clearAllMocks();
-        jest.mocked(AST.getLastErrorMessage).mockReturnValue("");
-        jest.mocked(AST.copy).mockReturnValue(1 as never);
-        jest.mocked(AST.getString).mockImplementation((_wcs, attribute) => (attribute === "Nframe" ? "9" : "2"));
+        rs.clearAllMocks();
+        rs.mocked(AST.getLastErrorMessage).mockReturnValue("");
+        rs.mocked(AST.copy).mockReturnValue(1 as never);
+        rs.mocked(AST.getString).mockImplementation((_wcs, attribute) => (attribute === "Nframe" ? "9" : "2"));
         frame = {
             hasSquarePixels: true,
             aspectRatio: 1,
@@ -49,7 +50,7 @@ describe("AST export coordinate parity", () => {
         frame.isOffsetCoord = true;
         settings.global.explicitSystem = "ICRS";
         configureAstOverlayWcs(1 as never, frame, settings, 1);
-        const calls = jest.mocked(AST.set).mock.calls.map(call => call[1]);
+        const calls = rs.mocked(AST.set).mock.calls.map(call => call[1]);
         expect(calls[0]).toContain("Format(1)=hms");
         expect(calls.at(-1)).toBe("Format(1)=s.*, Format(2)=s.*, Unit(1)=arcsec, Unit(2)=arcsec");
     });
@@ -57,7 +58,7 @@ describe("AST export coordinate parity", () => {
     test("uses Pole longitude degrees and latitude reference size", () => {
         frame.isOffsetCoord = true;
         frame.skyRefIs = SkyRefIs.Pole;
-        jest.mocked(AST.transformPoint).mockReturnValue({x: 0, y: Math.PI / 4});
+        rs.mocked(AST.transformPoint).mockReturnValue({x: 0, y: Math.PI / 4});
         configureAstOverlayWcs(1 as never, frame, settings, 1);
         expect(AST.set).toHaveBeenCalledWith(1, "Format(1)=d.*, Format(2)=d.*, Unit(1)=deg, Unit(2)=deg");
     });
@@ -88,8 +89,8 @@ describe("AST export coordinate parity", () => {
     });
 
     test("shares the fallback to border-only plotting when AST cannot draw grid curves", () => {
-        jest.mocked(AST.getLastErrorMessage).mockReturnValue("No grid curves can be drawn for axis 1");
-        const plot = jest.fn();
+        rs.mocked(AST.getLastErrorMessage).mockReturnValue("No grid curves can be drawn for axis 1");
+        const plot = rs.fn();
         plotAstOverlay(plot, "Gap(1)=2, Gap(2)=3, Grid=1");
         expect(plot).toHaveBeenNthCalledWith(1, "Gap(1)=2, Gap(2)=3, Grid=1");
         expect(plot).toHaveBeenNthCalledWith(2, "Grid=0");

@@ -1,3 +1,5 @@
+import {rs} from "@rstest/core";
+
 import {CatalogOverlayShape} from "enums";
 
 import {renderCatalogToSvg} from "./catalogSvgExport";
@@ -15,7 +17,7 @@ test("namespaces quoted URL, inline style, and xlink references without reading 
     const dataUrl = `data:image/png;base64,${"A".repeat(4096)}`;
     group.querySelector("image")!.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", dataUrl);
     const path = group.querySelector("path")!;
-    const readGeometry = jest.spyOn(path.getAttributeNode("d")!, "value", "get");
+    const readGeometry = rs.spyOn(path.getAttributeNode("d")!, "value", "get");
     namespaceSvgIds(group, "test");
     expect(readGeometry).not.toHaveBeenCalled();
     readGeometry.mockRestore();
@@ -30,7 +32,7 @@ test("namespaces quoted URL, inline style, and xlink references without reading 
 test("serializes one full-resolution PNG reference that SVG 1.1 readers and svg2pdf can resolve", () => {
     const canvas = document.createElement("canvas");
     const dataUrl = `data:image/png;base64,${"A".repeat(4096)}`;
-    const encode = jest.spyOn(canvas, "toDataURL").mockReturnValue(dataUrl);
+    const encode = rs.spyOn(canvas, "toDataURL").mockReturnValue(dataUrl);
     const image = embedRasterAsSvgImage(canvas, 5, 7, 400, 300);
     const serializer = new XMLSerializer();
     const serialized = serializer.serializeToString(image);

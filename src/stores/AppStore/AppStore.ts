@@ -77,7 +77,7 @@ import {
     TimeSeriesStore,
     WidgetsStore
 } from "stores";
-import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
+import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, getWorkspaceAnnotationStyles, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {
     CatalogAxisEligibility,
@@ -2283,7 +2283,9 @@ export class AppStore {
         });
 
         // Update requirements every 200 ms
-        setInterval(this.recalculateRequirements, AppStore.RequirementsCheckInterval);
+        if (process.env.NODE_ENV !== "test") {
+            setInterval(this.recalculateRequirements, AppStore.RequirementsCheckInterval);
+        }
 
         // Subscribe to frontend streams
         this.backendService.spatialProfileStream.subscribe(this.handleSpatialProfileStream);
@@ -2951,7 +2953,7 @@ export class AppStore {
                                 regionInfo.lineWidth ?? preferenceStore.regionLineWidth,
                                 regionInfo.dashes ?? [preferenceStore.regionDashLength],
                                 false,
-                                regionInfo.annotationStyles
+                                getWorkspaceAnnotationStyles(regionInfo.type, regionInfo.annotationStyles)
                             );
                             if (region) {
                                 region.setLocked(regionInfo.locked ?? false);
