@@ -49,7 +49,12 @@ function isSkySystem(value: unknown): value is SystemType {
 
 /** Returns whether the value is an equinox or an epoch that AST gives, such as "2000.0" or "B1950.0". */
 function isEquinox(value: unknown): value is string {
-    return typeof value === "string" && /^[BJ]?\d+(\.\d+)?$/.test(value);
+    return typeof value === "string" && /^[BJ]?\d{4}(\.\d+)?$/.test(value);
+}
+
+/** The equinox and the epoch that AST uses for a system without its own: B1950 for FK4, J2000 for the others. */
+function standardEquinoxOf(system: SystemType): string {
+    return system === SystemType.FK4 ? "B1950.0" : "J2000.0";
 }
 
 /**
@@ -1495,6 +1500,8 @@ export class OverlaySettings {
         }
         this.global.system = system;
         const hasSavedDefaults = this.applySavedDefaults(global);
+        // Formats saved in image coordinates do not belong to the world coordinates shown instead.
+        const isSavedSystemShown = system === savedOr(global?.system, isOneOf(Object.values(SystemType)), SystemType.Auto);
         // Set the default number formats of the new system before the number settings are applied.
         // A custom format that the config leaves out then takes the default of the new system.
         this.setFormatsFromSystem();
@@ -1510,11 +1517,8 @@ export class OverlaySettings {
         // Set the formats from the system again. Without a custom format, the formats follow the system.
         this.setFormatsFromSystem();
         // Saved formats in AUTO belong to the system that AUTO showed. Without that system, the formats follow the system of this session.
-        if (system !== SystemType.Auto || hasSavedDefaults) {
+        if (isSavedSystemShown && (system !== SystemType.Auto || hasSavedDefaults)) {
             this.keepSavedFormats(sectionOf<OverlayNumberConfig>(config?.numbers));
-        }
-        if (hasSavedDefaults) {
-            this.updateFrameSystems();
         }
         this.restoredPreferences = new Map(this.settingsWithPreference.map(setting => [setting.key, setting.preference()]));
         return problems;
@@ -1543,15 +1547,31 @@ export class OverlaySettings {
      * AUTO takes the system of the image loaded last. A restore can open the images in another
      * order, or fail to open one, so the image loaded last can have another system.
      *
-     * @returns whether the saved system was applied. It is not applied when no open image has world coordinates.
+     * A workspace restore calls this as soon as the images are open, before it restores what uses
+     * the system, such as the offset coordinates and the cursor. The images then show the system.
+     *
+     * @param global - the global settings of the overlay, as the layout copy of the workspace saved them
+     * @returns whether the saved system is shown. It is not shown when no open image has world coordinates.
      */
-    @action private applySavedDefaults(global: Persisted<OverlayGlobalConfig> | undefined): boolean {
-        if (!this.global.isValidWcs || !hasImageWithWcs() || !isSkySystem(global?.defaultSystem)) {
+    @action applySavedDefaults(global: Persisted<OverlayGlobalConfig> | undefined): boolean {
+        if (!hasImageWithWcs() || !isSkySystem(global?.defaultSystem)) {
             return false;
         }
+        // A saved equinox or epoch that is missing or not valid is not taken from another system.
+        const isSameSystem = this.global.isValidWcs && this.global.defaultSystem === global.defaultSystem;
+        const equinox = savedOr(global.defaultEquinox, isEquinox, isSameSystem && isEquinox(this.global.defaultEquinox) ? this.global.defaultEquinox : standardEquinoxOf(global.defaultSystem));
+        const epoch = savedOr(global.defaultEpoch, isEquinox, isSameSystem && isEquinox(this.global.defaultEpoch) ? this.global.defaultEpoch : standardEquinoxOf(global.defaultSystem));
+        if (isSameSystem && equinox === this.global.defaultEquinox && epoch === this.global.defaultEpoch) {
+            return true;
+        }
+        // An image without world coordinates that was opened last clears the validity, although other images have world coordinates.
+        this.global.setValidWcs(true);
+        this.numbers.setValidWcs(true);
         this.global.setDefaultSystem(global.defaultSystem);
-        this.global.setDefaultEquinox(savedOr(global.defaultEquinox, isEquinox, this.global.defaultEquinox));
-        this.global.setDefaultEpoch(savedOr(global.defaultEpoch, isEquinox, this.global.defaultEpoch));
+        this.global.setDefaultEquinox(equinox);
+        this.global.setDefaultEpoch(epoch);
+        this.setFormatsFromSystem();
+        this.updateFrameSystems();
         return true;
     }
 

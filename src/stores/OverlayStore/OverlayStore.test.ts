@@ -399,18 +399,63 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         expect([overlay.global.explicitSystem, overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual([SystemType.FK4, "B1950.0", "B1950.0"]);
         expect(frame.updateWcsSystem).toHaveBeenLastCalledWith(overlay.numbers.formatStringX, overlay.numbers.formatStringY, SystemType.FK4);
 
-        // A saved equinox that AST would not take keeps the equinox of the image.
-        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5, defaultEquinox: "J2000, Epoch=0"}});
-        expect([overlay.global.explicitSystem, overlay.global.defaultEquinox]).toEqual([SystemType.FK5, "B1950.0"]);
+        // Saving the same system again does not set the WCS of the images again.
+        frame.updateWcsSystem.mockClear();
+        expect(overlay.applySavedDefaults({defaultSystem: SystemType.FK4, defaultEquinox: "B1950.0", defaultEpoch: "B1950.0"})).toBe(true);
+        expect(frame.updateWcsSystem).not.toHaveBeenCalled();
+    });
+
+    test("takes the equinox and the epoch of the saved system when the workspace saved none or one that is not valid", () => {
+        mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
+        const overlay = createOverlay();
+        overlay.global.setValidWcs(true);
+        overlay.global.setDefaultSystem(SystemType.FK4);
+        overlay.global.setDefaultEquinox("1950.0");
+        overlay.global.setDefaultEpoch("1950.0");
+
+        // Another system does not take the equinox of FK4.
+        overlay.applySavedDefaults({defaultSystem: SystemType.FK5, defaultEquinox: "J2000, Epoch=0"});
+        expect([overlay.global.explicitSystem, overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual([SystemType.FK5, "J2000.0", "J2000.0"]);
+        overlay.applySavedDefaults({defaultSystem: SystemType.FK4, defaultEquinox: "0"});
+        expect([overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual(["B1950.0", "B1950.0"]);
+
+        // The same system keeps the equinox of the image.
+        overlay.global.setDefaultEquinox("1975.0");
+        overlay.applySavedDefaults({defaultSystem: SystemType.FK4});
+        expect(overlay.global.defaultEquinox).toBe("1975.0");
+    });
+
+    test("shows the saved system when an image without world coordinates was opened last", () => {
+        mockAppStore.frames = [
+            {isValidWcs: true, updateWcsSystem: rs.fn()},
+            {isValidWcs: false, updateWcsSystem: rs.fn()}
+        ];
+        const overlay = createOverlay();
+        overlay.global.setDefaultSystem(SystemType.ICRS);
+
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5, defaultEquinox: "2000.0"}});
+
+        expect([overlay.global.isValidWcs, overlay.numbers.isValidWcs, overlay.global.explicitSystem]).toEqual([true, true, SystemType.FK5]);
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.HMS);
+    });
+
+    test("does not keep formats saved in image coordinates when the images are matched and AUTO is shown instead", () => {
+        mockAppStore.frames = [
+            {isValidWcs: true, spatialReference: null, updateWcsSystem: rs.fn()},
+            {isValidWcs: true, spatialReference: {}, updateWcsSystem: rs.fn()}
+        ];
+        const overlay = createOverlay();
+        overlay.global.setValidWcs(true);
+        overlay.numbers.setValidWcs(true);
+
+        overlay.applyConfig({global: {system: SystemType.Image, defaultSystem: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.Degrees, formatY: NumberFormatType.Degrees}});
+
+        expect([overlay.global.system, overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([SystemType.Auto, false, NumberFormatType.HMS]);
     });
 
     test("keeps the system of the images when no open image has world coordinates or the workspace saved no valid system", () => {
         const overlay = createOverlay();
         overlay.global.setDefaultSystem(SystemType.ICRS);
-        mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
-
-        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}});
-        expect(overlay.global.defaultSystem).toBe(SystemType.ICRS);
 
         // Only a PV image is open. The overlay still has the system of an earlier image.
         overlay.global.setValidWcs(true);

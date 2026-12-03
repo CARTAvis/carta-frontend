@@ -3466,6 +3466,29 @@ describe("WorkspaceRestorer", () => {
             expect(issues).toEqual([]);
         });
 
+        test("shows the system that AUTO showed once the images are open, before it restores the cursor and the layout", async () => {
+            const {appStore} = createSession();
+            const calls: string[] = [];
+            const setCursorFrozen = appStore.setCursorFrozen;
+            const applyLayoutConfig = appStore.layoutStore.applyLayoutConfig;
+            Object.assign(appStore.overlaySettings, {applySavedDefaults: rs.fn(() => calls.push("system"))});
+            appStore.setCursorFrozen = rs.fn((...args: unknown[]) => {
+                calls.push("cursor");
+                return (setCursorFrozen as (...args: unknown[]) => unknown)(...args);
+            }) as never;
+            appStore.layoutStore.applyLayoutConfig = rs.fn((...args: unknown[]) => {
+                calls.push("layout");
+                return (applyLayoutConfig as (...args: unknown[]) => boolean)(...args);
+            }) as never;
+            const global = {system: SystemType.Auto, defaultSystem: SystemType.FK5, defaultEquinox: "2000.0"};
+            const layout = {layoutVersion: 2, docked: {type: "row", content: [{type: "stack", content: [{type: "component", id: "image-view", widgetSettings: {wcsOverlay: {global}}}]}]}, floating: []};
+
+            await restored(createWorkspace({layout: layout as never}));
+
+            expect(appStore.overlaySettings.applySavedDefaults).toHaveBeenCalledWith(global);
+            expect(calls.filter((call, index) => calls.indexOf(call) === index)).toEqual(["system", "cursor", "layout"]);
+        });
+
         test("shows image coordinates before the images open, when the layout saved image coordinates", async () => {
             const {appStore} = createSession();
             const systems: string[] = [];

@@ -440,6 +440,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (!this.isCurrent) {
             return this.issues;
         }
+        this.restoreAutoSystem();
         this.restoreOffsetCoordinates();
         this.chooseFrontImage();
         const cubeHistograms = this.restoreCubeHistograms();
@@ -547,6 +548,25 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * layout copy applies the other settings of the WCS overlay later.
      */
     private restoreImageCoordinates(): void {
+        const savedSystem = this.savedWcsOverlay()?.global?.system;
+        const global = this.appStore.overlaySettings.global;
+        const system = Object.values(SystemType).includes(savedSystem) ? (savedSystem as SystemType) : global.system === SystemType.Image ? SystemType.Auto : undefined;
+        if (system !== undefined) {
+            runInAction(() => (global.system = system));
+        }
+    }
+
+    /**
+     * Shows the system that AUTO showed when the workspace was saved, once all images are open. AUTO
+     * takes the system of the image loaded last, and the restore can load another image last. The
+     * offset coordinates and the cursor that are restored next use the system.
+     */
+    private restoreAutoSystem(): void {
+        this.appStore.overlaySettings.applySavedDefaults?.(this.savedWcsOverlay()?.global);
+    }
+
+    /** Returns the WCS overlay that the layout copy saved with the first image view that has settings. */
+    private savedWcsOverlay(): any {
         const findImageViewSettings = (item: any): any => {
             if (!item || typeof item !== "object") {
                 return undefined;
@@ -564,12 +584,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         };
         const layout = this.workspace.layout as {docked?: unknown; floating?: unknown[]} | undefined;
         const settings = findImageViewSettings(layout?.docked) ?? (Array.isArray(layout?.floating) ? layout.floating.map(findImageViewSettings).find(Boolean) : undefined);
-        const savedSystem = settings?.wcsOverlay?.global?.system;
-        const global = this.appStore.overlaySettings.global;
-        const system = Object.values(SystemType).includes(savedSystem) ? (savedSystem as SystemType) : global.system === SystemType.Image ? SystemType.Auto : undefined;
-        if (system !== undefined) {
-            runInAction(() => (global.system = system));
-        }
+        return settings?.wcsOverlay;
     }
 
     /**
