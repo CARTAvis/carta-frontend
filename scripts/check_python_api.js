@@ -312,31 +312,41 @@ function checkPath(checker, rootType, apiPath, location, derivedTypes, runtimeTy
 }
 
 /**
- * Lists the paths of a return path. In a list or dict, a path may end with one optional marker. The
- * marker means only that the value may be missing at runtime, so the path without it must still exist.
+ * Lists the paths of a return path. A list or dict holds only string paths, as the frontend requires. In a
+ * list or dict, a path may end with one optional marker. Such a path must exist on at least one type of the
+ * response. A path without the marker must exist on every type of the response.
  */
-function returnPathEntries(returnPath, label = "return_path", isStructured = false) {
-    if (returnPath === "" && !isStructured) {
+function returnPathEntries(returnPath, label = "return_path") {
+    if (returnPath === "") {
         return [];
     }
     if (typeof returnPath === "string") {
-        const isOptional = isStructured && returnPath.endsWith(OPTIONAL_PATH_MARKER);
-        const entryPath = isOptional ? returnPath.slice(0, -OPTIONAL_PATH_MARKER.length) : returnPath;
-        if (!entryPath) {
-            throw new Error(`${label} must not contain an empty path`);
-        }
-        if (isOptional && entryPath.includes(OPTIONAL_PATH_MARKER)) {
-            throw new Error(`${label} may have "${OPTIONAL_PATH_MARKER}" only once, at the end`);
-        }
-        return [{path: entryPath, label}];
+        return [{path: returnPath, label, isOptional: false}];
     }
+    let structuredEntries;
     if (Array.isArray(returnPath)) {
-        return returnPath.flatMap((path, index) => returnPathEntries(path, `${label}[${index}]`, true));
+        structuredEntries = returnPath.map((path, index) => [`${label}[${index}]`, path]);
+    } else if (returnPath && typeof returnPath === "object") {
+        structuredEntries = Object.entries(returnPath).map(([name, path]) => [`${label}.${name}`, path]);
+    } else {
+        throw new Error(`${label} must be a string, an array, or an object of paths`);
     }
-    if (returnPath && typeof returnPath === "object") {
-        return Object.entries(returnPath).flatMap(([name, path]) => returnPathEntries(path, `${label}.${name}`, true));
+    return structuredEntries.map(([entryLabel, path]) => structuredPathEntry(path, entryLabel));
+}
+
+function structuredPathEntry(path, label) {
+    if (typeof path !== "string") {
+        throw new Error(`${label} must be a string path`);
     }
-    throw new Error(`${label} must be a string, an array, or an object of paths`);
+    const isOptional = path.endsWith(OPTIONAL_PATH_MARKER);
+    const entryPath = isOptional ? path.slice(0, -OPTIONAL_PATH_MARKER.length) : path;
+    if (!entryPath) {
+        throw new Error(`${label} must not contain an empty path`);
+    }
+    if (isOptional && entryPath.includes(OPTIONAL_PATH_MARKER)) {
+        throw new Error(`${label} may have "${OPTIONAL_PATH_MARKER}" only once, at the end`);
+    }
+    return {path: entryPath, label, isOptional};
 }
 
 function unwrapResponseTypes(checker, type, derivedTypes) {
@@ -398,15 +408,19 @@ function checkReturnPaths(checker, responseTypes, returnPath, location, derivedT
             continue;
         }
 
+        const entryFailures = [];
         for (const valueType of checkableValueTypes) {
             const result = checkPath(checker, valueType, entry.path, location, derivedTypes);
             if (!result.found) {
-                failures.push({
+                entryFailures.push({
                     path: entry.path,
                     label: entry.label,
                     reason: result.reason ?? `missing response path at ${result.missing ?? entry.path}`
                 });
             }
+        }
+        if (!entry.isOptional || entryFailures.length === checkableValueTypes.length) {
+            failures.push(...entryFailures);
         }
     }
 
