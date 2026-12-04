@@ -1,18 +1,25 @@
-import {AppStore} from "stores";
+import {runInAction} from "mobx";
 
-import {OverlaySettings} from "./OverlayStore";
+import {PreferenceKeys} from "enums";
+import {AppStore, PreferenceStore} from "stores";
+
+import {type OverlaySettings} from "./OverlayStore";
 
 describe("OverlaySettings toggleLabels", () => {
     let overlay: OverlaySettings;
 
-    beforeEach(() => {
-        // AppStore must exist before the overlay settings read the preferences
-        expect(AppStore.Instance).toBeDefined();
-        overlay = new OverlaySettings();
+    function resetVisibility() {
         overlay.title.setVisible(false);
         overlay.labels.setVisible(true);
         overlay.numbers.setVisible(true);
+    }
+
+    beforeEach(() => {
+        overlay = AppStore.Instance.overlaySettings;
+        resetVisibility();
     });
+
+    afterEach(resetVisibility);
 
     test("hiding labels turns off the visible settings of labels and numbers", () => {
         overlay.toggleLabels();
@@ -54,5 +61,88 @@ describe("OverlaySettings toggleLabels", () => {
 
         expect(overlay.isLabelsHidden).toBe(false);
         expect(overlay.labels.isShown).toBe(true);
+    });
+
+    test("hiding and showing preserves title-only visibility", () => {
+        overlay.title.setVisible(true);
+        overlay.labels.setVisible(false);
+        overlay.numbers.setVisible(false);
+
+        expect(overlay.isLabelsHidden).toBe(false);
+
+        overlay.toggleLabels();
+        expect(overlay.isLabelsHidden).toBe(true);
+        expect(overlay.title.isVisible).toBe(false);
+
+        overlay.toggleLabels();
+        expect(overlay.isLabelsHidden).toBe(false);
+        expect(overlay.title.isVisible).toBe(true);
+        expect(overlay.labels.isVisible).toBe(false);
+        expect(overlay.numbers.isVisible).toBe(false);
+    });
+
+    test("turning a setting on and back off clears the previous toggle snapshot", () => {
+        overlay.title.setVisible(true);
+        overlay.labels.setVisible(false);
+        overlay.numbers.setVisible(false);
+
+        overlay.toggleLabels();
+        overlay.labels.setVisible(true);
+        overlay.labels.setVisible(false);
+
+        expect(overlay.isLabelsHidden).toBe(true);
+
+        overlay.toggleLabels();
+        expect(overlay.title.isVisible).toBe(false);
+        expect(overlay.labels.isVisible).toBe(true);
+        expect(overlay.numbers.isVisible).toBe(true);
+    });
+
+    describe("label visibility preference", () => {
+        const preferenceKey = PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE;
+
+        function setLabelPreference(isVisible: boolean) {
+            runInAction(() => PreferenceStore.Instance.preferences.set(preferenceKey, isVisible));
+        }
+
+        afterEach(() => {
+            runInAction(() => PreferenceStore.Instance.preferences.delete(preferenceKey));
+        });
+
+        test("applies a label preference change to the visible overlay", () => {
+            setLabelPreference(false);
+
+            expect(overlay.labels.isShown).toBe(false);
+            expect(overlay.numbers.isShown).toBe(true);
+
+            setLabelPreference(true);
+
+            expect(overlay.labels.isShown).toBe(true);
+        });
+
+        test("shows tick numbers if the preference hides the only overlay saved by the toolbar", () => {
+            overlay.numbers.setVisible(false);
+            overlay.toggleLabels();
+            setLabelPreference(false);
+
+            expect(overlay.isLabelsHidden).toBe(true);
+            overlay.toggleLabels();
+
+            expect(overlay.labels.isShown).toBe(false);
+            expect(overlay.numbers.isShown).toBe(true);
+        });
+
+        test("restores newly enabled labels when showing toolbar-hidden overlays", () => {
+            setLabelPreference(false);
+            overlay.labels.setVisible(false);
+            overlay.toggleLabels();
+            setLabelPreference(true);
+
+            expect(overlay.isLabelsHidden).toBe(true);
+            overlay.toggleLabels();
+
+            expect(overlay.labels.isShown).toBe(true);
+            expect(overlay.numbers.isShown).toBe(true);
+        });
     });
 });

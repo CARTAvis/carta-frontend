@@ -1,5 +1,5 @@
 import * as AST from "ast_wrapper";
-import {action, autorun, computed, makeObservable, observable} from "mobx";
+import {action, autorun, computed, makeObservable, observable, reaction} from "mobx";
 
 import {AstColorsIndex, LabelType, NumberFormatType, SystemType} from "enums";
 import {AlertStore, AppStore, PreferenceStore, type PvGeneratorWidgetStore} from "stores";
@@ -885,6 +885,26 @@ export class OverlaySettings {
                 }
             });
         });
+
+        reaction(
+            () => this.isLabelsHidden,
+            isHidden => {
+                if (!isHidden) {
+                    this.visibilityBeforeLabelsHidden = undefined;
+                }
+            }
+        );
+
+        reaction(
+            () => PreferenceStore.Instance.isAstLabelsVisible,
+            isVisible => {
+                if (this.isLabelsHidden && this.visibilityBeforeLabelsHidden) {
+                    this.visibilityBeforeLabelsHidden.labels = isVisible;
+                } else {
+                    this.labels.setVisible(isVisible);
+                }
+            }
+        );
     }
 
     /**
@@ -948,7 +968,10 @@ export class OverlaySettings {
      */
     @action toggleLabels = () => {
         if (this.isLabelsHidden) {
-            const previous = this.visibilityBeforeLabelsHidden ?? {title: false, labels: true, numbers: true};
+            let previous = this.visibilityBeforeLabelsHidden;
+            if (!previous || (!previous.title && !previous.labels && !previous.numbers)) {
+                previous = {title: false, labels: PreferenceStore.Instance.isAstLabelsVisible, numbers: true};
+            }
             this.title.setVisible(previous.title);
             this.labels.setVisible(previous.labels);
             this.numbers.setVisible(previous.numbers);
