@@ -316,10 +316,22 @@ export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: 
     return null;
 }
 
+/**
+ * Converts a formatted world coordinate to image coordinates.
+ *
+ * @returns null when there is no transform, when AST cannot read the formatted value, or when AST cannot convert the
+ * point. For example, a SIN projection cannot show the far side of the sky. AST then returns -Number.MAX_VALUE, which
+ * `isFinite` does not catch.
+ */
 export function getPixelValueFromWCS(astTransform: AST.FrameSet, formattedWCSPoint: WCSPoint2D): Point2D | null {
     if (astTransform) {
         const pointWCS = AST.getWCSValueFromFormattedString(astTransform, formattedWCSPoint);
-        return transformPoint(astTransform, pointWCS, false);
+        // An axis that AST cannot read is NaN
+        if (isAstBadPoint(pointWCS)) {
+            return null;
+        }
+        const point = transformPoint(astTransform, pointWCS, false);
+        return isAstBadPoint(point) ? null : point;
     }
     return null;
 }
@@ -405,12 +417,21 @@ export function getTransformedChannelList(srcTransform: AST.FrameSet, destTransf
     return destChannels;
 }
 
+/** Whether a value is not a finite number, or is AST's bad value. A null value, which a scripting client sends for NaN, is bad too. */
 export function isAstBad(value: number) {
-    return !isFinite(value) || value === -Number.MAX_VALUE;
+    return !Number.isFinite(value) || value === -Number.MAX_VALUE;
 }
 
 export function isAstBadPoint(point: Point2D) {
     return !point || isAstBad(point.x) || isAstBad(point.y);
+}
+
+/**
+ * Whether a formatted world coordinate is missing, or is AST's text for a point it cannot convert, such as a pixel
+ * outside the sky. AST gives an empty string when it cannot format a value.
+ */
+export function isAstBadWCSPoint(point: WCSPoint2D | null | undefined) {
+    return !point || !point.x || !point.y || point.x === "<bad>" || point.y === "<bad>";
 }
 
 export function getApproximateEllipsePoints(astTransform: AST.FrameSet, centerReferenceImage: Point2D, radA: number, radB: number, rotation: number, targetVertexCount: number): Point2D[] {

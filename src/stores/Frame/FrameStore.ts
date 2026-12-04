@@ -70,6 +70,7 @@ import {
     getUnformattedWCSPoint,
     getValueFromArcsecString,
     isAstBadPoint,
+    isAstBadWCSPoint,
     isRestFrameSpectralType,
     isUniformlySpaced,
     isValidRedshift,
@@ -2433,10 +2434,11 @@ export class FrameStore {
      * Note: This function is used by carta-python and must not be removed.
      *
      * @param wcsList - An array of positions in WCS coordinates.
-     * @returns An array of corresponding positions in image coordinates.
+     * @returns An array of corresponding positions in image coordinates, one for each position. A position that cannot
+     * be converted, such as one outside the projection, has NaN for x and y.
      */
     getImagePosFromWCS = (wcsList: WCSPoint2D[]): Point2D[] => {
-        return wcsList.map(wcs => getPixelValueFromWCS(this.wcsInfoForTransformation, wcs)).filter((point): point is Point2D => point !== null);
+        return wcsList.map(wcs => getPixelValueFromWCS(this.wcsInfoForTransformation, wcs) ?? {x: NaN, y: NaN});
     };
 
     /**
@@ -2444,10 +2446,16 @@ export class FrameStore {
      * Note: This function is used by carta-python and must not be removed.
      *
      * @param posList - An array of positions in image coordinates.
-     * @returns An array of corresponding positions in WCS coordinates.
+     * @returns An array of corresponding positions in WCS coordinates, one for each position. A position that cannot
+     * be converted, such as a pixel outside the sky of an all-sky image or a pixel that is not finite, has null for
+     * x and y.
      */
-    getWCSFromImagePos = (posList: Point2D[]): WCSPoint2D[] => {
-        return posList.map(p => getFormattedWCSPoint(this.wcsInfoForTransformation, p)).filter((point): point is WCSPoint2D => point !== null);
+    getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | {x: null; y: null})[] => {
+        return posList.map(p => {
+            // A pixel that is not finite gives text such as "NAN" for a linear WCS, so it is refused before AST
+            const point = isAstBadPoint(p) ? null : getFormattedWCSPoint(this.wcsInfoForTransformation, p);
+            return point && !isAstBadWCSPoint(point) ? point : {x: null, y: null};
+        });
     };
 
     public getRegion = (regionId: number): RegionStore | undefined => {

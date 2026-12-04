@@ -169,13 +169,15 @@ Module.getFormattedCoordinates = function (wcsInfo: number, x: number, y: number
     return {x: xFormat, y: yFormat};
 };
 
+/** Reads a formatted world coordinate. An axis that AST cannot read is NaN. */
 Module.getWCSValueFromFormattedString = function (wcsInfo: number, formatString: {x: string; y: string}) {
     const N = 1;
-    Module.unformat(wcsInfo, 1, formatString.x, Module.xOut);
-    Module.unformat(wcsInfo, 2, formatString.y, Module.yOut);
+    // The output buffers hold the result of the previous conversion, so a failed read must not use them
+    const xStatus = Module.unformat(wcsInfo, 1, formatString.x, Module.xOut);
+    const yStatus = Module.unformat(wcsInfo, 2, formatString.y, Module.yOut);
     const xOut = new Float64Array(Module.HEAPF64.buffer, Module.xOut, N);
     const yOut = new Float64Array(Module.HEAPF64.buffer, Module.yOut, N);
-    return {x: xOut[0], y: yOut[0]};
+    return {x: xStatus === 0 ? xOut[0] : NaN, y: yStatus === 0 ? yOut[0] : NaN};
 };
 
 Module.transformPointArrays = function (wcsInfo: number, xIn: Float64Array, yIn: Float64Array, forward: boolean = true) {
