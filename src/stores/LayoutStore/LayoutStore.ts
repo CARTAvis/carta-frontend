@@ -3,7 +3,7 @@ import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
 import {LayoutDialogMode} from "enums";
-import {LayoutConfig, type LayoutPersistence, PresetLayout} from "models";
+import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore, AppStore} from "stores";
 
@@ -23,6 +23,11 @@ export class LayoutStore {
     private layoutNameToBeSaved: string;
 
     @observable layoutModel: Model | null = null;
+    /**
+     * Counts the changes inside `layoutModel`. MobX does not see a change inside the FlexLayout model, such as a pop-out,
+     * so a computed value that reads the model also reads this count.
+     */
+    @observable private layoutRevision = 0;
     @observable currentLayoutName: string;
     @observable private layouts: any = {};
     @observable hasServerSupport: boolean = false;
@@ -85,18 +90,25 @@ export class LayoutStore {
     }
 
     @computed get hasPopoutWidget(): boolean {
+        // Read the count, so that the value is worked out again after a widget pops out or docks.
+        void this.layoutRevision;
         if (!this.layoutModel) {
             return false;
         }
-        const currentModelJson = this.layoutModel.toJson();
-        return !!(currentModelJson.subLayouts && Object.values(currentModelJson.subLayouts).length > 0);
+        // The model always has the main layout. Each other layout, such as a popout window, adds one more.
+        return this.layoutModel.getLayouts().size > 1;
     }
 
     private clearCurrentLayout = () => {
         const appStore = AppStore.Instance;
         appStore.widgetsStore.removeFloatingWidgets();
         appStore.widgetsStore.clearDockedWidgets();
+        this.layoutModel?.removeChangeListener(this.countLayoutModelChange);
         this.layoutModel = null;
+    };
+
+    @action private countLayoutModelChange = () => {
+        this.layoutRevision++;
     };
 
     @action applyLayout = (layoutName: string): boolean => {
@@ -153,6 +165,8 @@ export class LayoutStore {
             return !(dropInfo.className === "flexlayout__outline_rect_edge" && (dropInfo.location === DockLocation.TOP || dropInfo.location === DockLocation.BOTTOM));
         });
         orphanPvPreviews.forEach(id => nextLayoutModel.doAction(Actions.deleteTab(id)));
+        // The model calls its listeners after each action.
+        nextLayoutModel.addChangeListener(this.countLayoutModelChange);
 
         this.layoutModel = nextLayoutModel;
 
@@ -239,27 +253,35 @@ export class LayoutStore {
         }
 
         // save layout to layouts[] & server/local storage
+        const previousConfig = this.layouts[this.layoutNameToBeSaved];
         this.layouts[this.layoutNameToBeSaved] = configToSave;
         if (!PresetLayout.isPreset(this.layoutNameToBeSaved)) {
             try {
                 const success = yield appStore.apiService.setLayout(this.layoutNameToBeSaved, configToSave);
-                if (success) {
-                    this.handleSaveResult(success);
-                }
+                this.handleSaveResult(success, previousConfig);
             } catch (err) {
                 console.error(err);
-                this.handleSaveResult(false);
+                this.handleSaveResult(false, previousConfig, err instanceof UserDataWriteError ? err.message : undefined);
             }
         }
     }
 
-    private handleSaveResult = (isSuccessful: boolean) => {
+    /**
+     * Shows the result of saving a layout. When the save failed, puts back the layout that was saved under the name before.
+     *
+     * @param reason - why the storage refused the save, for the user
+     */
+    private handleSaveResult = (isSuccessful: boolean, previousConfig: any, reason?: string) => {
         if (isSuccessful) {
             AppToaster.show(SuccessToast("layout-grid", `Layout ${this.layoutNameToBeSaved} saved successfully.`, LayoutStore.TOASTER_TIMEOUT));
             this.currentLayoutName = this.layoutNameToBeSaved;
         } else {
-            delete this.layouts[this.layoutNameToBeSaved];
-            AlertStore.Instance.showAlert("Saving user-defined layout failed! ");
+            if (previousConfig) {
+                this.layouts[this.layoutNameToBeSaved] = previousConfig;
+            } else {
+                delete this.layouts[this.layoutNameToBeSaved];
+            }
+            AlertStore.Instance.showAlert(reason ? `Saving user-defined layout failed! ${reason}` : "Saving user-defined layout failed!");
         }
     };
 
@@ -301,22 +323,27 @@ export class LayoutStore {
                     }
                     this.handleRenameResult(oldName, newName, success);
                     yield dynamicLayout.modifyLayoutMapping(oldName, newName);
+                } else {
+                    delete this.layouts[newName];
+                    this.handleRenameResult(oldName, newName, false);
                 }
             } catch (err) {
                 console.error(err);
-                this.handleRenameResult(oldName, newName, false);
+                delete this.layouts[newName];
+                this.handleRenameResult(oldName, newName, false, err instanceof UserDataWriteError ? err.message : undefined);
             }
         }
     }
 
-    private handleRenameResult = (oldName: string, newName: string, isSuccessful: boolean) => {
+    /** @param reason - why the storage refused the save under the new name, for the user */
+    private handleRenameResult = (oldName: string, newName: string, isSuccessful: boolean, reason?: string) => {
         if (isSuccessful) {
             AppToaster.show(SuccessToast("layout-grid", `Layout ${oldName} renamed to ${newName} successfully.`, LayoutStore.TOASTER_TIMEOUT));
             if (oldName === this.currentLayoutName) {
                 this.currentLayoutName = newName;
             }
         } else {
-            AlertStore.Instance.showAlert("Renaming user-defined layout failed!");
+            AlertStore.Instance.showAlert(reason ? `Renaming user-defined layout failed! ${reason}` : "Renaming user-defined layout failed!");
         }
     };
 

@@ -90,76 +90,43 @@ export function hashCatalogContent(catalogHeader: Array<CARTA.CatalogHeader>, ca
     return hash.digest;
 }
 
-export interface CatalogRowSelectionFingerprint {
-    columns: string[];
-    rowHashes: string[];
-    searchRows?: number;
-}
-
-function compareColumnNames(a: string, b: string): number {
-    return a < b ? -1 : a > b ? 1 : 0;
-}
-
-function catalogColumns(catalogHeader: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, columnNames?: string[]) {
-    const requestedColumns = columnNames ? new Set(columnNames) : undefined;
-    return catalogHeader.filter(header => !!header.name && catalogData.has(header.columnIndex) && (!requestedColumns || requestedColumns.has(header.name))).sort((a, b) => compareColumnNames(a.name as string, b.name as string));
-}
-
-function hashCatalogRow(headers: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, rowIndex: number): string {
+/**
+ * A short digest of the first rows of some columns of a catalog. A workspace saves it with a row
+ * selection, so that a restore can tell whether the rows up to the last selected row are still the
+ * same rows.
+ *
+ * @param columnNames - the columns to take, by name.
+ * @param rowCount - the number of rows to take, from the first row.
+ * @returns the digest, or undefined when a column is missing or holds fewer rows.
+ */
+export function hashCatalogRows(catalogHeader: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, columnNames: string[], rowCount: number): string | undefined {
     const hash = new ContentHash();
-    for (const header of headers) {
-        const data = catalogData.get(header.columnIndex)?.data as ArrayLike<string | number | boolean | null | undefined> | null | undefined;
-        const value = data?.[rowIndex];
-        hash.add(header.name as string);
-        if (typeof value === "number") {
-            hash.add("number");
-            hash.addNumber(value);
-        } else {
-            hash.add(value === null ? "null" : value === undefined ? "undefined" : `${typeof value}:${String(value)}`);
+    hash.addNumber(rowCount);
+    for (const name of [...columnNames].sort(compareColumnNames)) {
+        const header = catalogHeader.find(candidate => candidate.name === name);
+        const data = header ? (catalogData.get(header.columnIndex)?.data as ArrayLike<string | number | boolean | null | undefined> | null | undefined) : undefined;
+        if (!data || data.length < rowCount) {
+            return undefined;
+        }
+        hash.add(name);
+        for (let i = 0; i < rowCount; i++) {
+            const value = data[i];
+            if (typeof value === "number") {
+                hash.addNumber(value);
+            } else {
+                hash.add(value === null || value === undefined ? "" : String(value));
+            }
         }
     }
     return hash.digest;
 }
 
-export function fingerprintCatalogSelection(catalogHeader: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, rowIndices: number[]): CatalogRowSelectionFingerprint | undefined {
-    const rowsHeld = (header: CARTA.CatalogHeader) => catalogData.get(header.columnIndex)?.data?.length ?? 0;
-    const allHeaders = catalogColumns(catalogHeader, catalogData);
-    const mostRowsHeld = allHeaders.reduce((most, header) => Math.max(most, rowsHeld(header)), 0);
-    const validIndices = rowIndices.filter(index => Number.isInteger(index) && index >= 0 && index < mostRowsHeld);
-    const rowsNeeded = validIndices.reduce((most, index) => Math.max(most, index + 1), 0);
-
-    // A column only tells rows apart as far as it holds them. One the table has stopped showing
-    // keeps only the rows it held then, however many the others have gone on to load, so a row is
-    // named by the columns that hold every selected one.
-    const headers = allHeaders.filter(header => rowsHeld(header) >= rowsNeeded);
-    if (!headers.length) {
-        return undefined;
-    }
-    const rowCount = Math.min(...headers.map(rowsHeld));
-    return {columns: headers.map(header => header.name as string), rowHashes: validIndices.map(index => hashCatalogRow(headers, catalogData, index)), searchRows: rowCount};
+/** Returns the names of the columns that hold at least `rowCount` rows, in name order. */
+export function catalogColumnsHolding(catalogHeader: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, rowCount: number): string[] {
+    const names = catalogHeader.filter(header => !!header.name && (catalogData.get(header.columnIndex)?.data?.length ?? 0) >= rowCount).map(header => header.name as string);
+    return [...new Set(names)].sort(compareColumnNames);
 }
 
-export function resolveCatalogSelection(catalogHeader: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, selection: CatalogRowSelectionFingerprint): number[] | undefined {
-    const headers = catalogColumns(catalogHeader, catalogData, selection.columns);
-    const sortedColumns = [...new Set(selection.columns)].sort(compareColumnNames);
-    if (headers.length !== selection.columns.length || headers.some((header, index) => header.name !== sortedColumns[index])) {
-        return undefined;
-    }
-
-    const remaining = new Map<string, number>();
-    for (const hash of selection.rowHashes) {
-        remaining.set(hash, (remaining.get(hash) ?? 0) + 1);
-    }
-
-    const rowCount = Math.min(...headers.map(header => catalogData.get(header.columnIndex)?.data?.length ?? 0));
-    const resolved: number[] = [];
-    for (let index = 0; index < rowCount && resolved.length < selection.rowHashes.length; index++) {
-        const hash = hashCatalogRow(headers, catalogData, index);
-        const count = remaining.get(hash) ?? 0;
-        if (count > 0) {
-            resolved.push(index);
-            remaining.set(hash, count - 1);
-        }
-    }
-    return resolved;
+function compareColumnNames(a: string, b: string): number {
+    return a < b ? -1 : a > b ? 1 : 0;
 }

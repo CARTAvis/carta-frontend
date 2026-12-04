@@ -10,6 +10,7 @@ import {ResizeDetector} from "components/Shared";
 import {HelpType, ImageType, LayerListSettingsTabs} from "enums";
 import {type ImageItem} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {DEFAULT_LAYER_LIST_COLUMN_WIDTHS} from "stores/Widgets";
 
 import "./LayerListComponent.scss";
 
@@ -33,7 +34,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
     @observable height: number = 180;
     /** The widths are kept in the widget store, so that a workspace keeps them. */
     get columnWidths(): number[] {
-        return AppStore.Instance.widgetsStore.layerListWidgets.get(this.props.id)?.columnWidths ?? [132, 97, 140, 75, 95];
+        return AppStore.Instance.widgetsStore.layerListWidgets.get(this.props.id)?.columnWidths ?? [...DEFAULT_LAYER_LIST_COLUMN_WIDTHS];
     }
 
     constructor(props: any) {

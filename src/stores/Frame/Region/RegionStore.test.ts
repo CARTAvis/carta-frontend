@@ -29,7 +29,7 @@ rs.mock("models", () => ({
 
 import {MIN_EDITED_REGION_DIMENSION, SIMPLE_SHAPE_RIGHT_POINT_INDEX, SIMPLE_SHAPE_ROTATION_POINT_INDEX, SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX, SIMPLE_SHAPE_TOP_POINT_INDEX, SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX} from "utilities";
 
-import {CompassAnnotationStore, getWorkspaceAnnotationStyles} from "../AnnotationStore";
+import {CompassAnnotationStore, RulerAnnotationStore} from "../AnnotationStore";
 
 import {CURSOR_REGION_ID, RegionStore} from "./RegionStore";
 
@@ -55,6 +55,21 @@ const MakeRegion = (regionType: CARTA.RegionType, controlPoints: Array<{x: numbe
     region.beginEditing();
     return region;
 };
+
+describe("RegionStore rotation of a line-like region", () => {
+    test("is 0 for a ruler whose ends are at one point, as after a click", () => {
+        const ruler = MakeRegion(CARTA.RegionType.ANNRULER, [
+            {x: 5, y: 5},
+            {x: 5, y: 5}
+        ]);
+        expect(ruler.rotation).toBe(0);
+        ruler.setControlPoints([
+            {x: 5, y: 5},
+            {x: 5, y: 9}
+        ]);
+        expect(ruler.rotation).toBe(180);
+    });
+});
 
 describe("RegionStore selection and keyboard-edit helpers", () => {
     beforeEach(() => {
@@ -294,17 +309,43 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
     });
 });
 
-describe("getWorkspaceAnnotationStyles", () => {
-    test("leaves out the label offsets of a compass and keeps its other styles", () => {
-        const styles = {textLabel0: "N", fontSize: 30, northTextOffset: {x: 7, y: 24}, eastTextOffset: {x: 20, y: 10}};
+describe("RulerAnnotationStore styles", () => {
+    const makeRuler = () =>
+        new RulerAnnotationStore(
+            BACKEND_SERVICE as any,
+            1,
+            MakeFrame(),
+            [
+                {x: 0, y: 0},
+                {x: 10, y: 10}
+            ],
+            CARTA.RegionType.ANNRULER,
+            1
+        );
 
-        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNCOMPASS, styles)).toEqual({textLabel0: "N", fontSize: 30});
+    test("saves the number of decimal places and puts it back", () => {
+        const ruler = makeRuler();
+        ruler.setDecimals(2);
+        const styles = ruler.getAnnotationStyles();
+        expect(styles.decimals).toBe(2);
+
+        const restored = makeRuler();
+        restored.initializeStyles(styles);
+        expect(restored.decimals).toBe(2);
     });
 
-    test("keeps the styles of other regions, and a compass without styles", () => {
-        const styles = {textOffset: {x: 1, y: 2}};
+    test("keeps the default number of decimal places for a value that the appearance form does not allow", () => {
+        const ruler = makeRuler();
+        [7, -1, 1.5, undefined].forEach(decimals => ruler.initializeStyles({...ruler.getAnnotationStyles(), decimals}));
 
-        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNRULER, styles)).toBe(styles);
-        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNCOMPASS, undefined)).toBeUndefined();
+        expect(ruler.decimals).toBe(6);
+    });
+
+    test("puts back the smallest and the largest number of decimal places that the appearance form allows", () => {
+        const ruler = makeRuler();
+        ruler.initializeStyles({...ruler.getAnnotationStyles(), decimals: 0});
+        expect(ruler.decimals).toBe(0);
+        ruler.initializeStyles({...ruler.getAnnotationStyles(), decimals: 6});
+        expect(ruler.decimals).toBe(6);
     });
 });
