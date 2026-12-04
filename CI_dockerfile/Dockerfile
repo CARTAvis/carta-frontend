@@ -10,13 +10,13 @@ RUN apt-get update && \
     update-ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
-# Install Node.js 22 and 24
-RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
+# Install Node.js 24 and 26
+RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - && \
     apt-get update && \
     apt-get install -y nodejs && \
     npm install -g n && \
-    n 22 && \
     n 24 && \
+    n 26 && \
     rm -rf /var/lib/apt/lists/*
 
 ENV PATH="/usr/local/bin:${PATH}"

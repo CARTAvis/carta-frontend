@@ -29,17 +29,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [22, 24]
+        version: [24, 26]
     env:
       NODE_VERSION: ${{ matrix.version }}
       EMSDK_VERSION: "7.0.1"
       UV_PYTHON: "3.11"
       UV_PYTHON_DOWNLOADS: never
     outputs:
-      node-v22: ${{ steps.result.outputs.node-v22 }}
       node-v24: ${{ steps.result.outputs.node-v24 }}
-      carta-python-v22: ${{ steps.carta-python-result.outputs.carta-python-v22 }}
+      node-v26: ${{ steps.result.outputs.node-v26 }}
       carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
+      carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
     runs-on: [self-hosted, Linux, X64, Docker]
     container:
       image: carta/frontend-builder
@@ -169,8 +169,8 @@ jobs:
           | Check | Result |
           | --- | --- |
           | Formatting | ${{ needs.format-check.result }} |
-          | Node.js 22 | ${{ needs.node.outputs.node-v22 || 'unavailable' }} |
           | Node.js 24 | ${{ needs.node.outputs.node-v24 || 'unavailable' }} |
-          | carta-python (Node.js 22) | ${{ needs.node.outputs.carta-python-v22 || 'unavailable' }} |
+          | Node.js 26 | ${{ needs.node.outputs.node-v26 || 'unavailable' }} |
           | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || 'unavailable' }} |
+          | carta-python (Node.js 26) | ${{ needs.node.outputs.carta-python-v26 || 'unavailable' }} |
           EOF
