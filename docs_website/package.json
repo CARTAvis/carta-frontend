@@ -5,8 +5,7 @@
     "scripts": {
         "docusaurus": "docusaurus",
         "start": "docusaurus start",
-        "build": "npm run typecheck && docusaurus build",
-        "typecheck": "tsc6 --noEmit -p ../tsconfig.json",
+        "build": "docusaurus build",
         "swizzle": "docusaurus swizzle",
         "deploy": "docusaurus deploy",
         "clear": "docusaurus clear",
@@ -96,7 +95,6 @@
         "react-dom": "^19.3.0"
     },
     "devDependencies": {
-        "@typescript/typescript6": "^6.0.2",
         "eslint-plugin-simple-import-sort": "^13.0.0",
         "prettier": "^3.9.10"
     },

@@ -100,6 +100,7 @@
         "build-wrappers-singularity": "./build_wasm_wrappers_singularity.sh",
         "build-protobuf": "./protobuf/build_proto.sh",
         "link-schemas": "./schemas/link_schemas.sh",
+        "typecheck": "tsc --noEmit",
         "test": "rstest",
         "test:leaks": "rstest --detectAsyncLeaks --reporter=dot --silent=passed-only --pool=threads",
         "test:watch": "rstest --watch",
