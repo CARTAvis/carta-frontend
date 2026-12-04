@@ -923,7 +923,7 @@ describe("AppStore.saveWorkspace", () => {
 
     test("refuses to save while a script job still makes images, after another load has cleared the shared loading flag", async () => {
         // A job that waits for the region data has not started to load a file yet.
-        rs.spyOn(appStore.imageGenerationJobs, "hasRunningJobs").mockReturnValue(true);
+        rs.spyOn(appStore.scripting, "hasRunningImageJobs").mockReturnValue(true);
         const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
@@ -1040,6 +1040,36 @@ describe("AppStore.updateView", () => {
         updateView(3);
 
         expect(requestTiles).not.toHaveBeenCalled();
+    });
+});
+
+describe("AppStore.sendChannelOfHiddenImage", () => {
+    const appStore = AppStore.Instance;
+    const makeFrame = () => ({frameInfo: {fileId: 3}, channel: 0, stokes: 0, requiredChannel: 5, requiredStokes: 1}) as any;
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("sends the channel and Stokes parameter of an image that no view shows, once", () => {
+        const send = rs.spyOn(appStore.tileService, "updateHiddenFileChannels").mockImplementation(() => {});
+        const frame = makeFrame();
+        appStore.sendChannelOfHiddenImage(frame);
+        appStore.sendChannelOfHiddenImage(frame);
+        expect(send.mock.calls).toEqual([[3, 5, 1]]);
+    });
+
+    test("leaves an image that a view shows to the normal update", () => {
+        const send = rs.spyOn(appStore.backendService, "setChannels").mockImplementation(() => true);
+        const frame = makeFrame();
+        const viewConfig = appStore.imageViewConfigStore;
+        (appStore as any).imageViewConfigStore = {visibleFrames: [frame]};
+        try {
+            appStore.sendChannelOfHiddenImage(frame);
+        } finally {
+            (appStore as any).imageViewConfigStore = viewConfig;
+        }
+        expect(send).not.toHaveBeenCalled();
     });
 });
 

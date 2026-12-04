@@ -5,7 +5,7 @@ import {action, computed, makeObservable, observable, runInAction} from "mobx";
 import {RegionId, RegionMode, RegionOpacity} from "enums";
 import {type Point2D, Transform2D} from "models";
 import {type BackendService} from "services";
-import {FileBrowserStore, type PreferenceStore} from "stores";
+import {AppStore, FileBrowserStore, type PreferenceStore} from "stores";
 import {CompassAnnotationStore, CURSOR_REGION_ID, type FrameStore, PointAnnotationStore, RulerAnnotationStore, TextAnnotationStore, VectorAnnotationStore} from "stores/Frame";
 import {getNextRegionOpacity, isAstBadPoint, scale2D, transformPoint} from "utilities";
 
@@ -839,6 +839,8 @@ export class RegionSetStore {
             FileBrowserStore.Instance.updateExportRegionIndexes(exportRegionIndexes);
             this.regions = this.regions.filter(r => r !== region);
             if (!region.isTemporary) {
+                // The backend can give the ID to a new region, which must not get the old profiles
+                AppStore.Instance.resetRegionSpectralProfileProgress(region.regionId);
                 this.backendService.removeRegion(region.regionId);
             }
         }
