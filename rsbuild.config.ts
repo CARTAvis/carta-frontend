@@ -43,10 +43,9 @@ export default defineConfig({
         port: 3000,
         host: "localhost"
     },
-    performance: {
-        chunkSplit: {
-            strategy: "split-by-size"
-        }
+    splitChunks: {
+        preset: "none",
+        minSize: 0
     },
     html: {
         template: "./public/index.html",

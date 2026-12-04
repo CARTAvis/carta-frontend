@@ -42,7 +42,7 @@ export class ExternalPageDialogComponent extends React.Component {
                 dialogId={DialogId.ExternalPage}
             >
                 <div className={Classes.DIALOG_BODY}>
-                    <Iframe url={appStore.dialogStore.externalPageDialogUrl} />
+                    <Iframe url={appStore.dialogStore.externalPageDialogUrl} allowFullScreen />
                 </div>
             </DraggableDialogComponent>
         );
