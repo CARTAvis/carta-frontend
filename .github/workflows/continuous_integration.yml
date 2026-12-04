@@ -41,8 +41,8 @@ jobs:
       carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
     runs-on: [self-hosted, Linux, X64, Docker]
     container:
-      # Testing the Emscripten 7.0.1 image; switch back to carta/frontend-builder once it is pushed there
-      image: carta/frontend-builder-test:emsdk-7.0.1
+      # Built from CI_dockerfile/Dockerfile. latest still has Emscripten 4.0.3 for dev
+      image: carta/frontend-builder:emsdk-7.0.1
       options: --security-opt seccomp=unconfined
     steps:
       - name: Checkout
