@@ -1,4 +1,4 @@
-import {defineConfig} from "@rsbuild/core";
+import {defineConfig, type RsbuildPlugin} from "@rsbuild/core";
 import {pluginEslint} from "@rsbuild/plugin-eslint";
 import {pluginNodePolyfill} from "@rsbuild/plugin-node-polyfill";
 import {pluginReact} from "@rsbuild/plugin-react";
@@ -6,6 +6,20 @@ import {pluginSass} from "@rsbuild/plugin-sass";
 import {pluginTypeCheck} from '@rsbuild/plugin-type-check';
 
 import blueprintColorCompat from "./config/postcss-blueprint-color-compat.cjs";
+
+// Fails the build when no stylesheet has the colors of the PostCSS plugin, such as when
+// blueprint.css is imported from another path and the plugin leaves it as it is
+const pluginBlueprintColorCompatCheck = (): RsbuildPlugin => ({
+    name: "carta:blueprint-color-compat-check",
+    setup(api) {
+        api.processAssets({stage: "summarize"}, ({assets, compilation}) => {
+            const styles = Object.entries(assets).filter(([name]) => name.endsWith(".css"));
+            if (styles.length && !styles.some(([, source]) => source.source().toString().includes("--bp622-typography-color-"))) {
+                compilation.errors.push(new compilation.compiler.webpack.WebpackError("The Blueprint color plugin did not change blueprint.css; check config/postcss-blueprint-color-compat.cjs"));
+            }
+        });
+    }
+});
 
 export default defineConfig({
     plugins: [
@@ -19,7 +33,8 @@ export default defineConfig({
         pluginReact(),
         pluginSass(),
         pluginNodePolyfill(),
-        pluginTypeCheck()
+        pluginTypeCheck(),
+        pluginBlueprintColorCompatCheck()
     ],
     source: {
         decorators: {
@@ -53,7 +68,7 @@ export default defineConfig({
     },
     tools: {
         postcss: (_config, {addPlugins}) => {
-            // Keeps Blueprint's OKLCH colors as in @blueprintjs/core 6.22
+            // Keeps Blueprint's OKLCH colors as in @blueprintjs/core 6.22; checked by pluginBlueprintColorCompatCheck
             addPlugins(blueprintColorCompat());
         },
         rspack: {

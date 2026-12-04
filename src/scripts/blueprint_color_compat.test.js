@@ -40,6 +40,15 @@ describe("blueprint color compat", () => {
         expect(selectorsWith(css, "background-color", "#8abbff")).toContain(".bp6-dark .bp6-tab-indicator");
     });
 
+    test("dims the close icon that Toast renders", async () => {
+        const {css} = await compat();
+        const selectors = [];
+        PostCSS.parse(css).walkRules(rule => selectors.push(...rule.selectors));
+        for (const intent of ["primary", "success", "warning", "danger"]) {
+            expect(selectors).toContain(`.bp6-toast.bp6-intent-${intent} .bp6-button:last-child > .bp6-icon-cross`);
+        }
+    });
+
     test("fails when a listed rule is missing", async () => {
         await expect(compat(".bp6-button { color: red; }")).rejects.toThrow(/regenerate config\/blueprint-color-compat.json/);
     });

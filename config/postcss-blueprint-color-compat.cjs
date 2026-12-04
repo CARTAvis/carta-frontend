@@ -35,6 +35,11 @@ function declarationKey(decl) {
     return ruleKey(decl.parent) + decl.prop;
 }
 
+// 6.23 dims the close icon of an intent toast as `.bp6-icon-x`, but its Toast still renders
+// `CrossIcon`, `.bp6-icon-cross`. Both icons get the rule.
+const TOAST_CLOSE_ICON = /^\.bp6-toast\.bp6-intent-\w+ \.bp6-button:last-child>\.bp6-icon-x$/;
+const TOAST_CLOSE_RULES = 4;
+
 function plugin() {
     const {additions, declarations, insertions = {}} = require("./blueprint-color-compat.json");
     return {
@@ -44,7 +49,13 @@ function plugin() {
                 return;
             }
             const found = new Set();
+            let toastCloseRules = 0;
             root.walkRules(rule => {
+                const toastClose = rule.selectors.filter(selector => TOAST_CLOSE_ICON.test(normalize(selector)));
+                if (toastClose.length) {
+                    rule.selectors = [...rule.selectors, ...toastClose.map(selector => selector.replace(/\.bp6-icon-x$/, ".bp6-icon-cross"))];
+                    toastCloseRules++;
+                }
                 const key = ruleKey(rule);
                 if (key in additions && !found.has(key)) {
                     for (const [prop, value] of Object.entries(additions[key])) {
@@ -74,6 +85,9 @@ function plugin() {
             if (found.size !== total) {
                 // A new @blueprintjs/core can change the stylesheet, so the build stops until the list is regenerated
                 throw root.error(`Found ${found.size} of ${total} Blueprint rules and declarations to restore; regenerate config/blueprint-color-compat.json`);
+            }
+            if (toastCloseRules !== TOAST_CLOSE_RULES) {
+                throw root.error(`Found ${toastCloseRules} of ${TOAST_CLOSE_RULES} toast close icon rules; check TOAST_CLOSE_ICON in config/postcss-blueprint-color-compat.cjs`);
             }
         }
     };
