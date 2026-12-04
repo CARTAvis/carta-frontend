@@ -1533,7 +1533,7 @@ export class FrameStore {
         this.titleCustomText = this.defaultTitleText;
         this.intensityUnit = this.headerUnit;
 
-        // synchronize AST overlay's color/grid/label with preference when frame is created
+        // The overlay settings that the session did not change take their preferences.
         const overlaySettings = AppStore.Instance.overlaySettings;
         overlaySettings.followPreferencesForNewImage();
 

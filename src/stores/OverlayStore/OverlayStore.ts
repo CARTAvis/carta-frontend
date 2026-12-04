@@ -1353,16 +1353,15 @@ export class OverlaySettings {
     defaultGap = 5;
 
     /**
-     * The preferences of the settings that a workspace restored, as they were at the restore, by
-     * preference key. These settings keep their values when an image opens. A restore that starts,
-     * fails or is cancelled clears the record. A setting leaves the record when an image opens after
-     * the user changed its preference. So a setting that the user changes by hand after the restore
-     * also keeps its value when an image opens.
+     * The settings that follow their preferences, by preference key, with the value that each had
+     * when it last took its preference. A setting that the session changed, by the user, a script or
+     * a workspace, leaves the map and keeps its value from then on.
      */
-    private restoredPreferences = new Map<PreferenceKeys, unknown>();
+    private followedValues = new Map<PreferenceKeys, unknown>();
 
     private constructor() {
         makeObservable(this);
+        this.followPreferencesAgain();
 
         // if the system is manually selected, set new default formats & update active frame's wcs settings
         autorun(() => {
@@ -1411,27 +1410,30 @@ export class OverlaySettings {
     }
 
     /**
-     * Sets the settings that have a preference to the preferences, when an image opens. A setting
-     * that a workspace restored keeps its value, until the user changes its preference.
+     * Sets the settings that follow their preferences to the preferences, when an image opens. The
+     * open images share these settings. So a setting that the session changed keeps its value, also
+     * when the user changes its preference later.
      */
     @action followPreferencesForNewImage() {
         for (const setting of this.settingsWithPreference) {
-            const preference = setting.preference();
-            if (this.restoredPreferences.has(setting.key)) {
-                if (this.restoredPreferences.get(setting.key) === preference) {
-                    continue;
-                }
-                this.restoredPreferences.delete(setting.key);
+            if (!this.followedValues.has(setting.key)) {
+                continue;
             }
+            if (setting.value() !== this.followedValues.get(setting.key)) {
+                this.followedValues.delete(setting.key);
+                continue;
+            }
+            const preference = setting.preference();
             if (preference !== setting.value()) {
                 setting.set(preference);
             }
+            this.followedValues.set(setting.key, preference);
         }
     }
 
-    /** Lets the settings that a workspace restored follow the preferences again when an image opens. */
-    forgetRestoredSettings() {
-        this.restoredPreferences.clear();
+    /** Lets every setting that has a preference take its preference again when an image opens. */
+    followPreferencesAgain() {
+        this.followedValues = new Map(this.settingsWithPreference.map(setting => [setting.key, setting.value()]));
     }
 
     /**
@@ -1472,7 +1474,8 @@ export class OverlaySettings {
      * Without a config, as for a workspace saved without the overlay, every setting goes back in the
      * same way.
      *
-     * The settings that have a preference then keep their values when an image opens. See
+     * The settings that have a preference keep the saved values when an image opens. A setting that
+     * the config leaves out follows its preference. See
      * {@link OverlaySettings.followPreferencesForNewImage}.
      *
      * @returns what could not be applied as it was saved.
@@ -1520,8 +1523,35 @@ export class OverlaySettings {
         if (isSavedSystemShown && (system !== SystemType.Auto || hasSavedDefaults)) {
             this.keepSavedFormats(sectionOf<OverlayNumberConfig>(config?.numbers));
         }
-        this.restoredPreferences = new Map(this.settingsWithPreference.map(setting => [setting.key, setting.preference()]));
+        this.followPreferencesAgain();
+        for (const key of OverlaySettings.savedPreferenceKeysOf(config)) {
+            this.followedValues.delete(key);
+        }
         return problems;
+    }
+
+    /** Returns the keys of the settings that have a preference and that the config saves. */
+    private static savedPreferenceKeysOf(config: Persisted<WcsOverlayConfig>): PreferenceKeys[] {
+        const section = (name: string): Record<string, unknown> => {
+            const value = (config as Record<string, unknown>)[name];
+            return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+        };
+        const {color} = section("global");
+        const grid = section("grid");
+        const labels = section("labels");
+        const colorbar = section("colorbar");
+        const saved: [PreferenceKeys, unknown][] = [
+            [PreferenceKeys.WCS_OVERLAY_AST_COLOR, color],
+            [PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, grid.isVisible],
+            [PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, labels.isVisible],
+            [PreferenceKeys.WCS_OVERLAY_COLORBAR_VISIBLE, colorbar.isVisible],
+            [PreferenceKeys.WCS_OVERLAY_COLORBAR_INTERACTIVE, colorbar.isInteractive],
+            [PreferenceKeys.WCS_OVERLAY_COLORBAR_POSITION, colorbar.position],
+            [PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, colorbar.width],
+            [PreferenceKeys.WCS_OVERLAY_COLORBAR_TICKS_DENSITY, colorbar.tickDensity],
+            [PreferenceKeys.WCS_OVERLAY_COLORBAR_LABEL_VISIBLE, colorbar.isLabelVisible]
+        ];
+        return saved.filter(([, value]) => value !== undefined && value !== null).map(([key]) => key);
     }
 
     /** Returns the custom texts that are the same for every image, and the switches that show the custom texts, as a workspace saves them. */

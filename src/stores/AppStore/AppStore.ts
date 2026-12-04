@@ -3172,7 +3172,7 @@ export class AppStore {
             // workspace before it failed. Do not keep them.
             this.preferenceStore.clearSessionPreferences();
             this.preferenceStore.setCodeSnippetsEnabledForSession(false);
-            this.overlaySettings.forgetRestoredSettings();
+            this.overlaySettings.followPreferencesAgain();
             const message = err instanceof NewerWorkspaceError ? `Could not load workspace "${name}". ${err.message}` : `Could not load workspace "${name}"`;
             this.lastWorkspaceLoad = {error: message};
             AppToaster.show({icon: "warning-sign", message, intent: "danger", timeout: err instanceof NewerWorkspaceError ? 6000 : 3000});

@@ -532,53 +532,41 @@ describe("the settings of the WCS overlay that follow the preferences when an im
         rs.restoreAllMocks();
     });
 
-    test("take the preferences when no workspace restored the overlay", () => {
+    test("take the preferences when the session did not change them", () => {
+        const overlay = createOverlay();
+        setPreference(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, false);
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 30);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(false);
+        expect(overlay.colorbar.width).toBe(30);
+    });
+
+    test("keep a value that the user or a script set, also after its preference changes", () => {
         const overlay = createOverlay();
         overlay.grid.setVisible(false);
         overlay.colorbar.setWidth(30);
 
         overlay.followPreferencesForNewImage();
-
-        expect(overlay.grid.isVisible).toBe(true);
-        expect(overlay.colorbar.width).toBe(15);
-    });
-
-    test("keep what a workspace restored", () => {
-        const overlay = createOverlay();
-        overlay.applyConfig(CUSTOM_OVERLAY);
-
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 20);
         overlay.followPreferencesForNewImage();
 
-        expect(overlay.toConfig()).toEqual(CUSTOM_OVERLAY);
-    });
-
-    test("keep a value that the user set after the restore", () => {
-        const overlay = createOverlay();
-        overlay.applyConfig(CUSTOM_OVERLAY);
-        overlay.grid.setVisible(true);
-
-        overlay.followPreferencesForNewImage();
-
-        expect(overlay.grid.isVisible).toBe(true);
+        expect(overlay.grid.isVisible).toBe(false);
         expect(overlay.colorbar.width).toBe(30);
     });
 
-    test("take a preference that the user changed after the restore, and leave the others", () => {
+    test("keep what a workspace restored, also after its preference changes", () => {
         const overlay = createOverlay();
         overlay.applyConfig(CUSTOM_OVERLAY);
         setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 20);
 
         overlay.followPreferencesForNewImage();
 
-        expect(overlay.colorbar.width).toBe(20);
-        expect(overlay.grid.isVisible).toBe(false);
-        // The setting follows the preference from then on, also when the preference changes back.
-        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 15);
-        overlay.followPreferencesForNewImage();
-        expect(overlay.colorbar.width).toBe(15);
+        expect(overlay.toConfig()).toEqual(CUSTOM_OVERLAY);
     });
 
-    test("take the user's preferences when the user drops the preferences of the workspace", () => {
+    test("keep what a workspace restored when the user drops the preferences of the workspace", () => {
         runInAction(() => PreferenceStore.Instance.sessionPreferences.set(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, false));
         const overlay = createOverlay();
         overlay.applyConfig(CUSTOM_OVERLAY);
@@ -586,15 +574,27 @@ describe("the settings of the WCS overlay that follow the preferences when an im
 
         overlay.followPreferencesForNewImage();
 
-        expect(overlay.grid.isVisible).toBe(true);
+        expect(overlay.toConfig()).toEqual(CUSTOM_OVERLAY);
+    });
+
+    test("let a setting that the config leaves out follow its preference", () => {
+        const overlay = createOverlay();
+        overlay.applyConfig({...CUSTOM_OVERLAY, grid: {...CUSTOM_OVERLAY.grid, isVisible: undefined}} as any);
+        setPreference(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, false);
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 20);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(false);
         expect(overlay.colorbar.width).toBe(30);
     });
 
-    test("take the preferences again after the restored settings are forgotten", () => {
+    test("take the preferences again after the session values are dropped", () => {
         const overlay = createOverlay();
         overlay.applyConfig(CUSTOM_OVERLAY);
+        overlay.colorbar.setWidth(40);
 
-        overlay.forgetRestoredSettings();
+        overlay.followPreferencesAgain();
         overlay.followPreferencesForNewImage();
 
         expect(overlay.grid.isVisible).toBe(true);

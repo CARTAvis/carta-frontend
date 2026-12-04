@@ -176,15 +176,26 @@ describe("FrameStore", () => {
         rs.clearAllMocks();
     });
 
-    test("sets the WCS overlay settings that have a preference to the preferences when it is created", () => {
+    test("keeps the WCS overlay settings that the session changed when it is created, and sets the others to the preferences", () => {
         const overlay = AppStore.Instance.overlaySettings;
-        const isGridVisible = PreferenceStore.Instance.isAstGridVisible;
-        overlay.forgetRestoredSettings();
+        const preferences = PreferenceStore.Instance;
+        const isGridVisible = preferences.isAstGridVisible;
+        const isLabelsVisible = preferences.isAstLabelsVisible;
+        overlay.followPreferencesAgain();
         overlay.grid.setVisible(!isGridVisible);
+        runInAction(() => preferences.preferences.set(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, !isLabelsVisible));
 
-        new FrameStore(STOKES_CUBEFRAME_INFO);
+        try {
+            new FrameStore(STOKES_CUBEFRAME_INFO);
 
-        expect(overlay.grid.isVisible).toBe(isGridVisible);
+            expect(overlay.grid.isVisible).toBe(!isGridVisible);
+            expect(overlay.labels.isVisible).toBe(!isLabelsVisible);
+        } finally {
+            runInAction(() => preferences.preferences.delete(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE));
+            overlay.grid.setVisible(isGridVisible);
+            overlay.labels.setVisible(isLabelsVisible);
+            overlay.followPreferencesAgain();
+        }
     });
 
     describe("offset coordinates", () => {

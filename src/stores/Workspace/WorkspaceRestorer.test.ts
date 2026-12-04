@@ -337,7 +337,7 @@ function createSession() {
                 return true;
             })
         },
-        overlaySettings: {applyTextConfig: rs.fn(), applyConfig: rs.fn((_config: unknown): string[] => []), forgetRestoredSettings: rs.fn(), global: {system: SystemType.Auto}}
+        overlaySettings: {applyTextConfig: rs.fn(), applyConfig: rs.fn((_config: unknown): string[] => []), followPreferencesAgain: rs.fn(), global: {system: SystemType.Auto}}
     };
 
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
@@ -411,7 +411,7 @@ describe("WorkspaceRestorer", () => {
         expect(appStore.removeAllFrames).toHaveBeenCalled();
         // A display store that a regular layout made for a catalog that never opened is not taken over by a catalog of the workspace.
         expect(appStore.widgetsStore.removeUnopenedLayoutDisplayStores).toHaveBeenCalled();
-        expect(appStore.overlaySettings.forgetRestoredSettings).toHaveBeenCalled();
+        expect(appStore.overlaySettings.followPreferencesAgain).toHaveBeenCalled();
     });
 
     describe("a workspace saved without the settings of the session, such as one of workspace version 1", () => {
