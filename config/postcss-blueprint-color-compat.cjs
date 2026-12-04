@@ -4,8 +4,9 @@
 // `color-mix(in srgb, ...)`, which shifts the colors of buttons, form controls, shadows and other
 // components. 6.23 also changed the text color tokens, such as the disabled and muted text colors.
 // This plugin puts the 6.22 values of those declarations back, in place, and adds the 6.22 text
-// tokens under private names for them, so the rules, variables and themes of the new release
-// otherwise stay as they are.
+// tokens under private names for them. Where 6.23 removed a dark theme rule that such a declaration
+// needs, the plugin puts the old dark rule back after it. The rules, variables and themes of the new
+// release otherwise stay as they are.
 //
 // After a @blueprintjs/core update, regenerate the list with scripts/generate-blueprint-color-compat.mjs.
 const BLUEPRINT_CSS = /[\\/]@blueprintjs[\\/]core[\\/]lib[\\/]css[\\/]blueprint\.css$/;
@@ -33,7 +34,7 @@ function declarationKey(decl) {
 }
 
 function plugin() {
-    const {additions, declarations} = require("./blueprint-color-compat.json");
+    const {additions, declarations, insertions = {}} = require("./blueprint-color-compat.json");
     return {
         postcssPlugin: "blueprint-color-compat",
         Once(root, {result}) {
@@ -49,6 +50,16 @@ function plugin() {
                     }
                     found.add(key);
                 }
+                if (key in insertions && !found.has(`insert ${key}`)) {
+                    // Dark theme rules that the new release removed, after the light rule
+                    for (const [selector, values] of Object.entries(insertions[key]).reverse()) {
+                        const darkRule = rule.cloneAfter({selector, nodes: []});
+                        for (const [prop, value] of Object.entries(values)) {
+                            darkRule.append({prop, value});
+                        }
+                    }
+                    found.add(`insert ${key}`);
+                }
             });
             root.walkDecls(decl => {
                 const key = declarationKey(decl);
@@ -57,7 +68,7 @@ function plugin() {
                     found.add(key);
                 }
             });
-            const total = Object.keys(additions).length + Object.keys(declarations).length;
+            const total = Object.keys(additions).length + Object.keys(declarations).length + Object.keys(insertions).length;
             if (found.size !== total) {
                 result.warn(`Found ${found.size} of ${total} Blueprint rules and declarations to restore; regenerate config/blueprint-color-compat.json`);
             }

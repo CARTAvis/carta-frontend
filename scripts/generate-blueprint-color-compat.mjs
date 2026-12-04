@@ -100,9 +100,11 @@ for (const [key, {prop, value}] of oldDecls) {
         additions[context] = {...additions[context], [prop.replace("--bp-typography-color-", OLD_TOKEN)]: value};
     }
 }
+const splitKey = key => [key.slice(0, key.lastIndexOf("|")), key.slice(key.lastIndexOf("|") + 1)];
 const toOldTokens = value => value.replaceAll("var(--bp-typography-color-", `var(${OLD_TOKEN}`);
 
 const restored = new Map();
+let insertions = {};
 for (const [key, {prop, value: newValue}] of newDecls) {
     const oldValue = oldDecls.get(key)?.value;
     if (prop.startsWith("--") || oldValue === undefined) {
@@ -126,7 +128,7 @@ const names = [...oldDefinitions.keys()];
 const oldColors = await variableColors(oldCss, names);
 const writeData = () => {
     const sortedEntries = map => Object.fromEntries([...map].sort(([a], [b]) => a.localeCompare(b)));
-    fs.writeFileSync(outPath, JSON.stringify({additions: sortedEntries(Object.entries(additions)), declarations: sortedEntries(restored)}, null, 4) + "\n");
+    fs.writeFileSync(outPath, JSON.stringify({additions: sortedEntries(Object.entries(additions)), declarations: sortedEntries(restored), insertions: sortedEntries(Object.entries(insertions))}, null, 4) + "\n");
 };
 for (let changed = true; changed;) {
     changed = false;
@@ -150,7 +152,27 @@ for (let changed = true; changed;) {
         }
     }
 }
+// 6.23 removed some dark theme rules, such as `.bp6-dark .bp6-non-ideal-state`, and reads its dark
+// tokens instead. Where a light rule gets its old value back, its old dark rule is put back after it,
+// or the dark theme would get the light value.
+insertions = {};
+const removedDark = [...oldDecls].filter(([key]) => !newDecls.has(key) && key.includes(".bp6-dark"));
+for (const key of restored.keys()) {
+    const [selector, prop] = splitKey(key);
+    if (selector.includes("|")) {
+        continue;
+    }
+    const parts = selector.split(",");
+    for (const [darkKey, {value}] of removedDark) {
+        const [darkSelector, darkProp] = splitKey(darkKey);
+        if (darkProp === prop && !darkSelector.includes("|") && parts.some(part => darkSelector.split(",").includes(`.bp6-dark ${part}`))) {
+            const rule = (insertions[`${selector}|`] ??= {});
+            rule[darkSelector] = {...rule[darkSelector], [prop]: toOldTokens(value)};
+        }
+    }
+}
+const insertedValues = Object.values(insertions).flatMap(rules => Object.values(rules).flatMap(Object.values));
 await browser.close();
 
 writeData();
-console.log(`${restored.size} declarations keep their colors from the old stylesheet`);
+console.log(`${restored.size} declarations keep their colors from the old stylesheet, and ${insertedValues.length} dark theme declarations are put back`);

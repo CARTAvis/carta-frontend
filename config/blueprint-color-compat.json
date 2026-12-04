@@ -584,5 +584,134 @@
         "a.bp6-button.bp6-disabled|color": "var(--bp622-typography-color-default-disabled)",
         "body|color": "#1c2127",
         "label.bp6-label.bp6-disabled,label.bp6-label.bp6-disabled .bp6-text-muted|color": "var(--bp622-typography-color-default-disabled)"
+    },
+    "insertions": {
+        ".bp6-callout.bp6-callout-icon>.bp6-icon:first-child|": {
+            ".bp6-dark .bp6-callout[class*=bp6-icon-]::before,.bp6-dark .bp6-callout.bp6-callout-icon>.bp6-icon:first-child": {
+                "color": "#abb3bf"
+            }
+        },
+        ".bp6-callout.bp6-intent-danger[class*=bp6-icon-]::before,.bp6-callout.bp6-intent-danger>.bp6-icon:first-child,.bp6-callout.bp6-intent-danger .bp6-heading|": {
+            ".bp6-dark .bp6-callout.bp6-intent-danger[class*=bp6-icon-]::before,.bp6-dark .bp6-callout.bp6-intent-danger>.bp6-icon:first-child,.bp6-dark .bp6-callout.bp6-intent-danger .bp6-heading": {
+                "color": "#fa999c"
+            }
+        },
+        ".bp6-callout.bp6-intent-danger|": {
+            ".bp6-dark .bp6-callout.bp6-intent-danger": {
+                "color": "#fa999c"
+            }
+        },
+        ".bp6-callout.bp6-intent-primary a:hover|": {
+            ".bp6-dark .bp6-callout.bp6-intent-primary a:hover": {
+                "color": "#99c4ff"
+            }
+        },
+        ".bp6-callout.bp6-intent-primary[class*=bp6-icon-]::before,.bp6-callout.bp6-intent-primary>.bp6-icon:first-child,.bp6-callout.bp6-intent-primary .bp6-heading|": {
+            ".bp6-dark .bp6-callout.bp6-intent-primary[class*=bp6-icon-]::before,.bp6-dark .bp6-callout.bp6-intent-primary>.bp6-icon:first-child,.bp6-dark .bp6-callout.bp6-intent-primary .bp6-heading": {
+                "color": "#8abbff"
+            }
+        },
+        ".bp6-callout.bp6-intent-primary|": {
+            ".bp6-dark .bp6-callout.bp6-intent-primary": {
+                "color": "#8abbff"
+            }
+        },
+        ".bp6-callout.bp6-intent-success[class*=bp6-icon-]::before,.bp6-callout.bp6-intent-success>.bp6-icon:first-child,.bp6-callout.bp6-intent-success .bp6-heading|": {
+            ".bp6-dark .bp6-callout.bp6-intent-success[class*=bp6-icon-]::before,.bp6-dark .bp6-callout.bp6-intent-success>.bp6-icon:first-child,.bp6-dark .bp6-callout.bp6-intent-success .bp6-heading": {
+                "color": "#72ca9b"
+            }
+        },
+        ".bp6-callout.bp6-intent-success|": {
+            ".bp6-dark .bp6-callout.bp6-intent-success": {
+                "color": "#72ca9b"
+            }
+        },
+        ".bp6-callout.bp6-intent-warning[class*=bp6-icon-]::before,.bp6-callout.bp6-intent-warning>.bp6-icon:first-child,.bp6-callout.bp6-intent-warning .bp6-heading|": {
+            ".bp6-dark .bp6-callout.bp6-intent-warning[class*=bp6-icon-]::before,.bp6-dark .bp6-callout.bp6-intent-warning>.bp6-icon:first-child,.bp6-dark .bp6-callout.bp6-intent-warning .bp6-heading": {
+                "color": "#fbb360"
+            }
+        },
+        ".bp6-callout.bp6-intent-warning|": {
+            ".bp6-dark .bp6-callout.bp6-intent-warning": {
+                "color": "#fbb360"
+            }
+        },
+        ".bp6-callout[class*=bp6-icon-]::before|": {
+            ".bp6-dark .bp6-callout[class*=bp6-icon-]::before,.bp6-dark .bp6-callout.bp6-callout-icon>.bp6-icon:first-child": {
+                "color": "#abb3bf"
+            }
+        },
+        ".bp6-link.bp6-intent-danger|": {
+            ".bp6-dark .bp6-link.bp6-intent-danger": {
+                "color": "#fa999c"
+            }
+        },
+        ".bp6-link.bp6-intent-primary|": {
+            ".bp6-dark .bp6-link.bp6-intent-primary": {
+                "color": "#8abbff"
+            }
+        },
+        ".bp6-link.bp6-intent-success|": {
+            ".bp6-dark .bp6-link.bp6-intent-success": {
+                "color": "#72ca9b"
+            }
+        },
+        ".bp6-link.bp6-intent-warning|": {
+            ".bp6-dark .bp6-link.bp6-intent-warning": {
+                "color": "#fbb360"
+            }
+        },
+        ".bp6-non-ideal-state .bp6-heading|": {
+            ".bp6-dark .bp6-non-ideal-state .bp6-heading": {
+                "color": "#abb3bf"
+            }
+        },
+        ".bp6-non-ideal-state|": {
+            ".bp6-dark .bp6-non-ideal-state": {
+                "color": "#abb3bf"
+            }
+        },
+        ".bp6-segmented-control>.bp6-button.bp6-minimal:disabled|": {
+            ".bp6-dark .bp6-segmented-control>.bp6-button.bp6-minimal:disabled": {
+                "color": "rgba(171, 179, 191, 0.6)"
+            }
+        },
+        ".bp6-segmented-control>.bp6-button.bp6-minimal|": {
+            ".bp6-dark .bp6-segmented-control>.bp6-button.bp6-minimal": {
+                "color": "#abb3bf"
+            }
+        },
+        ".bp6-tab[aria-selected=true]|": {
+            ".bp6-dark .bp6-tab[aria-selected=true]": {
+                "box-shadow": "inset 0 -3px 0 #8abbff"
+            }
+        },
+        ".bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive:hover|": {
+            ".bp6-dark .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive:hover,[data-bp-color-scheme=dark] .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive:hover": {
+                "background-color": "oklch(from oklch(from var(--bp-intent-default-rest) calc(l + 0.16) c h) l c h/0.3)",
+                "color": "var(--bp-palette-white)"
+            }
+        },
+        ".bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive.bp6-active,.bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive:active|": {
+            ".bp6-dark .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive.bp6-active,.bp6-dark .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive:active,[data-bp-color-scheme=dark] .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive.bp6-active,[data-bp-color-scheme=dark] .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-interactive:active": {
+                "background-color": "oklch(from oklch(from var(--bp-intent-default-rest) calc(l + 0.16) c h) l c h/0.35)",
+                "color": "var(--bp-palette-white)"
+            }
+        },
+        ".bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove:hover,.bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove:active|": {
+            ".bp6-dark .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove:hover,.bp6-dark .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove:active,[data-bp-color-scheme=dark] .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove:hover,[data-bp-color-scheme=dark] .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove:active": {
+                "color": "oklch(from var(--bp622-typography-color-default-hover) calc(l + 0.35) c h)"
+            }
+        },
+        ".bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove|": {
+            ".bp6-dark .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove,[data-bp-color-scheme=dark] .bp6-tag.bp6-minimal:not([class*=bp6-intent-]).bp6-tag-remove": {
+                "color": "var(--bp622-typography-color-muted)"
+            }
+        },
+        ".bp6-tag.bp6-minimal:not([class*=bp6-intent-])|": {
+            ".bp6-dark .bp6-tag.bp6-minimal:not([class*=bp6-intent-]),[data-bp-color-scheme=dark] .bp6-tag.bp6-minimal:not([class*=bp6-intent-])": {
+                "color": "oklch(from var(--bp622-typography-color-default-rest) calc(l + 0.24) c h)"
+            }
+        }
     }
 }
