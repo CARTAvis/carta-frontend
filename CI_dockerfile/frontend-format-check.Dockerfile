@@ -7,7 +7,7 @@
 #     -t carta/frontend-format-check:latest --push CI_dockerfile
 FROM node:26-bookworm-slim
 
-RUN npm install --global prettier@3.9.10
+RUN npm install --global prettier@3.10.2
 
 WORKDIR /workspace
 CMD ["prettier", "--check", "./src"]
