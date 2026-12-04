@@ -5,6 +5,7 @@ import {type FrameStore} from "stores/Frame";
 
 import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {type Notice, NoticeLog} from "./NoticeLog";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState} from "./ScriptingJob";
 
 /** The options of every `start...` method. */
@@ -47,6 +48,8 @@ export class ScriptingStore implements AnalysisNeedHost {
     readonly apiVersion = 1;
 
     private nextId = 1;
+    /** The ID of the last notice that `alerts` returned. */
+    private lastNoticeId = 0;
     private readonly jobs = new Map<number, ScriptingJob>();
     private readonly needs = {stats: new Set<AnalysisNeed>(), spectral: new Set<AnalysisNeed>()};
     private readonly generation: ImageGenerationJobs;
@@ -133,6 +136,42 @@ export class ScriptingStore implements AnalysisNeedHost {
             throw new ScriptingError("job_running", `Job ${jobId} is running. Cancel it first`);
         }
         this.jobs.delete(jobId);
+    };
+
+    /**
+     * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector
+     * overlays and catalogs. Call it before an export.
+     *
+     * @param options - `timeoutMs` is the longest wait, in milliseconds. The default is 60 seconds.
+     * @returns whether everything was drawn, and what the view still waited for when the time ran
+     *          out: "tiles", "channel", "contours", "vectorOverlay" or "catalogs".
+     */
+    waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {
+        const timeoutMs = Number(options?.timeoutMs) > 0 ? Number(options?.timeoutMs) : 60000;
+        const pending = await this.appStore.waitForImageData(timeoutMs);
+        return {isComplete: pending.length === 0, pending};
+    };
+
+    /**
+     * Returns the alerts and toasts shown since the last call, the oldest first. The session keeps
+     * the latest 200.
+     *
+     * @param options - `afterId` returns the notices after this ID instead.
+     */
+    alerts = (options?: {afterId?: number}): {lastId: number; notices: Notice[]} => {
+        const log = NoticeLog.Instance;
+        const notices = log.since(options?.afterId ?? this.lastNoticeId);
+        this.lastNoticeId = log.lastId;
+        return {lastId: log.lastId, notices};
+    };
+
+    /**
+     * Sets whether alerts open as dialogs. A script that drives a headless browser turns them off.
+     * Then nobody needs to close them: an alert is only kept for `alerts`, and an alert that asks a
+     * question is answered with No.
+     */
+    setAlertsShown = (isShown: boolean): void => {
+        NoticeLog.Instance.areAlertsShown = isShown !== false;
     };
 
     /** Cancels the moment job of the image `frame` when the job still waits for the region data. */
@@ -267,6 +306,9 @@ export class ScriptingStore implements AnalysisNeedHost {
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         cancelJob: {params: ["jobId"], job: false},
-        deleteJob: {params: ["jobId"], job: false}
+        deleteJob: {params: ["jobId"], job: false},
+        waitForDrawn: {params: ["options"], job: false},
+        alerts: {params: ["options"], job: false},
+        setAlertsShown: {params: ["isShown"], job: false}
     };
 }

@@ -30,6 +30,7 @@ export * from "./ProfileFittingStore/ProfileFittingStore";
 export * from "./ProfileSmoothingStore/ProfileSmoothingStore";
 export * from "./Scripting/AnalysisJobs";
 export * from "./Scripting/ImageGenerationJobs";
+export * from "./Scripting/NoticeLog";
 export * from "./Scripting/ScriptingJob";
 export * from "./Scripting/ScriptingStore";
 export * from "./Snippet/SnippetStore";

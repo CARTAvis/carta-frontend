@@ -1,5 +1,7 @@
 import {AlertType} from "enums";
 
+import {NoticeLog} from "../Scripting/NoticeLog";
+
 import {AlertStore} from "./AlertStore";
 
 describe("AlertStore", () => {
@@ -69,5 +71,28 @@ describe("AlertStore", () => {
         document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape"}));
         await expect(second).resolves.toBe(false);
         expect(store.isAlertVisible).toBe(false);
+    });
+
+    test("keeps every alert for scripts, and opens no dialog when alerts are not shown", async () => {
+        const log = NoticeLog.Instance;
+        const before = log.lastId;
+        store.showAlert("Visible alert", "error");
+        expect(store.isAlertVisible).toBe(true);
+        store.handleInteractiveAlertClosed(false);
+
+        log.areAlertsShown = false;
+        try {
+            store.showAlert("Hidden alert");
+            const isConfirmed = await store.showInteractiveAlert("Continue?");
+            expect(store.isAlertVisible).toBe(false);
+            expect(isConfirmed).toBe(false);
+        } finally {
+            log.areAlertsShown = true;
+        }
+        expect(log.since(before).map(notice => [notice.kind, notice.level, notice.text, notice.isShown])).toEqual([
+            ["alert", "error", "Visible alert", true],
+            ["alert", "warning", "Hidden alert", false],
+            ["alert", "warning", "Continue?", false]
+        ]);
     });
 });

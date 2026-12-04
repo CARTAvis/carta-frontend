@@ -4,7 +4,7 @@ import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
 
 import {ConnectionStatus, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
-import {type AppStore, SCRIPTING_STATS_TYPES, ScriptingStore} from "stores";
+import {type AppStore, NoticeLog, SCRIPTING_STATS_TYPES, ScriptingStore} from "stores";
 
 const CLOSED_REGION = 5;
 const POINT_REGION = 7;
@@ -265,6 +265,39 @@ describe("ScriptingStore", () => {
             expect(() => store.getJob(ids[0])).toThrow("[unknown_job]");
             expect(() => store.getJob(ids[1])).toThrow("[unknown_job]");
             expect(store.getJob(ids[2]).status).toBe("cancelled");
+        });
+    });
+
+    describe("alerts and drawing", () => {
+        test("return the alerts and toasts since the last call, and since a given ID", () => {
+            const {store} = createSession();
+            const log = NoticeLog.Instance;
+            store.alerts();
+            log.add("toast", "error", "Tile request failed");
+            log.add("alert", "warning", "Region outside the image");
+            const first = store.alerts();
+            expect(first.notices.map(notice => notice.text)).toEqual(["Tile request failed", "Region outside the image"]);
+            expect(store.alerts().notices).toEqual([]);
+            expect(store.alerts({afterId: first.lastId - 1}).notices.map(notice => notice.text)).toEqual(["Region outside the image"]);
+        });
+
+        test("turn alert dialogs off and on", () => {
+            const {store} = createSession();
+            store.setAlertsShown(false);
+            expect(NoticeLog.Instance.areAlertsShown).toBe(false);
+            store.setAlertsShown(true);
+            expect(NoticeLog.Instance.areAlertsShown).toBe(true);
+        });
+
+        test("report what the view still waits for when the wait times out", async () => {
+            const {store, appStore} = createSession();
+            const waitForImageData = rs.fn(async (_timeoutMs: number) => ["tiles"]);
+            Object.assign(appStore, {waitForImageData});
+            expect(await store.waitForDrawn({timeoutMs: 20})).toEqual({isComplete: false, pending: ["tiles"]});
+            expect(waitForImageData).toHaveBeenCalledWith(20);
+            waitForImageData.mockResolvedValue([]);
+            expect(await store.waitForDrawn()).toEqual({isComplete: true, pending: []});
+            expect(waitForImageData).toHaveBeenLastCalledWith(60000);
         });
     });
 });

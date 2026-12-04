@@ -30,8 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for saving the preferences that set up new regions, images, contours and overlays in workspaces. Opening a workspace uses them for that session only, and the Preferences dialog offers to use your own preferences instead ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Added support for making moment and PV images from scripts, with their status, progress and cancel ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Added support for getting region statistics and spectral profiles from scripts without an open widget ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added support for reading alerts and messages from scripts, and for turning alert dialogs off when a script drives the browser ([#3105](https://github.com/CARTAvis/carta-frontend/issues/3105)).
 * Added a Channel step control to display every nth channel in the channel map ([#2861](https://github.com/CARTAvis/carta-frontend/issues/2861)).
 ### Fixed
+* Fixed exported images that could miss a new channel or catalog markers that were still loading; scripts can also wait with a time limit ([#3105](https://github.com/CARTAvis/carta-frontend/issues/3105)).
 * Fixed slow animation playback while the Spectral Profiler shows a profile with many channels ([#3093](https://github.com/CARTAvis/carta-frontend/issues/3093)).
 * Fixed the Contour dialog staying unlocked from the active image after opening a workspace in which it followed the active image ([#3035](https://github.com/CARTAvis/carta-frontend/issues/3035)).
 * Fixed an image opened after all images were closed with a PV preview in front having no world coordinates, such as when a workspace is opened ([#3037](https://github.com/CARTAvis/carta-frontend/issues/3037)).

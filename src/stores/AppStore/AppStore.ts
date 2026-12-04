@@ -2324,7 +2324,9 @@ export class AppStore {
             this.tileService,
             this.channelMapStore,
             () => this.activeFrame,
-            () => this.imageViewConfigStore.visibleFrames
+            () => this.imageViewConfigStore.visibleFrames,
+            () => Array.from(CatalogStore.Instance.catalogProfileStores.values()).some(profileStore => profileStore.rows.isStreaming),
+            () => this.animatorStore.isAnimationActive
         );
         this.timeSeriesStore = TimeSeriesStore.Instance;
 
@@ -4175,23 +4177,32 @@ export class AppStore {
     // 1. Wait 500 ms to allow other commands that may request new data to execute
     // 2. Use a MobX "when" to wait until no image data is required
     // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
-    waitForImageData = async () => {
-        await this.delay(500);
-        return new Promise<void>(resolve => {
+    /**
+     * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector
+     * overlays and catalogs. Then waits for the canvas to redraw.
+     *
+     * @param timeoutMs - the longest wait for the data. The canvas then redraws with what it has.
+     * @returns what the view still waited for when the time ran out, or an empty list.
+     */
+    waitForImageData = async (timeoutMs: number = 60000): Promise<string[]> => {
+        // A change can take one throttled update to ask for its tiles. The view updates are
+        // throttled to 50 ms.
+        await this.delay(100);
+        let pending: string[] = [];
+        try {
+            await when(() => !this.loadingStateStore.isLoading, {timeout: timeoutMs});
+        } catch {
+            pending = [...this.loadingStateStore.pendingItems];
+        }
+        await new Promise<void>(resolve => {
+            this.setIsCanvasUpdated(false);
+            this.setCanvasUpdated();
             when(
-                () => {
-                    return !this.loadingStateStore.isLoading;
-                },
-                () => {
-                    this.setIsCanvasUpdated(false);
-                    this.setCanvasUpdated();
-                    when(
-                        () => this.isCanvasUpdated,
-                        async () => resolve()
-                    );
-                }
+                () => this.isCanvasUpdated,
+                () => resolve()
             );
         });
+        return pending;
     };
 
     setCanvasUpdated = () => {

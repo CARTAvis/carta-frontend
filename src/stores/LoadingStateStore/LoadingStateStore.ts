@@ -10,7 +10,11 @@ export class LoadingStateStore {
         private readonly tileService: TileService,
         private readonly channelMapStore: ChannelMapStore,
         private readonly getActiveFrame: () => FrameStore | null,
-        private readonly getVisibleFrames: () => FrameStore[]
+        private readonly getVisibleFrames: () => FrameStore[],
+        /** Returns whether the rows of a catalog that is drawn over an image are on their way. */
+        private readonly isStreamingCatalog: () => boolean = () => false,
+        /** Returns whether an animation plays. Then the shown channel follows the animation. */
+        private readonly isAnimating: () => boolean = () => false
     ) {
         makeObservable(this);
     }
@@ -29,14 +33,35 @@ export class LoadingStateStore {
         return progress !== undefined && progress >= 0 && progress < 1;
     }
 
+    /**
+     * Returns what the image view still waits for: "tiles", "channel", "contours", "vectorOverlay"
+     * or "catalogs". "channel" means that a shown image has not reached the channel or the Stokes
+     * that it is set to. The tiles of that channel may not have been asked for yet.
+     */
+    @computed get pendingItems(): string[] {
+        const frames = this.getVisibleFrames();
+        const isPending = (progress: number | undefined) => progress !== undefined && progress >= 0 && progress < 1;
+        const items: string[] = [];
+        if (this.remainingTiles > 0) {
+            items.push("tiles");
+        }
+        // In channel map mode the panels show other channels, so the channel of an image does not tell.
+        if (!this.isAnimating() && !this.channelMapStore.isChannelMapEnabled && frames.some(frame => frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
+            items.push("channel");
+        }
+        if (frames.some(frame => isPending(frame.contourProgress))) {
+            items.push("contours");
+        }
+        if (frames.some(frame => isPending(frame.vectorOverlayStore.progress))) {
+            items.push("vectorOverlay");
+        }
+        if (this.isStreamingCatalog()) {
+            items.push("catalogs");
+        }
+        return items;
+    }
+
     @computed get isLoading() {
-        return (
-            this.remainingTiles > 0 ||
-            this.getVisibleFrames().some(frame => {
-                const contourProgress = frame.contourProgress;
-                const vectorProgress = frame.vectorOverlayStore.progress;
-                return (contourProgress >= 0 && contourProgress < 1) || (vectorProgress >= 0 && vectorProgress < 1);
-            })
-        );
+        return this.pendingItems.length > 0;
     }
 }

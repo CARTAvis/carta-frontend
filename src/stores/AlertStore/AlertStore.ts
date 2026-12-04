@@ -6,6 +6,8 @@ import {action, makeObservable, observable} from "mobx";
 import {AlertType} from "enums";
 import {Deferred} from "services";
 
+import {type NoticeLevel, NoticeLog} from "../Scripting/NoticeLog";
+
 interface QueuedAlert {
     text: string | React.ReactNode;
     icon?: IconName | MaybeElement;
@@ -70,6 +72,17 @@ export class AlertStore {
     }
 
     private queueAlert(alert: QueuedAlert) {
+        // Keep the alert, so that a script can read it. When alerts are not shown, for example in a
+        // headless browser that a script drives, do not open a dialog that nobody closes. Answer a
+        // question with No.
+        const log = NoticeLog.Instance;
+        // Most alerts report a problem, so an alert is a warning unless its icon says error
+        const level: NoticeLevel = alert.icon === "error" ? "error" : "warning";
+        log.add("alert", level, alert.text, log.areAlertsShown);
+        if (!log.areAlertsShown) {
+            alert.deferred?.resolve(false);
+            return;
+        }
         if (this.isAlertVisible) {
             this.alertQueue.push(alert);
         } else {
