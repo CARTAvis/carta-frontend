@@ -37,6 +37,7 @@ const {MOCK_CONFIG_STORE, MOCK_MIRROR_SITES, MOCK_ACTIVE_MIRRORS, MOCK_MIRROR_ST
 rs.mock("stores", () => ({
     AppStore: {Instance: {}},
     CatalogOnlineQueryConfigStore: {Instance: MOCK_CONFIG_STORE},
+    CatalogOnlineQueryStore: {Instance: {resetResultSize: rs.fn()}},
     MirrorSiteStore: {Instance: MOCK_MIRROR_STORE}
 }));
 rs.mock("utilities", () => ({
@@ -50,6 +51,7 @@ rs.mock("utilities", () => ({
 import {AppToaster, ErrorToast} from "components/Shared";
 import {CatalogDatabase} from "enums";
 import {CatalogApiService} from "services";
+import {CatalogOnlineQueryStore} from "stores";
 
 import {CatalogQueryComponent} from "./CatalogOnlineQueryComponent";
 
@@ -254,5 +256,18 @@ describe("CatalogQueryComponent object resolution error", () => {
         expect(AppToaster.show).toHaveBeenCalledWith({message: error.message});
         expect(MOCK_CONFIG_STORE.setObjectQueryStatus).toHaveBeenNthCalledWith(1, true);
         expect(MOCK_CONFIG_STORE.setObjectQueryStatus).toHaveBeenNthCalledWith(2, false);
+    });
+});
+
+describe("CatalogQueryComponent result size", () => {
+    test("clears the last query's result size when it is mounted, not when it is constructed", () => {
+        const resetResultSize = CatalogOnlineQueryStore.Instance.resetResultSize as unknown as Mock;
+        resetResultSize.mockClear();
+
+        const component = new CatalogQueryComponent({});
+        expect(resetResultSize).not.toHaveBeenCalled();
+
+        component.componentDidMount();
+        expect(resetResultSize).toHaveBeenCalledTimes(1);
     });
 });
