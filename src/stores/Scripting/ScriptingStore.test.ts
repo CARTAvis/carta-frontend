@@ -412,6 +412,7 @@ describe("ScriptingStore", () => {
             expect(() => store.startSaveFile(1, {directory: "", filename: "a/b"})).toThrow("[invalid_settings]");
             expect(() => store.startSaveFile(1, {directory: "", filename: "a", fileType: "HDF5"})).toThrow("[invalid_settings] The file type must be CASA or FITS");
             expect(() => store.startSaveFile(1, {directory: "", filename: "a", channels: [2, 9]})).toThrow("[invalid_settings] The channels must be from 0 to 3");
+            expect(() => store.startSaveFile(1, {directory: "", filename: "a", channels: [0, 3, 2]})).toThrow("[invalid_settings] The backend saves every channel in the range, so the channel stride must be 1");
             expect(() => store.startSaveFile(1, {directory: "", filename: "a", regionId: POINT_REGION})).toThrow("[unsupported_region]");
             runInAction(() => (session.frame.isSpectralAxisNonlinear = true));
             expect(() => store.startSaveFile(1, {directory: "", filename: "a"})).toThrow("[unsupported_image]");

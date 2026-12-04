@@ -20,7 +20,7 @@ export interface SaveFileSettings {
     fileType?: string;
     /** A closed region to cut out. The default, 0, saves the whole image. */
     regionId?: number;
-    /** The channels to save: [first, last] or [first, last, stride]. The default is all channels. */
+    /** The channels to save: [first, last], or [first, last, 1]. The default is all channels. The backend saves every channel in the range, so a stride other than 1 is refused. */
     channels?: number[];
     /** The Stokes indices to save: [first, last] or [first, last, stride]. The default is all Stokes. */
     stokes?: number[];
@@ -115,6 +115,9 @@ export class SaveFileJob extends ScriptingJob {
         }
         const numChannels = frame.numChannels;
         const channels = settings.channels === undefined || settings.channels === null ? (numChannels > 1 ? [0, numChannels - 1, 1] : []) : rangeOf(settings.channels, numChannels, "channels");
+        if (channels[2] !== undefined && channels[2] !== 1) {
+            throw new ScriptingError("invalid_settings", "The backend saves every channel in the range, so the channel stride must be 1");
+        }
         const numStokes = frame.frameInfo.fileInfoExtended?.stokes ?? 1;
         const stokes = settings.stokes === undefined || settings.stokes === null ? [] : rangeOf(settings.stokes, numStokes, "Stokes indices");
         const restFreq = settings.restFreq === undefined || settings.restFreq === null ? null : Number(settings.restFreq);
