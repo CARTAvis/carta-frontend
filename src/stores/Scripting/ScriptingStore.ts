@@ -20,6 +20,7 @@ import {
     SpectralProfileJob,
     type SpectralProfileSettings
 } from "./AnalysisJobs";
+import {catalogDescriptionOf, CatalogLoadJob, type CatalogLoadSettings, CatalogPlotJob, type CatalogPlotSettings, removeCatalog, setCatalogStyle} from "./CatalogJobs";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./FittingJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
@@ -209,6 +210,61 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     fitProfile = (profile: ScriptingProfile, settings?: ProfileFitSettings) => {
         return fitProfile(profile, settings);
+    };
+
+    /**
+     * Starts a job that opens a catalog file on the image with the file ID `fileId`. It does not open
+     * a catalog widget. The result describes the catalog, as `getCatalog` does.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startLoadCatalog = (fileId: number, settings: CatalogLoadSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogLoadJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that draws a catalog on its image, as the Plot button of the catalog widget does,
+     * after it applies the filters and the row limit. The job ends when every row is drawn.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startPlotCatalog = (catalogFileId: number, settings: CatalogPlotSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogPlotJob.start(this.nextId++, catalogFileId, settings)), options);
+    };
+
+    /**
+     * Returns the columns, filters, overlay and style of a catalog.
+     *
+     * @throws A `ScriptingError` when there is no catalog with the file ID `catalogFileId`.
+     */
+    getCatalog = (catalogFileId: number) => {
+        return catalogDescriptionOf(catalogFileId);
+    };
+
+    /** Returns every open catalog, or the catalogs of the image with the file ID `fileId`, as `getCatalog` describes them. */
+    listCatalogs = (fileId?: number | null) => {
+        const catalogStore = this.appStore.catalogStore;
+        const ids = fileId === undefined || fileId === null ? Array.from(catalogStore.catalogProfileStores.keys()) : catalogStore.catalogsOn(fileId);
+        return ids.sort((a, b) => a - b).map(catalogFileId => catalogDescriptionOf(catalogFileId));
+    };
+
+    /**
+     * Changes the style of a catalog. It takes the keys of `getCatalog().style`, in the format that a
+     * workspace saves. A key that is not given keeps its value.
+     *
+     * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when a column is not valid.
+     */
+    setCatalogStyle = (catalogFileId: number, style: Parameters<typeof setCatalogStyle>[1]) => {
+        return setCatalogStyle(catalogFileId, style);
+    };
+
+    /**
+     * Closes a catalog and removes its overlay.
+     *
+     * @throws A `ScriptingError` when there is no such catalog, or when the backend does not close it.
+     */
+    removeCatalog = (catalogFileId: number): void => {
+        removeCatalog(catalogFileId);
     };
 
     /**
@@ -599,6 +655,12 @@ export class ScriptingStore implements AnalysisNeedHost {
         startImageFitting: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSaveFile: {params: ["fileId", "settings", "options"], job: true, cancellable: false},
         startLineSearch: {params: ["settings", "options"], job: true},
+        startLoadCatalog: {params: ["fileId", "settings", "options"], job: true},
+        startPlotCatalog: {params: ["catalogFileId", "settings", "options"], job: true, cancellable: false},
+        getCatalog: {params: ["catalogFileId"], job: false},
+        listCatalogs: {params: ["fileId"], job: false},
+        setCatalogStyle: {params: ["catalogFileId", "style"], job: false},
+        removeCatalog: {params: ["catalogFileId"], job: false},
         smoothProfile: {params: ["profile", "settings"], job: false},
         fitProfile: {params: ["profile", "settings"], job: false},
         getJob: {params: ["jobId"], job: false},

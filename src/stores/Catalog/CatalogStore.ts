@@ -324,10 +324,12 @@ export class CatalogStore {
      * the same one, and is let go however loading ends. `load` builds the catalog's rows for that ID,
      * or returns undefined when there is no catalog to open; an error it throws is passed on.
      *
+     * `options.isShownInWidgets` says whether the catalog widgets show the new catalog, and whether a
+     * catalog widget opens when none can show it. The default is true. Scripts open catalogs without widgets.
      * @returns the catalog's file ID, or undefined when there was nothing to open or the image was
      * closed while the catalog loaded.
      */
-    async open(frame: FrameStore, load: (fileId: number) => Promise<CatalogProfileStore | CatalogOnlineQueryProfileStore | undefined>): Promise<number | undefined> {
+    async open(frame: FrameStore, load: (fileId: number) => Promise<CatalogProfileStore | CatalogOnlineQueryProfileStore | undefined>, options: {isShownInWidgets?: boolean} = {}): Promise<number | undefined> {
         const fileId = this.reserveFileId();
         try {
             const profileStore = await load(fileId);
@@ -341,7 +343,7 @@ export class CatalogStore {
                 }
                 return undefined;
             }
-            this.addLoadedCatalog(fileId, frame, profileStore);
+            this.addLoadedCatalog(fileId, frame, profileStore, options.isShownInWidgets !== false);
             return fileId;
         } finally {
             this.releaseFileId(fileId);
@@ -349,7 +351,7 @@ export class CatalogStore {
     }
 
     /** Everything that has to hold once a catalog exists, in the order it has to be set up. */
-    @action private addLoadedCatalog(fileId: number, frame: FrameStore, profileStore: CatalogProfileStore | CatalogOnlineQueryProfileStore): void {
+    @action private addLoadedCatalog(fileId: number, frame: FrameStore, profileStore: CatalogProfileStore | CatalogOnlineQueryProfileStore, isShownInWidgets: boolean): void {
         const imageFileId = frame.frameInfo.fileId;
         const isFirstOnImage = !this.catalogsOn(imageFileId).length;
         this.catalogImageIds.set(fileId, imageFileId);
@@ -357,7 +359,9 @@ export class CatalogStore {
         this.getOrCreateCatalogDisplayStore(fileId);
         this.catalogProfileStores.set(fileId, profileStore);
         this.widgetBindings.validateColumns(fileId);
-        this.widgetBindings.catalogOpened(fileId, isFirstOnImage);
+        if (isShownInWidgets) {
+            this.widgetBindings.catalogOpened(fileId, isFirstOnImage);
+        }
     }
 
     /**

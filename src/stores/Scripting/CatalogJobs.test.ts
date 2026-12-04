@@ -1,0 +1,186 @@
+import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+import {observable, runInAction} from "mobx";
+
+import {CatalogOverlayShape, CatalogSystemType, ConnectionStatus, PreferenceKeys, WorkspaceItemKind} from "enums";
+import {CatalogWebGLService} from "services";
+import {AppStore, CatalogStore, PreferenceStore, ScriptingStore, WidgetsStore, WorkspaceIdRegistry} from "stores";
+
+/** A column of doubles as the backend sends it. */
+function doubleColumn(values: number[]): CARTA.ColumnData.$Properties {
+    return {dataType: CARTA.ColumnType.Double, binaryData: new Uint8Array(new Float64Array(values).buffer)};
+}
+
+const HEADERS = [
+    new CARTA.CatalogHeader({name: "RA", dataType: CARTA.ColumnType.Double, units: "deg", columnIndex: 0, description: "Right ascension"}),
+    new CARTA.CatalogHeader({name: "DEC", dataType: CARTA.ColumnType.Double, units: "deg", columnIndex: 1}),
+    new CARTA.CatalogHeader({name: "FLUX", dataType: CARTA.ColumnType.Double, units: "mJy", columnIndex: 2})
+];
+
+function createSession() {
+    const frame = {frameInfo: {fileId: 3}, isValidWcs: false, wcsInfo: 0};
+    const state = observable({connectionStatus: ConnectionStatus.ACTIVE});
+    const backendService = {
+        get connectionStatus() {
+            return state.connectionStatus;
+        },
+        loadCatalogFile: rs.fn().mockResolvedValue({
+            success: true,
+            dataSize: 4,
+            fileInfo: {name: "stars.xml", coosys: [{system: "ICRS"}]},
+            headers: HEADERS,
+            previewData: {0: doubleColumn([1, 2, 3, 4]), 1: doubleColumn([5, 6, 7, 8]), 2: doubleColumn([9, 10, 11, 12])}
+        }),
+        closeCatalogFile: rs.fn().mockReturnValue(true)
+    };
+    const appStore = {frames: [frame], isLoadingWorkspace: false, backendService, catalogStore: CatalogStore.Instance} as unknown as AppStore;
+    rs.spyOn(AppStore.Instance, "getFrame").mockImplementation(((fileId: number) => (fileId === 3 ? frame : undefined)) as never);
+    // The tests have no WebGL context for the overlay textures.
+    rs.spyOn(CatalogWebGLService.Instance, "clearTexture").mockImplementation(() => {});
+    rs.spyOn(AppStore.Instance, "backendService", "get").mockReturnValue(backendService as never);
+    return {store: new ScriptingStore(appStore), backendService, state, frame};
+}
+
+describe("catalog scripting", () => {
+    const catalogStore = CatalogStore.Instance;
+    let shouldAutoSelectOriginally: boolean;
+
+    beforeAll(() => {
+        shouldAutoSelectOriginally = PreferenceStore.Instance.shouldAutoSelectImageOverlayCoordinateColumns;
+        PreferenceStore.Instance.setPreference(PreferenceKeys.CATALOG_AUTO_SELECT_IMAGE_OVERLAY_COLUMNS, false);
+    });
+
+    afterAll(() => {
+        PreferenceStore.Instance.setPreference(PreferenceKeys.CATALOG_AUTO_SELECT_IMAGE_OVERLAY_COLUMNS, shouldAutoSelectOriginally);
+    });
+
+    beforeEach(() => {
+        rs.restoreAllMocks();
+        catalogStore.catalogProfileStores.clear();
+        catalogStore.catalogGLData.clear();
+        catalogStore.catalogCounts.clear();
+        WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
+        catalogStore.catalogDisplayStores.forEach(displayStore => displayStore.dispose());
+        catalogStore.catalogDisplayStores.clear();
+    });
+
+    async function loadCatalog(store: ScriptingStore) {
+        const job = await store.startLoadCatalog(3, {directory: "cat", filename: " stars.xml "}, {waitMs: 1000});
+        expect(job.status).toBe("done");
+        return (job.result as {catalogFileId: number}).catalogFileId;
+    }
+
+    test("load a catalog without a catalog widget, and describe its columns", async () => {
+        const {store, backendService} = createSession();
+        const createWidget = rs.spyOn(WidgetsStore.Instance, "createFloatingCatalogWidget");
+
+        const job = await store.startLoadCatalog(3, {directory: "cat", filename: " stars.xml "}, {waitMs: 1000});
+
+        expect(backendService.loadCatalogFile).toHaveBeenCalledWith("cat", "stars.xml", 1, 50);
+        expect(createWidget).not.toHaveBeenCalled();
+        expect(job).toEqual(expect.objectContaining({kind: "catalogLoad", status: "done", settings: {fileId: 3, directory: "cat", filename: "stars.xml"}}));
+        expect(job.result).toEqual(
+            expect.objectContaining({
+                catalogFileId: 1,
+                imageFileId: 3,
+                type: "file",
+                name: "stars.xml",
+                directory: "cat",
+                numRows: 4,
+                columns: [
+                    {name: "RA", type: "Double", unit: "deg", description: "Right ascension"},
+                    {name: "DEC", type: "Double", unit: "deg", description: ""},
+                    {name: "FLUX", type: "Double", unit: "mJy", description: ""}
+                ],
+                coordinateSystem: "ICRS",
+                overlay: null,
+                filters: {}
+            })
+        );
+        expect(JSON.parse(JSON.stringify(job))).toEqual(job);
+        expect(store.listCatalogs(3).map(catalog => catalog.catalogFileId)).toEqual([1]);
+        expect(store.listCatalogs(4)).toEqual([]);
+    });
+
+    test("report a refused load, a lost connection, and close a catalog that a cancelled job opened", async () => {
+        const {store, backendService, state} = createSession();
+        backendService.loadCatalogFile.mockResolvedValueOnce({success: false, message: "Cannot read file."});
+        const refused = await store.startLoadCatalog(3, {directory: "", filename: "bad.xml"}, {waitMs: 1000});
+        expect(refused).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: "Cannot read file"}));
+
+        let finish: (value: unknown) => void = () => {};
+        const ack = await backendService.loadCatalogFile();
+        backendService.loadCatalogFile.mockReturnValueOnce(new Promise(resolve => (finish = resolve)));
+        const cancelled = await store.startLoadCatalog(3, {directory: "", filename: "stars.xml"});
+        store.cancelJob(cancelled.id);
+        finish(ack);
+        await new Promise(resolve => setTimeout(resolve));
+        expect(backendService.closeCatalogFile).toHaveBeenCalled();
+        expect(catalogStore.catalogProfileStores.size).toBe(0);
+
+        backendService.loadCatalogFile.mockReturnValueOnce(new Promise(() => {}));
+        const lost = await store.startLoadCatalog(3, {directory: "", filename: "stars.xml"});
+        runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
+        expect(store.getJob(lost.id).code).toBe("connection_lost");
+    });
+
+    test("plot a catalog with the filters and the row limit, as a workspace restore does", async () => {
+        const {store} = createSession();
+        const catalogFileId = await loadCatalog(store);
+        const restore = rs.spyOn(catalogStore, "restoreCatalogFromWorkspace").mockResolvedValue({success: true, didStart: true});
+        const profileStore = catalogStore.catalogProfileStores.get(catalogFileId);
+
+        const job = await store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC", system: "FK5", maxRows: 3, filters: {FLUX: ">9"}}, {waitMs: 1000});
+
+        expect(restore).toHaveBeenCalledWith(catalogFileId, {overlay: {xAxis: "RA", yAxis: "DEC", system: CatalogSystemType.FK5, maxRows: 3}});
+        expect(job).toEqual(expect.objectContaining({kind: "catalogPlot", status: "done"}));
+        expect(profileStore?.rows.rowLimit).toBe(3);
+        expect(profileStore?.catalogCoordinateSystem.system).toBe(CatalogSystemType.FK5);
+        expect(profileStore?.rows.activeQuery.filters.texts.get("FLUX")).toBe(">9");
+        expect(profileStore?.catalogControlHeader.get("FLUX")?.display).toBe(true);
+        expect(store.getCatalog(catalogFileId).filters).toEqual({FLUX: ">9"});
+        expect(store.describe().methods.startPlotCatalog).toEqual({params: ["catalogFileId", "settings", "options"], job: true, cancellable: false});
+    });
+
+    test("report a plot that the backend did not finish, and refuse a plot that is not valid", async () => {
+        const {store} = createSession();
+        const catalogFileId = await loadCatalog(store);
+        rs.spyOn(catalogStore, "restoreCatalogFromWorkspace").mockResolvedValue({success: false, message: "The catalog request could not be sent", didStart: false});
+
+        const failed = await store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC"}, {waitMs: 1000});
+
+        expect(failed).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: "The catalog request could not be sent"}));
+        expect(() => store.startPlotCatalog(9, {xColumn: "RA", yColumn: "DEC"})).toThrow("[unknown_catalog]");
+        expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "NONE"})).toThrow(`[invalid_settings] Catalog ${catalogFileId} has no column "NONE"`);
+        expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC", system: "B1950"})).toThrow("[invalid_settings] The system must be");
+        expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC", maxRows: 0})).toThrow("[invalid_settings] maxRows");
+        expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC", filters: {MAG: "<3"}})).toThrow('[invalid_settings] The filter of "MAG"');
+        rs.spyOn(catalogStore.catalogRequests, "isPending").mockReturnValue(true);
+        expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC"})).toThrow("[catalog_busy]");
+    });
+
+    test("change only the given style keys, and refuse a column that the catalog does not have", async () => {
+        const {store} = createSession();
+        const catalogFileId = await loadCatalog(store);
+        const before = store.getCatalog(catalogFileId).style;
+
+        const after = store.setCatalogStyle(catalogFileId, {color: "#ff0000", shape: CatalogOverlayShape.BOX_LINED, thickness: 3, colorAxis: {mapColumn: "FLUX"}}).style;
+
+        expect(after).toEqual(expect.objectContaining({color: "#ff0000", shape: CatalogOverlayShape.BOX_LINED, thickness: 3, size: before.size, highlightColor: before.highlightColor}));
+        expect(after.colorAxis).toEqual(expect.objectContaining({mapColumn: "FLUX", colorMap: before.colorAxis?.colorMap}));
+        expect(() => store.setCatalogStyle(catalogFileId, {sizeAxis: {mapColumn: "MAG"}})).toThrow("[invalid_settings]");
+        expect(() => store.setCatalogStyle(catalogFileId, null as never)).toThrow("[invalid_settings]");
+    });
+
+    test("remove a catalog, and report a backend that does not close it", async () => {
+        const {store, backendService} = createSession();
+        const catalogFileId = await loadCatalog(store);
+        backendService.closeCatalogFile.mockReturnValueOnce(false);
+        expect(() => store.removeCatalog(catalogFileId)).toThrow("[request_failed]");
+
+        store.removeCatalog(catalogFileId);
+
+        expect(catalogStore.catalogProfileStores.has(catalogFileId)).toBe(false);
+        expect(() => store.getCatalog(catalogFileId)).toThrow("[unknown_catalog]");
+    });
+});
