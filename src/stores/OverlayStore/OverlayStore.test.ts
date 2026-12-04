@@ -134,7 +134,7 @@ describe("OverlaySettings toggleLabels", () => {
 
         test("restores newly enabled labels when showing toolbar-hidden overlays", () => {
             setLabelPreference(false);
-            overlay.labels.setVisible(false);
+            expect(overlay.labels.isShown).toBe(false);
             overlay.toggleLabels();
             setLabelPreference(true);
 
