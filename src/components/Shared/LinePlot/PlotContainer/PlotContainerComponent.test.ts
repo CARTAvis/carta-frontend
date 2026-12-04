@@ -70,3 +70,41 @@ test("[unit] PlotContainerComponent updates when only the colours of a line in a
     expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#000000"]]])})).toBe(false);
     expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#808080"]]])})).toBe(true);
 });
+
+test("[unit] Points + Lines renders markers and connecting lines", () => {
+    const component = new PlotContainerComponent({
+        width: 120,
+        height: 80,
+        data: [{x: 1, y: 2}],
+        plotType: PlotType.POINTS_AND_LINES,
+        pointRadius: 3,
+        borderWidth: 2
+    });
+
+    const chart = component.render() as any;
+    expect(chart.props.data.datasets[0]).toMatchObject({
+        pointRadius: 3,
+        pointStyle: "circle",
+        showLine: true,
+        borderWidth: 2
+    });
+});
+
+test("[unit] Points + Steps renders stepped lines with markers", () => {
+    const steppedComponent = new PlotContainerComponent({
+        width: 120,
+        height: 80,
+        data: [{x: 1, y: 2}],
+        plotType: PlotType.POINTS_AND_STEPS,
+        pointRadius: 3,
+        borderWidth: 2
+    });
+    const steppedChart = steppedComponent.render() as any;
+    expect(steppedChart.props.data.datasets[0]).toMatchObject({
+        pointRadius: 3,
+        pointStyle: "circle",
+        showLine: true,
+        stepped: "middle",
+        borderWidth: 2
+    });
+});

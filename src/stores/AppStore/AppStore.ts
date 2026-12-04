@@ -22,6 +22,7 @@ import {
     ImageType,
     ImageViewLayer,
     PreferenceKeys,
+    RegionGroupType,
     RegionId as RegionIdType,
     SpectralType,
     SystemType,
@@ -70,6 +71,7 @@ import {
     OverlaySettings,
     PreferenceStore,
     type RegionFileType,
+    RegionGroupStore,
     SnippetStore,
     SpatialProfileStore,
     SpectralProfileStore,
@@ -89,6 +91,7 @@ import {
     mapToObject,
     markAsScriptingMap,
     offsetPointsToAvoidCollision,
+    pixelToFluxDensityUnit,
     ProtobufProcessing,
     type RegionClipboardData,
     type RegionClipboardItem
@@ -162,6 +165,7 @@ function getPlottedOverlayColumns(catalogDisplayStore: CatalogDisplayStore | und
 }
 
 export class AppStore {
+    public static readonly MAX_CURVES = 10;
     private static staticInstance: AppStore;
 
     public static get Instance() {
@@ -217,6 +221,9 @@ export class AppStore {
     @observable regionStats: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>> = new Map();
     @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>> = new Map();
     @observable regionClipboard: RegionClipboardData | null = null;
+    @observable private regionGroups: ObservableMap<string, RegionGroupStore> = new ObservableMap();
+    @observable regionGroupManagerSelectedId: string | undefined = undefined;
+    private regionGroupIdCounter = 1;
 
     // Reference images
     @observable spatialReference: FrameStore | null = null;
@@ -459,6 +466,66 @@ export class AppStore {
     @computed get frames(): FrameStore[] {
         return this.imageViewConfigStore.frames;
     }
+
+    @computed get regionGroupStores(): RegionGroupStore[] {
+        return Array.from(this.regionGroups.values());
+    }
+
+    @computed get isCurveLimitReached(): boolean {
+        return this.regionGroupStores.filter(group => group.regionGroupType === RegionGroupType.TIME_SERIES || group.regionGroupType === RegionGroupType.REGION_SERIES).length >= AppStore.MAX_CURVES;
+    }
+
+    @action createRegionGroup = (type: RegionGroupType = RegionGroupType.TIME_SERIES): RegionGroupStore | undefined => {
+        if ((type === RegionGroupType.TIME_SERIES || type === RegionGroupType.REGION_SERIES) && this.isCurveLimitReached) {
+            return undefined;
+        }
+
+        const index = this.regionGroupIdCounter++;
+        const regionGroupId = `region-group-${index}`;
+
+        const regionGroup = new RegionGroupStore(regionGroupId, `Region Group ${index}`, type);
+        this.regionGroups.set(regionGroupId, regionGroup);
+        return regionGroup;
+    };
+
+    syncRegionSeriesGroup = (group: RegionGroupStore): void => {
+        const frame = this.getFrame(group.regionSeriesFrameId ?? NaN);
+        if (!frame) {
+            group.setRegionSeriesFrame(undefined);
+            return;
+        }
+
+        group.syncRegionSeriesFrame(
+            {
+                frameId: frame.id,
+                stokes: frame.requiredStokes,
+                regionIds: frame.regionSet.editableRegionsList.filter(region => region.isClosedRegion).map(region => region.regionId),
+                regionSumUnit: frame.headerUnit ?? "",
+                regionFluxDensityUnit: pixelToFluxDensityUnit(frame.headerUnit ?? "")
+            },
+            (frameId, regionId, stokes) => {
+                const statistics = this.regionStats?.get(frameId)?.get(regionId)?.get(stokes)?.statistics;
+                return {
+                    regionSum: statistics?.find(stat => stat.statsType === CARTA.StatsType.Sum)?.value ?? undefined,
+                    regionFluxDensity: statistics?.find(stat => stat.statsType === CARTA.StatsType.FluxDensity)?.value ?? undefined,
+                    regionMean: statistics?.find(stat => stat.statsType === CARTA.StatsType.Mean)?.value ?? undefined,
+                    regionMax: statistics?.find(stat => stat.statsType === CARTA.StatsType.Max)?.value ?? undefined
+                };
+            }
+        );
+    };
+
+    @action deleteRegionGroup = (regionGroupId: string): void => {
+        this.regionGroups.get(regionGroupId)?.clear();
+        this.regionGroups.delete(regionGroupId);
+        if (this.regionGroupManagerSelectedId === regionGroupId) {
+            this.regionGroupManagerSelectedId = this.regionGroupStores[0]?.regionGroupId;
+        }
+    };
+
+    @action setRegionGroupManagerSelectedId = (regionGroupId?: string): void => {
+        this.regionGroupManagerSelectedId = regionGroupId;
+    };
 
     @computed get isOpenFileDisabled(): boolean {
         return this.backendService?.connectionStatus !== ConnectionStatus.ACTIVE || this.isFileLoading;
@@ -1063,6 +1130,7 @@ export class AppStore {
             this.telemetryService.addFileCloseEntry(fileId);
 
             if (this.backendService.closeFile(fileId)) {
+                this.cleanRegionSeriesGroupsForFrame(fileId);
                 frame.clearSpatialReference();
                 frame.clearSpectralReference();
                 frame.clearContours(false);
@@ -1150,6 +1218,7 @@ export class AppStore {
         this.clearRasterScalingReference();
         this.activeWorkspace = undefined;
         if (this.backendService.closeFile(-1)) {
+            this.regionGroupStores.filter(group => group.regionGroupType === RegionGroupType.REGION_SERIES).forEach(group => this.deleteRegionGroup(group.regionGroupId));
             this.setActiveImage(null);
             this.tileService.clearCompressedCache(-1);
             this.previewFrames.forEach((previewFrameStore, previewFrameId) => {
@@ -2073,6 +2142,41 @@ export class AppStore {
         this.channelMapStore = ChannelMapStore.Instance;
         this.timeSeriesStore = TimeSeriesStore.Instance;
 
+        autorun(() => {
+            const frames = this.timeSeriesStore.elements.map(({frame, mjdUtc, isoUtc}) => ({
+                frameId: frame.id,
+                mjdUtc,
+                isoUtc,
+                stokes: frame.requiredStokes,
+                regionIds: frame.regionSet.editableRegionsList.filter(region => region.isClosedRegion).map(region => region.regionId),
+                regionSumUnit: frame.headerUnit ?? "",
+                regionFluxDensityUnit: pixelToFluxDensityUnit(frame.headerUnit ?? "")
+            }));
+            if (!frames.length) {
+                this.regionGroupStores.filter(group => group.regionGroupType === RegionGroupType.TIME_SERIES).forEach(group => this.deleteRegionGroup(group.regionGroupId));
+            } else {
+                this.regionGroupStores
+                    .filter(group => group.regionGroupType === RegionGroupType.TIME_SERIES)
+                    .forEach(group =>
+                        group.syncTimeSeriesFrames(frames, (frameId, regionId, stokes) => {
+                            const statistics = this.regionStats.get(frameId)?.get(regionId)?.get(stokes)?.statistics;
+                            return {
+                                regionSum: statistics?.find(stat => stat.statsType === CARTA.StatsType.Sum)?.value ?? undefined,
+                                regionFluxDensity: statistics?.find(stat => stat.statsType === CARTA.StatsType.FluxDensity)?.value ?? undefined,
+                                regionMean: statistics?.find(stat => stat.statsType === CARTA.StatsType.Mean)?.value ?? undefined,
+                                regionMax: statistics?.find(stat => stat.statsType === CARTA.StatsType.Max)?.value ?? undefined
+                            };
+                        })
+                    );
+            }
+
+            this.regionGroupStores.filter(group => group.regionGroupType === RegionGroupType.REGION_SERIES).forEach(this.syncRegionSeriesGroup);
+
+            if (!this.regionGroups.size) {
+                this.regionGroupIdCounter = 1;
+            }
+        });
+
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
         this.regionStats = new Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>>();
@@ -2516,6 +2620,7 @@ export class AppStore {
         }
 
         regionStatsMap.set(regionStatsData.stokes, regionStatsData);
+        this.regionGroupStores.forEach(regionGroup => regionGroup.updateRegionStats(regionStatsData));
     };
 
     handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
@@ -3327,6 +3432,10 @@ export class AppStore {
         return this.frames.find(f => f.frameInfo.fileId === fileId);
     }
 
+    private cleanRegionSeriesGroupsForFrame = (fileId: number) => {
+        this.regionGroupStores.filter(group => group.regionGroupType === RegionGroupType.REGION_SERIES && group.regionSeriesFrameId === fileId).forEach(group => this.deleteRegionGroup(group.regionGroupId));
+    };
+
     getFrameName(fileId: number) {
         return this.getFrame(fileId)?.filename;
     }
@@ -3466,6 +3575,12 @@ export class AppStore {
                     this.widgetsStore.removeRegionFromRegionWidgets(image.frameInfo.fileId, region.regionId);
                 });
                 frame.regionSet.deleteRegion(region);
+                // A new region can reuse this ID. Drop the cached statistics so they are not shown for it, and
+                // the record of requirements sent, which the backend dropped with the region, so they are sent again.
+                for (const fileId of [region.fileId, ...frame.secondarySpatialImages.map(image => image.frameInfo.fileId)]) {
+                    this.regionStats.get(fileId)?.delete(region.regionId);
+                    this.statsRequirements?.get(fileId)?.delete(region.regionId);
+                }
             }
         }
     };
@@ -3908,7 +4023,10 @@ export class AppStore {
             return;
         }
 
-        const updatedRequirements = StatsWidgetStore.calculateRequirementsMap(this.widgetsStore.statsWidgets);
+        const updatedRequirements = StatsWidgetStore.calculateRequirementsMap(
+            this.widgetsStore.statsWidgets,
+            this.regionGroupStores.filter(group => group.regionGroupType === RegionGroupType.TIME_SERIES || group.regionGroupType === RegionGroupType.REGION_SERIES)
+        );
         const diffList = StatsWidgetStore.diffStatsRequirements(this.statsRequirements, updatedRequirements);
         this.statsRequirements = updatedRequirements;
 
