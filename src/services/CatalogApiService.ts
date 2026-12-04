@@ -25,6 +25,12 @@ export class MirrorTimeoutError extends Error {
     }
 }
 
+/** How an online catalog is loaded. */
+export interface OnlineCatalogLoadOptions {
+    /** A script loads it: no catalog widget opens or shows it, and the online query dialog stays as it is. */
+    isFromScript?: boolean;
+}
+
 export class CatalogApiService {
     public static readonly ADS_ABSTRACT_URL = "https://ui.adsabs.harvard.edu/abs/";
 
@@ -110,7 +116,7 @@ export class CatalogApiService {
     }
 
     /** Load a SIMBAD catalog from the parameters captured when the request was made. */
-    public loadSimbadCatalog = async (source: WorkspaceCatalogQuerySource, targetFrameId?: number): Promise<{dataSize: number; fileId?: number}> => {
+    public loadSimbadCatalog = async (source: WorkspaceCatalogQuerySource, targetFrameId?: number, options: OnlineCatalogLoadOptions = {}): Promise<{dataSize: number; fileId?: number}> => {
         if (!CatalogApiService.hasValidSource(source, "simbad")) {
             return {dataSize: 0};
         }
@@ -119,11 +125,11 @@ export class CatalogApiService {
             AppToaster.show(ErrorToast("Please load an image file"));
             throw new Error("No image file");
         }
-        return this.appendSimbadCatalog(CatalogApiService.simbadQuery(source), source, frameId);
+        return this.appendSimbadCatalog(CatalogApiService.simbadQuery(source), source, frameId, options);
     };
 
     /** Load selected VizieR tables without reading mutable query-dialog state after dispatch. */
-    public loadVizierCatalogs = async (source: WorkspaceCatalogQuerySource, tableNames: string[], targetFrameId?: number): Promise<number[]> => {
+    public loadVizierCatalogs = async (source: WorkspaceCatalogQuerySource, tableNames: string[], targetFrameId?: number, options: OnlineCatalogLoadOptions = {}): Promise<number[]> => {
         if (!CatalogApiService.hasValidSource(source, "vizier") || !tableNames?.length || tableNames.some(name => !name?.trim())) {
             return [];
         }
@@ -134,7 +140,7 @@ export class CatalogApiService {
         }
         const point: WCSPoint2D = {x: String(source.center.x), y: String(source.center.y)};
         const resources = await this.queryVizierSource(point, source.radius, source.radiusUnits, source.maxObjects, tableNames);
-        return this.appendVizierCatalog(resources, source, frameId);
+        return this.appendVizierCatalog(resources, source, frameId, options);
     };
 
     public getSimbadCatalog = (query: string): Promise<AxiosResponse<any>> => {
@@ -353,6 +359,28 @@ export class CatalogApiService {
 
     public queryVizierTableName = async (point: WCSPoint2D, radius: number, unit: RadiusUnits, keyWords: string): Promise<Map<string, VizierResource>> => {
         let resources: Map<string, VizierResource> = new Map();
+        try {
+            resources = await this.searchVizierTables(point, radius, unit, keyWords);
+        } catch (error) {
+            if (axios.isCancel(error)) {
+                if (error?.message) {
+                    AppToaster.show(WarningToast(error?.message));
+                }
+            } else if (error?.message) {
+                AppToaster.show(ErrorToast(error.message));
+            } else {
+                console.log("Vizier Resource Error: " + error);
+            }
+        }
+        return resources;
+    };
+
+    /**
+     * Returns the VizieR tables that have sources in a circle, and that match the keywords. Unlike
+     * `queryVizierTableName`, it throws the error of a failed query, and shows nothing.
+     */
+    public searchVizierTables = async (point: WCSPoint2D, radius: number, unit: RadiusUnits, keyWords: string): Promise<Map<string, VizierResource>> => {
+        let resources: Map<string, VizierResource> = new Map();
         const radiusUnits = this.getRadiusUnits(unit);
         // http://cdsarc.u-strasbg.fr/doc/asu-summary.htx
         // _RA, _DE are a shorthand for _RA(J2000,J2000), _DE(J2000,J2000)
@@ -370,17 +398,27 @@ export class CatalogApiService {
             }
         } catch (error) {
             if (axios.isCancel(error)) {
-                if (error?.message) {
-                    AppToaster.show(WarningToast(error?.message));
-                }
                 CatalogApiService.Instance.resetCancelTokenSource(CatalogDatabase.VIZIER);
-            } else if (error?.message) {
-                AppToaster.show(ErrorToast(error.message));
-            } else {
-                console.log("Vizier Resource Error: " + error);
             }
+            throw error;
         }
         return resources;
+    };
+
+    /**
+     * Returns the ICRS position, in degrees, of an object that SIMBAD knows by the name `name`, as
+     * the object search of the online query dialog finds it, or undefined when SIMBAD does not know it.
+     */
+    public resolveSimbadObject = async (name: string): Promise<{ra: number; dec: number} | undefined> => {
+        const query = `SELECT basic.* FROM ident JOIN basic ON ident.oidref = basic.oid WHERE id = '${name.replace(/'/g, "''")}'`;
+        const response = await this.getSimbadCatalog(query);
+        const metadata: {name?: string}[] = response?.data?.metadata ?? [];
+        const row = response?.status === 200 ? response.data?.data?.[0] : undefined;
+        const raIndex = metadata.findIndex(column => column?.name === "ra");
+        const decIndex = metadata.findIndex(column => column?.name === "dec");
+        const ra = row && raIndex >= 0 ? Number(row[raIndex]) : NaN;
+        const dec = row && decIndex >= 0 ? Number(row[decIndex]) : NaN;
+        return Number.isFinite(ra) && Number.isFinite(dec) ? {ra, dec} : undefined;
     };
 
     public queryVizierSource = async (point: WCSPoint2D, radius: number, unit: RadiusUnits, max: number, tableNames: string[]): Promise<Map<string, VizierResource>> => {
@@ -409,7 +447,7 @@ export class CatalogApiService {
     };
 
     /** @returns the file id of every catalog that was loaded. */
-    private appendVizierCatalog = async (resources: Map<string, VizierResource>, source: WorkspaceCatalogQuerySource, targetFrameId: number): Promise<number[]> => {
+    private appendVizierCatalog = async (resources: Map<string, VizierResource>, source: WorkspaceCatalogQuerySource, targetFrameId: number, options: OnlineCatalogLoadOptions): Promise<number[]> => {
         const frame = AppStore.Instance.getFrame(targetFrameId);
         if (!frame) {
             AppToaster.show(ErrorToast("Please load an image file"));
@@ -417,27 +455,33 @@ export class CatalogApiService {
         }
         const fileIds: number[] = [];
         for (const element of resources.values()) {
-            const fileId = await CatalogStore.Instance.open(frame, async catalogFileId => {
-                const {headers, dataMap, size} = CatalogApiProcessing.processVizierTableData(element.table.tableElement);
-                const coosy: CARTA.Coosys.$Properties = {system: element.coosys.system};
-                const fileName = `${CatalogDatabase.VIZIER}_${element.coosys.system}_${element.table.name}_${source.radius}${source.radiusUnits}`;
-                const catalogFileInfo: CARTA.CatalogFileInfo.$Properties = {
-                    name: fileName,
-                    type: CARTA.CatalogFileType.VOTable,
-                    description: "Online VizieR Catalog",
-                    coosys: [coosy]
-                };
-                const catalogInfo: CatalogInfo = {
-                    fileId: catalogFileId,
-                    fileInfo: catalogFileInfo,
-                    dataSize: size,
-                    directory: "",
-                    query: {...source, system: element.coosys.system as CatalogSystemType, table: element.table.name ?? undefined}
-                };
-                return new CatalogOnlineQueryProfileStore(catalogInfo, headers, dataMap, CatalogType.VIZIER);
-            });
+            const fileId = await CatalogStore.Instance.open(
+                frame,
+                async catalogFileId => {
+                    const {headers, dataMap, size} = CatalogApiProcessing.processVizierTableData(element.table.tableElement);
+                    const coosy: CARTA.Coosys.$Properties = {system: element.coosys.system};
+                    const fileName = `${CatalogDatabase.VIZIER}_${element.coosys.system}_${element.table.name}_${source.radius}${source.radiusUnits}`;
+                    const catalogFileInfo: CARTA.CatalogFileInfo.$Properties = {
+                        name: fileName,
+                        type: CARTA.CatalogFileType.VOTable,
+                        description: "Online VizieR Catalog",
+                        coosys: [coosy]
+                    };
+                    const catalogInfo: CatalogInfo = {
+                        fileId: catalogFileId,
+                        fileInfo: catalogFileInfo,
+                        dataSize: size,
+                        directory: "",
+                        query: {...source, system: element.coosys.system as CatalogSystemType, table: element.table.name ?? undefined}
+                    };
+                    return new CatalogOnlineQueryProfileStore(catalogInfo, headers, dataMap, CatalogType.VIZIER);
+                },
+                {isShownInWidgets: !options.isFromScript}
+            );
             if (fileId !== undefined) {
-                this.onCatalogLoaded(fileId);
+                if (!options.isFromScript) {
+                    this.onCatalogLoaded(fileId);
+                }
                 fileIds.push(fileId);
             }
         }
@@ -462,7 +506,7 @@ export class CatalogApiService {
     }
 
     /** @returns how many rows the query returned, and the file id of the catalog it was loaded as. */
-    private appendSimbadCatalog = async (query: string, source: WorkspaceCatalogQuerySource, targetFrameId: number): Promise<{dataSize: number; fileId?: number}> => {
+    private appendSimbadCatalog = async (query: string, source: WorkspaceCatalogQuerySource, targetFrameId: number, options: OnlineCatalogLoadOptions): Promise<{dataSize: number; fileId?: number}> => {
         const frame = AppStore.Instance.getFrame(targetFrameId);
         if (!frame) {
             AppToaster.show(ErrorToast("Please load an image file"));
@@ -472,32 +516,36 @@ export class CatalogApiService {
         let loadedFileId: number | undefined;
         let dataSize = 0;
         try {
-            loadedFileId = await CatalogStore.Instance.open(frame, async catalogFileId => {
-                const response = await this.getSimbadCatalog(query);
-                dataSize = response?.data?.data?.length;
-                if (response?.status !== 200 || !response?.data?.data?.length) {
-                    return undefined;
-                }
-                const headers = CatalogApiProcessing.processSimbadMetaData(response.data?.metadata);
-                const columnData = CatalogApiProcessing.processSimbadData(response.data?.data, headers);
-                const coosys: CARTA.Coosys.$Properties = {system: source.system};
-                const fileName = `${CatalogDatabase.SIMBAD}_${source.system}_${source.center.x}_${source.center.y}_${source.radius}${source.radiusUnits}`;
-                const catalogFileInfo: CARTA.CatalogFileInfo.$Properties = {
-                    name: fileName,
-                    type: CARTA.CatalogFileType.VOTable,
-                    description: "Online Simbad Catalog",
-                    coosys: [coosys]
-                };
-                const catalogInfo: CatalogInfo = {
-                    fileId: catalogFileId,
-                    fileInfo: catalogFileInfo,
-                    dataSize: response.data?.data?.length ?? 0,
-                    directory: "",
-                    query: source
-                };
-                return new CatalogOnlineQueryProfileStore(catalogInfo, headers, columnData, CatalogType.SIMBAD);
-            });
-            if (loadedFileId !== undefined) {
+            loadedFileId = await CatalogStore.Instance.open(
+                frame,
+                async catalogFileId => {
+                    const response = await this.getSimbadCatalog(query);
+                    dataSize = response?.data?.data?.length;
+                    if (response?.status !== 200 || !response?.data?.data?.length) {
+                        return undefined;
+                    }
+                    const headers = CatalogApiProcessing.processSimbadMetaData(response.data?.metadata);
+                    const columnData = CatalogApiProcessing.processSimbadData(response.data?.data, headers);
+                    const coosys: CARTA.Coosys.$Properties = {system: source.system};
+                    const fileName = `${CatalogDatabase.SIMBAD}_${source.system}_${source.center.x}_${source.center.y}_${source.radius}${source.radiusUnits}`;
+                    const catalogFileInfo: CARTA.CatalogFileInfo.$Properties = {
+                        name: fileName,
+                        type: CARTA.CatalogFileType.VOTable,
+                        description: "Online Simbad Catalog",
+                        coosys: [coosys]
+                    };
+                    const catalogInfo: CatalogInfo = {
+                        fileId: catalogFileId,
+                        fileInfo: catalogFileInfo,
+                        dataSize: response.data?.data?.length ?? 0,
+                        directory: "",
+                        query: source
+                    };
+                    return new CatalogOnlineQueryProfileStore(catalogInfo, headers, columnData, CatalogType.SIMBAD);
+                },
+                {isShownInWidgets: !options.isFromScript}
+            );
+            if (loadedFileId !== undefined && !options.isFromScript) {
                 this.onCatalogLoaded(loadedFileId);
             }
         } catch (error) {

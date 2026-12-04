@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for searching Splatalogue for spectral lines from scripts without the Spectral Line Query widget ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added support for smoothing and fitting spectral profiles from scripts without the Spectral Profiler ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added support for opening, styling, filtering, plotting and closing catalog files from scripts without the catalog widget ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added support for querying SIMBAD and VizieR catalogs, and for listing VizieR tables, from scripts without the online query dialog ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added support for reading alerts and messages from scripts, and for turning alert dialogs off when a script drives the browser ([#3105](https://github.com/CARTAvis/carta-frontend/issues/3105)).
 * Added support for saving, opening, exporting, importing and deleting workspaces from scripts, and for taking a screenshot of the image viewer or the whole app from scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added a Channel step control to display every nth channel in the channel map ([#2861](https://github.com/CARTAvis/carta-frontend/issues/2861)).

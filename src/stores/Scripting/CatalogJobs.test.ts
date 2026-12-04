@@ -2,8 +2,8 @@ import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
-import {CatalogOverlayShape, CatalogSystemType, ConnectionStatus, PreferenceKeys, WorkspaceItemKind} from "enums";
-import {CatalogWebGLService} from "services";
+import {CatalogOverlayShape, CatalogSystemType, ConnectionStatus, PreferenceKeys, RadiusUnits, WorkspaceItemKind} from "enums";
+import {CatalogApiService, CatalogWebGLService} from "services";
 import {AppStore, CatalogStore, PreferenceStore, ScriptingStore, WidgetsStore, WorkspaceIdRegistry} from "stores";
 
 /** A column of doubles as the backend sends it. */
@@ -170,6 +170,9 @@ describe("catalog scripting", () => {
         expect(after.colorAxis).toEqual(expect.objectContaining({mapColumn: "FLUX", colorMap: before.colorAxis?.colorMap}));
         expect(() => store.setCatalogStyle(catalogFileId, {sizeAxis: {mapColumn: "MAG"}})).toThrow("[invalid_settings]");
         expect(() => store.setCatalogStyle(catalogFileId, null as never)).toThrow("[invalid_settings]");
+        expect(() => store.setCatalogStyle(catalogFileId, {shape: CatalogOverlayShape.CROSS_LINED})).toThrow("[invalid_settings] The shape must be one of");
+        expect(() => store.setCatalogStyle(catalogFileId, {displayMode: "Huge" as never})).toThrow("[invalid_settings] The displayMode must be one of Custom, Angular size");
+        expect(store.getCatalog(catalogFileId).style.shape).toBe(CatalogOverlayShape.BOX_LINED);
     });
 
     test("remove a catalog, and report a backend that does not close it", async () => {
@@ -182,5 +185,80 @@ describe("catalog scripting", () => {
 
         expect(catalogStore.catalogProfileStores.has(catalogFileId)).toBe(false);
         expect(() => store.getCatalog(catalogFileId)).toThrow("[unknown_catalog]");
+    });
+    describe("online queries", () => {
+        test("resolve an object name, query SIMBAD without widgets or the dialog, and describe the catalog", async () => {
+            const {store} = createSession();
+            const service = CatalogApiService.Instance;
+            rs.spyOn(service, "resolveSimbadObject").mockResolvedValue({ra: 10.5, dec: -20});
+            const load = rs.spyOn(service, "loadSimbadCatalog").mockResolvedValue({dataSize: 0});
+
+            const job = await store.startQueryCatalog(3, {database: "simbad", objectName: " M 31 ", radius: 2, radiusUnit: "arcmin", maxObjects: 50}, {waitMs: 1000});
+
+            expect(service.resolveSimbadObject).toHaveBeenCalledWith("M 31");
+            expect(load).toHaveBeenCalledWith({type: "simbad", center: {x: 10.5, y: -20}, system: CatalogSystemType.ICRS, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 50}, 3, {isFromScript: true});
+            expect(job).toEqual(expect.objectContaining({kind: "catalogQuery", status: "done", result: {center: {ra: 10.5, dec: -20}, catalogs: []}}));
+        });
+
+        test("query VizieR tables, and close the catalogs of a cancelled query", async () => {
+            const {store} = createSession();
+            const service = CatalogApiService.Instance;
+            const close = rs.spyOn(catalogStore, "close").mockReturnValue(true);
+            let finish: (ids: number[]) => void = () => {};
+            const load = rs.spyOn(service, "loadVizierCatalogs").mockReturnValue(new Promise(resolve => (finish = resolve)));
+
+            const job = await store.startQueryCatalog(3, {database: "vizier", center: {ra: 1, dec: 2}, radius: 0.1, tables: [" I/239/hip_main "]});
+            store.cancelJob(job.id);
+            finish([4, 5]);
+            await new Promise(resolve => setTimeout(resolve));
+
+            expect(load).toHaveBeenCalledWith(expect.objectContaining({type: "vizier", center: {x: 1, y: 2}, radiusUnits: RadiusUnits.DEGREES, maxObjects: 1000}), ["I/239/hip_main"], 3, {isFromScript: true});
+            expect(close.mock.calls).toEqual([[4], [5]]);
+            expect(store.getJob(job.id).status).toBe("cancelled");
+        });
+
+        test("report an unknown object, a failed request and an offline browser", async () => {
+            const {store} = createSession();
+            const service = CatalogApiService.Instance;
+            rs.spyOn(service, "resolveSimbadObject").mockResolvedValue(undefined);
+            const unknown = await store.startQueryCatalog(3, {database: "simbad", objectName: "nowhere", radius: 1}, {waitMs: 1000});
+            expect(unknown).toEqual(expect.objectContaining({status: "failed", code: "not_found", error: 'SIMBAD does not know the object "nowhere"'}));
+
+            rs.spyOn(service, "searchVizierTables").mockRejectedValue(new Error("Request failed with status code 500"));
+            const failed = await store.startSearchVizierTables({center: {ra: 1, dec: 2}, radius: 1}, {waitMs: 1000});
+            expect(failed).toEqual(expect.objectContaining({kind: "vizierTableSearch", status: "failed", code: "request_failed", error: "VizieR: Request failed with status code 500"}));
+
+            rs.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+            expect(() => store.startSearchVizierTables({center: {ra: 1, dec: 2}, radius: 1})).toThrow("[offline]");
+        });
+
+        test("list VizieR tables by keywords and area", async () => {
+            const {store} = createSession();
+            const search = rs
+                .spyOn(CatalogApiService.Instance, "searchVizierTables")
+                .mockResolvedValue(
+                    new Map([["II/246", {id: "II/246", name: "II/246", description: "2MASS", coosys: {system: "ICRS", equinox: ""}, table: {name: "II/246/out", description: "The catalog", tableElement: undefined as never}}]])
+                );
+
+            const job = await store.startSearchVizierTables({center: {ra: 1, dec: 2}, radius: 5, radiusUnit: "arcsec", keywords: " 2MASS "}, {waitMs: 1000});
+
+            expect(search).toHaveBeenCalledWith({x: "1", y: "2"}, 5, RadiusUnits.ARCSECONDS, "2MASS");
+            expect(job.result).toEqual({center: {ra: 1, dec: 2}, tables: [{name: "II/246/out", id: "II/246", description: "2MASS", coordinateSystem: "ICRS"}]});
+        });
+
+        test("refuse query settings that are not valid", () => {
+            const {store} = createSession();
+            const area = {center: {ra: 1, dec: 2}, radius: 1};
+            expect(() => store.startQueryCatalog(3, {...area, database: "ned"})).toThrow("[invalid_settings] The database must be simbad or vizier");
+            expect(() => store.startQueryCatalog(3, {...area, database: "vizier"})).toThrow("[invalid_settings] Give the tables for VizieR");
+            expect(() => store.startQueryCatalog(3, {...area, database: "simbad", tables: ["x"]})).toThrow("[invalid_settings] Give the tables for VizieR");
+            expect(() => store.startQueryCatalog(3, {database: "simbad", radius: 1})).toThrow("[invalid_settings] Give either the center or the object name");
+            expect(() => store.startQueryCatalog(3, {...area, database: "simbad", objectName: "M31"})).toThrow("[invalid_settings] Give either the center or the object name");
+            expect(() => store.startQueryCatalog(3, {database: "simbad", center: {ra: 1, dec: 100}, radius: 1})).toThrow("[invalid_settings] Give the center");
+            expect(() => store.startQueryCatalog(3, {...area, database: "simbad", radiusUnit: "pc"})).toThrow("[invalid_settings] The radius unit");
+            expect(() => store.startQueryCatalog(3, {...area, database: "simbad", radius: 0})).toThrow("[invalid_settings] The radius");
+            expect(() => store.startQueryCatalog(3, {...area, database: "simbad", maxObjects: 0})).toThrow("[invalid_settings] maxObjects");
+            expect(() => store.startQueryCatalog(8, {...area, database: "simbad"})).toThrow("[image_not_open]");
+        });
     });
 });

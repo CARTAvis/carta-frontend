@@ -86,7 +86,8 @@ interface ColumnRangeCache {
     dataState: string;
 }
 
-const CATALOG_OVERLAY_SHAPE_VALUES: readonly CatalogOverlayShape[] = [
+/** The shapes that the catalog settings offer. */
+export const CATALOG_OVERLAY_SHAPE_VALUES: readonly CatalogOverlayShape[] = [
     CatalogOverlayShape.BOX_LINED,
     CatalogOverlayShape.CIRCLE_FILLED,
     CatalogOverlayShape.CIRCLE_LINED,

@@ -20,7 +20,19 @@ import {
     SpectralProfileJob,
     type SpectralProfileSettings
 } from "./AnalysisJobs";
-import {catalogDescriptionOf, CatalogLoadJob, type CatalogLoadSettings, CatalogPlotJob, type CatalogPlotSettings, removeCatalog, setCatalogStyle} from "./CatalogJobs";
+import {
+    catalogDescriptionOf,
+    CatalogLoadJob,
+    type CatalogLoadSettings,
+    CatalogPlotJob,
+    type CatalogPlotSettings,
+    CatalogQueryJob,
+    type CatalogQuerySettings,
+    removeCatalog,
+    setCatalogStyle,
+    VizierTableSearchJob,
+    type VizierTableSearchSettings
+} from "./CatalogJobs";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./FittingJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
@@ -230,6 +242,26 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     startPlotCatalog = (catalogFileId: number, settings: CatalogPlotSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(CatalogPlotJob.start(this.nextId++, catalogFileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that queries SIMBAD or VizieR for the objects in a circle, and opens each result as
+     * a catalog on the image with the file ID `fileId`. It does not use the online query dialog or a
+     * catalog widget. Draw a catalog with `startPlotCatalog`.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startQueryCatalog = (fileId: number, settings: CatalogQuerySettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogQueryJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that lists the VizieR tables with sources in a circle, and that match keywords.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startSearchVizierTables = (settings: VizierTableSearchSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(VizierTableSearchJob.start(this.nextId++, settings)), options);
     };
 
     /**
@@ -657,6 +689,8 @@ export class ScriptingStore implements AnalysisNeedHost {
         startLineSearch: {params: ["settings", "options"], job: true},
         startLoadCatalog: {params: ["fileId", "settings", "options"], job: true},
         startPlotCatalog: {params: ["catalogFileId", "settings", "options"], job: true, cancellable: false},
+        startQueryCatalog: {params: ["fileId", "settings", "options"], job: true},
+        startSearchVizierTables: {params: ["settings", "options"], job: true},
         getCatalog: {params: ["catalogFileId"], job: false},
         listCatalogs: {params: ["fileId"], job: false},
         setCatalogStyle: {params: ["catalogFileId", "style"], job: false},

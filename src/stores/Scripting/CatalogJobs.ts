@@ -1,9 +1,10 @@
 import {CARTA} from "carta-protobuf";
 import {makeObservable, observable, reaction, runInAction} from "mobx";
 
-import {CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogType, ConnectionStatus} from "enums";
-import {type CatalogInfo, type WorkspaceCatalogConfig, type WorkspaceCatalogImageOverlay, type WorkspaceCatalogTableConfig} from "models";
-import {type AppStore, CatalogProfileStore, CatalogStore, StreamingRowSource} from "stores";
+import {AngularSizeUnit, CatalogDisplayMode, CatalogOverlay, CatalogPlotType, CatalogSizeUnits, CatalogSystemType, CatalogType, ConnectionStatus, RadiusUnits} from "enums";
+import {type CatalogInfo, type WorkspaceCatalogConfig, type WorkspaceCatalogImageOverlay, type WorkspaceCatalogQuerySource, type WorkspaceCatalogTableConfig} from "models";
+import {CatalogApiService} from "services";
+import {AppStore, CATALOG_OVERLAY_SHAPE_VALUES, CatalogProfileStore, CatalogStore, StreamingRowSource} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {ProtobufProcessing} from "utilities";
 
@@ -111,7 +112,8 @@ export function catalogDescriptionOf(catalogFileId: number): ScriptingCatalogDes
         coordinateSystem: profileStore.catalogCoordinateSystem.system,
         maxRows: profileStore.isFileBasedCatalog ? profileStore.rows.rowLimit : profileStore.catalogInfo.dataSize,
         filters,
-        numMatchingRows: profileStore.rows.filteredRowCount ?? null,
+        // An online catalog holds every row, so it knows how many match at once.
+        numMatchingRows: profileStore.isFileBasedCatalog ? (profileStore.rows.filteredRowCount ?? null) : profileStore.rows.matchingRowCount,
         overlay: imageOverlay ? {...imageOverlay, numDrawn: catalogStore.catalogCounts.get(catalogFileId) ?? 0} : null,
         style: rest,
         isLoading: profileStore.isLoadingOntoImage || catalogStore.catalogRequests.isPending(catalogFileId)
@@ -148,6 +150,19 @@ export function setCatalogStyle(catalogFileId: number, style: WorkspaceCatalogCo
         throw new ScriptingError("invalid_settings", "Give the style as an object");
     }
     checkCatalogIdle(catalogFileId);
+    // A workspace that opens falls back to the default of a value that it does not know. A script is told instead.
+    const choices: [keyof WorkspaceCatalogConfig, readonly unknown[]][] = [
+        ["shape", CATALOG_OVERLAY_SHAPE_VALUES],
+        ["displayMode", Object.values(CatalogDisplayMode)],
+        ["canvasSizeUnit", Object.values(CatalogSizeUnits)],
+        ["worldSizeUnit", Object.values(AngularSizeUnit)],
+        ["sourceRadiusType", ["diameter", "radius"]]
+    ];
+    for (const [key, values] of choices) {
+        if (style[key] !== undefined && !values.includes(style[key])) {
+            throw new ScriptingError("invalid_settings", `The ${key} must be one of ${values.join(", ")}`);
+        }
+    }
     const {catalogStore, displayStore} = catalogOf(catalogFileId);
     const current = displayStore.toConfig();
     const mappedColumnsOf = (config: WorkspaceCatalogConfig) => [config.sizeAxis?.mapColumn, config.sizeMinorAxis?.mapColumn, config.colorAxis?.mapColumn, config.orientationAxis?.mapColumn].join("\n");
@@ -394,6 +409,300 @@ export class CatalogPlotJob extends ScriptingJob {
 
     get settings() {
         return {catalogFileId: this.catalogFileId, xColumn: this.overlay.xAxis, yColumn: this.overlay.yAxis, system: this.overlay.system, maxRows: this.overlay.maxRows, filters: this.filters};
+    }
+
+    cancel() {
+        this.end("cancelled");
+    }
+}
+
+/** The units of a search radius. */
+const RADIUS_UNITS = Object.values(RadiusUnits) as string[];
+
+/** Returns whether the browser says that it is offline. */
+function isOffline(): boolean {
+    return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+/** Ends a job with the error of an online query. */
+function endWithQueryError(job: ScriptingJob, err: unknown, service: string) {
+    if (isOffline()) {
+        job.end("failed", `the browser is offline, so it could not reach ${service}`, "offline");
+        return;
+    }
+    const message = (err instanceof Error ? err.message : String(err ?? "")).trim().replace(/\.$/, "") || "the query failed";
+    job.end("failed", `${service}: ${message}`, "request_failed");
+}
+
+/** The area of an online search. */
+export interface CatalogAreaSettings {
+    /** The center, as ICRS right ascension and declination in degrees. Give it, or `objectName`. */
+    center?: {ra: number; dec: number} | null;
+    /** An object name that SIMBAD resolves to the center. */
+    objectName?: string | null;
+    radius: number;
+    /** "deg", "arcmin" or "arcsec". The default is "deg". */
+    radiusUnit?: string;
+}
+
+/** The settings of an online catalog query. */
+export interface CatalogQuerySettings extends CatalogAreaSettings {
+    /** "simbad" or "vizier". */
+    database: string;
+    /** The largest number of objects of each catalog. The default is 1000. */
+    maxObjects?: number;
+    /** The VizieR tables to read, such as "I/239/hip_main". VizieR only. */
+    tables?: string[];
+}
+
+/** The settings of a VizieR table search. */
+export interface VizierTableSearchSettings extends CatalogAreaSettings {
+    /** The keywords of the tables, such as "2MASS". The default is none. */
+    keywords?: string;
+}
+
+/**
+ * Returns the area of a search, without its center when the center is an object name.
+ *
+ * @throws A `ScriptingError` when the settings are not valid, or when the browser is offline.
+ */
+function areaOf(settings: CatalogAreaSettings) {
+    if (!settings || typeof settings !== "object") {
+        throw new ScriptingError("invalid_settings", "Give the search settings as an object");
+    }
+    const center = settings.center ?? null;
+    const objectName = typeof settings.objectName === "string" ? settings.objectName.trim() : "";
+    if ((center === null) === !objectName) {
+        throw new ScriptingError("invalid_settings", "Give either the center or the object name");
+    }
+    if (center !== null && (typeof center !== "object" || !Number.isFinite(center.ra) || !Number.isFinite(center.dec) || Math.abs(center.dec) > 90)) {
+        throw new ScriptingError("invalid_settings", "Give the center as {ra, dec} in degrees");
+    }
+    const radiusUnit = settings.radiusUnit ?? RadiusUnits.DEGREES;
+    if (!RADIUS_UNITS.includes(radiusUnit)) {
+        throw new ScriptingError("invalid_settings", `The radius unit must be ${RADIUS_UNITS.join(", ")}`);
+    }
+    if (!Number.isFinite(settings.radius) || settings.radius <= 0) {
+        throw new ScriptingError("invalid_settings", "The radius must be a positive number");
+    }
+    if (isOffline()) {
+        throw new ScriptingError("offline", "The browser is offline");
+    }
+    return {center: center ? {ra: center.ra, dec: center.dec} : null, objectName: objectName || null, radius: settings.radius, radiusUnit: radiusUnit as RadiusUnits};
+}
+
+/**
+ * Returns the center of a search in degrees.
+ *
+ * @throws A `ScriptingError` with the code not_found when SIMBAD does not know the object.
+ */
+async function centerOf(area: ReturnType<typeof areaOf>): Promise<{ra: number; dec: number}> {
+    if (area.center) {
+        return area.center;
+    }
+    const center = await CatalogApiService.Instance.resolveSimbadObject(area.objectName ?? "");
+    if (!center) {
+        throw new ScriptingError("not_found", `SIMBAD does not know the object "${area.objectName}"`);
+    }
+    return center;
+}
+
+/**
+ * A job that queries SIMBAD or VizieR for the objects in a circle, and opens each result as a catalog
+ * on an image, without the online query dialog or a catalog widget. Draw a catalog with
+ * `startPlotCatalog`. Cancelling the job closes the catalogs that come back after it.
+ */
+export class CatalogQueryJob extends ScriptingJob {
+    @observable private resultValue: {center: {ra: number; dec: number}; catalogs: ScriptingCatalogDescription[]} | null = null;
+
+    private constructor(
+        id: number,
+        private readonly frame: FrameStore,
+        private readonly area: ReturnType<typeof areaOf>,
+        private readonly database: "simbad" | "vizier",
+        private readonly maxObjects: number,
+        private readonly tables: string[]
+    ) {
+        super(id, "catalogQuery");
+        makeObservable(this);
+    }
+
+    /**
+     * Starts a query for the image with the file ID `fileId`.
+     *
+     * @throws A `ScriptingError` when a workspace is loading, when the image is not open, when the settings are not valid, or when the browser is offline.
+     */
+    static start(id: number, appStore: AppStore, fileId: number, settings: CatalogQuerySettings): CatalogQueryJob {
+        const frame = openFrameOf(appStore, fileId);
+        const area = areaOf(settings);
+        const database = settings.database;
+        if (database !== "simbad" && database !== "vizier") {
+            throw new ScriptingError("invalid_settings", "The database must be simbad or vizier");
+        }
+        const maxObjects = settings.maxObjects ?? 1000;
+        if (!Number.isInteger(maxObjects) || maxObjects < 1) {
+            throw new ScriptingError("invalid_settings", "maxObjects must be a whole number of at least 1");
+        }
+        const tables = settings.tables ?? [];
+        if (!Array.isArray(tables) || tables.some(table => typeof table !== "string" || !table.trim())) {
+            throw new ScriptingError("invalid_settings", "Give the tables as a list of VizieR table names");
+        }
+        if ((database === "vizier") !== tables.length > 0) {
+            throw new ScriptingError("invalid_settings", "Give the tables for VizieR, and only for VizieR");
+        }
+        const job = new CatalogQueryJob(
+            id,
+            frame,
+            area,
+            database,
+            maxObjects,
+            tables.map(table => table.trim())
+        );
+        void job.run();
+        return job;
+    }
+
+    private async run() {
+        try {
+            const center = await centerOf(this.area);
+            if (!this.isRunning) {
+                return;
+            }
+            const source: WorkspaceCatalogQuerySource = {
+                type: this.database,
+                center: {x: center.ra, y: center.dec},
+                system: CatalogSystemType.ICRS,
+                radius: this.area.radius,
+                radiusUnits: this.area.radiusUnit,
+                maxObjects: this.maxObjects
+            };
+            const service = CatalogApiService.Instance;
+            const fileId = this.frame.frameInfo.fileId;
+            const catalogFileIds =
+                this.database === "simbad"
+                    ? [(await service.loadSimbadCatalog(source, fileId, {isFromScript: true})).fileId].filter((id): id is number => id !== undefined)
+                    : await service.loadVizierCatalogs(source, this.tables, fileId, {isFromScript: true});
+            if (!this.isRunning) {
+                // The job was cancelled while the catalogs came.
+                catalogFileIds.forEach(catalogFileId => CatalogStore.Instance.close(catalogFileId));
+                return;
+            }
+            if (AppStore.Instance.getFrame(fileId) !== this.frame) {
+                this.end("failed", `image ${fileId} was closed`, "image_closed");
+                return;
+            }
+            runInAction(() => {
+                this.resultValue = {center, catalogs: catalogFileIds.map(catalogFileId => catalogDescriptionOf(catalogFileId))};
+            });
+            this.end("done");
+        } catch (err) {
+            if (!this.isRunning) {
+                return;
+            }
+            if (err instanceof ScriptingError) {
+                this.end("failed", err.reason, err.code);
+            } else {
+                endWithQueryError(this, err, this.database === "simbad" ? "SIMBAD" : "VizieR");
+            }
+        }
+    }
+
+    get progress(): number {
+        return this.status === "done" ? 1 : 0;
+    }
+
+    get result() {
+        return this.resultValue;
+    }
+
+    get settings() {
+        return {
+            fileId: this.frame.frameInfo.fileId,
+            database: this.database,
+            center: this.area.center,
+            objectName: this.area.objectName,
+            radius: this.area.radius,
+            radiusUnit: this.area.radiusUnit,
+            maxObjects: this.maxObjects,
+            tables: this.tables
+        };
+    }
+
+    cancel() {
+        this.end("cancelled");
+    }
+}
+
+/** A job that lists the VizieR tables with sources in a circle, and that match keywords. */
+export class VizierTableSearchJob extends ScriptingJob {
+    @observable private resultValue: {center: {ra: number; dec: number}; tables: {name: string; id: string; description: string; coordinateSystem: string}[]} | null = null;
+
+    private constructor(
+        id: number,
+        private readonly area: ReturnType<typeof areaOf>,
+        private readonly keywords: string
+    ) {
+        super(id, "vizierTableSearch");
+        makeObservable(this);
+    }
+
+    /**
+     * Starts a search.
+     *
+     * @throws A `ScriptingError` when the settings are not valid, or when the browser is offline.
+     */
+    static start(id: number, settings: VizierTableSearchSettings): VizierTableSearchJob {
+        const area = areaOf(settings);
+        if (settings.keywords !== undefined && settings.keywords !== null && typeof settings.keywords !== "string") {
+            throw new ScriptingError("invalid_settings", "The keywords must be text");
+        }
+        const job = new VizierTableSearchJob(id, area, (settings.keywords ?? "").trim());
+        void job.run();
+        return job;
+    }
+
+    private async run() {
+        try {
+            const center = await centerOf(this.area);
+            if (!this.isRunning) {
+                return;
+            }
+            const resources = await CatalogApiService.Instance.searchVizierTables({x: String(center.ra), y: String(center.dec)}, this.area.radius, this.area.radiusUnit, this.keywords);
+            if (!this.isRunning) {
+                return;
+            }
+            const tables = Array.from(resources.values()).map(resource => ({
+                name: resource.table?.name ?? "",
+                id: resource.id ?? "",
+                description: resource.description ?? resource.table?.description ?? "",
+                coordinateSystem: resource.coosys?.system ?? ""
+            }));
+            runInAction(() => {
+                this.resultValue = {center, tables};
+            });
+            this.end("done");
+        } catch (err) {
+            if (!this.isRunning) {
+                return;
+            }
+            if (err instanceof ScriptingError) {
+                this.end("failed", err.reason, err.code);
+            } else {
+                endWithQueryError(this, err, "VizieR");
+            }
+        }
+    }
+
+    get progress(): number {
+        return this.status === "done" ? 1 : 0;
+    }
+
+    get result() {
+        return this.resultValue;
+    }
+
+    get settings() {
+        return {center: this.area.center, objectName: this.area.objectName, radius: this.area.radius, radiusUnit: this.area.radiusUnit, keywords: this.keywords};
     }
 
     cancel() {

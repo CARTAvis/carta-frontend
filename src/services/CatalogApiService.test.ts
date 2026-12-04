@@ -271,7 +271,7 @@ describe("CatalogApiService source-driven loading", () => {
 
         expect(result).toEqual({dataSize: 1, fileId: 7});
         expect(getSimbadCatalog).toHaveBeenCalledWith(expect.stringContaining("CIRCLE('ICRS',12.5,-30.25,0.0333333)"));
-        expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function));
+        expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function), {isShownInWidgets: true});
         expect(rs.mocked(CatalogOnlineQueryProfileStore)).toHaveBeenCalledWith(
             expect.objectContaining({fileId: 7, fileInfo: expect.objectContaining({name: "SIMBAD_ICRS_12.5_-30.25_2arcmin"}), query: simbadSource}),
             [],
@@ -279,6 +279,29 @@ describe("CatalogApiService source-driven loading", () => {
             CatalogType.SIMBAD
         );
         expect(appStore.dialogStore.hideDialog).toHaveBeenCalled();
+    });
+
+    test("loads a catalog for a script without the catalog widgets or the dialog", async () => {
+        const service = new CatalogApiService();
+        const {appStore, catalogStore, frame} = configureSession();
+        rs.spyOn(service, "getSimbadCatalog").mockResolvedValue({status: 200, data: {metadata: [], data: [["source"]]}} as any);
+        (CatalogApiProcessing as any).processSimbadMetaData = rs.fn(() => []);
+        (CatalogApiProcessing as any).processSimbadData = rs.fn(() => new Map());
+
+        expect(await service.loadSimbadCatalog(simbadSource, 4, {isFromScript: true})).toEqual({dataSize: 1, fileId: 7});
+
+        expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function), {isShownInWidgets: false});
+        expect(appStore.dialogStore.hideDialog).not.toHaveBeenCalled();
+    });
+
+    test("resolves an object name to its ICRS position, and finds no position for an unknown name", async () => {
+        const service = new CatalogApiService();
+        const getSimbadCatalog = rs.spyOn(service, "getSimbadCatalog").mockResolvedValueOnce({status: 200, data: {metadata: [{name: "oid"}, {name: "ra"}, {name: "dec"}], data: [[1, 10.68, 41.27]]}} as any);
+        getSimbadCatalog.mockResolvedValueOnce({status: 200, data: {metadata: [{name: "ra"}, {name: "dec"}], data: []}} as any);
+
+        expect(await service.resolveSimbadObject("O'Brien")).toEqual({ra: 10.68, dec: 41.27});
+        expect(getSimbadCatalog).toHaveBeenCalledWith(expect.stringContaining("WHERE id = 'O''Brien'"));
+        expect(await service.resolveSimbadObject("nowhere")).toBeUndefined();
     });
 
     test("keeps VizieR query, name and target image fixed while the dialog changes", async () => {
@@ -298,7 +321,7 @@ describe("CatalogApiService source-driven loading", () => {
 
         expect(fileIds).toEqual([9]);
         expect(query).toHaveBeenCalledWith({x: "12.5", y: "-30.25"}, 2, RadiusUnits.ARCMINUTES, 500, ["I/355/gaiadr3"]);
-        expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function));
+        expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function), {isShownInWidgets: true});
         expect(rs.mocked(CatalogOnlineQueryProfileStore)).toHaveBeenCalledWith(
             expect.objectContaining({fileId: 9, fileInfo: expect.objectContaining({name: "VizieR_ICRS_I/355/gaiadr3_2arcmin"}), query: expect.objectContaining({center: vizierSource.center, radius: 2, table: "I/355/gaiadr3"})}),
             [],
