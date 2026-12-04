@@ -1387,3 +1387,42 @@ describe("FrameStore WCS header cards", () => {
         expect(cards.every(card => /^[A-Z0-9_-][A-Z0-9_ -]{7}=/.test(card))).toBe(true);
     });
 });
+
+describe("FrameStore overlay preference sync", () => {
+    test.each(["append", "replace"])("keeps toolbar-hidden labels hidden on %s", operation => {
+        const {imageViewConfigStore, overlaySettings} = AppStore.Instance;
+        const {title, labels, numbers} = overlaySettings;
+        const previousVisibility = {title: title.isVisible, labels: labels.isVisible, numbers: numbers.isVisible};
+        const firstFrame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        const secondFileId = 1;
+        imageViewConfigStore.addFrame(firstFrame);
+
+        try {
+            expect(PreferenceStore.Instance.isAstLabelsVisible).toBe(true);
+            title.setVisible(false);
+            labels.setVisible(true);
+            numbers.setVisible(true);
+            overlaySettings.toggleLabels();
+            expect(labels.isShown).toBe(false);
+
+            if (operation === "replace") {
+                imageViewConfigStore.removeFrame(firstFrame.frameInfo.fileId);
+            }
+            imageViewConfigStore.addFrame(new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: secondFileId}));
+
+            expect(labels.isShown).toBe(false);
+            expect(numbers.isShown).toBe(false);
+            expect(overlaySettings.isLabelsHidden).toBe(true);
+
+            overlaySettings.toggleLabels();
+            expect(labels.isShown).toBe(true);
+            expect(numbers.isShown).toBe(true);
+        } finally {
+            imageViewConfigStore.removeFrame(secondFileId);
+            imageViewConfigStore.removeFrame(firstFrame.frameInfo.fileId);
+            title.setVisible(previousVisibility.title);
+            labels.setVisible(previousVisibility.labels);
+            numbers.setVisible(previousVisibility.numbers);
+        }
+    });
+});
