@@ -13,15 +13,18 @@ permissions:
 jobs:
   format-check:
     runs-on: [self-hosted, macOS, X64, Docker]
-    container:
-      image: node:26-bookworm-slim
     steps:
       - uses: actions/checkout@v6
-      # Runs the prettier version of package-lock.json, so an update needs no new image
       - name: Check formatting
         run: |
-          PRETTIER_VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/prettier"].version')
-          npx --yes "prettier@$PRETTIER_VERSION" --check ./src
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            node:26-bookworm-slim \
+            bash -ec '
+              PRETTIER_VERSION=$(node -p '\''require("./package-lock.json").packages["node_modules/prettier"].version'\'')
+              npx --yes "prettier@$PRETTIER_VERSION" --check ./src
+            '
 
   node:
     name: node-v${{ matrix.version }}
@@ -40,60 +43,80 @@ jobs:
       carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
       carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
     runs-on: [self-hosted, macOS, X64, Docker]
-    container:
-      # Built from CI_dockerfile/Dockerfile. latest still has Emscripten 4.0.3 for dev
-      image: carta/frontend-builder:emsdk-7.0.1
-      options: --security-opt seccomp=unconfined
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           submodules: recursive
 
-      - name: Fix ownership
+      - name: Start build container
+        shell: bash
         run: |
-          chown -R $(id -u):$(id -g) $PWD
+          CONTAINER_NAME="carta-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NODE_VERSION}"
+          echo "CONTAINER_NAME=$CONTAINER_NAME" >> "$GITHUB_ENV"
 
-      # carta/frontend-builder builds these from CI_dockerfile/Dockerfile, with its Emscripten
+          docker pull carta/frontend-builder:emsdk-7.0.1
+
+          docker run -d \
+            --name "$CONTAINER_NAME" \
+            --security-opt seccomp=unconfined \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -v "$RUNNER_TEMP:/runner-temp" \
+            -w /src \
+            -e NODE_VERSION \
+            -e UV_PYTHON \
+            -e UV_PYTHON_DOWNLOADS \
+            -e RUNNER_TEMP=/runner-temp \
+            carta/frontend-builder:emsdk-7.0.1 \
+            sleep infinity
+
+            # carta/frontend-builder builds these from CI_dockerfile/Dockerfile, with its Emscripten
       - name: Use precompiled WASM libraries
         shell: bash
         run: |
-          set -e
-          source /emsdk/emsdk_env.sh
-          emcc --version | head -n 1
+          docker exec "$CONTAINER_NAME" bash -ec '
+            source /emsdk/emsdk_env.sh
+            emcc --version | head -n 1
 
-          cp -a /opt/carta/wasm_libs/built ./wasm_libs/
+            cp -a /opt/carta/wasm_libs/built ./wasm_libs/
 
-          mkdir -p ./wasm_libs/zstd/build
-          cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a \
-             ./wasm_libs/zstd/build/
+            mkdir -p ./wasm_libs/zstd/build
+            cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a \
+               ./wasm_libs/zstd/build/
 
-          test -s ./wasm_libs/built/lib/libast.a
-          test -s ./wasm_libs/built/lib/libgsl.a
-          test -s ./wasm_libs/built/lib/libgslcblas.a
-          test -s ./wasm_libs/built/lib/libzfp.a
-          test -s ./wasm_libs/zstd/build/standalone_zstd.a
+            test -s ./wasm_libs/built/lib/libast.a
+            test -s ./wasm_libs/built/lib/libgsl.a
+            test -s ./wasm_libs/built/lib/libgslcblas.a
+            test -s ./wasm_libs/built/lib/libzfp.a
+            test -s ./wasm_libs/zstd/build/standalone_zstd.a
+          '
 
       - name: npm install with Node.js ${{ matrix.version }}
         shell: bash
         run: |
-          n "$NODE_VERSION"
-          n exec "$NODE_VERSION" node -v
-          n exec "$NODE_VERSION" npm install --no-audit
+          docker exec "$CONTAINER_NAME" bash -ec '
+            n "$NODE_VERSION"
+            n exec "$NODE_VERSION" node -v
+            n exec "$NODE_VERSION" npm install --no-audit
+          '
 
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
         run: |
-          # emsdk_env.sh replaces PATH, so find n before it
-          N="$(command -v n)"
-          source /emsdk/emsdk_env.sh
-          "$N" exec "$NODE_VERSION" node -v
-          "$N" exec "$NODE_VERSION" npm run build
+          docker exec "$CONTAINER_NAME" bash -ec '
+            # emsdk_env.sh replaces PATH, so find n before it
+            N="$(command -v n)"
+            source /emsdk/emsdk_env.sh
+            "$N" exec "$NODE_VERSION" node -v
+            "$N" exec "$NODE_VERSION" npm run build
+          '
 
       - name: Run unit tests
         shell: bash
         run: |
-          n exec "$NODE_VERSION" npm test
+          docker exec "$CONTAINER_NAME" bash -ec '
+            n exec "$NODE_VERSION" npm test
+          '
 
       - name: Checkout carta-python
         if: ${{ !cancelled() }}
@@ -107,37 +130,52 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          uv --version
-          uv python find 3.11
+          docker exec "$CONTAINER_NAME" bash -ec '
+            uv --version
+            uv python find 3.11
+          '
 
       - name: Sync Python environment
         if: ${{ !cancelled() }}
-        working-directory: carta-python
-        run: uv sync --locked --no-group dev
+        shell: bash
+        run: |
+          docker exec -w /src/carta-python "$CONTAINER_NAME" \
+            uv sync --locked --no-group dev
 
       - name: Generate carta-python manifests
         if: ${{ !cancelled() }}
-        working-directory: carta-python
+        shell: bash
         run: |
-          uv run --no-sync python scripts/extract_api.py \
-            --check \
-            --write-manifest \
-            --output "$RUNNER_TEMP/carta-python-api.json"
-          uv run --no-sync python scripts/extract_enum.py \
-            --write-manifest \
-            --output "$RUNNER_TEMP/carta-python-enum.json"
+          docker exec -w /src/carta-python "$CONTAINER_NAME" bash -ec '
+            uv run --no-sync python scripts/extract_api.py \
+              --check \
+              --write-manifest \
+              --output "$RUNNER_TEMP/carta-python-api.json"
+
+            uv run --no-sync python scripts/extract_enum.py \
+              --write-manifest \
+              --output "$RUNNER_TEMP/carta-python-enum.json"
+          '
 
       - name: Check carta-python API manifest
         id: carta-python-api
         if: ${{ !cancelled() }}
         shell: bash
-        run: n exec "$NODE_VERSION" npm run check-python-api -- --manifest "$RUNNER_TEMP/carta-python-api.json"
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            n exec "$NODE_VERSION" npm run check-python-api \
+              -- --manifest "$RUNNER_TEMP/carta-python-api.json"
+          '
 
       - name: Check carta-python enum manifest
         id: carta-python-enum
         if: ${{ !cancelled() }}
         shell: bash
-        run: n exec "$NODE_VERSION" npm run check-python-enum -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            n exec "$NODE_VERSION" npm run check-python-enum \
+              -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
+          '
 
       - name: Record carta-python result
         id: carta-python-result
@@ -151,11 +189,28 @@ jobs:
           fi
           printf 'carta-python-v%s=%s\n' "$NODE_VERSION" "$result" >> "$GITHUB_OUTPUT"
 
+      - name: Restore workspace ownership
+        if: ${{ always() && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          if [ -n "${CONTAINER_NAME:-}" ]; then
+            docker exec --user root "$CONTAINER_NAME" \
+              chown -R "$(id -u):$(id -g)" /src /runner-temp
+          fi
+
+      - name: Remove build container
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "${CONTAINER_NAME:-}" ]; then
+            docker rm -f "$CONTAINER_NAME"
+          fi
+
       - name: Record result
         id: result
         if: always()
         run: printf 'node-v%s=%s\n' "$NODE_VERSION" "${{ job.status }}" >> "$GITHUB_OUTPUT"
-
+        
   summary:
     name: Summarize CI results
     runs-on: ubuntu-latest
