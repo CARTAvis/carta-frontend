@@ -14,10 +14,14 @@ jobs:
   format-check:
     runs-on: [self-hosted, Linux, X64, Docker]
     container:
-      image: carta/frontend-format-check
+      image: node:26-bookworm-slim
     steps:
       - uses: actions/checkout@v6
-      - run: prettier --check ./src
+      # Runs the prettier version of package-lock.json, so an update needs no new image
+      - name: Check formatting
+        run: |
+          PRETTIER_VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/prettier"].version')
+          npx --yes "prettier@$PRETTIER_VERSION" --check ./src
 
   node:
     name: node-v${{ matrix.version }}
