@@ -266,6 +266,8 @@ export class AppStore {
     @observable isCartaComputeReady: boolean = false;
     // Frames
     @observable previewFrames: ObservableMap<number, FrameStore> = new ObservableMap<number, FrameStore>();
+    /** How many PV preview requests wait for their answer. */
+    @observable private pendingPvPreviewRequests = 0;
     /** The active image, which can be a loaded image, a color blended image, or a PV preivew. */
     @observable activeImage: ImageItem | null = null;
     @observable hoveredFrame: FrameStore | null = null;
@@ -1897,6 +1899,7 @@ export class AppStore {
         if (frame.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
+        this.pendingPvPreviewRequests++;
         try {
             this.startFileLoading();
             const ack = yield this.backendService.requestPV(message);
@@ -1928,6 +1931,8 @@ export class AppStore {
             frame.setIsRequestPVCancelling(false);
             this.endFileLoading();
             AppToaster.show(ErrorToast(err));
+        } finally {
+            this.pendingPvPreviewRequests--;
         }
     }
 
@@ -2344,7 +2349,8 @@ export class AppStore {
             () => this.activeFrame,
             () => this.imageViewConfigStore.visibleFrames,
             () => CatalogStore.Instance.isLoadingShownCatalog,
-            () => this.animatorStore.isAnimationActive
+            () => this.animatorStore.isAnimationActive,
+            () => this.pendingPvPreviewRequests > 0 || Array.from(this.previewFrames.values()).some(frame => frame.isUpdatingPreview)
         );
         this.timeSeriesStore = TimeSeriesStore.Instance;
 

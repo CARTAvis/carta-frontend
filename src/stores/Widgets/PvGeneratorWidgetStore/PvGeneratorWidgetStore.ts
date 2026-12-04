@@ -150,7 +150,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     }
 
     /** Returns the size of the cube that a preview of these settings reads, in GB, or nothing when it cannot be estimated. */
-    private static estimateCubeSize(frame: FrameStore, channelIndexMin: number, channelIndexMax: number, previewRegionId: number, xyRebin: number, zRebin: number): number | undefined {
+    static estimateCubeSize(frame: FrameStore, channelIndexMin: number, channelIndexMax: number, previewRegionId: number, xyRebin: number, zRebin: number): number | undefined {
         if (!frame.frameInfo.fileInfoExtended) {
             return undefined;
         }

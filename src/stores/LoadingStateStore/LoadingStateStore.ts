@@ -14,7 +14,9 @@ export class LoadingStateStore {
         /** Returns whether the rows of a catalog that is drawn over an image are on their way. */
         private readonly isStreamingCatalog: () => boolean = () => false,
         /** Returns whether an animation plays. Then the shown channel follows the animation. */
-        private readonly isAnimating: () => boolean = () => false
+        private readonly isAnimating: () => boolean = () => false,
+        /** Returns whether a PV preview is asked for, or its new data is being shown. */
+        private readonly isUpdatingPvPreview: () => boolean = () => false
     ) {
         makeObservable(this);
     }
@@ -34,8 +36,8 @@ export class LoadingStateStore {
     }
 
     /**
-     * Returns what the image view still waits for: "tiles", "channel", "contours", "vectorOverlay"
-     * or "catalogs". "channel" means that a shown image has not reached the channel or the Stokes
+     * Returns what the image view still waits for: "tiles", "channel", "contours", "vectorOverlay",
+     * "catalogs" or "pvPreview". "channel" means that a shown image has not reached the channel or the Stokes
      * that it is set to. The tiles of that channel may not have been asked for yet.
      */
     @computed get pendingItems(): string[] {
@@ -57,6 +59,9 @@ export class LoadingStateStore {
         }
         if (this.isStreamingCatalog()) {
             items.push("catalogs");
+        }
+        if (this.isUpdatingPvPreview()) {
+            items.push("pvPreview");
         }
         return items;
     }

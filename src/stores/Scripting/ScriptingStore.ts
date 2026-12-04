@@ -39,6 +39,7 @@ import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from ".
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
+import {PvPreviewJob, PvPreviews, type PvPreviewSettings} from "./PvPreviewJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState} from "./ScriptingJob";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
@@ -93,7 +94,11 @@ export class ScriptingStore implements AnalysisNeedHost {
     private readonly needs: Record<AnalysisNeedKind, Set<AnalysisNeed>> = {stats: new Set(), spectral: new Set(), spatial: new Set(), histogram: new Set()};
     private readonly generation: ImageGenerationJobs;
 
+    /** The PV previews that scripts start. */
+    private readonly pvPreviews: PvPreviews;
+
     constructor(private readonly appStore: AppStore) {
+        this.pvPreviews = new PvPreviews(appStore);
         this.generation = new ImageGenerationJobs(
             appStore,
             () => this.nextId++,
@@ -297,6 +302,40 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     removeCatalog = (catalogFileId: number): void => {
         removeCatalog(catalogFileId);
+    };
+
+    /**
+     * Starts a job that shows a PV preview of a line or polyline region, without the PV generator
+     * widget. The preview shows in a PV Preview Viewer, and follows the line when the line moves. The
+     * job ends when the preview is first shown. Its result gives the preview ID.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startPvPreview = (fileId: number, settings: PvPreviewSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(PvPreviewJob.start(this.nextId++, this.appStore, this.pvPreviews, fileId, settings)), options);
+    };
+
+    /**
+     * Returns whether a PV preview that a script started is shown, its size and its settings.
+     *
+     * @throws A `ScriptingError` when no preview that a script started has the ID `previewId`.
+     */
+    getPvPreview = (previewId: number) => {
+        return this.pvPreviews.describe(previewId);
+    };
+
+    /** Returns the PV previews that scripts started and have not stopped. */
+    listPvPreviews = () => {
+        return this.pvPreviews.list();
+    };
+
+    /**
+     * Stops a PV preview that a script started, and closes its viewer.
+     *
+     * @throws A `ScriptingError` when no preview that a script started has the ID `previewId`.
+     */
+    stopPvPreview = (previewId: number): void => {
+        this.pvPreviews.stop(previewId);
     };
 
     /**
@@ -695,6 +734,10 @@ export class ScriptingStore implements AnalysisNeedHost {
         listCatalogs: {params: ["fileId"], job: false},
         setCatalogStyle: {params: ["catalogFileId", "style"], job: false},
         removeCatalog: {params: ["catalogFileId"], job: false},
+        startPvPreview: {params: ["fileId", "settings", "options"], job: true},
+        getPvPreview: {params: ["previewId"], job: false},
+        listPvPreviews: {params: [], job: false},
+        stopPvPreview: {params: ["previewId"], job: false},
         smoothProfile: {params: ["profile", "settings"], job: false},
         fitProfile: {params: ["profile", "settings"], job: false},
         getJob: {params: ["jobId"], job: false},

@@ -1,0 +1,182 @@
+import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+import {observable, runInAction} from "mobx";
+
+import {ConnectionStatus, ImageType, RegionId} from "enums";
+import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
+
+const LINE_REGION = 6;
+const RECTANGLE_REGION = 5;
+const POINT_REGION = 7;
+
+/** Lets the pending promise callbacks run. */
+function settle() {
+    return new Promise(resolve => setTimeout(resolve));
+}
+
+function createSession() {
+    const regions = new Map<number, {regionType: CARTA.RegionType; controlPoints: {x: number; y: number}[]; boundingBoxArea?: number; regionId: number}>([
+        [
+            LINE_REGION,
+            {
+                regionId: LINE_REGION,
+                regionType: CARTA.RegionType.LINE,
+                controlPoints: [
+                    {x: 10, y: 10},
+                    {x: 90, y: 90}
+                ]
+            }
+        ],
+        [RECTANGLE_REGION, {regionId: RECTANGLE_REGION, regionType: CARTA.RegionType.RECTANGLE, controlPoints: [{x: 50, y: 50}], boundingBoxArea: 400}],
+        [POINT_REGION, {regionId: POINT_REGION, regionType: CARTA.RegionType.POINT, controlPoints: [{x: 5, y: 5}]}]
+    ]);
+    const frame = observable(
+        {
+            frameInfo: {fileId: 1, fileInfoExtended: {width: 100, height: 100, depth: 10, headerEntries: [{name: "BITPIX", numericValue: -32}]}},
+            numChannels: 10,
+            isRequestingPV: false,
+            isSpectralAxisNonlinear: false,
+            getRegion: (regionId: number) => regions.get(regionId),
+            resetPvRequestState: rs.fn(),
+            setIsRequestingPV: rs.fn()
+        },
+        {getRegion: false, resetPvRequestState: false, setIsRequestingPV: false}
+    );
+    const previewFrame = observable({frameInfo: {fileInfoExtended: {width: 71, height: 10}}, isUpdatingPreview: true});
+    const generators = new Map<string, {previewFrame: typeof previewFrame | null; removePreviewFrame: ReturnType<typeof rs.fn>}>();
+    const state = observable({connectionStatus: ConnectionStatus.ACTIVE, activeImageType: ImageType.FRAME as ImageType});
+    const previewFrames = observable.map<number, typeof previewFrame>();
+    let answer: () => void = () => {};
+    const appStore = {
+        frames: [frame],
+        isLoadingWorkspace: false,
+        previewFrames,
+        get activeImage() {
+            return {type: state.activeImageType, store: {id: 1}};
+        },
+        setActiveImageById: rs.fn(() => runInAction(() => (state.activeImageType = ImageType.FRAME))),
+        getFrame: (fileId: number) => (fileId === 1 ? frame : undefined),
+        backendService: {
+            get connectionStatus() {
+                return state.connectionStatus;
+            },
+            closePvPreview: rs.fn()
+        },
+        widgetsStore: {
+            pvGeneratorWidgets: generators,
+            addWidget: rs.fn(() => {
+                const id = `pv-generator-${generators.size}`;
+                generators.set(id, {previewFrame: null, removePreviewFrame: rs.fn()});
+                return id;
+            }),
+            removeWidget: rs.fn((id: string) => generators.delete(id))
+        },
+        cancelRequestingPV: rs.fn(),
+        requestPreviewPV: rs.fn(
+            (_message: CARTA.PvRequest.$Properties, _frame: unknown, generatorId: string) =>
+                new Promise<void>(resolve => {
+                    answer = () => {
+                        const generator = generators.get(generatorId);
+                        if (generator) {
+                            generator.previewFrame = previewFrame;
+                            runInAction(() => {
+                                previewFrames.set(parseInt(generatorId.split("-")[2]), previewFrame);
+                                state.activeImageType = ImageType.PV_PREVIEW;
+                            });
+                        }
+                        resolve();
+                    };
+                })
+        )
+    };
+    return {store: new ScriptingStore(appStore as unknown as AppStore), appStore, frame, previewFrame, state, generators, answer: () => answer()};
+}
+
+describe("PV preview scripting", () => {
+    test("starts a preview without the PV generator widget, waits until it is shown, and keeps the active image", async () => {
+        const session = createSession();
+        const {store, appStore, previewFrame} = session;
+
+        const started = await store.startPvPreview(1, {regionId: LINE_REGION, channels: {min: 2, max: 8}, width: 5, previewRegionId: RECTANGLE_REGION, xyRebin: 2, zRebin: 3});
+        const [message, , generatorId] = appStore.requestPreviewPV.mock.calls[0];
+
+        expect(generatorId).toBe("pv-generator-0");
+        expect(message).toEqual(
+            expect.objectContaining({
+                fileId: 1,
+                regionId: LINE_REGION,
+                width: 5,
+                spectralRange: {min: 2, max: 8},
+                keep: false,
+                previewSettings: expect.objectContaining({previewId: 0, regionId: RECTANGLE_REGION, rebinXy: 2, rebinZ: 3, compressionType: CARTA.CompressionType.ZFP})
+            })
+        );
+        expect(started).toEqual(expect.objectContaining({kind: "pvPreview", status: "running"}));
+
+        session.answer();
+        await settle();
+        expect(store.getJob(started.id).status).toBe("running");
+        runInAction(() => (previewFrame.isUpdatingPreview = false));
+        await settle();
+
+        const job = store.getJob(started.id);
+        expect(job).toEqual(expect.objectContaining({status: "done", result: expect.objectContaining({previewId: 0, fileId: 1, regionId: LINE_REGION, isRunning: true, isUpdating: false, width: 71, height: 10})}));
+        expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
+        expect(store.listPvPreviews().map(preview => preview.previewId)).toEqual([0]);
+        expect(JSON.parse(JSON.stringify(job))).toEqual(job);
+    });
+
+    test("stops a preview, and closes it on the backend when the job was cancelled before the answer", async () => {
+        const session = createSession();
+        const {store, appStore, generators} = session;
+        const shown = await store.startPvPreview(1, {regionId: LINE_REGION});
+        session.answer();
+        runInAction(() => (session.previewFrame.isUpdatingPreview = false));
+        await settle();
+        const generator = generators.get("pv-generator-0");
+
+        store.stopPvPreview(0);
+
+        expect(generator?.removePreviewFrame).toHaveBeenCalledWith(0);
+        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-0", "pv-generator");
+        expect(() => store.getPvPreview(0)).toThrow("[unknown_preview]");
+        expect(store.getJob(shown.id).status).toBe("done");
+
+        const cancelled = await store.startPvPreview(1, {regionId: LINE_REGION});
+        runInAction(() => (session.frame.isRequestingPV = true));
+        store.cancelJob(cancelled.id);
+        expect(appStore.cancelRequestingPV).toHaveBeenCalledWith(1, 0);
+        session.answer();
+        await settle();
+        expect(appStore.backendService.closePvPreview).toHaveBeenCalledWith(0);
+        expect(store.listPvPreviews()).toEqual([]);
+    });
+
+    test("fails and cleans up when the connection is lost", async () => {
+        const session = createSession();
+        const {store, appStore} = session;
+        const job = await store.startPvPreview(1, {regionId: LINE_REGION});
+
+        runInAction(() => (session.state.connectionStatus = ConnectionStatus.CLOSED));
+
+        expect(store.getJob(job.id).code).toBe("connection_lost");
+        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-0", "pv-generator");
+    });
+
+    test("refuses a preview that is not valid", () => {
+        const session = createSession();
+        const {store, appStore} = session;
+        expect(() => store.startPvPreview(2, {regionId: LINE_REGION})).toThrow("[image_not_open]");
+        expect(() => store.startPvPreview(1, {regionId: POINT_REGION})).toThrow("[unsupported_region]");
+        expect(() => store.startPvPreview(1, {regionId: LINE_REGION, previewRegionId: POINT_REGION})).toThrow("[unsupported_region] Image 1 has no rectangle region with the ID 7");
+        expect(() => store.startPvPreview(1, {regionId: LINE_REGION, xyRebin: 0})).toThrow("[invalid_settings] xyRebin and zRebin");
+        // 100000 by 100000 pixels of 4 bytes in 10 channels is 400 GB, above the default limit of 1 GB.
+        runInAction(() => Object.assign(session.frame.frameInfo.fileInfoExtended, {width: 100000, height: 100000}));
+        expect(() => store.startPvPreview(1, {regionId: LINE_REGION, previewRegionId: RegionId.IMAGE})).toThrow(
+            `[invalid_settings] The preview would read 400 GB, more than the limit of ${PreferenceStore.Instance.pvPreviewCubeSizeLimit} GB`
+        );
+        runInAction(() => (session.frame.isRequestingPV = true));
+        expect(() => store.startPvPreview(1, {regionId: LINE_REGION})).toThrow("[image_busy]");
+        expect(appStore.widgetsStore.addWidget).not.toHaveBeenCalled();
+    });
+});

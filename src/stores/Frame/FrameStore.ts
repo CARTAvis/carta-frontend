@@ -295,6 +295,8 @@ export class FrameStore {
     @observable isRequestingMoments: boolean = false;
     @observable requestingMomentsProgress: number = 0;
     @observable isRequestingPV: boolean = false;
+    /** Whether new data of a PV preview is being decompressed and shown. */
+    @observable isUpdatingPreview: boolean = false;
     @observable requestingPVProgress: number = 0;
     @observable isRequestPVCancelling: boolean = false;
 
@@ -4071,6 +4073,7 @@ export class FrameStore {
 
     // The incoming data will be decompressed using zfp WebWorker instance, which runs in a different thread. WebWorker instance has an onmessage event listener function. Generator function is used here to wait for the decompression of rasterData to complete.
     public *updatePreviewData(previewData: CARTA.PvPreviewData) {
+        this.setIsUpdatingPreview(true);
         // Old values before updating to the new frameInfo
         const oldAspectRatio = this.aspectRatio;
         const oldHeight = this.frameInfo.fileInfoExtended.height;
@@ -4113,7 +4116,12 @@ export class FrameStore {
             this.setZoom(oldZoom.x * zoomScale);
         }
         this.setCenter(isWidthUpdated ? ((this.center.x + 0.5) * oldAspectRatio) / this.aspectRatio - 0.5 : this.center.x, isHeightUpdated ? ((this.center.y + 0.5) * this.aspectRatio) / oldAspectRatio - 0.5 : this.center.y, false);
+        this.setIsUpdatingPreview(false);
     }
+
+    @action private setIsUpdatingPreview = (isUpdating: boolean) => {
+        this.isUpdatingPreview = isUpdating;
+    };
 
     @action setFrameInfo = (frameInfo: FrameInfo) => {
         this.frameInfo = frameInfo;
