@@ -4,6 +4,7 @@ import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
 
 import {ConnectionStatus, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
+import {ApiService} from "services";
 import {type AppStore, NoticeLog, SCRIPTING_STATS_TYPES, ScriptingStore} from "stores";
 
 const CLOSED_REGION = 5;
@@ -298,6 +299,134 @@ describe("ScriptingStore", () => {
             waitForImageData.mockResolvedValue([]);
             expect(await store.waitForDrawn()).toEqual({isComplete: true, pending: []});
             expect(waitForImageData).toHaveBeenLastCalledWith(60000);
+        });
+    });
+
+    describe("workspaces", () => {
+        function createWorkspaceSession() {
+            const session = createSession();
+            const stored = new Map<string, unknown>([["figure", {name: "figure", files: []}]]);
+            const loads: {resolve: (isLoaded: boolean) => void}[] = [];
+            const workspaceState = {isReadOnly: false, blocker: undefined as string | undefined, isLoading: false, lastLoad: undefined as unknown};
+            const apiService = {
+                getWorkspaceList: rs.fn(async () => [{name: "figure", date: 5, extra: 1}]),
+                getWorkspace: rs.fn(async (name: string) => stored.get(name)),
+                setWorkspace: rs.fn(async (name: string, workspace: object) => ({...workspace, name})),
+                clearWorkspace: rs.fn(async (name: string) => stored.delete(name))
+            };
+            // Define the properties, because the session already has getters for some of them.
+            const workspaceProperties = {
+                apiService,
+                get isWorkspaceStorageReadOnly() {
+                    return workspaceState.isReadOnly;
+                },
+                get workspaceCaptureBlocker() {
+                    return workspaceState.blocker;
+                },
+                get isLoadingWorkspace() {
+                    return workspaceState.isLoading;
+                },
+                get lastWorkspaceLoad() {
+                    return workspaceState.lastLoad;
+                },
+                captureWorkspace: rs.fn(async () => ({workspace: {files: []}, issues: [{kind: "catalog", subject: "a.vot", message: "Catalog a.vot is left out.", hint: "Wait for it."}]})),
+                setActiveWorkspace: rs.fn(),
+                cancelLoadingWorkspace: rs.fn(),
+                loadWorkspace: rs.fn(() => {
+                    workspaceState.isLoading = true;
+                    return new Promise<boolean>(resolve => loads.push({resolve}));
+                })
+            };
+            Object.defineProperties(session.appStore, Object.getOwnPropertyDescriptors(workspaceProperties));
+            return {...session, apiService, workspaceState, loads};
+        }
+
+        test("are saved, listed and deleted, with the issues of the save", async () => {
+            const {store, apiService, appStore} = createWorkspaceSession();
+            expect(await store.listWorkspaces()).toEqual([{name: "figure", date: 5}]);
+            expect(await store.saveWorkspace("  figure 2 ")).toEqual({
+                name: "figure 2",
+                issues: [{kind: "catalog", subject: "a.vot", message: "Catalog a.vot is left out.", hint: "Wait for it.", outcome: null, reason: null}]
+            });
+            expect(apiService.setWorkspace).toHaveBeenCalledWith("figure 2", {files: []});
+            expect((appStore as unknown as {setActiveWorkspace: ReturnType<typeof rs.fn>}).setActiveWorkspace).toHaveBeenCalled();
+            await store.deleteWorkspace("figure");
+            await expect(store.deleteWorkspace("figure")).rejects.toThrow('[storage_failed] Workspace "figure" could not be deleted');
+        });
+
+        test("refuse bad names, read-only storage and a session that the GUI would not save", async () => {
+            const {store, workspaceState, apiService} = createWorkspaceSession();
+            await expect(store.saveWorkspace(" ")).rejects.toThrow("[invalid_name]");
+            await expect(store.saveWorkspace("a/b")).rejects.toThrow("[invalid_name]");
+            workspaceState.blocker = "Cannot save workspace while an animation is playing. Please stop it first.";
+            await expect(store.saveWorkspace("x")).rejects.toThrow("[save_blocked] Cannot save workspace while an animation is playing");
+            await expect(store.exportWorkspace()).rejects.toThrow("[save_blocked]");
+            workspaceState.blocker = undefined;
+            workspaceState.isReadOnly = true;
+            await expect(store.saveWorkspace("x")).rejects.toThrow("[read_only]");
+            await expect(store.deleteWorkspace("x")).rejects.toThrow("[read_only]");
+            // An export stores nothing, so it works in read-only mode.
+            expect((await store.exportWorkspace()).workspace).toEqual({files: []});
+            expect(apiService.setWorkspace).not.toHaveBeenCalled();
+        });
+
+        test("are loaded as a job that reports the items left out, one load at a time", async () => {
+            const {store, workspaceState, loads, appStore} = createWorkspaceSession();
+            await expect(store.startLoadWorkspace("missing")).rejects.toThrow('[workspace_not_found] There is no valid workspace with the name "missing"');
+            const state = await store.startLoadWorkspace("figure", {checkWindowSize: true});
+            expect(state).toEqual(expect.objectContaining({kind: "workspaceLoad", status: "running", settings: {name: "figure", isImport: false, checkWindowSize: true}}));
+            expect((appStore as unknown as {loadWorkspace: ReturnType<typeof rs.fn>}).loadWorkspace).toHaveBeenCalledWith("figure", false, {workspace: expect.anything()}, {checkWindowSize: true, isUnattended: true});
+            await expect(store.startLoadWorkspace("figure")).rejects.toThrow("[workspace_loading]");
+
+            workspaceState.lastLoad = {report: {name: "figure", issues: [{kind: "image", subject: "cube.fits", message: "Skipped the image cube.fits.", outcome: "skipped", reason: "not found"}]}};
+            workspaceState.isLoading = false;
+            loads[0].resolve(true);
+            await settle();
+            expect(store.getJob(state.id)).toEqual(
+                expect.objectContaining({
+                    status: "done",
+                    result: {name: "figure", issues: [{kind: "image", subject: "cube.fits", message: "Skipped the image cube.fits.", hint: null, outcome: "skipped", reason: "not found"}], newerVersion: null}
+                })
+            );
+        });
+
+        test("report a load that fails or that another load replaces, and cancel a load", async () => {
+            const {store, workspaceState, loads, appStore} = createWorkspaceSession();
+            const failed = await store.startLoadWorkspace("figure");
+            workspaceState.lastLoad = {error: 'Could not load workspace "figure"'};
+            workspaceState.isLoading = false;
+            loads[0].resolve(false);
+            await settle();
+            expect(store.getJob(failed.id)).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: 'Could not load workspace "figure"'}));
+
+            const replaced = await store.startLoadWorkspace("figure");
+            workspaceState.lastLoad = undefined;
+            workspaceState.isLoading = false;
+            loads[1].resolve(false);
+            await settle();
+            expect(store.getJob(replaced.id)).toEqual(expect.objectContaining({status: "failed", code: "workspace_loaded"}));
+
+            const cancelled = await store.startLoadWorkspace("figure");
+            store.cancelJob(cancelled.id);
+            expect(store.getJob(cancelled.id).status).toBe("cancelled");
+            expect((appStore as unknown as {cancelLoadingWorkspace: ReturnType<typeof rs.fn>}).cancelLoadingWorkspace).toHaveBeenCalledTimes(1);
+        });
+
+        test("are imported with the same checks as a stored workspace, without a stored name", async () => {
+            const {store, appStore} = createWorkspaceSession();
+            const readWorkspace = rs.spyOn(ApiService, "readWorkspace");
+            readWorkspace.mockReturnValueOnce(undefined);
+            await expect(store.startImportWorkspace({version: "bad"})).rejects.toThrow("[invalid_workspace]");
+            // Load the models after the stores, as the app does.
+            const models = await import("models");
+            readWorkspace.mockImplementationOnce(() => {
+                throw new models.NewerWorkspaceError(9);
+            });
+            await expect(store.startImportWorkspace({})).rejects.toThrow("[newer_workspace]");
+            readWorkspace.mockReturnValueOnce({name: "shared figure", files: []} as never);
+            const state = await store.startImportWorkspace({name: "shared figure"});
+            expect(state.settings).toEqual({name: "shared figure", isImport: true, checkWindowSize: false});
+            expect((appStore as unknown as {loadWorkspace: ReturnType<typeof rs.fn>}).loadWorkspace).toHaveBeenCalledWith("shared figure", true, expect.anything(), expect.objectContaining({isUnattended: true}));
         });
     });
 });

@@ -1,7 +1,7 @@
 import {action, makeObservable, observable} from "mobx";
 
 /** The kinds of work that a script can start as a job. */
-export type ScriptingJobKind = "moment" | "pv" | "regionStatistics" | "spectralProfile";
+export type ScriptingJobKind = "moment" | "pv" | "regionStatistics" | "spectralProfile" | "workspaceLoad";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -26,6 +26,13 @@ export type ScriptingErrorCode =
     | "workspace_loaded"
     | "connection_lost"
     | "channel_changed"
+    | "invalid_name"
+    | "workspace_not_found"
+    | "newer_workspace"
+    | "invalid_workspace"
+    | "save_blocked"
+    | "read_only"
+    | "storage_failed"
     | "request_failed";
 
 /**

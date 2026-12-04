@@ -67,14 +67,33 @@ function isLeftOutOfScreenshot(node: Element): boolean {
     return SCREENSHOT_IGNORED_CLASSES.some(className => node.classList?.contains(className)) && !node.closest?.("[data-dialog-id]");
 }
 
+/** Draws the overlays that are shown outside the app, such as dialogs and alerts, over a screenshot of the app. */
+async function drawOverlays(canvas: HTMLCanvasElement, app: HTMLElement, scale: number) {
+    const ctx = canvas.getContext("2d");
+    const appRect = app.getBoundingClientRect();
+    const overlays = Array.from(document.querySelectorAll(`.${Classes.PORTAL} > *`)) as HTMLElement[];
+    for (const overlay of overlays) {
+        const rect = overlay.getBoundingClientRect();
+        if (!ctx || rect.width <= 0 || rect.height <= 0) {
+            continue;
+        }
+        const overlayCanvas = await html2canvas(overlay, {scale, backgroundColor: null});
+        ctx.drawImage(overlayCanvas, (rect.left - appRect.left) * scale, (rect.top - appRect.top) * scale, rect.width * scale, rect.height * scale);
+    }
+}
+
 /**
  * Takes a screenshot of the image viewer, or of the whole app.
  *
  * A screenshot of the whole app shows the docked layout, the floating widgets and the open analysis
  * dialogs, as the user sees them. It leaves out the other overlays, because the Save dialog is still
  * open when a workspace saves its thumbnail.
+ *
+ * @param shouldKeepOverlays - whether a screenshot of the whole app keeps all dialogs, alerts,
+ * popovers and toasts. They are drawn outside the app, so each is taken on its own and drawn over
+ * the app at its place on the screen.
  */
-export async function exportScreenshot(isImageOnly = true, maxWidth = 512, format = "image/jpeg", quality = 0.85) {
+export async function exportScreenshot(isImageOnly = true, maxWidth = 512, format = "image/jpeg", quality = 0.85, shouldKeepOverlays = false) {
     try {
         const element = (isImageOnly ? document.getElementsByClassName("image-view-div")?.[0] : document.getElementsByClassName("App")?.[0]) as HTMLElement;
         if (!element) {
@@ -85,8 +104,11 @@ export async function exportScreenshot(isImageOnly = true, maxWidth = 512, forma
         // large screen with a high pixel ratio, the full size can be larger than the largest canvas
         // that Safari can make. Then the screenshot would fail.
         const scale = maxWidth > 0 && element.clientWidth > 0 ? Math.min(window.devicePixelRatio, maxWidth / element.clientWidth) : undefined;
-        const ignoreElements = isImageOnly ? undefined : isLeftOutOfScreenshot;
+        const ignoreElements = isImageOnly || shouldKeepOverlays ? undefined : isLeftOutOfScreenshot;
         const canvas = await html2canvas(element, {scale, ignoreElements});
+        if (!isImageOnly && shouldKeepOverlays) {
+            await drawOverlays(canvas, element, canvas.width / Math.max(element.clientWidth, 1));
+        }
         const thumbnailCanvas: HTMLCanvasElement = document.createElement("canvas");
         let width: number;
         let height: number;

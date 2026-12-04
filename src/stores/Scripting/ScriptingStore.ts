@@ -1,12 +1,15 @@
 import {type CARTA} from "carta-protobuf";
 
+import {type Workspace, WorkspaceWriteError} from "models";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {exportScreenshot} from "utilities";
 
 import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState} from "./ScriptingJob";
+import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
 /** The options of every `start...` method. */
 export interface JobStartOptions {
@@ -174,6 +177,131 @@ export class ScriptingStore implements AnalysisNeedHost {
         NoticeLog.Instance.areAlertsShown = isShown !== false;
     };
 
+    /** Returns the stored workspaces, by name, with the time they were saved in seconds since 1970. */
+    listWorkspaces = async (): Promise<{name: string; date: number}[]> => {
+        const list = await this.appStore.apiService.getWorkspaceList();
+        if (!list) {
+            throw new ScriptingError("storage_failed", "The list of workspaces could not be read");
+        }
+        return list.map(item => ({name: item.name, date: item.date}));
+    };
+
+    /**
+     * Saves the session as a workspace with the name `name`, with a thumbnail of the whole app.
+     *
+     * @returns the stored name, and the items that the workspace leaves out.
+     * @throws A `ScriptingError` when the name is not valid, when the storage is read-only, when the
+     *         GUI would not save now (`save_blocked`, with the reason of the GUI), or when the
+     *         storage refuses the workspace.
+     */
+    saveWorkspace = async (name: string): Promise<{name: string; issues: ScriptingWorkspaceIssue[]}> => {
+        const workspaceName = workspaceNameOf(name);
+        if (this.appStore.isWorkspaceStorageReadOnly) {
+            throw new ScriptingError("read_only", "Workspaces cannot be saved in read-only mode");
+        }
+        this.throwIfCaptureBlocked();
+        const {workspace, issues} = await this.appStore.captureWorkspace(workspaceName);
+        let saved: Workspace | undefined;
+        try {
+            saved = await this.appStore.apiService.setWorkspace(workspaceName, workspace);
+        } catch (err) {
+            throw new ScriptingError("storage_failed", err instanceof WorkspaceWriteError ? err.message : "The workspace could not be stored");
+        }
+        if (!saved) {
+            throw new ScriptingError("invalid_workspace", "The workspace does not pass the schema check");
+        }
+        this.appStore.setActiveWorkspace(saved);
+        return {name: workspaceName, issues: issuesOf(issues)};
+    };
+
+    /**
+     * Returns the session as a workspace, without storing it. It works in read-only mode too.
+     *
+     * @param options - `thumbnail` adds a thumbnail of the whole app. The default is false, because
+     *        the thumbnail makes the workspace much larger.
+     * @throws A `ScriptingError` when the GUI would not save now (`save_blocked`).
+     */
+    exportWorkspace = async (options?: {thumbnail?: boolean}): Promise<{workspace: Workspace; issues: ScriptingWorkspaceIssue[]}> => {
+        this.throwIfCaptureBlocked();
+        const {workspace, issues} = await this.appStore.captureWorkspace("exported workspace", options?.thumbnail === true);
+        return {workspace, issues: issuesOf(issues)};
+    };
+
+    /**
+     * Deletes a stored workspace.
+     *
+     * @throws A `ScriptingError` when the name is not valid, when the storage is read-only, or when
+     *         the storage refuses the delete.
+     */
+    deleteWorkspace = async (name: string): Promise<void> => {
+        const workspaceName = workspaceNameOf(name);
+        if (this.appStore.isWorkspaceStorageReadOnly) {
+            throw new ScriptingError("read_only", "Workspaces cannot be deleted in read-only mode");
+        }
+        let isDeleted = false;
+        try {
+            isDeleted = !!(await this.appStore.apiService.clearWorkspace(workspaceName));
+        } catch (err) {
+            throw new ScriptingError("storage_failed", err instanceof WorkspaceWriteError ? err.message : `Workspace "${workspaceName}" could not be deleted`);
+        }
+        if (!isDeleted) {
+            throw new ScriptingError("storage_failed", `Workspace "${workspaceName}" could not be deleted`);
+        }
+    };
+
+    /**
+     * Starts a job that opens a stored workspace. The items that cannot be opened are skipped
+     * without asking, and the result lists them.
+     *
+     * @throws A `ScriptingError` when a workspace is loading, or when the workspace cannot be read.
+     */
+    startLoadWorkspace = async (name: string, settings?: WorkspaceLoadOptions, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        const job = await WorkspaceLoadJob.start(this.nextId++, this.appStore, {name}, settings);
+        return this.waitFor(this.add(job), options);
+    };
+
+    /**
+     * Starts a job that opens the workspace `workspace`, such as one that `exportWorkspace` returned
+     * or one read from a file. It runs the same checks as opening a stored workspace.
+     *
+     * @throws A `ScriptingError` when a workspace is loading, or when the workspace is not valid.
+     */
+    startImportWorkspace = async (workspace: unknown, settings?: WorkspaceLoadOptions, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        const job = await WorkspaceLoadJob.start(this.nextId++, this.appStore, {workspace}, settings);
+        return this.waitFor(this.add(job), options);
+    };
+
+    /**
+     * Takes a screenshot of the image viewer, or of the whole app. It waits for the view to finish
+     * drawing first.
+     *
+     * @param options - `wholeApp` takes the whole app instead of the image viewer. `maxWidth` is the
+     *        width in pixels (default 1024; 0 keeps the size on the screen). `format` is "png" or
+     *        "jpeg". `quality` is the JPEG quality from 0 to 1. `keepOverlays` keeps all dialogs,
+     *        alerts, popovers and toasts of the whole app. `timeoutMs` is the longest wait for the
+     *        drawing.
+     * @returns the image as a data URL, and what the view still waited for when the wait timed out.
+     * @throws A `ScriptingError` when the screenshot fails.
+     */
+    screenshot = async (options?: {wholeApp?: boolean; maxWidth?: number; format?: "png" | "jpeg"; quality?: number; keepOverlays?: boolean; timeoutMs?: number}): Promise<{dataUrl: string; pending: string[]}> => {
+        const {pending} = await this.waitForDrawn({timeoutMs: options?.timeoutMs});
+        const maxWidth = Number.isFinite(options?.maxWidth) ? Math.max(Number(options?.maxWidth), 0) : 1024;
+        const format = options?.format === "jpeg" ? "image/jpeg" : "image/png";
+        const quality = Number.isFinite(options?.quality) ? Number(options?.quality) : 0.92;
+        const dataUrl = await exportScreenshot(!options?.wholeApp, maxWidth, format, quality, options?.keepOverlays === true);
+        if (!dataUrl) {
+            throw new ScriptingError("request_failed", "The screenshot could not be taken");
+        }
+        return {dataUrl, pending};
+    };
+
+    private throwIfCaptureBlocked() {
+        const blocker = this.appStore.workspaceCaptureBlocker;
+        if (blocker) {
+            throw new ScriptingError("save_blocked", blocker);
+        }
+    }
+
     /** Cancels the moment job of the image `frame` when the job still waits for the region data. */
     cancelWaitingMomentJob = (frame: FrameStore): void => {
         this.generation.cancelWaitingMomentJob(frame);
@@ -309,6 +437,13 @@ export class ScriptingStore implements AnalysisNeedHost {
         deleteJob: {params: ["jobId"], job: false},
         waitForDrawn: {params: ["options"], job: false},
         alerts: {params: ["options"], job: false},
-        setAlertsShown: {params: ["isShown"], job: false}
+        setAlertsShown: {params: ["isShown"], job: false},
+        listWorkspaces: {params: [], job: false},
+        saveWorkspace: {params: ["name"], job: false},
+        exportWorkspace: {params: ["options"], job: false},
+        deleteWorkspace: {params: ["name"], job: false},
+        startLoadWorkspace: {params: ["name", "settings", "options"], job: true},
+        startImportWorkspace: {params: ["workspace", "settings", "options"], job: true},
+        screenshot: {params: ["options"], job: false}
     };
 }

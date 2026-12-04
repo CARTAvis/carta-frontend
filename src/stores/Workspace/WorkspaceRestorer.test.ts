@@ -3392,6 +3392,20 @@ describe("WorkspaceRestorer", () => {
             expect(appStore.workspaceRecovery).toBeUndefined();
         });
 
+        test("skips the items that fail without asking, when a script opens the workspace", async () => {
+            const {appStore} = createSession();
+            failToOpen(appStore, 1);
+            const restorer = new WorkspaceRestorer(createWorkspace({files: [IMAGE], catalogs: [CATALOG]}), WorkspaceRestorer.claimGeneration(), undefined, {isUnattended: true});
+
+            const issues = await drive(restorer);
+
+            expect(appStore.setWorkspaceRecovery).not.toHaveBeenCalled();
+            expect(issues.map(issue => [issue.subject, issue.outcome])).toEqual([
+                ["image.fits", WorkspaceIssueOutcome.Skipped],
+                ["sources.vot", WorkspaceIssueOutcome.Skipped]
+            ]);
+        });
+
         test("puts an image from a new file back in its saved place among the images", async () => {
             const {appStore} = createSession();
             failToOpen(appStore, 1);

@@ -474,6 +474,11 @@ export class AppStore {
     @observable.ref workspaceRestoreProgress: WorkspaceRestoreProgress | undefined = undefined;
     /** The report of the last restore, while the report dialog is open. */
     @observable.ref workspaceRestoreReport: WorkspaceRestoreReport | undefined = undefined;
+    /**
+     * How the last workspace load ended: its report, or why it failed. It is undefined while a load
+     * runs, and after a load that a later load or Cancel stopped.
+     */
+    lastWorkspaceLoad: {report?: WorkspaceRestoreReport; error?: string} | undefined = undefined;
     /** The items of a restore stage that failed, while the restore waits for the user to choose what to do with them. */
     @observable.ref workspaceRecovery: WorkspaceRecoveryStore | undefined = undefined;
     /** The state of writing the new locations of the last report to the stored workspace. */
@@ -3099,9 +3104,12 @@ export class AppStore {
      * new locations that the user chose, and the items to open it without. Without it, the workspace
      * is read by its name.
      * @param options - `checkWindowSize` asks the restore to report when the browser window does not
-     * have the size that the workspace was saved in.
+     * have the size that the workspace was saved in. `isUnattended` is for scripts: the restore skips
+     * the items that fail without asking, and the report dialog does not open. The report is kept in
+     * `lastWorkspaceLoad` for every load.
      */
-    public *loadWorkspace(name: string, isKey = false, prepared?: {workspace: Workspace; leftOut?: WorkspaceLeftOutItems}, options?: {checkWindowSize?: boolean}) {
+    public *loadWorkspace(name: string, isKey = false, prepared?: {workspace: Workspace; leftOut?: WorkspaceLeftOutItems}, options?: {checkWindowSize?: boolean; isUnattended?: boolean}) {
+        this.lastWorkspaceLoad = undefined;
         this.isLoadingWorkspace = true;
         this.loadingWorkspaceName = isKey ? "" : name;
         this.closeWorkspaceRestoreReport();
@@ -3126,6 +3134,7 @@ export class AppStore {
                 this.finishLoadingWorkspace();
                 // A shared workspace is kept on the server, so it cannot be opened when the browser keeps the workspaces.
                 const message = isKey && !ApiService.isUserDataOnServer ? "This server does not keep workspaces, so it cannot open shared workspaces" : `Could not load workspace "${name}"`;
+                this.lastWorkspaceLoad = {error: message};
                 AppToaster.show({icon: "warning-sign", message, intent: "danger", timeout: 3000});
                 return false;
             }
@@ -3148,8 +3157,10 @@ export class AppStore {
             this.finishLoadingWorkspace();
             this.activeWorkspace = workspace;
             const {repointed} = restorer;
-            if (restoreIssues.length || repointed.images.size || repointed.catalogs.size || newerVersion !== undefined) {
-                this.showWorkspaceRestoreReport({name: workspaceName, issues: restoreIssues, repointed, storedName: !isKey && workspace.editable !== false ? name : undefined, newerVersion});
+            const report: WorkspaceRestoreReport = {name: workspaceName, issues: restoreIssues, repointed, storedName: !isKey && workspace.editable !== false ? name : undefined, newerVersion};
+            this.lastWorkspaceLoad = {report};
+            if (!options?.isUnattended && (restoreIssues.length || repointed.images.size || repointed.catalogs.size || newerVersion !== undefined)) {
+                this.showWorkspaceRestoreReport(report);
             }
             return true;
         } catch (err) {
@@ -3163,6 +3174,7 @@ export class AppStore {
             this.preferenceStore.setCodeSnippetsEnabledForSession(false);
             this.overlaySettings.forgetRestoredSettings();
             const message = err instanceof NewerWorkspaceError ? `Could not load workspace "${name}". ${err.message}` : `Could not load workspace "${name}"`;
+            this.lastWorkspaceLoad = {error: message};
             AppToaster.show({icon: "warning-sign", message, intent: "danger", timeout: err instanceof NewerWorkspaceError ? 6000 : 3000});
             this.finishLoadingWorkspace();
             return false;
@@ -3325,7 +3337,14 @@ export class AppStore {
         if (this.isWorkspaceStorageReadOnly) {
             return "Cannot save workspace in read-only mode.";
         }
+        return this.workspaceCaptureBlocker;
+    }
 
+    /**
+     * Returns why the session cannot be captured as a workspace now, or undefined when it can. It is
+     * the save blocker without the read-only check, because an export stores nothing.
+     */
+    @computed get workspaceCaptureBlocker(): string | undefined {
         if (this.layoutStore?.hasPopoutWidget) {
             return "Cannot save workspace while an image view is popped out. Please dock it first.";
         }
@@ -3384,20 +3403,10 @@ export class AppStore {
             return false;
         }
 
-        const {workspace, issues} = new WorkspaceSnapshotter().capture();
-        issues.forEach(issue => this.logStore.addWarning(issue.message, ["workspace", issue.kind]));
+        const {workspace, issues}: {workspace: Workspace; issues: WorkspaceIssue[]} = yield this.captureWorkspace(name);
         // Show one toast for all the issues. A toast for each issue would cover the screen.
         if (issues.length) {
             AppToaster.show(WarningToast(`${issues.length} item(s) could not be saved in workspace "${name}". See the log for details.`));
-        }
-
-        // The thumbnail shows the whole app, so that the workspace can be told apart by its layout too.
-        // It is 1024 pixels wide, so that the text of the widgets can be read on high-density screens.
-        const thumbnail = yield exportScreenshot(false, 1024);
-        if (thumbnail) {
-            workspace.thumbnail = thumbnail;
-        } else {
-            this.logStore.addWarning(`Could not take the thumbnail of workspace "${name}". The workspace is saved without one.`, ["workspace"]);
         }
 
         const savedWorkspace = yield this.apiService.setWorkspace(name, workspace);
@@ -3407,6 +3416,32 @@ export class AppStore {
         }
         return false;
     }
+
+    /**
+     * Captures the session as a workspace, and logs the items that cannot be saved. The caller checks
+     * `workspaceCaptureBlocker` first.
+     *
+     * @param shouldTakeThumbnail - whether to add a thumbnail of the whole app.
+     */
+    captureWorkspace = async (name: string, shouldTakeThumbnail = true): Promise<{workspace: Workspace; issues: WorkspaceIssue[]}> => {
+        const {workspace, issues} = new WorkspaceSnapshotter().capture();
+        issues.forEach(issue => this.logStore.addWarning(issue.message, ["workspace", issue.kind]));
+        if (shouldTakeThumbnail) {
+            // The thumbnail shows the whole app, so that the workspace can be told apart by its layout too.
+            // It is 1024 pixels wide, so that the text of the widgets can be read on high-density screens.
+            const thumbnail = await exportScreenshot(false, 1024);
+            if (thumbnail) {
+                workspace.thumbnail = thumbnail;
+            } else {
+                this.logStore.addWarning(`Could not take the thumbnail of workspace "${name}". The workspace is saved without one.`, ["workspace"]);
+            }
+        }
+        return {workspace, issues};
+    };
+
+    @action setActiveWorkspace = (workspace: Workspace | undefined) => {
+        this.activeWorkspace = workspace;
+    };
 
     /**
      * Deletes the workspaces one at a time. Shows one toast for the workspaces that are deleted, and

@@ -33,6 +33,7 @@ export * from "./Scripting/ImageGenerationJobs";
 export * from "./Scripting/NoticeLog";
 export * from "./Scripting/ScriptingJob";
 export * from "./Scripting/ScriptingStore";
+export * from "./Scripting/WorkspaceJobs";
 export * from "./Snippet/SnippetStore";
 export * from "./SpatialProfileStore/SpatialProfileStore";
 export * from "./SpectralProfileStore/SpectralProfileStore";

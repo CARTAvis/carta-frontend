@@ -345,7 +345,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         private readonly workspace: Workspace,
         private readonly generation: number,
         leftOut?: WorkspaceLeftOutItems,
-        private readonly options?: {checkWindowSize?: boolean}
+        private readonly options?: {checkWindowSize?: boolean; isUnattended?: boolean}
     ) {
         this.leftOutImageIds = new Set(leftOut?.imageIds);
         this.leftOutCatalogIds = new Set(leftOut?.catalogIds);
@@ -1371,6 +1371,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * sees that the restore no longer owns the session.
      */
     private *askUser(stage: string, items: WorkspaceRecoveryItem[]): Generator<Promise<unknown>, WorkspaceRecoveryChoice[], any> {
+        // A script cannot answer. Skip the items, so that the restore goes on.
+        if (this.options?.isUnattended) {
+            return items.map(() => ({action: WorkspaceRecoveryAction.Skip}));
+        }
         const recovery = new WorkspaceRecoveryStore(stage, items);
         this.appStore.setWorkspaceRecovery(recovery);
         const disposeReaction = reaction(
