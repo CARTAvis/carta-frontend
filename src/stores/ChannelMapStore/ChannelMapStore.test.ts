@@ -1,16 +1,56 @@
-import {rs} from "@rstest/core";
+import {type Mock, rs} from "@rstest/core";
+import {runInAction} from "mobx";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
-rs.mock("stores", () => ({
-    AppStore: {
+rs.mock("services", () => ({
+    TileService: {
         Instance: {
-            imageViewConfigStore: {
-                visibleImages: [{type: 0, store: {frameInfo: {fileInfoExtended: {depth: 12}}}}]
-            }
+            cancelChannelMapRequests: rs.fn(),
+            requestChannelMapTiles: rs.fn()
         }
     }
 }));
+
+rs.mock("stores", () => {
+    const {observable} = rs.requireActual("mobx");
+    return {
+        AppStore: {
+            Instance: {
+                animatorStore: {
+                    stopAnimation: rs.fn()
+                },
+                preferenceStore: {
+                    imageCompressionQuality: 11
+                },
+                imageViewConfigStore: {
+                    visibleImages: [
+                        {
+                            type: 0,
+                            store: observable.object(
+                                {
+                                    channel: 0,
+                                    requiredChannel: 0,
+                                    frameInfo: {fileInfoExtended: {depth: 12}},
+                                    requiredFrameView: false,
+                                    requiredTiles: [[], {x: 0, y: 0}],
+                                    setChannel: rs.fn()
+                                },
+                                {},
+                                {deep: false}
+                            )
+                        }
+                    ],
+                    visibleFrames: []
+                },
+                updateChannels: rs.fn()
+            }
+        }
+    };
+});
+
+import {TileService} from "services";
+import {AppStore} from "stores";
 
 describe("ChannelMapStore", () => {
     const store = ChannelMapStore.Instance;
@@ -26,6 +66,163 @@ describe("ChannelMapStore", () => {
             store.setChannelMapEnabled(true);
             expect(store.isChannelMapEnabled).toBe(true);
         });
+
+        it("stops animation before enabling channel-map mode", () => {
+            const stopAnimation = AppStore.Instance.animatorStore.stopAnimation as Mock;
+            store.setChannelMapEnabled(false);
+            stopAnimation.mockClear();
+
+            store.setChannelMapEnabled(true);
+
+            expect(stopAnimation).toHaveBeenCalledTimes(1);
+        });
+
+        it("starts from a newly selected channel before its raster response arrives", () => {
+            const frame = store.displayedFrame as unknown as {channel: number; requiredChannel: number};
+            store.setStartChannel(0);
+
+            runInAction(() => {
+                frame.channel = 0;
+                frame.requiredChannel = 4;
+            });
+
+            expect(store.startChannel).toBe(4);
+            expect(store.channelArray[0]).toBe(4);
+
+            runInAction(() => {
+                frame.requiredChannel = 0;
+            });
+        });
+
+        it("cancels delayed tile requests when disabled", () => {
+            rs.useFakeTimers();
+            const testStore = store as unknown as {
+                throttledRequestChannels: (frame: unknown) => void;
+            };
+            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
+            const frame = store.displayedFrame;
+
+            testStore.throttledRequestChannels(frame);
+            requestChannelMapTiles.mockClear();
+            testStore.throttledRequestChannels(frame);
+            store.setChannelMapEnabled(false);
+            rs.runOnlyPendingTimers();
+
+            expect(requestChannelMapTiles).not.toHaveBeenCalled();
+            rs.useRealTimers();
+        });
+
+        it("cancels delayed active-channel changes when disabled", () => {
+            rs.useFakeTimers();
+            const testStore = store as unknown as {
+                debouncedSetActiveChannel: () => void;
+            };
+            const setChannel = store.displayedFrame?.setChannel as Mock;
+            setChannel.mockClear();
+
+            store.setChannelMapEnabled(true);
+            testStore.debouncedSetActiveChannel();
+            store.setChannelMapEnabled(false);
+            rs.runOnlyPendingTimers();
+
+            expect(setChannel).not.toHaveBeenCalled();
+            rs.useRealTimers();
+        });
+
+        it("does not request tiles while disabled", () => {
+            const testStore = store as unknown as {
+                requestChannels: (frame: unknown) => void;
+            };
+            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
+            requestChannelMapTiles.mockClear();
+
+            testStore.requestChannels(store.displayedFrame);
+
+            expect(requestChannelMapTiles).not.toHaveBeenCalled();
+        });
+
+        it("requests the displayed frame after a polarization change", () => {
+            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
+            store.setChannelMapEnabled(true);
+            requestChannelMapTiles.mockClear();
+
+            store.handlePolarizationChanged(store.displayedFrame);
+
+            expect(requestChannelMapTiles.mock.lastCall?.[1]).toBe(store.displayedFrame);
+            store.setChannelMapEnabled(false);
+        });
+
+        it("requests tiles after session resume", () => {
+            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
+            requestChannelMapTiles.mockClear();
+            store.setChannelMapEnabled(true);
+
+            store.requestTilesAfterSessionResume();
+
+            expect(requestChannelMapTiles).toHaveBeenCalled();
+            store.setChannelMapEnabled(false);
+        });
+
+        it("synchronizes visible frames when disabled", () => {
+            const appStore = AppStore.Instance;
+            const frame = {...store.displayedFrame, channel: 1, stokes: 0, requiredChannel: 2, requiredStokes: 1};
+            appStore.imageViewConfigStore.visibleFrames = [frame];
+            appStore.updateChannels.mockClear();
+
+            store.setChannelMapEnabled(true);
+            store.setChannelMapEnabled(false);
+
+            expect(appStore.updateChannels).toHaveBeenCalledWith([{frame, channel: 2, stokes: 1}]);
+        });
+
+        it("promotes pending channel and Stokes selections when enabled", () => {
+            const frame = store.displayedFrame as unknown as {channel: number; stokes: number; requiredChannel: number; requiredStokes: number};
+            store.setChannelMapEnabled(false);
+            runInAction(() => {
+                frame.channel = 0;
+                frame.stokes = 0;
+                frame.requiredChannel = 3;
+                frame.requiredStokes = 1;
+            });
+
+            store.setChannelMapEnabled(true);
+
+            expect(frame.channel).toBe(3);
+            expect(frame.stokes).toBe(1);
+
+            runInAction(() => {
+                frame.channel = 0;
+                frame.stokes = 0;
+                frame.requiredChannel = 0;
+                frame.requiredStokes = 0;
+            });
+            store.setChannelMapEnabled(false);
+        });
+
+        it("promotes the fallback channel immediately when the active channel leaves the page", () => {
+            rs.useFakeTimers();
+            const frame = store.displayedFrame as unknown as {channel: number; requiredChannel: number; setChannel: Mock};
+            store.setChannelMapEnabled(true);
+            store.setStartChannel(0);
+            runInAction(() => {
+                frame.channel = 3;
+                frame.requiredChannel = 3;
+            });
+            frame.setChannel.mockClear();
+
+            store.setNumColumns(1);
+            rs.advanceTimersByTime(200);
+
+            expect(frame.setChannel).toHaveBeenCalledWith(0);
+            expect(frame.channel).toBe(0);
+
+            runInAction(() => {
+                frame.channel = 0;
+                frame.requiredChannel = 0;
+            });
+            store.setNumColumns(2);
+            store.setChannelMapEnabled(false);
+        });
     });
 
     describe("setStartChannel", () => {
@@ -38,6 +235,21 @@ describe("ChannelMapStore", () => {
             expect(store.startChannel).toBe(1);
             expect(store.endChannel).toBe(4);
             expect(store.channelArray).toEqual([1, 2, 3, 4]);
+        });
+
+        it("promotes the start channel before requesting channel-map tiles", () => {
+            const frame = store.displayedFrame as unknown as {channel: number; setChannel: Mock};
+            frame.channel = 0;
+            frame.setChannel.mockClear();
+
+            store.setChannelMapEnabled(true);
+            store.setStartChannel(2);
+
+            expect(frame.setChannel).toHaveBeenCalledWith(2);
+            expect(frame.channel).toBe(2);
+
+            store.setStartChannel(1);
+            store.setChannelMapEnabled(false);
         });
 
         it("skips when the channel is out of range", () => {
