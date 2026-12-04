@@ -1,6 +1,6 @@
 import {type CARTA} from "carta-protobuf";
 import * as _ from "lodash";
-import {toJS} from "mobx";
+import {isObservableMap, toJS} from "mobx";
 
 import {AppStore} from "stores";
 import {isScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath} from "utilities/scripting/returnPath";
@@ -90,45 +90,78 @@ export class ExecutionEntry {
         return response;
     }
 
+    /**
+     * Splits a target path into property names and index keys, such as `a.b[1][-2]["key"]` into
+     * `a`, `b`, 1, -2 and "key". An index is an integer or a quoted string.
+     * @throws Error if a segment of the path is not parsed completely
+     */
+    public static parseTargetPath(targetString: string): {name: string; indices: (number | string)[]}[] {
+        const segments: {name: string; indices: (number | string)[]}[] = [];
+        const nameRegex = /\w+/y;
+        const indexRegex = /\[(?:(-?\d+)|"((?:[^"\\]|\\.)*)"|'([^'\\]*)')]/y;
+        let position = 0;
+        while (true) {
+            nameRegex.lastIndex = position;
+            const nameMatch = nameRegex.exec(targetString);
+            if (!nameMatch) {
+                throw new Error(`Invalid target path: ${targetString}`);
+            }
+            position = nameRegex.lastIndex;
+            const indices: (number | string)[] = [];
+            while (true) {
+                indexRegex.lastIndex = position;
+                const indexMatch = indexRegex.exec(targetString);
+                if (!indexMatch) {
+                    break;
+                }
+                if (indexMatch[1] !== undefined) {
+                    indices.push(Number(indexMatch[1]));
+                } else if (indexMatch[2] !== undefined) {
+                    indices.push(JSON.parse(`"${indexMatch[2]}"`));
+                } else {
+                    indices.push(indexMatch[3]);
+                }
+                position = indexRegex.lastIndex;
+            }
+            segments.push({name: nameMatch[0], indices});
+            if (position === targetString.length) {
+                return segments;
+            }
+            if (targetString[position] !== ".") {
+                throw new Error(`Invalid target path: ${targetString}`);
+            }
+            position++;
+        }
+    }
+
     private static resolveTargetObject(baseObject: any, targetString: string | null | undefined): {hasTarget: boolean; value: any} {
         if (!targetString) {
             return {hasTarget: true, value: baseObject};
         }
 
         let target = baseObject;
-        const targetNameArray = targetString.split(".");
-
-        for (const targetEntry of targetNameArray) {
-            const arrayRegex = /(\w+)(?:\[(\d+)])?/gm;
-            const matches = arrayRegex.exec(targetEntry);
-            // Check if there's an array index in this parameter
-            if (matches && matches.length === 3 && matches[2] !== undefined) {
-                if (!_.hasIn(target, matches[1])) {
-                    return {hasTarget: false, value: undefined};
-                }
-                target = target[matches[1]];
+        for (const {name, indices} of ExecutionEntry.parseTargetPath(targetString)) {
+            if (!_.hasIn(target, name)) {
+                return {hasTarget: false, value: undefined};
+            }
+            target = target[name];
+            for (const key of indices) {
                 if (target == null) {
                     return {hasTarget: false, value: undefined};
                 }
-                if (target instanceof Map) {
-                    const key = JSON.parse(matches[2]);
+                if (target instanceof Map || isObservableMap(target)) {
                     if (!target.has(key)) {
                         return {hasTarget: false, value: undefined};
                     }
                     target = target.get(key);
-                } else if (Array.isArray(target)) {
-                    if (!(Number(matches[2]) in target)) {
+                } else if (Array.isArray(target) && typeof key === "number") {
+                    if (!(key in target)) {
                         return {hasTarget: false, value: undefined};
                     }
-                    target = target[matches[2]];
+                    target = target[key];
                 } else {
                     return {hasTarget: false, value: undefined};
                 }
-            } else {
-                if (!_.hasIn(target, targetEntry)) {
-                    return {hasTarget: false, value: undefined};
-                }
-                target = target[targetEntry];
             }
         }
         return {hasTarget: true, value: target};
@@ -223,9 +256,25 @@ export class ScriptingService {
         return selectedResponse === undefined ? null : selectedResponse;
     }
 
+    /**
+     * Converts Maps, observable or not, to objects and typed arrays to arrays. It reads the value from
+     * the holder, because JSON.stringify gives the replacer the result of toJSON, which turns an
+     * ObservableMap into [key, value] pairs.
+     */
+    private static serializeReplacer(this: any, key: string, value: any): any {
+        const rawValue = this[key];
+        if (rawValue instanceof Map || isObservableMap(rawValue)) {
+            return Object.fromEntries(Array.from(rawValue.entries(), ([mapKey, mapValue]) => [String(mapKey), mapValue]));
+        }
+        if (ArrayBuffer.isView(rawValue) && !(rawValue instanceof DataView)) {
+            return Array.from(rawValue as unknown as ArrayLike<unknown>);
+        }
+        return value;
+    }
+
     private static serializeResponse(response: any): string | undefined {
         try {
-            return JSON.stringify(toJS(response));
+            return JSON.stringify(toJS(response), ScriptingService.serializeReplacer);
         } catch (error) {
             console.error("Failed to serialize scripting response:", error);
             throw new Error("Response cannot be serialized to JSON because it contains a circular reference or unsupported value. Use return_path to select JSON-serializable fields.");

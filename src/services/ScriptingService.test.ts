@@ -20,6 +20,7 @@ rs.mock("stores", () => ({
 }));
 
 import type {CARTA} from "carta-protobuf";
+import {observable} from "mobx";
 
 import {markAsScriptingMap} from "utilities/scripting/returnPath";
 
@@ -381,7 +382,121 @@ describe("ScriptingService", () => {
         test("resolves a macro with a target and the same variable as a normal path", async () => {
             const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "undefinedTargets", macroVariable: APP_STORE_MACRO}], JSON.stringify(["value"])));
 
-            expect(response).toMatchObject({success: false, message: `Missing macro target: undefinedTargets.${APP_STORE_MACRO}`});
+            expect(response).toMatchObject({success: false, message: `Invalid target path: undefinedTargets.${APP_STORE_MACRO}`});
+        });
+    });
+
+    describe("serialisation of Maps and typed arrays", () => {
+        const serialise = async (value: unknown) => {
+            MOCK_APP_STORE.getResponse = () => value;
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse"));
+            expect(response.success).toBe(true);
+            return JSON.parse(response.response ?? "null");
+        };
+
+        test("converts a native Map inside an observable object to an object", async () => {
+            const value = observable({regions: new Map<number, any>([[1, {id: 1}]])}, {regions: false});
+            expect(await serialise(value)).toEqual({regions: {"1": {id: 1}}});
+        });
+
+        test("converts an observable map at the top level to an object", async () => {
+            expect(
+                await serialise(
+                    observable.map<number, any>([
+                        [-1, {id: -1}],
+                        [2, {id: 2}]
+                    ])
+                )
+            ).toEqual({"-1": {id: -1}, "2": {id: 2}});
+        });
+
+        test("converts an observable map inside a plain object to an object", async () => {
+            expect(await serialise({regions: observable.map([["a", {id: 1}]])})).toEqual({regions: {a: {id: 1}}});
+        });
+
+        test("converts a native Map at the top level and nested Maps to objects", async () => {
+            const value = new Map<string, any>([["outer", new Map([["inner", [new Map([["leaf", 1]])]]])]]);
+            expect(await serialise(value)).toEqual({outer: {inner: [{leaf: 1}]}});
+        });
+
+        test.each([
+            ["Float32Array", new Float32Array([1.5, 2.5])],
+            ["Float64Array", new Float64Array([1.5, 2.5])],
+            ["Int32Array", new Int32Array([-1, 2])],
+            ["Uint8Array", new Uint8Array([0, 255])]
+        ])("converts a %s to an array, at the top level and nested", async (_name, typedArray) => {
+            const expected = Array.from(typedArray as ArrayLike<number>);
+            expect(await serialise(typedArray)).toEqual(expected);
+            expect(await serialise({data: typedArray, list: [typedArray], map: new Map([["k", typedArray]])})).toEqual({data: expected, list: [expected], map: {k: expected}});
+            expect(await serialise(observable({data: typedArray}, {data: false}))).toEqual({data: expected});
+        });
+
+        test("keeps a selected Map value through return_path", async () => {
+            MOCK_APP_STORE.getResponse = () => [{values: new Float64Array([3]), lookup: observable.map([[1, "x"]])}];
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], JSON.stringify(["values", "lookup"])));
+            expect(JSON.parse(response.response ?? "null")).toEqual([{values: [3], lookup: {"1": "x"}}]);
+        });
+    });
+
+    describe("target paths", () => {
+        const getName = function (this: {name: string}) {
+            return this.name;
+        };
+        const makeItem = (name: string) => ({name, getName});
+
+        beforeAll(() => {
+            Object.assign(MOCK_APP_STORE, {
+                regionMap: new Map<number | string, any>([
+                    [-1, makeItem("cursor")],
+                    [1, makeItem("one")],
+                    ["abc", makeItem("abc")],
+                    ["a.b]c", makeItem("special")],
+                    ["1", makeItem("string one")]
+                ]),
+                nested: {arr: [[makeItem("00"), makeItem("01")], [makeItem("10")]], observableMap: observable.map([[2, [makeItem("om")]]])}
+            });
+        });
+
+        const callAt = (target: string) => scriptingService.handleScriptingRequest({...MakeRequest("getName"), target});
+
+        test.each([
+            ["regionMap[1]", "one"],
+            ["regionMap[-1]", "cursor"],
+            ['regionMap["abc"]', "abc"],
+            ["regionMap['abc']", "abc"],
+            ['regionMap["1"]', "string one"],
+            ['regionMap["a.b]c"]', "special"],
+            ["nested.arr[1][0]", "10"],
+            ["nested.arr[0][1]", "01"],
+            ["nested.observableMap[2][0]", "om"]
+        ])("resolves %s", async (target, name) => {
+            const response = await callAt(target);
+            expect(response).toMatchObject({success: true, response: JSON.stringify(name)});
+        });
+
+        test("resolves a macro with a negative index and multiple indices", async () => {
+            let response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "regionMap[-1]", macroVariable: "name"}]));
+            expect(response).toMatchObject({success: true, response: '"cursor"'});
+            response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "nested.arr[1][0]", macroVariable: "name"}]));
+            expect(response).toMatchObject({success: true, response: '"10"'});
+        });
+
+        test.each(["regionMap[2]", "regionMap[-2]", 'regionMap["missing"]', "nested.arr[0][5]", 'nested.arr["0"]', "nested.arr[0][0][0]"])("reports a missing target for %s", async target => {
+            const response = await callAt(target);
+            expect(response).toMatchObject({success: false, message: `Missing target object: ${target}`});
+        });
+
+        test.each(["regionMap[1]x", "regionMap[abc]", "regionMap[1", "regionMap[1.5]", "regionMap[]", "nested..arr", "nested.arr[0] [1]", "nested.", ".nested", "nested-arr", 'regionMap["abc]'])(
+            "rejects %s, which is not parsed completely",
+            async target => {
+                const response = await callAt(target);
+                expect(response).toMatchObject({success: false, message: `Invalid target path: ${target}`});
+            }
+        );
+
+        test("rejects a macro target that is not parsed completely", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "regionMap[1]x", macroVariable: "name"}]));
+            expect(response).toMatchObject({success: false, message: "Invalid target path: regionMap[1]x.name"});
         });
     });
 });
