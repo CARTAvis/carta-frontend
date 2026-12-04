@@ -4284,6 +4284,16 @@ export class AppStore {
         return this.statsRequirements?.get(fileId)?.get(regionId);
     }
 
+    /** Returns the spatial profiles that the widgets and scripts ask for of a region, as last sent to the backend. */
+    spatialRequirementsOf(fileId: number, regionId: number): CARTA.SetSpatialRequirements | undefined {
+        return this.spatialRequirements?.get(fileId)?.get(regionId);
+    }
+
+    /** Returns the histograms that the widgets and scripts ask for of a region, as last sent to the backend. */
+    histogramRequirementsOf(fileId: number, regionId: number): CARTA.SetHistogramRequirements | undefined {
+        return this.histogramRequirements?.get(fileId)?.get(regionId);
+    }
+
     /** Returns the spectral profiles that the widgets and scripts ask for of a region, as last sent to the backend. */
     spectralRequirementsOf(fileId: number, regionId: number): CARTA.SetSpectralRequirements | undefined {
         return this.spectralRequirements?.get(fileId)?.get(regionId);
@@ -4312,6 +4322,7 @@ export class AppStore {
         }
 
         const updatedRequirements = HistogramWidgetStore.calculateRequirementsMap(this.widgetsStore.histogramWidgets);
+        this.scripting.addHistogramNeedsTo(updatedRequirements);
         const diffList = HistogramWidgetStore.diffHistoRequirements(this.histogramRequirements, updatedRequirements);
         this.histogramRequirements = updatedRequirements;
 
@@ -4346,6 +4357,7 @@ export class AppStore {
         }
 
         const updatedRequirements = SpatialProfileWidgetStore.calculateRequirementsMap(this.widgetsStore.spatialProfileWidgets);
+        this.scripting.addSpatialNeedsTo(updatedRequirements);
         const diffList = SpatialProfileWidgetStore.diffSpatialRequirements(this.spatialRequirements, updatedRequirements);
         this.spatialRequirements = updatedRequirements;
 

@@ -9,6 +9,7 @@ import {type AppStore, NoticeLog, SCRIPTING_STATS_TYPES, ScriptingJob, Scripting
 
 const CLOSED_REGION = 5;
 const POINT_REGION = 7;
+const LINE_REGION = 9;
 
 /** Lets the pending promise callbacks run. */
 function settle() {
@@ -16,10 +17,11 @@ function settle() {
 }
 
 function createSession({hasStokes = true} = {}) {
-    const regions = observable.map<number, {regionType: CARTA.RegionType; isClosedRegion: boolean}>(
+    const regions = observable.map<number, {regionType: CARTA.RegionType; isClosedRegion: boolean; lineRegionSampleWidth?: number}>(
         [
             [CLOSED_REGION, {regionType: CARTA.RegionType.RECTANGLE, isClosedRegion: true}],
-            [POINT_REGION, {regionType: CARTA.RegionType.POINT, isClosedRegion: false}]
+            [POINT_REGION, {regionType: CARTA.RegionType.POINT, isClosedRegion: false}],
+            [LINE_REGION, {regionType: CARTA.RegionType.LINE, isClosedRegion: false, lineRegionSampleWidth: 3}]
         ],
         {deep: false}
     );
@@ -46,15 +48,23 @@ function createSession({hasStokes = true} = {}) {
     const state = observable({frames: [frame] as unknown[], isLoadingWorkspace: false, connectionStatus: ConnectionStatus.ACTIVE}, {frames: observable.shallow});
     const statsStream = new Subject<CARTA.RegionStatsData>();
     const spectralProfileStream = new Subject<CARTA.SpectralProfileData>();
+    const spatialProfileStream = new Subject<CARTA.SpatialProfileData>();
+    const histogramStream = new Subject<CARTA.RegionHistogramData>();
     const requirements = {
         stats: new Map<number, Map<number, CARTA.SetStatsRequirements>>(),
-        spectral: new Map<number, Map<number, CARTA.SetSpectralRequirements>>()
+        spectral: new Map<number, Map<number, CARTA.SetSpectralRequirements>>(),
+        spatial: new Map<number, Map<number, CARTA.SetSpatialRequirements>>(),
+        histogram: new Map<number, Map<number, CARTA.SetHistogramRequirements>>()
     };
     const backendService = {
         statsStream,
         spectralProfileStream,
+        spatialProfileStream,
+        histogramStream,
         setStatsRequirements: rs.fn(),
         setSpectralRequirements: rs.fn(),
+        setSpatialRequirements: rs.fn(),
+        setHistogramRequirements: rs.fn(),
         saveFile: rs.fn(async (): Promise<unknown> => ({fileId: 1, success: true})),
         get connectionStatus() {
             return state.connectionStatus;
@@ -75,6 +85,8 @@ function createSession({hasStokes = true} = {}) {
         backendService,
         statsRequirementsOf: (fileId: number, regionId: number) => requirements.stats.get(fileId)?.get(regionId),
         spectralRequirementsOf: (fileId: number, regionId: number) => requirements.spectral.get(fileId)?.get(regionId),
+        spatialRequirementsOf: (fileId: number, regionId: number) => requirements.spatial.get(fileId)?.get(regionId),
+        histogramRequirementsOf: (fileId: number, regionId: number) => requirements.histogram.get(fileId)?.get(regionId),
         recalculateRequirements: rs.fn(() => {
             const stats = new Map(Array.from(widgetStats, ([fileId, map]) => [fileId, new Map(map)]));
             store.addStatsNeedsTo(stats);
@@ -82,6 +94,12 @@ function createSession({hasStokes = true} = {}) {
             const spectral = new Map(Array.from(widgetSpectral, ([fileId, map]) => [fileId, new Map(map)]));
             store.addSpectralNeedsTo(spectral);
             requirements.spectral = spectral;
+            const spatial = new Map<number, Map<number, CARTA.SetSpatialRequirements>>();
+            store.addSpatialNeedsTo(spatial);
+            requirements.spatial = spatial;
+            const histogram = new Map<number, Map<number, CARTA.SetHistogramRequirements>>();
+            store.addHistogramNeedsTo(histogram);
+            requirements.histogram = histogram;
         })
     };
     const store = new ScriptingStore(appStore as unknown as AppStore);
@@ -292,6 +310,76 @@ describe("ScriptingStore", () => {
 
         await job.ended;
         expect(job.status).toBe("done");
+    });
+
+    describe("spatial profile jobs", () => {
+        test("return the profile along a line with its offsets, and remove their requirements", async () => {
+            const session = createSession();
+            const job = await session.store.startSpatialProfile(1, LINE_REGION);
+            expect(session.requirements.spatial.get(1)?.get(LINE_REGION)?.spatialProfiles).toEqual([{coordinate: "Ix", mip: 1, width: 3}]);
+
+            const values = new Uint8Array(new Float32Array([1, NaN, 3]).buffer);
+            const lineAxis = {axisType: CARTA.ProfileAxisType.Offset, crpix: 2, cdelt: 0.5, unit: "arcsec"};
+            session.backendService.spatialProfileStream.next({fileId: 1, regionId: LINE_REGION, channel: 2, stokes: 0, profiles: [{coordinate: "Ix", rawValuesFp32: values, lineAxis}]} as unknown as CARTA.SpatialProfileData);
+
+            expect(session.store.getJob(job.id)).toEqual(
+                expect.objectContaining({
+                    kind: "spatialProfile",
+                    status: "done",
+                    result: {fileId: 1, regionId: LINE_REGION, channel: 2, stokes: "I", x: [-1, -0.5, 0], xUnit: "arcsec", xType: "Offset", y: [1, null, 3], yUnit: "Jy/beam", width: 3}
+                })
+            );
+            expect(session.requirements.spatial.get(1)?.get(LINE_REGION)).toBeUndefined();
+        });
+
+        test("refuse a region that is not a line, and a channel that the image does not show", () => {
+            const {store} = createSession();
+            expect(() => store.startSpatialProfile(1, CLOSED_REGION)).toThrow("[unsupported_region]");
+            expect(() => store.startSpatialProfile(1, LINE_REGION, {channel: 0})).toThrow("[channel_not_shown]");
+        });
+    });
+
+    describe("histogram jobs", () => {
+        test("return the histogram with the bins that the script asked for, after the last partial result", async () => {
+            const session = createSession();
+            const job = await session.store.startHistogram(1, RegionId.IMAGE, {bins: 4});
+            const config = {coordinate: "Iz", channel: -1, fixedNumBins: true, numBins: 4, fixedBounds: false, bounds: {min: 0, max: 0}};
+            expect(session.requirements.histogram.get(1)?.get(RegionId.IMAGE)?.histograms).toEqual([config]);
+
+            const data = (progress: number, numBins = 4) =>
+                ({
+                    fileId: 1,
+                    regionId: RegionId.IMAGE,
+                    channel: 2,
+                    stokes: 0,
+                    progress,
+                    // The backend sends the coordinate back without the axis, and the channel that it used.
+                    config: {...config, coordinate: "I", channel: 2, numBins},
+                    histograms: {numBins, binWidth: 0.5, firstBinCenter: 1.25, bins: [1, 0, 2, 5], mean: 2, stdDev: NaN}
+                }) as unknown as CARTA.RegionHistogramData;
+            // The histogram of the render configuration has other bins.
+            session.backendService.histogramStream.next(data(1, 100));
+            session.backendService.histogramStream.next(data(0.5));
+            expect(session.store.getJob(job.id)).toEqual(expect.objectContaining({status: "running", progress: 0.5}));
+
+            session.backendService.histogramStream.next(data(1));
+            expect(session.store.getJob(job.id)).toEqual(
+                expect.objectContaining({
+                    kind: "histogram",
+                    status: "done",
+                    result: {fileId: 1, regionId: RegionId.IMAGE, channel: 2, stokes: "I", binWidth: 0.5, firstBinCenter: 1.25, bins: [1, 0, 2, 5], mean: 2, stdDev: null, unit: "Jy/beam"}
+                })
+            );
+            expect(session.requirements.histogram.get(1)?.get(RegionId.IMAGE)).toBeUndefined();
+        });
+
+        test("refuse a region that is not closed, and bins or bounds that are not valid", () => {
+            const {store} = createSession();
+            expect(() => store.startHistogram(1, POINT_REGION)).toThrow("[unsupported_region]");
+            expect(() => store.startHistogram(1, CLOSED_REGION, {bins: 0})).toThrow("[invalid_settings]");
+            expect(() => store.startHistogram(1, CLOSED_REGION, {bounds: [2, 1]})).toThrow("[invalid_settings]");
+            expect(() => store.startHistogram(1, CLOSED_REGION, {channel: 3})).toThrow("[channel_not_shown]");
+        });
     });
 
     describe("save jobs", () => {

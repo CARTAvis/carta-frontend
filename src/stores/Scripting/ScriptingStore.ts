@@ -5,7 +5,21 @@ import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {exportScreenshot} from "utilities";
 
-import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
+import {
+    type AnalysisNeed,
+    type AnalysisNeedHost,
+    type AnalysisNeedKind,
+    histogramConfigOf,
+    HistogramJob,
+    type HistogramSettings,
+    isSameHistogram,
+    RegionStatisticsJob,
+    type RegionStatisticsSettings,
+    SpatialProfileJob,
+    type SpatialProfileSettings,
+    SpectralProfileJob,
+    type SpectralProfileSettings
+} from "./AnalysisJobs";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
@@ -60,7 +74,7 @@ export class ScriptingStore implements AnalysisNeedHost {
     /** The ID of the last notice that `alerts` returned. */
     private lastNoticeId = 0;
     private readonly jobs = new Map<number, ScriptingJob>();
-    private readonly needs = {stats: new Set<AnalysisNeed>(), spectral: new Set<AnalysisNeed>()};
+    private readonly needs: Record<AnalysisNeedKind, Set<AnalysisNeed>> = {stats: new Set(), spectral: new Set(), spatial: new Set(), histogram: new Set()};
     private readonly generation: ImageGenerationJobs;
 
     constructor(private readonly appStore: AppStore) {
@@ -112,6 +126,26 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     startSpectralProfile = (fileId: number, regionId: number, settings?: SpectralProfileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(SpectralProfileJob.start(this.nextId++, this.appStore, this, fileId, regionId, settings)), options);
+    };
+
+    /**
+     * Starts a job that gets the spatial profile along a line or a polyline region, in the channel
+     * that the image shows.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startSpatialProfile = (fileId: number, regionId: number, settings?: SpatialProfileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(SpatialProfileJob.start(this.nextId++, this.appStore, this, fileId, regionId, settings)), options);
+    };
+
+    /**
+     * Starts a job that gets the histogram of a closed region, or of the whole image (region -1), in
+     * the channel that the image shows.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startHistogram = (fileId: number, regionId: number, settings?: HistogramSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(HistogramJob.start(this.nextId++, this.appStore, this, fileId, regionId, settings)), options);
     };
 
     /**
@@ -335,30 +369,56 @@ export class ScriptingStore implements AnalysisNeedHost {
         return this.generation.hasRunningJobs();
     }
 
-    addNeed(kind: "stats" | "spectral", need: AnalysisNeed) {
-        const current = kind === "stats" ? this.appStore.statsRequirementsOf(need.fileId, need.regionId) : this.appStore.spectralRequirementsOf(need.fileId, need.regionId);
-        const configs = (kind === "stats" ? (current as CARTA.SetStatsRequirements | undefined)?.statsConfigs : (current as CARTA.SetSpectralRequirements | undefined)?.spectralProfiles) ?? [];
-        const isCovered = configs.some(config => config.coordinate === need.coordinate && need.statsTypes.every(type => config.statsTypes?.includes(type)));
+    addNeed(kind: AnalysisNeedKind, need: AnalysisNeed) {
+        const isCovered = this.isCovered(kind, need);
         this.needs[kind].add(need);
         this.appStore.recalculateRequirements();
         // The requirements did not change, so the backend sends nothing new. Send them again, so that
         // the job gets the data that the backend has now.
         if (isCovered) {
+            const {fileId, regionId} = need;
+            const backendService = this.appStore.backendService;
             if (kind === "stats") {
-                const requirements = this.appStore.statsRequirementsOf(need.fileId, need.regionId);
+                const requirements = this.appStore.statsRequirementsOf(fileId, regionId);
                 if (requirements) {
-                    this.appStore.backendService.setStatsRequirements(requirements);
+                    backendService.setStatsRequirements(requirements);
+                }
+            } else if (kind === "spectral") {
+                const requirements = this.appStore.spectralRequirementsOf(fileId, regionId);
+                if (requirements) {
+                    backendService.setSpectralRequirements(requirements);
+                }
+            } else if (kind === "spatial") {
+                const requirements = this.appStore.spatialRequirementsOf(fileId, regionId);
+                if (requirements) {
+                    backendService.setSpatialRequirements(requirements);
                 }
             } else {
-                const requirements = this.appStore.spectralRequirementsOf(need.fileId, need.regionId);
+                const requirements = this.appStore.histogramRequirementsOf(fileId, regionId);
                 if (requirements) {
-                    this.appStore.backendService.setSpectralRequirements(requirements);
+                    backendService.setHistogramRequirements(requirements);
                 }
             }
         }
     }
 
-    removeNeed(kind: "stats" | "spectral", need: AnalysisNeed) {
+    /** Returns whether the requirements that the backend has already ask for what `need` asks for. */
+    private isCovered(kind: AnalysisNeedKind, need: AnalysisNeed): boolean {
+        const {fileId, regionId} = need;
+        switch (kind) {
+            case "stats":
+            case "spectral": {
+                const configs = (kind === "stats" ? this.appStore.statsRequirementsOf(fileId, regionId)?.statsConfigs : this.appStore.spectralRequirementsOf(fileId, regionId)?.spectralProfiles) ?? [];
+                return configs.some(config => config.coordinate === need.coordinate && need.statsTypes.every(type => config.statsTypes?.includes(type)));
+            }
+            case "spatial":
+                return (this.appStore.spatialRequirementsOf(fileId, regionId)?.spatialProfiles ?? []).some(config => config.coordinate === need.coordinate);
+            case "histogram":
+                return (this.appStore.histogramRequirementsOf(fileId, regionId)?.histograms ?? []).some(config => isSameHistogram(config, need));
+        }
+    }
+
+    removeNeed(kind: AnalysisNeedKind, need: AnalysisNeed) {
         if (this.needs[kind].delete(need)) {
             this.appStore.recalculateRequirements();
         }
@@ -377,6 +437,33 @@ export class ScriptingStore implements AnalysisNeedHost {
         for (const need of this.needs.spectral) {
             const regionRequirements = ScriptingStore.regionRequirementsOf(requirements, need, () => ({fileId: need.fileId, regionId: need.regionId, spectralProfiles: []}) as unknown as CARTA.SetSpectralRequirements);
             regionRequirements.spectralProfiles = ScriptingStore.mergedConfigs(regionRequirements.spectralProfiles ?? [], need);
+        }
+    }
+
+    /**
+     * Adds the needs of the running spatial profile jobs to the requirements of the widgets. A
+     * widget that already asks for the profile keeps its line width.
+     */
+    addSpatialNeedsTo(requirements: Map<number, Map<number, CARTA.SetSpatialRequirements>>) {
+        for (const need of this.needs.spatial) {
+            const regionRequirements = ScriptingStore.regionRequirementsOf(requirements, need, () => ({fileId: need.fileId, regionId: need.regionId, spatialProfiles: []}) as unknown as CARTA.SetSpatialRequirements);
+            const profiles = [...(regionRequirements.spatialProfiles ?? [])];
+            if (!profiles.some(config => config.coordinate === need.coordinate)) {
+                profiles.push({coordinate: need.coordinate, mip: 1, width: need.width});
+            }
+            regionRequirements.spatialProfiles = profiles;
+        }
+    }
+
+    /** Adds the needs of the running histogram jobs to the requirements of the widgets. */
+    addHistogramNeedsTo(requirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>) {
+        for (const need of this.needs.histogram) {
+            const regionRequirements = ScriptingStore.regionRequirementsOf(requirements, need, () => ({fileId: need.fileId, regionId: need.regionId, histograms: []}) as unknown as CARTA.SetHistogramRequirements);
+            const histograms = [...(regionRequirements.histograms ?? [])];
+            if (!histograms.some(config => isSameHistogram(config, need))) {
+                histograms.push(histogramConfigOf(need));
+            }
+            regionRequirements.histograms = histograms;
         }
     }
 
@@ -455,6 +542,8 @@ export class ScriptingStore implements AnalysisNeedHost {
         startPv: {params: ["fileId", "settings", "options"], job: true},
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startSpatialProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startHistogram: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSaveFile: {params: ["fileId", "settings", "options"], job: true, cancellable: false},
         getJob: {params: ["jobId"], job: false},
         cancelJob: {params: ["jobId"], job: false},

@@ -17,13 +17,54 @@ export interface AnalysisNeed {
     regionId: number;
     /** The Stokes coordinate, such as "Iz", or "z" for an image without a Stokes axis. */
     coordinate: string;
+    /** The statistics of a statistics or spectral profile job. */
     statsTypes: CARTA.StatsType[];
+    /** The width of a line, in pixels, for a spatial profile job. */
+    width?: number;
+    /** The bins of a histogram job. */
+    histogram?: HistogramNeed;
 }
+
+/** The bins of a histogram job. */
+export interface HistogramNeed {
+    /** The number of bins, or null for the number that the backend chooses. */
+    numBins: number | null;
+    /** The range of the bins, or null for the range of the data. */
+    bounds: {min: number; max: number} | null;
+}
+
+/** The kinds of backend requirements that analysis jobs add to. */
+export type AnalysisNeedKind = "stats" | "spectral" | "spatial" | "histogram";
 
 /** Adds and removes the needs of analysis jobs. `ScriptingStore` merges them into the backend requirements. */
 export interface AnalysisNeedHost {
-    addNeed(kind: "stats" | "spectral", need: AnalysisNeed): void;
-    removeNeed(kind: "stats" | "spectral", need: AnalysisNeed): void;
+    addNeed(kind: AnalysisNeedKind, need: AnalysisNeed): void;
+    removeNeed(kind: AnalysisNeedKind, need: AnalysisNeed): void;
+}
+
+/** Returns the histogram config that the backend gets for `need`. */
+export function histogramConfigOf(need: AnalysisNeed): CARTA.HistogramConfig.$Properties {
+    const numBins = need.histogram?.numBins ?? null;
+    const bounds = need.histogram?.bounds ?? null;
+    // Channel -1 is the channel that the image shows.
+    return {coordinate: need.coordinate, channel: -1, fixedNumBins: numBins !== null, numBins: numBins ?? -1, fixedBounds: bounds !== null, bounds: bounds ?? {min: 0, max: 0}};
+}
+
+/**
+ * Returns whether a histogram config asks for the same histogram as `need`.
+ *
+ * @param isFromBackend - whether the config came back with the data. The backend does not send the
+ * coordinate back as it was asked for, so the Stokes parameter is then checked on the data instead.
+ */
+export function isSameHistogram(config: CARTA.HistogramConfig.$Properties | null | undefined, need: AnalysisNeed, isFromBackend = false): boolean {
+    const wanted = histogramConfigOf(need);
+    if (!config || (!isFromBackend && config.coordinate !== wanted.coordinate) || !!config.fixedNumBins !== wanted.fixedNumBins || !!config.fixedBounds !== wanted.fixedBounds) {
+        return false;
+    }
+    if (wanted.fixedNumBins && config.numBins !== wanted.numBins) {
+        return false;
+    }
+    return !wanted.fixedBounds || (config.bounds?.min === wanted.bounds?.min && config.bounds?.max === wanted.bounds?.max);
 }
 
 /** The statistics that a statistics job returns. The positions (Blc, Trc, MinPos, MaxPos) are left out: the backend sends only one number for each. */
@@ -360,6 +401,282 @@ export class SpectralProfileJob extends ScriptingJob {
     }
 }
 
+/** Returns the shown channel, or throws a `ScriptingError` when `channel` asks for another one. */
+function shownChannelOf(frame: FrameStore, channel: number | undefined | null, what: string): number {
+    const shown = frame.requiredChannel;
+    if (channel !== undefined && channel !== null && channel !== shown) {
+        throw new ScriptingError("channel_not_shown", `The backend computes ${what} of the channel that image ${frame.frameInfo.fileId} shows, which is ${shown}. Set the channel first`);
+    }
+    return shown;
+}
+
+/** Returns whether the backend data is for the Stokes parameter of a job. */
+function isStokesOf(stokes: StokesChoice, dataStokes: number | null | undefined): boolean {
+    return stokes.backendStokes === undefined || dataStokes === stokes.backendStokes;
+}
+
+/** Returns the unit of the pixel values of an image, as the profiles show it. */
+function valueUnitOf(frame: FrameStore, polarization: number | undefined): string {
+    return statisticUnitOf(frame, polarization, CARTA.StatsType.Mean);
+}
+
+/** The settings of a spatial profile job. */
+export interface SpatialProfileSettings {
+    /** The channel. It must be the channel that the image shows, because the backend computes the profile of that channel. */
+    channel?: number;
+    /** The Stokes parameter, such as "I" or "Ptotal". The default is the one that the image shows. */
+    stokes?: string;
+}
+
+/** What a spatial profile job returns. */
+export interface SpatialProfileResult {
+    fileId: number;
+    regionId: number;
+    channel: number;
+    stokes: string | null;
+    /** The position of each point along the line: the offset from the center of a line, or the distance from the start of a polyline. */
+    x: number[];
+    xUnit: string;
+    /** "Offset" for a line, or "Distance" for a polyline. */
+    xType: string;
+    /** The values. NaN is null. */
+    y: (number | null)[];
+    yUnit: string;
+    /** The width of the line, in pixels, that the values are averaged over. */
+    width: number;
+}
+
+/** A job that gets the spatial profile along a line or a polyline region, in one channel. */
+export class SpatialProfileJob extends ScriptingJob {
+    @observable private resultValue: SpatialProfileResult | null = null;
+    private readonly analysis: AnalysisJobRunner;
+
+    private constructor(
+        id: number,
+        appStore: AppStore,
+        host: AnalysisNeedHost,
+        private readonly frame: FrameStore,
+        private readonly regionId: number,
+        private readonly channel: number,
+        private readonly stokes: StokesChoice,
+        private readonly width: number
+    ) {
+        super(id, "spatialProfile");
+        makeObservable(this);
+        this.analysis = new AnalysisJobRunner(this, appStore, host, frame, "spatial", {fileId: frame.frameInfo.fileId, regionId, coordinate: `${stokes.name ?? ""}x`, statsTypes: [], width});
+    }
+
+    /**
+     * Starts a spatial profile job. The line is as wide as the region sets it in the GUI.
+     *
+     * @throws A `ScriptingError` when the image is not open, when the region is not a line or a
+     *         polyline, when the channel is not the one that the image shows, or when the image has
+     *         no such Stokes parameter.
+     */
+    static start(id: number, appStore: AppStore, host: AnalysisNeedHost, fileId: number, regionId: number, settings: SpatialProfileSettings = {}): SpatialProfileJob {
+        const frame = openFrameOf(appStore, fileId);
+        const region = regionId > RegionId.CURSOR ? frame.getRegion(regionId) : undefined;
+        if (region?.regionType !== CARTA.RegionType.LINE && region?.regionType !== CARTA.RegionType.POLYLINE) {
+            throw new ScriptingError("unsupported_region", `Image ${fileId} has no line or polyline region with the ID ${regionId}`);
+        }
+        const channel = shownChannelOf(frame, settings?.channel, "spatial profiles");
+        const stokes = stokesChoiceOf(frame, settings?.stokes);
+        const job = new SpatialProfileJob(id, appStore, host, frame, regionId, channel, stokes, region.lineRegionSampleWidth);
+        job.analysis.start(
+            appStore.backendService.spatialProfileStream,
+            (data: CARTA.SpatialProfileData) => job.handleData(data),
+            () => (frame.requiredChannel !== channel ? ["the channel of the image changed", "channel_changed"] : undefined)
+        );
+        return job;
+    }
+
+    private handleData(data: CARTA.SpatialProfileData) {
+        if (data.fileId !== this.frame.frameInfo.fileId || data.regionId !== this.regionId || data.channel !== this.channel || !isStokesOf(this.stokes, data.stokes)) {
+            return;
+        }
+        const profile = data.profiles?.find(item => item.coordinate === `${this.stokes.name ?? ""}x`);
+        const values = profile ? ProtobufProcessing.processSpatialProfile(profile).values : null;
+        if (!profile || !values) {
+            return;
+        }
+        const lineAxis = profile.lineAxis;
+        const isOffset = lineAxis?.axisType === CARTA.ProfileAxisType.Offset;
+        const cdelt = lineAxis?.cdelt ?? 1;
+        const crpix = lineAxis?.crpix ?? 0;
+        // As the Spatial Profiler shows it.
+        const x = Array.from(values, (_, index) => (isOffset ? (index - crpix) * cdelt : index * cdelt));
+        runInAction(() => {
+            this.resultValue = {
+                fileId: this.frame.frameInfo.fileId,
+                regionId: this.regionId,
+                channel: this.channel,
+                stokes: this.stokes.name,
+                x,
+                xUnit: lineAxis?.unit ?? "",
+                xType: isOffset ? "Offset" : "Distance",
+                y: Array.from(values, value => finiteOrNull(value)),
+                yUnit: valueUnitOf(this.frame, this.stokes.polarization),
+                width: this.width
+            };
+        });
+        this.end("done");
+    }
+
+    get progress(): number {
+        return this.status === "done" ? 1 : 0;
+    }
+
+    get result(): SpatialProfileResult | null {
+        return this.resultValue;
+    }
+
+    get settings() {
+        return {fileId: this.frame.frameInfo.fileId, regionId: this.regionId, channel: this.channel, stokes: this.stokes.name, width: this.width};
+    }
+
+    cancel() {
+        this.end("cancelled");
+    }
+
+    protected onEnd() {
+        this.analysis.stop();
+    }
+}
+
+/** The settings of a histogram job. */
+export interface HistogramSettings {
+    /** The channel. It must be the channel that the image shows, because the backend computes the histogram of that channel. */
+    channel?: number;
+    /** The Stokes parameter, such as "I" or "Ptotal". The default is the one that the image shows. */
+    stokes?: string;
+    /** The number of bins. The default is the number that the backend chooses. */
+    bins?: number;
+    /** The range of the bins, as [min, max]. The default is the range of the data. */
+    bounds?: number[];
+}
+
+/** What a histogram job returns. */
+export interface HistogramResult {
+    fileId: number;
+    regionId: number;
+    channel: number;
+    stokes: string | null;
+    binWidth: number;
+    firstBinCenter: number;
+    /** The number of pixels in each bin. */
+    bins: number[];
+    mean: number | null;
+    stdDev: number | null;
+    unit: string;
+}
+
+/** A job that gets the histogram of a closed region, or of the whole image (region -1), in one channel. */
+export class HistogramJob extends ScriptingJob {
+    @observable private resultValue: HistogramResult | null = null;
+    @observable private dataProgress = 0;
+    private readonly analysis: AnalysisJobRunner;
+    private readonly need: AnalysisNeed;
+
+    private constructor(
+        id: number,
+        appStore: AppStore,
+        host: AnalysisNeedHost,
+        private readonly frame: FrameStore,
+        private readonly regionId: number,
+        private readonly channel: number,
+        private readonly stokes: StokesChoice,
+        histogram: HistogramNeed
+    ) {
+        super(id, "histogram");
+        makeObservable(this);
+        this.need = {fileId: frame.frameInfo.fileId, regionId, coordinate: stokes.coordinate, statsTypes: [], histogram};
+        this.analysis = new AnalysisJobRunner(this, appStore, host, frame, "histogram", this.need);
+    }
+
+    /**
+     * Starts a histogram job.
+     *
+     * @throws A `ScriptingError` when the image is not open, when the region is not a closed region,
+     *         when the channel is not the one that the image shows, when the image has no such Stokes
+     *         parameter, or when the bins are not valid.
+     */
+    static start(id: number, appStore: AppStore, host: AnalysisNeedHost, fileId: number, regionId: number, settings: HistogramSettings = {}): HistogramJob {
+        const frame = openFrameOf(appStore, fileId);
+        if (regionId !== RegionId.IMAGE && !frame.getRegion(regionId)?.isClosedRegion) {
+            throw new ScriptingError("unsupported_region", `Image ${fileId} has no closed region with the ID ${regionId}`);
+        }
+        const channel = shownChannelOf(frame, settings?.channel, "histograms");
+        const stokes = stokesChoiceOf(frame, settings?.stokes);
+        const bins = settings?.bins;
+        if (bins !== undefined && bins !== null && !(Number.isInteger(bins) && bins >= 1)) {
+            throw new ScriptingError("invalid_settings", "The number of bins must be a whole number of at least 1");
+        }
+        const bounds = settings?.bounds;
+        if (bounds !== undefined && bounds !== null && !(Array.isArray(bounds) && bounds.length === 2 && bounds.every(value => Number.isFinite(value)) && bounds[0] < bounds[1])) {
+            throw new ScriptingError("invalid_settings", "Give the bounds as [min, max], with min below max");
+        }
+        const histogram: HistogramNeed = {numBins: bins ?? null, bounds: bounds ? {min: bounds[0], max: bounds[1]} : null};
+        const job = new HistogramJob(id, appStore, host, frame, regionId, channel, stokes, histogram);
+        job.analysis.start(
+            appStore.backendService.histogramStream,
+            (data: CARTA.RegionHistogramData) => job.handleData(data),
+            () => (frame.requiredChannel !== channel ? ["the channel of the image changed", "channel_changed"] : undefined)
+        );
+        return job;
+    }
+
+    private handleData(data: CARTA.RegionHistogramData) {
+        if (data.fileId !== this.frame.frameInfo.fileId || data.regionId !== this.regionId || data.channel !== this.channel || !isStokesOf(this.stokes, data.stokes)) {
+            return;
+        }
+        if (!isSameHistogram(data.config, this.need, true)) {
+            return;
+        }
+        const progress = data.progress ?? 1;
+        runInAction(() => (this.dataProgress = Math.min(Math.max(progress, 0), 1)));
+        const histogram = data.histograms;
+        if (progress < 1 || !histogram) {
+            return;
+        }
+        runInAction(() => {
+            this.resultValue = {
+                fileId: this.frame.frameInfo.fileId,
+                regionId: this.regionId,
+                channel: this.channel,
+                stokes: this.stokes.name,
+                binWidth: histogram.binWidth ?? 0,
+                firstBinCenter: histogram.firstBinCenter ?? 0,
+                bins: Array.from(histogram.bins ?? [], count => Number(count)),
+                mean: finiteOrNull(histogram.mean),
+                stdDev: finiteOrNull(histogram.stdDev),
+                unit: valueUnitOf(this.frame, this.stokes.polarization)
+            };
+        });
+        this.end("done");
+    }
+
+    get progress(): number {
+        return this.status === "done" ? 1 : this.isRunning ? this.dataProgress : 0;
+    }
+
+    get result(): HistogramResult | null {
+        return this.resultValue;
+    }
+
+    get settings() {
+        const {numBins, bounds} = this.need.histogram ?? {numBins: null, bounds: null};
+        return {fileId: this.frame.frameInfo.fileId, regionId: this.regionId, channel: this.channel, stokes: this.stokes.name, bins: numBins, bounds: bounds ? [bounds.min, bounds.max] : null};
+    }
+
+    cancel() {
+        this.end("cancelled");
+    }
+
+    protected onEnd() {
+        this.analysis.stop();
+    }
+}
+
 /**
  * Asks the backend for the data of an analysis job, and watches what makes the job fail. It adds the
  * need of the job to the requirements of the widgets, and removes it when the job ends.
@@ -374,7 +691,7 @@ class AnalysisJobRunner {
         private readonly appStore: AppStore,
         private readonly host: AnalysisNeedHost,
         private readonly frame: FrameStore,
-        private readonly needKind: "stats" | "spectral",
+        private readonly needKind: AnalysisNeedKind,
         private readonly need: AnalysisNeed
     ) {}
 
