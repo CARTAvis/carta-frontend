@@ -4,6 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
 import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
+import type {Point2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
 import {TileService} from "../../services";
 import {AppStore, type FrameInfo, FrameStore, PreferenceStore} from "../index";
@@ -1440,12 +1441,11 @@ describe("FrameStore conversions between image and world coordinates", () => {
     });
 
     test("getWCSFromImagePos refuses a pixel that is not finite without asking AST", () => {
-        const positions = frameWithWcs().getWCSFromImagePos([
-            {x: NaN, y: 1},
-            {x: 1, y: Infinity}
-        ]);
+        // A scripting client sends null for a position that getImagePosFromWCS could not convert
+        const positions = frameWithWcs().getWCSFromImagePos([{x: NaN, y: 1}, {x: 1, y: Infinity}, {x: null, y: null} as unknown as Point2D]);
 
         expect(positions).toEqual([
+            {x: null, y: null},
             {x: null, y: null},
             {x: null, y: null}
         ]);
@@ -1479,6 +1479,8 @@ describe("FrameStore conversions between image and world coordinates", () => {
             (AST.transformPoint as Mock).mockReturnValue({x: 1, y: 2});
             expect(frame.setCenterWcs("10", "20")).toBe(true);
             expect(frame.center).toEqual({x: 1, y: 2});
+            expect(frame.setOffsetCenterWcs("10", "20")).toBe(true);
+            expect(frame.offsetCenter).toEqual({x: 1, y: 2});
         } finally {
             numbers.setFormatX(NumberFormatType.Degrees);
             numbers.setFormatY(NumberFormatType.Degrees);

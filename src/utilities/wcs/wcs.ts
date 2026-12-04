@@ -412,8 +412,9 @@ export function getTransformedChannelList(srcTransform: AST.FrameSet, destTransf
     return destChannels;
 }
 
+/** Whether a value is not a finite number, or is AST's bad value. A null value, which a scripting client sends for NaN, is bad too. */
 export function isAstBad(value: number) {
-    return !isFinite(value) || value === -Number.MAX_VALUE;
+    return !Number.isFinite(value) || value === -Number.MAX_VALUE;
 }
 
 export function isAstBadPoint(point: Point2D) {

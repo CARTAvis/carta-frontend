@@ -2,6 +2,7 @@ import {type Mock, rs} from "@rstest/core";
 import * as AST from "ast_wrapper";
 
 import {NumberFormatType, SpectralSystem, SpectralType, SpectralUnit, SystemType} from "../../enums";
+import type {Point2D} from "../../models";
 
 rs.mock("ast_wrapper", () => ({
     __esModule: true,
@@ -47,6 +48,7 @@ import {
     getDefaultWcsFormats,
     getPixelValueFromWCS,
     getSwappedDirAxisInfo,
+    isAstBadPoint,
     isAstBadWCSPoint
 } from "./wcs";
 
@@ -221,10 +223,23 @@ describe("getPixelValueFromWCS", () => {
 
     test.each([
         ["the bad value of AST", {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}],
+        ["the bad value of AST for one axis", {x: 12, y: -Number.MAX_VALUE}],
         ["NaN", {x: NaN, y: 34}]
     ])("returns null when AST returns %s, as for a point outside the projection", (_description, point) => {
         (AST.transformPoint as Mock).mockReturnValue(point);
         expect(getPixelValueFromWCS(astTransform, {x: "89", y: "22"})).toBeNull();
+    });
+});
+
+describe("isAstBadPoint", () => {
+    test.each([
+        {description: "a finite point", point: {x: 0, y: -2.5}, isBad: false},
+        {description: "the bad value of AST", point: {x: 1, y: -Number.MAX_VALUE}, isBad: true},
+        {description: "NaN", point: {x: NaN, y: 1}, isBad: true},
+        {description: "null axes, as a scripting client sends for NaN", point: {x: null, y: null}, isBad: true},
+        {description: "no point", point: null, isBad: true}
+    ])("returns $isBad for $description", ({point, isBad}) => {
+        expect(isAstBadPoint(point as unknown as Point2D)).toBe(isBad);
     });
 });
 
