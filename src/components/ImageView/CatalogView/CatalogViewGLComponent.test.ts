@@ -220,10 +220,7 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
         // When all sources have NaN sizes, clicking selects nothing.
         mockProfileStore.setSelectedPointIndices.mockClear();
         majorData = Float32Array.from([NaN, NaN]);
-        runInAction(() => {
-            catalogStore.catalogCounts.set(fileId, 0);
-            catalogStore.catalogCounts.set(fileId, 2);
-        });
+        displayStore.setSizeMap("AllNaN");
         (component as any).onClick({nativeEvent: {offsetX: 10, offsetY: 90}});
         expect(mockProfileStore.setSelectedPointIndices).not.toHaveBeenCalled();
     });

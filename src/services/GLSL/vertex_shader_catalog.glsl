@@ -160,7 +160,9 @@ void main() {
             minorSize = tuneSize(minorSize) * uZoomLevel.y;
         }
 
-        if (!isNaN(minorSize)) {
+        if (uIsAngularSizeMode && isNaN(minorSize)) {
+            hideSource = true;
+        } else {
             v_minorSize = minorSize;
             if (uAreaModeMinor) {
                 v_minorSize = getSquareSideByArea(v_pointSize, v_minorSize);
@@ -168,8 +170,6 @@ void main() {
             if (!hideSource && (!uShowSelectedSource || v_selected == 1.0) && v_pointSize < v_minorSize) {
                 point_size = v_minorSize + v_featherWidth;
             }
-        } else if (uIsAngularSizeMode) {
-            hideSource = true;
         }
     }
 

@@ -390,7 +390,7 @@ export class CatalogDisplayStore {
 
         this.disposers.push(
             reaction(
-                () => this.sizeArray(),
+                () => this.majorSizeTextureData,
                 size => {
                     if (size.length) {
                         CatalogWebGLService.Instance.updateDataTexture(this.catalogFileId, size, CatalogTextureType.Size);
@@ -445,7 +445,7 @@ export class CatalogDisplayStore {
 
         this.disposers.push(
             reaction(
-                () => this.sizeMinorArray(),
+                () => this.minorSizeTextureData,
                 size => {
                     if (size.length) {
                         CatalogWebGLService.Instance.updateDataTexture(this.catalogFileId, size, CatalogTextureType.SizeMinor);
@@ -1330,6 +1330,14 @@ export class CatalogDisplayStore {
     }
 
     sizeArray(): Float32Array {
+        return this.majorSizeTextureData.slice();
+    }
+
+    sizeMinorArray(): Float32Array {
+        return this.minorSizeTextureData.slice();
+    }
+
+    @computed private get majorSizeTextureData(): Float32Array {
         const column = this.sizeMapData;
         if (!this.isSizeMapDisabled && column?.length && this.sizeColumnMin.clipd !== undefined && this.sizeColumnMax.clipd !== undefined) {
             const pointSize = this.pointSizebyType;
@@ -1352,7 +1360,7 @@ export class CatalogDisplayStore {
         return new Float32Array(0);
     }
 
-    sizeMinorArray(): Float32Array {
+    @computed private get minorSizeTextureData(): Float32Array {
         const column = this.sizeMinorMapData;
         if (!this.isSizeMinorMapDisabled && column?.length && this.sizeMinorColumnMin.clipd !== undefined && this.sizeMinorColumnMax.clipd !== undefined) {
             const pointSize = this.minorPointSizebyType;
@@ -1390,7 +1398,7 @@ export class CatalogDisplayStore {
     /**
      * Predicate returning whether the catalog source at the given index is plotted on the image,
      * or undefined when every source is plotted. In angular size mode, sources with non-finite
-     * mapped major (or mapped minor for ellipses) sizes are omitted.
+     * sizes after conversion to pixels are omitted. Ellipses also check their mapped minor size.
      */
     public getPlottedSourcePredicate(): ((index: number) => boolean) | undefined {
         if (!this.isSourceSizeDefined) {
@@ -1399,8 +1407,8 @@ export class CatalogDisplayStore {
         if (this.catalogDisplayMode !== CatalogDisplayMode.WORLD) {
             return undefined;
         }
-        const majorData = this.sizeMapData;
-        const minorData = !this.isSizeMinorMapDisabled && this.catalogShape === CatalogOverlayShape.ELLIPSE_LINED ? this.sizeMinorMapData : undefined;
+        const majorData = this.majorSizeTextureData;
+        const minorData = !this.isSizeMinorMapDisabled && this.catalogShape === CatalogOverlayShape.ELLIPSE_LINED ? this.minorSizeTextureData : undefined;
         return (index: number) => {
             if (!Number.isFinite(majorData[index])) {
                 return false;

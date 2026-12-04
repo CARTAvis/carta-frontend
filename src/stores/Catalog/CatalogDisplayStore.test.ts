@@ -45,12 +45,9 @@ describe("CatalogDisplayStore angular size axis type", () => {
             widgetStore.setSizeMap("size");
             widgetStore.setSizeColumnMin(2, "default");
             widgetStore.setSizeColumnMax(4, "default");
-            calculateCatalogSize.mockClear();
 
-            widgetStore.sizeArray();
             const diameterCall = calculateCatalogSize.mock.calls[calculateCatalogSize.mock.calls.length - 1];
             widgetStore.setCatalogSourceRadiusType("radius");
-            widgetStore.sizeArray();
             const radiusCall = calculateCatalogSize.mock.calls[calculateCatalogSize.mock.calls.length - 1];
 
             expect(diameterCall?.[7]).toBe(1);
@@ -360,20 +357,30 @@ describe("CatalogDisplayStore plotted source predicate", () => {
         expect([0, 1, 2, 3].map(index => nonEllipsePredicate!(index))).toEqual([true, false, false, true]);
     });
 
-    test("filters both non-finite major and minor sizes in WORLD mode for ELLIPSE_LINED", () => {
+    test.each([NaN, Infinity])("filters a minor size of %s alongside non-finite major sizes in WORLD mode", invalidSize => {
+        minorData = Float32Array.from([2, 3, 4, invalidSize]);
         displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
         displayStore.setCatalogShape(CatalogOverlayShape.ELLIPSE_LINED);
         displayStore.setSizeMap("MajorAxis");
         displayStore.setSizeMinorMap("MinorAxis");
-        minorData = Float32Array.from([2, 3, 4, NaN]);
-        majorData = Float32Array.from([4, NaN, Infinity, 6]);
 
         const predicate = displayStore.getPlottedSourcePredicate();
         expect(predicate).toBeDefined();
         expect([0, 1, 2, 3].map(index => predicate!(index))).toEqual([true, false, false, false]);
+    });
 
-        minorData = Float32Array.from([2, 3, 4, Infinity]);
-        const infinityMinorPredicate = displayStore.getPlottedSourcePredicate();
-        expect([0, 1, 2, 3].map(index => infinityMinorPredicate!(index))).toEqual([true, false, false, false]);
+    test.each(["major", "minor"])("filters finite %s sizes that overflow during angular conversion", axis => {
+        majorData = Float32Array.of(0.001, axis === "major" ? 1e38 : 0.001);
+        minorData = Float32Array.of(0.0005, axis === "minor" ? 1e38 : 0.0005);
+        rs.mocked(CARTACompute.CalculateCatalogSize).mockImplementation((column, _min, _max, _sizeMin, _sizeMax, _scaling, _type, factor) => Float32Array.from(column, value => value * factor));
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+        displayStore.setCatalogShape(CatalogOverlayShape.ELLIPSE_LINED);
+        displayStore.setWorldSizeUnit(AngularSizeUnit.DEG);
+        displayStore.setSizeMap("MajorAxis");
+        displayStore.setSizeMinorMap("MinorAxis");
+
+        const predicate = displayStore.getPlottedSourcePredicate()!;
+        expect(predicate(0)).toBe(true);
+        expect(predicate(1)).toBe(false);
     });
 });
