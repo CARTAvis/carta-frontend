@@ -11,55 +11,259 @@ permissions:
   contents: read
 
 jobs:
+  select-runner:
+    runs-on: [self-hosted, X64, Docker]
+    outputs:
+      os: ${{ steps.os.outputs.os }}
+    steps:
+      - id: os
+        shell: bash
+        run: echo "os=${{ runner.os }}" >> "$GITHUB_OUTPUT"
+
   format-check:
-    runs-on: [self-hosted, Linux, X64, Docker]
-    container:
-      image: carta/frontend-format-check
+    needs: select-runner
+    if: needs.select-runner.outputs.os == 'macOS'
+    runs-on: [self-hosted, X64, Docker, macOS]
     steps:
       - uses: actions/checkout@v6
-      - run: prettier --check ./src
+      - name: Check formatting
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            node:26-bookworm-slim \
+            bash -ec '
+              PRETTIER_VERSION=$(node -p '\''require("./package-lock.json").packages["node_modules/prettier"].version'\'')
+              npx --yes "prettier@$PRETTIER_VERSION" --check ./src
+            '
 
   node:
     name: node-v${{ matrix.version }}
-    needs: format-check
+    needs: [select-runner, format-check]
+    if: ${{ always() && needs.select-runner.outputs.os == 'macOS' && needs.format-check.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
-        version: [22, 24]
+        version: [24, 26]
     env:
       NODE_VERSION: ${{ matrix.version }}
       UV_PYTHON: "3.11"
       UV_PYTHON_DOWNLOADS: never
     outputs:
-      node-v22: ${{ steps.result.outputs.node-v22 }}
       node-v24: ${{ steps.result.outputs.node-v24 }}
-      carta-python-v22: ${{ steps.carta-python-result.outputs.carta-python-v22 }}
+      node-v26: ${{ steps.result.outputs.node-v26 }}
       carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
-    runs-on: [self-hosted, Linux, X64, Docker]
-    container:
-      image: carta/frontend-builder
-      options: --security-opt seccomp=unconfined
+      carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
+    runs-on: [self-hosted, X64, Docker, macOS]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           submodules: recursive
 
-      - name: Fix ownership
+      - name: Start build container
+        shell: bash
         run: |
-          chown -R $(id -u):$(id -g) $PWD
+          CONTAINER_NAME="carta-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NODE_VERSION}"
+          echo "CONTAINER_NAME=$CONTAINER_NAME" >> "$GITHUB_ENV"
+
+          docker pull carta/frontend-builder:emsdk-7.0.1
+
+          docker run -d \
+            --name "$CONTAINER_NAME" \
+            --security-opt seccomp=unconfined \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -v "$RUNNER_TEMP:/runner-temp" \
+            -w /src \
+            -e NODE_VERSION \
+            -e UV_PYTHON \
+            -e UV_PYTHON_DOWNLOADS \
+            -e RUNNER_TEMP=/runner-temp \
+            carta/frontend-builder:emsdk-7.0.1 \
+            sleep infinity
+
+            # carta/frontend-builder builds these from CI_dockerfile/Dockerfile, with its Emscripten
+      - name: Use precompiled WASM libraries
+        shell: bash
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            source /emsdk/emsdk_env.sh
+            emcc --version | head -n 1
+
+            cp -a /opt/carta/wasm_libs/built ./wasm_libs/
+
+            mkdir -p ./wasm_libs/zstd/build
+            cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a \
+               ./wasm_libs/zstd/build/
+
+            test -s ./wasm_libs/built/lib/libast.a
+            test -s ./wasm_libs/built/lib/libgsl.a
+            test -s ./wasm_libs/built/lib/libgslcblas.a
+            test -s ./wasm_libs/built/lib/libzfp.a
+            test -s ./wasm_libs/zstd/build/standalone_zstd.a
+          '
+
+      - name: npm install with Node.js ${{ matrix.version }}
+        shell: bash
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            n "$NODE_VERSION"
+            n exec "$NODE_VERSION" node -v
+            n exec "$NODE_VERSION" npm install --no-audit
+          '
+
+      - name: Production build with Node.js ${{ matrix.version }}
+        shell: bash
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            # emsdk_env.sh replaces PATH, so find n before it
+            N="$(command -v n)"
+            source /emsdk/emsdk_env.sh
+            "$N" exec "$NODE_VERSION" node -v
+            "$N" exec "$NODE_VERSION" npm run build
+          '
+
+      - name: Run unit tests
+        shell: bash
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            n exec "$NODE_VERSION" npm test
+          '
+
+      - name: Checkout carta-python
+        if: ${{ !cancelled() }}
+        uses: actions/checkout@v6
+        with:
+          repository: CARTAvis/carta-python
+          ref: dev
+          path: carta-python
+
+      - name: Check uv and Python 3.11 in the builder image
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            uv --version
+            uv python find 3.11
+          '
+
+      - name: Sync Python environment
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          docker exec -w /src/carta-python "$CONTAINER_NAME" \
+            uv sync --locked --no-group dev
+
+      - name: Generate carta-python manifests
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          docker exec -w /src/carta-python "$CONTAINER_NAME" bash -ec '
+            uv run --no-sync python scripts/extract_api.py \
+              --check \
+              --write-manifest \
+              --output "$RUNNER_TEMP/carta-python-api.json"
+
+            uv run --no-sync python scripts/extract_enum.py \
+              --write-manifest \
+              --output "$RUNNER_TEMP/carta-python-enum.json"
+          '
+
+      - name: Check carta-python API manifest
+        id: carta-python-api
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            n exec "$NODE_VERSION" npm run check-python-api \
+              -- --manifest "$RUNNER_TEMP/carta-python-api.json"
+          '
+
+      - name: Check carta-python enum manifest
+        id: carta-python-enum
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          docker exec "$CONTAINER_NAME" bash -ec '
+            n exec "$NODE_VERSION" npm run check-python-enum \
+              -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
+          '
+
+      - name: Record carta-python result
+        id: carta-python-result
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.carta-python-api.outcome }}" = success ] && [ "${{ steps.carta-python-enum.outcome }}" = success ]; then
+            result=success
+          else
+            result=failure
+          fi
+          printf 'carta-python-v%s=%s\n' "$NODE_VERSION" "$result" >> "$GITHUB_OUTPUT"
+
+      - name: Remove build container
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "${CONTAINER_NAME:-}" ]; then
+            docker rm -f "$CONTAINER_NAME"
+          fi
+
+      - name: Record result
+        id: result
+        if: always()
+        run: printf 'node-v%s=%s\n' "$NODE_VERSION" "${{ job.status }}" >> "$GITHUB_OUTPUT"
+        
+  format-check-linux:
+    needs: select-runner
+    if: needs.select-runner.outputs.os == 'Linux'
+    runs-on: [self-hosted, X64, Docker, Linux]
+    container:
+      image: node:26-bookworm-slim
+      options: --user 0:0
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check formatting
+        shell: bash
+        run: |
+          PRETTIER_VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/prettier"].version')
+          npx --yes "prettier@$PRETTIER_VERSION" --check ./src
+
+  node-linux:
+    name: node-v${{ matrix.version }} (Linux)
+    needs: [select-runner, format-check-linux]
+    if: ${{ always() && needs.select-runner.outputs.os == 'Linux' && needs.format-check-linux.result == 'success' }}
+    runs-on: [self-hosted, X64, Docker, Linux]
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [24, 26]
+    container:
+      image: carta/frontend-builder:emsdk-7.0.1
+      options: --user 0:0 --security-opt seccomp=unconfined
+    env:
+      NODE_VERSION: ${{ matrix.version }}
+      UV_PYTHON: "3.11"
+      UV_PYTHON_DOWNLOADS: never
+    outputs:
+      node-v24: ${{ steps.result.outputs.node-v24 }}
+      node-v26: ${{ steps.result.outputs.node-v26 }}
+      carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
+      carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
 
       - name: Use precompiled WASM libraries
         shell: bash
         run: |
-          set -e
-
+          source /emsdk/emsdk_env.sh
+          emcc --version | head -n 1
           cp -a /opt/carta/wasm_libs/built ./wasm_libs/
-
           mkdir -p ./wasm_libs/zstd/build
-          cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a \
-             ./wasm_libs/zstd/build/
-
+          cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a ./wasm_libs/zstd/build/
           test -s ./wasm_libs/built/lib/libast.a
           test -s ./wasm_libs/built/lib/libgsl.a
           test -s ./wasm_libs/built/lib/libgslcblas.a
@@ -71,20 +275,19 @@ jobs:
         run: |
           n "$NODE_VERSION"
           n exec "$NODE_VERSION" node -v
-          n exec "$NODE_VERSION" npm install
+          n exec "$NODE_VERSION" npm install --no-audit
 
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
         run: |
+          N="$(command -v n)"
           source /emsdk/emsdk_env.sh
-          export PATH="$(dirname "$(find /usr/local/n/versions/node -path "*/$NODE_VERSION.*/bin/node" -print -quit)"):$PATH"
-          node -v
-          npm run build
+          "$N" exec "$NODE_VERSION" node -v
+          "$N" exec "$NODE_VERSION" npm run build
 
       - name: Run unit tests
         shell: bash
-        run: |
-          n exec "$NODE_VERSION" npm test
+        run: n exec "$NODE_VERSION" npm test
 
       - name: Checkout carta-python
         if: ${{ !cancelled() }}
@@ -104,19 +307,18 @@ jobs:
       - name: Sync Python environment
         if: ${{ !cancelled() }}
         working-directory: carta-python
+        shell: bash
         run: uv sync --locked --no-group dev
 
       - name: Generate carta-python manifests
         if: ${{ !cancelled() }}
         working-directory: carta-python
+        shell: bash
         run: |
           uv run --no-sync python scripts/extract_api.py \
-            --check \
-            --write-manifest \
-            --output "$RUNNER_TEMP/carta-python-api.json"
+            --check --write-manifest --output "$RUNNER_TEMP/carta-python-api.json"
           uv run --no-sync python scripts/extract_enum.py \
-            --write-manifest \
-            --output "$RUNNER_TEMP/carta-python-enum.json"
+            --write-manifest --output "$RUNNER_TEMP/carta-python-enum.json"
 
       - name: Check carta-python API manifest
         id: carta-python-api
@@ -145,12 +347,13 @@ jobs:
       - name: Record result
         id: result
         if: always()
+        shell: bash
         run: printf 'node-v%s=%s\n' "$NODE_VERSION" "${{ job.status }}" >> "$GITHUB_OUTPUT"
 
   summary:
     name: Summarize CI results
     runs-on: ubuntu-latest
-    needs: [format-check, node]
+    needs: [select-runner, format-check, node, format-check-linux, node-linux]
     if: always()
     steps:
       - name: Write job summary
@@ -158,9 +361,10 @@ jobs:
           cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           | Check | Result |
           | --- | --- |
-          | Formatting | ${{ needs.format-check.result }} |
-          | Node.js 22 | ${{ needs.node.outputs.node-v22 || 'unavailable' }} |
-          | Node.js 24 | ${{ needs.node.outputs.node-v24 || 'unavailable' }} |
-          | carta-python (Node.js 22) | ${{ needs.node.outputs.carta-python-v22 || 'unavailable' }} |
-          | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || 'unavailable' }} |
+          | Runner OS | ${{ needs.select-runner.outputs.os || 'unavailable' }} |
+          | Formatting | ${{ needs.select-runner.outputs.os == 'Linux' && needs.format-check-linux.result || needs.format-check.result }} |
+          | Node.js 24 | ${{ needs.select-runner.outputs.os == 'Linux' && needs.node-linux.outputs.node-v24 || needs.node.outputs.node-v24 || 'unavailable' }} |
+          | Node.js 26 | ${{ needs.select-runner.outputs.os == 'Linux' && needs.node-linux.outputs.node-v26 || needs.node.outputs.node-v26 || 'unavailable' }} |
+          | carta-python (Node.js 24) | ${{ needs.select-runner.outputs.os == 'Linux' && needs.node-linux.outputs.carta-python-v24 || needs.node.outputs.carta-python-v24 || 'unavailable' }} |
+          | carta-python (Node.js 26) | ${{ needs.select-runner.outputs.os == 'Linux' && needs.node-linux.outputs.carta-python-v26 || needs.node.outputs.carta-python-v26 || 'unavailable' }} |
           EOF

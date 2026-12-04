@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import {rs} from "@rstest/core";
 import {render, waitFor} from "@testing-library/react";
 import type {ColorResult} from "@uiw/react-color";
