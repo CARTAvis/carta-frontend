@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   format-check:
-    runs-on: [self-hosted, Linux, X64, Docker]
+    runs-on: [self-hosted, X64, Docker]
     container:
       image: node:26-bookworm-slim
     steps:
@@ -40,7 +40,7 @@ jobs:
       node-v26: ${{ steps.result.outputs.node-v26 }}
       carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
       carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
-    runs-on: [self-hosted, Linux, X64, Docker]
+    runs-on: [self-hosted, X64, Docker]
     container:
       image: carta/frontend-builder
       options: --security-opt seccomp=unconfined

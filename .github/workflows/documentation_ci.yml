@@ -15,7 +15,7 @@ jobs:
   format-check-doc:
     name: Check formatting of the documentation website
     if: github.event_name == 'merge_group'
-    runs-on: [self-hosted, Linux, X64, Docker]
+    runs-on: [self-hosted, X64, Docker]
     container:
       image: node:26-bookworm-slim
     defaults:
