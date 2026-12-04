@@ -4,7 +4,7 @@ import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
 
 import {canvasToTransformedImagePos} from "components/ImageView/RegionView/shared";
-import {CatalogOverlayShape, CatalogTextureType, ImageViewLayer} from "enums";
+import {CatalogDisplayMode, CatalogOverlayShape, CatalogTextureType, ImageViewLayer} from "enums";
 import {CatalogWebGLService} from "services";
 import {AppStore, CatalogStore, WidgetsStore} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -260,10 +260,15 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
                 this.gl.uniform1f(shaderUniforms.PixelRatio, frameAspectRatio);
 
                 // size
+                const isAngularSizeMode = catalogDisplayStore.catalogDisplayMode === CatalogDisplayMode.WORLD;
                 this.gl.uniform1i(shaderUniforms.SizeMajorMapEnabled, 0);
                 this.gl.uniform1i(shaderUniforms.AreaMode, catalogDisplayStore.isSizeAreaMode ? 1 : 0);
                 const sizeTexture = this.catalogWebGLService.getDataTexture(fileId, CatalogTextureType.Size);
                 this.gl.uniform1i(shaderUniforms.IsImagePixelSize, catalogDisplayStore.isImagePixelSize ? 1 : 0);
+                this.gl.uniform1i(shaderUniforms.IsAngularSizeMode, isAngularSizeMode ? 1 : 0);
+                if (isAngularSizeMode && !sizeTexture) {
+                    return;
+                }
                 if (!catalogDisplayStore.isSizeMapDisabled && sizeTexture) {
                     this.gl.uniform1i(shaderUniforms.SizeMajorMapEnabled, 1);
                     this.gl.activeTexture(GL2.TEXTURE3);
@@ -306,6 +311,9 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
                 this.gl.uniform1i(shaderUniforms.SizeMinorMapEnabled, 0);
                 this.gl.uniform1i(shaderUniforms.AreaModeMinor, catalogDisplayStore.isSizeMinorAreaMode ? 1 : 0);
                 const sizeMinorTexture = this.catalogWebGLService.getDataTexture(fileId, CatalogTextureType.SizeMinor);
+                if (isAngularSizeMode && !catalogDisplayStore.isSizeMinorMapDisabled && catalogDisplayStore.catalogShape === CatalogOverlayShape.ELLIPSE_LINED && !sizeMinorTexture) {
+                    return;
+                }
                 if (!catalogDisplayStore.isSizeMinorMapDisabled && sizeMinorTexture && catalogDisplayStore.catalogShape === CatalogOverlayShape.ELLIPSE_LINED) {
                     this.gl.uniform1i(shaderUniforms.SizeMinorMapEnabled, 1);
                     this.gl.activeTexture(GL2.TEXTURE7);
@@ -361,16 +369,20 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
         const catalogStore = CatalogStore.Instance;
 
         const selectedPoint: {fileId: number | undefined; minIndex: number | undefined; minDistanceSquared: number} = {fileId: undefined, minIndex: undefined, minDistanceSquared: Number.MAX_VALUE};
-        catalogStore.catalogGLData?.forEach((catalog, fileId) => {
+        catalogStore.visibleCatalogFiles.get(this.props.frame)?.forEach(fileId => {
+            const catalog = catalogStore.catalogGLData.get(fileId);
+            const count = catalogStore.catalogCounts.get(fileId);
             const frame = AppStore.Instance.getFrame(catalogStore.getFrameIdByCatalogId(fileId));
-            if (!frame) {
+            if (!catalog || !count || !frame) {
                 return;
             }
-            if (!catalogStore.getCatalogDisplayStore(fileId)?.isSourceSizeDefined) {
+            const catalogDisplayStore = catalogStore.getCatalogDisplayStore(fileId);
+            if (!catalogDisplayStore?.isSourceSizeDefined) {
                 return;
             }
             const cursorPosImageSpace = canvasToTransformedImagePos(clickEvent.offsetX, clickEvent.offsetY, frame, frame.renderWidth, frame.renderHeight);
-            const closestPoint = closestCatalogIndexToCursor(cursorPosImageSpace, catalog.x, catalog.y);
+            const zoomLevelY = (frame.spatialReference ?? frame).effectiveZoomLevel?.y;
+            const closestPoint = closestCatalogIndexToCursor(cursorPosImageSpace, catalog.x.subarray(0, count), catalog.y.subarray(0, count), catalogDisplayStore.getPlottedSourcePredicate(zoomLevelY));
             if (closestPoint.minDistanceSquared < selectedPoint.minDistanceSquared) {
                 selectedPoint.minIndex = closestPoint.minIndex;
                 selectedPoint.minDistanceSquared = closestPoint.minDistanceSquared;
