@@ -71,13 +71,12 @@ jobs:
         run: |
           n "$NODE_VERSION"
           n exec "$NODE_VERSION" node -v
-          n exec "$NODE_VERSION" npm install
+          n exec "$NODE_VERSION" npm install --no-audit
 
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
         run: |
           source /emsdk/emsdk_env.sh
-          export PATH="$(dirname "$(find /usr/local/n/versions/node -path "*/$NODE_VERSION.*/bin/node" -print -quit)"):$PATH"
           node -v
           npm run build
 
