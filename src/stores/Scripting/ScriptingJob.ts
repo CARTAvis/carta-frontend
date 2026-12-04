@@ -36,6 +36,7 @@ export type ScriptingErrorCode =
     | "file_exists"
     | "unsupported_image"
     | "offline"
+    | "fit_failed"
     | "request_failed";
 
 /**
