@@ -76,8 +76,9 @@ export class AlertStore {
         // headless browser that a script drives, do not open a dialog that nobody closes. Answer a
         // question with No.
         const log = NoticeLog.Instance;
-        // Most alerts report a problem, so an alert is a warning unless its icon says error
-        const level: NoticeLevel = alert.icon === "error" ? "error" : "warning";
+        // An alert that only tells reports a failure or a refusal, such as a file that cannot be
+        // loaded. An alert that asks a question warns about what an action changes.
+        const level: NoticeLevel = alert.deferred ? "warning" : "error";
         log.add("alert", level, alert.text, log.areAlertsShown);
         if (!log.areAlertsShown) {
             alert.deferred?.resolve(false);

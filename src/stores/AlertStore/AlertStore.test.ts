@@ -91,7 +91,7 @@ describe("AlertStore", () => {
         }
         expect(log.since(before).map(notice => [notice.kind, notice.level, notice.text, notice.isShown])).toEqual([
             ["alert", "error", "Visible alert", true],
-            ["alert", "warning", "Hidden alert", false],
+            ["alert", "error", "Hidden alert", false],
             ["alert", "warning", "Continue?", false]
         ]);
     });
