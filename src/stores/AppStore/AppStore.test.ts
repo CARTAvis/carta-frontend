@@ -803,7 +803,7 @@ describe("AppStore.saveWorkspace", () => {
 
     test("refuses to save while a script job still makes images, after another load has cleared the shared loading flag", async () => {
         // A job that waits for the region data has not started to load a file yet.
-        rs.spyOn(appStore.imageGenerationJobs, "hasRunningJobs").mockReturnValue(true);
+        rs.spyOn(appStore.scripting, "hasRunningImageJobs").mockReturnValue(true);
         const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
 
         await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);

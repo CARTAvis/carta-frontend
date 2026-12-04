@@ -1,0 +1,272 @@
+import {type CARTA} from "carta-protobuf";
+
+import {type AppStore} from "stores";
+import {type FrameStore} from "stores/Frame";
+
+import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
+import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {ScriptingError, type ScriptingJob, type ScriptingJobState} from "./ScriptingJob";
+
+/** The options of every `start...` method. */
+export interface JobStartOptions {
+    /**
+     * How long to wait for the job, in milliseconds, before returning. A job that ends within this time
+     * returns its result at once. The default is 0, and the most is 10 seconds.
+     */
+    waitMs?: number;
+}
+
+/** What `describe` says about one method. */
+interface MethodDescription {
+    params: string[];
+    /** Whether the method starts a job. */
+    job: boolean;
+}
+
+/** The longest that a `start...` method waits for its job. */
+const MAX_WAIT_MS = 10000;
+
+/** How many ended jobs are kept before the oldest are removed. */
+const MAX_ENDED_JOBS = 100;
+
+/**
+ * The interface that scripts use, such as carta-python. It is reached as `AppStore.scripting`.
+ *
+ * Every method takes and returns plain JSON. Errors are thrown as `ScriptingError`, whose message
+ * starts with a code in brackets. Work that can take long runs as a job: a `start...` method returns
+ * the job, and `getJob` tells its status, progress and result.
+ *
+ * Analysis jobs add what they need to the backend requirements of the widgets, and remove it when
+ * they end. They do not need an open widget, and they do not change the widgets.
+ */
+export class ScriptingStore implements AnalysisNeedHost {
+    /**
+     * The version of this interface. Adding a method does not change it. Changing or removing a method
+     * does.
+     */
+    readonly apiVersion = 1;
+
+    private nextId = 1;
+    private readonly jobs = new Map<number, ScriptingJob>();
+    private readonly needs = {stats: new Set<AnalysisNeed>(), spectral: new Set<AnalysisNeed>()};
+    private readonly generation: ImageGenerationJobs;
+
+    constructor(private readonly appStore: AppStore) {
+        this.generation = new ImageGenerationJobs(
+            appStore,
+            () => this.nextId++,
+            job => this.add(job),
+            () => this.jobs.values()
+        );
+    }
+
+    /** Returns the version of this interface and its methods. */
+    describe = (): {apiVersion: number; methods: Record<string, MethodDescription>} => {
+        return {apiVersion: this.apiVersion, methods: ScriptingStore.Methods};
+    };
+
+    /**
+     * Starts a job that makes moment images of the image with the file ID `fileId`.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startMoments = (fileId: number, settings: MomentJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.generation.startMoments(fileId, settings), options);
+    };
+
+    /**
+     * Starts a job that makes a PV image of the image with the file ID `fileId`.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startPv = (fileId: number, settings: PvJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.generation.startPv(fileId, settings), options);
+    };
+
+    /**
+     * Starts a job that gets the statistics of a region in the channel that the image shows. Region
+     * -1 is the whole image.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startRegionStatistics = (fileId: number, regionId: number, settings?: RegionStatisticsSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(RegionStatisticsJob.start(this.nextId++, this.appStore, this, fileId, regionId, settings)), options);
+    };
+
+    /**
+     * Starts a job that gets the spectral profile of a point or a closed region.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startSpectralProfile = (fileId: number, regionId: number, settings?: SpectralProfileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(SpectralProfileJob.start(this.nextId++, this.appStore, this, fileId, regionId, settings)), options);
+    };
+
+    /**
+     * Returns the status, progress and result of a job.
+     *
+     * @throws A `ScriptingError` when there is no job with the ID `jobId`.
+     */
+    getJob = (jobId: number): ScriptingJobState => {
+        return this.jobOf(jobId).state;
+    };
+
+    /**
+     * Cancels a running job and undoes what it asked the backend for. Images that the backend still
+     * makes for a moment or PV job are closed without being shown. Does nothing when the job has
+     * ended.
+     *
+     * @throws A `ScriptingError` when there is no job with the ID `jobId`.
+     */
+    cancelJob = (jobId: number): void => {
+        this.jobOf(jobId).cancel();
+    };
+
+    /**
+     * Removes an ended job and its result.
+     *
+     * @throws A `ScriptingError` when there is no job with the ID `jobId`, or when the job is running.
+     */
+    deleteJob = (jobId: number): void => {
+        const job = this.jobOf(jobId);
+        if (job.isRunning) {
+            throw new ScriptingError("job_running", `Job ${jobId} is running. Cancel it first`);
+        }
+        this.jobs.delete(jobId);
+    };
+
+    /** Cancels the moment job of the image `frame` when the job still waits for the region data. */
+    cancelWaitingMomentJob = (frame: FrameStore): void => {
+        this.generation.cancelWaitingMomentJob(frame);
+    };
+
+    /** Returns whether a moment or PV job is running. Such a job adds images to the session later. */
+    hasRunningImageJobs(): boolean {
+        return this.generation.hasRunningJobs();
+    }
+
+    addNeed(kind: "stats" | "spectral", need: AnalysisNeed) {
+        const current = kind === "stats" ? this.appStore.statsRequirementsOf(need.fileId, need.regionId) : this.appStore.spectralRequirementsOf(need.fileId, need.regionId);
+        const configs = (kind === "stats" ? (current as CARTA.SetStatsRequirements | undefined)?.statsConfigs : (current as CARTA.SetSpectralRequirements | undefined)?.spectralProfiles) ?? [];
+        const isCovered = configs.some(config => config.coordinate === need.coordinate && need.statsTypes.every(type => config.statsTypes?.includes(type)));
+        this.needs[kind].add(need);
+        this.appStore.recalculateRequirements();
+        // The requirements did not change, so the backend sends nothing new. Send them again, so that
+        // the job gets the data that the backend has now.
+        if (isCovered) {
+            if (kind === "stats") {
+                const requirements = this.appStore.statsRequirementsOf(need.fileId, need.regionId);
+                if (requirements) {
+                    this.appStore.backendService.setStatsRequirements(requirements);
+                }
+            } else {
+                const requirements = this.appStore.spectralRequirementsOf(need.fileId, need.regionId);
+                if (requirements) {
+                    this.appStore.backendService.setSpectralRequirements(requirements);
+                }
+            }
+        }
+    }
+
+    removeNeed(kind: "stats" | "spectral", need: AnalysisNeed) {
+        if (this.needs[kind].delete(need)) {
+            this.appStore.recalculateRequirements();
+        }
+    }
+
+    /** Adds the needs of the running statistics jobs to the requirements of the widgets. */
+    addStatsNeedsTo(requirements: Map<number, Map<number, CARTA.SetStatsRequirements>>) {
+        for (const need of this.needs.stats) {
+            const regionRequirements = ScriptingStore.regionRequirementsOf(requirements, need, () => ({fileId: need.fileId, regionId: need.regionId, statsConfigs: []}) as unknown as CARTA.SetStatsRequirements);
+            regionRequirements.statsConfigs = ScriptingStore.mergedConfigs(regionRequirements.statsConfigs ?? [], need);
+        }
+    }
+
+    /** Adds the needs of the running spectral profile jobs to the requirements of the widgets. */
+    addSpectralNeedsTo(requirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>) {
+        for (const need of this.needs.spectral) {
+            const regionRequirements = ScriptingStore.regionRequirementsOf(requirements, need, () => ({fileId: need.fileId, regionId: need.regionId, spectralProfiles: []}) as unknown as CARTA.SetSpectralRequirements);
+            regionRequirements.spectralProfiles = ScriptingStore.mergedConfigs(regionRequirements.spectralProfiles ?? [], need);
+        }
+    }
+
+    private static regionRequirementsOf<T>(requirements: Map<number, Map<number, T>>, need: AnalysisNeed, create: () => T): T {
+        let frameRequirements = requirements.get(need.fileId);
+        if (!frameRequirements) {
+            frameRequirements = new Map<number, T>();
+            requirements.set(need.fileId, frameRequirements);
+        }
+        let regionRequirements = frameRequirements.get(need.regionId);
+        if (!regionRequirements) {
+            regionRequirements = create();
+            frameRequirements.set(need.regionId, regionRequirements);
+        }
+        return regionRequirements;
+    }
+
+    /**
+     * Returns the configs with the statistics of `need` added. Makes new arrays, because the widgets
+     * can share their arrays, such as `AppStore.DEFAULT_STATS_TYPES`.
+     */
+    private static mergedConfigs<T extends {coordinate?: string | null; statsTypes?: CARTA.StatsType[] | null}>(configs: T[], need: AnalysisNeed): T[] {
+        const merged = configs.map(config => ({...config}));
+        const config = merged.find(item => item.coordinate === need.coordinate);
+        if (config) {
+            const types = [...(config.statsTypes ?? [])];
+            need.statsTypes.forEach(type => {
+                if (!types.includes(type)) {
+                    types.push(type);
+                }
+            });
+            config.statsTypes = types;
+        } else {
+            merged.push({coordinate: need.coordinate, statsTypes: [...need.statsTypes]} as T);
+        }
+        return merged;
+    }
+
+    private add<T extends ScriptingJob>(job: T): T {
+        this.jobs.set(job.id, job);
+        this.removeOldJobs();
+        return job;
+    }
+
+    /** Removes the oldest ended jobs when more than `MAX_ENDED_JOBS` have ended. */
+    private removeOldJobs() {
+        const ended = Array.from(this.jobs.values()).filter(job => !job.isRunning);
+        for (const job of ended.slice(0, Math.max(ended.length - MAX_ENDED_JOBS, 0))) {
+            this.jobs.delete(job.id);
+        }
+    }
+
+    private jobOf(jobId: number): ScriptingJob {
+        const job = this.jobs.get(jobId);
+        if (!job) {
+            throw new ScriptingError("unknown_job", `There is no job with the ID ${jobId}`);
+        }
+        return job;
+    }
+
+    /** Waits for a job for at most `options.waitMs`, and returns what a script reads about it. */
+    private async waitFor(job: ScriptingJob, options?: JobStartOptions): Promise<ScriptingJobState> {
+        const waitMs = Math.min(Math.max(Number(options?.waitMs) || 0, 0), MAX_WAIT_MS);
+        if (waitMs > 0 && job.isRunning) {
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            await Promise.race([job.ended, new Promise<void>(resolve => (timer = setTimeout(resolve, waitMs)))]);
+            clearTimeout(timer);
+        }
+        return job.state;
+    }
+
+    /** The methods that `describe` lists. */
+    private static readonly Methods: Record<string, MethodDescription> = {
+        describe: {params: [], job: false},
+        startMoments: {params: ["fileId", "settings", "options"], job: true},
+        startPv: {params: ["fileId", "settings", "options"], job: true},
+        startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        getJob: {params: ["jobId"], job: false},
+        cancelJob: {params: ["jobId"], job: false},
+        deleteJob: {params: ["jobId"], job: false}
+    };
+}

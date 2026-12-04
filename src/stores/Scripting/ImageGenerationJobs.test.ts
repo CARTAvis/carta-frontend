@@ -6,9 +6,10 @@ import {Subject} from "rxjs";
 import {ConnectionStatus, RegionId, SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {BackendService} from "services";
 import {type AppStore} from "stores";
-import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {ImageRequestCancelledError, PV_DEFAULT_WIDTH} from "stores/ImageGeneration/ImageGenerationRequests";
 import {PreferenceStore} from "stores/PreferenceStore/PreferenceStore";
+import {ImageGenerationJobs} from "stores/Scripting/ImageGenerationJobs";
+import {ScriptingStore} from "stores/Scripting/ScriptingStore";
 
 /** A promise that the test settles by hand. */
 function deferred<T>() {
@@ -134,12 +135,25 @@ function createSession() {
         })
     };
     rs.spyOn(BackendService, "Instance", "get").mockReturnValue(backend as never);
-    const store = new ImageGenerationJobStore(appStore as unknown as AppStore);
+    const scripting = new ScriptingStore(appStore as unknown as AppStore);
+    // Starts jobs through the runner, which returns the job at once, and reads them through `ScriptingStore`.
+    const generation = (scripting as unknown as {generation: ImageGenerationJobs}).generation;
+    const store = {
+        startMoments: (fileId: number, settings: Parameters<ImageGenerationJobs["startMoments"]>[1]) => generation.startMoments(fileId, settings).id,
+        startPv: (fileId: number, settings: Parameters<ImageGenerationJobs["startPv"]>[1]) => generation.startPv(fileId, settings).id,
+        getJob: (jobId: number) => {
+            const state = scripting.getJob(jobId) as ReturnType<ScriptingStore["getJob"]> & {result: {images: unknown[]; isImageBusy: boolean}; settings: {fileId: number}};
+            return {...state, fileId: state.settings.fileId, images: state.result.images, isImageBusy: state.result.isImageBusy, error: state.error ?? undefined, request: state.settings};
+        },
+        cancelJob: scripting.cancelJob,
+        cancelWaitingMomentJob: scripting.cancelWaitingMomentJob,
+        hasRunningJobs: () => scripting.hasRunningImageJobs()
+    };
     const madeImage = (fileId: number, moment?: CARTA.Moment) => ({frameInfo: {fileId}, generation: {moment}});
     return {store, appStore, state, frame, regions, moments, pv, backend, madeImage};
 }
 
-describe("ImageGenerationJobStore", () => {
+describe("ImageGenerationJobs", () => {
     afterEach(() => {
         rs.restoreAllMocks();
     });
@@ -179,7 +193,7 @@ describe("ImageGenerationJobStore", () => {
         test("need the pixel range of a mask, and make no job without it", () => {
             const {store, appStore} = createSession();
             expect(() => store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], mask: CARTA.MomentMask.Include})).toThrow("Give the pixel range of the mask");
-            expect(() => store.getJob(1)).toThrow("There is no image generation job with the ID 1");
+            expect(() => store.getJob(1)).toThrow("[unknown_job] There is no job with the ID 1");
             expect(appStore.requestMoment).not.toHaveBeenCalled();
         });
 
@@ -378,7 +392,7 @@ describe("ImageGenerationJobStore", () => {
             const given = [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM];
             const jobId = store.startMoments(1, {moments: given});
             given.push(CARTA.Moment.MAX_OF_THE_SPECTRUM);
-            const expected = {regionId: RegionId.IMAGE, moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], channelRange: {min: 0, max: 9}, mask: CARTA.MomentMask.None, pixelRange: {min: 0, max: 0}, keep: false};
+            const expected = {fileId: 1, regionId: RegionId.IMAGE, moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], channelRange: {min: 0, max: 9}, mask: CARTA.MomentMask.None, pixelRange: {min: 0, max: 0}, keep: false};
             expect(store.getJob(jobId).request).toEqual(expected);
             moments.resolve([madeImage(11, CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM)]);
             await settle();
@@ -387,7 +401,7 @@ describe("ImageGenerationJobStore", () => {
 
             const settings = {moments: [CARTA.Moment.MEAN_OF_THE_SPECTRUM], regionId: CLOSED_REGION, channels: {min: 7, max: 3}, mask: CARTA.MomentMask.Include, pixelRange: {min: 2, max: 0.5}, keep: false};
             const cancelledJob = store.startMoments(1, settings);
-            const expectedCancelled = {regionId: CLOSED_REGION, moments: [CARTA.Moment.MEAN_OF_THE_SPECTRUM], channelRange: {min: 3, max: 7}, mask: CARTA.MomentMask.Include, pixelRange: {min: 0.5, max: 2}, keep: false};
+            const expectedCancelled = {fileId: 1, regionId: CLOSED_REGION, moments: [CARTA.Moment.MEAN_OF_THE_SPECTRUM], channelRange: {min: 3, max: 7}, mask: CARTA.MomentMask.Include, pixelRange: {min: 0.5, max: 2}, keep: false};
             expect(store.getJob(cancelledJob).request).toEqual(expectedCancelled);
             store.cancelJob(cancelledJob);
             const state = store.getJob(cancelledJob);
@@ -414,14 +428,14 @@ describe("ImageGenerationJobStore", () => {
             expect(() => store.startMoments(1, {moments: []})).toThrow("The moment settings are not valid");
             expect(() => store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], channels: {min: 0, max: 10}})).toThrow("The channels must be from 0 to 9");
             expect(() => store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], channels: {min: 0, max: 2}, spectralRange: {min: 0, max: 2}})).toThrow("Give either channels or a spectral range, not both");
-            expect(() => store.getJob(9)).toThrow("There is no image generation job with the ID 9");
+            expect(() => store.getJob(9)).toThrow("[unknown_job] There is no job with the ID 9");
         });
 
         test("refuse an image with one channel, and make no job", () => {
             const {store, appStore, frame} = createSession();
             runInAction(() => (frame.numChannels = 1));
             expect(() => store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]})).toThrow("The image has only one channel");
-            expect(() => store.getJob(1)).toThrow("There is no image generation job with the ID 1");
+            expect(() => store.getJob(1)).toThrow("[unknown_job] There is no job with the ID 1");
             expect(store.hasRunningJobs()).toBe(false);
             expect(frame.setIsRequestingMoments).not.toHaveBeenCalled();
             expect(appStore.requestMoment).not.toHaveBeenCalled();
@@ -431,39 +445,39 @@ describe("ImageGenerationJobStore", () => {
     describe("the channel range", () => {
         test("is given as channel indices, with the smaller index first", () => {
             const {frame} = createSession();
-            expect(ImageGenerationJobStore.channelRangeOf(frame as never, {channels: {min: 7, max: 2}})).toEqual({min: 2, max: 7});
-            expect(ImageGenerationJobStore.channelRangeOf(frame as never, {})).toBeUndefined();
+            expect(ImageGenerationJobs.channelRangeOf(frame as never, {channels: {min: 7, max: 2}})).toEqual({min: 2, max: 7});
+            expect(ImageGenerationJobs.channelRangeOf(frame as never, {})).toBeUndefined();
         });
 
         test("is converted from spectral values in the given coordinate, or in the coordinate the image shows", () => {
             const {frame} = createSession();
-            expect(ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: 8.2, max: 3.4, type: SpectralType.VRAD, system: SpectralSystem.BARY}})).toEqual({min: 3, max: 8});
+            expect(ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: 8.2, max: 3.4, type: SpectralType.VRAD, system: SpectralSystem.BARY}})).toEqual({min: 3, max: 8});
             expect(frame.findChannelPositionInCoordinate).toHaveBeenCalledWith(8.2, SpectralType.VRAD, SpectralUnit.KMS, SpectralSystem.BARY);
 
-            ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2}});
+            ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2}});
             expect(frame.findChannelPositionInCoordinate).toHaveBeenLastCalledWith(2, SpectralType.FREQ, SpectralUnit.GHZ, SpectralSystem.LSRK);
         });
 
         test("refuses spectral values that cannot be converted to channels", () => {
             const {frame} = createSession();
             frame.findChannelPositionInCoordinate.mockReturnValue(undefined);
-            expect(() => ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2}})).toThrow("The spectral range cannot be converted to channels");
+            expect(() => ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2}})).toThrow("The spectral range cannot be converted to channels");
         });
 
         test("uses the channels that a spectral range covers, and refuses a range outside the channels", () => {
             const {frame} = createSession();
-            expect(ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: -20, max: 4.4}})).toEqual({min: 0, max: 4});
-            expect(ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: -3, max: 30}})).toEqual({min: 0, max: 9});
-            expect(ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: 9.4, max: 12}})).toEqual({min: 9, max: 9});
-            expect(() => ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: 12, max: 9.6}})).toThrow("The spectral range is outside the channels of the image, which are from 0 to 9");
-            expect(() => ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: -5, max: -1}})).toThrow("outside the channels");
+            expect(ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: -20, max: 4.4}})).toEqual({min: 0, max: 4});
+            expect(ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: -3, max: 30}})).toEqual({min: 0, max: 9});
+            expect(ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: 9.4, max: 12}})).toEqual({min: 9, max: 9});
+            expect(() => ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: 12, max: 9.6}})).toThrow("The spectral range is outside the channels of the image, which are from 0 to 9");
+            expect(() => ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: -5, max: -1}})).toThrow("outside the channels");
         });
 
         test("refuses a coordinate that the image does not support", () => {
             const {frame} = createSession();
-            expect(() => ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2, type: SpectralType.WAVE}})).toThrow("The image does not support the spectral type WAVE");
-            expect(() => ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2, unit: SpectralUnit.KMS}})).toThrow("The image does not support the spectral type FREQ with the unit km/s");
-            expect(() => ImageGenerationJobStore.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2, system: SpectralSystem.TOPO}})).toThrow("The image does not support the spectral system TOPOCENT");
+            expect(() => ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2, type: SpectralType.WAVE}})).toThrow("The image does not support the spectral type WAVE");
+            expect(() => ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2, unit: SpectralUnit.KMS}})).toThrow("The image does not support the spectral type FREQ with the unit km/s");
+            expect(() => ImageGenerationJobs.channelRangeOf(frame as never, {spectralRange: {min: 1, max: 2, system: SpectralSystem.TOPO}})).toThrow("The image does not support the spectral system TOPOCENT");
         });
     });
 
@@ -512,7 +526,7 @@ describe("ImageGenerationJobStore", () => {
                 {x: 9.8, y: 10.3}
             ];
             expect(() => store.startPv(1, {regionId: LINE_REGION})).toThrow("The line starts and ends in the same pixel");
-            expect(() => store.getJob(1)).toThrow("There is no image generation job with the ID 1");
+            expect(() => store.getJob(1)).toThrow("[unknown_job] There is no job with the ID 1");
             expect(frame.setIsRequestingPV).not.toHaveBeenCalled();
             expect(appStore.requestPV).not.toHaveBeenCalled();
         });
@@ -539,7 +553,7 @@ describe("ImageGenerationJobStore", () => {
             rs.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({isPVAxesOrderReverse: true} as unknown as PreferenceStore);
             const {store, pv} = createSession();
             const wholeAxisJob = store.startPv(1, {regionId: LINE_REGION});
-            const expected = {regionId: LINE_REGION, width: PV_DEFAULT_WIDTH, channelRange: null, reverse: true, keep: false};
+            const expected = {fileId: 1, regionId: LINE_REGION, width: PV_DEFAULT_WIDTH, channelRange: null, reverse: true, keep: false};
             expect(store.getJob(wholeAxisJob).request).toEqual(expected);
             pv.reject("PV generation failed.");
             await settle();
@@ -549,14 +563,14 @@ describe("ImageGenerationJobStore", () => {
             expect(JSON.parse(JSON.stringify(state)).request).toEqual(expected);
 
             const rangeJob = store.startPv(1, {regionId: LINE_REGION, width: 5, spectralRange: {min: 6.4, max: 1.8}, reverse: false, keep: false});
-            expect(store.getJob(rangeJob).request).toEqual({regionId: LINE_REGION, width: 5, channelRange: {min: 2, max: 6}, reverse: false, keep: false});
+            expect(store.getJob(rangeJob).request).toEqual({fileId: 1, regionId: LINE_REGION, width: 5, channelRange: {min: 2, max: 6}, reverse: false, keep: false});
         });
 
         test("refuse a channel range of one channel, and make no job", () => {
             const {store, appStore, frame} = createSession();
             expect(() => store.startPv(1, {regionId: LINE_REGION, channels: {min: 3, max: 3}})).toThrow("The channel range has fewer than two channels");
             expect(() => store.startPv(1, {regionId: LINE_REGION, spectralRange: {min: 4.2, max: 3.9}})).toThrow("The channel range has fewer than two channels");
-            expect(() => store.getJob(1)).toThrow("There is no image generation job with the ID 1");
+            expect(() => store.getJob(1)).toThrow("[unknown_job] There is no job with the ID 1");
             expect(frame.setIsRequestingPV).not.toHaveBeenCalled();
             expect(appStore.requestPV).not.toHaveBeenCalled();
         });

@@ -67,8 +67,8 @@ import {
     WidgetsStore
 } from "stores";
 import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type ImageGenerationRequest, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
-import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {ScriptingStore} from "stores/Scripting/ScriptingStore";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -256,7 +256,8 @@ export class AppStore {
     /** Configuration of the images in the image view widget. */
     readonly imageViewConfigStore = ImageViewConfigStore.Instance;
     /** The jobs that make moment images and PV images for scripts. */
-    readonly imageGenerationJobs: ImageGenerationJobStore = new ImageGenerationJobStore(this);
+    /** The interface that scripts use. */
+    readonly scripting: ScriptingStore = new ScriptingStore(this);
 
     // WebAssembly Module status
     @observable isAstReady: boolean = false;
@@ -1784,7 +1785,7 @@ export class AppStore {
         const frame = this.getFrame(fileId);
         if (frame) {
             // A script job that still waits for the region data has sent no request to cancel.
-            this.imageGenerationJobs.cancelWaitingMomentJob(frame);
+            this.scripting.cancelWaitingMomentJob(frame);
         }
         if (frame && frame.requestingMomentsProgress < 1.0) {
             this.backendService.cancelRequestingMoment(fileId);
@@ -3347,7 +3348,7 @@ export class AppStore {
         // request from the GUI and each script job, because the shared loading flag is cleared by the
         // first of them that ends. Check them before the loading flag, which they also set, so that
         // the message names them.
-        if (this.frames.some(frame => frame.isRequestingMoments || frame.isRequestingPV) || this.imageFittingStore.isFitting || this.imageGenerationJobs.hasRunningJobs()) {
+        if (this.frames.some(frame => frame.isRequestingMoments || frame.isRequestingPV) || this.imageFittingStore.isFitting || this.scripting.hasRunningImageJobs()) {
             return "Cannot save workspace while a moment or PV image is still being made or an image fitting is still running. Please wait for it to finish.";
         }
 
@@ -4231,12 +4232,18 @@ export class AppStore {
         return this.statsRequirements?.get(fileId)?.get(regionId);
     }
 
+    /** Returns the spectral profiles that the widgets and scripts ask for of a region, as last sent to the backend. */
+    spectralRequirementsOf(fileId: number, regionId: number): CARTA.SetSpectralRequirements | undefined {
+        return this.spectralRequirements?.get(fileId)?.get(regionId);
+    }
+
     private recalculateStatsRequirements() {
         if (!this.activeFrame) {
             return;
         }
 
         const updatedRequirements = StatsWidgetStore.calculateRequirementsMap(this.widgetsStore.statsWidgets);
+        this.scripting.addStatsNeedsTo(updatedRequirements);
         const diffList = StatsWidgetStore.diffStatsRequirements(this.statsRequirements, updatedRequirements);
         this.statsRequirements = updatedRequirements;
 
@@ -4272,6 +4279,7 @@ export class AppStore {
         if (this.widgetsStore.stokesAnalysisWidgets.size > 0) {
             StokesAnalysisWidgetStore.addToRequirementsMap(updatedRequirements, this.widgetsStore.stokesAnalysisWidgets);
         }
+        this.scripting.addSpectralNeedsTo(updatedRequirements);
         const diffList = SpectralProfileWidgetStore.diffSpectralRequirements(this.spectralRequirements, updatedRequirements);
         this.spectralRequirements = updatedRequirements;
 
