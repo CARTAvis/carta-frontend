@@ -596,7 +596,7 @@ describe("TileService channel map request queue", () => {
         rs.advanceTimersByTime(1);
         await rs.advanceTimersByTimeAsync(0);
 
-        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("Updating channel map takes longer than 40 seconds"), "warning-sign");
+        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("Updating channel map takes longer than 40 seconds"), "warning-sign", false, true);
         expect(GetChannelMapState(service)?.activeRequest).toBeDefined();
         expect(GetChannelMapState(service)?.queue.length).toBeGreaterThan(0);
         expect(GetChannelMapState(service)?.timeout).toBeDefined();
@@ -623,7 +623,7 @@ describe("TileService channel map request queue", () => {
         rs.advanceTimersByTime(1);
         await rs.advanceTimersByTimeAsync(0);
 
-        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("Updating channel map takes longer than 80 seconds"), "warning-sign");
+        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("Updating channel map takes longer than 80 seconds"), "warning-sign", false, true);
     });
 
     test("dismisses its timeout alert when all requested channels finish", async () => {

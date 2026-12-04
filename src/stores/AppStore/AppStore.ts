@@ -110,6 +110,8 @@ interface ChannelUpdate {
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const EXPORT_IMAGE_DELAY = 500;
+// The shortest wait for the canvas to be drawn. The canvas counts as drawn after 500 ms without a redraw.
+const CANVAS_MIN_WAIT_MS = 1000;
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -3169,10 +3171,13 @@ export class AppStore {
                 return false;
             }
             // The restore may have applied the preferences, the code snippets and the overlay of the
-            // workspace before it failed. Do not keep them.
-            this.preferenceStore.clearSessionPreferences();
-            this.preferenceStore.setCodeSnippetsEnabledForSession(false);
-            this.overlaySettings.followPreferencesAgain();
+            // workspace before it failed. Do not keep them. A load that failed before the restore
+            // started leaves the session as it was.
+            if (this.hasRestoreChangedSession) {
+                this.preferenceStore.clearSessionPreferences();
+                this.preferenceStore.setCodeSnippetsEnabledForSession(false);
+                this.overlaySettings.followPreferencesAgain();
+            }
             const message = err instanceof NewerWorkspaceError ? `Could not load workspace "${name}". ${err.message}` : `Could not load workspace "${name}"`;
             this.lastWorkspaceLoad = {error: message};
             AppToaster.show({icon: "warning-sign", message, intent: "danger", timeout: err instanceof NewerWorkspaceError ? 6000 : 3000});
@@ -4216,27 +4221,29 @@ export class AppStore {
      * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector
      * overlays and catalogs. Then waits for the canvas to redraw.
      *
-     * @param timeoutMs - the longest wait for the data. The canvas then redraws with what it has.
-     * @returns what the view still waited for when the time ran out, or an empty list.
+     * @param timeoutMs - the longest wait in all. The wait for the canvas takes at least 1 s of it,
+     * because the canvas counts as drawn only after 500 ms without a redraw.
+     * @returns what the view still waited for when the time ran out, or an empty list. The list has
+     * "canvas" when the canvas kept redrawing, such as during an animation.
      */
     waitForImageData = async (timeoutMs: number = 60000): Promise<string[]> => {
+        const start = performance.now();
         // A change can take one throttled update to ask for its tiles. The view updates are
         // throttled to 50 ms.
         await this.delay(100);
         let pending: string[] = [];
         try {
-            await when(() => !this.loadingStateStore.isLoading, {timeout: timeoutMs});
+            await when(() => !this.loadingStateStore.isLoading, {timeout: Math.max(timeoutMs - CANVAS_MIN_WAIT_MS, 0)});
         } catch {
             pending = [...this.loadingStateStore.pendingItems];
         }
-        await new Promise<void>(resolve => {
-            this.setIsCanvasUpdated(false);
-            this.setCanvasUpdated();
-            when(
-                () => this.isCanvasUpdated,
-                () => resolve()
-            );
-        });
+        this.setIsCanvasUpdated(false);
+        this.setCanvasUpdated();
+        try {
+            await when(() => this.isCanvasUpdated, {timeout: Math.max(timeoutMs - (performance.now() - start), CANVAS_MIN_WAIT_MS)});
+        } catch {
+            pending.push("canvas");
+        }
         return pending;
     };
 

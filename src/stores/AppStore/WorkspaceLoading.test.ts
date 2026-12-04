@@ -322,6 +322,24 @@ describe("AppStore workspace restore report", () => {
         expect(appStore.preferenceStore.isCodeSnippetsEnabledForSession).toBe(false);
     });
 
+    test("leaves the overlay settings and the session preferences as they were when the workspace cannot be read", async () => {
+        rs.spyOn(appStore.apiService, "getWorkspace").mockRejectedValue(new NewerWorkspaceError(3));
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        const followPreferencesAgain = rs.spyOn(appStore.overlaySettings, "followPreferencesAgain");
+        // A session preference of the workspace that is open.
+        runInAction(() => appStore.preferenceStore.sessionPreferences.set(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, true));
+
+        try {
+            await expect(appStore.loadWorkspace("cubes")).resolves.toBe(false);
+
+            expect(followPreferencesAgain).not.toHaveBeenCalled();
+            expect(appStore.preferenceStore.sessionPreferences.get(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE)).toBe(true);
+        } finally {
+            runInAction(() => appStore.preferenceStore.sessionPreferences.clear());
+        }
+    });
+
     test("says why a workspace that a newer version of CARTA saved could not be read", async () => {
         rs.spyOn(appStore.apiService, "getWorkspace").mockRejectedValue(new NewerWorkspaceError(3));
         const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore");

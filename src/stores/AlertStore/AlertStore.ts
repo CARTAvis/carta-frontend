@@ -14,6 +14,8 @@ interface QueuedAlert {
     shouldShowDashboard: boolean;
     alertType: AlertType;
     deferred?: Deferred<boolean>;
+    /** The answer to a question when alerts are not shown. */
+    isYesWhenUnattended?: boolean;
 }
 
 export class AlertStore {
@@ -57,31 +59,37 @@ export class AlertStore {
 
     @action dismissAlert = () => this.handleInteractiveAlertClosed(false);
 
-    @action showInteractiveAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
-        return this.queueInteractiveAlert(text, icon, shouldShowDashboard, AlertType.Interactive);
+    /**
+     * Asks a question. Resolves to whether the user answered OK.
+     *
+     * @param isYesWhenUnattended - whether the answer is Yes when alerts are not shown. Pass true when No would undo
+     * what a script asked for, such as a question whether to keep waiting.
+     */
+    @action showInteractiveAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false, isYesWhenUnattended = false) => {
+        return this.queueInteractiveAlert(text, icon, shouldShowDashboard, AlertType.Interactive, isYesWhenUnattended);
     };
 
     @action showRetryAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
         return this.queueInteractiveAlert(text, icon, shouldShowDashboard, AlertType.Retry);
     };
 
-    private queueInteractiveAlert(text: string | React.ReactNode, icon: IconName | MaybeElement, shouldShowDashboard: boolean, alertType: AlertType) {
+    private queueInteractiveAlert(text: string | React.ReactNode, icon: IconName | MaybeElement, shouldShowDashboard: boolean, alertType: AlertType, isYesWhenUnattended = false) {
         const deferred = new Deferred<boolean>();
-        this.queueAlert({text, icon, shouldShowDashboard, alertType, deferred});
+        this.queueAlert({text, icon, shouldShowDashboard, alertType, deferred, isYesWhenUnattended});
         return deferred.promise;
     }
 
     private queueAlert(alert: QueuedAlert) {
         // Keep the alert, so that a script can read it. When alerts are not shown, for example in a
         // headless browser that a script drives, do not open a dialog that nobody closes. Answer a
-        // question with No.
+        // question with No, unless the caller asks for Yes.
         const log = NoticeLog.Instance;
         // An alert that only tells reports a failure or a refusal, such as a file that cannot be
         // loaded. An alert that asks a question warns about what an action changes.
         const level: NoticeLevel = alert.deferred ? "warning" : "error";
         log.add("alert", level, alert.text, log.areAlertsShown);
         if (!log.areAlertsShown) {
-            alert.deferred?.resolve(false);
+            alert.deferred?.resolve(alert.isYesWhenUnattended ?? false);
             return;
         }
         if (this.isAlertVisible) {

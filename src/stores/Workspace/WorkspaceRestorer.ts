@@ -229,6 +229,11 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         return WorkspaceRestorer.GenerationCounter.get();
     }
 
+    /** Returns the generation of the newest load. */
+    public static currentGeneration(): number {
+        return WorkspaceRestorer.GenerationCounter.get();
+    }
+
     /** Whether a load is still the one the session is following. */
     public static isCurrentGeneration(generation: number): boolean {
         return generation === WorkspaceRestorer.GenerationCounter.get();

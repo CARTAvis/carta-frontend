@@ -95,4 +95,15 @@ describe("AlertStore", () => {
             ["alert", "warning", "Continue?", false]
         ]);
     });
+
+    test("answers a question with its unattended answer when alerts are not shown", async () => {
+        NoticeLog.Instance.areAlertsShown = false;
+        try {
+            await expect(store.showInteractiveAlert("Delete the regions?")).resolves.toBe(false);
+            await expect(store.showInteractiveAlert("Keep waiting?", undefined, false, true)).resolves.toBe(true);
+            expect(store.isAlertVisible).toBe(false);
+        } finally {
+            NoticeLog.Instance.areAlertsShown = true;
+        }
+    });
 });

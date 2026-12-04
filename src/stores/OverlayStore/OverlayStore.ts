@@ -1524,14 +1524,18 @@ export class OverlaySettings {
             this.keepSavedFormats(sectionOf<OverlayNumberConfig>(config?.numbers));
         }
         this.followPreferencesAgain();
-        for (const key of OverlaySettings.savedPreferenceKeysOf(config)) {
-            this.followedValues.delete(key);
+        // A saved value that is not valid gave way to the preference, so that setting keeps following it.
+        const savedValues = OverlaySettings.savedPreferenceValuesOf(config);
+        for (const setting of this.settingsWithPreference) {
+            if (savedValues.has(setting.key) && savedValues.get(setting.key) === setting.value()) {
+                this.followedValues.delete(setting.key);
+            }
         }
         return problems;
     }
 
-    /** Returns the keys of the settings that have a preference and that the config saves. */
-    private static savedPreferenceKeysOf(config: Persisted<WcsOverlayConfig>): PreferenceKeys[] {
+    /** Returns the values that the config saves for the settings that have a preference, by preference key. */
+    private static savedPreferenceValuesOf(config: Persisted<WcsOverlayConfig>): Map<PreferenceKeys, unknown> {
         const section = (name: string): Record<string, unknown> => {
             const value = (config as Record<string, unknown>)[name];
             return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
@@ -1551,7 +1555,7 @@ export class OverlaySettings {
             [PreferenceKeys.WCS_OVERLAY_COLORBAR_TICKS_DENSITY, colorbar.tickDensity],
             [PreferenceKeys.WCS_OVERLAY_COLORBAR_LABEL_VISIBLE, colorbar.isLabelVisible]
         ];
-        return saved.filter(([, value]) => value !== undefined && value !== null).map(([key]) => key);
+        return new Map(saved.filter(([, value]) => value !== undefined && value !== null));
     }
 
     /** Returns the custom texts that are the same for every image, and the switches that show the custom texts, as a workspace saves them. */

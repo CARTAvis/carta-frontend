@@ -1063,6 +1063,29 @@ describe("AppStore channel-map data streams", () => {
     });
 });
 
+describe("AppStore.waitForImageData", () => {
+    const appStore = AppStore.Instance;
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("returns when the canvas has redrawn", async () => {
+        rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(() => appStore.setIsCanvasUpdated(true));
+
+        await expect(appStore.waitForImageData(5000)).resolves.toEqual([]);
+    });
+
+    test("stops waiting for a canvas that keeps redrawing, and reports it", async () => {
+        // The canvas never counts as drawn, as during an animation.
+        rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(rs.fn());
+        const start = performance.now();
+
+        await expect(appStore.waitForImageData(1200)).resolves.toEqual(["canvas"]);
+        expect(performance.now() - start).toBeLessThan(3000);
+    });
+});
+
 describe("scaleZoomForImageRatio", () => {
     test("preserves independent axis zoom while scaling for image export", () => {
         expect(scaleZoomForImageRatio({effectiveZoomLevel: {x: 2, y: 4}, isAxisZoomable: true, zoomLevel: 4} as any, 2)).toEqual({x: 4, y: 8});

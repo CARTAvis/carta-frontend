@@ -5,7 +5,7 @@ import {Subject} from "rxjs";
 
 import {ConnectionStatus, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
 import {ApiService} from "services";
-import {type AppStore, NoticeLog, SCRIPTING_STATS_TYPES, ScriptingStore} from "stores";
+import {type AppStore, NoticeLog, SCRIPTING_STATS_TYPES, ScriptingJob, ScriptingStore, WorkspaceRestorer} from "stores";
 
 const CLOSED_REGION = 5;
 const POINT_REGION = 7;
@@ -183,6 +183,17 @@ describe("ScriptingStore", () => {
             expect(session.store.getJob(closedJob.id)).toEqual(expect.objectContaining({status: "failed", code: "image_closed"}));
         });
 
+        test("fail at once when the backend is not connected, and leave no requirements", async () => {
+            const session = createSession();
+            runInAction(() => (session.state.connectionStatus = ConnectionStatus.CLOSED));
+
+            const job = await session.store.startRegionStatistics(1, CLOSED_REGION);
+
+            expect(job).toEqual(expect.objectContaining({status: "failed", code: "connection_lost"}));
+            expect(session.requirements.stats.get(1)?.get(CLOSED_REGION)).toBeUndefined();
+            expect(session.appStore.recalculateRequirements).not.toHaveBeenCalled();
+        });
+
         test("use coordinate z and no Stokes for an image without a Stokes axis", async () => {
             const {store, requirements, backendService, statsData} = createSession({hasStokes: false});
             expect(() => store.startRegionStatistics(1, CLOSED_REGION, {stokes: "I"})).toThrow("[invalid_settings] Image 1 has no Stokes axis");
@@ -241,6 +252,43 @@ describe("ScriptingStore", () => {
             const state = await store.startSpectralProfile(1, POINT_REGION);
             expect(state.settings).toEqual(expect.objectContaining({statistic: "Sum"}));
         });
+    });
+
+    test("refuse moment and PV jobs without settings with a code", async () => {
+        const {store} = createSession();
+        const call = (start: () => unknown) => {
+            try {
+                return Promise.resolve(start());
+            } catch (err) {
+                return Promise.reject(err);
+            }
+        };
+        await expect(call(() => store.startMoments(1, undefined as never))).rejects.toThrow("[invalid_settings] Give the moment settings as an object");
+        await expect(call(() => store.startPv(1, undefined as never))).rejects.toThrow("[invalid_settings] Give the PV settings as an object");
+    });
+
+    test("ends the wait for a job whose clean-up fails", async () => {
+        class FailingJob extends ScriptingJob {
+            get progress() {
+                return 0;
+            }
+            get result() {
+                return null;
+            }
+            get settings() {
+                return null;
+            }
+            cancel() {}
+            protected onEnd() {
+                throw new Error("the clean-up failed");
+            }
+        }
+        const job = new FailingJob(1, "moment");
+
+        expect(() => job.end("done")).toThrow("the clean-up failed");
+
+        await job.ended;
+        expect(job.status).toBe("done");
     });
 
     describe("ended jobs", () => {
@@ -333,6 +381,7 @@ describe("ScriptingStore", () => {
                 setActiveWorkspace: rs.fn(),
                 cancelLoadingWorkspace: rs.fn(),
                 loadWorkspace: rs.fn(() => {
+                    WorkspaceRestorer.claimGeneration();
                     workspaceState.isLoading = true;
                     return new Promise<boolean>(resolve => loads.push({resolve}));
                 })
@@ -413,6 +462,31 @@ describe("ScriptingStore", () => {
             store.cancelJob(cancelled.id);
             expect(store.getJob(cancelled.id).status).toBe("cancelled");
             expect((appStore as unknown as {cancelLoadingWorkspace: ReturnType<typeof rs.fn>}).cancelLoadingWorkspace).toHaveBeenCalledTimes(1);
+        });
+
+        test("do not cancel a newer load, such as one that the user started", async () => {
+            const {store, appStore} = createWorkspaceSession();
+            const job = await store.startLoadWorkspace("figure");
+            WorkspaceRestorer.claimGeneration();
+
+            store.cancelJob(job.id);
+
+            expect(store.getJob(job.id).status).toBe("cancelled");
+            expect((appStore as unknown as {cancelLoadingWorkspace: ReturnType<typeof rs.fn>}).cancelLoadingWorkspace).not.toHaveBeenCalled();
+        });
+
+        test("do not report the error of a newer load", async () => {
+            const {store, workspaceState, loads} = createWorkspaceSession();
+            const job = await store.startLoadWorkspace("figure");
+            // A newer load starts and fails before this load returns.
+            WorkspaceRestorer.claimGeneration();
+            workspaceState.lastLoad = {error: 'Could not load workspace "other"'};
+            workspaceState.isLoading = false;
+
+            loads[0].resolve(false);
+            await settle();
+
+            expect(store.getJob(job.id)).toEqual(expect.objectContaining({status: "failed", code: "workspace_loaded"}));
         });
 
         test("are imported with the same checks as a stored workspace, without a stored name", async () => {

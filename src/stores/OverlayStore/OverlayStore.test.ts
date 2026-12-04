@@ -589,6 +589,18 @@ describe("the settings of the WCS overlay that follow the preferences when an im
         expect(overlay.colorbar.width).toBe(30);
     });
 
+    test("let a setting whose saved value is not valid follow its preference", () => {
+        const overlay = createOverlay();
+        overlay.applyConfig({...CUSTOM_OVERLAY, colorbar: {...CUSTOM_OVERLAY.colorbar, width: "wide"}} as any);
+        expect(overlay.colorbar.width).toBe(15);
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 20);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.colorbar.width).toBe(20);
+        expect(overlay.grid.isVisible).toBe(false);
+    });
+
     test("take the preferences again after the session values are dropped", () => {
         const overlay = createOverlay();
         overlay.applyConfig(CUSTOM_OVERLAY);

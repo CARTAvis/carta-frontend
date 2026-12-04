@@ -103,8 +103,12 @@ export abstract class ScriptingJob {
         this.status = status;
         this.error = error ?? null;
         this.code = status === "failed" ? (code ?? "request_failed") : null;
-        this.onEnd();
-        this.resolveEnded();
+        try {
+            this.onEnd();
+        } finally {
+            // A script that waits for the job must not wait in vain when the clean-up fails.
+            this.resolveEnded();
+        }
     }
 
     /** Lets a kind of job clean up when it ends. */

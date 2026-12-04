@@ -212,6 +212,13 @@ export class ImageGenerationJobs {
         private readonly jobs: () => Iterable<ScriptingJob>
     ) {}
 
+    /** @throws A `ScriptingError` when the settings are not an object. */
+    private static checkSettingsGiven(settings: unknown, kind: string) {
+        if (!settings || typeof settings !== "object") {
+            throw new ScriptingError("invalid_settings", `Give the ${kind} settings as an object`);
+        }
+    }
+
     /**
      * Starts a job that makes moment images of the image with the file ID `fileId`.
      *
@@ -221,7 +228,8 @@ export class ImageGenerationJobs {
      */
     startMoments = (fileId: number, settings: MomentJobSettings): ImageGenerationJob => {
         const frame = this.idleFrame(fileId, "moment");
-        const regionId = settings?.regionId ?? RegionId.IMAGE;
+        ImageGenerationJobs.checkSettingsGiven(settings, "moment");
+        const regionId = settings.regionId ?? RegionId.IMAGE;
         if (regionId !== RegionId.IMAGE && !frame.getRegion(regionId)?.isClosedRegion) {
             throw new ScriptingError("unsupported_region", `Image ${fileId} has no closed region with the ID ${regionId}`);
         }
@@ -271,9 +279,10 @@ export class ImageGenerationJobs {
      */
     startPv = (fileId: number, settings: PvJobSettings): ImageGenerationJob => {
         const frame = this.idleFrame(fileId, "pv");
-        const regionType = frame.getRegion(settings?.regionId)?.regionType;
+        ImageGenerationJobs.checkSettingsGiven(settings, "PV");
+        const regionType = frame.getRegion(settings.regionId)?.regionType;
         if (regionType !== CARTA.RegionType.LINE && regionType !== CARTA.RegionType.POLYLINE) {
-            throw new ScriptingError("unsupported_region", `Image ${fileId} has no line or polyline region with the ID ${settings?.regionId}`);
+            throw new ScriptingError("unsupported_region", `Image ${fileId} has no line or polyline region with the ID ${settings.regionId}`);
         }
         // Check the image and the line first. A nonlinear spectral axis then gives its own message,
         // and not an error about the channels.

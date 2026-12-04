@@ -2,7 +2,7 @@ import {makeObservable, observable, runInAction} from "mobx";
 
 import {NewerWorkspaceError, type Workspace, type WorkspaceIssue} from "models";
 import {ApiService} from "services";
-import {type AppStore, type WorkspaceRestoreReport} from "stores";
+import {type AppStore, WorkspaceRestorer, type WorkspaceRestoreReport} from "stores";
 
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
@@ -58,6 +58,8 @@ export interface WorkspaceLoadOptions {
  */
 export class WorkspaceLoadJob extends ScriptingJob {
     @observable private resultValue: WorkspaceLoadResult | null = null;
+    /** The generation of the load that this job started. A newer load owns the session. */
+    private generation: number | undefined;
 
     private constructor(
         id: number,
@@ -116,11 +118,15 @@ export class WorkspaceLoadJob extends ScriptingJob {
     private async run(workspace: Workspace) {
         // An imported workspace has no stored name, so the restore does not offer to write new
         // locations back to it.
-        const isLoaded = await (this.appStore.loadWorkspace(this.name, this.isImport, {workspace}, {checkWindowSize: this.options.checkWindowSize, isUnattended: true}) as unknown as Promise<boolean>);
+        // The load claims its generation before its first wait.
+        const load = this.appStore.loadWorkspace(this.name, this.isImport, {workspace}, {checkWindowSize: this.options.checkWindowSize, isUnattended: true}) as unknown as Promise<boolean>;
+        this.generation = WorkspaceRestorer.currentGeneration();
+        const isLoaded = await load;
         if (!this.isRunning) {
             return;
         }
-        const outcome = this.appStore.lastWorkspaceLoad;
+        // The outcome of a newer load is not the outcome of this one.
+        const outcome = this.isCurrentLoad ? this.appStore.lastWorkspaceLoad : undefined;
         if (isLoaded && outcome?.report) {
             const report: WorkspaceRestoreReport = outcome.report;
             runInAction(() => {
@@ -146,12 +152,21 @@ export class WorkspaceLoadJob extends ScriptingJob {
         return {name: this.name, isImport: this.isImport, checkWindowSize: this.options.checkWindowSize ?? false};
     }
 
-    /** Cancels the load. The session is then empty, unless the load had not changed it yet. */
+    private get isCurrentLoad(): boolean {
+        return this.generation !== undefined && WorkspaceRestorer.isCurrentGeneration(this.generation);
+    }
+
+    /**
+     * Cancels the load. The session is then empty, unless the load had not changed it yet. A newer
+     * load, such as one that the user started, is not cancelled.
+     */
     cancel() {
         if (!this.isRunning) {
             return;
         }
         this.end("cancelled");
-        this.appStore.cancelLoadingWorkspace();
+        if (this.isCurrentLoad && this.appStore.isLoadingWorkspace) {
+            this.appStore.cancelLoadingWorkspace();
+        }
     }
 }

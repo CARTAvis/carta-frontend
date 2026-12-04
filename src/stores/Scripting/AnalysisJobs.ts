@@ -407,17 +407,21 @@ class AnalysisJobRunner {
                     job.end("failed", extra[0], extra[1]);
                 }
             },
-            {equals: comparer.structural}
+            // Check at once too. A job that starts without a connection would otherwise never end.
+            {equals: comparer.structural, fireImmediately: true}
         );
+        if (!job.isRunning) {
+            // The job ended while the watch was made, so the clean-up did not see the watch.
+            this.stop();
+            return;
+        }
         this.subscription = stream.subscribe(data => {
             if (job.isRunning) {
                 onData(data);
             }
         });
-        if (job.isRunning) {
-            this.hasNeed = true;
-            this.host.addNeed(this.needKind, this.need);
-        }
+        this.hasNeed = true;
+        this.host.addNeed(this.needKind, this.need);
     }
 
     /** Stops listening, and removes the need of the job from the requirements. */
