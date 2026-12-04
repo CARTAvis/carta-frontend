@@ -1,5 +1,4 @@
 import * as React from "react";
-import Iframe from "react-iframe";
 import {Classes, type DialogProps} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
@@ -42,7 +41,7 @@ export class ExternalPageDialogComponent extends React.Component {
                 dialogId={DialogId.ExternalPage}
             >
                 <div className={Classes.DIALOG_BODY}>
-                    <Iframe url={appStore.dialogStore.externalPageDialogUrl} allowFullScreen />
+                    <iframe src={appStore.dialogStore.externalPageDialogUrl} title={appStore.dialogStore.externalPageDialogTitle} allowFullScreen />
                 </div>
             </DraggableDialogComponent>
         );

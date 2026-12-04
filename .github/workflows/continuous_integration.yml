@@ -28,6 +28,7 @@ jobs:
         version: [22, 24]
     env:
       NODE_VERSION: ${{ matrix.version }}
+      EMSDK_VERSION: "7.0.1"
       UV_PYTHON: "3.11"
       UV_PYTHON_DOWNLOADS: never
     outputs:
@@ -49,16 +50,22 @@ jobs:
         run: |
           chown -R $(id -u):$(id -g) $PWD
 
-      - name: Use precompiled WASM libraries
+      - name: Checkout Emscripten SDK
+        uses: actions/checkout@v6
+        with:
+          repository: emscripten-core/emsdk
+          ref: refs/tags/${{ env.EMSDK_VERSION }}
+          path: .ci-emsdk
+          persist-credentials: false
+
+      - name: Build WASM libraries with Emscripten ${{ env.EMSDK_VERSION }}
         shell: bash
         run: |
-          set -e
-
-          cp -a /opt/carta/wasm_libs/built ./wasm_libs/
-
-          mkdir -p ./wasm_libs/zstd/build
-          cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a \
-             ./wasm_libs/zstd/build/
+          .ci-emsdk/emsdk install "$EMSDK_VERSION"
+          .ci-emsdk/emsdk activate "$EMSDK_VERSION"
+          source .ci-emsdk/emsdk_env.sh
+          emcc --version
+          npm run build-libs
 
           test -s ./wasm_libs/built/lib/libast.a
           test -s ./wasm_libs/built/lib/libgsl.a
@@ -76,9 +83,9 @@ jobs:
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
         run: |
-          source /emsdk/emsdk_env.sh
-          node -v
-          npm run build
+          source .ci-emsdk/emsdk_env.sh
+          n exec "$NODE_VERSION" node -v
+          n exec "$NODE_VERSION" npm run build
 
       - name: Run unit tests
         shell: bash

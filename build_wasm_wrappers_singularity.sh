@@ -2,6 +2,8 @@
 cd "${0%/*}"
 
 VERSION=2
+EMSDK_VERSION=7.0.1
+sandbox="emscripten-${EMSDK_VERSION}.simg"
 
 if singularity version ; then
     echo "Using singularity V3.x"
@@ -11,19 +13,19 @@ else
 fi
 
 if [ $VERSION == "3" ]; then
-    if [ -d "./emscripten.simg" ]; then
+    if [ -d "$sandbox" ]; then
         echo "Using existing singularity container"
     else
-        singularity build --sandbox emscripten.simg docker://emscripten/emsdk:7.0.1
+        singularity build --sandbox "$sandbox" "docker://emscripten/emsdk:$EMSDK_VERSION"
     fi
-    singularity exec --writable emscripten.simg npm run build-wrappers
+    singularity exec --writable "$sandbox" npm run build-wrappers
 else
-    if singularity check emsdk-7.0.1.simg ; then
+    if singularity check "emsdk-$EMSDK_VERSION.simg" ; then
         echo "Using existing singularity container"
     else
-        singularity pull docker://emscripten/emsdk:7.0.1
+        singularity pull "docker://emscripten/emsdk:$EMSDK_VERSION"
     fi
     echo "Building WebAssembly wrappers using singularity"
-    singularity exec emsdk-7.0.1.simg npm run build-wrappers
+    singularity exec "emsdk-$EMSDK_VERSION.simg" npm run build-wrappers
 fi
 
