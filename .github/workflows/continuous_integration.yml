@@ -83,9 +83,11 @@ jobs:
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
         run: |
+          # emsdk_env.sh replaces PATH, so find n before it
+          N="$(command -v n)"
           source /emsdk/emsdk_env.sh
-          n exec "$NODE_VERSION" node -v
-          n exec "$NODE_VERSION" npm run build
+          "$N" exec "$NODE_VERSION" node -v
+          "$N" exec "$NODE_VERSION" npm run build
 
       - name: Run unit tests
         shell: bash
