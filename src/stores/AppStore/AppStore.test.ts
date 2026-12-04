@@ -1653,7 +1653,7 @@ describe("AppStore.exportImage", () => {
                 frame.zoomLevel = zoom;
             })
         };
-        rs.spyOn(appStore, "waitForImageData").mockResolvedValue(undefined);
+        rs.spyOn(appStore, "waitForImageData").mockResolvedValue([]);
         rs.spyOn(appStore, "frames", "get").mockReturnValue([frame] as any);
         rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as any);
         rs.spyOn(appStore, "activeFrame", "get")
@@ -1716,5 +1716,50 @@ describe("AppStore.handleFittingProgressStream", () => {
         appStore.handleFittingProgressStream(CARTA.FittingProgress.create({fileId: 3, progress: 0.5}));
         expect(appStore.imageFittingStore.progress).toBe(0.5);
         appStore.imageFittingStore.setProgress(0);
+    });
+});
+
+describe("AppStore.waitForImageData", () => {
+    const appStore = AppStore.Instance;
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("lists what the shown images still wait for", () => {
+        const frame = observable({requiredChannel: 3, channel: 0, requiredStokes: 0, stokes: 0, contourProgress: 0.5, vectorOverlayStore: {progress: 0}});
+        const state = observable({isAnimationActive: false, isLoadingCatalog: true});
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as any);
+        rs.spyOn(appStore.catalogStore, "isLoadingShownCatalog", "get").mockImplementation(() => state.isLoadingCatalog);
+        rs.spyOn(appStore.animatorStore, "isAnimationActive", "get").mockImplementation(() => state.isAnimationActive);
+        expect(appStore.pendingDrawItems).toEqual(["channel", "contours", "vectorOverlay", "catalogs"]);
+
+        // The shown channel follows an animation, so it is never behind.
+        runInAction(() => (state.isAnimationActive = true));
+        expect(appStore.pendingDrawItems).toEqual(["contours", "vectorOverlay", "catalogs"]);
+
+        runInAction(() => {
+            state.isAnimationActive = false;
+            state.isLoadingCatalog = false;
+            frame.channel = 3;
+            frame.contourProgress = 1;
+            frame.vectorOverlayStore.progress = 1;
+        });
+        expect(appStore.pendingDrawItems).toEqual([]);
+    });
+
+    test("returns when the canvas has redrawn", async () => {
+        rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(() => appStore.setIsCanvasUpdated(true));
+
+        await expect(appStore.waitForImageData(5000)).resolves.toEqual([]);
+    });
+
+    test("stops waiting for a canvas that keeps redrawing, and reports it", async () => {
+        // The canvas never counts as drawn, as during an animation.
+        rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(rs.fn());
+        const start = performance.now();
+
+        await expect(appStore.waitForImageData(1200)).resolves.toEqual(["canvas"]);
+        expect(performance.now() - start).toBeLessThan(3000);
     });
 });

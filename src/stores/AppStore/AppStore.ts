@@ -132,6 +132,8 @@ interface ChannelUpdate {
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const EXPORT_IMAGE_DELAY = 500;
+// The shortest wait for the canvas to be drawn. The canvas counts as drawn after 500 ms without a redraw.
+const CANVAS_MIN_WAIT_MS = 1000;
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -4288,35 +4290,65 @@ export class AppStore {
         });
     }
 
-    // Waits for image data to be ready. This consists of three steps:
-    // 1. Wait 500 ms to allow other commands that may request new data to execute
-    // 2. Use a MobX "when" to wait until no tiles or contours are required
-    // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
-    waitForImageData = async () => {
+    /**
+     * Returns what the image view still waits for: "tiles", "channel", "contours", "vectorOverlay" or
+     * "catalogs". "channel" means that a shown image has not reached the channel or the Stokes that it
+     * is set to. The tiles of that channel may not have been asked for yet.
+     */
+    @computed get pendingDrawItems(): string[] {
+        const frames = this.imageViewConfigStore.visibleFrames;
+        const isPending = (progress: number | undefined) => progress !== undefined && progress >= 0 && progress < 1;
+        const items: string[] = [];
+        if (this.tileService.remainingTiles > 0) {
+            items.push("tiles");
+        }
+        // The shown channel follows an animation. In channel map mode the panels show other channels.
+        const isChannelFixed = !this.animatorStore.isAnimationActive && !this.channelMapStore.isChannelMapEnabled;
+        if (isChannelFixed && frames.some(frame => frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
+            items.push("channel");
+        }
+        if (frames.some(frame => isPending(frame.contourProgress))) {
+            items.push("contours");
+        }
+        if (frames.some(frame => isPending(frame.vectorOverlayStore.progress))) {
+            items.push("vectorOverlay");
+        }
+        if (this.catalogStore.isLoadingShownCatalog) {
+            items.push("catalogs");
+        }
+        return items;
+    }
+
+    /**
+     * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector
+     * overlays and catalogs. Then waits for the canvas to redraw.
+     *
+     * Export image waits at most the default 60 s, and then exports what is drawn.
+     *
+     * @param timeoutMs - the longest time to wait. The wait for the canvas takes at least 1 s of it,
+     * because the canvas counts as drawn only after 500 ms without a redraw.
+     * @returns what the view still waited for when the time ran out, or an empty list. The list has
+     * "canvas" when the canvas kept redrawing, such as during an animation.
+     */
+    waitForImageData = async (timeoutMs: number = 60000): Promise<string[]> => {
+        const start = performance.now();
+        const remainingMs = () => timeoutMs - (performance.now() - start);
+        // Other commands may request new data first.
         await this.delay(500);
-        return new Promise<void>(resolve => {
-            when(
-                () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        if (frame.contourProgress >= 0 && frame.contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
-                },
-                () => {
-                    this.setIsCanvasUpdated(false);
-                    this.setCanvasUpdated();
-                    when(
-                        () => this.isCanvasUpdated,
-                        async () => resolve()
-                    );
-                }
-            );
-        });
+        let pending: string[] = [];
+        try {
+            await when(() => this.pendingDrawItems.length === 0, {timeout: Math.max(remainingMs() - CANVAS_MIN_WAIT_MS, 0)});
+        } catch {
+            pending = [...this.pendingDrawItems];
+        }
+        this.setIsCanvasUpdated(false);
+        this.setCanvasUpdated();
+        try {
+            await when(() => this.isCanvasUpdated, {timeout: Math.max(remainingMs(), CANVAS_MIN_WAIT_MS)});
+        } catch {
+            pending.push("canvas");
+        }
+        return pending;
     };
 
     setCanvasUpdated = () => {

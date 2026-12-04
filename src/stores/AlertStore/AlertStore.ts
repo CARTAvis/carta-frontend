@@ -6,6 +6,8 @@ import {action, makeObservable, observable} from "mobx";
 import {AlertType} from "enums";
 import {Deferred} from "services";
 
+import {type NoticeLevel, NoticeLog} from "../Scripting/NoticeLog";
+
 export class AlertStore {
     private static staticInstance: AlertStore;
 
@@ -47,6 +49,10 @@ export class AlertStore {
     };
 
     @action showAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
+        // An alert that only tells reports a failure or a refusal, such as a file that cannot be loaded.
+        if (!this.logAlert("error", text)) {
+            return;
+        }
         this.alertText = text;
         this.alertIcon = icon;
         this.alertType = AlertType.Info;
@@ -62,7 +68,11 @@ export class AlertStore {
         document.removeEventListener("keydown", this.keyDownHandler, true);
     };
 
+    /** Asks a question. Resolves to whether the user answered OK. The answer is No when alerts are not shown. */
     @action showInteractiveAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
+        if (!this.logAlert("warning", text)) {
+            return Promise.resolve(false);
+        }
         this.interactiveAlertText = text;
         this.alertIcon = icon;
         this.alertType = AlertType.Interactive;
@@ -76,6 +86,9 @@ export class AlertStore {
     };
 
     @action showRetryAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
+        if (!this.logAlert("warning", text)) {
+            return Promise.resolve(false);
+        }
         this.interactiveAlertText = text;
         this.alertIcon = icon;
         this.alertType = AlertType.Retry;
@@ -98,6 +111,18 @@ export class AlertStore {
             this.interactionPromise = null;
         }
     };
+
+    /**
+     * Keeps an alert, so that a script can read it.
+     *
+     * @returns whether the alert opens as a dialog. It does not when a script turned the dialogs off,
+     * for example in a headless browser, where nobody closes them.
+     */
+    private logAlert(level: NoticeLevel, text: string | React.ReactNode): boolean {
+        const log = NoticeLog.Instance;
+        log.add("alert", level, text, log.areAlertsShown);
+        return log.areAlertsShown;
+    }
 
     private constructor() {
         makeObservable(this);
