@@ -32,7 +32,6 @@ jobs:
         version: [24, 26]
     env:
       NODE_VERSION: ${{ matrix.version }}
-      EMSDK_VERSION: "7.0.1"
       UV_PYTHON: "3.11"
       UV_PYTHON_DOWNLOADS: never
     outputs:
@@ -54,22 +53,19 @@ jobs:
         run: |
           chown -R $(id -u):$(id -g) $PWD
 
-      - name: Checkout Emscripten SDK
-        uses: actions/checkout@v6
-        with:
-          repository: emscripten-core/emsdk
-          ref: refs/tags/${{ env.EMSDK_VERSION }}
-          path: .ci-emsdk
-          persist-credentials: false
-
-      - name: Build WASM libraries with Emscripten ${{ env.EMSDK_VERSION }}
+      # carta/frontend-builder builds these from CI_dockerfile/Dockerfile, with its Emscripten
+      - name: Use precompiled WASM libraries
         shell: bash
         run: |
-          .ci-emsdk/emsdk install "$EMSDK_VERSION"
-          .ci-emsdk/emsdk activate "$EMSDK_VERSION"
-          source .ci-emsdk/emsdk_env.sh
-          emcc --version
-          npm run build-libs
+          set -e
+          source /emsdk/emsdk_env.sh
+          emcc --version | head -n 1
+
+          cp -a /opt/carta/wasm_libs/built ./wasm_libs/
+
+          mkdir -p ./wasm_libs/zstd/build
+          cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a \
+             ./wasm_libs/zstd/build/
 
           test -s ./wasm_libs/built/lib/libast.a
           test -s ./wasm_libs/built/lib/libgsl.a
@@ -87,7 +83,7 @@ jobs:
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
         run: |
-          source .ci-emsdk/emsdk_env.sh
+          source /emsdk/emsdk_env.sh
           n exec "$NODE_VERSION" node -v
           n exec "$NODE_VERSION" npm run build
 
