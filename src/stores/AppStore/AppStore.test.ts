@@ -1063,6 +1063,27 @@ describe("AppStore channel-map data streams", () => {
     });
 });
 
+describe("AppStore.handleFittingProgressStream", () => {
+    const appStore = AppStore.Instance;
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("leaves the progress of the Image Fitting dialog alone for a fit from a script", () => {
+        appStore.imageFittingStore.setProgress(0);
+        const isFittingFromScript = rs.spyOn(appStore.scripting, "isFittingFromScript").mockReturnValue(true);
+
+        appStore.handleFittingProgressStream(CARTA.FittingProgress.create({fileId: 3, progress: 0.5}));
+        expect(appStore.imageFittingStore.progress).toBe(0);
+
+        isFittingFromScript.mockReturnValue(false);
+        appStore.handleFittingProgressStream(CARTA.FittingProgress.create({fileId: 3, progress: 0.5}));
+        expect(appStore.imageFittingStore.progress).toBe(0.5);
+        appStore.imageFittingStore.setProgress(0);
+    });
+});
+
 describe("AppStore.waitForImageData", () => {
     const appStore = AppStore.Instance;
 

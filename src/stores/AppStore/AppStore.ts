@@ -1982,20 +1982,6 @@ export class AppStore {
             if (ack.success && !isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else if (ack.success) {
-                const request: ImageGenerationRequest | undefined = frame
-                    ? {
-                          type: "fitting",
-                          source: frame,
-                          regionId: message.regionId ?? 0,
-                          fovInfo: message.fovInfo ?? undefined,
-                          initialValues: message.initialValues ?? [],
-                          fixedParams: message.fixedParams ?? [],
-                          offset: message.offset ?? 0,
-                          solver: message.solver ?? CARTA.FittingSolverType.Cholesky,
-                          regionShape,
-                          regionShapeOwner: regionShape ? (frame.spatialReference ?? frame) : undefined
-                      }
-                    : undefined;
                 this.imageFittingStore.setResultString(
                     frame ?? undefined,
                     message.regionId ?? 0,
@@ -2009,38 +1995,7 @@ export class AppStore {
                     ack.integratedFluxErrors,
                     ack.log
                 );
-                if (ack.modelImage) {
-                    if (this.addFrame(CARTA.OpenFileAck.create(ack.modelImage), "", false, "", true)) {
-                        this.fileCounter++;
-                        const newModelFrame = this.getFrame(ack.modelImage.fileId);
-                        if (newModelFrame) {
-                            newModelFrame.generation = request && {request, fittingImage: "model"};
-                            fittingImages.push(newModelFrame);
-                            frame?.addFittingModelImage(newModelFrame);
-                            if (this.spatialReference && frame === this.spatialReference) {
-                                newModelFrame.setSpatialReference(this.spatialReference);
-                            }
-                        }
-                    } else {
-                        AppToaster.show({icon: "warning-sign", message: "Load model image failed.", intent: "danger", timeout: 3000});
-                    }
-                }
-                if (ack.residualImage) {
-                    if (this.addFrame(CARTA.OpenFileAck.create(ack.residualImage), "", false, "", true)) {
-                        this.fileCounter++;
-                        const newResidualFrame = this.getFrame(ack.residualImage.fileId);
-                        if (newResidualFrame) {
-                            newResidualFrame.generation = request && {request, fittingImage: "residual"};
-                            fittingImages.push(newResidualFrame);
-                            frame?.addFittingResidualImage(newResidualFrame);
-                            if (this.spatialReference && frame === this.spatialReference) {
-                                newResidualFrame.setSpatialReference(this.spatialReference);
-                            }
-                        }
-                    } else {
-                        AppToaster.show({icon: "warning-sign", message: "Load residual image failed.", intent: "danger", timeout: 3000});
-                    }
-                }
+                fittingImages.push(...this.addFittingImages(frame ?? undefined, message, ack, regionShape, true));
             }
             if (message.initialValues?.length && ack.resultValues?.length < message.initialValues.length && !isRestoring) {
                 AppToaster.show(WarningToast(`Image fitting: generated initial values of ${ack.resultValues.length} component(s) instead of ${message.initialValues.length}.`));
@@ -2065,6 +2020,62 @@ export class AppStore {
             throw failure;
         }
         return fittingImages;
+    }
+
+    /**
+     * Adds the model and residual images of a fit to the session. They remember the fit, so that a
+     * workspace can make them again.
+     *
+     * @param shouldLinkToSource - whether the source image keeps them as its fitting images. The next
+     *                             fit of the GUI then closes them. A fit from a script does not link them.
+     * @returns the images that were added.
+     */
+    addFittingImages(frame: FrameStore | undefined, message: CARTA.FittingRequest.$Properties, ack: CARTA.FittingResponse.$Properties, regionShape: ReturnType<typeof regionShapeOf>, shouldLinkToSource: boolean): FrameStore[] {
+        const request: ImageGenerationRequest | undefined = frame
+            ? {
+                  type: "fitting",
+                  source: frame,
+                  regionId: message.regionId ?? 0,
+                  fovInfo: message.fovInfo ?? undefined,
+                  initialValues: message.initialValues ?? [],
+                  fixedParams: message.fixedParams ?? [],
+                  offset: message.offset ?? 0,
+                  solver: message.solver ?? CARTA.FittingSolverType.Cholesky,
+                  regionShape,
+                  regionShapeOwner: regionShape ? (frame.spatialReference ?? frame) : undefined
+              }
+            : undefined;
+        const images: FrameStore[] = [];
+        for (const [openFileAck, fittingImage] of [
+            [ack.modelImage, "model"],
+            [ack.residualImage, "residual"]
+        ] as const) {
+            if (!openFileAck) {
+                continue;
+            }
+            if (!this.addFrame(CARTA.OpenFileAck.create(openFileAck), "", false, "", true)) {
+                AppToaster.show({icon: "warning-sign", message: `Load ${fittingImage} image failed.`, intent: "danger", timeout: 3000});
+                continue;
+            }
+            this.fileCounter++;
+            const newFrame = this.getFrame(openFileAck.fileId ?? -1);
+            if (!newFrame) {
+                continue;
+            }
+            newFrame.generation = request && {request, fittingImage};
+            images.push(newFrame);
+            if (shouldLinkToSource) {
+                if (fittingImage === "model") {
+                    frame?.addFittingModelImage(newFrame);
+                } else {
+                    frame?.addFittingResidualImage(newFrame);
+                }
+            }
+            if (this.spatialReference && frame === this.spatialReference) {
+                newFrame.setSpatialReference(this.spatialReference);
+            }
+        }
+        return images;
     }
 
     @action setAstReady = (isReady: boolean) => {
@@ -2861,7 +2872,8 @@ export class AppStore {
     };
 
     handleFittingProgressStream = (fittingProgress: CARTA.FittingProgress) => {
-        if (!fittingProgress) {
+        // A fit from a script reports its progress in its job.
+        if (!fittingProgress || this.scripting.isFittingFromScript(fittingProgress.fileId)) {
             return;
         }
         this.imageFittingStore.setProgress(fittingProgress.progress);

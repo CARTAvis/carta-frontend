@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
 
-import {ConnectionStatus, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
+import {ConnectionStatus, ImageType, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
 import {ApiService} from "services";
 import {type AppStore, NoticeLog, SCRIPTING_STATS_TYPES, ScriptingJob, ScriptingStore, WorkspaceRestorer} from "stores";
 
@@ -17,9 +17,20 @@ function settle() {
 }
 
 function createSession({hasStokes = true} = {}) {
-    const regions = observable.map<number, {regionType: CARTA.RegionType; isClosedRegion: boolean; lineRegionSampleWidth?: number}>(
+    const regions = observable.map<number, {regionType: CARTA.RegionType; isClosedRegion: boolean; lineRegionSampleWidth?: number; controlPoints?: {x: number; y: number}[]; rotation?: number}>(
         [
-            [CLOSED_REGION, {regionType: CARTA.RegionType.RECTANGLE, isClosedRegion: true}],
+            [
+                CLOSED_REGION,
+                {
+                    regionType: CARTA.RegionType.RECTANGLE,
+                    isClosedRegion: true,
+                    controlPoints: [
+                        {x: 5, y: 5},
+                        {x: 4, y: 4}
+                    ],
+                    rotation: 0
+                }
+            ],
             [POINT_REGION, {regionType: CARTA.RegionType.POINT, isClosedRegion: false}],
             [LINE_REGION, {regionType: CARTA.RegionType.LINE, isClosedRegion: false, lineRegionSampleWidth: 3}]
         ],
@@ -35,6 +46,10 @@ function createSession({hasStokes = true} = {}) {
             requiredChannel: 2,
             numChannels: 4,
             headerUnit: "Jy/beam",
+            requiredUnit: "Jy/beam",
+            requiredPolarizationInfo: "I",
+            wcsInfoForTransformation: undefined,
+            pixelUnitSizeArcsec: undefined,
             isCoordChannel: false,
             channelValues: [100, 101, 102, 103],
             spectralUnitStr: "km/s",
@@ -66,6 +81,10 @@ function createSession({hasStokes = true} = {}) {
         setSpatialRequirements: rs.fn(),
         setHistogramRequirements: rs.fn(),
         saveFile: rs.fn(async (): Promise<unknown> => ({fileId: 1, success: true})),
+        fittingProgressStream: new Subject<CARTA.FittingProgress>(),
+        requestFitting: rs.fn((): Promise<unknown> => new Promise(() => {})),
+        cancelRequestingFitting: rs.fn(),
+        closeFile: rs.fn(),
         get connectionStatus() {
             return state.connectionStatus;
         }
@@ -82,6 +101,10 @@ function createSession({hasStokes = true} = {}) {
         },
         animatorStore: {isAnimationActive: false},
         isReadOnly: false,
+        imageFittingStore: {isFitting: false, effectiveFrame: null as unknown},
+        activeImage: {type: ImageType.FRAME, store: {id: 1}},
+        setActiveImageById: rs.fn(),
+        addFittingImages: rs.fn((_frame: unknown, _message: unknown, ack: CARTA.FittingResponse.$Properties) => [ack.modelImage, ack.residualImage].filter(image => !!image).map(image => ({frameInfo: {fileId: image!.fileId}}))),
         backendService,
         statsRequirementsOf: (fileId: number, regionId: number) => requirements.stats.get(fileId)?.get(regionId),
         spectralRequirementsOf: (fileId: number, regionId: number) => requirements.spectral.get(fileId)?.get(regionId),
@@ -379,6 +402,121 @@ describe("ScriptingStore", () => {
             expect(() => store.startHistogram(1, CLOSED_REGION, {bins: 0})).toThrow("[invalid_settings]");
             expect(() => store.startHistogram(1, CLOSED_REGION, {bounds: [2, 1]})).toThrow("[invalid_settings]");
             expect(() => store.startHistogram(1, CLOSED_REGION, {channel: 3})).toThrow("[channel_not_shown]");
+        });
+    });
+
+    describe("image fitting jobs", () => {
+        const fitAck = (overrides: Partial<CARTA.FittingResponse.$Properties> = {}): CARTA.FittingResponse.$Properties => ({
+            success: true,
+            message: "",
+            resultValues: [{center: {x: 10, y: 12}, amp: 2, fwhm: {x: 4, y: 3}, pa: 30}],
+            resultErrors: [{center: {x: 0.1, y: 0.2}, amp: 0.01, fwhm: {x: 0.3, y: 0.2}, pa: NaN}],
+            offsetValue: 0,
+            offsetError: 0,
+            integratedFluxValues: [5],
+            integratedFluxErrors: [0.5],
+            log: "fit log",
+            ...overrides
+        });
+
+        test("send the request without the dialog, report the progress, and return the numbers and the new images", async () => {
+            const session = createSession();
+            let resolve: (ack: CARTA.FittingResponse.$Properties) => void = () => {};
+            session.backendService.requestFitting.mockImplementation(() => new Promise(done => (resolve = done)));
+            const component = {center: {x: 9, y: 11}, amplitude: 1, fwhm: {x: 3, y: 3}, pa: 0, fixed: [false, false, false, false, false, true]};
+
+            const job = await session.store.startImageFitting(1, CLOSED_REGION, {components: [component], solver: "QR", createModelImage: true});
+
+            expect(session.backendService.requestFitting).toHaveBeenCalledWith({
+                fileId: 1,
+                initialValues: [{center: {x: 9, y: 11}, amp: 1, fwhm: {x: 3, y: 3}, pa: 0}],
+                fixedParams: [false, false, false, false, false, true, true],
+                regionId: CLOSED_REGION,
+                fovInfo: null,
+                createModelImage: true,
+                createResidualImage: false,
+                offset: 0,
+                solver: CARTA.FittingSolverType.Qr
+            });
+            expect(session.store.isFittingFromScript(1)).toBe(true);
+            session.backendService.fittingProgressStream.next({fileId: 1, progress: 0.4} as CARTA.FittingProgress);
+            expect(session.store.getJob(job.id).progress).toBe(0.4);
+
+            resolve(fitAck({modelImage: {fileId: 5} as CARTA.OpenFileAck.$Properties, message: "fewer components"}));
+            await settle();
+
+            expect(session.store.getJob(job.id)).toEqual(
+                expect.objectContaining({
+                    kind: "imageFitting",
+                    status: "done",
+                    result: {
+                        fileId: 1,
+                        regionId: CLOSED_REGION,
+                        channel: 2,
+                        stokes: "I",
+                        components: [
+                            {
+                                values: {center: {x: 10, y: 12}, centerWorld: null, amplitude: 2, fwhm: {x: 4, y: 3}, fwhmArcsec: null, pa: 30},
+                                errors: {center: {x: 0.1, y: 0.2}, amplitude: 0.01, fwhm: {x: 0.3, y: 0.2}, fwhmArcsec: null, pa: null}
+                            }
+                        ],
+                        integratedFlux: [{value: 5, error: 0.5, unit: "Jy"}],
+                        offset: {value: 0, error: 0},
+                        units: {amplitude: "Jy/beam", offset: "Jy/beam", center: "px", fwhm: "px", pa: "deg"},
+                        modelImage: 5,
+                        residualImage: null,
+                        log: "fit log",
+                        message: "fewer components"
+                    }
+                })
+            );
+            expect(session.appStore.addFittingImages).toHaveBeenCalledWith(session.frame, expect.anything(), expect.anything(), expect.objectContaining({regionType: CARTA.RegionType.RECTANGLE}), false);
+            // The image that was active stays active.
+            expect(session.appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
+            expect(session.store.isFittingFromScript(1)).toBe(false);
+        });
+
+        test("ask the backend to choose the initial values for a count, and report a failed fit", async () => {
+            const session = createSession();
+            session.backendService.requestFitting.mockResolvedValueOnce(fitAck({success: false, message: "fit did not converge."}));
+
+            const job = await session.store.startImageFitting(1, RegionId.IMAGE, {count: 2}, {waitMs: 1000});
+
+            const [message] = session.backendService.requestFitting.mock.calls[0] as unknown as [CARTA.FittingRequest.$Properties];
+            expect(message.initialValues).toHaveLength(2);
+            expect(message.initialValues?.[0].amp).toBeNaN();
+            expect(message.fixedParams).toEqual([...Array(12).fill(false), true]);
+            expect(job).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: "fit did not converge"}));
+        });
+
+        test("cancel the fit on the backend, and close the images of a fit that ends after the cancel", async () => {
+            const session = createSession();
+            let resolve: (ack: CARTA.FittingResponse.$Properties) => void = () => {};
+            session.backendService.requestFitting.mockImplementation(() => new Promise(done => (resolve = done)));
+            const job = await session.store.startImageFitting(1, RegionId.IMAGE, {count: 1, createResidualImage: true});
+
+            session.store.cancelJob(job.id);
+            expect(session.backendService.cancelRequestingFitting).toHaveBeenCalledWith(1);
+            resolve(fitAck({residualImage: {fileId: 6} as CARTA.OpenFileAck.$Properties}));
+            await settle();
+
+            expect(session.store.getJob(job.id).status).toBe("cancelled");
+            expect(session.backendService.closeFile).toHaveBeenCalledWith(6);
+            expect(session.appStore.addFittingImages).not.toHaveBeenCalled();
+        });
+
+        test("refuse settings that are not valid, a region that is not closed, and an image that is already fitted", async () => {
+            const session = createSession();
+            const {store} = session;
+            expect(() => store.startImageFitting(1, RegionId.IMAGE, {})).toThrow("[invalid_settings] Give either the components or their count");
+            expect(() => store.startImageFitting(1, RegionId.IMAGE, {count: 1, components: []})).toThrow("[invalid_settings]");
+            expect(() => store.startImageFitting(1, RegionId.IMAGE, {components: [{center: {x: 1, y: 1}, amplitude: 1, fwhm: {x: 0, y: 1}, pa: 0}]})).toThrow("[invalid_settings] Component 0");
+            expect(() => store.startImageFitting(1, RegionId.IMAGE, {count: 1, solver: "LU"})).toThrow("[invalid_settings] The solver must be one of: Cholesky, QR, SVD");
+            expect(() => store.startImageFitting(1, POINT_REGION, {count: 1})).toThrow("[unsupported_region]");
+            const running = await store.startImageFitting(1, RegionId.IMAGE, {count: 1});
+            expect(() => store.startImageFitting(1, RegionId.IMAGE, {count: 1})).toThrow("[image_busy]");
+            runInAction(() => (session.state.connectionStatus = ConnectionStatus.CLOSED));
+            expect(store.getJob(running.id).code).toBe("connection_lost");
         });
     });
 

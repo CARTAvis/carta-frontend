@@ -21,6 +21,7 @@ import {
     type SpectralProfileSettings
 } from "./AnalysisJobs";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
+import {ImageFittingJob, type ImageFittingSettings} from "./FittingJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState} from "./ScriptingJob";
@@ -147,6 +148,22 @@ export class ScriptingStore implements AnalysisNeedHost {
     startHistogram = (fileId: number, regionId: number, settings?: HistogramSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(HistogramJob.start(this.nextId++, this.appStore, this, fileId, regionId, settings)), options);
     };
+
+    /**
+     * Starts a job that fits 2D Gaussians to the image with the file ID `fileId`, in the channel that
+     * it shows. `regionId` is -1 for the whole image, or a closed region. It does not use or change
+     * the Image Fitting dialog.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startImageFitting = (fileId: number, regionId: number, settings: ImageFittingSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(ImageFittingJob.start(this.nextId++, this.appStore, fileId, regionId, settings, id => this.isFittingFromScript(id))), options);
+    };
+
+    /** Returns whether a script fits the image with the file ID `fileId`. The Image Fitting dialog then leaves the progress of the fit alone. */
+    isFittingFromScript(fileId: number): boolean {
+        return Array.from(this.jobs.values()).some(job => job instanceof ImageFittingJob && job.isRunning && job.fileId === fileId);
+    }
 
     /**
      * Starts a job that saves the image with the file ID `fileId`, or a part of it, as a new file on
@@ -544,6 +561,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpatialProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startHistogram: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startImageFitting: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSaveFile: {params: ["fileId", "settings", "options"], job: true, cancellable: false},
         getJob: {params: ["jobId"], job: false},
         cancelJob: {params: ["jobId"], job: false},
