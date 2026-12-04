@@ -113,7 +113,7 @@ interface StokesChoice {
  *
  * @throws A `ScriptingError` when the image does not have the Stokes parameter.
  */
-function stokesChoiceOf(frame: FrameStore, name: string | undefined): StokesChoice {
+export function stokesChoiceOf(frame: FrameStore, name: string | undefined): StokesChoice {
     if (!frame.hasStokes) {
         // An axis with one Stokes parameter still names it
         const onlyPolarization = frame.polarizations[0];
