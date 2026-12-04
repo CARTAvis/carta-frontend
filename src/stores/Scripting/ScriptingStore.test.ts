@@ -351,6 +351,9 @@ describe("ScriptingStore", () => {
             expect(apiService.setWorkspace).toHaveBeenCalledWith("figure 2", {files: []});
             expect((appStore as unknown as {setActiveWorkspace: ReturnType<typeof rs.fn>}).setActiveWorkspace).toHaveBeenCalled();
             await store.deleteWorkspace("figure");
+            apiService.getWorkspaceList.mockResolvedValue([]);
+            await expect(store.deleteWorkspace("figure")).rejects.toThrow('[workspace_not_found] There is no workspace with the name "figure"');
+            apiService.getWorkspaceList.mockResolvedValue([{name: "figure", date: 5, extra: 1}]);
             await expect(store.deleteWorkspace("figure")).rejects.toThrow('[storage_failed] Workspace "figure" could not be deleted');
         });
 

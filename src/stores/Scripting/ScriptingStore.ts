@@ -230,13 +230,19 @@ export class ScriptingStore implements AnalysisNeedHost {
     /**
      * Deletes a stored workspace.
      *
-     * @throws A `ScriptingError` when the name is not valid, when the storage is read-only, or when
-     *         the storage refuses the delete.
+     * @throws A `ScriptingError` when the name is not valid, when the storage is read-only, when
+     *         there is no workspace with the name, or when the storage refuses the delete.
      */
     deleteWorkspace = async (name: string): Promise<void> => {
         const workspaceName = workspaceNameOf(name);
         if (this.appStore.isWorkspaceStorageReadOnly) {
             throw new ScriptingError("read_only", "Workspaces cannot be deleted in read-only mode");
+        }
+        // The backend refuses a missing name with the same empty answer as other failures, and the
+        // browser storage does not refuse it. So check the list first.
+        const list = await this.listWorkspaces();
+        if (!list.some(item => item.name === workspaceName)) {
+            throw new ScriptingError("workspace_not_found", `There is no workspace with the name "${workspaceName}"`);
         }
         let isDeleted = false;
         try {
