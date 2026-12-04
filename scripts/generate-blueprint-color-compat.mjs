@@ -39,6 +39,10 @@ function parse(css) {
 }
 
 const usesOklch = value => /color-mix\(\s*in oklch|oklch\(\s*from /.test(value);
+// 6.23 also changed the text color tokens, such as the disabled and muted text colors. The tokens
+// stay as they are, for the rules that 6.23 wrote for them. The old tokens are added under private
+// names, and the declarations that read a token read the old one instead, with their old values.
+const readsTextToken = value => /var\(--bp-typography-color-/.test(value);
 const readsVariables = value => [...value.matchAll(/var\((--[\w-]+)/g)].map(match => match[1]);
 
 // All definitions of each variable, as sorted "key=value" lines
@@ -63,14 +67,16 @@ async function variableColors(css, names) {
         const context = canvas.getContext("2d", {willReadFrequently: true});
         const result = {};
         for (const theme of ["light", "dark"]) {
+            // An invalid color inherits, so the parent holds the same marker color
             const probe = document.createElement("span");
+            probe.style.color = "rgb(1, 2, 3)";
+            probe.appendChild(document.createElement("span"));
             document.getElementById(theme).appendChild(probe);
             for (const name of names) {
-                probe.style.color = "rgb(1, 2, 3)";
-                probe.style.color = `var(${name}, rgb(1, 2, 3))`;
+                probe.firstChild.style.color = `var(${name}, rgb(1, 2, 3))`;
                 context.clearRect(0, 0, 1, 1);
                 context.fillStyle = "#000";
-                context.fillStyle = getComputedStyle(probe).color;
+                context.fillStyle = getComputedStyle(probe.firstChild).color;
                 context.fillRect(0, 0, 1, 1);
                 const pixel = [...context.getImageData(0, 0, 1, 1).data].join(",");
                 result[`${theme} ${name}`] = pixel === "1,2,3,255" ? "" : pixel;
@@ -84,30 +90,56 @@ async function variableColors(css, names) {
 
 const oldDecls = parse(oldCss);
 const newDecls = parse(newCss);
+
+// The 6.22 text tokens, under private names in the same rules
+const OLD_TOKEN = "--bp622-typography-color-";
+const additions = {};
+for (const [key, {prop, value}] of oldDecls) {
+    if (prop.startsWith("--bp-typography-color-")) {
+        const context = key.slice(0, -prop.length);
+        additions[context] = {...additions[context], [prop.replace("--bp-typography-color-", OLD_TOKEN)]: value};
+    }
+}
+const toOldTokens = value => value.replaceAll("var(--bp-typography-color-", `var(${OLD_TOKEN}`);
+
 const restored = new Map();
-for (const [key, {value: newValue}] of newDecls) {
+for (const [key, {prop, value: newValue}] of newDecls) {
     const oldValue = oldDecls.get(key)?.value;
-    if (oldValue !== undefined && oldValue !== newValue && usesOklch(oldValue)) {
-        restored.set(key, oldValue);
+    if (prop.startsWith("--") || oldValue === undefined) {
+        if (oldValue !== undefined && oldValue !== newValue && usesOklch(oldValue)) {
+            restored.set(key, toOldTokens(oldValue));
+        }
+        continue;
+    }
+    const value = toOldTokens(usesOklch(oldValue) || readsTextToken(newValue) ? oldValue : newValue);
+    if (value !== newValue) {
+        restored.set(key, value);
     }
 }
 
 // Drop old values that read a variable whose color differs, until nothing changes. A variable
-// that is not a theme color, such as one set on a component, has to be defined as before.
+// that is not a theme color, such as one set on a component, has to be defined as before. A
+// private 6.22 token has to give the color of the 6.22 token.
+const oldName = name => name.replace(OLD_TOKEN, "--bp-typography-color-");
 const oldDefinitions = variableDefinitions(oldDecls);
 const names = [...oldDefinitions.keys()];
 const oldColors = await variableColors(oldCss, names);
+const writeData = () => {
+    const sortedEntries = map => Object.fromEntries([...map].sort(([a], [b]) => a.localeCompare(b)));
+    fs.writeFileSync(outPath, JSON.stringify({additions: sortedEntries(Object.entries(additions)), declarations: sortedEntries(restored)}, null, 4) + "\n");
+};
 for (let changed = true; changed;) {
     changed = false;
-    fs.writeFileSync(outPath, JSON.stringify({declarations: Object.fromEntries(restored)}) + "\n");
+    writeData();
     delete createRequire(import.meta.url).cache[createRequire(import.meta.url).resolve("../config/blueprint-color-compat.json")];
     const patchedCss = (await postcss([plugin()]).process(newCss, {from: "@blueprintjs/core/lib/css/blueprint.css"})).css;
     const patchedDefinitions = variableDefinitions(parse(patchedCss));
-    const patchedColors = await variableColors(patchedCss, names);
+    const patchedNames = [...new Set([...restored.values()].flatMap(readsVariables))];
+    const patchedColors = await variableColors(patchedCss, patchedNames);
     const isSame = name => {
-        const isColor = oldColors[`light ${name}`] || oldColors[`dark ${name}`];
+        const isColor = oldColors[`light ${oldName(name)}`] || oldColors[`dark ${oldName(name)}`];
         if (isColor) {
-            return ["light", "dark"].every(theme => oldColors[`${theme} ${name}`] === patchedColors[`${theme} ${name}`]);
+            return ["light", "dark"].every(theme => oldColors[`${theme} ${oldName(name)}`] === patchedColors[`${theme} ${name}`]);
         }
         return patchedDefinitions.get(name) === oldDefinitions.get(name);
     };
@@ -120,6 +152,5 @@ for (let changed = true; changed;) {
 }
 await browser.close();
 
-const sorted = Object.fromEntries([...restored].sort(([a], [b]) => a.localeCompare(b)));
-fs.writeFileSync(outPath, JSON.stringify({declarations: sorted}, null, 4) + "\n");
-console.log(`${restored.size} declarations keep their OKLCH values from the old stylesheet`);
+writeData();
+console.log(`${restored.size} declarations keep their colors from the old stylesheet`);

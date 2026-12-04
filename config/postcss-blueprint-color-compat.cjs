@@ -2,8 +2,10 @@
 //
 // Blueprint 6.23 changed `color-mix(in oklch, ...)` and `oklch(from ... l c h / alpha)` to
 // `color-mix(in srgb, ...)`, which shifts the colors of buttons, form controls, shadows and other
-// components. This plugin puts the 6.22 values of those declarations back, in place, so the rules,
-// variables and themes of the new release otherwise stay as they are.
+// components. 6.23 also changed the text color tokens, such as the disabled and muted text colors.
+// This plugin puts the 6.22 values of those declarations back, in place, and adds the 6.22 text
+// tokens under private names for them, so the rules, variables and themes of the new release
+// otherwise stay as they are.
 //
 // After a @blueprintjs/core update, regenerate the list with scripts/generate-blueprint-color-compat.mjs.
 const BLUEPRINT_CSS = /[\\/]@blueprintjs[\\/]core[\\/]lib[\\/]css[\\/]blueprint\.css$/;
@@ -16,17 +18,22 @@ const normalize = text =>
         .replace(/["']/g, "")
         .trim();
 
+// Identifies a rule by its at-rules and selector
+function ruleKey(rule) {
+    let context = "";
+    for (let node = rule; node && node.type !== "root"; node = node.parent) {
+        context = normalize(node.type === "atrule" ? `@${node.name} ${node.params}` : node.selector) + "|" + context;
+    }
+    return context;
+}
+
 // Identifies a declaration by its at-rules, selector and property
 function declarationKey(decl) {
-    let context = "";
-    for (let parent = decl.parent; parent && parent.type !== "root"; parent = parent.parent) {
-        context = normalize(parent.type === "atrule" ? `@${parent.name} ${parent.params}` : parent.selector) + "|" + context;
-    }
-    return context + decl.prop;
+    return ruleKey(decl.parent) + decl.prop;
 }
 
 function plugin() {
-    const {declarations} = require("./blueprint-color-compat.json");
+    const {additions, declarations} = require("./blueprint-color-compat.json");
     return {
         postcssPlugin: "blueprint-color-compat",
         Once(root, {result}) {
@@ -34,6 +41,15 @@ function plugin() {
                 return;
             }
             const found = new Set();
+            root.walkRules(rule => {
+                const key = ruleKey(rule);
+                if (key in additions && !found.has(key)) {
+                    for (const [prop, value] of Object.entries(additions[key])) {
+                        rule.append({prop, value});
+                    }
+                    found.add(key);
+                }
+            });
             root.walkDecls(decl => {
                 const key = declarationKey(decl);
                 if (key in declarations) {
@@ -41,9 +57,9 @@ function plugin() {
                     found.add(key);
                 }
             });
-            const total = Object.keys(declarations).length;
+            const total = Object.keys(additions).length + Object.keys(declarations).length;
             if (found.size !== total) {
-                result.warn(`Found ${found.size} of ${total} Blueprint declarations to restore; regenerate config/blueprint-color-compat.json`);
+                result.warn(`Found ${found.size} of ${total} Blueprint rules and declarations to restore; regenerate config/blueprint-color-compat.json`);
             }
         }
     };
