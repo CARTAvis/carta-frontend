@@ -5,7 +5,7 @@
     "description": "The browser-based frontend component of CARTA, a radio-astronomy visualization tool designed for the ALMA, the VLA and the SKA pathfinders.",
     "homepage": "./",
     "devDependencies": {
-        "@blueprintjs/core": "^6.23.3",
+        "@blueprintjs/core": "6.23.3",
         "@blueprintjs/eslint-plugin": "^6.2.1",
         "@blueprintjs/icons": "^6.17.0",
         "@blueprintjs/select": "^6.4.5",
@@ -143,12 +143,12 @@
         "usehooks-ts": "^3.1.1"
     },
     "optionalDependencies": {
-        "@rspack/binding-darwin-arm64": "^2.0.0",
-        "@rspack/binding-darwin-x64": "^2.0.0",
-        "@rspack/binding-linux-arm64-gnu": "^2.0.0",
-        "@rspack/binding-linux-arm64-musl": "^2.0.0",
-        "@rspack/binding-linux-x64-gnu": "^2.0.0",
-        "@rspack/binding-linux-x64-musl": "^2.0.0",
+        "@rspack/binding-darwin-arm64": "~2.3.6",
+        "@rspack/binding-darwin-x64": "~2.3.6",
+        "@rspack/binding-linux-arm64-gnu": "~2.3.6",
+        "@rspack/binding-linux-arm64-musl": "~2.3.6",
+        "@rspack/binding-linux-x64-gnu": "~2.3.6",
+        "@rspack/binding-linux-x64-musl": "~2.3.6",
         "sass-embedded-darwin-arm64": "^1.101.0",
         "sass-embedded-darwin-x64": "^1.101.0",
         "sass-embedded-linux-arm64": "^1.100.0",

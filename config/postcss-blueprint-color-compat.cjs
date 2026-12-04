@@ -8,14 +8,16 @@
 // needs, the plugin puts the old dark rule back after it. The rules, variables and themes of the new
 // release otherwise stay as they are.
 //
-// After a @blueprintjs/core update, regenerate the list with scripts/generate-blueprint-color-compat.mjs.
+// @blueprintjs/core is pinned in package.json. After an update, regenerate the list with scripts/generate-blueprint-color-compat.mjs.
 const BLUEPRINT_CSS = /[\\/]@blueprintjs[\\/]core[\\/]lib[\\/]css[\\/]blueprint\.css$/;
 
 // Removes formatting, so a stylesheet matches with or without minification
 const normalize = text =>
     text
         .replace(/\s+/g, " ")
-        .replace(/\s*([,>+~():])\s*/g, "$1")
+        // A space after `)` can be a descendant combinator, so it stays
+        .replace(/\s*([,>+~(:])\s*/g, "$1")
+        .replace(/\s+\)/g, ")")
         .replace(/["']/g, "")
         .trim();
 
@@ -70,7 +72,8 @@ function plugin() {
             });
             const total = Object.keys(additions).length + Object.keys(declarations).length + Object.keys(insertions).length;
             if (found.size !== total) {
-                result.warn(`Found ${found.size} of ${total} Blueprint rules and declarations to restore; regenerate config/blueprint-color-compat.json`);
+                // A new @blueprintjs/core can change the stylesheet, so the build stops until the list is regenerated
+                throw root.error(`Found ${found.size} of ${total} Blueprint rules and declarations to restore; regenerate config/blueprint-color-compat.json`);
             }
         }
     };
@@ -79,3 +82,4 @@ plugin.postcss = true;
 
 module.exports = plugin;
 module.exports.declarationKey = declarationKey;
+module.exports.ruleKey = ruleKey;

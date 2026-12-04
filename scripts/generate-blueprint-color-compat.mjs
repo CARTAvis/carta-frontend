@@ -155,8 +155,19 @@ for (let changed = true; changed;) {
 // 6.23 removed some dark theme rules, such as `.bp6-dark .bp6-non-ideal-state`, and reads its dark
 // tokens instead. Where a light rule gets its old value back, its old dark rule is put back after it,
 // or the dark theme would get the light value.
+// A dark rule can name the element alone, such as `.bp6-dark .bp6-tab-indicator` for
+// `.bp6-tab-indicator-wrapper .bp6-tab-indicator`, so the last compound selectors are compared.
+// The keys are normalized, so the rules are inserted with their selectors from the old stylesheet.
 insertions = {};
 const removedDark = [...oldDecls].filter(([key]) => !newDecls.has(key) && key.includes(".bp6-dark"));
+const oldSelectors = new Map();
+postcss.parse(oldCss).walkRules(rule => {
+    if (rule.parent.type === "root") {
+        oldSelectors.set(splitKey(plugin.ruleKey(rule))[0], rule.selectors.join(", "));
+    }
+});
+const lastCompound = selector => selector.split(/[ >+~]/).pop();
+const DARK = ".bp6-dark ";
 for (const key of restored.keys()) {
     const [selector, prop] = splitKey(key);
     if (selector.includes("|")) {
@@ -165,9 +176,14 @@ for (const key of restored.keys()) {
     const parts = selector.split(",");
     for (const [darkKey, {value}] of removedDark) {
         const [darkSelector, darkProp] = splitKey(darkKey);
-        if (darkProp === prop && !darkSelector.includes("|") && parts.some(part => darkSelector.split(",").includes(`.bp6-dark ${part}`))) {
+        const darkParts = darkSelector
+            .split(",")
+            .filter(part => part.startsWith(DARK))
+            .map(part => part.slice(DARK.length));
+        if (darkProp === prop && !darkSelector.includes("|") && parts.some(part => darkParts.some(dark => dark === part || dark === lastCompound(part)))) {
             const rule = (insertions[`${selector}|`] ??= {});
-            rule[darkSelector] = {...rule[darkSelector], [prop]: toOldTokens(value)};
+            const original = oldSelectors.get(darkSelector);
+            rule[original] = {...rule[original], [prop]: toOldTokens(value)};
         }
     }
 }
