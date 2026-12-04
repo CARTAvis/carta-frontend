@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for making moment and PV images from scripts, with their status, progress and cancel ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Added support for getting region statistics and spectral profiles from scripts without an open widget ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added support for getting spatial profiles of line regions and histograms from scripts without an open widget ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added support for saving an image, or a part of it, from scripts without the Save dialog ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
