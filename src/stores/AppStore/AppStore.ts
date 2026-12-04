@@ -2332,7 +2332,7 @@ export class AppStore {
             this.channelMapStore,
             () => this.activeFrame,
             () => this.imageViewConfigStore.visibleFrames,
-            () => Array.from(CatalogStore.Instance.catalogProfileStores.values()).some(profileStore => profileStore.rows.isStreaming),
+            () => CatalogStore.Instance.isLoadingShownCatalog,
             () => this.animatorStore.isAnimationActive
         );
         this.timeSeriesStore = TimeSeriesStore.Instance;
@@ -4214,12 +4214,11 @@ export class AppStore {
     }
 
     // Waits for image data to be ready. This consists of three steps:
-    // 1. Wait 500 ms to allow other commands that may request new data to execute
-    // 2. Use a MobX "when" to wait until no image data is required
-    // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
     /**
      * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector
      * overlays and catalogs. Then waits for the canvas to redraw.
+     *
+     * Export image waits at most the default 60 s, and then exports what is drawn.
      *
      * @param timeoutMs - the longest wait in all. The wait for the canvas takes at least 1 s of it,
      * because the canvas counts as drawn only after 500 ms without a redraw.

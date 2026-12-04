@@ -95,6 +95,18 @@ describe("exportScreenshot", () => {
         expect(ignores('[data-dialog-id="preference-dialog"]')).toBe(false);
     });
 
+    test("draws the dialogs and the toasts over a screenshot of the whole app that keeps the overlays", async () => {
+        document.body.innerHTML = `<div class="App"><div class="image-view-div"></div></div>
+            <div class="${Classes.PORTAL}"><div id="alert"></div></div>
+            <div id="toasts" class="${Classes.TOAST_CONTAINER}"></div>`;
+        rs.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({left: 0, top: 0, width: 100, height: 50} as DOMRect);
+
+        await exportScreenshot(false, 512, "image/png", 1, true);
+
+        const captures = (html2canvas as unknown as Mock).mock.calls.map(([element]) => element);
+        expect(captures).toEqual([document.querySelector(".App"), document.querySelector("#alert"), document.querySelector("#toasts")]);
+    });
+
     test("draws the page at the width of the screenshot, and not larger than the pixel ratio of the screen", async () => {
         const app = document.querySelector(".App") as HTMLElement;
         rs.spyOn(app, "clientWidth", "get").mockReturnValue(3840);

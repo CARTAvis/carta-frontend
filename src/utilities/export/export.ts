@@ -71,7 +71,9 @@ function isLeftOutOfScreenshot(node: Element): boolean {
 async function drawOverlays(canvas: HTMLCanvasElement, app: HTMLElement, scale: number) {
     const ctx = canvas.getContext("2d");
     const appRect = app.getBoundingClientRect();
-    const overlays = Array.from(document.querySelectorAll(`.${Classes.PORTAL} > *`)) as HTMLElement[];
+    // The toaster is drawn outside a portal, so take its container on its own.
+    const toasts = Array.from(document.querySelectorAll(`.${Classes.TOAST_CONTAINER}`)).filter(toast => !toast.closest(`.${Classes.PORTAL}`) && !app.contains(toast));
+    const overlays = [...Array.from(document.querySelectorAll(`.${Classes.PORTAL} > *`)), ...toasts] as HTMLElement[];
     for (const overlay of overlays) {
         const rect = overlay.getBoundingClientRect();
         if (!ctx || rect.width <= 0 || rect.height <= 0) {
