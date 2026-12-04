@@ -167,7 +167,7 @@ void main() {
             if (uAreaModeMinor) {
                 v_minorSize = getSquareSideByArea(v_pointSize, v_minorSize);
             }
-            if (!hideSource && (!uShowSelectedSource || v_selected == 1.0) && v_pointSize < v_minorSize) {
+            if (v_pointSize < v_minorSize) {
                 point_size = v_minorSize + v_featherWidth;
             }
         }

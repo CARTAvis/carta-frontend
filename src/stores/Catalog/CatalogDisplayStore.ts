@@ -1343,15 +1343,19 @@ export class CatalogDisplayStore {
 
     @computed private get majorSizeTextureData(): Float32Array {
         const column = this.sizeMapData;
-        if (!this.isSizeMapDisabled && column?.length && this.sizeColumnMin.clipd !== undefined && this.sizeColumnMax.clipd !== undefined) {
+        const isAngular = this.catalogDisplayMode === CatalogDisplayMode.WORLD;
+        const dataMin = this.sizeColumnMin.clipd;
+        const dataMax = this.sizeColumnMax.clipd;
+        // Angular mapping uses the column values directly and ignores the clip bounds.
+        if (!this.isSizeMapDisabled && column?.length && (isAngular || (dataMin !== undefined && dataMax !== undefined))) {
             const pointSize = this.pointSizebyType;
             const min = (this.isImagePixelSize ? 0 : this.isSizeAreaMode ? this.shapeSettings?.areaBase : this.shapeSettings?.diameterBase) ?? NaN;
-            const sizeMapType = this.catalogDisplayMode === CatalogDisplayMode.WORLD ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
+            const sizeMapType = isAngular ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
 
             return CARTACompute.CalculateCatalogSize(
                 column,
-                this.sizeColumnMin.clipd,
-                this.sizeColumnMax.clipd,
+                dataMin ?? 0,
+                dataMax ?? 0,
                 pointSize.min + min,
                 pointSize.max + min,
                 this.sizeScalingType,
@@ -1366,15 +1370,18 @@ export class CatalogDisplayStore {
 
     @computed private get minorSizeTextureData(): Float32Array {
         const column = this.sizeMinorMapData;
-        if (!this.isSizeMinorMapDisabled && column?.length && this.sizeMinorColumnMin.clipd !== undefined && this.sizeMinorColumnMax.clipd !== undefined) {
+        const isAngular = this.catalogDisplayMode === CatalogDisplayMode.WORLD;
+        const dataMin = this.sizeMinorColumnMin.clipd;
+        const dataMax = this.sizeMinorColumnMax.clipd;
+        if (!this.isSizeMinorMapDisabled && column?.length && (isAngular || (dataMin !== undefined && dataMax !== undefined))) {
             const pointSize = this.minorPointSizebyType;
             const min = (this.isImagePixelSize ? 0 : this.isSizeAreaMode ? this.shapeSettings?.areaBase : this.shapeSettings?.diameterBase) ?? NaN;
-            const sizeMapType = this.catalogDisplayMode === CatalogDisplayMode.WORLD ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeMinorAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
+            const sizeMapType = isAngular ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeMinorAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
 
             return CARTACompute.CalculateCatalogSize(
                 column,
-                this.sizeMinorColumnMin.clipd,
-                this.sizeMinorColumnMax.clipd,
+                dataMin ?? 0,
+                dataMax ?? 0,
                 pointSize.min + min,
                 pointSize.max + min,
                 this.sizeMinorScalingType,

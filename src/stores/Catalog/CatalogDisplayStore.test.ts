@@ -404,6 +404,28 @@ describe("CatalogDisplayStore plotted source predicate", () => {
         expect(displayStore.getPlottedSourcePredicate(1)!(1)).toBe(false);
     });
 
+    test("keeps angular size textures and selection when both clip ranges are missing", () => {
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+        displayStore.setCatalogShape(CatalogOverlayShape.ELLIPSE_LINED);
+        displayStore.setSizeMap("MajorAxis");
+        displayStore.setSizeMinorMap("MinorAxis");
+        const clearDataTexture = rs.mocked(CatalogWebGLService.Instance.clearDataTexture);
+        clearDataTexture.mockClear();
+
+        runInAction(() => {
+            displayStore.sizeColumnMin.clipd = undefined;
+            displayStore.sizeColumnMax.clipd = undefined;
+            displayStore.sizeMinorColumnMin.clipd = undefined;
+            displayStore.sizeMinorColumnMax.clipd = undefined;
+        });
+
+        expect(displayStore.sizeArray()).toEqual(majorData);
+        expect(displayStore.sizeMinorArray()).toEqual(minorData);
+        expect(clearDataTexture).not.toHaveBeenCalled();
+        const predicate = displayStore.getPlottedSourcePredicate()!;
+        expect([0, 1, 2, 3].map(predicate)).toEqual([true, false, false, false]);
+    });
+
     test("clears stale Size and SizeMinor textures when mapped size data becomes empty", () => {
         const clearDataTexture = rs.mocked(CatalogWebGLService.Instance.clearDataTexture);
         displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
