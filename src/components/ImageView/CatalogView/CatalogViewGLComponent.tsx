@@ -369,9 +369,11 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
         const catalogStore = CatalogStore.Instance;
 
         const selectedPoint: {fileId: number | undefined; minIndex: number | undefined; minDistanceSquared: number} = {fileId: undefined, minIndex: undefined, minDistanceSquared: Number.MAX_VALUE};
-        catalogStore.catalogGLData?.forEach((catalog, fileId) => {
+        catalogStore.visibleCatalogFiles.get(this.props.frame)?.forEach(fileId => {
+            const catalog = catalogStore.catalogGLData.get(fileId);
+            const count = catalogStore.catalogCounts.get(fileId);
             const frame = AppStore.Instance.getFrame(catalogStore.getFrameIdByCatalogId(fileId));
-            if (!frame) {
+            if (!catalog || !count || !frame) {
                 return;
             }
             const catalogDisplayStore = catalogStore.getCatalogDisplayStore(fileId);
@@ -380,7 +382,7 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
             }
             const cursorPosImageSpace = canvasToTransformedImagePos(clickEvent.offsetX, clickEvent.offsetY, frame, frame.renderWidth, frame.renderHeight);
             const zoomLevelY = (frame.spatialReference ?? frame).effectiveZoomLevel?.y;
-            const closestPoint = closestCatalogIndexToCursor(cursorPosImageSpace, catalog.x, catalog.y, catalogDisplayStore.getPlottedSourcePredicate(zoomLevelY));
+            const closestPoint = closestCatalogIndexToCursor(cursorPosImageSpace, catalog.x.subarray(0, count), catalog.y.subarray(0, count), catalogDisplayStore.getPlottedSourcePredicate(zoomLevelY));
             if (closestPoint.minDistanceSquared < selectedPoint.minDistanceSquared) {
                 selectedPoint.minIndex = closestPoint.minIndex;
                 selectedPoint.minDistanceSquared = closestPoint.minDistanceSquared;

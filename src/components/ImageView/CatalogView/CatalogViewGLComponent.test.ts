@@ -256,6 +256,39 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
         expect(mockProfileStore.setSelectedPointIndices).toHaveBeenCalledWith([0], false);
     });
 
+    test("onClick searches only plotted sources from visible catalogs", () => {
+        const hiddenFileId = fileId + 1;
+        const hiddenDisplayStore = new CatalogDisplayStore(hiddenFileId);
+        const selectHiddenPoint = rs.fn();
+        try {
+            majorData = Float32Array.of(4, NaN, 4);
+            displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+            displayStore.setSizeMap("MajorAxis");
+            runInAction(() => {
+                catalogStore.catalogGLData.set(fileId, {x: Float32Array.of(10, 50, 50), y: Float32Array.of(10, 50, 50)});
+                catalogStore.catalogGLData.set(hiddenFileId, {x: Float32Array.of(50), y: Float32Array.of(50)});
+                catalogStore.catalogCounts.set(hiddenFileId, 1);
+                catalogStore.catalogDisplayStores.set(hiddenFileId, hiddenDisplayStore);
+                catalogStore.catalogProfileStores.set(hiddenFileId, {...mockProfileStore, setSelectedPointIndices: selectHiddenPoint} as unknown as CatalogProfileStore);
+                catalogStore.imageAssociatedCatalogId.set(11, [hiddenFileId]);
+            });
+
+            (component as any).onClick({nativeEvent: {offsetX: 50, offsetY: 50}});
+
+            expect(mockProfileStore.setSelectedPointIndices).toHaveBeenCalledWith([0], false);
+            expect(selectHiddenPoint).not.toHaveBeenCalled();
+        } finally {
+            hiddenDisplayStore.dispose();
+            runInAction(() => {
+                catalogStore.catalogGLData.delete(hiddenFileId);
+                catalogStore.catalogCounts.delete(hiddenFileId);
+                catalogStore.catalogDisplayStores.delete(hiddenFileId);
+                catalogStore.catalogProfileStores.delete(hiddenFileId);
+                catalogStore.imageAssociatedCatalogId.delete(11);
+            });
+        }
+    });
+
     test("CatalogWebGLService.clearDataTexture removes cached textures when gl is present and is a no-op when null", () => {
         const service = CatalogWebGLService.Instance;
         const previousGl = (service as any).gl;
