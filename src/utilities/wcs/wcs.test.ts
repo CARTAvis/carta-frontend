@@ -229,6 +229,12 @@ describe("getPixelValueFromWCS", () => {
         (AST.transformPoint as Mock).mockReturnValue(point);
         expect(getPixelValueFromWCS(astTransform, {x: "89", y: "22"})).toBeNull();
     });
+
+    test("returns null without converting when AST cannot read the formatted value", () => {
+        (AST.getWCSValueFromFormattedString as Mock).mockReturnValue({x: NaN, y: 0.4});
+        expect(getPixelValueFromWCS(astTransform, {x: "junk", y: "22"})).toBeNull();
+        expect(AST.transformPoint).not.toHaveBeenCalled();
+    });
 });
 
 describe("isAstBadPoint", () => {

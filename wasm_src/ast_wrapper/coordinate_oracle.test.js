@@ -269,6 +269,12 @@ describe("documents why AST is not the parser", () => {
         expect(parseCoordinateValue("banana", {kind: "sexagesimal", fieldUnit: "hour", source: "units"})).toBeNaN();
     });
 
+    test("the wrapper still reads a value with a degree unit after it, as carta-python sends", () => {
+        // carta-python sends a world coordinate such as "22.5deg" without changing it. AST stops at the unit.
+        expect(astUnformat(DEC_AXIS, "22.5deg")).toBeCloseTo(22.5, 9);
+        expect(astUnformat(DEC_AXIS, "22.5 degrees")).toBeCloseTo(22.5, 9);
+    });
+
     test("getWCSValueFromFormattedString gives NaN for an axis AST cannot read, not the earlier value", () => {
         const earlier = AST.getWCSValueFromFormattedString(frameSet, {x: "12:30:00", y: "-22:00:00"});
         expect(Number.isFinite(earlier.x) && Number.isFinite(earlier.y)).toBe(true);
