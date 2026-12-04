@@ -25,7 +25,8 @@ function createSession({hasStokes = true} = {}) {
     );
     const frame = observable(
         {
-            frameInfo: {fileId: 1},
+            frameInfo: {fileId: 1, fileInfo: {type: CARTA.FileType.FITS}, fileInfoExtended: {stokes: 4}},
+            isSpectralAxisNonlinear: false,
             hasStokes,
             polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal],
             requiredPolarization: Polarizations.I,
@@ -54,6 +55,7 @@ function createSession({hasStokes = true} = {}) {
         spectralProfileStream,
         setStatsRequirements: rs.fn(),
         setSpectralRequirements: rs.fn(),
+        saveFile: rs.fn(async (): Promise<unknown> => ({fileId: 1, success: true})),
         get connectionStatus() {
             return state.connectionStatus;
         }
@@ -69,6 +71,7 @@ function createSession({hasStokes = true} = {}) {
             return state.isLoadingWorkspace;
         },
         animatorStore: {isAnimationActive: false},
+        isReadOnly: false,
         backendService,
         statsRequirementsOf: (fileId: number, regionId: number) => requirements.stats.get(fileId)?.get(regionId),
         spectralRequirementsOf: (fileId: number, regionId: number) => requirements.spectral.get(fileId)?.get(regionId),
@@ -289,6 +292,58 @@ describe("ScriptingStore", () => {
 
         await job.ended;
         expect(job.status).toBe("done");
+    });
+
+    describe("save jobs", () => {
+        test("save the image with the settings filled in, without the active image, and return the path", async () => {
+            const {store, backendService} = createSession();
+
+            const job = await store.startSaveFile(1, {directory: "out/", filename: " cube.fits ", channels: [1, 2], overwrite: true}, {waitMs: 1000});
+
+            expect(backendService.saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 2, 1], [], true, NaN, true);
+            expect(job).toEqual(expect.objectContaining({kind: "saveFile", status: "done", result: {fileId: 1, directory: "out/", filename: "cube.fits", path: "out/cube.fits"}}));
+            expect(store.describe().methods.startSaveFile).toEqual({params: ["fileId", "settings", "options"], job: true, cancellable: false});
+        });
+
+        test("report an existing file, and the message of another refusal", async () => {
+            const {store, backendService} = createSession();
+            backendService.saveFile.mockRejectedValueOnce({success: false, message: "Cannot overwrite existing image.", overwriteConfirmationRequired: true});
+            backendService.saveFile.mockRejectedValueOnce({success: false, message: "Cannot save image: forbidden path."});
+
+            const exists = await store.startSaveFile(1, {directory: "", filename: "cube.image"}, {waitMs: 1000});
+            const forbidden = await store.startSaveFile(1, {directory: "..", filename: "cube.image"}, {waitMs: 1000});
+
+            expect(exists).toEqual(expect.objectContaining({status: "failed", code: "file_exists", error: "Cannot overwrite existing image"}));
+            expect(forbidden).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: "Cannot save image: forbidden path"}));
+        });
+
+        test("refuse settings that are not valid, a nonlinear spectral axis and read-only mode", () => {
+            const session = createSession();
+            const {store} = session;
+            expect(() => store.startSaveFile(1, undefined as never)).toThrow("[invalid_settings]");
+            expect(() => store.startSaveFile(1, {directory: "", filename: "a/b"})).toThrow("[invalid_settings]");
+            expect(() => store.startSaveFile(1, {directory: "", filename: "a", fileType: "HDF5"})).toThrow("[invalid_settings] The file type must be CASA or FITS");
+            expect(() => store.startSaveFile(1, {directory: "", filename: "a", channels: [2, 9]})).toThrow("[invalid_settings] The channels must be from 0 to 3");
+            expect(() => store.startSaveFile(1, {directory: "", filename: "a", regionId: POINT_REGION})).toThrow("[unsupported_region]");
+            runInAction(() => (session.frame.isSpectralAxisNonlinear = true));
+            expect(() => store.startSaveFile(1, {directory: "", filename: "a"})).toThrow("[unsupported_image]");
+            (session.appStore as {isReadOnly: boolean}).isReadOnly = true;
+            expect(() => store.startSaveFile(1, {directory: "", filename: "a"})).toThrow("[read_only]");
+        });
+
+        test("fail when the connection is lost, and stop waiting when cancelled", async () => {
+            const session = createSession();
+            session.backendService.saveFile.mockImplementation(() => new Promise(() => {}));
+
+            const lost = await session.store.startSaveFile(1, {directory: "", filename: "a"});
+            runInAction(() => (session.state.connectionStatus = ConnectionStatus.CLOSED));
+            expect(session.store.getJob(lost.id)).toEqual(expect.objectContaining({status: "failed", code: "connection_lost"}));
+
+            runInAction(() => (session.state.connectionStatus = ConnectionStatus.ACTIVE));
+            const cancelled = await session.store.startSaveFile(1, {directory: "", filename: "b"});
+            session.store.cancelJob(cancelled.id);
+            expect(session.store.getJob(cancelled.id).status).toBe("cancelled");
+        });
     });
 
     describe("ended jobs", () => {

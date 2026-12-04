@@ -6,6 +6,7 @@ import {type FrameStore} from "stores/Frame";
 import {exportScreenshot} from "utilities";
 
 import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
+import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState} from "./ScriptingJob";
@@ -25,6 +26,11 @@ interface MethodDescription {
     params: string[];
     /** Whether the method starts a job. */
     job: boolean;
+    /**
+     * False when cancelling the job only stops waiting for it, because the backend cannot stop the
+     * work. Left out for the other jobs, which stop when they are cancelled.
+     */
+    cancellable?: false;
 }
 
 /** The longest that a `start...` method waits for its job. */
@@ -106,6 +112,17 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     startSpectralProfile = (fileId: number, regionId: number, settings?: SpectralProfileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(SpectralProfileJob.start(this.nextId++, this.appStore, this, fileId, regionId, settings)), options);
+    };
+
+    /**
+     * Starts a job that saves the image with the file ID `fileId`, or a part of it, as a new file on
+     * the backend. It does not change the active image. The backend cannot stop a save: cancelling
+     * the job only stops waiting for it.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startSaveFile = (fileId: number, settings: SaveFileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options);
     };
 
     /**
@@ -438,6 +455,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         startPv: {params: ["fileId", "settings", "options"], job: true},
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startSaveFile: {params: ["fileId", "settings", "options"], job: true, cancellable: false},
         getJob: {params: ["jobId"], job: false},
         cancelJob: {params: ["jobId"], job: false},
         deleteJob: {params: ["jobId"], job: false},
