@@ -379,7 +379,8 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
                 return;
             }
             const cursorPosImageSpace = canvasToTransformedImagePos(clickEvent.offsetX, clickEvent.offsetY, frame, frame.renderWidth, frame.renderHeight);
-            const closestPoint = closestCatalogIndexToCursor(cursorPosImageSpace, catalog.x, catalog.y, catalogDisplayStore.getPlottedSourcePredicate());
+            const zoomLevelY = (frame.spatialReference ?? frame).effectiveZoomLevel?.y;
+            const closestPoint = closestCatalogIndexToCursor(cursorPosImageSpace, catalog.x, catalog.y, catalogDisplayStore.getPlottedSourcePredicate(zoomLevelY));
             if (closestPoint.minDistanceSquared < selectedPoint.minDistanceSquared) {
                 selectedPoint.minIndex = closestPoint.minIndex;
                 selectedPoint.minDistanceSquared = closestPoint.minDistanceSquared;

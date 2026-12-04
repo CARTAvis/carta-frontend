@@ -394,6 +394,8 @@ export class CatalogDisplayStore {
                 size => {
                     if (size.length) {
                         CatalogWebGLService.Instance.updateDataTexture(this.catalogFileId, size, CatalogTextureType.Size);
+                    } else {
+                        CatalogWebGLService.Instance.clearDataTexture(this.catalogFileId, CatalogTextureType.Size);
                     }
                 }
             )
@@ -449,6 +451,8 @@ export class CatalogDisplayStore {
                 size => {
                     if (size.length) {
                         CatalogWebGLService.Instance.updateDataTexture(this.catalogFileId, size, CatalogTextureType.SizeMinor);
+                    } else {
+                        CatalogWebGLService.Instance.clearDataTexture(this.catalogFileId, CatalogTextureType.SizeMinor);
                     }
                 }
             )
@@ -1395,12 +1399,29 @@ export class CatalogDisplayStore {
         return this.catalogDisplayMode !== CatalogDisplayMode.WORLD || !this.isSizeMapDisabled;
     }
 
+    private static tuneAngularSizeForShader(size: number, shape: CatalogOverlayShape): number {
+        switch (shape) {
+            case CatalogOverlayShape.BOX_LINED:
+            case CatalogOverlayShape.X_FILLED:
+            case CatalogOverlayShape.X_LINED:
+                return Math.fround(size / 0.70710678118);
+            case CatalogOverlayShape.TRIANGLE_LINED_UP:
+            case CatalogOverlayShape.TRIANGLE_LINED_DOWN:
+                return Math.fround(size / 0.86602540378);
+            case CatalogOverlayShape.ELLIPSE_LINED:
+                return Math.fround(size * 2.0);
+            default:
+                return Math.fround(size);
+        }
+    }
+
     /**
      * Predicate returning whether the catalog source at the given index is plotted on the image,
      * or undefined when every source is plotted. In angular size mode, sources with non-finite
-     * sizes after conversion to pixels are omitted. Ellipses also check their mapped minor size.
+     * sizes after conversion to pixels, shader shape tuning, and zoom scaling are omitted.
+     * Ellipses also check their mapped minor size.
      */
-    public getPlottedSourcePredicate(): ((index: number) => boolean) | undefined {
+    public getPlottedSourcePredicate(zoomLevelY?: number): ((index: number) => boolean) | undefined {
         if (!this.isSourceSizeDefined) {
             return () => false;
         }
@@ -1409,11 +1430,19 @@ export class CatalogDisplayStore {
         }
         const majorData = this.majorSizeTextureData;
         const minorData = !this.isSizeMinorMapDisabled && this.catalogShape === CatalogOverlayShape.ELLIPSE_LINED ? this.minorSizeTextureData : undefined;
+        let resolvedZoomY = zoomLevelY;
+        if (resolvedZoomY === undefined) {
+            const frame = AppStore.Instance.getFrame(CatalogStore.Instance.getFrameIdByCatalogId(this.catalogFileId));
+            resolvedZoomY = (frame?.spatialReference ?? frame)?.effectiveZoomLevel?.y ?? 1;
+        }
+        const effectiveZoomY = Math.fround(resolvedZoomY);
+        const shape = this.catalogShape;
+        const isFiniteRenderedSize = (value: number) => Number.isFinite(Math.fround(CatalogDisplayStore.tuneAngularSizeForShader(value, shape) * effectiveZoomY));
         return (index: number) => {
-            if (!Number.isFinite(majorData[index])) {
+            if (!isFiniteRenderedSize(majorData[index])) {
                 return false;
             }
-            if (minorData && !Number.isFinite(minorData[index])) {
+            if (minorData && !isFiniteRenderedSize(minorData[index])) {
                 return false;
             }
             return true;

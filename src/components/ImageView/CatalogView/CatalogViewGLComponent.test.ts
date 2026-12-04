@@ -107,9 +107,10 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
             catalogStore.catalogGLData.set(fileId, {x: Float32Array.from([10, 50]), y: Float32Array.from([10, 50])});
             catalogStore.imageAssociatedCatalogId.set(10, [fileId]);
         });
-        rs.spyOn(AppStore.Instance, "getFrame").mockReturnValue(AppStore.Instance.imageViewConfigStore.visibleFrames[0]);
+        const addedFrame = AppStore.Instance.imageViewConfigStore.visibleFrames.find(f => f.id === 10)!;
+        rs.spyOn(AppStore.Instance, "getFrame").mockReturnValue(addedFrame);
 
-        component = new CatalogViewGLComponent({docked: false, frame: AppStore.Instance.imageViewConfigStore.visibleFrames[0]});
+        component = new CatalogViewGLComponent({docked: false, frame: addedFrame});
         (component as any).catalogWebGLService = CatalogWebGLService.Instance;
     });
 
@@ -223,5 +224,57 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
         displayStore.setSizeMap("AllNaN");
         (component as any).onClick({nativeEvent: {offsetX: 10, offsetY: 90}});
         expect(mockProfileStore.setSelectedPointIndices).not.toHaveBeenCalled();
+
+        // Switching back to CANVAS mode restores selection for NaN-size sources.
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.CANVAS);
+        (component as any).onClick({nativeEvent: {offsetX: 50, offsetY: 50}});
+        expect(mockProfileStore.setSelectedPointIndices).toHaveBeenCalledWith([1], false);
+    });
+
+    test("onClick skips NaN minor-size ellipses and zoom-overflowing sizes in WORLD mode", () => {
+        // Finite major sizes, but source 1 has NaN minor size in ELLIPSE_LINED mode.
+        majorData = Float32Array.from([4, 4]);
+        minorData = Float32Array.from([2, NaN]);
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+        displayStore.setCatalogShape(CatalogOverlayShape.ELLIPSE_LINED);
+        displayStore.setSizeMap("MajorAxis");
+        displayStore.setSizeMinorMap("MinorAxis");
+
+        (component as any).onClick({nativeEvent: {offsetX: 50, offsetY: 50}});
+        expect(mockProfileStore.setSelectedPointIndices).toHaveBeenCalledWith([0], false);
+
+        // Finite texture size 2e38 in CIRCLE_LINED mode overflows float32 when zoomed to 2x.
+        mockProfileStore.setSelectedPointIndices.mockClear();
+        majorData = Float32Array.from([4, 2e38]);
+        displayStore.setCatalogShape(CatalogOverlayShape.CIRCLE_LINED);
+        displayStore.setSizeMap("ZoomOverflowMajor");
+        runInAction(() => {
+            (component.props.frame as any).effectiveZoomLevel = {x: 2, y: 2};
+        });
+
+        (component as any).onClick({nativeEvent: {offsetX: 50, offsetY: 50}});
+        expect(mockProfileStore.setSelectedPointIndices).toHaveBeenCalledWith([0], false);
+    });
+
+    test("CatalogWebGLService.clearDataTexture removes cached textures when gl is present and is a no-op when null", () => {
+        const service = CatalogWebGLService.Instance;
+        const previousGl = (service as any).gl;
+        const previousSizeTextures = (service as any).sizeTextures;
+        const sizeTextures = new Map<number, WebGLTexture | null>([[fileId, {} as WebGLTexture]]);
+
+        try {
+            (service as any).sizeTextures = sizeTextures;
+            (service as any).gl = createMockGL();
+            service.clearDataTexture(fileId, CatalogTextureType.Size);
+            expect(service.getDataTexture(fileId, CatalogTextureType.Size)).toBeUndefined();
+
+            sizeTextures.set(fileId, {} as WebGLTexture);
+            (service as any).gl = null;
+            service.clearDataTexture(fileId, CatalogTextureType.Size);
+            expect(service.getDataTexture(fileId, CatalogTextureType.Size)).toBeDefined();
+        } finally {
+            (service as any).gl = previousGl;
+            (service as any).sizeTextures = previousSizeTextures;
+        }
     });
 });

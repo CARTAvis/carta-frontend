@@ -313,6 +313,7 @@ describe("CatalogDisplayStore plotted source predicate", () => {
             catalogStore.catalogCounts.set(fileId, majorData.length);
         });
         rs.spyOn(CatalogWebGLService.Instance, "updateDataTexture").mockImplementation(() => {});
+        rs.spyOn(CatalogWebGLService.Instance, "clearDataTexture").mockImplementation(() => {});
         rs.spyOn(CARTACompute, "CalculateCatalogSize").mockImplementation((column: Float32Array) => Float32Array.from(column));
         displayStore = new CatalogDisplayStore(fileId);
     });
@@ -382,5 +383,50 @@ describe("CatalogDisplayStore plotted source predicate", () => {
         const predicate = displayStore.getPlottedSourcePredicate()!;
         expect(predicate(0)).toBe(true);
         expect(predicate(1)).toBe(false);
+    });
+
+    test.each(["major", "minor"])("filters finite %s sizes that overflow float32 during shader tuning or zoom scaling", axis => {
+        majorData = Float32Array.of(1, axis === "major" ? 2e38 : 1);
+        minorData = Float32Array.of(1, axis === "minor" ? 2e38 : 1);
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+        displayStore.setSizeMap("MajorAxis");
+
+        if (axis === "major") {
+            displayStore.setCatalogShape(CatalogOverlayShape.CIRCLE_LINED);
+            expect(displayStore.getPlottedSourcePredicate(1)!(1)).toBe(true);
+            expect(displayStore.getPlottedSourcePredicate(2)!(1)).toBe(false);
+            expect(displayStore.getPlottedSourcePredicate(0.5)!(1)).toBe(true);
+        }
+
+        displayStore.setCatalogShape(CatalogOverlayShape.ELLIPSE_LINED);
+        displayStore.setSizeMinorMap("MinorAxis");
+        expect(displayStore.getPlottedSourcePredicate(1)!(0)).toBe(true);
+        expect(displayStore.getPlottedSourcePredicate(1)!(1)).toBe(false);
+    });
+
+    test("clears stale Size and SizeMinor textures when mapped size data becomes empty", () => {
+        const clearDataTexture = rs.mocked(CatalogWebGLService.Instance.clearDataTexture);
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+        displayStore.setCatalogShape(CatalogOverlayShape.ELLIPSE_LINED);
+        displayStore.setSizeMap("MajorAxis");
+        displayStore.setSizeMinorMap("MinorAxis");
+        clearDataTexture.mockClear();
+
+        // Unmapping minor size clears SizeMinor.
+        displayStore.setSizeMinorMap(CatalogOverlay.NONE);
+        expect(clearDataTexture).toHaveBeenCalledWith(fileId, CatalogTextureType.SizeMinor);
+
+        // Switching major size to an empty column clears Size.
+        clearDataTexture.mockClear();
+        majorData = new Float32Array(0);
+        displayStore.setSizeMap("EmptyMajor");
+        expect(clearDataTexture).toHaveBeenCalledWith(fileId, CatalogTextureType.Size);
+
+        // Unmapping major size also clears Size.
+        clearDataTexture.mockClear();
+        majorData = Float32Array.from([4, 6]);
+        displayStore.setSizeMap("MajorAxis");
+        displayStore.setSizeMap(CatalogOverlay.NONE);
+        expect(clearDataTexture).toHaveBeenCalledWith(fileId, CatalogTextureType.Size);
     });
 });

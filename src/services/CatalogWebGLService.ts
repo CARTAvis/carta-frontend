@@ -126,6 +126,34 @@ export class CatalogWebGLService {
         }
     };
 
+    public clearDataTexture = (fileId: number, textureType: CatalogTextureType) => {
+        if (!this.gl) {
+            return;
+        }
+        switch (textureType) {
+            case CatalogTextureType.Position:
+                this.positionTextures.delete(fileId);
+                break;
+            case CatalogTextureType.Size:
+                this.sizeTextures.delete(fileId);
+                break;
+            case CatalogTextureType.Color:
+                this.colorTextures.delete(fileId);
+                break;
+            case CatalogTextureType.Orientation:
+                this.orientationTextures.delete(fileId);
+                break;
+            case CatalogTextureType.SelectedSource:
+                this.selectedSourceTextures.delete(fileId);
+                break;
+            case CatalogTextureType.SizeMinor:
+                this.sizeMinorTextures.delete(fileId);
+                break;
+            default:
+                break;
+        }
+    };
+
     public getDataTexture = (fileId: number, textureType: CatalogTextureType): WebGLTexture | null | undefined => {
         switch (textureType) {
             case CatalogTextureType.Position:
