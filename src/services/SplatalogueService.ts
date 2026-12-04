@@ -70,9 +70,14 @@ export class SplatalogueService {
         this.axiosInstance = axios.create({baseURL: SplatalogueService.baseUrl});
     }
 
-    query = async (freqMin: number, freqMax: number, intensityLimit?: number): Promise<SpectralLineResponse> => {
+    /**
+     * Queries the lines from `freqMin` to `freqMax`, in MHz.
+     *
+     * @param signal - Aborts the request.
+     */
+    query = async (freqMin: number, freqMax: number, intensityLimit?: number, signal?: AbortSignal): Promise<SpectralLineResponse> => {
         const params = SplatalogueService.getParams(freqMin, freqMax, intensityLimit);
-        const response = await this.axiosInstance.post("", {body: JSON.stringify(params)});
+        const response = await this.axiosInstance.post("", {body: JSON.stringify(params)}, {signal});
         return SplatalogueService.convertTable(response?.data);
     };
 

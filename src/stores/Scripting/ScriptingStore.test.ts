@@ -4,7 +4,7 @@ import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
 
 import {ConnectionStatus, ImageType, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
-import {ApiService} from "services";
+import {ApiService, SplatalogueService} from "services";
 import {type AppStore, NoticeLog, SCRIPTING_STATS_TYPES, ScriptingJob, ScriptingStore, WorkspaceRestorer} from "stores";
 
 const CLOSED_REGION = 5;
@@ -570,6 +570,101 @@ describe("ScriptingStore", () => {
             const cancelled = await session.store.startSaveFile(1, {directory: "", filename: "b"});
             session.store.cancelJob(cancelled.id);
             expect(session.store.getJob(cancelled.id).status).toBe("cancelled");
+        });
+    });
+
+    describe("line search jobs", () => {
+        const speciesColumn = 0;
+        const restFrequencyColumn = 1;
+        const intensityColumn = 2;
+        const lineListColumn = 3;
+
+        function responseOf(numRows: number) {
+            const column = (values: (i: number) => string) => ({dataType: CARTA.ColumnType.String, stringData: Array.from({length: numRows}, (_, i) => values(i))});
+            return {
+                headers: [
+                    {name: "Species", dataType: CARTA.ColumnType.String, columnIndex: speciesColumn},
+                    {name: "Rest Frequency", dataType: CARTA.ColumnType.Double, columnIndex: restFrequencyColumn},
+                    {name: "CDMS/JPL Intensity", dataType: CARTA.ColumnType.Double, columnIndex: intensityColumn},
+                    {name: "Linelist", dataType: CARTA.ColumnType.String, columnIndex: lineListColumn},
+                    {name: "Shifted Frequency", dataType: CARTA.ColumnType.Double, columnIndex: 9}
+                ],
+                spectralLineData: {
+                    [speciesColumn]: column(i => `CO v=${i}`),
+                    [restFrequencyColumn]: column(i => `${230538 + i}`),
+                    [intensityColumn]: column(i => (i === 0 ? "" : "-4.5")),
+                    [lineListColumn]: column(() => "CDMS")
+                },
+                dataSize: numRows
+            };
+        }
+
+        test("return the lines as rows with stable keys, units and numbers", async () => {
+            const {store} = createSession();
+            const query = rs.spyOn(SplatalogueService.Instance, "query").mockResolvedValue(responseOf(2));
+
+            const job = await store.startLineSearch({frequencyMin: 230000, frequencyMax: 231000, intensityLimit: -5}, {waitMs: 1000});
+
+            expect(query).toHaveBeenCalledWith(230000, 231000, -5, expect.any(AbortSignal));
+            expect(job).toEqual(expect.objectContaining({kind: "lineSearch", status: "done", settings: {frequencyMin: 230000, frequencyMax: 231000, intensityLimit: -5, maxRows: 10000}}));
+            expect(job.result).toEqual({
+                columns: [
+                    {key: "species", name: "Species", unit: "", type: "string"},
+                    {key: "restFrequency", name: "Rest Frequency", unit: "MHz", type: "number"},
+                    {key: "intensityCdmsJpl", name: "CDMS/JPL Intensity", unit: "log10(nm^2 MHz)", type: "number"},
+                    {key: "lineList", name: "Linelist", unit: "", type: "string"}
+                ],
+                rows: [
+                    {species: "CO v=0", restFrequency: 230538, intensityCdmsJpl: null, lineList: "CDMS"},
+                    {species: "CO v=1", restFrequency: 230539, intensityCdmsJpl: -4.5, lineList: "CDMS"}
+                ],
+                numRows: 2,
+                truncated: false
+            });
+            expect(JSON.parse(JSON.stringify(job))).toEqual(job);
+        });
+
+        test("search every intensity by default, and cut the rows at maxRows", async () => {
+            const {store} = createSession();
+            const query = rs.spyOn(SplatalogueService.Instance, "query").mockResolvedValue(responseOf(5));
+
+            const job = await store.startLineSearch({frequencyMin: 1, frequencyMax: 2, maxRows: 3}, {waitMs: 1000});
+
+            expect(query).toHaveBeenCalledWith(1, 2, undefined, expect.any(AbortSignal));
+            expect(job.result).toEqual(expect.objectContaining({numRows: 3, truncated: true}));
+            expect((job.result as {rows: unknown[]}).rows).toHaveLength(3);
+        });
+
+        test("report the message of a failed request, and abort the request when cancelled", async () => {
+            const {store} = createSession();
+            const query = rs.spyOn(SplatalogueService.Instance, "query").mockRejectedValueOnce(new Error("Request failed with status code 502"));
+            const failed = await store.startLineSearch({frequencyMin: 1, frequencyMax: 2}, {waitMs: 1000});
+            expect(failed).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: "Splatalogue: Request failed with status code 502"}));
+
+            let signal: AbortSignal | undefined;
+            query.mockImplementationOnce((_min, _max, _limit, abortSignal) => {
+                signal = abortSignal;
+                return new Promise((_resolve, reject) => abortSignal?.addEventListener("abort", () => reject(new Error("canceled"))));
+            });
+            const running = await store.startLineSearch({frequencyMin: 1, frequencyMax: 2});
+            store.cancelJob(running.id);
+            await settle();
+            expect(signal?.aborted).toBe(true);
+            expect(store.getJob(running.id)).toEqual(expect.objectContaining({status: "cancelled", code: null, result: null}));
+        });
+
+        test("refuse settings that are not valid, and an offline browser", () => {
+            const {store} = createSession();
+            const query = rs.spyOn(SplatalogueService.Instance, "query");
+            expect(() => store.startLineSearch(undefined as never)).toThrow("[invalid_settings]");
+            expect(() => store.startLineSearch({frequencyMin: 2, frequencyMax: 1})).toThrow("[invalid_settings]");
+            expect(() => store.startLineSearch({frequencyMin: -1, frequencyMax: 1})).toThrow("[invalid_settings]");
+            expect(() => store.startLineSearch({frequencyMin: 0, frequencyMax: 20001})).toThrow("[invalid_settings] The frequency range must be at most 20000 MHz wide");
+            expect(() => store.startLineSearch({frequencyMin: 1, frequencyMax: 2, intensityLimit: NaN})).toThrow("[invalid_settings]");
+            expect(() => store.startLineSearch({frequencyMin: 1, frequencyMax: 2, maxRows: 0})).toThrow("[invalid_settings]");
+            rs.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+            expect(() => store.startLineSearch({frequencyMin: 1, frequencyMax: 2})).toThrow("[offline]");
+            expect(query).not.toHaveBeenCalled();
         });
     });
 
