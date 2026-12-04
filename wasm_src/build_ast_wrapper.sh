@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-command -v emcc >/dev/null 2>&1 || { echo "Script requires emcc but it's not installed or in PATH.Aborting." >&2; exit 1; }
+command -v em++ >/dev/null 2>&1 || { echo "Script requires em++ but it's not installed or in PATH.Aborting." >&2; exit 1; }
 cd "${0%/*}"
 cd ast_wrapper
 mkdir -p build
 printf "Building AST wrapper..."
 npx tsc -p tsconfig.json
-emcc -std=c++11 -o build/ast_wrapper.js ast_wrapper.cc grf_debug.cc --pre-js build/pre.js --post-js build/post.js \
+em++ -std=c++11 -o build/ast_wrapper.js ast_wrapper.cc grf_debug.cc --pre-js build/pre.js --post-js build/post.js \
     -I../../wasm_libs/built/include -L../../wasm_libs/built/lib -last -last_pal -lm -g0 -O2 -msimd128 \
     -s ALLOW_MEMORY_GROWTH=1 -s NO_EXIT_RUNTIME=1 -s EXPORTED_RUNTIME_METHODS='["cwrap", "UTF8ToString", "HEAPF32", "HEAPF64"]' \
     -s EXPORTED_FUNCTIONS='["_malloc", "_free", "_plotGrid", "_emptyFitsChan", "_putFits", "_getFrameFromFitsChan", "_initDummyFrame", "_format", "_set", "_clear", "_transform", "_transform3D", "_getString", "_norm", "_axDistance", "_deleteObject", "_copy", "_invert", "_convert", "_createTransformedFrameset", "_createOffsetFrameset", "_fillTransformGrid", "_frame", "_addFrame", "_scaleMap2D", "_setI", "_setD"]'
