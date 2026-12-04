@@ -133,7 +133,6 @@ export class OverlayTitleSettings {
     @observable fontSize: number = 18;
     @observable hasCustomColor: boolean = false;
     @observable color: string = AST_DEFAULT_COLOR;
-    @observable isHidden: boolean = false;
     @observable hasCustomText: boolean = false;
 
     @computed get styleString() {
@@ -150,15 +149,11 @@ export class OverlayTitleSettings {
     }
 
     @computed get isShown() {
-        return this.isVisible && !this.isHidden;
+        return this.isVisible;
     }
 
     @action setVisible(isVisible: boolean = true) {
         this.isVisible = isVisible;
-    }
-
-    @action setHidden(isHidden: boolean) {
-        this.isHidden = isHidden;
     }
 
     @action setFont = (font: number) => {
@@ -382,7 +377,6 @@ export class OverlayAxisSettings {
 
 export class OverlayNumberSettings {
     @observable isVisible: boolean = true;
-    @observable isHidden: boolean = false;
     @observable font: number = 0;
     @observable fontSize: number = 12;
     @observable hasCustomColor: boolean = false;
@@ -466,15 +460,11 @@ export class OverlayNumberSettings {
     }
 
     @computed get isShown() {
-        return this.isVisible && !this.isHidden;
+        return this.isVisible;
     }
 
     @action setVisible(isVisible: boolean = true) {
         this.isVisible = isVisible;
-    }
-
-    @action setHidden(isHidden: boolean) {
-        this.isHidden = isHidden;
     }
 
     @action setFont = (font: number) => {
@@ -529,7 +519,6 @@ export class OverlayNumberSettings {
 
 export class OverlayLabelSettings {
     @observable isVisible: boolean = PreferenceStore.Instance.isAstLabelsVisible;
-    @observable isHidden: boolean = false;
     @observable hasCustomColor: boolean = false;
     @observable color: string = AST_DEFAULT_COLOR;
     @observable font: number = 0;
@@ -560,15 +549,11 @@ export class OverlayLabelSettings {
     }
 
     @computed get isShown() {
-        return this.isVisible && !this.isHidden;
+        return this.isVisible;
     }
 
     @action setVisible(isVisible: boolean = true) {
         this.isVisible = isVisible;
-    }
-
-    @action setHidden(isHidden: boolean) {
-        this.isHidden = isHidden;
     }
 
     @action setCustomColor(hasCustomColor: boolean) {
@@ -954,16 +939,30 @@ export class OverlaySettings {
         }
     }
 
-    @action toggleLabels = () => {
-        const willBeHidden = !this.isLabelsHidden;
+    /** Visibility of the title, labels and numbers before the toggle-labels button hid them. */
+    private visibilityBeforeLabelsHidden: {title: boolean; labels: boolean; numbers: boolean} | undefined;
 
-        this.labels.setHidden(willBeHidden);
-        this.numbers.setHidden(willBeHidden);
-        this.title.setHidden(willBeHidden);
+    /**
+     * Hide the title, labels and numbers, or show again the ones that were visible before they were hidden.
+     * The toggle drives the same visibility as the settings dialog, so both always agree.
+     */
+    @action toggleLabels = () => {
+        if (this.isLabelsHidden) {
+            const previous = this.visibilityBeforeLabelsHidden ?? {title: false, labels: true, numbers: true};
+            this.title.setVisible(previous.title);
+            this.labels.setVisible(previous.labels);
+            this.numbers.setVisible(previous.numbers);
+            this.visibilityBeforeLabelsHidden = undefined;
+        } else {
+            this.visibilityBeforeLabelsHidden = {title: this.title.isVisible, labels: this.labels.isVisible, numbers: this.numbers.isVisible};
+            this.title.setVisible(false);
+            this.labels.setVisible(false);
+            this.numbers.setVisible(false);
+        }
     };
 
     @computed get isLabelsHidden() {
-        return this.labels.isHidden && this.numbers.isHidden && this.title.isHidden;
+        return !this.labels.isVisible && !this.numbers.isVisible && !this.title.isVisible;
     }
 
     @computed get shouldShowNumbers() {
