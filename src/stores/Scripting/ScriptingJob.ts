@@ -1,7 +1,7 @@
 import {action, makeObservable, observable} from "mobx";
 
 /** The kinds of work that a script can start as a job. */
-export type ScriptingJobKind = "moment" | "pv" | "regionStatistics" | "spectralProfile";
+export type ScriptingJobKind = "moment" | "pv" | "regionStatistics" | "spectralProfile" | "spatialProfile" | "histogram";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
