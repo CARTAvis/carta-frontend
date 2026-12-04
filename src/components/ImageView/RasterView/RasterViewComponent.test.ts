@@ -2,7 +2,7 @@ import {type Mock, rs} from "@rstest/core";
 
 rs.mock("services", () => ({
     PreviewWebGLService: {Instance: {}},
-    TileService: {Instance: {tileStream: {subscribe: rs.fn()}}},
+    TileService: {Instance: {getTile: rs.fn(), tileStream: {subscribe: rs.fn()}}},
     TileWebGLService: {Instance: {cmapTexture: {}, gl: {}}}
 }));
 rs.mock("stores", () => ({
@@ -17,6 +17,17 @@ import {RasterViewComponent} from "./RasterViewComponent";
 
 describe("RasterViewComponent", () => {
     afterEach(() => rs.restoreAllMocks());
+
+    test("looks up the panel channel with the frame's Stokes value", () => {
+        const frame = {frameInfo: {fileId: 1}, channel: 3, stokes: 2};
+        const component = new RasterViewComponent({image: {type: ImageType.FRAME, store: frame}} as any) as any;
+        const tileCache = TileService.Instance as any;
+        tileCache.getTile.mockClear();
+
+        component.renderTiles(frame, [{x: 0, y: 0, layer: 0}], 5, 1, false, 0, false);
+
+        expect(tileCache.getTile).toHaveBeenCalledWith(1, 2, 5, 0, false);
+    });
 
     test("ignores tile events for other files and off-page channels", () => {
         const frame = {frameInfo: {fileId: 1}};
@@ -80,6 +91,7 @@ describe("RasterViewComponent", () => {
 
         component.updateCanvas();
         expect(clearRect).not.toHaveBeenCalled();
+        expect(drawImage).not.toHaveBeenCalled();
 
         frame.renderConfig.histChannel = 2;
         component.updateCanvas();
