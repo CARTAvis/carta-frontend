@@ -1387,6 +1387,31 @@ export class CatalogDisplayStore {
         return this.catalogDisplayMode !== CatalogDisplayMode.WORLD || !this.isSizeMapDisabled;
     }
 
+    /**
+     * Predicate returning whether the catalog source at the given index is plotted on the image,
+     * or undefined when every source is plotted. In angular size mode, sources with non-finite
+     * mapped major (or mapped minor for ellipses) sizes are omitted.
+     */
+    public getPlottedSourcePredicate(): ((index: number) => boolean) | undefined {
+        if (!this.isSourceSizeDefined) {
+            return () => false;
+        }
+        if (this.catalogDisplayMode !== CatalogDisplayMode.WORLD) {
+            return undefined;
+        }
+        const majorData = this.sizeMapData;
+        const minorData = !this.isSizeMinorMapDisabled && this.catalogShape === CatalogOverlayShape.ELLIPSE_LINED ? this.sizeMinorMapData : undefined;
+        return (index: number) => {
+            if (!Number.isFinite(majorData[index])) {
+                return false;
+            }
+            if (minorData && !Number.isFinite(minorData[index])) {
+                return false;
+            }
+            return true;
+        };
+    }
+
     @computed get isSizeMinorMapDisabled(): boolean {
         return this.sizeMinorMapColumn === CatalogOverlay.NONE;
     }

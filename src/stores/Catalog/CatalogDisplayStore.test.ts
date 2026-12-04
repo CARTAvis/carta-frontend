@@ -3,7 +3,7 @@ import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
-import {AngularSizeUnit, CatalogDisplayMode, CatalogOverlay, CatalogSizeUnits, CatalogTextureType} from "enums";
+import {AngularSizeUnit, CatalogDisplayMode, CatalogOverlay, CatalogOverlayShape, CatalogSizeUnits, CatalogTextureType} from "enums";
 import {CatalogWebGLService} from "services";
 import {CatalogDisplayStore, type CatalogProfileStore, CatalogStore} from "stores";
 
@@ -291,5 +291,89 @@ describe("CatalogDisplayStore data-derived range cache", () => {
             fround.mockRestore();
             displayStore.dispose();
         }
+    });
+});
+
+describe("CatalogDisplayStore plotted source predicate", () => {
+    const fileId = 246811;
+    const catalogStore = CatalogStore.Instance;
+    let majorData: Float32Array;
+    let minorData: Float32Array;
+    let previousProfileStore: CatalogProfileStore | undefined;
+    let displayStore: CatalogDisplayStore;
+
+    beforeEach(() => {
+        majorData = Float32Array.from([4, NaN, Infinity, 6]);
+        minorData = Float32Array.from([2, 3, 4, NaN]);
+        const profileStore = {
+            get1DPlotData: rs.fn((column: string) => ({
+                wcsData: column === "MinorAxis" ? minorData : majorData
+            }))
+        };
+        previousProfileStore = catalogStore.catalogProfileStores.get(fileId) as CatalogProfileStore | undefined;
+        runInAction(() => {
+            catalogStore.catalogProfileStores.set(fileId, profileStore as unknown as CatalogProfileStore);
+            catalogStore.catalogCounts.set(fileId, majorData.length);
+        });
+        rs.spyOn(CatalogWebGLService.Instance, "updateDataTexture").mockImplementation(() => {});
+        rs.spyOn(CARTACompute, "CalculateCatalogSize").mockImplementation((column: Float32Array) => Float32Array.from(column));
+        displayStore = new CatalogDisplayStore(fileId);
+    });
+
+    afterEach(() => {
+        displayStore.dispose();
+        runInAction(() => {
+            if (previousProfileStore) {
+                catalogStore.catalogProfileStores.set(fileId, previousProfileStore);
+            } else {
+                catalogStore.catalogProfileStores.delete(fileId);
+            }
+            catalogStore.catalogCounts.delete(fileId);
+        });
+        rs.restoreAllMocks();
+    });
+
+    test("returns undefined in CANVAS mode even when the mapped column contains NaN", () => {
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.CANVAS);
+        displayStore.setSizeMap("MajorAxis");
+        expect(displayStore.getPlottedSourcePredicate()).toBeUndefined();
+    });
+
+    test("returns false for all sources in WORLD mode when no size column is mapped", () => {
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+        const predicate = displayStore.getPlottedSourcePredicate();
+        expect(predicate).toBeDefined();
+        expect([0, 1, 2, 3].map(index => predicate!(index))).toEqual([false, false, false, false]);
+    });
+
+    test("filters non-finite major sizes in WORLD mode and ignores unmapped minor sizes", () => {
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+        displayStore.setCatalogShape(CatalogOverlayShape.CIRCLE_LINED);
+        displayStore.setSizeMap("MajorAxis");
+        const predicate = displayStore.getPlottedSourcePredicate();
+        expect(predicate).toBeDefined();
+        expect([0, 1, 2, 3].map(index => predicate!(index))).toEqual([true, false, false, true]);
+
+        // Minor axis stays ignored when the shape is not ELLIPSE_LINED, even if a minor column is selected.
+        displayStore.setSizeMinorMap("MinorAxis");
+        const nonEllipsePredicate = displayStore.getPlottedSourcePredicate();
+        expect([0, 1, 2, 3].map(index => nonEllipsePredicate!(index))).toEqual([true, false, false, true]);
+    });
+
+    test("filters both non-finite major and minor sizes in WORLD mode for ELLIPSE_LINED", () => {
+        displayStore.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
+        displayStore.setCatalogShape(CatalogOverlayShape.ELLIPSE_LINED);
+        displayStore.setSizeMap("MajorAxis");
+        displayStore.setSizeMinorMap("MinorAxis");
+        minorData = Float32Array.from([2, 3, 4, NaN]);
+        majorData = Float32Array.from([4, NaN, Infinity, 6]);
+
+        const predicate = displayStore.getPlottedSourcePredicate();
+        expect(predicate).toBeDefined();
+        expect([0, 1, 2, 3].map(index => predicate!(index))).toEqual([true, false, false, false]);
+
+        minorData = Float32Array.from([2, 3, 4, Infinity]);
+        const infinityMinorPredicate = displayStore.getPlottedSourcePredicate();
+        expect([0, 1, 2, 3].map(index => infinityMinorPredicate!(index))).toEqual([true, false, false, false]);
     });
 });

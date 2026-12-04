@@ -38,6 +38,7 @@ interface ShaderUniforms {
     SizeMinorMapEnabled: WebGLUniformLocation | null;
     AreaModeMinor: WebGLUniformLocation | null;
     IsImagePixelSize: WebGLUniformLocation | null;
+    IsAngularSizeMode: WebGLUniformLocation | null;
     // color map
     CmapEnabled: WebGLUniformLocation | null;
     CmapTexture: WebGLUniformLocation | null;
@@ -177,6 +178,7 @@ export class CatalogWebGLService {
                 SizeMajorMapEnabled: this.gl.getUniformLocation(shaderProgram, "uSizeMajorMapEnabled"),
                 SizeMinorMapEnabled: this.gl.getUniformLocation(shaderProgram, "uSizeMinorMapEnabled"),
                 IsImagePixelSize: this.gl.getUniformLocation(shaderProgram, "uIsImagePixelSize"),
+                IsAngularSizeMode: this.gl.getUniformLocation(shaderProgram, "uIsAngularSizeMode"),
                 OmapEnabled: this.gl.getUniformLocation(shaderProgram, "uOmapEnabled"),
                 CmapEnabled: this.gl.getUniformLocation(shaderProgram, "uCmapEnabled"),
                 RotationAngle: this.gl.getUniformLocation(shaderProgram, "uRotationAngle"),
