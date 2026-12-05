@@ -45,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed image, region, and catalog files failing to load when the initial folder is the same as the top-level folder ([#2964](https://github.com/CARTAvis/carta-frontend/issues/2964)).
 * Fixed annotation text drawn at the wrong size after switching images, and misplaced compass labels after a label or font change, and lost compass label offsets after switching images ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Fixed backend messages being dropped when a string field contains invalid UTF-8, such as Latin-1 characters in a FITS header or non-UTF-8 file names ([#3098](https://github.com/CARTAvis/carta-frontend/issues/3098)).
-* Fixed scripting responses returning empty objects or index-keyed objects for maps and numeric arrays, and scripting paths ignoring extra indices or trailing text instead of reporting an error ([#3103](https://github.com/CARTAvis/carta-frontend/issues/3103)).
+* Fixed scripting responses returning empty objects or index-keyed objects for maps and numeric arrays. Responses now report duplicate map keys when converting them to JSON strings. Malformed scripting paths are rejected for both synchronous and asynchronous requests ([#3103](https://github.com/CARTAvis/carta-frontend/issues/3103)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).

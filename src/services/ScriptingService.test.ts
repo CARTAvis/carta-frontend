@@ -66,6 +66,15 @@ describe("ScriptingService", () => {
         expect(response).toMatchObject({success: true, response: "true"});
     });
 
+    test("expands bare macros without changing dollar signs inside JSON strings", async () => {
+        const request = MakeRequest("fetchParameter");
+        request.parameters = String.raw`[["escaped \" quote $name", $undefinedTargets.length]]`;
+
+        const response = await scriptingService.handleScriptingRequest(request);
+
+        expect(response).toMatchObject({success: true, response: JSON.stringify(['escaped " quote $name', 1])});
+    });
+
     test("serializes an existing undefined macro target as null", async () => {
         const response = await ScriptingService.Instance.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "undefinedTargets[0]", macroVariable: "value"}]));
 
@@ -414,6 +423,66 @@ describe("ScriptingService", () => {
             expect(await serialise({regions: observable.map([["a", {id: 1}]])})).toEqual({regions: {a: {id: 1}}});
         });
 
+        test("reads enumerable getters once, including getters that return observable maps", async () => {
+            const getMap = rs.fn(() => observable.map([["region", 42]]));
+            const getValue = rs.fn(() => 5);
+            const value = Object.defineProperties({}, {map: {get: getMap, enumerable: true}, value: {get: getValue, enumerable: true}});
+
+            expect(await serialise(value)).toEqual({map: {region: 42}, value: 5});
+            expect(getMap).toHaveBeenCalledTimes(1);
+            expect(getValue).toHaveBeenCalledTimes(1);
+        });
+
+        test("preserves toJSON hooks and calls getters once per occurrence of a shared object", async () => {
+            let reads = 0;
+            const shared = {
+                get value() {
+                    return ++reads;
+                }
+            };
+            const hook = {toJSON: (key: string) => ({key, shared, date: new Date("2026-01-01Z")})};
+
+            expect(await serialise({hook, shared})).toEqual({hook: {key: "hook", shared: {value: 1}, date: "2026-01-01T00:00:00.000Z"}, shared: {value: 2}});
+            expect(reads).toBe(2);
+        });
+
+        test("reports duplicate map keys after converting them to strings", async () => {
+            MOCK_APP_STORE.getResponse = () => ({
+                nested: observable.map<number | string, string>([
+                    [1, "number"],
+                    ["1", "string"]
+                ])
+            });
+
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse"));
+
+            expect(response).toMatchObject({success: false, message: 'Scripting response map contains duplicate JSON key "1"'});
+        });
+
+        test("reports duplicate map keys after applying return_path", async () => {
+            MOCK_APP_STORE.getResponse = () =>
+                new Map<number | string, {id: number}>([
+                    [1, {id: 1}],
+                    ["1", {id: 2}]
+                ]);
+
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], "id"));
+
+            expect(response).toMatchObject({success: false, message: 'Scripting response map contains duplicate JSON key "1"'});
+        });
+
+        test("applies return_path to each value in an observable map", async () => {
+            MOCK_APP_STORE.getResponse = () =>
+                observable.map([
+                    ["one", {id: 1}],
+                    ["two", {id: 2}]
+                ]);
+
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], "id"));
+
+            expect(response).toMatchObject({success: true, response: '{"one":1,"two":2}'});
+        });
+
         test("converts a native Map at the top level and nested Maps to objects", async () => {
             const value = new Map<string, any>([["outer", new Map([["inner", [new Map([["leaf", 1]])]]])]]);
             expect(await serialise(value)).toEqual({outer: {inner: [{leaf: 1}]}});
@@ -451,6 +520,8 @@ describe("ScriptingService", () => {
                     [1, makeItem("one")],
                     ["abc", makeItem("abc")],
                     ["a.b]c", makeItem("special")],
+                    ["$group", makeItem("dollar")],
+                    [9007199254740992, makeItem("rounded")],
                     ["1", makeItem("string one")]
                 ]),
                 nested: {arr: [[makeItem("00"), makeItem("01")], [makeItem("10")]], observableMap: observable.map([[2, [makeItem("om")]]])}
@@ -497,6 +568,42 @@ describe("ScriptingService", () => {
         test("rejects a macro target that is not parsed completely", async () => {
             const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "regionMap[1]x", macroVariable: "name"}]));
             expect(response).toMatchObject({success: false, message: "Invalid target path: regionMap[1]x.name"});
+        });
+
+        test("resolves a structured macro containing a dollar sign in a quoted key", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "regionMap['$group']", macroVariable: "name"}]));
+
+            expect(response).toMatchObject({success: true, response: '"dollar"'});
+        });
+
+        test.each([String.raw`regionMap["bad\q"]`, "regionMap[9007199254740993]"])("reports the complete invalid target path for %s", async target => {
+            const response = await callAt(target);
+
+            expect(response).toMatchObject({success: false, message: `Invalid target path: ${target}`});
+        });
+
+        test("rejects malformed async paths and acknowledges valid requests before their actions complete", async () => {
+            const pending = Promise.withResolvers<string>();
+            const action = rs.fn(() => pending.promise);
+            MOCK_APP_STORE.getResponse = action;
+
+            const response = await scriptingService.handleScriptingRequest({...MakeRequest("getResponse"), async: true});
+            pending.resolve("finished");
+
+            expect(action).toHaveBeenCalledTimes(1);
+            expect(response).toMatchObject({success: true, response: "{}"});
+
+            const invalidResponse = await scriptingService.handleScriptingRequest({...MakeRequest("getName"), target: "regionMap[1]x", async: true});
+
+            expect(invalidResponse).toMatchObject({success: false, message: "Invalid target path: regionMap[1]x"});
+        });
+
+        test("rejects a negative array index even when there is a property with that name", async () => {
+            Object.assign(MOCK_APP_STORE, {namedArray: Object.assign([], {"-1": makeItem("property")})});
+
+            const response = await callAt("namedArray[-1]");
+
+            expect(response).toMatchObject({success: false, message: "Missing target object: namedArray[-1]"});
         });
     });
 });
