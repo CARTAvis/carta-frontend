@@ -1,9 +1,9 @@
 import {type CARTA} from "carta-protobuf";
 import * as _ from "lodash";
-import {toJS} from "mobx";
+import {isObservableMap, toJS} from "mobx";
 
 import {AppStore} from "stores";
-import {isScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath} from "utilities/scripting/returnPath";
+import {isScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath, ScriptingMapKeyCollisionError, scriptingMapToObject} from "utilities/scripting/returnPath";
 
 /**
  * A macro with this variable and an empty target gives the AppStore itself. It has no "$", because
@@ -56,8 +56,8 @@ export class ExecutionEntry {
             return true;
         }
         try {
-            let substitutedParameterString = parameterString.replace(/\$((?:[\w[\]]+\.)*)([\w[\]]+)/gm, (_match, target, variable) => {
-                return `{"macroTarget": "${target.slice(0, -1)}", "macroVariable": "${variable}"}`;
+            let substitutedParameterString = parameterString.replace(/"(?:[^"\\]|\\.)*"|\$((?:\w+(?:\[\w+\])*\.)*)(\w+(?:\[\w+\])*)/g, (match, target, variable) => {
+                return variable === undefined ? match : JSON.stringify({macroTarget: target.slice(0, -1), macroVariable: variable});
             });
             if (shouldPad) {
                 substitutedParameterString = `[${substitutedParameterString}]`;
@@ -70,24 +70,69 @@ export class ExecutionEntry {
         return true;
     }
 
-    async execute() {
+    execute() {
         const {hasTarget, value: targetObject} = ExecutionEntry.resolveTargetObject(AppStore.Instance, this.target);
         if (!hasTarget || targetObject == null) {
             throw new Error(`Missing target object: ${this.target}`);
         }
         const currentParameters = this.parameters.map(this.mapMacro);
-        let actionFunction = targetObject[this.action ?? NaN];
+        const actionFunction = targetObject[this.action ?? NaN];
         if (!actionFunction || typeof actionFunction !== "function") {
             throw new Error(`Missing action function: ${this.action}`);
         }
-        actionFunction = actionFunction.bind(targetObject);
-        let response;
-        if (this.isAsync) {
-            response = actionFunction(...currentParameters);
-        } else {
-            response = await actionFunction(...currentParameters);
+        return actionFunction.apply(targetObject, currentParameters);
+    }
+
+    /**
+     * Splits a target path into property names and index keys, such as `a.b[1][-2]["key"]` into
+     * `a`, `b`, 1, -2 and "key". An index is a safe integer or a quoted string.
+     * @throws Error if a segment of the path is not parsed completely
+     */
+    public static parseTargetPath(targetString: string): {name: string; indices: (number | string)[]}[] {
+        const segments: {name: string; indices: (number | string)[]}[] = [];
+        const nameRegex = /\w+/y;
+        const indexRegex = /\[(?:(-?\d+)|"((?:[^"\\]|\\.)*)"|'([^'\\]*)')]/y;
+        let position = 0;
+        while (true) {
+            nameRegex.lastIndex = position;
+            const nameMatch = nameRegex.exec(targetString);
+            if (!nameMatch) {
+                throw new Error(`Invalid target path: ${targetString}`);
+            }
+            position = nameRegex.lastIndex;
+            const indices: (number | string)[] = [];
+            while (true) {
+                indexRegex.lastIndex = position;
+                const indexMatch = indexRegex.exec(targetString);
+                if (!indexMatch) {
+                    break;
+                }
+                if (indexMatch[1] !== undefined) {
+                    const index = Number(indexMatch[1]);
+                    if (!Number.isSafeInteger(index)) {
+                        throw new Error(`Invalid target path: ${targetString}`);
+                    }
+                    indices.push(index);
+                } else if (indexMatch[2] !== undefined) {
+                    try {
+                        indices.push(JSON.parse(`"${indexMatch[2]}"`));
+                    } catch {
+                        throw new Error(`Invalid target path: ${targetString}`);
+                    }
+                } else {
+                    indices.push(indexMatch[3]);
+                }
+                position = indexRegex.lastIndex;
+            }
+            segments.push({name: nameMatch[0], indices});
+            if (position === targetString.length) {
+                return segments;
+            }
+            if (targetString[position] !== ".") {
+                throw new Error(`Invalid target path: ${targetString}`);
+            }
+            position++;
         }
-        return response;
     }
 
     private static resolveTargetObject(baseObject: any, targetString: string | null | undefined): {hasTarget: boolean; value: any} {
@@ -96,39 +141,28 @@ export class ExecutionEntry {
         }
 
         let target = baseObject;
-        const targetNameArray = targetString.split(".");
-
-        for (const targetEntry of targetNameArray) {
-            const arrayRegex = /(\w+)(?:\[(\d+)])?/gm;
-            const matches = arrayRegex.exec(targetEntry);
-            // Check if there's an array index in this parameter
-            if (matches && matches.length === 3 && matches[2] !== undefined) {
-                if (!_.hasIn(target, matches[1])) {
-                    return {hasTarget: false, value: undefined};
-                }
-                target = target[matches[1]];
+        for (const {name, indices} of ExecutionEntry.parseTargetPath(targetString)) {
+            if (!_.hasIn(target, name)) {
+                return {hasTarget: false, value: undefined};
+            }
+            target = target[name];
+            for (const key of indices) {
                 if (target == null) {
                     return {hasTarget: false, value: undefined};
                 }
-                if (target instanceof Map) {
-                    const key = JSON.parse(matches[2]);
+                if (target instanceof Map || isObservableMap(target)) {
                     if (!target.has(key)) {
                         return {hasTarget: false, value: undefined};
                     }
                     target = target.get(key);
-                } else if (Array.isArray(target)) {
-                    if (!(Number(matches[2]) in target)) {
+                } else if (Array.isArray(target) && typeof key === "number") {
+                    if (key < 0 || key >= target.length || !(key in target)) {
                         return {hasTarget: false, value: undefined};
                     }
-                    target = target[matches[2]];
+                    target = target[key];
                 } else {
                     return {hasTarget: false, value: undefined};
                 }
-            } else {
-                if (!_.hasIn(target, targetEntry)) {
-                    return {hasTarget: false, value: undefined};
-                }
-                target = target[targetEntry];
             }
         }
         return {hasTarget: true, value: target};
@@ -196,9 +230,10 @@ export class ScriptingService {
             return response.map(selectValue);
         }
 
-        if (response instanceof Map || isScriptingMap(response)) {
-            const entries = response instanceof Map ? response.entries() : Object.entries(response);
-            return Object.fromEntries(Array.from(entries, ([key, value]) => [key, selectValue(value)]));
+        const isMap = response instanceof Map || isObservableMap(response);
+        if (isMap || isScriptingMap(response)) {
+            const entries = isMap ? response : Object.entries(response);
+            return scriptingMapToObject(Array.from(entries, ([key, value]) => [key, selectValue(value)] as const));
         }
 
         if (response !== null && typeof response === "object") {
@@ -223,10 +258,61 @@ export class ScriptingService {
         return selectedResponse === undefined ? null : selectedResponse;
     }
 
+    /** Prepares values before JSON.stringify can call ObservableMap.toJSON and discard the map type. */
+    private static prepareResponse(value: any, key: string | number, ancestors: Set<object>): unknown {
+        if (value === null || (typeof value !== "object" && typeof value !== "function" && typeof value !== "bigint")) {
+            return value;
+        }
+        const isMap = value instanceof Map || isObservableMap(value);
+        const isTypedArray = ArrayBuffer.isView(value) && !(value instanceof DataView);
+        if (!isMap && !isTypedArray) {
+            const toJSON = value.toJSON;
+            if (typeof toJSON === "function") {
+                value = toJSON.call(value, String(key));
+            }
+        }
+
+        if (value === null || typeof value !== "object") {
+            return typeof value === "function" ? undefined : value;
+        }
+        if (value instanceof Number) {
+            return Number(value);
+        }
+        if (value instanceof String) {
+            return String(value);
+        }
+        if (value instanceof Boolean) {
+            return Boolean.prototype.valueOf.call(value);
+        }
+        if (value instanceof BigInt) {
+            return BigInt.prototype.valueOf.call(value);
+        }
+        if (ArrayBuffer.isView(value) && !(value instanceof DataView)) {
+            return Array.from(value as unknown as ArrayLike<unknown>);
+        }
+        if (ancestors.has(value)) {
+            throw new TypeError("Circular scripting response");
+        }
+
+        ancestors.add(value);
+        try {
+            if (Array.isArray(value)) {
+                return Array.from({length: value.length}, (_, index) => ScriptingService.prepareResponse(value[index], index, ancestors));
+            }
+            const record = value instanceof Map || isObservableMap(value) ? scriptingMapToObject(value) : value;
+            return Object.fromEntries(Object.keys(record).map(key => [key, ScriptingService.prepareResponse(record[key], key, ancestors)]));
+        } finally {
+            ancestors.delete(value);
+        }
+    }
+
     private static serializeResponse(response: any): string | undefined {
         try {
-            return JSON.stringify(toJS(response));
+            return JSON.stringify(ScriptingService.prepareResponse(toJS(response), "", new Set()));
         } catch (error) {
+            if (error instanceof ScriptingMapKeyCollisionError) {
+                throw error;
+            }
             console.error("Failed to serialize scripting response:", error);
             throw new Error("Response cannot be serialized to JSON because it contains a circular reference or unsupported value. Use return_path to select JSON-serializable fields.");
         }
@@ -249,7 +335,7 @@ export class ScriptingService {
             let response: any;
             if (entry.isAsync) {
                 // If entry is asynchronous, don't wait for it to complete before moving to the next entry
-                response = entry.execute();
+                response = Promise.resolve(entry.execute()).catch(error => console.error(error));
             } else {
                 response = await entry.execute();
             }
@@ -290,7 +376,7 @@ export class ScriptingService {
             try {
                 if (entry.isAsync) {
                     // If entry is asynchronous, don't wait for it to complete before moving to the next entry
-                    entry.execute();
+                    Promise.resolve(entry.execute()).catch(error => console.error(error));
                 } else {
                     await entry.execute();
                     // TODO: more tests to see if this is really necessary
