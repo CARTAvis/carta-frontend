@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, rs, test} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
 
 import {RegionId} from "enums";
 // load the stores first: importing the widget store alone reaches ColormapComponent through a circular import before "utilities" is initialised
@@ -6,11 +7,11 @@ import {AppStore} from "stores";
 
 import {SpatialProfileWidgetStore} from "./SpatialProfileWidgetStore";
 
-function mockFrame(fileId: number, isCursorMoving: boolean, spatialReference: any = null): any {
+function mockFrame(fileId: number, isCursorMoving: boolean, spatialReference: any = null, extraRegions: any[] = []): any {
     const cursorRegion = {regionId: RegionId.CURSOR, isAnnotation: false, lineRegionSampleWidth: 3};
     return {
         frameInfo: {fileId, fileInfoExtended: {width: 1000, height: 800}},
-        regionSet: {regions: [cursorRegion]},
+        regionSet: {regions: [cursorRegion, ...extraRegions]},
         isCursorMoving,
         spatialReference,
         maxMip: 16,
@@ -18,8 +19,8 @@ function mockFrame(fileId: number, isCursorMoving: boolean, spatialReference: an
     };
 }
 
-function mockWidget(frame: any, coordinate: string): any {
-    return {effectiveFrame: frame, effectiveRegionId: RegionId.CURSOR, fullCoordinate: coordinate};
+function mockWidget(frame: any, coordinate: string, regionId: number = RegionId.CURSOR): any {
+    return {effectiveFrame: frame, effectiveRegionId: regionId, fullCoordinate: coordinate};
 }
 
 describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
@@ -62,5 +63,51 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         const other = mockFrame(2, false, reference);
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["x", mockWidget(other, "x")]]));
         expect(requirements.get(2)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 1, width: undefined}]);
+    });
+
+    test("keeps unmatched frames at full resolution while matched frames are moving", () => {
+        const reference = mockFrame(0, true);
+        const matched = mockFrame(1, false, reference);
+        const unmatched = mockFrame(2, false, null);
+        const widgets = new Map<string, SpatialProfileWidgetStore>([
+            ["w1", mockWidget(matched, "x")],
+            ["w2", mockWidget(unmatched, "x")]
+        ]);
+
+        const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(widgets);
+        expect(requirements.get(1)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 4, start: 100, end: 601}]);
+        expect(requirements.get(2)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 1, width: undefined}]);
+    });
+
+    test("requests full-resolution profiles when the cursor is frozen even if the spatial reference is moving", () => {
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({isCursorFrozen: true} as any);
+        const reference = mockFrame(0, true);
+        const matched = mockFrame(1, false, reference);
+        const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["x", mockWidget(matched, "x")]]));
+        expect(requirements.get(1)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 1, width: undefined}]);
+    });
+
+    test("keeps non-cursor region profiles at full resolution with line sample width while moving", () => {
+        const reference = mockFrame(0, true);
+        const lineRegion = {regionId: 1, regionType: CARTA.RegionType.LINE, isAnnotation: false, lineRegionSampleWidth: 5};
+        const matched = mockFrame(1, false, reference, [lineRegion]);
+        const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["line", mockWidget(matched, "I", 1)]]));
+        expect(requirements.get(1)?.get(1)?.spatialProfiles).toEqual([{coordinate: "I", mip: 1, width: 5}]);
+    });
+
+    test("clamps mip and image bounds for Stokes coordinates on a moving spatially matched frame", () => {
+        const reference = mockFrame(0, true);
+        const matched = mockFrame(1, false, reference);
+        matched.requiredFrameView = {mip: 32, xMin: -20, xMax: 1200, yMin: -5, yMax: 900};
+        const widgets = new Map<string, SpatialProfileWidgetStore>([
+            ["ix", mockWidget(matched, "Ix")],
+            ["iy", mockWidget(matched, "Iy")]
+        ]);
+
+        const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(widgets);
+        expect(requirements.get(1)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([
+            {coordinate: "Ix", mip: 16, start: 0, end: 1000},
+            {coordinate: "Iy", mip: 16, start: 0, end: 800}
+        ]);
     });
 });
