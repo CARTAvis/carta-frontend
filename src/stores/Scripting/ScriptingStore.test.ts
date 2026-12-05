@@ -47,7 +47,8 @@ function createSession({hasStokes = true} = {}) {
             numChannels: 4,
             headerUnit: "Jy/beam",
             requiredUnit: "Jy/beam",
-            requiredPolarizationInfo: "I",
+            // The GUI label. Scripts get the name "I".
+            requiredPolarizationInfo: "Stokes I",
             wcsInfoForTransformation: undefined,
             pixelUnitSizeArcsec: undefined,
             isCoordChannel: false,

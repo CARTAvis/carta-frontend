@@ -382,8 +382,9 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {
         const timeoutMs = Number(options?.timeoutMs) > 0 ? Number(options?.timeoutMs) : 60000;
-        // A PV preview viewer draws its new data after the worker decompresses it.
-        const isPreviewUpdating = () => Array.from(this.appStore.previewFrames.values()).some(previewFrame => previewFrame.isUpdatingPreview);
+        // A PV preview viewer draws its new data after the worker decompresses it. A preview that a
+        // script started also waits for the data of a move of its line.
+        const isPreviewUpdating = () => Array.from(this.appStore.previewFrames.values()).some(previewFrame => previewFrame.isUpdatingPreview) || this.pvPreviews.isAnyUpdating();
         let remainingMs = timeoutMs;
         let isPreviewPending = false;
         if (isPreviewUpdating()) {

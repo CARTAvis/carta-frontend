@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
+import {Subject} from "rxjs";
 
 import {ConnectionStatus, ImageType, RegionId} from "enums";
 import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
@@ -15,18 +16,18 @@ function settle() {
 }
 
 function createSession() {
+    const line = observable({
+        regionId: LINE_REGION,
+        regionType: CARTA.RegionType.LINE,
+        isValid: true,
+        rotation: 0,
+        controlPoints: [
+            {x: 10, y: 10},
+            {x: 90, y: 90}
+        ]
+    });
     const regions = new Map<number, {regionType: CARTA.RegionType; controlPoints: {x: number; y: number}[]; boundingBoxArea?: number; regionId: number}>([
-        [
-            LINE_REGION,
-            {
-                regionId: LINE_REGION,
-                regionType: CARTA.RegionType.LINE,
-                controlPoints: [
-                    {x: 10, y: 10},
-                    {x: 90, y: 90}
-                ]
-            }
-        ],
+        [LINE_REGION, line],
         [RECTANGLE_REGION, {regionId: RECTANGLE_REGION, regionType: CARTA.RegionType.RECTANGLE, controlPoints: [{x: 50, y: 50}], boundingBoxArea: 400}],
         [POINT_REGION, {regionId: POINT_REGION, regionType: CARTA.RegionType.POINT, controlPoints: [{x: 5, y: 5}]}]
     ]);
@@ -42,7 +43,7 @@ function createSession() {
         },
         {getRegion: false, resetPvRequestState: false, setIsRequestingPV: false}
     );
-    const previewFrame = observable({frameInfo: {fileInfoExtended: {width: 71, height: 10}}, isUpdatingPreview: true});
+    const previewFrame = observable({frameInfo: {fileInfoExtended: {width: 71, height: 10}}, isUpdatingPreview: true, previewUpdateCount: 0});
     const generators = new Map<string, {previewFrame: typeof previewFrame | null; removePreviewFrame: ReturnType<typeof rs.fn>}>();
     const state = observable({connectionStatus: ConnectionStatus.ACTIVE, activeImageType: ImageType.FRAME as ImageType, isImageOpen: true});
     const previewFrames = observable.map<number, typeof previewFrame>();
@@ -60,7 +61,9 @@ function createSession() {
             get connectionStatus() {
                 return state.connectionStatus;
             },
-            closePvPreview: rs.fn()
+            closePvPreview: rs.fn(),
+            setRegionStream: new Subject<{fileId: number; regionId: number; response: Promise<CARTA.SetRegionAck.$Properties>}>(),
+            pvPreviewStream: new Subject<CARTA.PvPreviewData>()
         },
         widgetsStore: {
             pvGeneratorWidgets: generators,
@@ -91,16 +94,35 @@ function createSession() {
                 })
         )
     };
-    return {store: new ScriptingStore(appStore as unknown as AppStore), appStore, frame, previewFrame, previewFrames, state, generators, answer: () => answer()};
+    return {store: new ScriptingStore(appStore as unknown as AppStore), appStore, frame, line, regions, previewFrame, previewFrames, state, generators, answer: () => answer()};
 }
 
 /** Starts a preview, and lets the backend answer and the data be shown. */
 async function showPreview(session: ReturnType<typeof createSession>) {
     const started = await session.store.startPvPreview(1, {regionId: LINE_REGION});
     session.answer();
-    runInAction(() => (session.previewFrame.isUpdatingPreview = false));
+    runInAction(() => {
+        session.previewFrame.isUpdatingPreview = false;
+        session.previewFrame.previewUpdateCount++;
+    });
     await settle();
     return started;
+}
+
+/** Moves the line, as the region store does: the region changes, and its SetRegion message is sent. */
+function moveLine(session: ReturnType<typeof createSession>, ack: Promise<CARTA.SetRegionAck.$Properties> = new Promise(() => {})) {
+    runInAction(() => (session.line.controlPoints = [session.line.controlPoints[0], {x: 50, y: 80}]));
+    session.appStore.backendService.setRegionStream.next({fileId: 1, regionId: LINE_REGION, response: ack});
+}
+
+/** The backend sends new data of a preview, and the viewer shows it. */
+function sendData(session: ReturnType<typeof createSession>, previewId = 1000) {
+    runInAction(() => (session.previewFrame.isUpdatingPreview = true));
+    session.appStore.backendService.pvPreviewStream.next({previewId} as CARTA.PvPreviewData);
+    runInAction(() => {
+        session.previewFrame.isUpdatingPreview = false;
+        session.previewFrame.previewUpdateCount++;
+    });
 }
 
 describe("PV preview scripting", () => {
@@ -237,6 +259,76 @@ describe("PV preview scripting", () => {
         expect(await store.waitForDrawn({timeoutMs: 10})).toEqual({isComplete: false, pending: ["pvPreview"]});
         runInAction(() => (previewFrames.get(3)!.isUpdatingPreview = false));
         expect(await store.waitForDrawn({timeoutMs: 10})).toEqual({isComplete: true, pending: []});
+    });
+
+    test("is updating from a move of the line until the data of the move is shown, and counts the shown images", async () => {
+        const session = createSession();
+        const {store, line} = session;
+        await showPreview(session);
+        expect(store.getPvPreview(1000)).toEqual(expect.objectContaining({isUpdating: false, updateCount: 1}));
+
+        // The region store has not sent the move yet.
+        runInAction(() => (line.controlPoints = [line.controlPoints[0], {x: 50, y: 80}]));
+        expect(store.getPvPreview(1000).isUpdating).toBe(true);
+        // The move is sent. The data is on its way.
+        session.appStore.backendService.setRegionStream.next({fileId: 1, regionId: LINE_REGION, response: new Promise(() => {})});
+        expect(store.getPvPreview(1000).isUpdating).toBe(true);
+        sendData(session);
+        expect(store.getPvPreview(1000)).toEqual(expect.objectContaining({isUpdating: false, updateCount: 2}));
+
+        // Two moves get two answers. The first answer does not end the wait.
+        moveLine(session);
+        moveLine(session);
+        sendData(session);
+        expect(store.getPvPreview(1000).isUpdating).toBe(true);
+        sendData(session);
+        expect(store.getPvPreview(1000)).toEqual(expect.objectContaining({isUpdating: false, updateCount: 4}));
+    });
+
+    test("does not count data that came before a move, nor the moves of other regions", async () => {
+        const session = createSession();
+        const {store, appStore} = session;
+        await showPreview(session);
+
+        // Data for a move before the preview was shown.
+        appStore.backendService.pvPreviewStream.next({previewId: 1000} as CARTA.PvPreviewData);
+        appStore.backendService.setRegionStream.next({fileId: 1, regionId: RECTANGLE_REGION, response: new Promise(() => {})});
+        expect(store.getPvPreview(1000).isUpdating).toBe(false);
+        moveLine(session);
+        appStore.backendService.pvPreviewStream.next({previewId: 1001} as CARTA.PvPreviewData);
+        expect(store.getPvPreview(1000).isUpdating).toBe(true);
+    });
+
+    test("stops updating when the backend refuses the move, the line is deleted or the preview ends", async () => {
+        const session = createSession();
+        const {store, regions} = session;
+        await showPreview(session);
+
+        moveLine(session, Promise.resolve({success: false} as CARTA.SetRegionAck.$Properties));
+        await settle();
+        expect(store.getPvPreview(1000).isUpdating).toBe(false);
+
+        moveLine(session);
+        regions.delete(LINE_REGION);
+        expect(store.getPvPreview(1000).isUpdating).toBe(false);
+        regions.set(LINE_REGION, session.line);
+        expect(store.getPvPreview(1000).isUpdating).toBe(true);
+
+        runInAction(() => session.previewFrames.delete(1000));
+        expect(store.getPvPreview(1000)).toEqual(expect.objectContaining({isRunning: false, isUpdating: false, updateCount: 1}));
+    });
+
+    test("waits to draw until the data of a move of the line is shown", async () => {
+        const session = createSession();
+        const {store, appStore} = session;
+        (appStore as unknown as {waitForImageData: () => Promise<string[]>}).waitForImageData = async () => [];
+        await showPreview(session);
+        moveLine(session);
+
+        expect(await store.waitForDrawn({timeoutMs: 10})).toEqual({isComplete: false, pending: ["pvPreview"]});
+        const drawn = store.waitForDrawn({timeoutMs: 1000});
+        sendData(session);
+        expect(await drawn).toEqual({isComplete: true, pending: []});
     });
 
     test("refuses a preview that is not valid", () => {

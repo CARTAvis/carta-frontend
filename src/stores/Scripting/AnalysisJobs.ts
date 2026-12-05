@@ -106,7 +106,7 @@ interface StokesChoice {
  *
  * @throws A `ScriptingError` when the image does not have the Stokes parameter.
  */
-function stokesChoiceOf(frame: FrameStore, name: string | undefined): StokesChoice {
+export function stokesChoiceOf(frame: FrameStore, name: string | undefined): StokesChoice {
     if (!frame.hasStokes) {
         if (name !== undefined && name !== null) {
             throw new ScriptingError("invalid_settings", `Image ${frame.frameInfo.fileId} has no Stokes axis`);

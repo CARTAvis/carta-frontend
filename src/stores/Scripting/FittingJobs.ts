@@ -9,7 +9,7 @@ import {type FrameStore} from "stores/Frame";
 import {regionShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
-import {openFrameOf} from "./AnalysisJobs";
+import {openFrameOf, stokesChoiceOf} from "./AnalysisJobs";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
 /** The solvers that a fit can use, by the names that the Image Fitting dialog shows. */
@@ -66,6 +66,7 @@ export interface ImageFittingResult {
     fileId: number;
     regionId: number;
     channel: number;
+    /** The name of the Stokes parameter, such as "I" or "Ptotal". It is null when the image has no Stokes axis. */
     stokes: string | null;
     /** The fitted components, each with its errors. Errors of fixed parameters are 0. */
     components: {values: FittedComponent; errors: Omit<FittedComponent, "centerWorld">}[];
@@ -212,7 +213,7 @@ export class ImageFittingJob extends ScriptingJob {
             offset,
             solver: FITTING_SOLVERS[solverName]
         };
-        const job = new ImageFittingJob(id, appStore, frame, regionId, frame.requiredChannel, frame.hasStokes ? (frame.requiredPolarizationInfo ?? null) : null, message, solverName);
+        const job = new ImageFittingJob(id, appStore, frame, regionId, frame.requiredChannel, stokesChoiceOf(frame, undefined).name, message, solverName);
         void job.run();
         return job;
     }

@@ -297,6 +297,8 @@ export class FrameStore {
     @observable isRequestingPV: boolean = false;
     /** Whether new data of a PV preview is being decompressed and shown. */
     @observable isUpdatingPreview: boolean = false;
+    /** How many images of a PV preview were shown, the first image included. */
+    @observable previewUpdateCount: number = 0;
     @observable requestingPVProgress: number = 0;
     @observable isRequestPVCancelling: boolean = false;
 
@@ -4117,6 +4119,7 @@ export class FrameStore {
                 this.setZoom(oldZoom.x * zoomScale);
             }
             this.setCenter(isWidthUpdated ? ((this.center.x + 0.5) * oldAspectRatio) / this.aspectRatio - 0.5 : this.center.x, isHeightUpdated ? ((this.center.y + 0.5) * this.aspectRatio) / oldAspectRatio - 0.5 : this.center.y, false);
+            this.countPreviewUpdate();
         } finally {
             // A newer update that replaces this one before the data comes sets the flag again.
             this.setIsUpdatingPreview(false);
@@ -4125,6 +4128,10 @@ export class FrameStore {
 
     @action private setIsUpdatingPreview = (isUpdating: boolean) => {
         this.isUpdatingPreview = isUpdating;
+    };
+
+    @action private countPreviewUpdate = () => {
+        this.previewUpdateCount++;
     };
 
     @action setFrameInfo = (frameInfo: FrameInfo) => {

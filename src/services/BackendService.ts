@@ -116,6 +116,8 @@ export class BackendService {
     readonly fittingProgressStream: Subject<CARTA.FittingProgress>;
     readonly vectorTileStream: Subject<CARTA.VectorOverlayTileData>;
     readonly pvPreviewStream: Subject<CARTA.PvPreviewData>;
+    /** The SetRegion messages that were sent, with the answer of the backend. A PV preview counts the moves of its line with it. */
+    readonly setRegionStream: Subject<{fileId: number; regionId: number; response: Promise<CARTA.SetRegionAck.$Properties>}>;
     private readonly decoderMap: Map<CARTA.EventType, {messageClass: any; handler: HandlerFunction}>;
 
     private constructor() {
@@ -143,6 +145,7 @@ export class BackendService {
         this.fittingProgressStream = new Subject<CARTA.FittingProgress>();
         this.vectorTileStream = new Subject<CARTA.VectorOverlayTileData>();
         this.pvPreviewStream = new Subject<CARTA.PvPreviewData>();
+        this.setRegionStream = new Subject<{fileId: number; regionId: number; response: Promise<CARTA.SetRegionAck.$Properties>}>();
 
         // Construct handler and decoder maps
         this.decoderMap = new Map<CARTA.EventType, {messageClass: any; handler: HandlerFunction}>([
@@ -583,6 +586,7 @@ export class BackendService {
             if (this.sendEvent(CARTA.EventType.SET_REGION, CARTA.SetRegion.encode(message).finish())) {
                 const deferredResponse = new Deferred<CARTA.SetRegionAck.$Properties>();
                 this.deferredMap.set(requestId, deferredResponse);
+                this.setRegionStream.next({fileId, regionId, response: deferredResponse.promise});
                 return await deferredResponse.promise;
             } else {
                 throw new Error("Could not send event");
