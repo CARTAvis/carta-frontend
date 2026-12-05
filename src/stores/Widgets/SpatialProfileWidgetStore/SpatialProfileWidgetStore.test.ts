@@ -42,6 +42,7 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         const reference = mockFrame(0, true);
         const moved = mockFrame(1, true, reference);
         const other = mockFrame(2, false, reference);
+        other.requiredFrameView = {mip: 8, xMin: 200.5, xMax: 700.2, yMin: 75.7, yMax: 450.1};
         const widgets = new Map<string, SpatialProfileWidgetStore>([
             ["w1", mockWidget(moved, "x")],
             ["w2x", mockWidget(other, "x")],
@@ -51,8 +52,8 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(widgets);
         expect(requirements.get(1)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 4, start: 100, end: 601}]);
         expect(requirements.get(2)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([
-            {coordinate: "x", mip: 4, start: 100, end: 601},
-            {coordinate: "y", mip: 4, start: 50, end: 401}
+            {coordinate: "x", mip: 8, start: 200, end: 701},
+            {coordinate: "y", mip: 8, start: 75, end: 451}
         ]);
     });
 
