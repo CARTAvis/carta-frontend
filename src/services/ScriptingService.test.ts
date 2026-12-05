@@ -505,6 +505,31 @@ describe("ScriptingService", () => {
             const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], JSON.stringify(["values", "lookup"])));
             expect(JSON.parse(response.response ?? "null")).toEqual([{values: [3], lookup: {"1": "x"}}]);
         });
+
+        test("rejects circular native and observable maps", async () => {
+            const circularMessage = "Response cannot be serialized to JSON because it contains a circular reference or unsupported value. Use return_path to select JSON-serializable fields.";
+
+            const circularNativeMap = new Map<string, any>();
+            circularNativeMap.set("self", circularNativeMap);
+            MOCK_APP_STORE.getResponse = () => circularNativeMap;
+            expect(await scriptingService.handleScriptingRequest(MakeRequest("getResponse"))).toMatchObject({success: false, message: circularMessage});
+
+            const circularObservableMap = observable.map<string, any>();
+            circularObservableMap.set("self", circularObservableMap);
+            MOCK_APP_STORE.getResponse = () => circularObservableMap;
+            expect(await scriptingService.handleScriptingRequest(MakeRequest("getResponse"))).toMatchObject({success: false, message: circularMessage});
+        });
+
+        test("unboxes primitive wrappers, leaves DataView as an object, and rejects BigInt values", async () => {
+            expect(await serialise({n: Object(7), s: Object("ok"), b: Object(false)})).toEqual({n: 7, s: "ok", b: false});
+            expect(await serialise(new DataView(new ArrayBuffer(4)))).toEqual({});
+
+            const unserializableMessage = "Response cannot be serialized to JSON because it contains a circular reference or unsupported value. Use return_path to select JSON-serializable fields.";
+            for (const bigIntValue of [BigInt(1), Object(BigInt(1)), new BigInt64Array([BigInt(1)])]) {
+                MOCK_APP_STORE.getResponse = () => bigIntValue;
+                expect(await scriptingService.handleScriptingRequest(MakeRequest("getResponse"))).toMatchObject({success: false, message: unserializableMessage});
+            }
+        });
     });
 
     describe("target paths", () => {
@@ -522,7 +547,8 @@ describe("ScriptingService", () => {
                     ["a.b]c", makeItem("special")],
                     ["$group", makeItem("dollar")],
                     [9007199254740992, makeItem("rounded")],
-                    ["1", makeItem("string one")]
+                    ["1", makeItem("string one")],
+                    ['a"b', makeItem("escaped quote")]
                 ]),
                 nested: {arr: [[makeItem("00"), makeItem("01")], [makeItem("10")]], observableMap: observable.map([[2, [makeItem("om")]]])}
             });
@@ -537,6 +563,7 @@ describe("ScriptingService", () => {
             ["regionMap['abc']", "abc"],
             ['regionMap["1"]', "string one"],
             ['regionMap["a.b]c"]', "special"],
+            [String.raw`regionMap["a\"b"]`, "escaped quote"],
             ["nested.arr[1][0]", "10"],
             ["nested.arr[0][1]", "01"],
             ["nested.observableMap[2][0]", "om"]
@@ -576,7 +603,7 @@ describe("ScriptingService", () => {
             expect(response).toMatchObject({success: true, response: '"dollar"'});
         });
 
-        test.each([String.raw`regionMap["bad\q"]`, "regionMap[9007199254740993]"])("reports the complete invalid target path for %s", async target => {
+        test.each([String.raw`regionMap["bad\q"]`, String.raw`regionMap['a\b']`, "regionMap[9007199254740993]"])("reports the complete invalid target path for %s", async target => {
             const response = await callAt(target);
 
             expect(response).toMatchObject({success: false, message: `Invalid target path: ${target}`});
@@ -596,6 +623,19 @@ describe("ScriptingService", () => {
             const invalidResponse = await scriptingService.handleScriptingRequest({...MakeRequest("getName"), target: "regionMap[1]x", async: true});
 
             expect(invalidResponse).toMatchObject({success: false, message: "Invalid target path: regionMap[1]x"});
+        });
+
+        test("logs async action rejections after acknowledging the request", async () => {
+            const errorSpy = rs.spyOn(console, "error");
+            const asyncError = new Error("async boom");
+            MOCK_APP_STORE.getResponse = () => Promise.reject(asyncError);
+
+            const response = await scriptingService.handleScriptingRequest({...MakeRequest("getResponse"), async: true});
+            await Promise.resolve();
+            await Promise.resolve();
+
+            expect(response).toMatchObject({success: true, response: "{}"});
+            expect(errorSpy).toHaveBeenCalledWith(asyncError);
         });
 
         test("rejects a negative array index even when there is a property with that name", async () => {
