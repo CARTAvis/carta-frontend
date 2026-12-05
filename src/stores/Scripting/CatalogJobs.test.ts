@@ -159,6 +159,21 @@ describe("catalog scripting", () => {
         expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC"})).toThrow("[catalog_busy]");
     });
 
+    test("fail a plot when the connection is lost or the catalog closes before the rows come", async () => {
+        const {store, state} = createSession();
+        const catalogFileId = await loadCatalog(store);
+        rs.spyOn(catalogStore, "restoreCatalogFromWorkspace").mockReturnValue(new Promise(() => {}));
+
+        const lost = await store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC"});
+        runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
+        expect(store.getJob(lost.id)).toEqual(expect.objectContaining({status: "failed", code: "connection_lost"}));
+
+        runInAction(() => (state.connectionStatus = ConnectionStatus.ACTIVE));
+        const closed = await store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC"});
+        runInAction(() => catalogStore.catalogProfileStores.delete(catalogFileId));
+        expect(store.getJob(closed.id)).toEqual(expect.objectContaining({status: "failed", code: "catalog_closed"}));
+    });
+
     test("change only the given style keys, and refuse a column that the catalog does not have", async () => {
         const {store} = createSession();
         const catalogFileId = await loadCatalog(store);
@@ -195,12 +210,15 @@ describe("catalog scripting", () => {
 
             const job = await store.startQueryCatalog(3, {database: "simbad", objectName: " M 31 ", radius: 2, radiusUnit: "arcmin", maxObjects: 50}, {waitMs: 1000});
 
-            expect(service.resolveSimbadObject).toHaveBeenCalledWith("M 31");
-            expect(load).toHaveBeenCalledWith({type: "simbad", center: {x: 10.5, y: -20}, system: CatalogSystemType.ICRS, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 50}, 3, {isFromScript: true});
+            expect(service.resolveSimbadObject).toHaveBeenCalledWith("M 31", expect.any(AbortSignal));
+            expect(load).toHaveBeenCalledWith({type: "simbad", center: {x: 10.5, y: -20}, system: CatalogSystemType.ICRS, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 50}, 3, {
+                isFromScript: true,
+                signal: expect.any(AbortSignal)
+            });
             expect(job).toEqual(expect.objectContaining({kind: "catalogQuery", status: "done", result: {center: {ra: 10.5, dec: -20}, catalogs: []}}));
         });
 
-        test("query VizieR tables, and close the catalogs of a cancelled query", async () => {
+        test("query VizieR tables, and abort a cancelled query and close its catalogs", async () => {
             const {store} = createSession();
             const service = CatalogApiService.Instance;
             const close = rs.spyOn(catalogStore, "close").mockReturnValue(true);
@@ -212,7 +230,11 @@ describe("catalog scripting", () => {
             finish([4, 5]);
             await new Promise(resolve => setTimeout(resolve));
 
-            expect(load).toHaveBeenCalledWith(expect.objectContaining({type: "vizier", center: {x: 1, y: 2}, radiusUnits: RadiusUnits.DEGREES, maxObjects: 1000}), ["I/239/hip_main"], 3, {isFromScript: true});
+            expect(load).toHaveBeenCalledWith(expect.objectContaining({type: "vizier", center: {x: 1, y: 2}, radiusUnits: RadiusUnits.DEGREES, maxObjects: 1000}), ["I/239/hip_main"], 3, {
+                isFromScript: true,
+                signal: expect.any(AbortSignal)
+            });
+            expect(load.mock.calls[0][3]?.signal?.aborted).toBe(true);
             expect(close.mock.calls).toEqual([[4], [5]]);
             expect(store.getJob(job.id).status).toBe("cancelled");
         });
@@ -242,7 +264,7 @@ describe("catalog scripting", () => {
 
             const job = await store.startSearchVizierTables({center: {ra: 1, dec: 2}, radius: 5, radiusUnit: "arcsec", keywords: " 2MASS "}, {waitMs: 1000});
 
-            expect(search).toHaveBeenCalledWith({x: "1", y: "2"}, 5, RadiusUnits.ARCSECONDS, "2MASS");
+            expect(search).toHaveBeenCalledWith({x: "1", y: "2"}, 5, RadiusUnits.ARCSECONDS, "2MASS", expect.any(AbortSignal));
             expect(job.result).toEqual({center: {ra: 1, dec: 2}, tables: [{name: "II/246/out", id: "II/246", description: "2MASS", coordinateSystem: "ICRS"}]});
         });
 

@@ -93,6 +93,7 @@ function createSession({hasStokes = true} = {}) {
     const widgetStats = new Map<number, Map<number, CARTA.SetStatsRequirements>>();
     const widgetSpectral = new Map<number, Map<number, CARTA.SetSpectralRequirements>>();
     const appStore = {
+        previewFrames: new Map<number, {isUpdatingPreview: boolean}>(),
         get frames() {
             return state.frames;
         },
@@ -394,6 +395,20 @@ describe("ScriptingStore", () => {
                 })
             );
             expect(session.requirements.histogram.get(1)?.get(RegionId.IMAGE)).toBeUndefined();
+        });
+
+        test("tell which histograms only a job asks for, so that the session does not keep them", async () => {
+            const session = createSession();
+            await session.store.startHistogram(1, RegionId.IMAGE, {bins: 4});
+            const data = (config: object, regionId: number = RegionId.IMAGE) => ({fileId: 1, regionId, config: {coordinate: "I", channel: 2, ...config}}) as CARTA.RegionHistogramData.$Properties;
+            const jobBins = {fixedNumBins: true, numBins: 4, fixedBounds: false};
+
+            expect(session.store.isScriptOnlyHistogram(data(jobBins), [])).toBe(true);
+            // A widget asks for the same bins.
+            expect(session.store.isScriptOnlyHistogram(data(jobBins), [{coordinate: "z", channel: -1, ...jobBins}])).toBe(false);
+            // The histogram of the render configuration, and the histogram of another region.
+            expect(session.store.isScriptOnlyHistogram(data({fixedNumBins: false, fixedBounds: false}), [])).toBe(false);
+            expect(session.store.isScriptOnlyHistogram(data(jobBins, 5), [])).toBe(false);
         });
 
         test("refuse a region that is not closed, and bins or bounds that are not valid", () => {

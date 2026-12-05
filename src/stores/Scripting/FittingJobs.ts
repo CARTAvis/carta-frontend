@@ -148,7 +148,9 @@ function initialValuesOf(settings: ImageFittingSettings): {initialValues: CARTA.
 /**
  * A job that fits 2D Gaussians to an image, in the channel that it shows, or to a closed region of
  * it. It does not use or change the Image Fitting dialog. The model and residual images that it
- * makes are added to the session, but the next fit of the dialog does not close them.
+ * makes are added to the session, but the next fit of the dialog does not close them. The result
+ * reports the channel and the Stokes that the image shows when the job starts, which the request
+ * fits.
  */
 export class ImageFittingJob extends ScriptingJob {
     @observable private resultValue: ImageFittingResult | null = null;
@@ -162,6 +164,7 @@ export class ImageFittingJob extends ScriptingJob {
         private readonly frame: FrameStore,
         private readonly regionId: number,
         private readonly channel: number,
+        private readonly stokes: string | null,
         private readonly message: CARTA.FittingRequest.$Properties,
         private readonly solverName: string
     ) {
@@ -209,7 +212,7 @@ export class ImageFittingJob extends ScriptingJob {
             offset,
             solver: FITTING_SOLVERS[solverName]
         };
-        const job = new ImageFittingJob(id, appStore, frame, regionId, frame.requiredChannel, message, solverName);
+        const job = new ImageFittingJob(id, appStore, frame, regionId, frame.requiredChannel, frame.hasStokes ? (frame.requiredPolarizationInfo ?? null) : null, message, solverName);
         void job.run();
         return job;
     }
@@ -229,6 +232,9 @@ export class ImageFittingJob extends ScriptingJob {
             {fireImmediately: true}
         );
         if (!this.isRunning) {
+            // The job ended while the watch was made, so the clean-up did not see the watch.
+            this.disposeWatch();
+            this.disposeWatch = undefined;
             return;
         }
         this.subscription = backendService.fittingProgressStream.subscribe(progress => {
@@ -302,7 +308,7 @@ export class ImageFittingJob extends ScriptingJob {
             fileId: frame.frameInfo.fileId,
             regionId: this.regionId,
             channel: this.channel,
-            stokes: frame.hasStokes ? (frame.requiredPolarizationInfo ?? null) : null,
+            stokes: this.stokes,
             components,
             integratedFlux: fluxValues.length === values.length ? fluxValues.map((value, index) => ({value: finiteOrNull(value), error: finiteOrNull(fluxErrors[index]), unit: "Jy"})) : [],
             offset: {value: finiteOrNull(ack.offsetValue), error: finiteOrNull(ack.offsetError)},

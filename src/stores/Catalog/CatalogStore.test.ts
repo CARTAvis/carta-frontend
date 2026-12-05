@@ -120,7 +120,7 @@ describe("CatalogStore.isLoadingShownCatalog", () => {
         });
     });
 
-    test("counts only the catalogs that a shown image draws", () => {
+    test("counts only the catalogs on a shown image", () => {
         const loading = (isLoading: boolean) => ({isLoadingOntoImage: isLoading}) as unknown as CatalogProfileStore;
         const shownImage = {frameInfo: {fileId: 10}, spatialSiblings: []};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({imageViewConfigStore: {visibleFrames: [shownImage]}} as never);

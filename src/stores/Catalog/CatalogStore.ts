@@ -561,7 +561,7 @@ export class CatalogStore {
         return visibleCatalogMap;
     }
 
-    /** Whether a catalog that a shown image draws still loads rows. All the rows that it holds are drawn. */
+    /** Whether a catalog on a shown image still loads rows, for its table or to be drawn. */
     @computed get isLoadingShownCatalog(): boolean {
         return Array.from(this.visibleCatalogFiles.values()).some(fileIds => fileIds.some(fileId => this.catalogProfileStores.get(fileId)?.isLoadingOntoImage));
     }

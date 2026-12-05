@@ -52,7 +52,7 @@ describe("fitProfile", () => {
         MOCK_GSL.fitting.mockClear();
     });
 
-    test("fits the components and the continuum as the Spectral Profiler does, and returns the values with errors and units", () => {
+    test("passes the components and the continuum to the fit as the Spectral Profiler does, and returns the values with errors and units", () => {
         MOCK_GSL.fitting.mockReturnValueOnce({
             yIntercept: 1,
             yInterceptError: 0.1,
@@ -129,5 +129,12 @@ describe("fitProfile", () => {
         expect(() => fitProfile(profile, {components: [component], range: [5, 9]})).toThrow("[invalid_settings] The range has fewer than 3 values");
         expect(() => fitProfile({x: [1, 2, 3, 4, 5, 6], y: [1, 1, 1, 1, 1, 1]}, {autoDetect: {withContinuum: true}})).toThrow("[fit_failed] Auto detection found no component");
         expect(MOCK_GSL.fitting).not.toHaveBeenCalled();
+    });
+
+    test("reports a fit that fails", () => {
+        MOCK_GSL.fitting.mockImplementationOnce(() => {
+            throw new Error("singular matrix");
+        });
+        expect(() => fitProfile({x: [1, 2, 3], y: [1, 2, 1]}, {components: [{center: 2, amplitude: 1, fwhm: 1}]})).toThrow("[fit_failed] The fit failed: singular matrix");
     });
 });

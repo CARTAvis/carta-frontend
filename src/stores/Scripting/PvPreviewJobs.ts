@@ -9,6 +9,9 @@ import {PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf} from "stores/ImageGeneration
 import {ImageGenerationJobs, type PvJobSettings} from "./ImageGenerationJobs";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
+/** How long a preview job waits for the first data of the preview to be shown, in milliseconds. */
+const PREVIEW_DECODE_TIMEOUT_MS = 30000;
+
 /** The widget type of the PV generator, whose store makes and shows a preview. */
 const PV_GENERATOR_TYPE = "pv-generator";
 
@@ -46,7 +49,20 @@ interface ScriptedPreview {
     frame: FrameStore;
     regionId: number;
     settings: PvPreviewDescription["settings"];
+    /** Whether the preview was shown. Then it ends when its viewer closes. */
+    wasShown: boolean;
+    /** Whether the preview ended, and its PV generator store is removed. */
+    hasEnded: boolean;
+    /** Cancels the job that starts the preview, while it runs. */
+    cancelJob?: () => void;
+    disposeWatch?: () => void;
 }
+
+/**
+ * The first preview ID that a script uses. A PV generator of the GUI takes the lowest free ID, so the
+ * IDs of scripts start above the IDs that the GUI uses.
+ */
+const FIRST_SCRIPT_PREVIEW_ID = 1000;
 
 /**
  * The PV previews that scripts start. Each preview has a PV generator store of its own, which is not
@@ -55,6 +71,11 @@ interface ScriptedPreview {
  */
 export class PvPreviews {
     private readonly previews = new Map<number, ScriptedPreview>();
+    /**
+     * The next preview ID. An ID is never used twice, so that an answer that comes after its preview
+     * ended cannot reach a newer preview.
+     */
+    private nextPreviewId = FIRST_SCRIPT_PREVIEW_ID;
 
     constructor(private readonly appStore: AppStore) {}
 
@@ -113,12 +134,16 @@ export class PvPreviews {
             throw new ScriptingError("invalid_settings", "The PV settings are not valid");
         }
 
-        const generatorId = this.appStore.widgetsStore.addWidget(PV_GENERATOR_TYPE);
-        const generator = generatorId ? this.appStore.widgetsStore.pvGeneratorWidgets.get(generatorId) : undefined;
+        const generators = this.appStore.widgetsStore.pvGeneratorWidgets;
+        while (generators.has(`${PV_GENERATOR_TYPE}-${this.nextPreviewId}`)) {
+            this.nextPreviewId++;
+        }
+        const previewId = this.nextPreviewId++;
+        const generatorId = this.appStore.widgetsStore.addWidget(PV_GENERATOR_TYPE, `${PV_GENERATOR_TYPE}-${previewId}`);
+        const generator = generatorId ? generators.get(generatorId) : undefined;
         if (!generatorId || !generator) {
             throw new ScriptingError("request_failed", "The PV generator for the preview could not be made");
         }
-        const previewId = parseInt(generatorId.split("-")[2]);
         message.previewSettings = {
             previewId,
             regionId: previewRegionId,
@@ -134,9 +159,21 @@ export class PvPreviews {
             generator,
             frame,
             regionId: settings.regionId,
-            settings: {width, channelRange: channelRange ? {min: channelRange.min, max: channelRange.max} : null, reverse: isReverse === true, previewRegionId, xyRebin, zRebin}
+            settings: {width, channelRange: channelRange ? {min: channelRange.min, max: channelRange.max} : null, reverse: isReverse === true, previewRegionId, xyRebin, zRebin},
+            wasShown: false,
+            hasEnded: false
         };
         this.previews.set(previewId, preview);
+        // End the preview when its image closes, or when its viewer closes after it was shown. Read the
+        // preview frames first. `wasShown` is not observable, so the watch must track the map already.
+        preview.disposeWatch = reaction(
+            () => this.appStore.getFrame(fileId) !== frame || (!this.appStore.previewFrames.has(previewId) && preview.wasShown),
+            hasGone => {
+                if (hasGone) {
+                    this.end(preview);
+                }
+            }
+        );
         return {preview, message};
     }
 
@@ -153,8 +190,8 @@ export class PvPreviews {
             previewId,
             fileId: preview.frame.frameInfo.fileId,
             regionId: preview.regionId,
-            isRunning: !!previewFrame && this.appStore.previewFrames.get(previewId) === previewFrame,
-            isUpdating: !!previewFrame?.isUpdatingPreview || (!previewFrame && preview.frame.isRequestingPV),
+            isRunning: !preview.hasEnded && !!previewFrame && this.appStore.previewFrames.get(previewId) === previewFrame,
+            isUpdating: !preview.hasEnded && (!!previewFrame?.isUpdatingPreview || (!previewFrame && preview.frame.isRequestingPV)),
             width: info?.width ?? null,
             height: info?.height ?? null,
             settings: {...preview.settings, channelRange: preview.settings.channelRange ? {...preview.settings.channelRange} : null}
@@ -174,18 +211,65 @@ export class PvPreviews {
     }
 
     /**
-     * Stops a preview on the backend, closes its viewer, and removes its PV generator store.
+     * Stops a preview on the backend, closes its viewer, removes its PV generator store, and cancels
+     * the job that starts it while the job runs.
      *
      * @throws A `ScriptingError` when no preview that a script started has the ID `previewId`.
      */
     stop(previewId: number): void {
         const preview = this.previewOf(previewId);
         this.previews.delete(previewId);
-        if (preview.frame.isRequestingPV && !preview.generator.previewFrame) {
-            this.appStore.cancelRequestingPV(preview.frame.frameInfo.fileId, previewId);
+        preview.cancelJob?.();
+        this.end(preview);
+    }
+
+    /** Forgets a preview whose job did not show it, after it ends. */
+    forget(previewId: number): void {
+        const preview = this.previews.get(previewId);
+        if (preview) {
+            this.previews.delete(previewId);
+            this.end(preview);
         }
-        if (preview.generator.previewFrame) {
-            preview.generator.removePreviewFrame(previewId);
+    }
+
+    /** Marks that a preview is shown. */
+    shown(previewId: number): void {
+        const preview = this.previews.get(previewId);
+        if (preview) {
+            preview.wasShown = true;
+            preview.cancelJob = undefined;
+        }
+    }
+
+    /** Lets the job that starts a preview be cancelled when the preview stops. */
+    setJobCanceller(previewId: number, cancelJob: () => void): void {
+        const preview = this.previews.get(previewId);
+        if (preview) {
+            preview.cancelJob = cancelJob;
+        }
+    }
+
+    /** Returns whether a preview ended, or was never started by a script. */
+    hasEnded(previewId: number): boolean {
+        return this.previews.get(previewId)?.hasEnded ?? true;
+    }
+
+    /**
+     * Stops a preview on the backend, closes its viewer and removes its PV generator store. A script
+     * still reads a preview that ended by itself, with `isRunning` false, until it stops it.
+     */
+    private end(preview: ScriptedPreview): void {
+        if (preview.hasEnded) {
+            return;
+        }
+        preview.hasEnded = true;
+        preview.disposeWatch?.();
+        preview.disposeWatch = undefined;
+        const {previewId, generator, frame} = preview;
+        if (generator.previewFrame) {
+            generator.removePreviewFrame(previewId);
+        } else if (frame.isRequestingPV && this.appStore.getFrame(frame.frameInfo.fileId) === frame) {
+            this.appStore.cancelRequestingPV(frame.frameInfo.fileId, previewId);
         }
         // Closes the viewer too.
         this.appStore.widgetsStore.removeWidget(preview.generatorId, PV_GENERATOR_TYPE);
@@ -232,62 +316,72 @@ export class PvPreviewJob extends ScriptingJob {
     }
 
     private async run(appStore: AppStore, frame: FrameStore, generatorId: string, message: CARTA.PvRequest.$Properties) {
-        this.disposeWatch = reaction(
-            () => appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE,
-            isConnected => {
-                if (!isConnected) {
-                    this.end("failed", "the connection to the backend was lost", "connection_lost");
-                }
-            },
-            {fireImmediately: true}
-        );
+        this.previews.setJobCanceller(this.previewId, () => this.cancel());
+        const fileId = frame.frameInfo.fileId;
+        const disposers = [
+            reaction(
+                () => appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE,
+                isConnected => !isConnected && this.end("failed", "the connection to the backend was lost", "connection_lost"),
+                {fireImmediately: true}
+            ),
+            reaction(
+                () => appStore.getFrame(fileId) === frame,
+                isOpen => !isOpen && this.end("failed", `image ${fileId} was closed`, "image_closed"),
+                {fireImmediately: true}
+            )
+        ];
+        this.disposeWatch = () => disposers.forEach(dispose => dispose());
         if (!this.isRunning) {
+            // A watch ended the job at once, before the watch could be kept.
+            this.disposeWatch();
             return;
         }
-        // A new preview becomes the active image. Keep the image that was active, as other jobs do.
-        const activeImage = appStore.activeImage;
-        frame.resetPvRequestState();
-        frame.setIsRequestingPV(true);
-        // A flow is typed as the generator that it was written as, but it returns a promise.
-        await (appStore.requestPreviewPV(message, frame, generatorId) as unknown as Promise<void>);
-        if (!this.isRunning) {
-            // The job was stopped before the backend answered. Its PV generator is gone, so nothing shows a
-            // preview that the backend still made. Ask the backend to stop it.
-            appStore.backendService.closePvPreview(this.previewId);
-            return;
+        try {
+            // A new preview becomes the active image. Keep the image that was active, as other jobs do.
+            const activeImage = appStore.activeImage;
+            frame.resetPvRequestState();
+            frame.setIsRequestingPV(true);
+            // A flow is typed as the generator that it was written as, but it returns a promise.
+            await (appStore.requestPreviewPV(message, frame, generatorId) as unknown as Promise<void>);
+            if (!this.isRunning) {
+                // The job ended before the backend answered. Its PV generator is gone, so nothing shows a
+                // preview that the backend still made. Ask the backend to stop it. A preview ID is never
+                // used twice, so this cannot stop another preview.
+                appStore.backendService.closePvPreview(this.previewId);
+                return;
+            }
+            if (!this.previews.describe(this.previewId).isRunning) {
+                this.end("failed", "the backend made no preview", "request_failed");
+                return;
+            }
+            // The data of the preview is decompressed in a worker before it is shown.
+            try {
+                await when(() => !this.isRunning || !this.previews.describe(this.previewId).isUpdating, {timeout: PREVIEW_DECODE_TIMEOUT_MS});
+            } catch {
+                // The preview is shown, even if its first data took too long.
+            }
+            if (!this.isRunning) {
+                return;
+            }
+            if (activeImage && activeImage.type !== ImageType.PV_PREVIEW && appStore.activeImage?.type === ImageType.PV_PREVIEW) {
+                appStore.setActiveImageById(activeImage.type, activeImage.store.id);
+            }
+            this.previews.shown(this.previewId);
+            const description = this.previews.describe(this.previewId);
+            runInAction(() => {
+                this.resultValue = description;
+            });
+            this.end("done");
+        } catch (err) {
+            this.end("failed", (err instanceof Error ? err.message : String(err ?? "")) || "the preview failed", "request_failed");
         }
-        if (!appStore.getFrame(frame.frameInfo.fileId)) {
-            this.end("failed", `image ${frame.frameInfo.fileId} was closed`, "image_closed");
-            return;
-        }
-        if (!this.previews.describe(this.previewId).isRunning) {
-            this.end("failed", "the backend made no preview", "request_failed");
-            return;
-        }
-        // The data of the preview is decompressed in a worker before it is shown.
-        await when(() => !this.isRunning || !this.previews.isUpdating(this.previewId));
-        if (!this.isRunning) {
-            return;
-        }
-        const description = this.previews.describe(this.previewId);
-        if (activeImage && activeImage.type !== ImageType.PV_PREVIEW && appStore.activeImage?.type === ImageType.PV_PREVIEW) {
-            appStore.setActiveImageById(activeImage.type, activeImage.store.id);
-        }
-        runInAction(() => {
-            this.resultValue = description;
-        });
-        this.end("done");
     }
 
     protected onEnd() {
         this.disposeWatch?.();
         this.disposeWatch = undefined;
         if (this.status !== "done") {
-            try {
-                this.previews.stop(this.previewId);
-            } catch {
-                // A preview that a script stopped is gone already.
-            }
+            this.previews.forget(this.previewId);
         }
     }
 

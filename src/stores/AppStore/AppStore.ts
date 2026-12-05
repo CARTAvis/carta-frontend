@@ -266,8 +266,6 @@ export class AppStore {
     @observable isCartaComputeReady: boolean = false;
     // Frames
     @observable previewFrames: ObservableMap<number, FrameStore> = new ObservableMap<number, FrameStore>();
-    /** How many PV preview requests wait for their answer. */
-    @observable private pendingPvPreviewRequests = 0;
     /** The active image, which can be a loaded image, a color blended image, or a PV preivew. */
     @observable activeImage: ImageItem | null = null;
     @observable hoveredFrame: FrameStore | null = null;
@@ -1209,18 +1207,18 @@ export class AppStore {
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets(fileId);
 
-            // clear pv preview frames
-            const previewFrame = this.previewFrames.get(fileId);
-            let pvGeneratorWidgetId;
-
-            for (const [key, value] of this.widgetsStore.pvGeneratorWidgets) {
-                if (_.isEqual(value?.previewFrame, previewFrame)) {
-                    pvGeneratorWidgetId = key;
+            // Close the PV previews of the image. The previews are kept by preview ID, not by the file ID of their image.
+            for (const [previewId, previewFrame] of Array.from(this.previewFrames.entries())) {
+                if (previewFrame.frameInfo.previewSourceFileId !== fileId) {
+                    continue;
+                }
+                const generator = Array.from(this.widgetsStore.pvGeneratorWidgets.values()).find(store => store.previewFrame === previewFrame);
+                if (generator) {
+                    generator.removePreviewFrame(previewId);
+                } else {
+                    this.removePreviewFrame(previewId);
                 }
             }
-
-            this.widgetsStore.pvGeneratorWidgets.get(pvGeneratorWidgetId)?.removePreviewFrame(parseInt(pvGeneratorWidgetId.split("-")[2]));
-            this.previewFrames.delete(fileId);
 
             // clear existing requirements for the frame
             this.spectralRequirements.delete(fileId);
@@ -1899,7 +1897,6 @@ export class AppStore {
         if (frame.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        this.pendingPvPreviewRequests++;
         try {
             this.startFileLoading();
             const ack = yield this.backendService.requestPV(message);
@@ -1931,8 +1928,6 @@ export class AppStore {
             frame.setIsRequestPVCancelling(false);
             this.endFileLoading();
             AppToaster.show(ErrorToast(err));
-        } finally {
-            this.pendingPvPreviewRequests--;
         }
     }
 
@@ -1940,7 +1935,8 @@ export class AppStore {
         const frame = this.getFrame(fileId);
         if (frame && frame.requestingPVProgress < 1.0) {
             this.backendService.cancelRequestingPV(fileId);
-            if (previewId && this.backendService.stopPvPreview(previewId)) {
+            // A preview ID can be 0.
+            if (previewId !== undefined && this.backendService.stopPvPreview(previewId)) {
                 frame.resetPvRequestState();
             }
         }
@@ -2191,6 +2187,8 @@ export class AppStore {
     private spatialRequirements: Map<number, Map<number, CARTA.SetSpatialRequirements>>;
     private statsRequirements: Map<number, Map<number, CARTA.SetStatsRequirements>>;
     private histogramRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>;
+    /** The histograms that the widgets ask for, without those of scripts, by "fileId_regionId". */
+    private widgetHistogramConfigs = new Map<string, CARTA.HistogramConfig.$Properties[]>();
     private pendingChannelHistograms: Map<string, CARTA.RegionHistogramData.$Properties>;
 
     @action updateChannels = (updates: ChannelUpdate[], shouldRestoreSelection = true) => {
@@ -2349,8 +2347,7 @@ export class AppStore {
             () => this.activeFrame,
             () => this.imageViewConfigStore.visibleFrames,
             () => CatalogStore.Instance.isLoadingShownCatalog,
-            () => this.animatorStore.isAnimationActive,
-            () => this.pendingPvPreviewRequests > 0 || Array.from(this.previewFrames.values()).some(frame => frame.isUpdatingPreview)
+            () => this.animatorStore.isAnimationActive
         );
         this.timeSeriesStore = TimeSeriesStore.Instance;
 
@@ -2675,6 +2672,10 @@ export class AppStore {
         const isCubeHistogram = regionHistogramData.regionId === RegionIdType.CUBE;
         const isCurrentChannel = !!frame && frame.channel === regionHistogramData.channel && frame.stokes === regionHistogramData.stokes;
         if (this.channelMapStore.isChannelMapEnabled && !isCubeHistogram && !isCurrentChannel) {
+            return;
+        }
+        // A histogram job listens to the stream itself.
+        if (this.scripting.isScriptOnlyHistogram(regionHistogramData, this.widgetHistogramConfigs.get(`${regionHistogramData.fileId}_${regionHistogramData.regionId}`) ?? [])) {
             return;
         }
 
@@ -4231,14 +4232,13 @@ export class AppStore {
         });
     }
 
-    // Waits for image data to be ready. This consists of three steps:
     /**
      * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector
      * overlays and catalogs. Then waits for the canvas to redraw.
      *
      * Export image waits at most the default 60 s, and then exports what is drawn.
      *
-     * @param timeoutMs - the longest wait in all. The wait for the canvas takes at least 1 s of it,
+     * @param timeoutMs - the longest time to wait. The wait for the canvas takes at least 1 s of it,
      * because the canvas counts as drawn only after 500 ms without a redraw.
      * @returns what the view still waited for when the time ran out, or an empty list. The list has
      * "canvas" when the canvas kept redrawing, such as during an animation.
@@ -4340,6 +4340,8 @@ export class AppStore {
         }
 
         const updatedRequirements = HistogramWidgetStore.calculateRequirementsMap(this.widgetsStore.histogramWidgets);
+        this.widgetHistogramConfigs = new Map();
+        updatedRequirements.forEach((frameRequirements, fileId) => frameRequirements.forEach((requirements, regionId) => this.widgetHistogramConfigs.set(`${fileId}_${regionId}`, [...(requirements.histograms ?? [])])));
         this.scripting.addHistogramNeedsTo(updatedRequirements);
         const diffList = HistogramWidgetStore.diffHistoRequirements(this.histogramRequirements, updatedRequirements);
         this.histogramRequirements = updatedRequirements;

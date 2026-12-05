@@ -1,5 +1,5 @@
 import {CARTA} from "carta-protobuf";
-import {makeObservable, observable, reaction, runInAction} from "mobx";
+import {comparer, makeObservable, observable, reaction, runInAction} from "mobx";
 
 import {AngularSizeUnit, CatalogDisplayMode, CatalogOverlay, CatalogPlotType, CatalogSizeUnits, CatalogSystemType, CatalogType, ConnectionStatus, RadiusUnits} from "enums";
 import {type CatalogInfo, type WorkspaceCatalogConfig, type WorkspaceCatalogImageOverlay, type WorkspaceCatalogQuerySource, type WorkspaceCatalogTableConfig} from "models";
@@ -242,6 +242,9 @@ export class CatalogLoadJob extends ScriptingJob {
             {fireImmediately: true}
         );
         if (!this.isRunning) {
+            // The job ended while the watch was made, so the clean-up did not see the watch.
+            this.disposeWatch();
+            this.disposeWatch = undefined;
             return;
         }
         const {directory, filename} = this.loadSettings;
@@ -306,6 +309,7 @@ export class CatalogLoadJob extends ScriptingJob {
  */
 export class CatalogPlotJob extends ScriptingJob {
     @observable private resultValue: ScriptingCatalogDescription | null = null;
+    private disposeWatch: (() => void) | undefined;
 
     private constructor(
         id: number,
@@ -320,9 +324,13 @@ export class CatalogPlotJob extends ScriptingJob {
     /**
      * Starts to draw the catalog with the file ID `catalogFileId`.
      *
-     * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when the settings are not valid.
+     * @throws A `ScriptingError` when a workspace is loading, when there is no such catalog, when it
+     *         reads rows, or when the settings are not valid.
      */
     static start(id: number, catalogFileId: number, settings: CatalogPlotSettings): CatalogPlotJob {
+        if (AppStore.Instance.isLoadingWorkspace) {
+            throw new ScriptingError("workspace_loading", "A workspace is loading");
+        }
         if (!settings || typeof settings !== "object") {
             throw new ScriptingError("invalid_settings", "Give the plot settings as an object");
         }
@@ -369,6 +377,31 @@ export class CatalogPlotJob extends ScriptingJob {
 
     private async run() {
         const {catalogStore, profileStore} = catalogOf(this.catalogFileId);
+        const appStore = AppStore.Instance;
+        // The rows stop when the connection is lost, or when a workspace load closes the catalog.
+        this.disposeWatch = reaction(
+            () => ({
+                isConnected: appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE,
+                isLoadingWorkspace: appStore.isLoadingWorkspace,
+                isOpen: catalogStore.catalogProfileStores.has(this.catalogFileId) && catalogStore.imageIdOf(this.catalogFileId) !== undefined
+            }),
+            ({isConnected, isLoadingWorkspace, isOpen}) => {
+                if (!isConnected) {
+                    this.end("failed", "the connection to the backend was lost", "connection_lost");
+                } else if (isLoadingWorkspace) {
+                    this.end("failed", "a workspace was loaded", "workspace_loaded");
+                } else if (!isOpen) {
+                    this.end("failed", `catalog ${this.catalogFileId} or its image was closed`, "catalog_closed");
+                }
+            },
+            {equals: comparer.structural, fireImmediately: true}
+        );
+        if (!this.isRunning) {
+            // The job ended while the watch was made, so the clean-up did not see the watch.
+            this.disposeWatch();
+            this.disposeWatch = undefined;
+            return;
+        }
         profileStore.setCatalogCoordinateSystem(this.overlay.system);
         const tableConfig: WorkspaceCatalogTableConfig = {maxRows: this.overlay.maxRows};
         if (this.filters) {
@@ -379,7 +412,13 @@ export class CatalogPlotJob extends ScriptingJob {
             tableConfig.displayedColumns = [...new Set([...profileStore.displayedColumnHeaders.map(header => header.name ?? ""), ...Object.keys(this.filters).filter(column => this.filters?.[column])])];
         }
         profileStore.applyTableConfig(tableConfig);
-        const outcome = await catalogStore.restoreCatalogFromWorkspace(this.catalogFileId, {overlay: this.overlay});
+        let outcome: Awaited<ReturnType<CatalogStore["restoreCatalogFromWorkspace"]>>;
+        try {
+            outcome = await catalogStore.restoreCatalogFromWorkspace(this.catalogFileId, {overlay: this.overlay});
+        } catch (err) {
+            this.end("failed", (err instanceof Error ? err.message : String(err ?? "")) || "the catalog could not be drawn", "request_failed");
+            return;
+        }
         if (!this.isRunning) {
             return;
         }
@@ -409,6 +448,11 @@ export class CatalogPlotJob extends ScriptingJob {
 
     get settings() {
         return {catalogFileId: this.catalogFileId, xColumn: this.overlay.xAxis, yColumn: this.overlay.yAxis, system: this.overlay.system, maxRows: this.overlay.maxRows, filters: this.filters};
+    }
+
+    protected onEnd() {
+        this.disposeWatch?.();
+        this.disposeWatch = undefined;
     }
 
     cancel() {
@@ -496,11 +540,11 @@ function areaOf(settings: CatalogAreaSettings) {
  *
  * @throws A `ScriptingError` with the code not_found when SIMBAD does not know the object.
  */
-async function centerOf(area: ReturnType<typeof areaOf>): Promise<{ra: number; dec: number}> {
+async function centerOf(area: ReturnType<typeof areaOf>, signal: AbortSignal): Promise<{ra: number; dec: number}> {
     if (area.center) {
         return area.center;
     }
-    const center = await CatalogApiService.Instance.resolveSimbadObject(area.objectName ?? "");
+    const center = await CatalogApiService.Instance.resolveSimbadObject(area.objectName ?? "", signal);
     if (!center) {
         throw new ScriptingError("not_found", `SIMBAD does not know the object "${area.objectName}"`);
     }
@@ -510,10 +554,13 @@ async function centerOf(area: ReturnType<typeof areaOf>): Promise<{ra: number; d
 /**
  * A job that queries SIMBAD or VizieR for the objects in a circle, and opens each result as a catalog
  * on an image, without the online query dialog or a catalog widget. Draw a catalog with
- * `startPlotCatalog`. Cancelling the job closes the catalogs that come back after it.
+ * `startPlotCatalog`. Cancelling the job aborts its requests, and closes the catalogs that come back
+ * after it.
  */
 export class CatalogQueryJob extends ScriptingJob {
     @observable private resultValue: {center: {ra: number; dec: number}; catalogs: ScriptingCatalogDescription[]} | null = null;
+    /** Aborts the HTTP requests of the job when it ends. */
+    private readonly abortController = new AbortController();
 
     private constructor(
         id: number,
@@ -564,7 +611,7 @@ export class CatalogQueryJob extends ScriptingJob {
 
     private async run() {
         try {
-            const center = await centerOf(this.area);
+            const center = await centerOf(this.area, this.abortController.signal);
             if (!this.isRunning) {
                 return;
             }
@@ -580,8 +627,8 @@ export class CatalogQueryJob extends ScriptingJob {
             const fileId = this.frame.frameInfo.fileId;
             const catalogFileIds =
                 this.database === "simbad"
-                    ? [(await service.loadSimbadCatalog(source, fileId, {isFromScript: true})).fileId].filter((id): id is number => id !== undefined)
-                    : await service.loadVizierCatalogs(source, this.tables, fileId, {isFromScript: true});
+                    ? [(await service.loadSimbadCatalog(source, fileId, {isFromScript: true, signal: this.abortController.signal})).fileId].filter((id): id is number => id !== undefined)
+                    : await service.loadVizierCatalogs(source, this.tables, fileId, {isFromScript: true, signal: this.abortController.signal});
             if (!this.isRunning) {
                 // The job was cancelled while the catalogs came.
                 catalogFileIds.forEach(catalogFileId => CatalogStore.Instance.close(catalogFileId));
@@ -628,6 +675,10 @@ export class CatalogQueryJob extends ScriptingJob {
         };
     }
 
+    protected onEnd() {
+        this.abortController.abort();
+    }
+
     cancel() {
         this.end("cancelled");
     }
@@ -635,6 +686,8 @@ export class CatalogQueryJob extends ScriptingJob {
 
 /** A job that lists the VizieR tables with sources in a circle, and that match keywords. */
 export class VizierTableSearchJob extends ScriptingJob {
+    /** Aborts the HTTP requests of the job when it ends. */
+    private readonly abortController = new AbortController();
     @observable private resultValue: {center: {ra: number; dec: number}; tables: {name: string; id: string; description: string; coordinateSystem: string}[]} | null = null;
 
     private constructor(
@@ -663,11 +716,11 @@ export class VizierTableSearchJob extends ScriptingJob {
 
     private async run() {
         try {
-            const center = await centerOf(this.area);
+            const center = await centerOf(this.area, this.abortController.signal);
             if (!this.isRunning) {
                 return;
             }
-            const resources = await CatalogApiService.Instance.searchVizierTables({x: String(center.ra), y: String(center.dec)}, this.area.radius, this.area.radiusUnit, this.keywords);
+            const resources = await CatalogApiService.Instance.searchVizierTables({x: String(center.ra), y: String(center.dec)}, this.area.radius, this.area.radiusUnit, this.keywords, this.abortController.signal);
             if (!this.isRunning) {
                 return;
             }
@@ -703,6 +756,10 @@ export class VizierTableSearchJob extends ScriptingJob {
 
     get settings() {
         return {center: this.area.center, objectName: this.area.objectName, radius: this.area.radius, radiusUnit: this.area.radiusUnit, keywords: this.keywords};
+    }
+
+    protected onEnd() {
+        this.abortController.abort();
     }
 
     cancel() {

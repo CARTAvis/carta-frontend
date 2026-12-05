@@ -4074,49 +4074,53 @@ export class FrameStore {
     // The incoming data will be decompressed using zfp WebWorker instance, which runs in a different thread. WebWorker instance has an onmessage event listener function. Generator function is used here to wait for the decompression of rasterData to complete.
     public *updatePreviewData(previewData: CARTA.PvPreviewData) {
         this.setIsUpdatingPreview(true);
-        // Old values before updating to the new frameInfo
-        const oldAspectRatio = this.aspectRatio;
-        const oldHeight = this.frameInfo.fileInfoExtended.height;
-        const oldWidth = this.frameInfo.fileInfoExtended.width;
+        try {
+            // Old values before updating to the new frameInfo
+            const oldAspectRatio = this.aspectRatio;
+            const oldHeight = this.frameInfo.fileInfoExtended.height;
+            const oldWidth = this.frameInfo.fileInfoExtended.width;
 
-        // Using the 'yield' keyword of generator functions to wait for decompressed raster data from other WebWorker thread.
-        // next() will be called in setPreviewPVRasterData, which will be called in the onmessage() function after receiving the decompressed data from other worker thread.
-        yield TileService.Instance.decompressPreviewRasterData(previewData);
+            // Using the 'yield' keyword of generator functions to wait for decompressed raster data from other WebWorker thread.
+            // next() will be called in setPreviewPVRasterData, which will be called in the onmessage() function after receiving the decompressed data from other worker thread.
+            yield TileService.Instance.decompressPreviewRasterData(previewData);
 
-        const oldZoom = this.effectiveZoomLevel;
+            const oldZoom = this.effectiveZoomLevel;
 
-        if (previewData.histogram) {
-            this.renderConfig.setPreviewHistogramMax(null);
-            this.renderConfig.setPreviewHistogramMin(null);
-            this.renderConfig.updateChannelHistogram(previewData.histogram);
-        } else {
-            if (previewData.histogramBounds?.max && previewData.histogramBounds?.min) {
-                this.renderConfig.setPreviewHistogramMax(previewData.histogramBounds.max);
-                this.renderConfig.setPreviewHistogramMin(previewData.histogramBounds.min);
+            if (previewData.histogram) {
+                this.renderConfig.setPreviewHistogramMax(null);
+                this.renderConfig.setPreviewHistogramMin(null);
+                this.renderConfig.updateChannelHistogram(previewData.histogram);
+            } else {
+                if (previewData.histogramBounds?.max && previewData.histogramBounds?.min) {
+                    this.renderConfig.setPreviewHistogramMax(previewData.histogramBounds.max);
+                    this.renderConfig.setPreviewHistogramMin(previewData.histogramBounds.min);
+                }
             }
+
+            const newFrameInfo = {...this.frameInfo};
+            if (previewData.imageInfo) {
+                newFrameInfo.fileInfoExtended = new CARTA.FileInfoExtended(previewData.imageInfo);
+                this.setFrameInfo(newFrameInfo);
+            }
+
+            // Update wcsInfo
+            this.applyPVWcsSettings();
+
+            const isHeightUpdated = oldHeight !== this.frameInfo.fileInfoExtended.height;
+            const isWidthUpdated = oldWidth !== this.frameInfo.fileInfoExtended.width;
+
+            // Avoid image moving within the frame caused by changing image width or height as rasterData is updating
+            const zoomScale = oldHeight / this.frameInfo.fileInfoExtended.height;
+            if (this.isAxisZoomable) {
+                this.setAxisZoom(oldZoom.x * zoomScale, oldZoom.y * zoomScale);
+            } else {
+                this.setZoom(oldZoom.x * zoomScale);
+            }
+            this.setCenter(isWidthUpdated ? ((this.center.x + 0.5) * oldAspectRatio) / this.aspectRatio - 0.5 : this.center.x, isHeightUpdated ? ((this.center.y + 0.5) * this.aspectRatio) / oldAspectRatio - 0.5 : this.center.y, false);
+        } finally {
+            // A newer update that replaces this one before the data comes sets the flag again.
+            this.setIsUpdatingPreview(false);
         }
-
-        const newFrameInfo = {...this.frameInfo};
-        if (previewData.imageInfo) {
-            newFrameInfo.fileInfoExtended = new CARTA.FileInfoExtended(previewData.imageInfo);
-            this.setFrameInfo(newFrameInfo);
-        }
-
-        // Update wcsInfo
-        this.applyPVWcsSettings();
-
-        const isHeightUpdated = oldHeight !== this.frameInfo.fileInfoExtended.height;
-        const isWidthUpdated = oldWidth !== this.frameInfo.fileInfoExtended.width;
-
-        // Avoid image moving within the frame caused by changing image width or height as rasterData is updating
-        const zoomScale = oldHeight / this.frameInfo.fileInfoExtended.height;
-        if (this.isAxisZoomable) {
-            this.setAxisZoom(oldZoom.x * zoomScale, oldZoom.y * zoomScale);
-        } else {
-            this.setZoom(oldZoom.x * zoomScale);
-        }
-        this.setCenter(isWidthUpdated ? ((this.center.x + 0.5) * oldAspectRatio) / this.aspectRatio - 0.5 : this.center.x, isHeightUpdated ? ((this.center.y + 0.5) * this.aspectRatio) / oldAspectRatio - 0.5 : this.center.y, false);
-        this.setIsUpdatingPreview(false);
     }
 
     @action private setIsUpdatingPreview = (isUpdating: boolean) => {

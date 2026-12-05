@@ -44,7 +44,7 @@ function createSession() {
     );
     const previewFrame = observable({frameInfo: {fileInfoExtended: {width: 71, height: 10}}, isUpdatingPreview: true});
     const generators = new Map<string, {previewFrame: typeof previewFrame | null; removePreviewFrame: ReturnType<typeof rs.fn>}>();
-    const state = observable({connectionStatus: ConnectionStatus.ACTIVE, activeImageType: ImageType.FRAME as ImageType});
+    const state = observable({connectionStatus: ConnectionStatus.ACTIVE, activeImageType: ImageType.FRAME as ImageType, isImageOpen: true});
     const previewFrames = observable.map<number, typeof previewFrame>();
     let answer: () => void = () => {};
     const appStore = {
@@ -55,7 +55,7 @@ function createSession() {
             return {type: state.activeImageType, store: {id: 1}};
         },
         setActiveImageById: rs.fn(() => runInAction(() => (state.activeImageType = ImageType.FRAME))),
-        getFrame: (fileId: number) => (fileId === 1 ? frame : undefined),
+        getFrame: (fileId: number) => (fileId === 1 && state.isImageOpen ? frame : undefined),
         backendService: {
             get connectionStatus() {
                 return state.connectionStatus;
@@ -64,9 +64,11 @@ function createSession() {
         },
         widgetsStore: {
             pvGeneratorWidgets: generators,
-            addWidget: rs.fn(() => {
-                const id = `pv-generator-${generators.size}`;
-                generators.set(id, {previewFrame: null, removePreviewFrame: rs.fn()});
+            addWidget: rs.fn((_type: string, id: string) => {
+                generators.set(id, {
+                    previewFrame: null,
+                    removePreviewFrame: rs.fn((previewId: number) => runInAction(() => previewFrames.delete(previewId)))
+                });
                 return id;
             }),
             removeWidget: rs.fn((id: string) => generators.delete(id))
@@ -89,7 +91,16 @@ function createSession() {
                 })
         )
     };
-    return {store: new ScriptingStore(appStore as unknown as AppStore), appStore, frame, previewFrame, state, generators, answer: () => answer()};
+    return {store: new ScriptingStore(appStore as unknown as AppStore), appStore, frame, previewFrame, previewFrames, state, generators, answer: () => answer()};
+}
+
+/** Starts a preview, and lets the backend answer and the data be shown. */
+async function showPreview(session: ReturnType<typeof createSession>) {
+    const started = await session.store.startPvPreview(1, {regionId: LINE_REGION});
+    session.answer();
+    runInAction(() => (session.previewFrame.isUpdatingPreview = false));
+    await settle();
+    return started;
 }
 
 describe("PV preview scripting", () => {
@@ -100,7 +111,7 @@ describe("PV preview scripting", () => {
         const started = await store.startPvPreview(1, {regionId: LINE_REGION, channels: {min: 2, max: 8}, width: 5, previewRegionId: RECTANGLE_REGION, xyRebin: 2, zRebin: 3});
         const [message, , generatorId] = appStore.requestPreviewPV.mock.calls[0];
 
-        expect(generatorId).toBe("pv-generator-0");
+        expect(generatorId).toBe("pv-generator-1000");
         expect(message).toEqual(
             expect.objectContaining({
                 fileId: 1,
@@ -108,7 +119,7 @@ describe("PV preview scripting", () => {
                 width: 5,
                 spectralRange: {min: 2, max: 8},
                 keep: false,
-                previewSettings: expect.objectContaining({previewId: 0, regionId: RECTANGLE_REGION, rebinXy: 2, rebinZ: 3, compressionType: CARTA.CompressionType.ZFP})
+                previewSettings: expect.objectContaining({previewId: 1000, regionId: RECTANGLE_REGION, rebinXy: 2, rebinZ: 3, compressionType: CARTA.CompressionType.ZFP})
             })
         );
         expect(started).toEqual(expect.objectContaining({kind: "pvPreview", status: "running"}));
@@ -120,35 +131,58 @@ describe("PV preview scripting", () => {
         await settle();
 
         const job = store.getJob(started.id);
-        expect(job).toEqual(expect.objectContaining({status: "done", result: expect.objectContaining({previewId: 0, fileId: 1, regionId: LINE_REGION, isRunning: true, isUpdating: false, width: 71, height: 10})}));
+        expect(job).toEqual(expect.objectContaining({status: "done", result: expect.objectContaining({previewId: 1000, fileId: 1, regionId: LINE_REGION, isRunning: true, isUpdating: false, width: 71, height: 10})}));
         expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
-        expect(store.listPvPreviews().map(preview => preview.previewId)).toEqual([0]);
+        expect(store.listPvPreviews().map(preview => preview.previewId)).toEqual([1000]);
         expect(JSON.parse(JSON.stringify(job))).toEqual(job);
     });
 
-    test("stops a preview, and closes it on the backend when the job was cancelled before the answer", async () => {
+    test("stops a preview that is shown, and never uses its ID again", async () => {
         const session = createSession();
         const {store, appStore, generators} = session;
-        const shown = await store.startPvPreview(1, {regionId: LINE_REGION});
-        session.answer();
-        runInAction(() => (session.previewFrame.isUpdatingPreview = false));
-        await settle();
-        const generator = generators.get("pv-generator-0");
+        const shown = await showPreview(session);
+        const generator = generators.get("pv-generator-1000");
 
-        store.stopPvPreview(0);
+        store.stopPvPreview(1000);
 
-        expect(generator?.removePreviewFrame).toHaveBeenCalledWith(0);
-        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-0", "pv-generator");
-        expect(() => store.getPvPreview(0)).toThrow("[unknown_preview]");
+        expect(generator?.removePreviewFrame).toHaveBeenCalledWith(1000);
+        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-1000", "pv-generator");
+        expect(() => store.getPvPreview(1000)).toThrow("[unknown_preview]");
         expect(store.getJob(shown.id).status).toBe("done");
 
-        const cancelled = await store.startPvPreview(1, {regionId: LINE_REGION});
+        const next = await store.startPvPreview(1, {regionId: LINE_REGION});
+        expect(appStore.requestPreviewPV.mock.calls[1][2]).toBe("pv-generator-1001");
+        store.cancelJob(next.id);
+    });
+
+    test("cancels the job and the request when a preview stops before the backend answers", async () => {
+        const session = createSession();
+        const {store, appStore} = session;
+        const job = await store.startPvPreview(1, {regionId: LINE_REGION});
         runInAction(() => (session.frame.isRequestingPV = true));
-        store.cancelJob(cancelled.id);
-        expect(appStore.cancelRequestingPV).toHaveBeenCalledWith(1, 0);
+
+        store.stopPvPreview(1000);
+
+        expect(store.getJob(job.id).status).toBe("cancelled");
+        expect(appStore.cancelRequestingPV).toHaveBeenCalledWith(1, 1000);
+        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-1000", "pv-generator");
+        // The backend still answers. The preview has no PV generator, so the job asks the backend to close it.
         session.answer();
         await settle();
-        expect(appStore.backendService.closePvPreview).toHaveBeenCalledWith(0);
+        expect(appStore.backendService.closePvPreview).toHaveBeenCalledWith(1000);
+        expect(store.listPvPreviews()).toEqual([]);
+    });
+
+    test("forgets a preview whose job was cancelled", async () => {
+        const session = createSession();
+        const {store, appStore} = session;
+        const job = await store.startPvPreview(1, {regionId: LINE_REGION});
+
+        store.cancelJob(job.id);
+        session.answer();
+        await settle();
+
+        expect(appStore.backendService.closePvPreview).toHaveBeenCalledWith(1000);
         expect(store.listPvPreviews()).toEqual([]);
     });
 
@@ -160,7 +194,49 @@ describe("PV preview scripting", () => {
         runInAction(() => (session.state.connectionStatus = ConnectionStatus.CLOSED));
 
         expect(store.getJob(job.id).code).toBe("connection_lost");
-        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-0", "pv-generator");
+        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-1000", "pv-generator");
+        expect(store.listPvPreviews()).toEqual([]);
+    });
+
+    test("fails when the image closes before the preview is shown", async () => {
+        const session = createSession();
+        const {store, appStore} = session;
+        const job = await store.startPvPreview(1, {regionId: LINE_REGION});
+
+        runInAction(() => (session.state.isImageOpen = false));
+
+        expect(store.getJob(job.id).code).toBe("image_closed");
+        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-1000", "pv-generator");
+    });
+
+    test("ends a shown preview when its image or its viewer closes", async () => {
+        const session = createSession();
+        const {store, appStore, generators, previewFrames} = session;
+        await showPreview(session);
+
+        // The user closes the viewer.
+        runInAction(() => previewFrames.delete(1000));
+
+        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-1000", "pv-generator");
+        expect(store.getPvPreview(1000)).toEqual(expect.objectContaining({isRunning: false, isUpdating: false}));
+
+        generators.clear();
+        session.previewFrame.isUpdatingPreview = true;
+        await showPreview(session);
+        runInAction(() => (session.state.isImageOpen = false));
+        expect(appStore.widgetsStore.removeWidget).toHaveBeenCalledWith("pv-generator-1001", "pv-generator");
+        expect(store.getPvPreview(1001).isRunning).toBe(false);
+    });
+
+    test("waits for a preview viewer to draw its data", async () => {
+        const session = createSession();
+        const {store, appStore, previewFrames} = session;
+        (appStore as unknown as {waitForImageData: () => Promise<string[]>}).waitForImageData = async () => [];
+        runInAction(() => previewFrames.set(3, observable({frameInfo: {fileInfoExtended: {width: 1, height: 1}}, isUpdatingPreview: true})));
+
+        expect(await store.waitForDrawn({timeoutMs: 10})).toEqual({isComplete: false, pending: ["pvPreview"]});
+        runInAction(() => (previewFrames.get(3)!.isUpdatingPreview = false));
+        expect(await store.waitForDrawn({timeoutMs: 10})).toEqual({isComplete: true, pending: []});
     });
 
     test("refuses a preview that is not valid", () => {

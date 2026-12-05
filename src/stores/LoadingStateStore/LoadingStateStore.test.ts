@@ -89,15 +89,14 @@ describe("LoadingStateStore", () => {
 
     describe("pending items", () => {
         const frame = observable({frameInfo: {fileId: 1}, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0, contourProgress: -1, vectorOverlayStore: {progress: -1}});
-        const state = observable({isStreamingCatalog: false, isAnimating: false, isUpdatingPvPreview: false});
+        const state = observable({isStreamingCatalog: false, isAnimating: false});
         const pendingStore = new LoadingStateStore(
             tileService as never,
             channelMapStore as never,
             () => frame as never,
             () => [frame] as never,
             () => state.isStreamingCatalog,
-            () => state.isAnimating,
-            () => state.isUpdatingPvPreview
+            () => state.isAnimating
         );
 
         test("include a shown image that has not reached its channel, except while an animation plays", () => {
@@ -112,18 +111,16 @@ describe("LoadingStateStore", () => {
             expect(pendingStore.isLoading).toBe(false);
         });
 
-        test("include catalogs, PV previews, tiles, contours and vector overlays", () => {
+        test("include catalogs, tiles, contours and vector overlays", () => {
             runInAction(() => {
                 state.isStreamingCatalog = true;
-                state.isUpdatingPvPreview = true;
                 pendingTiles.set(1, 2);
                 frame.contourProgress = 0.5;
                 frame.vectorOverlayStore.progress = 0;
             });
-            expect(pendingStore.pendingItems).toEqual(["tiles", "contours", "vectorOverlay", "catalogs", "pvPreview"]);
+            expect(pendingStore.pendingItems).toEqual(["tiles", "contours", "vectorOverlay", "catalogs"]);
             runInAction(() => {
                 state.isStreamingCatalog = false;
-                state.isUpdatingPvPreview = false;
                 frame.contourProgress = 1;
                 frame.vectorOverlayStore.progress = 1;
             });

@@ -152,6 +152,9 @@ export class SaveFileJob extends ScriptingJob {
             {fireImmediately: true}
         );
         if (!this.isRunning) {
+            // The job ended while the watch was made, so the clean-up did not see the watch.
+            this.disposeWatch();
+            this.disposeWatch = undefined;
             return;
         }
         const {directory, filename, fileType, regionId, channels, stokes, restFreq} = this.saveSettings;

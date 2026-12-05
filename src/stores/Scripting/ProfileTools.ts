@@ -283,7 +283,12 @@ export function fitProfile(profile: ScriptingProfile, settings: ProfileFitSettin
         throw new ScriptingError("invalid_settings", "Each component needs a center, a nonzero amplitude and a nonzero FWHM, and not every value can be fixed");
     }
 
-    const result = fitProfileData(data.x, data.y, input);
+    let result: ReturnType<typeof fitProfileData>;
+    try {
+        result = fitProfileData(data.x, data.y, input);
+    } catch (err) {
+        throw new ScriptingError("fit_failed", `The fit failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
     const shape = input.function === FittingFunction.GAUSSIAN ? gaussian : lorentzian;
     const components = input.components.map((_, i) => ({
         center: finiteOrNull(result.center[2 * i]),

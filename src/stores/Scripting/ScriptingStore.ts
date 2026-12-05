@@ -1,4 +1,5 @@
 import {type CARTA} from "carta-protobuf";
+import {when} from "mobx";
 
 import {type Workspace, WorkspaceWriteError} from "models";
 import {type AppStore} from "stores";
@@ -373,15 +374,31 @@ export class ScriptingStore implements AnalysisNeedHost {
 
     /**
      * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector
-     * overlays and catalogs. Call it before an export.
+     * overlays, catalogs and PV previews. Call it before an export.
      *
      * @param options - `timeoutMs` is the longest wait, in milliseconds. The default is 60 seconds.
      * @returns whether everything was drawn, and what the view still waited for when the time ran
-     *          out: "tiles", "channel", "contours", "vectorOverlay" or "catalogs".
+     *          out: "pvPreview", "tiles", "channel", "contours", "vectorOverlay" or "catalogs".
      */
     waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {
         const timeoutMs = Number(options?.timeoutMs) > 0 ? Number(options?.timeoutMs) : 60000;
-        const pending = await this.appStore.waitForImageData(timeoutMs);
+        // A PV preview viewer draws its new data after the worker decompresses it.
+        const isPreviewUpdating = () => Array.from(this.appStore.previewFrames.values()).some(previewFrame => previewFrame.isUpdatingPreview);
+        let remainingMs = timeoutMs;
+        let isPreviewPending = false;
+        if (isPreviewUpdating()) {
+            const start = performance.now();
+            try {
+                await when(() => !isPreviewUpdating(), {timeout: timeoutMs});
+            } catch {
+                isPreviewPending = true;
+            }
+            remainingMs = Math.max(timeoutMs - (performance.now() - start), 0);
+        }
+        const pending = await this.appStore.waitForImageData(remainingMs);
+        if (isPreviewPending) {
+            pending.unshift("pvPreview");
+        }
         return {isComplete: pending.length === 0, pending};
     };
 
@@ -620,8 +637,9 @@ export class ScriptingStore implements AnalysisNeedHost {
     }
 
     /**
-     * Adds the needs of the running spatial profile jobs to the requirements of the widgets. A
-     * widget that already asks for the profile keeps its line width.
+     * Adds the needs of the running spatial profile jobs to the requirements of the widgets. A job
+     * shares the profile that a widget already asks for. Both ask with the line width that the
+     * region sets.
      */
     addSpatialNeedsTo(requirements: Map<number, Map<number, CARTA.SetSpatialRequirements>>) {
         for (const need of this.needs.spatial) {
@@ -632,6 +650,27 @@ export class ScriptingStore implements AnalysisNeedHost {
             }
             regionRequirements.spatialProfiles = profiles;
         }
+    }
+
+    /**
+     * Returns whether only running histogram jobs ask for a histogram. That is when a job asks for
+     * fixed bins or bounds, and no widget asks for the same. The session does not keep such a
+     * histogram, so that a widget does not show it.
+     *
+     * @param widgetConfigs - the histograms that the widgets ask for, for the region of `data`.
+     */
+    isScriptOnlyHistogram(data: CARTA.RegionHistogramData.$Properties, widgetConfigs: CARTA.HistogramConfig.$Properties[]): boolean {
+        const config = data.config;
+        if (!config || (!config.fixedNumBins && !config.fixedBounds)) {
+            return false;
+        }
+        const isNeeded = Array.from(this.needs.histogram).some(need => need.fileId === data.fileId && need.regionId === data.regionId && isSameHistogram(config, need, true));
+        const hasSameBins = (other: CARTA.HistogramConfig.$Properties) =>
+            !!other.fixedNumBins === !!config.fixedNumBins &&
+            (!config.fixedNumBins || other.numBins === config.numBins) &&
+            !!other.fixedBounds === !!config.fixedBounds &&
+            (!config.fixedBounds || (other.bounds?.min === config.bounds?.min && other.bounds?.max === config.bounds?.max));
+        return isNeeded && !widgetConfigs.some(hasSameBins);
     }
 
     /** Adds the needs of the running histogram jobs to the requirements of the widgets. */
