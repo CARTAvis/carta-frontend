@@ -3,7 +3,7 @@ import * as _ from "lodash";
 import {isObservableMap, toJS} from "mobx";
 
 import {AppStore} from "stores";
-import {isScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath, ScriptingMapKeyCollisionError, scriptingMapToObject} from "utilities/scripting/returnPath";
+import {isScriptingMap, markAsScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath, ScriptingMapKeyCollisionError, scriptingMapToObject} from "utilities/scripting/returnPath";
 
 /**
  * A macro with this variable and an empty target gives the AppStore itself. It has no "$", because
@@ -142,7 +142,7 @@ export class ExecutionEntry {
 
         let target = baseObject;
         for (const {name, indices} of ExecutionEntry.parseTargetPath(targetString)) {
-            if (!_.hasIn(target, name)) {
+            if (target == null || !(name in Object(target))) {
                 return {hasTarget: false, value: undefined};
             }
             target = target[name];
@@ -233,7 +233,7 @@ export class ScriptingService {
         const isMap = response instanceof Map || isObservableMap(response);
         if (isMap || isScriptingMap(response)) {
             const entries = isMap ? response : Object.entries(response);
-            return scriptingMapToObject(Array.from(entries, ([key, value]) => [key, selectValue(value)] as const));
+            return markAsScriptingMap(scriptingMapToObject(Array.from(entries, ([key, value]) => [key, selectValue(value)] as const)));
         }
 
         if (response !== null && typeof response === "object") {
@@ -245,17 +245,21 @@ export class ScriptingService {
 
     /** @param isOptional - whether a missing path gives null instead of an error */
     private static getReturnPathValue(value: any, returnPath: string, isOptional: boolean = false): any {
-        const hasResponsePath = _.hasIn(value, returnPath);
-        const selectedResponse = _.get(value, returnPath);
-        if (!hasResponsePath) {
-            if (isOptional) {
+        // Keep Lodash's preference for a literal key before splitting a dotted or bracketed path.
+        const path = value != null && returnPath in Object(value) ? [returnPath] : _.toPath(returnPath);
+        for (const [index, key] of path.entries()) {
+            if (value != null && key in Object(value)) {
+                value = value[key];
+            } else if (isOptional || (index === path.length - 1 && _.hasIn(value, [key]))) {
+                // Lodash treats a hole at a valid final array index as an existing path.
                 return null;
+            } else {
+                throw new Error(`Response path not found: ${returnPath}`);
             }
-            throw new Error(`Response path not found: ${returnPath}`);
         }
         // JSON cannot represent undefined. Preserve the distinction between a
         // missing path and an existing path without a value by returning null.
-        return selectedResponse === undefined ? null : selectedResponse;
+        return value === undefined ? null : value;
     }
 
     /** Prepares values before JSON.stringify can call ObservableMap.toJSON and discard the map type. */
@@ -263,13 +267,13 @@ export class ScriptingService {
         if (value === null || (typeof value !== "object" && typeof value !== "function" && typeof value !== "bigint")) {
             return value;
         }
-        const isMap = value instanceof Map || isObservableMap(value);
+        const originalValue = value;
+        const isMap = value instanceof Map || isObservableMap(value) || isScriptingMap(value);
         const isTypedArray = ArrayBuffer.isView(value) && !(value instanceof DataView);
-        if (!isMap && !isTypedArray) {
-            const toJSON = value.toJSON;
-            if (typeof toJSON === "function") {
-                value = toJSON.call(value, String(key));
-            }
+        const shouldReadToJSON = !isMap && !isTypedArray;
+        const toJSON = shouldReadToJSON ? value.toJSON : undefined;
+        if (typeof toJSON === "function") {
+            value = toJSON.call(value, String(key));
         }
 
         if (value === null || typeof value !== "object") {
@@ -300,7 +304,8 @@ export class ScriptingService {
                 return Array.from({length: value.length}, (_, index) => ScriptingService.prepareResponse(value[index], index, ancestors));
             }
             const record = value instanceof Map || isObservableMap(value) ? scriptingMapToObject(value) : value;
-            return Object.fromEntries(Object.keys(record).map(key => [key, ScriptingService.prepareResponse(record[key], key, ancestors)]));
+            const hasCachedToJSON = shouldReadToJSON && record === originalValue;
+            return Object.fromEntries(Object.keys(record).map(key => [key, ScriptingService.prepareResponse(key === "toJSON" && hasCachedToJSON ? toJSON : record[key], key, ancestors)]));
         } finally {
             ancestors.delete(value);
         }

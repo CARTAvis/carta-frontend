@@ -446,6 +446,58 @@ describe("ScriptingService", () => {
             expect(reads).toBe(2);
         });
 
+        test("reads a non-callable enumerable toJSON property once", async () => {
+            let reads = 0;
+            const value = {
+                get toJSON() {
+                    return ++reads;
+                }
+            };
+
+            expect(await serialise(value)).toEqual({toJSON: 1});
+            expect(reads).toBe(1);
+        });
+
+        test("reads each property along a return path once", async () => {
+            const readValue = rs.fn(() => undefined);
+            const readNested = rs.fn(() =>
+                Object.create({
+                    get value() {
+                        return readValue();
+                    }
+                })
+            );
+            MOCK_APP_STORE.getResponse = () => ({
+                get nested() {
+                    return readNested();
+                }
+            });
+
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], "nested.value"));
+
+            expect(response).toMatchObject({success: true, response: "null"});
+            expect(readNested).toHaveBeenCalledTimes(1);
+            expect(readValue).toHaveBeenCalledTimes(1);
+        });
+
+        test.each([
+            ["a fetched native map", markAsScriptingMap({toJSON: () => "called", keep: 1}), ""],
+            [
+                "a map with a return path",
+                new Map([
+                    ["toJSON", {value: () => "called"}],
+                    ["keep", {value: 1}]
+                ]),
+                "value"
+            ]
+        ])("treats toJSON as a data key in %s", async (_label, value, returnPath) => {
+            MOCK_APP_STORE.getResponse = () => value;
+
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], returnPath));
+
+            expect(response).toMatchObject({success: true, response: '{"keep":1}'});
+        });
+
         test("reports duplicate map keys after converting them to strings", async () => {
             MOCK_APP_STORE.getResponse = () => ({
                 nested: observable.map<number | string, string>([
@@ -570,6 +622,16 @@ describe("ScriptingService", () => {
         ])("resolves %s", async (target, name) => {
             const response = await callAt(target);
             expect(response).toMatchObject({success: true, response: JSON.stringify(name)});
+        });
+
+        test("calls the action on the first value returned by a target getter", async () => {
+            const getTarget = rs.fn().mockReturnValueOnce(makeItem("first"));
+            Object.defineProperty(MOCK_APP_STORE, "changingTarget", {get: getTarget});
+
+            const response = await callAt("changingTarget");
+
+            expect(response).toMatchObject({success: true, response: '"first"'});
+            expect(getTarget).toHaveBeenCalledTimes(1);
         });
 
         test("resolves a macro with a negative index and multiple indices", async () => {
