@@ -56,7 +56,7 @@ export class ExecutionEntry {
             return true;
         }
         try {
-            let substitutedParameterString = parameterString.replace(/"(?:[^"\\]|\\.)*"|\$((?:\w+(?:\[-?\w+\])*\.)*)(\w+(?:\[-?\w+\])*)/g, (match, target, variable) => {
+            let substitutedParameterString = parameterString.replace(/"(?:[^"\\]|\\.)*"|\$((?:\w+(?:\[(?:-?\w+|"(?:[^"\\]|\\.)*"|'[^']*')])*\.)*)(\w+(?:\[(?:-?\w+|"(?:[^"\\]|\\.)*"|'[^']*')])*)/g, (match, target, variable) => {
                 return variable === undefined ? match : JSON.stringify({macroTarget: target.slice(0, -1), macroVariable: variable});
             });
             if (shouldPad) {
@@ -304,7 +304,7 @@ export class ScriptingService {
                 return Array.from({length: value.length}, (_, index) => ScriptingService.prepareResponse(value[index], index, ancestors));
             }
             const record = value instanceof Map || isObservableMap(value) ? scriptingMapToObject(value) : value;
-            const hasCachedToJSON = shouldReadToJSON && record === originalValue;
+            const hasCachedToJSON = shouldReadToJSON && typeof toJSON !== "function" && record === originalValue;
             return Object.fromEntries(Object.keys(record).map(key => [key, ScriptingService.prepareResponse(key === "toJSON" && hasCachedToJSON ? toJSON : record[key], key, ancestors)]));
         } finally {
             ancestors.delete(value);

@@ -458,6 +458,18 @@ describe("ScriptingService", () => {
             expect(reads).toBe(1);
         });
 
+        test("serialises updated toJSON when a toJSON method mutates itself and returns this", async () => {
+            const value: {a: number; toJSON: unknown} = {
+                a: 1,
+                toJSON() {
+                    value.toJSON = 42;
+                    return value;
+                }
+            };
+
+            expect(await serialise(value)).toEqual({a: 1, toJSON: 42});
+        });
+
         test("reads each property along a return path once", async () => {
             const readValue = rs.fn(() => undefined);
             const readNested = rs.fn(() =>
@@ -659,6 +671,35 @@ describe("ScriptingService", () => {
             request.parameters = "[$regionMap[-1].name]";
             const response = await scriptingService.handleScriptingRequest(request);
             expect(response).toMatchObject({success: true, response: '"cursor"'});
+        });
+
+        test.each([
+            ["[$regionMap['abc'].name]", "abc"],
+            ["[$regionMap['$group'].name]", "dollar"],
+            ["[$regionMap['a.b]c'].name]", "special"],
+            [String.raw`[$regionMap["a\"b"].name]`, "escaped quote"]
+        ])("resolves string-form macro with quoted key %s", async (parameters, expected) => {
+            const request = MakeRequest("fetchParameter");
+            request.parameters = parameters;
+            const response = await scriptingService.handleScriptingRequest(request);
+            expect(response).toMatchObject({success: true, response: JSON.stringify(expected)});
+        });
+
+        test.each([
+            [String.raw`[$regionMap['a\b'].name]`, String.raw`Invalid target path: regionMap['a\b'].name`],
+            [String.raw`[$regionMap["bad\q"].name]`, String.raw`Invalid target path: regionMap["bad\q"].name`]
+        ])("rejects string-form macro with invalid quoted key %s", async (parameters, message) => {
+            const request = MakeRequest("fetchParameter");
+            request.parameters = parameters;
+            const response = await scriptingService.handleScriptingRequest(request);
+            expect(response).toMatchObject({success: false, message});
+        });
+
+        test("preserves macro-like text in double-quoted strings alongside string-form quoted macros", async () => {
+            const request = MakeRequest("fetchParameter");
+            request.parameters = `[["$regionMap['abc']", $regionMap['$group'].name]]`;
+            const response = await scriptingService.handleScriptingRequest(request);
+            expect(response).toMatchObject({success: true, response: JSON.stringify(["$regionMap['abc']", "dollar"])});
         });
 
         test("rejects a macro target that is not parsed completely", async () => {
