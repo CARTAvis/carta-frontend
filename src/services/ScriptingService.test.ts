@@ -654,6 +654,13 @@ describe("ScriptingService", () => {
             }
         );
 
+        test("resolves a string-form macro with a negative index", async () => {
+            const request = MakeRequest("fetchParameter");
+            request.parameters = "[$regionMap[-1].name]";
+            const response = await scriptingService.handleScriptingRequest(request);
+            expect(response).toMatchObject({success: true, response: '"cursor"'});
+        });
+
         test("rejects a macro target that is not parsed completely", async () => {
             const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "regionMap[1]x", macroVariable: "name"}]));
             expect(response).toMatchObject({success: false, message: "Invalid target path: regionMap[1]x.name"});

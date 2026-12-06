@@ -56,7 +56,7 @@ export class ExecutionEntry {
             return true;
         }
         try {
-            let substitutedParameterString = parameterString.replace(/"(?:[^"\\]|\\.)*"|\$((?:\w+(?:\[\w+\])*\.)*)(\w+(?:\[\w+\])*)/g, (match, target, variable) => {
+            let substitutedParameterString = parameterString.replace(/"(?:[^"\\]|\\.)*"|\$((?:\w+(?:\[-?\w+\])*\.)*)(\w+(?:\[-?\w+\])*)/g, (match, target, variable) => {
                 return variable === undefined ? match : JSON.stringify({macroTarget: target.slice(0, -1), macroVariable: variable});
             });
             if (shouldPad) {
