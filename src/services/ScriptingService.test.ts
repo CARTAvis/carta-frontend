@@ -97,6 +97,26 @@ describe("ScriptingService", () => {
         expect(response).toMatchObject({success: true, response: "42"});
     });
 
+    test("treats unmatched brackets as part of a literal return path", async () => {
+        MOCK_APP_STORE.getResponse = () => ({profile: {id: 7}, "profile]": 8});
+
+        const missing = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], "profile["));
+        const literal = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], "profile]"));
+        const bracketed = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], 'profile["id"]'));
+
+        expect(missing).toMatchObject({success: false, message: "Response path not found: profile["});
+        expect(literal).toMatchObject({success: true, response: "8"});
+        expect(bracketed).toMatchObject({success: true, response: "7"});
+    });
+
+    test("returns null for a missing optional return path with an unmatched bracket", async () => {
+        MOCK_APP_STORE.getResponse = () => ({profile: 7});
+
+        const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], JSON.stringify({selected: "profile[?"})));
+
+        expect(response).toMatchObject({success: true, response: '{"selected":null}'});
+    });
+
     test("serializes an existing undefined response path as null", async () => {
         const response = await ScriptingService.Instance.handleScriptingRequest(MakeRequest("objectResponse", [], "nested.undefinedValue"));
 
@@ -508,6 +528,26 @@ describe("ScriptingService", () => {
             const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], returnPath));
 
             expect(response).toMatchObject({success: true, response: '{"keep":1}'});
+        });
+
+        test("keeps a callable toJSON field from replacing a list projection", async () => {
+            const toJSON = rs.fn(() => "called");
+            MOCK_APP_STORE.getResponse = () => ({id: 7, toJSON});
+
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], JSON.stringify(["id", "toJSON"])));
+
+            expect(response).toMatchObject({success: true, response: '{"id":7}'});
+            expect(toJSON).not.toHaveBeenCalled();
+        });
+
+        test("keeps a callable toJSON alias from replacing an observable map projection", async () => {
+            const read = rs.fn(() => "called");
+            MOCK_APP_STORE.getResponse = () => observable.map([["entry", {id: 7, read}]]);
+
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], JSON.stringify({toJSON: "read", id: "id"})));
+
+            expect(response).toMatchObject({success: true, response: '{"entry":{"id":7}}'});
+            expect(read).not.toHaveBeenCalled();
         });
 
         test("reports duplicate map keys after converting them to strings", async () => {

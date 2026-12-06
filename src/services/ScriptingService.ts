@@ -223,7 +223,8 @@ export class ScriptingService {
                 const {path, isOptional} = parseStructuredPath(structuredPath);
                 return {key: key ?? path, path, isOptional};
             });
-            selectValue = value => Object.fromEntries(paths.map(({key, path, isOptional}) => [key, ScriptingService.getReturnPathValue(value, path, isOptional)]));
+            // Keep aliases as map keys until serialization so toJSON remains a selected field.
+            selectValue = value => new Map(paths.map(({key, path, isOptional}) => [key, ScriptingService.getReturnPathValue(value, path, isOptional)]));
         }
 
         if (Array.isArray(response)) {
@@ -245,8 +246,9 @@ export class ScriptingService {
 
     /** @param isOptional - whether a missing path gives null instead of an error */
     private static getReturnPathValue(value: any, returnPath: string, isOptional: boolean = false): any {
-        // Keep Lodash's preference for a literal key before splitting a dotted or bracketed path.
-        const path = value != null && returnPath in Object(value) ? [returnPath] : _.toPath(returnPath);
+        // Match Lodash's deep path syntax and prefer an existing literal key.
+        const isLiteralPath = !/\.|\[(?:[^[\]]*|(["'])(?:(?!\1)[^\\]|\\.)*?\1)\]/.test(returnPath) || (value != null && returnPath in Object(value));
+        const path = isLiteralPath ? [returnPath] : _.toPath(returnPath);
         for (const [index, key] of path.entries()) {
             if (value != null && key in Object(value)) {
                 value = value[key];
