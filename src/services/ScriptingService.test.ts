@@ -24,7 +24,7 @@ import {observable} from "mobx";
 
 import {markAsScriptingMap} from "utilities/scripting/returnPath";
 
-import {APP_STORE_MACRO, ScriptingService} from "./ScriptingService";
+import {APP_STORE_MACRO, ExecutionEntry, ScriptingService} from "./ScriptingService";
 
 const MakeRequest = (action: string, parameters: unknown[] = [], returnPath = ""): CARTA.ScriptingRequest.$Properties => ({
     scriptingRequestId: 1,
@@ -706,6 +706,14 @@ describe("ScriptingService", () => {
             }
         );
 
+        test("explains that a negative macro index does not count from the end of an array", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "nested.arr[-1]", macroVariable: "name"}]));
+            expect(response).toMatchObject({
+                success: false,
+                message: "Missing macro target: nested.arr[-1].name (array index -1 is negative; negative indices select map keys, not elements from the end of an array)"
+            });
+        });
+
         test("resolves a string-form macro with a negative index", async () => {
             const request = MakeRequest("fetchParameter");
             request.parameters = "[$regionMap[-1].name]";
@@ -726,13 +734,29 @@ describe("ScriptingService", () => {
         });
 
         test.each([
-            [String.raw`[$regionMap['a\b'].name]`, String.raw`Invalid target path: regionMap['a\b'].name`],
-            [String.raw`[$regionMap["bad\q"].name]`, String.raw`Invalid target path: regionMap["bad\q"].name`]
-        ])("rejects string-form macro with invalid quoted key %s", async (parameters, message) => {
+            ["a backslash in a single-quoted key", String.raw`[$regionMap['a\b'].name]`],
+            ["an invalid escape in a double-quoted key", String.raw`[$regionMap["bad\q"].name]`],
+            ["an unquoted word index", "[$regionMap[abc].name]"],
+            ["a decimal index", "[$regionMap[1.5].name]"]
+        ])("refuses a string-form macro with %s when the parameters are parsed, as a target path does not accept it", async (_description, parameters) => {
             const request = MakeRequest("fetchParameter");
             request.parameters = parameters;
             const response = await scriptingService.handleScriptingRequest(request);
-            expect(response).toMatchObject({success: false, message});
+            expect(response).toMatchObject({success: false, message: "Failed to parse scripting request"});
+        });
+
+        test.each([
+            ['regionMap[-1].setName("x")', "regionMap[-1]"],
+            [`regionMap['a.b]c'].setName("x")`, "regionMap['a.b]c']"],
+            [String.raw`nested.arr[0]["a\"b"].setName("x")`, String.raw`nested.arr[0]["a\"b"]`]
+        ])("parses the target of the string-form entry %s with the same indices as a target path", (entryString, target) => {
+            const entry = ExecutionEntry.fromString(entryString);
+            expect(entry).toMatchObject({isValid: true, target, action: "setName", parameters: ["x"]});
+            expect(() => ExecutionEntry.parseTargetPath(target)).not.toThrow();
+        });
+
+        test.each(['regionMap[abc].setName("x")', 'regionMap[1.5].setName("x")', String.raw`regionMap['a\b'].setName("x")`])("refuses the string-form entry %s, whose target index a target path does not accept", entryString => {
+            expect(ExecutionEntry.fromString(entryString).isValid).toBe(false);
         });
 
         test("preserves macro-like text in double-quoted strings alongside string-form quoted macros", async () => {
@@ -793,7 +817,10 @@ describe("ScriptingService", () => {
 
             const response = await callAt("namedArray[-1]");
 
-            expect(response).toMatchObject({success: false, message: "Missing target object: namedArray[-1]"});
+            expect(response).toMatchObject({
+                success: false,
+                message: "Missing target object: namedArray[-1] (array index -1 is negative; negative indices select map keys, not elements from the end of an array)"
+            });
         });
     });
 });

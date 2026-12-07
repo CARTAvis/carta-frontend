@@ -12,6 +12,20 @@ import {isScriptingMap, markAsScriptingMap, parseReturnPath, parseStructuredPath
  */
 export const APP_STORE_MACRO = "@app";
 
+/**
+ * One index of a target path: a safe integer, a double-quoted JSON string or a single-quoted string
+ * without backslashes. The string form of an entry, its macros and parseTargetPath share it, so that a
+ * path that one of them accepts is accepted by the others.
+ */
+const TARGET_INDEX_PATTERN = String.raw`\[(?:(-?\d+)|"((?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*)"|'([^'\\]*)')]`;
+/** The same index without capturing groups, for use inside larger patterns. */
+const TARGET_INDEX_SOURCE = TARGET_INDEX_PATTERN.replace(/\((?!\?)/g, "(?:");
+/** A property name followed by any number of indices, such as `regionMap[-1]` or `arr[0]["key"]`. */
+const TARGET_SEGMENT_SOURCE = String.raw`\w+(?:${TARGET_INDEX_SOURCE})*`;
+
+/** A JSON string, which is kept as it is, or a macro such as `$a.b[1]["key"].c` with its target and variable. */
+const MACRO_REGEX = new RegExp(String.raw`"(?:[^"\\]|\\.)*"|\$((?:${TARGET_SEGMENT_SOURCE}\.)*)(${TARGET_SEGMENT_SOURCE})`, "g");
+
 export class ExecutionEntry {
     target: string | null | undefined;
     action: string | null | undefined;
@@ -25,7 +39,7 @@ export class ExecutionEntry {
         const executionEntry = new ExecutionEntry();
         entryString = entryString.trim();
 
-        const entryRegex = /^(\+?)((?:[\w[\]]+\.)*)(\w+)\(([^)]*)\);?$/gm;
+        const entryRegex = new RegExp(String.raw`^(\+?)((?:${TARGET_SEGMENT_SOURCE}\.)*)(\w+)\(([^)]*)\);?$`, "m");
         const matches = entryRegex.exec(entryString);
         // Four matching groups, first entry is the full match
         if (matches && matches.length === 5 && matches[3].length) {
@@ -56,7 +70,7 @@ export class ExecutionEntry {
             return true;
         }
         try {
-            let substitutedParameterString = parameterString.replace(/"(?:[^"\\]|\\.)*"|\$((?:\w+(?:\[(?:-?\w+|"(?:[^"\\]|\\.)*"|'[^']*')])*\.)*)(\w+(?:\[(?:-?\w+|"(?:[^"\\]|\\.)*"|'[^']*')])*)/g, (match, target, variable) => {
+            let substitutedParameterString = parameterString.replace(MACRO_REGEX, (match, target, variable) => {
                 return variable === undefined ? match : JSON.stringify({macroTarget: target.slice(0, -1), macroVariable: variable});
             });
             if (shouldPad) {
@@ -71,9 +85,9 @@ export class ExecutionEntry {
     }
 
     execute() {
-        const {hasTarget, value: targetObject} = ExecutionEntry.resolveTargetObject(AppStore.Instance, this.target);
+        const {hasTarget, value: targetObject, reason} = ExecutionEntry.resolveTargetObject(AppStore.Instance, this.target);
         if (!hasTarget || targetObject == null) {
-            throw new Error(`Missing target object: ${this.target}`);
+            throw new Error(`Missing target object: ${this.target}${reason ? ` (${reason})` : ""}`);
         }
         const currentParameters = this.parameters.map(this.mapMacro);
         const actionFunction = targetObject[this.action ?? NaN];
@@ -85,13 +99,14 @@ export class ExecutionEntry {
 
     /**
      * Splits a target path into property names and index keys, such as `a.b[1][-2]["key"]` into
-     * `a`, `b`, 1, -2 and "key". An index is a safe integer or a quoted string.
+     * `a`, `b`, 1, -2 and "key". An index is a safe integer or a quoted string. A negative index selects a
+     * map key such as the cursor region -1; it does not count from the end of an array.
      * @throws Error if a segment of the path is not parsed completely
      */
     public static parseTargetPath(targetString: string): {name: string; indices: (number | string)[]}[] {
         const segments: {name: string; indices: (number | string)[]}[] = [];
         const nameRegex = /\w+/y;
-        const indexRegex = /\[(?:(-?\d+)|"((?:[^"\\]|\\.)*)"|'([^'\\]*)')]/y;
+        const indexRegex = new RegExp(TARGET_INDEX_PATTERN, "y");
         let position = 0;
         while (true) {
             nameRegex.lastIndex = position;
@@ -135,7 +150,7 @@ export class ExecutionEntry {
         }
     }
 
-    private static resolveTargetObject(baseObject: any, targetString: string | null | undefined): {hasTarget: boolean; value: any} {
+    private static resolveTargetObject(baseObject: any, targetString: string | null | undefined): {hasTarget: boolean; value: any; reason?: string} {
         if (!targetString) {
             return {hasTarget: true, value: baseObject};
         }
@@ -156,7 +171,10 @@ export class ExecutionEntry {
                     }
                     target = target.get(key);
                 } else if (Array.isArray(target) && typeof key === "number") {
-                    if (key < 0 || key >= target.length || !(key in target)) {
+                    if (key < 0) {
+                        return {hasTarget: false, value: undefined, reason: `array index ${key} is negative; negative indices select map keys, not elements from the end of an array`};
+                    }
+                    if (key >= target.length || !(key in target)) {
                         return {hasTarget: false, value: undefined};
                     }
                     target = target[key];
@@ -183,9 +201,9 @@ export class ExecutionEntry {
                 return AppStore.Instance;
             }
             const targetString = parameter?.macroTarget ? `${parameter.macroTarget}.${parameter.macroVariable}` : parameter.macroVariable;
-            const {hasTarget, value} = ExecutionEntry.resolveTargetObject(AppStore.Instance, targetString);
+            const {hasTarget, value, reason} = ExecutionEntry.resolveTargetObject(AppStore.Instance, targetString);
             if (!hasTarget) {
-                throw new Error(`Missing macro target: ${targetString}`);
+                throw new Error(`Missing macro target: ${targetString}${reason ? ` (${reason})` : ""}`);
             }
             if (value === undefined) {
                 this.hasResolvedUndefinedMacro = true;
