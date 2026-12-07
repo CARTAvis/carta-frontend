@@ -330,7 +330,8 @@ describe("renderCatalogToSvg", () => {
         expect(circles).toHaveLength(2);
         expect(circles[0]).toHaveAttribute("stroke", "#123456");
         expect(circles[0]).toHaveAttribute("fill", "none");
-        expect(circles[0]).toHaveAttribute("r", "3");
+        // The middle of the shader's band from radius 3 to 4.
+        expect(circles[0]).toHaveAttribute("r", "3.5");
     });
 
     test("preserves mapped ellipse geometry and rotation in degrees", () => {
@@ -376,13 +377,34 @@ describe("renderCatalogToSvg", () => {
         expect(Array.from(group.children, element => element.getAttribute("stroke"))).toEqual(["#ff00ff", "#123456", "#00ffff", "#123456"]);
     });
 
-    test.each([CatalogOverlayShape.TRIANGLE_LINED_UP, CatalogOverlayShape.TRIANGLE_LINED_DOWN, CatalogOverlayShape.HEXAGON_LINED, CatalogOverlayShape.HEXAGON_LINED_2, CatalogOverlayShape.RHOMB_LINED])(
-        "preserves polygon stroke width for shape %s",
-        shape => {
-            const group = renderCatalogToSvg(new Map([[11, new Float32Array([10, 20])]]), new Map([[11, shape]]), new Map([[11, 12]]), new Map([[11, "#123456"]]), 0, 0, new Map([[11, [{lineWidth: 4}]]]));
-            expect(group.querySelector("polygon")).toHaveAttribute("stroke-width", "4");
-        }
-    );
+    // Size 12, line width 4 and feather width 0.5. The band of the pixel shader
+    // ends at the outer vertex distance and is `strokeWidth` wide across a side.
+    test.each([
+        {shape: CatalogOverlayShape.TRIANGLE_LINED_UP, middleVertex: 4, strokeWidth: 2},
+        {shape: CatalogOverlayShape.TRIANGLE_LINED_DOWN, middleVertex: 4, strokeWidth: 2},
+        {shape: CatalogOverlayShape.HEXAGON_LINED, middleVertex: 4, strokeWidth: 4 * Math.sin(Math.PI / 3)},
+        {shape: CatalogOverlayShape.HEXAGON_LINED_2, middleVertex: 4, strokeWidth: 4 * Math.sin(Math.PI / 3)},
+        {shape: CatalogOverlayShape.RHOMB_LINED, middleVertex: 3, strokeWidth: 4 / Math.SQRT2}
+    ])("draws shape $shape on the band of the pixel shader", ({shape, middleVertex, strokeWidth}) => {
+        const group = renderCatalogToSvg(new Map([[11, new Float32Array([10, 20])]]), new Map([[11, shape]]), new Map([[11, 12]]), new Map([[11, "#123456"]]), 0, 0, new Map([[11, [{lineWidth: 4, featherWidth: 0.5}]]]));
+        const polygon = group.querySelector("polygon")!;
+        const vertices = polygon
+            .getAttribute("points")!
+            .split(" ")
+            .map(point => point.split(",").map(Number));
+
+        expect(Number(polygon.getAttribute("stroke-width"))).toBeCloseTo(strokeWidth);
+        vertices.forEach(([x, y]) => expect(Math.hypot(x - 10, y - 20)).toBeCloseTo(middleVertex, 1));
+    });
+
+    test.each([
+        {shape: CatalogOverlayShape.CIRCLE_LINED, selector: "circle", attribute: "r", middle: 3},
+        {shape: CatalogOverlayShape.BOX_LINED, selector: "rect", attribute: "width", middle: 12 - 6 / Math.SQRT2}
+    ])("draws shape $shape inside the feathered edge of the pixel shader", ({shape, selector, attribute, middle}) => {
+        const group = renderCatalogToSvg(new Map([[11, new Float32Array([10, 20])]]), new Map([[11, shape]]), new Map([[11, 12]]), new Map([[11, "#123456"]]), 0, 0, new Map([[11, [{lineWidth: 4, featherWidth: 0.5}]]]));
+
+        expect(Number(group.querySelector(selector)?.getAttribute(attribute))).toBeCloseTo(middle);
+    });
 
     test.each([
         CatalogOverlayShape.LineSegment_FILLED,

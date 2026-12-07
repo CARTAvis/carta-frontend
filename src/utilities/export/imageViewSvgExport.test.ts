@@ -476,8 +476,10 @@ describe("getPanelSvg", () => {
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, catalogShape: 1, isSizeAreaMode: true, sizeArray: () => new Float32Array([100])});
 
         const source = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay rect");
+        // The outer edge of the line band, with no feather width.
+        const outerSide = Number(source?.getAttribute("width")) + Number(source?.getAttribute("stroke-width"));
 
-        expect(Number(source?.getAttribute("width"))).toBeCloseTo(10 / Math.SQRT2);
+        expect(outerSide).toBeCloseTo(10 / Math.SQRT2);
     });
 
     test("applies image-pixel zoom before converting a mapped area", () => {
@@ -496,8 +498,9 @@ describe("getPanelSvg", () => {
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, catalogShape: 1, isImagePixelSize: true, isSizeAreaMode: true, sizeArray: () => new Float32Array([100])});
 
         const source = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay rect");
+        const outerSide = Number(source?.getAttribute("width")) + Number(source?.getAttribute("stroke-width"));
 
-        expect(Number(source?.getAttribute("width"))).toBeCloseTo(Math.sqrt(100 * Math.SQRT2 * 2) / Math.SQRT2);
+        expect(outerSide).toBeCloseTo(Math.sqrt(100 * Math.SQRT2 * 2) / Math.SQRT2);
     });
 
     test("matches the viewer's minor-area conversion for ellipses", () => {
@@ -988,8 +991,9 @@ describe("getPanelSvg", () => {
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
         const source = panelSvg?.querySelector("#catalog-overlay rect");
 
-        expect(Number(source?.getAttribute("width"))).toBeCloseTo(12 / Math.SQRT2);
-        expect(source).toHaveAttribute("stroke-width", "4");
+        // The shader's line band across a box side is the line width divided by √2.
+        expect(Number(source?.getAttribute("stroke-width"))).toBeCloseTo(4 / Math.SQRT2);
+        expect(Number(source?.getAttribute("width")) + Number(source?.getAttribute("stroke-width"))).toBeCloseTo(12 / Math.SQRT2);
     });
 
     test("scales image-pixel catalog source sizes with the exported image view", () => {
