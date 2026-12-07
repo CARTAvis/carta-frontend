@@ -4,6 +4,8 @@ import {type Point2D} from "models";
 import {createSvgElement, svgGroupFromLayer} from "./svgExport";
 import {createCircleMarker, createCrossMarker, createDiamondMarker, createRectMarker} from "./svgMarkerPrimitives";
 
+const SIN_60 = Math.sin(Math.PI / 3);
+
 export interface CatalogPointStyle {
     size?: number;
     minorSize?: number;
@@ -106,7 +108,7 @@ export function renderCatalogToSvg(
                 selectedElements.push(...createSelectedCircle(x, y, style, size, color, isLinedCircle));
                 continue;
             }
-            const element = renderCatalogShape(x, y, style?.size ?? size, style?.color ?? color, shape, style?.minorSize, style?.rotation, style?.lineWidth);
+            const element = renderCatalogShape(x, y, style?.size ?? size, style?.color ?? color, shape, style?.minorSize, style?.rotation, style?.lineWidth, style?.featherWidth);
             if (element && !style?.highlightColor) {
                 group.appendChild(element);
             }
@@ -149,7 +151,7 @@ function createSelectedCircle(x: number, y: number, style: CatalogPointStyle, si
 function createCatalogSelectionOutline(x: number, y: number, style: CatalogPointStyle, shape: string | CatalogOverlayShape, fallbackSize: number): SVGElement | null {
     if (!style.highlightColor) return null;
     const lineWidth = style.lineWidth ?? 1;
-    const outline = renderCatalogShape(x, y, style.size ?? fallbackSize, style.highlightColor, shape, style.minorSize, style.rotation, lineWidth);
+    const outline = renderCatalogShape(x, y, style.size ?? fallbackSize, style.highlightColor, shape, style.minorSize, style.rotation, lineWidth, style.featherWidth);
     if (!outline) return null;
     outline.setAttribute("fill", "none");
     outline.setAttribute("stroke", style.highlightColor);
@@ -175,18 +177,30 @@ function flipCatalogAxes(element: SVGElement, x: number, y: number): SVGElement 
     return element;
 }
 
-function renderCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize?: number, rotation = 0, lineWidth = 1): SVGElement | null {
-    const element = createCatalogShape(x, y, size, color, shape, minorSize, lineWidth);
-    if (element) {
-        if (element.getAttribute("stroke") !== "none") element.setAttribute("stroke-width", `${lineWidth}`);
-        createRotatedElement(element, x, y, rotation);
-    }
+function renderCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize?: number, rotation = 0, lineWidth = 1, featherWidth = 0): SVGElement | null {
+    const element = createCatalogShape(x, y, size, color, shape, minorSize, lineWidth, featherWidth);
+    if (element) createRotatedElement(element, x, y, rotation);
     return element;
 }
 
-function createCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize: number | undefined, lineWidth: number): SVGElement | null {
+/**
+ * Draws each outlined shape where the catalog pixel shader draws it. The shader
+ * draws a band between the outline at `rMax` (half the size) and the outline
+ * `lineWidth` inward, and measures it differently for each shape:
+ * - Circles, rhombs and boxes measure from the centre, so the band is
+ *   `lineWidth` wide in radius. Their edges reach half opacity two feather
+ *   widths inward.
+ * - Rhombs and boxes use the sum of |x| and |y|, so the band is `lineWidth / √2`
+ *   wide across a side.
+ * - Hexagons and triangles measure across a side, from the apothem: the band
+ *   is `lineWidth × sin 60°` and `lineWidth / 2` wide, with no feather offset.
+ * A mitred stroke on the middle outline covers the same band.
+ */
+function createCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize: number | undefined, lineWidth: number, featherWidth: number): SVGElement | null {
     const halfSize = size / 2;
     const shapeName = typeof shape === "number" ? CatalogOverlayShape[shape] : shape;
+    // The middle radius of the band, for the shapes with feathered edges.
+    const featheredMiddle = Math.max(0, halfSize - 2 * featherWidth - lineWidth / 2);
 
     switch (shapeName) {
         case "CircleFilled":
@@ -194,13 +208,15 @@ function createCatalogShape(x: number, y: number, size: number, color: string, s
             return flipCatalogAxes(createCircleMarker({x, y}, halfSize, color, "none", 0), x, y);
         case "CircleLined":
         case "CIRCLE_LINED":
-            // The catalog shader draws outlined circles inward from the requested radius.
-            return flipCatalogAxes(createCircleMarker({x, y}, Math.max(0, halfSize - lineWidth), "none", color, lineWidth), x, y);
+            return flipCatalogAxes(createCircleMarker({x, y}, featheredMiddle, "none", color, lineWidth), x, y);
         case "BoxFilled":
             return flipCatalogAxes(createRectMarker({x, y}, size, size, color, "none", 0), x, y);
         case "BoxLined":
-        case "BOX_LINED":
-            return flipCatalogAxes(createRectMarker({x, y}, size, size, "none", color, lineWidth), x, y);
+        case "BOX_LINED": {
+            // The box is the shader's rhomb turned by 45°, and `size` is already its side.
+            const side = Math.max(0, size - (4 * featherWidth + lineWidth) * Math.SQRT1_2);
+            return flipCatalogAxes(createRectMarker({x, y}, side, side, "none", color, lineWidth * Math.SQRT1_2), x, y);
+        }
         case "EllipseFilled":
             return flipCatalogAxes(createSvgElement("ellipse", {cx: x, cy: y, rx: halfSize, ry: (minorSize ?? size * 0.6) / 2, fill: color, stroke: "none"}), x, y);
         case "EllipseLined":
@@ -221,22 +237,22 @@ function createCatalogShape(x: number, y: number, size: number, color: string, s
             return createTriangle(x, y, halfSize, color, true);
         case "TriangleLined":
         case "TRIANGLE_LINED_UP":
-            return createTriangle(x, y, halfSize, color, false);
+            return createTriangle(x, y, halfSize - lineWidth / 2, color, false, false, lineWidth / 2);
         case "TRIANGLE_LINED_DOWN":
-            return createTriangle(x, y, halfSize, color, false, true);
+            return createTriangle(x, y, halfSize - lineWidth / 2, color, false, true, lineWidth / 2);
         case "HexagonFilled":
             return flipCatalogAxes(createHexagon(x, y, halfSize, color, true), x, y);
         case "HexagonLined":
         case "HEXAGON_LINED":
-            return flipCatalogAxes(createHexagon(x, y, halfSize, color, false), x, y);
+            return flipCatalogAxes(createHexagon(x, y, halfSize - lineWidth / 2, color, false, lineWidth * SIN_60), x, y);
         case "HEXAGON_LINED_2":
             // The second shader variant rotates the hexagon by another quarter turn.
-            return createHexagon(x, y, halfSize, color, false);
+            return createHexagon(x, y, halfSize - lineWidth / 2, color, false, lineWidth * SIN_60);
         case "RhombFilled":
             return flipCatalogAxes(createDiamondMarker({x, y}, halfSize, color, "none", 0), x, y);
         case "RhombLined":
         case "RHOMB_LINED":
-            return flipCatalogAxes(createDiamondMarker({x, y}, halfSize, "none", color, 1), x, y);
+            return flipCatalogAxes(createDiamondMarker({x, y}, featheredMiddle, "none", color, lineWidth * Math.SQRT1_2), x, y);
         case "LineSegment":
         case "LineSegment_FILLED":
             return flipCatalogAxes(createSvgElement("line", {x1: x - halfSize, y1: y, x2: x + halfSize, y2: y, stroke: color, "stroke-width": lineWidth}), x, y);
@@ -274,7 +290,7 @@ function createOutlinedCross(x: number, y: number, halfSize: number, color: stri
     return createSvgElement("path", {d: path, fill: "none", stroke: color, "stroke-width": lineWidth});
 }
 
-function createTriangle(x: number, y: number, halfSize: number, color: string, isFilled: boolean, isDownward: boolean = false): SVGElement {
+function createTriangle(x: number, y: number, halfSize: number, color: string, isFilled: boolean, isDownward: boolean = false, strokeWidth = 1): SVGElement {
     const startAngle = isDownward ? Math.PI / 2 : -Math.PI / 2;
     const points = Array.from({length: 3}, (_, index) => {
         const angle = startAngle + (Math.PI * 2 * index) / 3;
@@ -284,11 +300,11 @@ function createTriangle(x: number, y: number, halfSize: number, color: string, i
         points: points.join(" "),
         fill: isFilled ? color : "none",
         stroke: isFilled ? "none" : color,
-        "stroke-width": isFilled ? 0 : 1
+        "stroke-width": isFilled ? 0 : strokeWidth
     });
 }
 
-function createHexagon(x: number, y: number, halfSize: number, color: string, isFilled: boolean): SVGElement {
+function createHexagon(x: number, y: number, halfSize: number, color: string, isFilled: boolean, strokeWidth = 1): SVGElement {
     const points: string[] = [];
     for (let i = 0; i < 6; i++) {
         const angle = (Math.PI / 3) * i - Math.PI / 6;
@@ -298,6 +314,6 @@ function createHexagon(x: number, y: number, halfSize: number, color: string, is
         points: points.join(" "),
         fill: isFilled ? color : "none",
         stroke: isFilled ? "none" : color,
-        "stroke-width": isFilled ? 0 : 1
+        "stroke-width": isFilled ? 0 : strokeWidth
     });
 }
