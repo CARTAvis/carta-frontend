@@ -64,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a colorbar to the QU scatter plot of the Stokes Analysis widget ([#1048](https://github.com/CARTAvis/carta-frontend/issues/1048)).
 * Added restoring the last session. CARTA keeps a copy of the session in the browser, and offers it when CARTA opens again. A page that is loaded again starts empty and shows a notice that brings the session back ([#3215](https://github.com/CARTAvis/carta-frontend/issues/3215), [carta#130](https://github.com/CARTAvis/carta/issues/130)).
 * Added a scale bar to the image view, with an automatic or fixed angular or physical length, which is also drawn in exported images ([#3127](https://github.com/CARTAvis/carta-frontend/issues/3127)).
+* Added dragging the beam and the scale bar in the image view, and a corner setting for the beam ([#3127](https://github.com/CARTAvis/carta-frontend/issues/3127)).
 
 ### Fixed
 * Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).
@@ -279,6 +280,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added multi-region selection workflows in the region list, including `Cmd/Ctrl+Click`, `Shift+Click`, `Shift+Arrow`, `Cmd/Ctrl+A`, selection cycling, and selection-aware context menu actions ([#1040](https://github.com/CARTAvis/carta-frontend/issues/1040) and [#1955](https://github.com/CARTAvis/carta-frontend/issues/1955)).
 * Added multi-region editing in the Region dialog for shared appearance controls, selected-region lock/unlock, hide/show, export, and delete actions [#1955](https://github.com/CARTAvis/carta-frontend/issues/1955).
 * Image viewer can be popped out into a separate window ([#2003](https://github.com/CARTAvis/carta-frontend/issues/2003)).
+
 ### Fixed
 * Fixed the regression that vector overlays won't update when changing style ([#2750](https://github.com/CARTAvis/carta-frontend/issues/2750)).
 * Fixed a missing vertical indicator line in the spatial profile and a misplaced green box above the histogram ([#2749](https://github.com/CARTAvis/carta-frontend/issues/2749) and [#2716](https://github.com/CARTAvis/carta-frontend/issues/2716)).

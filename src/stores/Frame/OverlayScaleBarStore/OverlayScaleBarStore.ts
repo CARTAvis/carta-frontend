@@ -1,6 +1,6 @@
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {BeamOverlayMode, DistanceUnit, type ScaleBarCorner, ScaleBarLengthMode, ScaleBarUnit} from "enums";
+import {BeamOverlayMode, DistanceUnit, type OverlayCorner, ScaleBarLengthMode, ScaleBarUnit} from "enums";
 import {PreferenceStore} from "stores";
 import {distanceToParsec, formatScaleBarLabel, getAutoScaleBarLength, isAngularScaleBarUnit, scaleBarLengthToArcsec} from "utilities";
 
@@ -27,7 +27,7 @@ export class OverlayScaleBarStore {
     @observable isLabelVisible: boolean = true;
     /** The label text. If it is empty, the label is the length with its unit. */
     @observable customLabel: string = "";
-    @observable corner: ScaleBarCorner;
+    @observable corner: OverlayCorner;
     /** The shift from the corner toward the center of the panel, in screen pixels. */
     @observable shiftX: number = 0;
     @observable shiftY: number = 0;
@@ -114,7 +114,7 @@ export class OverlayScaleBarStore {
         this.customLabel = label;
     };
 
-    @action setCorner = (corner: ScaleBarCorner) => {
+    @action setCorner = (corner: OverlayCorner) => {
         this.corner = corner;
     };
 

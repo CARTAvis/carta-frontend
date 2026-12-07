@@ -53,7 +53,7 @@ export enum BeamOverlayMode {
     AllPanels = "all-panels"
 }
 
-export enum ScaleBarCorner {
+export enum OverlayCorner {
     BottomRight = "bottom-right",
     BottomLeft = "bottom-left",
     TopRight = "top-right",
