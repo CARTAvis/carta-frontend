@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 
 import {CatalogOverlayShape} from "enums";
 
-import {renderCatalogToSvg} from "./catalogSvgExport";
+import {getLinedEllipseAxes, renderCatalogToSvg} from "./catalogSvgExport";
 import {type ColorbarSvgOptions, getColorbarRect, renderColorbarToSvg} from "./colorbarSvgExport";
 import {renderContoursToSvg} from "./contourSvgExport";
 import {embedRasterAsSvgImage, namespaceSvgIds} from "./svgExport";
@@ -345,12 +345,23 @@ describe("renderCatalogToSvg", () => {
             new Map([[11, [{size: 12, minorSize: 6, rotation: 45, lineWidth: 2}]]])
         );
 
-        const ellipse = group.querySelector("ellipse");
-        expect(ellipse).not.toBeNull();
-        expect(ellipse).toHaveAttribute("rx", "6");
-        expect(ellipse).toHaveAttribute("ry", "3");
+        const ellipse = group.querySelector("path");
+        const [outer] = getLinedEllipseAxes(12, 6, 2, 0, false);
+        expect(ellipse).toHaveAttribute("d", expect.stringContaining(`a${outer.rx},${outer.ry} `));
+        expect(outer.ry / outer.rx).toBeCloseTo(0.5);
+        expect(ellipse).toHaveAttribute("fill", "#123456");
         expect(ellipse).toHaveAttribute("transform", "rotate(90,10,20) rotate(-45,10,20)");
-        expect(ellipse).toHaveAttribute("stroke-width", "2");
+    });
+
+    test("finds the edges of a lined ellipse where the pixel shader draws them", () => {
+        // A 38 px ellipse with thickness 2 at pixel ratio 1, the default style.
+        // Simulating the shader gives these edges. The screen shows the outer
+        // edge 12.5 px and 7.5 px from the centre.
+        const [outer, inner] = getLinedEllipseAxes(38, undefined, 3, -1, false);
+        expect(outer.rx).toBeCloseTo(13.06, 2);
+        expect(outer.ry).toBeCloseTo(7.54, 2);
+        expect(inner.rx).toBeCloseTo(10.64, 2);
+        expect(inner.ry).toBeCloseTo(6.14, 2);
     });
 
     test("keeps each selected outline adjacent to its source glyph", () => {

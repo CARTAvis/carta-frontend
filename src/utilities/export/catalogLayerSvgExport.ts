@@ -70,6 +70,7 @@ function createCatalogStyleResolver(store: CatalogDisplayStore, frame: FrameStor
             rotation: isFinite(mappedOrientations[index]) ? mappedOrientations[index] : 0,
             lineWidth,
             featherWidth: (store.shapeSettings?.featherWidth ?? 0) * pixelRatio,
+            isImagePixelSize: store.isImagePixelSize,
             highlightColor: isSelected ? store.highlightColor : undefined
         };
     };

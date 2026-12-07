@@ -6,6 +6,7 @@ import {CatalogOverlayShape, ContourDashMode, ImageType, VectorOverlaySource} fr
 import {AppStore} from "stores";
 import * as colorUtils from "utilities/color/color";
 import {renderAstOverlayToSvg} from "utilities/export/astSvgExport";
+import {getLinedEllipseAxes} from "utilities/export/catalogSvgExport";
 import {renderColorbarToSvg} from "utilities/export/colorbarSvgExport";
 
 import {getImageViewSvg, getPanelSvg} from "./imageViewSvgExport";
@@ -16,6 +17,12 @@ rs.mock("utilities/export/astSvgExport", () => ({
 rs.mock("utilities/export/colorbarSvgExport", () => ({
     renderColorbarToSvg: rs.fn(() => null)
 }));
+
+// The semi-axes of the outer edge of a lined catalog ellipse.
+function outerEllipse(path: Element | null | undefined) {
+    const [, rx, ry] = path?.getAttribute("d")?.match(/a([\d.]+),([\d.]+) /) ?? [];
+    return {rx: Number(rx), ry: Number(ry)};
+}
 
 describe("getPanelSvg", () => {
     const padding = {left: 5, right: 0, top: 7, bottom: 0};
@@ -471,7 +478,7 @@ describe("getPanelSvg", () => {
         expect(getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay")).toBeNull();
         expect(sizeMinorArray).not.toHaveBeenCalled();
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, catalogShape: 11, sizeMinorArray});
-        expect(getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay ellipse")).not.toBeNull();
+        expect(getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay path")).not.toBeNull();
         expect(sizeMinorArray).toHaveBeenCalledTimes(1);
     });
 
@@ -511,18 +518,17 @@ describe("getPanelSvg", () => {
         const displayStore = mockAppStore.catalogStore.getCatalogDisplayStore();
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, catalogShape: 11, isSizeMinorAreaMode: true, sizeArray: () => new Float32Array([100]), sizeMinorArray: () => new Float32Array([25])});
 
-        const source = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay ellipse");
+        const source = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay path");
 
-        expect(Number(source?.getAttribute("ry"))).toBeCloseTo(Math.sqrt(100 / Math.PI));
+        expect(outerEllipse(source)).toEqual(getLinedEllipseAxes(100, 2 * Math.sqrt(100 / Math.PI), 1, 0, false)[0]);
     });
 
     test.each([1, 2, 4])("preserves mapped screen-pixel diameters at pixel ratio %s", pixelRatio => {
         mockAppStore.pixelRatio = pixelRatio;
         const displayStore = mockAppStore.catalogStore.getCatalogDisplayStore();
         mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, catalogShape: 11, sizeArray: () => new Float32Array([20]), sizeMinorArray: () => new Float32Array([10])});
-        const ellipse = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay ellipse");
-        expect(ellipse).toHaveAttribute("rx", "10");
-        expect(ellipse).toHaveAttribute("ry", "5");
+        const ellipse = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay path");
+        expect(outerEllipse(ellipse)).toEqual(getLinedEllipseAxes(20, 10, pixelRatio, 0, false)[0]);
     });
 
     test("omits catalogs without a defined source size until a size is selected", () => {
@@ -1066,9 +1072,8 @@ describe("getPanelSvg", () => {
             sizeMinorArray: () => new Float32Array([3])
         });
 
-        const ellipse = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay ellipse");
-        expect(ellipse).toHaveAttribute("rx", "24");
-        expect(ellipse).toHaveAttribute("ry", "12");
+        const ellipse = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay path");
+        expect(outerEllipse(ellipse)).toEqual(getLinedEllipseAxes(48, 24, 1, 0, true)[0]);
     });
 
     test("applies ellipse diameter tuning to angular-size exports", () => {
@@ -1084,8 +1089,8 @@ describe("getPanelSvg", () => {
         });
 
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
-        const source = panelSvg?.querySelector("#catalog-overlay ellipse");
+        const source = panelSvg?.querySelector("#catalog-overlay path");
 
-        expect(source).toHaveAttribute("rx", "12");
+        expect(outerEllipse(source)).toEqual(getLinedEllipseAxes(24, undefined, 2, 0, true)[0]);
     });
 });
