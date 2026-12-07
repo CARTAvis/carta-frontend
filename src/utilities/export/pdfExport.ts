@@ -1,6 +1,7 @@
 import {jsPDF} from "jspdf";
 import {svg2pdf} from "svg2pdf.js";
 
+import {createSrgbIccProfile} from "./srgbIccProfile";
 import {createSvgElement, namespaceSvgIds} from "./svgExport";
 
 const PDF_FONT_FAMILIES: Record<string, string> = {
@@ -74,17 +75,48 @@ export function prepareSvgForPdf(svgElement: SVGSVGElement): SVGSVGElement {
         }
     });
 
-    // Canvas grid borders are drawn on half-pixels. Align embedded rasters with
-    // those vector borders when svg2pdf maps them into PDF coordinates.
-    pdfSvg.querySelectorAll<SVGImageElement>("image").forEach(imageElement => {
-        const x = imageElement.getAttribute("x");
-        const numericX = Number(x);
-        if (x !== null && Number.isFinite(numericX)) {
-            imageElement.setAttribute("x", `${numericX + 0.5}`);
-        }
-    });
-
     return pdfSvg;
+}
+
+/**
+ * Declares that the RGB colors of the PDF are sRGB, as on the screen. Without a
+ * profile, each viewer shows DeviceRGB its own way: macOS Preview, for one,
+ * shifts the colors. The profile is the document's output intent and the
+ * DefaultRGB color space of every resource dictionary, which covers images.
+ */
+export function addSrgbColorProfile(pdf: jsPDF): void {
+    const internal = pdf.internal as unknown as {
+        events: {subscribe: (event: string, handler: () => void) => void};
+        newObject: () => number;
+        newObjectDeferred: () => number;
+        newObjectDeferredBegin: (id: number, doOutput: boolean) => number;
+        putStream: (options: {data: string; additionalKeyValues: {key: string; value: string | number}[]; objectId?: number}) => void;
+        write: (...lines: string[]) => void;
+    };
+    let profileId: number | undefined;
+    let intentId: number | undefined;
+    // Reserve the profile's object while the pages are written, so that the
+    // resource dictionaries of form objects, written before the page's, can
+    // refer to it.
+    internal.events.subscribe("putPage", () => {
+        profileId ??= internal.newObjectDeferred();
+    });
+    internal.events.subscribe("putResources", () => {
+        if (profileId === undefined) return;
+        const profile = createSrgbIccProfile();
+        internal.newObjectDeferredBegin(profileId, true);
+        internal.putStream({data: String.fromCharCode(...profile), additionalKeyValues: [{key: "N", value: 3}], objectId: profileId});
+        internal.write("endobj");
+        intentId = internal.newObject();
+        internal.write(`<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /DestOutputProfile ${profileId} 0 R >>`);
+        internal.write("endobj");
+    });
+    internal.events.subscribe("putXobjectDict", () => {
+        if (profileId !== undefined) internal.write(`/ColorSpace << /DefaultRGB [/ICCBased ${profileId} 0 R] >>`);
+    });
+    internal.events.subscribe("putCatalog", () => {
+        if (intentId !== undefined) internal.write(`/OutputIntents [${intentId} 0 R]`);
+    });
 }
 
 /** Converts an SVG document to a vector PDF and downloads it. */
@@ -106,6 +138,7 @@ export async function downloadPdf(svgElement: SVGSVGElement, filename: string): 
         compress: true,
         format: [width, height]
     });
+    addSrgbColorProfile(pdf);
 
     await svg2pdf(pdfSvg, pdf, {x: 0, y: 0, width, height});
     pdf.save(filename);
