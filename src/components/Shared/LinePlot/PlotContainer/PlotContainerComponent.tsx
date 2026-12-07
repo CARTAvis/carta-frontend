@@ -1,7 +1,7 @@
 import * as React from "react";
 import {Scatter} from "react-chartjs-2";
 import {Colors} from "@blueprintjs/core";
-import {Chart, type ChartArea, type ChartDataset, type ChartOptions, Legend, LinearScale, LineElement, LogarithmicScale, type Plugin, PointElement, type Scale, type Tick} from "chart.js";
+import {Chart, type ChartArea, type ChartDataset, type ChartOptions, type FontSpec, Legend, LinearScale, LineElement, LogarithmicScale, type Plugin, PointElement, type Scale, type Tick} from "chart.js";
 import {toFont} from "chart.js/helpers";
 import Annotation from "chartjs-plugin-annotation";
 import * as _ from "lodash";
@@ -252,32 +252,61 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         }
     };
 
+    private static measureLabelWidth(ctx: CanvasRenderingContext2D, label: Tick["label"]): number {
+        if (label == null) {
+            return 0;
+        }
+        if (Array.isArray(label)) {
+            return label.reduce((max, line) => (line == null ? max : Math.max(max, ctx.measureText(String(line)).width)), 0);
+        }
+        return ctx.measureText(String(label)).width;
+    }
+
     private skipOverlappingTopAxisTicks = (chart: Chart) => {
-        const axis = chart.scales["x-secondary"];
-        if (axis.ticks.length < 2) {
+        const axis = chart.scales?.["x-secondary"];
+        if (!axis?.ticks || axis.ticks.length < 2 || !chart.ctx) {
             return;
         }
 
-        // Fitting the axes can leave less room than tick conversion had. Use the final pixel positions
-        // and keep the rightmost label first, following the earlier tick-skipping pass.
+        // Fitting the axes can leave less room than tick conversion had. Pick the smallest uniform
+        // stride anchored on the rightmost tick (matching the earlier tick-skipping pass) so labels
+        // keep at least autoSkipPadding (3 px) between neighbours without leaving uneven gaps.
         const {ctx} = chart;
-        const visibleTicks: Tick[] = [];
-        const minimumGap = 3;
-        let nextLeft = Infinity;
+        const tickOptions = (axis.options as {ticks?: {font?: Partial<FontSpec>; autoSkipPadding?: number}} | undefined)?.ticks;
+        const tickFont = typeof tickOptions?.font === "object" && tickOptions.font !== null ? tickOptions.font : undefined;
+        const minimumGap = typeof tickOptions?.autoSkipPadding === "number" ? tickOptions.autoSkipPadding : 3;
+
         ctx.save();
-        ctx.font = toFont(chart.options.font ?? {}).string;
-        for (let i = axis.ticks.length - 1; i >= 0; i--) {
-            const tick = axis.ticks[i];
-            const x = axis.getPixelForValue(tick.value);
-            const halfWidth = ctx.measureText(String(tick.label)).width / 2;
-            if (nextLeft - (x + halfWidth) >= minimumGap) {
-                visibleTicks.push(tick);
-                nextLeft = x - halfWidth;
+        const fontString = toFont(tickFont ?? {}, toFont(chart.options?.font ?? {})).string;
+        if (fontString) {
+            ctx.font = fontString;
+        }
+        const centers = axis.ticks.map(tick => axis.getPixelForValue(tick.value));
+        const halfWidths = axis.ticks.map(tick => PlotContainerComponent.measureLabelWidth(ctx, tick.label) / 2);
+        ctx.restore();
+
+        const n = axis.ticks.length;
+        let step = 1;
+        for (; step < n; step++) {
+            let hasOverlap = false;
+            for (let i = n - 1; i - step >= 0; i -= step) {
+                const gap = Math.abs(centers[i] - centers[i - step]) - halfWidths[i] - halfWidths[i - step];
+                if (gap < minimumGap) {
+                    hasOverlap = true;
+                    break;
+                }
+            }
+            if (!hasOverlap) {
+                break;
             }
         }
-        ctx.restore();
-        if (visibleTicks.length < axis.ticks.length) {
-            axis.ticks = visibleTicks.reverse();
+
+        if (step > 1) {
+            const visibleTicks: Tick[] = [];
+            for (let i = (n - 1) % step; i < n; i += step) {
+                visibleTicks.push(axis.ticks[i]);
+            }
+            axis.ticks = visibleTicks;
         }
     };
 
