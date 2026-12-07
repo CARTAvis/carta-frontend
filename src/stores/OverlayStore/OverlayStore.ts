@@ -4,7 +4,7 @@ import {action, autorun, computed, makeObservable, observable, reaction} from "m
 import {AstColorsIndex, LabelType, NumberFormatType, PreferenceKeys, SystemType} from "enums";
 import {type Persisted, type WorkspaceWcsOverlayText} from "models";
 import {AlertStore, AppStore, PreferenceStore, type PvGeneratorWidgetStore} from "stores";
-import {type FrameStore, type OverlayBeamStore, WCS_PRECISION} from "stores/Frame";
+import {type FrameStore, type OverlayBeamStore, type OverlayScaleBarStore, WCS_PRECISION} from "stores/Frame";
 import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, setAstStringSystem, setAstSystem, toFixed} from "utilities";
 import {isValidSetting, type SettingRule} from "utilities/settings/settingRules";
 
@@ -1281,6 +1281,38 @@ export class OverlayBeamSettings {
     };
 }
 
+export class OverlayScaleBarSettings {
+    @observable selectedFileId: number = -1;
+    @observable settingsForDisplay: OverlayScaleBarStore | null = null;
+
+    constructor() {
+        makeObservable(this);
+
+        autorun(() => {
+            const appStore = AppStore.Instance;
+            if (appStore.activeFrame && appStore.activeFrame.frameInfo && appStore.activeFrame.frameInfo.fileInfo) {
+                this.setSelectedFrame(appStore.activeFrame.frameInfo.fileId);
+            }
+        });
+    }
+
+    @computed get selectedFrame(): FrameStore | undefined {
+        return this.selectedFileId >= 0 ? (AppStore.Instance.getFrame(this.selectedFileId) ?? undefined) : undefined;
+    }
+
+    @computed get isSelectedFrameValid(): boolean {
+        return this.selectedFileId >= 0 && this.settingsForDisplay !== null;
+    }
+
+    @action setSelectedFrame = (selectedFileId: number) => {
+        this.selectedFileId = selectedFileId;
+        const frame = AppStore.Instance.getFrame(selectedFileId);
+        if (frame && frame.overlayScaleBarSettings) {
+            this.settingsForDisplay = frame.overlayScaleBarSettings;
+        }
+    };
+}
+
 export class OverlaySettings {
     private static staticInstance: OverlaySettings;
 
@@ -1305,6 +1337,7 @@ export class OverlaySettings {
     @observable ticks: OverlayTickSettings = new OverlayTickSettings();
     @observable colorbar: OverlayColorbarSettings = new OverlayColorbarSettings();
     @observable beam: OverlayBeamSettings = new OverlayBeamSettings();
+    @observable scaleBar: OverlayScaleBarSettings = new OverlayScaleBarSettings();
 
     private base = 5;
     defaultGap = 5;
