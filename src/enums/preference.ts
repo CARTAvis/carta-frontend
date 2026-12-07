@@ -70,6 +70,11 @@ export enum PreferenceKeys {
     WCS_OVERLAY_BEAM_COLOR = "beamColor",
     WCS_OVERLAY_BEAM_TYPE = "beamType",
     WCS_OVERLAY_BEAM_WIDTH = "beamWidth",
+    WCS_OVERLAY_SCALE_BAR_VISIBLE = "scaleBarVisible",
+    WCS_OVERLAY_SCALE_BAR_COLOR = "scaleBarColor",
+    WCS_OVERLAY_SCALE_BAR_WIDTH = "scaleBarWidth",
+    WCS_OVERLAY_SCALE_BAR_FONT_SIZE = "scaleBarFontSize",
+    WCS_OVERLAY_SCALE_BAR_CORNER = "scaleBarCorner",
     WCS_OVERLAY_CURSOR_INFO = "cursorInfoVisible",
 
     LAYOUT = "layout",

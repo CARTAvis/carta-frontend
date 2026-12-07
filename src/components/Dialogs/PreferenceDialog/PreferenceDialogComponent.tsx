@@ -21,7 +21,7 @@ import {
     ScalingSelectComponent,
     ScrollShadow
 } from "components/Shared";
-import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
+import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, ScaleBarCorner, TelemetryMode} from "enums";
 import {CompressionQuality, CursorPosition, Event, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PreferenceStore} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
@@ -563,6 +563,46 @@ export class PreferenceDialogComponent extends React.Component {
                         minorStepSize={0.1}
                         majorStepSize={1}
                         onValueChange={(value: number) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_BEAM_WIDTH, value)}
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Scale bar visible">
+                    <Switch checked={preference.isScaleBarVisible} onChange={ev => preference.setPreference(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_VISIBLE, ev.currentTarget.checked)} />
+                </FormGroup>
+                <FormGroup inline={true} label="Scale bar color">
+                    <AutoColorPickerComponent color={preference.scaleBarColor} presetColors={SWATCH_COLORS} setColor={(color: string) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_COLOR, color)} disableAlpha={true} />
+                </FormGroup>
+                <FormGroup inline={true} label="Scale bar width" labelInfo="(px)">
+                    <SafeNumericInput
+                        placeholder="Scale bar width"
+                        min={preference.getMinConstraint(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_WIDTH) ?? 0.5}
+                        max={preference.getMaxConstraint(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_WIDTH) ?? 10}
+                        value={preference.scaleBarWidth}
+                        stepSize={0.5}
+                        minorStepSize={0.1}
+                        majorStepSize={1}
+                        onValueChange={(value: number) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_WIDTH, value)}
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Scale bar font size" labelInfo="(px)">
+                    <SafeNumericInput
+                        placeholder="Scale bar font size"
+                        min={preference.getMinConstraint(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE) ?? 6}
+                        max={preference.getMaxConstraint(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE) ?? 40}
+                        value={preference.scaleBarFontSize}
+                        stepSize={1}
+                        onValueChange={(value: number) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE, value)}
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Scale bar corner">
+                    <HTMLSelect
+                        value={preference.scaleBarCorner}
+                        options={[
+                            {label: "Bottom right", value: ScaleBarCorner.BottomRight},
+                            {label: "Bottom left", value: ScaleBarCorner.BottomLeft},
+                            {label: "Top right", value: ScaleBarCorner.TopRight},
+                            {label: "Top left", value: ScaleBarCorner.TopLeft}
+                        ]}
+                        onChange={(event: React.ChangeEvent<HTMLSelectElement>) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER, event.currentTarget.value as ScaleBarCorner)}
                     />
                 </FormGroup>
             </React.Fragment>

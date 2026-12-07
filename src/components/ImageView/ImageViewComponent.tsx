@@ -91,7 +91,7 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
     }
 
     const colorbarCanvas = panelElement.querySelector(".colorbar-stage canvas") as HTMLCanvasElement;
-    const beamProfileStageArray = panelElement.querySelectorAll(".beam-profile-stage") as NodeListOf<HTMLDivElement>;
+    const beamProfileStageArray = panelElement.querySelectorAll(".beam-profile-stage, .scale-bar-stage") as NodeListOf<HTMLDivElement>;
     const regionDivArray = panelElement.querySelectorAll(".region-stage") as NodeListOf<HTMLDivElement>;
     const channelMapLabelArray = panelElement.querySelectorAll(".channel-map-label-span") as NodeListOf<HTMLSpanElement>;
 
