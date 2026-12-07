@@ -229,29 +229,6 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         return newTicks;
     };
 
-    // prevent ticks overlapped
-    private skipLinearLongTicks = (axis: Scale) => {
-        if (axis.ticks && axis.ticks.length >= 4) {
-            // Chart.js calls this before it maps values to pixels for the current layout pass, so getPixelForValue
-            // would still use the axis width of the previous pass. Measure the tick spacing with the current width.
-            const range = axis.max - axis.min;
-            if (!(range > 0)) {
-                return;
-            }
-            const interTickPixelDist = (Math.abs(axis.ticks[2].value - axis.ticks[1].value) / range) * axis.width;
-            const firstTickLabel = axis.ticks[0].label;
-            if (interTickPixelDist < (firstTickLabel?.length || 0) * 6 + 5) {
-                const ticks: Tick[] = [];
-                // keep the last tick label for skipping the last one might cause a loop change between axis.width and interTickDisk
-                const shouldSkipOdd = axis.ticks.length % 2 === 0;
-                for (let i = shouldSkipOdd ? 1 : 0; i < axis.ticks.length; i = i + 2) {
-                    ticks.push(axis.ticks[i]);
-                }
-                axis.ticks = ticks;
-            }
-        }
-    };
-
     private static measureLabelWidth(ctx: CanvasRenderingContext2D, label: Tick["label"]): number {
         if (label == null) {
             return 0;
@@ -268,9 +245,9 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             return;
         }
 
-        // Fitting the axes can leave less room than tick conversion had. Pick the smallest uniform
-        // stride anchored on the rightmost tick (matching the earlier tick-skipping pass) so labels
-        // keep at least autoSkipPadding (3 px) between neighbours without leaving uneven gaps.
+        // Runs after the axes are fitted, so the tick positions are final. Pick the smallest uniform
+        // stride anchored on the rightmost tick so labels keep at least autoSkipPadding (3 px)
+        // between neighbours without leaving uneven gaps.
         const {ctx} = chart;
         const tickOptions = (axis.options as {ticks?: {font?: Partial<FontSpec>; autoSkipPadding?: number}} | undefined)?.ticks;
         const tickFont = typeof tickOptions?.font === "object" && tickOptions.font !== null ? tickOptions.font : undefined;
@@ -506,7 +483,6 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     min: this.props.xMin,
                     max: this.props.xMax,
                     afterBuildTicks: (axis: Scale) => this.filterLinearTicks(axis, false),
-                    afterTickToLabelConversion: this.props.topAxisTickFormatter ? (axis: Scale) => this.skipLinearLongTicks(axis) : undefined,
                     type: "linear",
                     display: this.props.shouldShowTopAxis === true,
                     ticks: {
