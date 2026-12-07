@@ -11,10 +11,10 @@ import {
     FileFilterMode,
     FrameScaling,
     ImagePanelMode,
+    OverlayCorner,
     PasteOffsetUnit,
     PreferenceKeys,
     RestFrameShiftMode,
-    ScaleBarCorner,
     SpectralType,
     TelemetryMode,
     VelocityConvention,
@@ -108,7 +108,7 @@ const DEFAULTS = {
         scaleBarColor: "auto-gray",
         scaleBarWidth: 2,
         scaleBarFontSize: 12,
-        scaleBarCorner: ScaleBarCorner.BottomRight,
+        scaleBarCorner: OverlayCorner.BottomRight,
         cursorInfoVisible: CursorInfoVisibility.ActiveImage
     },
     LAYOUT: {
@@ -515,7 +515,7 @@ export class PreferenceStore {
         return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE) ?? DEFAULTS.WCS_OVERLAY.scaleBarFontSize;
     }
 
-    @computed get scaleBarCorner(): ScaleBarCorner {
+    @computed get scaleBarCorner(): OverlayCorner {
         return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER) ?? DEFAULTS.WCS_OVERLAY.scaleBarCorner;
     }
 

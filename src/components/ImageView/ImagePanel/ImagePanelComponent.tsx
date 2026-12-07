@@ -201,6 +201,7 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
                         onClickToCenter={this.onClickToCenter}
                         dragPanningEnabled={appStore.preferenceStore.isDragPanning}
                         docked={this.props.docked && activeLayer !== ImageViewLayer.Catalog}
+                        overlays={isColorBlending ? undefined : {padding: 10, isBeamShown: true, isScaleBarShown: true}}
                     />
                     {!(appStore.animatorStore.isAnimationActive && appStore.animatorStore.isFrontendAnimationMode) && (
                         <ToolbarComponent

@@ -30,7 +30,15 @@ rs.mock("stores", () => ({
     }
 }));
 
-import {RegionMode} from "enums";
+// The scale bar spans 88 by 20 pixels at the bottom right, and the beam 20 by 20 pixels at the bottom left, of an 800 by 600 panel.
+rs.mock("../ScaleBarOverlay/ScaleBarOverlayComponent", () => ({
+    getScaleBarLayout: (frame: any) => (frame.overlayScaleBarSettings ? {box: {left: 702, top: 570, width: 88, height: 20}} : undefined)
+}));
+rs.mock("../BeamProfileOverlay/BeamProfileOverlayComponent", () => ({
+    getBeamPlotProps: (frame: any) => (frame.overlayBeamSettings ? {box: {left: 10, top: 570, width: 20, height: 20}} : null)
+}));
+
+import {OverlayCorner, RegionMode} from "enums";
 
 import {RegionComponents, RegionViewComponent} from "./RegionViewComponent";
 
@@ -241,6 +249,89 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
 
         // Anchor drag start calls onSelect without a mouse event and must keep updating the selection.
         expect((component as any).shouldSuppressRegionSelection()).toBe(false);
+    });
+});
+
+describe("RegionViewComponent overlay drag", () => {
+    let component: RegionViewComponent;
+    let scaleBarSettings: any;
+    let beamSettings: any;
+    const stageTarget = {id: () => ""};
+    const container = {contains: () => true};
+
+    const press = (x: number, y: number, isShiftPressed = false) =>
+        (component as any).handleStageMouseDown({
+            evt: {button: 0, shiftKey: isShiftPressed, offsetX: x, offsetY: y, x, y, clientX: x, clientY: y} as MouseEvent,
+            target: stageTarget,
+            currentTarget: stageTarget
+        });
+
+    beforeEach(() => {
+        const settings = () => ({setCorner: rs.fn(), setShiftX: rs.fn(), setShiftY: rs.fn()});
+        scaleBarSettings = settings();
+        beamSettings = settings();
+        const frame = {
+            regionSet: {mode: RegionMode.MOVING, isLocked: false, regionsAndAnnotationsForRender: []},
+            renderWidth: 800,
+            renderHeight: 600,
+            overlayScaleBarSettings: scaleBarSettings,
+            overlayBeamSettings: beamSettings
+        };
+        component = new RegionViewComponent({
+            frame: frame as any,
+            dragPanningEnabled: true,
+            docked: false,
+            width: 800,
+            height: 600,
+            left: 0,
+            top: 0,
+            onClickToCenter: rs.fn(),
+            overlays: {padding: 10, isBeamShown: true, isScaleBarShown: true}
+        });
+        // The stage was moved by a drag pan. The overlays stay fixed on the canvas.
+        (component as any).stageRef = {current: {getPosition: () => ({x: -300, y: 200}), scaleX: () => 1, scaleY: () => 1, container: () => container}};
+    });
+
+    afterEach(() => {
+        component.componentWillUnmount();
+    });
+
+    test("moves the scale bar to the nearest corner and its shift", () => {
+        press(740, 580);
+        (component as any).handleOverlayDragMove({clientX: 140, clientY: 100} as MouseEvent);
+        // The box moves by (-600, -480) to (102, 90), which is nearest to the top-left corner
+        expect(scaleBarSettings.setCorner).toHaveBeenLastCalledWith(OverlayCorner.TopLeft);
+        expect(scaleBarSettings.setShiftX).toHaveBeenLastCalledWith(92);
+        expect(scaleBarSettings.setShiftY).toHaveBeenLastCalledWith(80);
+        expect(beamSettings.setCorner).not.toHaveBeenCalled();
+
+        // The release away from the last move moves the scale bar to the release
+        (component as any).handleOverlayDragEnd({clientX: 150, clientY: 100, target: {}} as MouseEvent);
+        expect(scaleBarSettings.setShiftX).toHaveBeenLastCalledWith(102);
+        expect((component as any).shouldSuppressClick({button: 0} as MouseEvent)).toBe(true);
+    });
+
+    test("moves the beam with its padding times the device pixel ratio", () => {
+        press(20, 580);
+        (component as any).handleOverlayDragMove({clientX: 60, clientY: 580} as MouseEvent);
+        expect(beamSettings.setCorner).toHaveBeenLastCalledWith(OverlayCorner.BottomLeft);
+        expect(beamSettings.setShiftX).toHaveBeenLastCalledWith(50 - 10 * devicePixelRatio);
+        expect(beamSettings.setShiftY).toHaveBeenLastCalledWith(Math.max(0, 10 - 10 * devicePixelRatio));
+    });
+
+    test("does not move an overlay for a move within the drag threshold", () => {
+        press(740, 580);
+        (component as any).handleOverlayDragMove({clientX: 742, clientY: 581} as MouseEvent);
+        (component as any).handleOverlayDragEnd({clientX: 742, clientY: 581, target: {}} as MouseEvent);
+        expect(scaleBarSettings.setCorner).not.toHaveBeenCalled();
+        expect((component as any).shouldSuppressClick({button: 0} as MouseEvent)).toBe(false);
+    });
+
+    test("does not drag an overlay for a press elsewhere or with Shift", () => {
+        press(400, 300);
+        expect((component as any).overlayDrag).toBeNull();
+        press(740, 580, true);
+        expect((component as any).overlayDrag).toBeNull();
     });
 });
 

@@ -21,7 +21,7 @@ import {
     ScalingSelectComponent,
     ScrollShadow
 } from "components/Shared";
-import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, ScaleBarCorner, TelemetryMode} from "enums";
+import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, OverlayCorner, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
 import {CompressionQuality, CursorPosition, Event, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PreferenceStore} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
@@ -597,12 +597,12 @@ export class PreferenceDialogComponent extends React.Component {
                     <HTMLSelect
                         value={preference.scaleBarCorner}
                         options={[
-                            {label: "Bottom right", value: ScaleBarCorner.BottomRight},
-                            {label: "Bottom left", value: ScaleBarCorner.BottomLeft},
-                            {label: "Top right", value: ScaleBarCorner.TopRight},
-                            {label: "Top left", value: ScaleBarCorner.TopLeft}
+                            {label: "Bottom right", value: OverlayCorner.BottomRight},
+                            {label: "Bottom left", value: OverlayCorner.BottomLeft},
+                            {label: "Top right", value: OverlayCorner.TopRight},
+                            {label: "Top left", value: OverlayCorner.TopLeft}
                         ]}
-                        onChange={(event: React.ChangeEvent<HTMLSelectElement>) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER, event.currentTarget.value as ScaleBarCorner)}
+                        onChange={(event: React.ChangeEvent<HTMLSelectElement>) => preference.setPreference(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER, event.currentTarget.value as OverlayCorner)}
                     />
                 </FormGroup>
             </React.Fragment>

@@ -16,9 +16,9 @@ import {
     InputType,
     LabelType,
     NumberFormatType,
+    OverlayCorner,
     PreferenceKeys,
     RestFrameShiftMode,
-    ScaleBarCorner,
     ScaleBarLengthMode,
     type ScaleBarUnit,
     SystemType,
@@ -31,6 +31,13 @@ import {ANGULAR_SCALE_BAR_UNITS, formatScaleBarLabel, NUMBER_FORMAT_LABEL, PHYSI
 import {getScaleBarGeometry} from "../ScaleBarOverlay/ScaleBarOverlayComponent";
 
 import "./ImageViewSettingsPanelComponent.scss";
+
+const CORNER_OPTIONS = [
+    {label: "Bottom right", value: OverlayCorner.BottomRight},
+    {label: "Bottom left", value: OverlayCorner.BottomLeft},
+    {label: "Top right", value: OverlayCorner.TopRight},
+    {label: "Top left", value: OverlayCorner.TopLeft}
+];
 
 @observer
 export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps> {
@@ -131,17 +138,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     />
                 </FormGroup>
                 <FormGroup inline={true} label="Corner" disabled={isDisabled}>
-                    <HTMLSelect
-                        disabled={isDisabled}
-                        options={[
-                            {label: "Bottom right", value: ScaleBarCorner.BottomRight},
-                            {label: "Bottom left", value: ScaleBarCorner.BottomLeft},
-                            {label: "Top right", value: ScaleBarCorner.TopRight},
-                            {label: "Top left", value: ScaleBarCorner.TopLeft}
-                        ]}
-                        value={settings.corner}
-                        onChange={(event: React.ChangeEvent<HTMLSelectElement>) => settings.setCorner(event.currentTarget.value as ScaleBarCorner)}
-                    />
+                    <HTMLSelect disabled={isDisabled} options={CORNER_OPTIONS} value={settings.corner} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => settings.setCorner(event.currentTarget.value as OverlayCorner)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Offset (X)" labelInfo="(px)" disabled={isDisabled}>
                     <SafeNumericInput
@@ -913,6 +910,14 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     </FormGroup>
                     <FormGroup inline={true} label="Width" labelInfo="(px)">
                         <SafeNumericInput placeholder="Width" min={0.5} max={10} value={beamSettings.width} stepSize={0.5} minorStepSize={0.1} majorStepSize={1} onValueChange={(value: number) => beamSettings.setWidth(value)} />
+                    </FormGroup>
+                    <FormGroup inline={true} label="Corner">
+                        <HTMLSelect
+                            options={CORNER_OPTIONS}
+                            value={beamSettings.corner}
+                            onChange={(event: React.ChangeEvent<HTMLSelectElement>) => beamSettings.setCorner(event.currentTarget.value as OverlayCorner)}
+                            data-testid="image-view-settings-beam-corner"
+                        />
                     </FormGroup>
                     <FormGroup inline={true} label="Position (X)" labelInfo="(px)">
                         <SafeNumericInput

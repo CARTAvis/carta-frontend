@@ -3,10 +3,11 @@ import {Group, Layer, Line, Stage, Text} from "react-konva";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 
-import {ScaleBarCorner} from "enums";
 import {AppStore} from "stores";
 import {AUTO_SCALE_BAR_WIDTH_FRACTION, type FrameStore, type ScaleBarLength} from "stores/Frame";
 import {getColorForTheme} from "utilities";
+
+import {getCornerPosition, type ScreenBox} from "../overlayPlacement";
 
 import "./ScaleBarOverlayComponent.scss";
 
@@ -56,6 +57,33 @@ export function getScaleBarGeometry(frame: FrameStore, padding: number = 0): Sca
     return {length, barWidth, isFitting: barWidth > 0 && barWidth <= availableWidth};
 }
 
+export interface ScaleBarLayout {
+    geometry: ScaleBarGeometry;
+    /** The box of the label and the bar on the screen. The bar spans its width. */
+    box: ScreenBox;
+    label: string;
+    labelHeight: number;
+    capHeight: number;
+}
+
+/** Returns where the scale bar of a frame is drawn, or undefined if it is hidden. */
+export function getScaleBarLayout(frame: FrameStore, padding: number = 0): ScaleBarLayout | undefined {
+    const settings = frame.overlayScaleBarSettings;
+    if (!settings.isVisible) {
+        return undefined;
+    }
+    const geometry = getScaleBarGeometry(frame, padding);
+    if (!geometry || !geometry.isFitting) {
+        return undefined;
+    }
+    const label = settings.isLabelVisible ? settings.getLabel(geometry.length) : "";
+    const labelHeight = label ? settings.fontSize + LABEL_GAP : 0;
+    const capHeight = Math.max(settings.fontSize / 2, settings.width * 2);
+    const size = {width: geometry.barWidth, height: labelHeight + capHeight};
+    const position = getCornerPosition(settings, size, {width: frame.renderWidth, height: frame.renderHeight}, padding);
+    return {geometry, box: {left: position.x, top: position.y, ...size}, label, labelHeight, capHeight};
+}
+
 @observer
 export class ScaleBarOverlayComponent extends React.Component<ScaleBarOverlayComponentProps> {
     private layerRef = React.createRef<any>();
@@ -80,12 +108,8 @@ export class ScaleBarOverlayComponent extends React.Component<ScaleBarOverlayCom
     render() {
         const frame = this.props.frame;
         const settings = frame.overlayScaleBarSettings;
-        if (!settings.isVisible) {
-            return null;
-        }
-        const padding = this.props.padding ?? 0;
-        const geometry = getScaleBarGeometry(frame, padding);
-        if (!geometry || !geometry.isFitting) {
+        const layout = getScaleBarLayout(frame, this.props.padding ?? 0);
+        if (!layout) {
             return null;
         }
 
@@ -94,18 +118,10 @@ export class ScaleBarOverlayComponent extends React.Component<ScaleBarOverlayCom
         const width = frame.renderWidth;
         const height = frame.renderHeight;
         const color = getColorForTheme(settings.color);
-        const label = settings.isLabelVisible ? settings.getLabel(geometry.length) : "";
-        const labelHeight = label ? settings.fontSize + LABEL_GAP : 0;
-        const capHeight = Math.max(settings.fontSize / 2, settings.width * 2);
-        const totalHeight = labelHeight + capHeight;
-        const barWidth = geometry.barWidth;
-
-        const isRight = settings.corner === ScaleBarCorner.BottomRight || settings.corner === ScaleBarCorner.TopRight;
-        const isBottom = settings.corner === ScaleBarCorner.BottomRight || settings.corner === ScaleBarCorner.BottomLeft;
-        // Keep the whole scale bar inside the panel, whatever the shift
-        const xMin = Math.max(0, Math.min(isRight ? width - padding - settings.shiftX - barWidth : padding + settings.shiftX, width - barWidth));
-        const yMin = Math.max(0, Math.min(isBottom ? height - padding - settings.shiftY - totalHeight : padding + settings.shiftY, height - totalHeight));
-        const barY = yMin + labelHeight + capHeight / 2;
+        const {box, label, labelHeight, capHeight} = layout;
+        const barWidth = box.width;
+        const xMin = box.left;
+        const barY = box.top + labelHeight + capHeight / 2;
         const xCenter = xMin + barWidth / 2;
         // A wide text box lets a label that is longer than the bar stay centered on it
         const labelBoxWidth = Math.max(barWidth, width);
@@ -119,7 +135,7 @@ export class ScaleBarOverlayComponent extends React.Component<ScaleBarOverlayCom
                         <Line points={[xMin, barY, xMin + barWidth, barY]} stroke={color} strokeWidth={settings.width} />
                         <Line points={[xMin, barY - capHeight / 2, xMin, barY + capHeight / 2]} stroke={color} strokeWidth={settings.width} />
                         <Line points={[xMin + barWidth, barY - capHeight / 2, xMin + barWidth, barY + capHeight / 2]} stroke={color} strokeWidth={settings.width} />
-                        {label && <Text x={xCenter - labelBoxWidth / 2} y={yMin} width={labelBoxWidth} align="center" wrap="none" text={label} fontSize={settings.fontSize} fill={color} />}
+                        {label && <Text x={xCenter - labelBoxWidth / 2} y={box.top} width={labelBoxWidth} align="center" wrap="none" text={label} fontSize={settings.fontSize} fill={color} />}
                     </Group>
                 </Layer>
             </Stage>

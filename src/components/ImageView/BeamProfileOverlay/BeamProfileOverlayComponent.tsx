@@ -10,6 +10,8 @@ import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {getColorForTheme} from "utilities";
 
+import {getCornerPosition, type ScreenBox} from "../overlayPlacement";
+
 import "./BeamProfileOverlayComponent.scss";
 
 interface BeamProfileOverlayComponentProps {
@@ -21,9 +23,12 @@ interface BeamProfileOverlayComponentProps {
     padding?: number;
 }
 
-interface BeamPlotProps {
+export interface BeamPlotProps {
     id: number;
+    /** The center of the beam on the screen. */
     position: Point2D;
+    /** The bounding box of the beam on the screen. */
+    box: ScreenBox;
     a: number;
     b: number;
     scale: Point2D;
@@ -32,6 +37,55 @@ interface BeamPlotProps {
     color: string;
     axisColor: string;
     strokeWidth: number;
+}
+
+/**
+ * Returns how the beam of a frame is drawn, or null if it is hidden.
+ * @param frame - The frame.
+ * @param padding - The space between the beam and the edges of the panel, in pixels.
+ * @param channel - The channel of the beam. It is the current channel if undefined.
+ * @param basePosition - The center to use instead of the corner of the panel.
+ */
+export function getBeamPlotProps(frame: FrameStore, padding: number, channel?: number, basePosition?: Point2D): BeamPlotProps | null {
+    const id = frame.frameInfo.fileId;
+    const zoomFrame = frame.spatialReference ?? frame;
+    const transformScale = frame.spatialTransform?.scale ?? 1;
+    const zoom = {x: (zoomFrame.effectiveZoomLevel.x * transformScale) / AppStore.Instance.imageRatio, y: (zoomFrame.effectiveZoomLevel.y * transformScale) / AppStore.Instance.imageRatio};
+    const beamSettings = frame.overlayBeamSettings;
+    const color = getColorForTheme(beamSettings.color);
+    const axisColor = beamSettings.type === BeamType.Solid ? Colors.WHITE : color;
+    const type = beamSettings.type;
+    const strokeWidth = beamSettings.width;
+    const paddingOffset = padding * devicePixelRatio;
+
+    const beamProperties = frame.getBeamProperties({channel});
+    if (!beamProperties || !beamProperties.overlayBeamSettings.isVisible) {
+        return null;
+    }
+
+    const a = beamProperties.x / 2.0;
+    const b = beamProperties.y / 2.0;
+    const scale = {x: zoom.x / devicePixelRatio, y: zoom.y / devicePixelRatio};
+    let theta = ((90.0 - beamProperties.angle) * Math.PI) / 180.0;
+    if (frame.spatialTransform) {
+        theta -= frame.spatialTransform.rotation;
+    }
+
+    // Bounding box of a rotated ellipse: https://math.stackexchange.com/questions/91132/how-to-get-the-limits-of-rotated-ellipse
+    const sinTheta = Math.sin(theta);
+    const cosTheta = Math.cos(theta);
+    const boundingBox = {
+        x: 2 * scale.x * Math.sqrt(a * a * cosTheta * cosTheta + b * b * sinTheta * sinTheta),
+        y: 2 * scale.y * Math.sqrt(a * a * sinTheta * sinTheta + b * b * cosTheta * cosTheta)
+    };
+
+    // Place the beam at its corner, inside the panel
+    const size = {width: boundingBox.x, height: boundingBox.y};
+    const topLeft = basePosition ? {x: basePosition.x - size.width / 2, y: basePosition.y - size.height / 2} : getCornerPosition(beamSettings, size, {width: frame.renderWidth, height: frame.renderHeight}, paddingOffset);
+    const position = {x: topLeft.x + size.width / 2, y: topLeft.y + size.height / 2};
+    const box = {left: topLeft.x, top: topLeft.y, ...size};
+
+    return {id, position, box, a, b, scale, theta, type, color, axisColor, strokeWidth};
 }
 
 @observer
@@ -43,53 +97,7 @@ export class BeamProfileOverlayComponent extends React.Component<BeamProfileOver
     }
 
     private getPlotProps = (frame: FrameStore, basePosition?: Point2D): BeamPlotProps | null => {
-        const id = frame.frameInfo.fileId;
-        const zoomFrame = frame.spatialReference ?? frame;
-        const transformScale = frame.spatialTransform?.scale ?? 1;
-        const zoom = {x: (zoomFrame.effectiveZoomLevel.x * transformScale) / AppStore.Instance.imageRatio, y: (zoomFrame.effectiveZoomLevel.y * transformScale) / AppStore.Instance.imageRatio};
-        const beamSettings = frame.overlayBeamSettings;
-        const color = getColorForTheme(beamSettings.color);
-        const axisColor = beamSettings.type === BeamType.Solid ? Colors.WHITE : color;
-        const type = beamSettings.type;
-        const strokeWidth = beamSettings.width;
-        const paddingOffset = this.props.padding ? this.props.padding * devicePixelRatio : 0;
-        const shiftX = beamSettings.shiftX;
-        const shiftY = beamSettings.shiftY;
-
-        const beamProperties = frame.getBeamProperties({channel: frame === this.props.frame ? this.props.channel : undefined});
-        if (!beamProperties || !beamProperties.overlayBeamSettings.isVisible) {
-            return null;
-        }
-
-        const a = beamProperties.x / 2.0;
-        const b = beamProperties.y / 2.0;
-        const scale = {x: zoom.x / devicePixelRatio, y: zoom.y / devicePixelRatio};
-        let theta = ((90.0 - beamProperties.angle) * Math.PI) / 180.0;
-        if (frame.spatialTransform) {
-            theta -= frame.spatialTransform.rotation;
-        }
-
-        // Bounding box of a rotated ellipse: https://math.stackexchange.com/questions/91132/how-to-get-the-limits-of-rotated-ellipse
-        const sinTheta = Math.sin(theta);
-        const cosTheta = Math.cos(theta);
-        const boundingBox = {
-            x: 2 * scale.x * Math.sqrt(a * a * cosTheta * cosTheta + b * b * sinTheta * sinTheta),
-            y: 2 * scale.y * Math.sqrt(a * a * sinTheta * sinTheta + b * b * cosTheta * cosTheta)
-        };
-
-        // limit the beam inside the beam overlay
-        const rightMost = frame.renderWidth - boundingBox.x / 2.0;
-        let positionX = basePosition ? basePosition.x : boundingBox.x / 2.0 + paddingOffset + shiftX;
-        if (positionX > rightMost) {
-            positionX = rightMost;
-        }
-        const upMost = boundingBox.y / 2.0;
-        let positionY = basePosition ? basePosition.y : frame.renderHeight - boundingBox.y / 2.0 - paddingOffset - shiftY;
-        if (positionY < upMost) {
-            positionY = upMost;
-        }
-
-        return {id, position: {x: positionX, y: positionY}, a, b, scale, theta, type, color, axisColor, strokeWidth};
+        return getBeamPlotProps(frame, this.props.padding ?? 0, frame === this.props.frame ? this.props.channel : undefined, basePosition);
     };
 
     private plotBeam(plotProps: BeamPlotProps | null): React.JSX.Element | null {

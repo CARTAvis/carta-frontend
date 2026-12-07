@@ -1,6 +1,6 @@
 import {runInAction} from "mobx";
 
-import {DistanceUnit, PreferenceKeys, ScaleBarCorner, ScaleBarLengthMode, ScaleBarUnit} from "enums";
+import {DistanceUnit, OverlayCorner, PreferenceKeys, ScaleBarLengthMode, ScaleBarUnit} from "enums";
 import {PreferenceStore} from "stores";
 
 import {OverlayScaleBarStore} from "./OverlayScaleBarStore";
@@ -9,20 +9,20 @@ describe("OverlayScaleBarStore", () => {
     test("takes its style from the preferences and is hidden by default", () => {
         const store = new OverlayScaleBarStore();
         expect(store.isVisible).toBe(false);
-        expect(store.corner).toBe(ScaleBarCorner.BottomRight);
+        expect(store.corner).toBe(OverlayCorner.BottomRight);
         expect(store.lengthMode).toBe(ScaleBarLengthMode.Auto);
 
         const preferences = PreferenceStore.Instance.preferences;
         const keys = [PreferenceKeys.WCS_OVERLAY_SCALE_BAR_VISIBLE, PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER, PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE];
         runInAction(() => {
             preferences.set(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_VISIBLE, true);
-            preferences.set(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER, ScaleBarCorner.TopLeft);
+            preferences.set(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER, OverlayCorner.TopLeft);
             preferences.set(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE, 20);
         });
         const styledStore = new OverlayScaleBarStore();
         runInAction(() => keys.forEach(key => preferences.delete(key)));
         expect(styledStore.isVisible).toBe(true);
-        expect(styledStore.corner).toBe(ScaleBarCorner.TopLeft);
+        expect(styledStore.corner).toBe(OverlayCorner.TopLeft);
         expect(styledStore.fontSize).toBe(20);
     });
 

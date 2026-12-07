@@ -1,8 +1,8 @@
-import {ScaleBarLengthMode, ScaleBarUnit} from "enums";
+import {OverlayCorner, ScaleBarLengthMode, ScaleBarUnit} from "enums";
 import {AppStore} from "stores";
 import {type FrameStore, OverlayScaleBarStore} from "stores/Frame";
 
-import {getScaleBarGeometry} from "./ScaleBarOverlayComponent";
+import {getScaleBarGeometry, getScaleBarLayout} from "./ScaleBarOverlayComponent";
 
 function mockFrame(options: {pixelArcsec?: number; zoom: number; renderWidth: number; reference?: {zoom: number}; transformScale?: number}): FrameStore {
     const settings = new OverlayScaleBarStore();
@@ -13,6 +13,7 @@ function mockFrame(options: {pixelArcsec?: number; zoom: number; renderWidth: nu
         spatialReference: options.reference ? {effectiveZoomLevel: {x: options.reference.zoom, y: options.reference.zoom}} : null,
         spatialTransform: options.transformScale !== undefined ? {scale: options.transformScale} : undefined,
         renderWidth: options.renderWidth,
+        renderHeight: 300,
         overlayScaleBarSettings: settings
     } as unknown as FrameStore;
 }
@@ -57,5 +58,26 @@ describe("getScaleBarGeometry", () => {
 
     test("returns undefined for an image without a celestial pixel scale", () => {
         expect(getScaleBarGeometry(mockFrame({zoom: 1, renderWidth: 520}))).toBeUndefined();
+    });
+});
+
+describe("getScaleBarLayout", () => {
+    test("places the label and the bar at the corner", () => {
+        const frame = mockFrame({pixelArcsec: 0.05, zoom: 4.4, renderWidth: 520});
+        const settings = frame.overlayScaleBarSettings;
+        settings.setVisible(true);
+        settings.setCorner(OverlayCorner.TopLeft);
+        settings.setShiftX(20);
+        const layout = getScaleBarLayout(frame, 10);
+        // The label is 12 pixels high with a gap of 2, and the end caps are 6 pixels high
+        expect(layout?.label).toBe('1"');
+        expect(layout?.box.left).toBeCloseTo(30);
+        expect(layout?.box.top).toBeCloseTo(10);
+        expect(layout?.box.width).toBeCloseTo(88);
+        expect(layout?.box.height).toBeCloseTo(20);
+    });
+
+    test("returns undefined for a hidden scale bar", () => {
+        expect(getScaleBarLayout(mockFrame({pixelArcsec: 0.05, zoom: 4.4, renderWidth: 520}), 10)).toBeUndefined();
     });
 });
