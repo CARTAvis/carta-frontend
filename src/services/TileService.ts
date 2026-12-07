@@ -440,9 +440,9 @@ export class TileService {
     clearRequestQueue(fileId?: number) {
         if (fileId !== undefined) {
             // Clear all requests with the given file ID
-            this.pendingRequests.forEach((value, key) => {
+            this.pendingRequests.forEach((_pendingTiles, key) => {
                 if (isTileKeyForFile(key, fileId)) {
-                    value.clear();
+                    this.pendingRequests.delete(key);
                 }
             });
         } else {

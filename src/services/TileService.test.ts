@@ -1,16 +1,22 @@
 import {LRUCache} from "mnemonist";
 
+const AddRequiredTiles = rs.fn();
+
 rs.mock("services", () => ({
-    BackendService: {Instance: {rasterTileStream: {subscribe: () => {}}, rasterSyncStream: {subscribe: () => {}}}},
+    BackendService: {Instance: {addRequiredTiles: (...args: unknown[]) => AddRequiredTiles(...args), rasterTileStream: {subscribe: () => {}}, rasterSyncStream: {subscribe: () => {}}}},
     TileWebGLService: {Instance: {gl: null}}
 }));
-rs.mock("stores", () => ({AppStore: {Instance: {}}, PREVIEW_PV_FILEID: -1}));
+rs.mock("stores", () => ({AppStore: {Instance: {}}, PREVIEW_PV_FILEID: -2}));
+
+import {TileCoordinate} from "models";
 
 import {type RasterTile, TileService} from "./TileService";
 
 type TileServiceInternals = {
     cachedTiles: LRUCache<bigint, RasterTile>;
+    channelMap: Map<number, {channel: number; stokes: number}>;
     completedChannels: Map<string, boolean>;
+    lruCapacitySystem: number;
     pendingDecompressions: Map<string, Map<number, Map<number, boolean>>>;
     pendingRequests: Map<string, Map<number, boolean>>;
 };
@@ -23,6 +29,8 @@ describe("TileService pending requests of a file", () => {
         service = TileService.Instance;
         internals = service as unknown as TileServiceInternals;
         internals.cachedTiles = new LRUCache<bigint, RasterTile>(BigInt64Array, ArrayBuffer, 4);
+        internals.lruCapacitySystem = 4;
+        internals.channelMap.clear();
         internals.pendingRequests.clear();
         internals.completedChannels.clear();
         internals.pendingDecompressions.clear();
@@ -49,7 +57,17 @@ describe("TileService pending requests of a file", () => {
         service.handleFileClosed(1);
 
         expect(service.remainingTiles).toBe(1);
-        expect(internals.pendingRequests.get("1_0_0")?.size ?? 0).toBe(0);
+        expect(internals.pendingRequests.has("1_0_0")).toBe(false);
+    });
+
+    test("closing a file removes the tiles that it requested", () => {
+        service.requestTiles([new TileCoordinate(0, 0, 0)], 2, 0, 0, {x: 0, y: 0}, 11);
+        expect(AddRequiredTiles).toHaveBeenCalledWith(2, [TileCoordinate.encode(0, 0, 0)], 11);
+        expect(service.remainingTiles).toBe(4);
+
+        service.handleFileClosed(2);
+
+        expect(service.remainingTiles).toBe(3);
     });
 
     test("closing file 1 keeps the entries of file 10", () => {
