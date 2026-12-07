@@ -106,6 +106,8 @@ describe("getPanelSvg", () => {
             imageRatio: 1,
             channelMapStore: {isChannelMapEnabled: false},
             overlaySettings: {
+                isVisible: true,
+                border: {width: 1},
                 colorbar: {isVisible: false, position: "right"},
                 global: {color: "#4C90F0"},
                 colorbarHoverInfoHeight: 0
@@ -252,6 +254,19 @@ describe("getPanelSvg", () => {
         expect(indexOf("ast-overlay")).toBeGreaterThanOrEqual(0);
         expect(indexOf("ast-overlay")).toBeLessThan(indexOf("contours"));
         expect(indexOf("ast-overlay")).toBeLessThan(indexOf("vector-overlays"));
+    });
+
+    test("leaves out the coordinate overlay when it is hidden", () => {
+        const astOverlay = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        astOverlay.id = "ast-overlay";
+        renderAstOverlayToSvgMock.mockReturnValue(astOverlay);
+        mockAppStore.overlaySettings.isVisible = false;
+
+        const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
+
+        expect(renderAstOverlayToSvgMock).not.toHaveBeenCalled();
+        expect(panelSvg?.querySelector("#ast-overlay")).toBeNull();
+        expect(panelSvg?.querySelector("#contours")).not.toBeNull();
     });
 
     test("culls offscreen vectors but retains segments and strokes crossing every viewer edge", () => {
