@@ -2,6 +2,7 @@ import * as React from "react";
 import {Scatter} from "react-chartjs-2";
 import {Colors} from "@blueprintjs/core";
 import {Chart, type ChartArea, type ChartDataset, type ChartOptions, Legend, LinearScale, LineElement, LogarithmicScale, type Plugin, PointElement, type Scale, type Tick} from "chart.js";
+import {toFont} from "chart.js/helpers";
 import Annotation from "chartjs-plugin-annotation";
 import * as _ from "lodash";
 import tinycolor from "tinycolor2";
@@ -111,6 +112,10 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                 chart.chartArea.right = right;
                 this.setScalePixelRange(xScale, xScale.left, right);
             }
+        }
+
+        if (this.props.shouldShowTopAxis && this.props.topAxisTickFormatter) {
+            this.skipOverlappingTopAxisTicks(chart);
         }
 
         if (!_.isEqual(chart.chartArea, this.chartArea)) {
@@ -244,6 +249,35 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                 }
                 axis.ticks = ticks;
             }
+        }
+    };
+
+    private skipOverlappingTopAxisTicks = (chart: Chart) => {
+        const axis = chart.scales["x-secondary"];
+        if (axis.ticks.length < 2) {
+            return;
+        }
+
+        // Fitting the axes can leave less room than tick conversion had. Use the final pixel positions
+        // and keep the rightmost label first, following the earlier tick-skipping pass.
+        const {ctx} = chart;
+        const visibleTicks: Tick[] = [];
+        const minimumGap = 3;
+        let nextLeft = Infinity;
+        ctx.save();
+        ctx.font = toFont(chart.options.font ?? {}).string;
+        for (let i = axis.ticks.length - 1; i >= 0; i--) {
+            const tick = axis.ticks[i];
+            const x = axis.getPixelForValue(tick.value);
+            const halfWidth = ctx.measureText(String(tick.label)).width / 2;
+            if (nextLeft - (x + halfWidth) >= minimumGap) {
+                visibleTicks.push(tick);
+                nextLeft = x - halfWidth;
+            }
+        }
+        ctx.restore();
+        if (visibleTicks.length < axis.ticks.length) {
+            axis.ticks = visibleTicks.reverse();
         }
     };
 

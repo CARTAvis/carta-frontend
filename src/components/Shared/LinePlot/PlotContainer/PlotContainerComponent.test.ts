@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import {type Chart} from "chart.js";
 
 import {PlotType} from "enums";
 import {type Point2D} from "models";
@@ -93,4 +94,20 @@ test("[unit] PlotContainerComponent skips every other top axis label when the cu
 test("[unit] PlotContainerComponent keeps every top axis label when the current axis width has room for them", () => {
     // 100 px between ticks now, though the previous layout pass had 64 px
     expect(skipLinearLongTicks(topAxis(900, 640))).toEqual([0, 10, 20, 30, 40, 50, 60, 70, 80, 90]);
+});
+
+test("[unit] PlotContainerComponent removes overlapping WCS labels after the axes are fitted", () => {
+    const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"});
+    const [layoutPlugin] = component.render().props.plugins;
+    const ctx = document.createElement("canvas").getContext("2d");
+    rs.spyOn(ctx, "measureText").mockReturnValue({width: 70} as TextMetrics);
+    const topScale = {
+        ticks: [10, 70, 170].map(value => ({value, label: "17:56:21.405"})),
+        getPixelForValue: (value: number) => value
+    };
+    const chart = {ctx, options: {font: {}}, scales: {"x-secondary": topScale}} as unknown as Chart;
+
+    layoutPlugin.afterLayout(chart);
+
+    expect(topScale.ticks.map(tick => tick.value)).toEqual([70, 170]);
 });
