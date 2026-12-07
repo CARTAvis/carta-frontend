@@ -60,6 +60,28 @@ test("compresses the embedded raster and its alpha mask", async () => {
     expect(save).toHaveBeenCalledWith("image.pdf");
 });
 
+test("declares the colors of the PDF as sRGB", async () => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "10");
+    svg.setAttribute("height", "10");
+    const save = rs.fn();
+    let output = "";
+    rs.mocked(svg2pdf).mockImplementation(async (_element, pdf) => {
+        pdf.setFillColor(255, 0, 0);
+        pdf.rect(0, 0, 5, 5, "F");
+        output = pdf.output();
+        pdf.save = save;
+        return pdf;
+    });
+    await downloadPdf(svg, "image.pdf");
+
+    const profileId = output.match(/\/DefaultRGB \[\/ICCBased (\d+) 0 R\]/)?.[1];
+    expect(profileId).toBeDefined();
+    expect(output).toMatch(new RegExp(`\\n${profileId} 0 obj\\n<<[^>]*\\/N 3`));
+    const intentId = output.match(/\/OutputIntents \[(\d+) 0 R\]/)?.[1];
+    expect(output).toMatch(new RegExp(`\\n${intentId} 0 obj\\n<< \\/Type \\/OutputIntent \\/S \\/GTS_PDFA1 .*\\/DestOutputProfile ${profileId} 0 R >>`));
+});
+
 describe("prepareSvgForPdf", () => {
     test("inlines channel-map references while preserving viewport clips, transforms, text, and resource references", () => {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -120,7 +142,7 @@ describe("prepareSvgForPdf", () => {
         expect(svg.querySelector("text")?.getAttribute("font-family")).toBe("Helvetica");
     });
 
-    test("aligns raster images with half-pixel coordinate borders", () => {
+    test("keeps raster images at their pixel positions", () => {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
         image.setAttribute("x", "42");
@@ -128,7 +150,7 @@ describe("prepareSvgForPdf", () => {
 
         const pdfSvg = prepareSvgForPdf(svg);
 
-        expect(pdfSvg.querySelector("image")).toHaveAttribute("x", "42.5");
-        expect(image).toHaveAttribute("x", "42");
+        // A shifted raster falls between device pixels and is resampled.
+        expect(pdfSvg.querySelector("image")).toHaveAttribute("x", "42");
     });
 });
