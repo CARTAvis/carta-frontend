@@ -1,7 +1,7 @@
 import {Colors} from "@blueprintjs/core";
 
 import {AstFonts} from "components/Shared";
-import {BeamType, ContourDashMode, ImageType, VectorOverlaySource} from "enums";
+import {BeamOverlayMode, BeamType, ContourDashMode, ImageType, VectorOverlaySource} from "enums";
 import {type ImageViewItem, type Point2D} from "models";
 import {AppStore, type CatalogDisplayStore, type OverlayColorbarSettings, type OverlaySettings, type Padding} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -387,9 +387,9 @@ export function getPanelSvg(column: number, row: number, viewHeight: number, ima
     }
 
     // 3. Beam — vector SVG from store data
+    // A channel map clips each cell's beam in `buildBeamsSvg`.
     const beamGroup = isColorBlending ? null : buildBeamsSvg(frame, padding, pixelRatio);
-    const beamView = isChannelMap ? frame.channelMapInnerOverlayStore : frame;
-    appendClippedLayer(beamGroup, "beam", {x: 0, y: 0, width: beamView.renderWidth * pixelRatio, height: beamView.renderHeight * pixelRatio});
+    appendClippedLayer(beamGroup, "beam", isChannelMap ? undefined : {x: 0, y: 0, width: frame.renderWidth * pixelRatio, height: frame.renderHeight * pixelRatio});
 
     // 4. Contour — vector SVG from store data
     const contoursSvg = isChannelMap || colorBlendingStore?.isContourVisible === false ? null : buildContoursSvg(frame, padding, pixelRatio);
@@ -543,14 +543,16 @@ function buildColorbarSvg(frame: FrameStore, colorbarSettings: OverlayColorbarSe
     });
 }
 
-function getBeamPlotProps(frame: FrameStore, basePosition?: Point2D): BeamPlotProps | null {
-    if (!frame.hasVisibleBeam || !frame.beamProperties || !frame.overlayBeamSettings?.isVisible) {
+function getBeamPlotProps(frame: FrameStore, basePosition?: Point2D, channel?: number): BeamPlotProps | null {
+    // A channel map cell draws the beam of its own channel, as `BeamProfileOverlayComponent` does.
+    const beamProperties = channel === undefined ? (frame.hasVisibleBeam ? frame.beamProperties : null) : frame.getBeamProperties({channel});
+    if (!beamProperties || !frame.overlayBeamSettings?.isVisible) {
         return null;
     }
 
     const appStore = AppStore.Instance;
     const beamSettings = frame.overlayBeamSettings;
-    const geometry = getBeamGeometry(frame, {imageRatio: appStore.imageRatio, devicePixelRatio, padding: 10, basePosition});
+    const geometry = getBeamGeometry(frame, {imageRatio: appStore.imageRatio, devicePixelRatio, padding: 10, basePosition}, beamProperties);
     if (!geometry) return null;
     const color = getColorForTheme(beamSettings.color);
     const axisColor = beamSettings.type === BeamType.Solid ? Colors.WHITE : color;
@@ -571,45 +573,58 @@ function getBeamPlotProps(frame: FrameStore, basePosition?: Point2D): BeamPlotPr
     };
 }
 
+/** Adds the beam of `frame` and the beams of its contour frames, at the place of the first beam. */
+function appendBeams(target: SVGGElement, frame: FrameStore, contourFrames: FrameStore[] | undefined, pixelRatio: number, channel?: number) {
+    const basePlot = getBeamPlotProps(frame, undefined, channel);
+    if (basePlot) {
+        target.appendChild(renderBeamToSvg(basePlot, pixelRatio));
+    }
+    contourFrames?.forEach(contourFrame => {
+        const plotProps = getBeamPlotProps(contourFrame, basePlot?.position);
+        if (plotProps) {
+            target.appendChild(renderBeamToSvg(plotProps, pixelRatio));
+        }
+    });
+}
+
 function buildBeamsSvg(frame: FrameStore, padding: Padding, pixelRatio: number): SVGGElement | null {
     const appStore = AppStore.Instance;
     const contourFrames = appStore.contourFrames.get(frame)?.filter(f => f !== frame && f.hasVisibleBeam);
-
-    if (!frame.hasVisibleBeam && !contourFrames?.length) {
+    const channelMapStore = appStore.channelMapStore;
+    if (!channelMapStore.isChannelMapEnabled && !frame.hasVisibleBeam && !contourFrames?.length) {
         return null;
     }
 
     const group = svgGroupFromLayer("beams");
-    // Channel-map beam overlays are rendered in the bottom-left channel tile.
-    // The regular image view has one image area, so its beam only needs the
-    // image padding offset.
-    let beamPadding = padding;
-    let beamOffsetY = 0;
-    if (appStore.channelMapStore.isChannelMapEnabled) {
-        const channelMapStore = appStore.channelMapStore;
-        const channelMapLayout = getFrameChannelMapLayout(frame);
-        const lastCell = getChannelMapCell(channelMapStore.channelArray.length - 1, channelMapLayout);
-
-        beamPadding = channelMapLayout.outerPadding;
-        beamOffsetY = lastCell.top - beamPadding.top;
-    }
-    group.setAttribute("transform", `translate(${beamPadding.left * pixelRatio},${(beamPadding.top + beamOffsetY) * pixelRatio})`);
-
-    // Base frame beam
-    const basePlot = frame.hasVisibleBeam ? getBeamPlotProps(frame) : null;
-    if (basePlot) {
-        group.appendChild(renderBeamToSvg(basePlot, pixelRatio));
+    if (!channelMapStore.isChannelMapEnabled) {
+        group.setAttribute("transform", `translate(${padding.left * pixelRatio},${padding.top * pixelRatio})`);
+        appendBeams(group, frame, contourFrames, pixelRatio);
+        return group.childNodes.length ? group : null;
     }
 
-    // Contour frame beams (positioned at the same location as the base beam)
-    contourFrames?.forEach(contourFrame => {
-        const plotProps = getBeamPlotProps(contourFrame, basePlot?.position);
-        if (plotProps) {
-            group.appendChild(renderBeamToSvg(plotProps, pixelRatio));
-        }
+    // Draw a beam in each cell that `ChannelMapViewComponent` draws one in, and
+    // clip it to the cell.
+    const inner = frame.channelMapInnerOverlayStore;
+    const channelMapLayout = getFrameChannelMapLayout(frame);
+    const lastRow = getChannelMapCell(channelMapStore.channelArray.length - 1, channelMapLayout).row;
+    const isInAllCells = frame.shouldShowBeamForAllChannels || frame.overlayBeamSettings?.channelMapMode === BeamOverlayMode.AllPanels;
+    const clipId = "beam-cell-clip";
+    const defs = createSvgElement("defs", {});
+    const clip = createSvgElement("clipPath", {id: clipId});
+    clip.appendChild(createSvgElement("rect", {x: 0, y: 0, width: inner.renderWidth * pixelRatio, height: inner.renderHeight * pixelRatio}));
+    defs.appendChild(clip);
+    group.appendChild(defs);
+    channelMapStore.channelArray.forEach((channel, index) => {
+        if (channel >= frame.frameInfo.fileInfoExtended.depth) return;
+        const {column, row, left, top} = getChannelMapCell(index, channelMapLayout);
+        const isBottomLeft = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
+        if (!isInAllCells && !isBottomLeft) return;
+        const cell = createSvgElement("g", {transform: `translate(${left * pixelRatio},${top * pixelRatio})`, "clip-path": `url(#${clipId})`}) as SVGGElement;
+        appendBeams(cell, frame, contourFrames, pixelRatio, channel);
+        if (cell.childNodes.length) group.appendChild(cell);
     });
 
-    return group.childNodes.length ? group : null;
+    return group.childNodes.length > 1 ? group : null;
 }
 
 function buildChannelMapLabelsSvg(channelMapLabelArray: NodeListOf<HTMLSpanElement>, pixelRatio: number): SVGGElement {
