@@ -18,7 +18,7 @@ import {findElementInAllDocuments} from "./imageExportDom";
 import {createImageToCanvasMapper, createOverlayPointTransform, getDestinationFrameView} from "./imageViewSvgGeometry";
 import {renderRegionsToSvg} from "./regionSvgExport";
 import {sampleSvgColormapColor} from "./svgColor";
-import {buildSvgDocument, createSvgElement, createSvgText, embedRasterAsSvgImage, namespaceSvgIds, svgGroupFromLayer} from "./svgExport";
+import {alignSvgTextBaselines, buildSvgDocument, createSvgElement, createSvgText, embedRasterAsSvgImage, namespaceSvgIds, svgGroupFromLayer} from "./svgExport";
 import {renderVectorOverlayToSvg} from "./vectorOverlaySvgExport";
 
 export function getImageViewSvg(backgroundColor: string = "rgba(255, 255, 255, 0)", isPdfExport = false): SVGSVGElement | null {
@@ -49,6 +49,7 @@ export function getImageViewSvg(backgroundColor: string = "rgba(255, 255, 255, 0
             svgDoc.appendChild(panelSvg);
         }
     });
+    alignSvgTextBaselines(svgDoc);
 
     return svgDoc;
 }
