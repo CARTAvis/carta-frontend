@@ -1,6 +1,7 @@
 import {runInAction} from "mobx";
 
 import * as imageView from "components/ImageView/ImageViewComponent";
+import {AppToaster} from "components/Shared";
 import {ImageType} from "enums/imageView";
 import {AppStore} from "stores";
 import * as svgExport from "utilities/export/imageViewSvgExport";
@@ -24,9 +25,11 @@ describe("AppStore image export lifecycle", () => {
         runInAction(() => {
             store.activeImage = {type: ImageType.FRAME, store: {overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}}} as any;
         });
-        jest.spyOn(store as any, "canExportActiveImage").mockReturnValue(true);
-        jest.spyOn(store, "waitForImageData").mockResolvedValue();
-        jest.spyOn(store as any, "getExportFilename").mockImplementation((extension: unknown) => `test.${extension}`);
+        rs.spyOn(store as any, "canExportActiveImage").mockReturnValue(true);
+        rs.spyOn(store, "waitForImageData").mockResolvedValue();
+        rs.spyOn(store as any, "getExportFilename").mockImplementation((extension: unknown) => `test.${extension}`);
+        // A failed export shows a toast. The real toaster would render after the test ends.
+        rs.spyOn(AppToaster, "show").mockReturnValue("toast");
     });
     afterEach(() => {
         jest.useRealTimers();
@@ -67,6 +70,19 @@ describe("AppStore image export lifecycle", () => {
             throw new Error("render failed");
         });
         await expect(store.exportImage(1)).rejects.toThrow("render failed");
+        expect(store.isExportingImage).toBe(false);
+    });
+
+    test.each([
+        ["SVG", () => store.exportSvgImage(1)],
+        ["PDF", () => store.exportPdfImage(1)]
+    ])("tells the user when the %s export fails", async (format, exportImage) => {
+        rs.spyOn(svgExport, "getImageViewSvg").mockImplementation(() => {
+            throw new Error("out of memory");
+        });
+        await expect(exportImage()).rejects.toThrow("out of memory");
+
+        expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({intent: "danger", message: `Failed to export the image as ${format}: out of memory`}));
         expect(store.isExportingImage).toBe(false);
     });
 
