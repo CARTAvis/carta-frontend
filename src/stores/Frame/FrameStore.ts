@@ -1455,7 +1455,7 @@ export class FrameStore {
         this.titleCustomText = frameInfo?.fileInfo?.name;
         this.intensityUnit = this.headerUnit;
 
-        // synchronize AST overlay color, grid and colorbar with preferences when a frame is created
+        // synchronize AST overlay's color/grid/label with preference when frame is created
         const astColor = preferenceStore.astColor;
         const overlaySettings = AppStore.Instance.overlaySettings;
         if (astColor !== overlaySettings.global.color) {
@@ -1465,6 +1465,7 @@ export class FrameStore {
         if (isAstGridVisible !== overlaySettings.grid.isVisible) {
             overlaySettings.grid.setVisible(isAstGridVisible);
         }
+        overlaySettings.applyLabelsPreference();
         const isColorbarVisible = preferenceStore.isColorbarVisible;
         if (isColorbarVisible !== overlaySettings.colorbar.isVisible) {
             overlaySettings.colorbar.setVisible(isColorbarVisible);

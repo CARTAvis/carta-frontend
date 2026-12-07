@@ -1425,4 +1425,29 @@ describe("FrameStore overlay preference sync", () => {
             numbers.setVisible(previousVisibility.numbers);
         }
     });
+
+    test("applies a changed label preference when the next frame is created", () => {
+        const {imageViewConfigStore, overlaySettings} = AppStore.Instance;
+        const {labels} = overlaySettings;
+        const isLabelsVisibleBefore = labels.isVisible;
+        const firstFrame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        const secondFileId = 1;
+        imageViewConfigStore.addFrame(firstFrame);
+
+        try {
+            expect(labels.isShown).toBe(true);
+            runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, false));
+
+            expect(labels.isShown).toBe(true);
+
+            imageViewConfigStore.addFrame(new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: secondFileId}));
+
+            expect(labels.isShown).toBe(false);
+        } finally {
+            runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE));
+            imageViewConfigStore.removeFrame(secondFileId);
+            imageViewConfigStore.removeFrame(firstFrame.frameInfo.fileId);
+            labels.setVisible(isLabelsVisibleBefore);
+        }
+    });
 });

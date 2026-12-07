@@ -894,17 +894,19 @@ export class OverlaySettings {
                 }
             }
         );
+    }
 
-        reaction(
-            () => PreferenceStore.Instance.isAstLabelsVisible,
-            isVisible => {
-                if (this.isLabelsHidden && this.visibilityBeforeLabelsHidden) {
-                    this.visibilityBeforeLabelsHidden.labels = isVisible;
-                } else {
-                    this.labels.setVisible(isVisible);
-                }
-            }
-        );
+    /**
+     * Apply the label visibility preference, as when a frame is created.
+     * If the toggle labels button hid the labels, the preference is kept for when they are shown again.
+     */
+    @action applyLabelsPreference() {
+        const isVisible = PreferenceStore.Instance.isAstLabelsVisible;
+        if (this.isLabelsHidden && this.visibilityBeforeLabelsHidden) {
+            this.visibilityBeforeLabelsHidden.labels = isVisible;
+        } else {
+            this.labels.setVisible(isVisible);
+        }
     }
 
     /**

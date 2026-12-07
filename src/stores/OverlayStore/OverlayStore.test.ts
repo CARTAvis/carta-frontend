@@ -109,13 +109,18 @@ describe("OverlaySettings toggleLabels", () => {
             runInAction(() => PreferenceStore.Instance.preferences.delete(preferenceKey));
         });
 
-        test("applies a label preference change to the visible overlay", () => {
+        test("a preference change waits for the preference to be applied, as when a frame is created", () => {
             setLabelPreference(false);
+
+            expect(overlay.labels.isShown).toBe(true);
+
+            overlay.applyLabelsPreference();
 
             expect(overlay.labels.isShown).toBe(false);
             expect(overlay.numbers.isShown).toBe(true);
 
             setLabelPreference(true);
+            overlay.applyLabelsPreference();
 
             expect(overlay.labels.isShown).toBe(true);
         });
@@ -124,6 +129,7 @@ describe("OverlaySettings toggleLabels", () => {
             overlay.numbers.setVisible(false);
             overlay.toggleLabels();
             setLabelPreference(false);
+            overlay.applyLabelsPreference();
 
             expect(overlay.isLabelsHidden).toBe(true);
             overlay.toggleLabels();
@@ -134,9 +140,11 @@ describe("OverlaySettings toggleLabels", () => {
 
         test("restores newly enabled labels when showing toolbar-hidden overlays", () => {
             setLabelPreference(false);
+            overlay.applyLabelsPreference();
             expect(overlay.labels.isShown).toBe(false);
             overlay.toggleLabels();
             setLabelPreference(true);
+            overlay.applyLabelsPreference();
 
             expect(overlay.isLabelsHidden).toBe(true);
             overlay.toggleLabels();
