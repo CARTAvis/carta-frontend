@@ -368,8 +368,10 @@ export function getPanelSvg(column: number, row: number, viewHeight: number, ima
     }
 
     // 2. AST overlay — keep the coordinate grid beneath contours and vectors.
-    const channelMapAstSvg = isChannelMap ? buildChannelMapAstSvg(frame, image, appStore.overlaySettings, pixelRatio) : null;
-    const astSvg = renderAstOverlayToSvg(isChannelMap ? frame.channelMapOuterOverlayStore : frame.overlayStore, image, appStore.overlaySettings, pixelRatio, isChannelMap);
+    // The screen draws no grid, ticks or labels when the overlay is hidden.
+    const isAstVisible = appStore.overlaySettings.isVisible;
+    const channelMapAstSvg = isChannelMap && isAstVisible ? buildChannelMapAstSvg(frame, image, appStore.overlaySettings, pixelRatio) : null;
+    const astSvg = isAstVisible ? renderAstOverlayToSvg(isChannelMap ? frame.channelMapOuterOverlayStore : frame.overlayStore, image, appStore.overlaySettings, pixelRatio, isChannelMap) : null;
     if (isPdfExport && (containsUnsupportedPdfText(channelMapAstSvg) || containsUnsupportedPdfText(astSvg)) && appendRasterizedCanvases(panelElement, ".overlay-canvas", ".overlay-canvas", pixelRatio, panelGroup)) {
         // Keep AST labels with glyphs outside the PDF base fonts readable with the viewer's font fallback.
     } else {

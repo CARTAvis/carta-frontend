@@ -63,7 +63,8 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
     const catalogCanvas = panelElement.querySelector(".catalog-canvas") as HTMLCanvasElement;
     const vectorOverlayCanvas = panelElement.querySelector(".vector-overlay-canvas") as HTMLCanvasElement;
 
-    if ((!rasterCanvas && !isColorBlending) || !overlayCanvasArray?.length) {
+    // The overlay canvas is absent when the coordinate overlay is hidden.
+    if (!rasterCanvas && !isColorBlending) {
         return null;
     }
 
