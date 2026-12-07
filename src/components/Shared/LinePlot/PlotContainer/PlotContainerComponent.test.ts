@@ -164,7 +164,7 @@ test("[unit] PlotContainerComponent measures top axis labels with the tick font"
     expect(fontsSeen.every(font => font.includes("16px"))).toBe(true);
 });
 
-test("[unit] PlotContainerComponent handles missing top scale, nullish labels, multiline labels, and zero-range axes", () => {
+test("[unit] PlotContainerComponent handles missing top scale, nullish labels, and multiline labels", () => {
     const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => ""});
     const [layoutPlugin] = component.render().props.plugins;
     const ctx = document.createElement("canvas").getContext("2d");
@@ -189,4 +189,13 @@ test("[unit] PlotContainerComponent handles missing top scale, nullish labels, m
     expect(measured).not.toContain("undefined");
     expect(measured).not.toContain("null");
     expect(topScale.ticks.map(tick => tick.value)).toEqual([20, 80]);
+});
+
+test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skipping, not Chart.js autoSkip", () => {
+    // Chart.js autoSkip runs before the axes are fitted and keeps ticks from the left, so it would decide which WCS
+    // labels show before skipOverlappingTopAxisTicks sees them.
+    const topAxisTicks = (props: ConstructorParameters<typeof PlotContainerComponent>[0]) => new PlotContainerComponent(props).render().props.options.scales["x-secondary"].ticks;
+
+    expect(topAxisTicks({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"}).autoSkip).toBe(false);
+    expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
 });

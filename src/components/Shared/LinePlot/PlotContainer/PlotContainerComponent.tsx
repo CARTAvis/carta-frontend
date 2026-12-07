@@ -489,6 +489,9 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                         includeBounds: false,
                         color: labelColor,
                         maxRotation: 0,
+                        // skipOverlappingTopAxisTicks thins the WCS labels after layout. Chart.js's own skipping would
+                        // thin them first from the left, so which labels show would depend on the axis width.
+                        autoSkip: !this.props.topAxisTickFormatter,
                         callback: this.props.topAxisTickFormatter ? this.props.topAxisTickFormatter : PlotContainerComponent.getCallbackForTickType(this.props.tickTypeX ?? TickType.Automatic)
                     }
                 },
