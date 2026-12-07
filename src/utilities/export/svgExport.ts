@@ -110,3 +110,43 @@ export function createSvgText(text: string, x: number, y: number, attrs: Record<
     el.textContent = text;
     return el;
 }
+
+// The canvas baseline that matches each SVG dominant-baseline value.
+const CANVAS_BASELINES: Record<string, CanvasTextBaseline> = {
+    "text-before-edge": "top",
+    "text-top": "top",
+    hanging: "hanging",
+    central: "middle",
+    middle: "middle",
+    "text-after-edge": "bottom",
+    "text-bottom": "bottom",
+    ideographic: "ideographic"
+};
+
+/**
+ * Moves each text to the alphabetic baseline, at the place where the canvas
+ * draws it. A browser places an SVG baseline such as `text-before-edge` from
+ * the font ascent, and a canvas places `top` from the em box: for 15 px
+ * sans-serif they differ by 2 px. svg2pdf supports only the alphabetic
+ * baseline exactly, so the PDF gains from this too.
+ */
+export function alignSvgTextBaselines(root: SVGElement): void {
+    const context = document.createElement("canvas").getContext("2d");
+    if (!context) return;
+    root.querySelectorAll<SVGTextElement>("text").forEach(text => {
+        // svgcanvas writes `text-decoration="undefined"` when the canvas has none.
+        if (text.getAttribute("text-decoration") === "undefined") text.removeAttribute("text-decoration");
+        const baseline = text.getAttribute("dominant-baseline") ?? text.getAttribute("alignment-baseline");
+        const canvasBaseline = baseline ? CANVAS_BASELINES[baseline] : undefined;
+        if (!canvasBaseline) return;
+        const fontSize = text.getAttribute("font-size") ?? "12";
+        context.font = [text.getAttribute("font-style") ?? "normal", text.getAttribute("font-weight") ?? "normal", /^[\d.]+$/.test(fontSize) ? `${fontSize}px` : fontSize, text.getAttribute("font-family") ?? "sans-serif"].join(" ");
+        context.textBaseline = canvasBaseline;
+        // The distance from the canvas baseline up to the alphabetic baseline.
+        const shift = -context.measureText(text.textContent ?? "").alphabeticBaseline;
+        if (!Number.isFinite(shift)) return;
+        text.setAttribute("y", `${Number(text.getAttribute("y") ?? 0) + shift}`);
+        text.removeAttribute("dominant-baseline");
+        text.removeAttribute("alignment-baseline");
+    });
+}
