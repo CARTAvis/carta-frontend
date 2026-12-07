@@ -64,6 +64,10 @@ describe("getPanelSvg", () => {
             colorbarLabelCustomText: "Jy/beam",
             hasVisibleBeam: false,
             beamProperties: null,
+            // The mock has one beam for every channel.
+            getBeamProperties() {
+                return this.beamProperties;
+            },
             overlayBeamSettings: {isVisible: false},
             contourConfig: {
                 isVisible: true,
@@ -742,9 +746,10 @@ describe("getPanelSvg", () => {
         frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
 
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
-        const beams = panelSvg?.querySelector("#beams");
+        const cells = panelSvg?.querySelectorAll("#beams > g");
 
-        expect(beams).toHaveAttribute("transform", "translate(5,57)");
+        expect(cells).toHaveLength(1);
+        expect(cells?.[0]).toHaveAttribute("transform", "translate(5,57)");
     });
 
     test.each([1, 2])("clips oversized channel-map beams to their bottom-left tile at pixel ratio %s", pixelRatio => {
@@ -757,14 +762,29 @@ describe("getPanelSvg", () => {
         frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
 
         const panel = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
-        const beams = panel?.querySelector("#beams");
-        expect(beams).toHaveAttribute("transform", `translate(${5 * pixelRatio},${57 * pixelRatio})`);
-        expect(beams).toHaveAttribute("clip-path", "url(#beam-clip-0-0)");
-        const clip = panel?.querySelector("#beam-clip-0-0 rect");
+        const cell = panel?.querySelector("#beams > g");
+        expect(cell).toHaveAttribute("transform", `translate(${5 * pixelRatio},${57 * pixelRatio})`);
+        expect(cell).toHaveAttribute("clip-path", "url(#beam-cell-clip)");
+        const clip = panel?.querySelector("#beam-cell-clip rect");
         expect(clip).toHaveAttribute("x", "0");
         expect(clip).toHaveAttribute("y", "0");
         expect(clip).toHaveAttribute("width", `${50 * pixelRatio}`);
         expect(clip).toHaveAttribute("height", `${40 * pixelRatio}`);
+    });
+
+    test("draws the beam of each channel in every channel map cell when the cube has a beam per channel", () => {
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        frame.hasVisibleBeam = true;
+        frame.shouldShowBeamForAllChannels = true;
+        frame.getBeamProperties = ({channel}: {channel: number}) => ({x: 4 + 2 * channel, y: 4, angle: 0});
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+
+        const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
+        const cells = [...(panelSvg?.querySelectorAll("#beams > g") ?? [])];
+
+        expect(cells.map(cell => cell.getAttribute("transform"))).toEqual(["translate(5,7)", "translate(65,7)", "translate(5,57)", "translate(65,57)"]);
+        const majorAxes = cells.map(cell => Number(cell.querySelector("ellipse")?.getAttribute("rx")));
+        expect(new Set(majorAxes).size).toBe(4);
     });
 
     test("renders clipped regions in every valid channel cell without unsupported overlays", () => {
