@@ -454,7 +454,8 @@ export class SpectralProfileWidgetStore
                     pixelRange: new CARTA.FloatBounds({min: this.maskRange[0], max: this.maskRange[1]}),
                     keep: this.shouldKeep,
                     restFreq: frame.restFreqStore?.restFreqInHz,
-                    spectralSystem: frame.spectralSystem ?? frame.spectralAxis?.specsys
+                    // An empty system makes the backend use the native system of the image
+                    spectralSystem: frame.spectralSystem ?? ""
                 };
                 frame.resetMomentRequestState();
                 frame.setIsRequestingMoments(true);
