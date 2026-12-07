@@ -734,13 +734,22 @@ describe("ScriptingService", () => {
         });
 
         test.each([
-            ["a backslash in a single-quoted key", String.raw`[$regionMap['a\b'].name]`],
-            ["an invalid escape in a double-quoted key", String.raw`[$regionMap["bad\q"].name]`],
-            ["an unquoted word index", "[$regionMap[abc].name]"],
-            ["a decimal index", "[$regionMap[1.5].name]"]
-        ])("refuses a string-form macro with %s when the parameters are parsed, as a target path does not accept it", async (_description, parameters) => {
+            ["a backslash in a single-quoted key", String.raw`[$regionMap['a\b'].name]`, String.raw`$regionMap['a\b'].name`],
+            ["an invalid escape in a double-quoted key", String.raw`[$regionMap["bad\q"].name]`, String.raw`$regionMap["bad\q"].name`],
+            ["an unquoted word index", "[$regionMap[abc].name]", "$regionMap[abc].name"],
+            ["a decimal index", "[$regionMap[1.5].name]", "$regionMap[1.5].name"],
+            ["an index after a valid index", "[$regionMap[1][abc].name, 2]", "$regionMap[1][abc].name"],
+            ["an empty property name", "[$nested.[0]]", "$nested.[0]"]
+        ])("reports a string-form macro with %s, which a target path does not accept", async (_description, parameters, macro) => {
             const request = MakeRequest("fetchParameter");
             request.parameters = parameters;
+            const response = await scriptingService.handleScriptingRequest(request);
+            expect(response).toMatchObject({success: false, message: `Invalid macro: ${macro}`});
+        });
+
+        test("still reports other parameters that are not valid JSON as a failed parse", async () => {
+            const request = MakeRequest("fetchParameter");
+            request.parameters = "[$regionMap[1].name,]";
             const response = await scriptingService.handleScriptingRequest(request);
             expect(response).toMatchObject({success: false, message: "Failed to parse scripting request"});
         });

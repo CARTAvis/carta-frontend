@@ -17,20 +17,36 @@ export const APP_STORE_MACRO = "@app";
  * without backslashes. The string form of an entry, its macros and parseTargetPath share it, so that a
  * path that one of them accepts is accepted by the others.
  */
-const TARGET_INDEX_PATTERN = String.raw`\[(?:(-?\d+)|"((?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*)"|'([^'\\]*)')]`;
+function targetIndexSource(group: (source: string) => string): string {
+    const integer = String.raw`-?\d+`;
+    const doubleQuoted = String.raw`(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*`;
+    const singleQuoted = String.raw`[^'\\]*`;
+    return String.raw`\[(?:${group(integer)}|"${group(doubleQuoted)}"|'${group(singleQuoted)}')]`;
+}
+/** Captures the integer, the double-quoted content and the single-quoted content of an index. */
+const TARGET_INDEX_PATTERN = targetIndexSource(source => `(${source})`);
 /** The same index without capturing groups, for use inside larger patterns. */
-const TARGET_INDEX_SOURCE = TARGET_INDEX_PATTERN.replace(/\((?!\?)/g, "(?:");
+const TARGET_INDEX_SOURCE = targetIndexSource(source => `(?:${source})`);
 /** A property name followed by any number of indices, such as `regionMap[-1]` or `arr[0]["key"]`. */
 const TARGET_SEGMENT_SOURCE = String.raw`\w+(?:${TARGET_INDEX_SOURCE})*`;
 
 /** A JSON string, which is kept as it is, or a macro such as `$a.b[1]["key"].c` with its target and variable. */
 const MACRO_REGEX = new RegExp(String.raw`"(?:[^"\\]|\\.)*"|\$((?:${TARGET_SEGMENT_SOURCE}\.)*)(${TARGET_SEGMENT_SOURCE})`, "g");
+/**
+ * Loosely reads the rest of a path after a macro, such as `[abc].name` after `$regionMap`. A macro that
+ * is followed by one was not matched completely, so the parse reports it instead of failing as JSON.
+ */
+const MACRO_REMAINDER_REGEX = /(?:\[[^\]]*\]|\.\w*)+/y;
+
+class InvalidMacroError extends Error {}
 
 export class ExecutionEntry {
     target: string | null | undefined;
     action: string | null | undefined;
     parameters: any[];
     isValid: boolean;
+    /** Why the parameters could not be parsed, when the parse can say more than that they are not valid JSON */
+    parseError: string | undefined;
     isAsync: boolean | null | undefined;
     hasResolvedUndefinedMacro = false;
     canUseAppStoreMacro = false;
@@ -70,8 +86,16 @@ export class ExecutionEntry {
             return true;
         }
         try {
-            let substitutedParameterString = parameterString.replace(MACRO_REGEX, (match, target, variable) => {
-                return variable === undefined ? match : JSON.stringify({macroTarget: target.slice(0, -1), macroVariable: variable});
+            let substitutedParameterString = parameterString.replace(MACRO_REGEX, (match: string, target: string | undefined, variable: string | undefined, offset: number) => {
+                if (variable === undefined) {
+                    return match;
+                }
+                MACRO_REMAINDER_REGEX.lastIndex = offset + match.length;
+                const remainder = MACRO_REMAINDER_REGEX.exec(parameterString);
+                if (remainder) {
+                    throw new InvalidMacroError(`Invalid macro: ${match}${remainder[0]}`);
+                }
+                return JSON.stringify({macroTarget: target!.slice(0, -1), macroVariable: variable});
             });
             if (shouldPad) {
                 substitutedParameterString = `[${substitutedParameterString}]`;
@@ -79,6 +103,9 @@ export class ExecutionEntry {
             this.parameters = JSON.parse(substitutedParameterString);
         } catch (e) {
             console.error(e);
+            if (e instanceof InvalidMacroError) {
+                this.parseError = e.message;
+            }
             return false;
         }
         return true;
@@ -349,7 +376,7 @@ export class ScriptingService {
             return {
                 scriptingRequestId: requestMessage.scriptingRequestId,
                 success: false,
-                message: "Failed to parse scripting request"
+                message: entry.parseError ?? "Failed to parse scripting request"
             };
         }
 
