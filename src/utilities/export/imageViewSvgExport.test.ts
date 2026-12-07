@@ -599,7 +599,7 @@ describe("getPanelSvg", () => {
             borderWidth: 1
         };
         frame.renderConfig.colorscaleArray = [0, "#000", 1, "#fff"];
-        frame.colorbarStore = {positions: [], texts: []};
+        frame.colorbarStore = {positions: [10.3], texts: ["1.0"]};
         renderAstOverlayToSvgMock.mockImplementation(() => {
             const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
             group.id = "ast-overlay";
@@ -630,11 +630,28 @@ describe("getPanelSvg", () => {
             colorscaleArray: expect.anything(),
             position: "right",
             bar: {x: 107, y: 7, width: 10, height: 80, gradientVisible: true},
-            ticks: {positions: expect.anything(), texts: expect.anything(), visible: true, color: "#4C90F0", width: 1, length: 4},
+            // The tick line moves to the middle of a pixel, as on the screen. The number stays.
+            ticks: {positions: [10.3], linePositions: [10.5], texts: ["1.0"], visible: true, color: "#4C90F0", width: 1, length: 4},
             numbers: {visible: true, fontFamily: AstFonts[0].family, fontSize: 12, fontStyle: AstFonts[0].style, fontWeight: AstFonts[0].weight, color: "#4C90F0", rotation: 0, gap: 5, width: 17},
             label: {text: "", fontFamily: AstFonts[0].family, fontSize: 12, fontStyle: AstFonts[0].style, fontWeight: AstFonts[0].weight, color: "#4C90F0", rotation: 0},
             border: {visible: false, color: "#4C90F0", width: 1}
         });
+    });
+
+    test("places channel map cells on the whole pixels that the screen uses", () => {
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        frame.channelMapInnerOverlayStore = {...frame.channelMapInnerOverlayStore, renderWidth: 50.4, renderHeight: 40.25, padding: {left: 5.5, right: 10, top: 7, bottom: 13.5}};
+        renderAstOverlayToSvgMock.mockImplementation(() => document.createElementNS("http://www.w3.org/2000/svg", "g"));
+
+        const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
+        const viewports = [...(panelSvg?.querySelectorAll("#channel-map-coordinate-overlays > svg") ?? [])];
+
+        expect(viewports.map(viewport => ["x", "y", "width", "height", "viewBox"].map(name => viewport.getAttribute(name)))).toEqual([
+            ["0", "0", "65", "47", "0 0 65 47"],
+            ["65", "0", "60", "47", "5 0 60 47"],
+            ["0", "50", "65", "60", "0 0 65 60"],
+            ["65", "50", "60", "60", "5 0 60 60"]
+        ]);
     });
 
     test("omits the colorbar from color-blending SVG panels", () => {

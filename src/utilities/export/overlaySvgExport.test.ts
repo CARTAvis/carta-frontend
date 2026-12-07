@@ -3,7 +3,7 @@ import {rs} from "@rstest/core";
 import {CatalogOverlayShape} from "enums";
 
 import {renderCatalogToSvg} from "./catalogSvgExport";
-import {type ColorbarSvgOptions, renderColorbarToSvg} from "./colorbarSvgExport";
+import {type ColorbarSvgOptions, getColorbarRect, renderColorbarToSvg} from "./colorbarSvgExport";
 import {renderContoursToSvg} from "./contourSvgExport";
 import {embedRasterAsSvgImage, namespaceSvgIds} from "./svgExport";
 import {renderVectorOverlayToSvg} from "./vectorOverlaySvgExport";
@@ -215,10 +215,10 @@ describe("renderColorbarToSvg", () => {
         const ticks = group.querySelectorAll("line");
         const labels = group.querySelectorAll("text");
         expect(gradient).toHaveAttribute("gradientUnits", "userSpaceOnUse");
-        expect(gradient).toHaveAttribute("x1", "100");
-        expect(gradient).toHaveAttribute("y1", "10");
-        expect(gradient).toHaveAttribute("x2", "100");
-        expect(gradient).toHaveAttribute("y2", "90");
+        expect(gradient).toHaveAttribute("x1", "100.5");
+        expect(gradient).toHaveAttribute("y1", "9.5");
+        expect(gradient).toHaveAttribute("x2", "100.5");
+        expect(gradient).toHaveAttribute("y2", "89.5");
         expect(border).toHaveAttribute("stroke", "#fff");
         expect(ticks[0]).toHaveAttribute("x1", "104");
         expect(ticks[0]).toHaveAttribute("x2", "108");
@@ -232,6 +232,20 @@ describe("renderColorbarToSvg", () => {
         expect(labels[1]).toHaveAttribute("font-weight", "700");
         expect(labels[3]).toHaveAttribute("x", "146");
         expect(labels[3]).toHaveAttribute("font-family", "serif");
+    });
+
+    test.each(["right", "bottom"])("places %s tick lines and numbers at their own positions", position => {
+        const options = createOptions();
+        options.position = position as ColorbarSvgOptions["position"];
+        options.ticks.positions = [50.3];
+        options.ticks.linePositions = [50.5];
+        options.ticks.texts = ["mid"];
+
+        const group = renderColorbarToSvg(options);
+        const along = position === "right" ? ["y1", "y"] : ["x1", "x"];
+
+        expect(group.querySelector("line")).toHaveAttribute(along[0], "50.5");
+        expect(group.querySelector("text")).toHaveAttribute(along[1], "50.3");
     });
 
     test("honors gradient, tick, and number visibility", () => {
@@ -286,10 +300,21 @@ describe("renderColorbarToSvg", () => {
 
         const gradient = renderColorbarToSvg(options).querySelector("linearGradient");
 
-        expect(gradient).toHaveAttribute("x1", "100");
-        expect(gradient).toHaveAttribute("y1", "30");
-        expect(gradient).toHaveAttribute("x2", "20");
-        expect(gradient).toHaveAttribute("y2", "30");
+        expect(gradient).toHaveAttribute("x1", "100.5");
+        expect(gradient).toHaveAttribute("y1", "30.5");
+        expect(gradient).toHaveAttribute("x2", "20.5");
+        expect(gradient).toHaveAttribute("y2", "30.5");
+    });
+
+    test.each([
+        ["right", {x: 100, y: 10, width: 8, height: 80}, 1, {x: 100.5, y: 9.5, width: 8, height: 80}],
+        ["right", {x: 100, y: 10.5, width: 8, height: 80.5}, 1, {x: 100.5, y: 10.5, width: 8, height: 80}],
+        ["right", {x: 100, y: 10, width: 8, height: 80.5}, 1, {x: 100.5, y: 9.5, width: 8, height: 81}],
+        ["bottom", {x: 20, y: 30, width: 80, height: 10}, 1, {x: 20.5, y: 30.5, width: 80, height: 10}],
+        ["bottom", {x: 20.5, y: 30, width: 80.5, height: 10}, 0.5, {x: 20.5, y: 30.5, width: 80, height: 10}],
+        ["right", {x: 100, y: 10, width: 8, height: 80}, 2, {x: 100, y: 10, width: 8, height: 80}]
+    ])("places a %s bar on the pixels the screen uses (%o, border %s)", (position, bar, borderWidth, expected) => {
+        expect(getColorbarRect(bar, position === "right", borderWidth)).toEqual(expected);
     });
 });
 
