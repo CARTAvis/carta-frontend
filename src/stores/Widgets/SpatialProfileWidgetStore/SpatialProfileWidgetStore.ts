@@ -183,8 +183,8 @@ export class SpatialProfileWidgetStore extends RegionWidgetStore {
     }
 
     private static getSpatialConfig(frame: FrameStore, coordinate: string, region: RegionStore, lineRegionSampleWidth: number): CARTA.SetSpatialRequirements.SpatialConfig.$Properties {
-        // The cursor of spatially matched images moves together: setCursorPosition always flags the spatial reference,
-        // so a secondary image is also moving when its reference is
+        // Spatially matched images share the cursor. setCursorPosition always flags the spatial reference as moving,
+        // so treat a secondary image as moving when its reference is moving.
         const isCursorMoving = frame.isCursorMoving || !!frame.spatialReference?.isCursorMoving;
         if (isCursorMoving && !AppStore.Instance.isCursorFrozen && region?.regionId === RegionId.CURSOR) {
             const view = frame.requiredFrameView;
