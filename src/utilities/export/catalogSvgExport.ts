@@ -15,6 +15,8 @@ export interface CatalogPointStyle {
     lineWidth?: number;
     highlightColor?: string;
     featherWidth?: number;
+    /** Whether the size is in image pixels. It changes the feather width of ellipses. */
+    isImagePixelSize?: boolean;
 }
 
 /** Matches the catalog vertex shader's area-to-dimension conversion. */
@@ -108,7 +110,7 @@ export function renderCatalogToSvg(
                 selectedElements.push(...createSelectedCircle(x, y, style, size, color, isLinedCircle));
                 continue;
             }
-            const element = renderCatalogShape(x, y, style?.size ?? size, style?.color ?? color, shape, style?.minorSize, style?.rotation, style?.lineWidth, style?.featherWidth);
+            const element = renderCatalogShape(x, y, style?.size ?? size, style?.color ?? color, shape, style?.minorSize, style?.rotation, style?.lineWidth, style?.featherWidth, style?.isImagePixelSize);
             if (element && !style?.highlightColor) {
                 group.appendChild(element);
             }
@@ -151,7 +153,7 @@ function createSelectedCircle(x: number, y: number, style: CatalogPointStyle, si
 function createCatalogSelectionOutline(x: number, y: number, style: CatalogPointStyle, shape: string | CatalogOverlayShape, fallbackSize: number): SVGElement | null {
     if (!style.highlightColor) return null;
     const lineWidth = style.lineWidth ?? 1;
-    const outline = renderCatalogShape(x, y, style.size ?? fallbackSize, style.highlightColor, shape, style.minorSize, style.rotation, lineWidth, style.featherWidth);
+    const outline = renderCatalogShape(x, y, style.size ?? fallbackSize, style.highlightColor, shape, style.minorSize, style.rotation, lineWidth, style.featherWidth, style.isImagePixelSize);
     if (!outline) return null;
     outline.setAttribute("fill", "none");
     outline.setAttribute("stroke", style.highlightColor);
@@ -177,8 +179,8 @@ function flipCatalogAxes(element: SVGElement, x: number, y: number): SVGElement 
     return element;
 }
 
-function renderCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize?: number, rotation = 0, lineWidth = 1, featherWidth = 0): SVGElement | null {
-    const element = createCatalogShape(x, y, size, color, shape, minorSize, lineWidth, featherWidth);
+function renderCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize?: number, rotation = 0, lineWidth = 1, featherWidth = 0, isImagePixelSize = false): SVGElement | null {
+    const element = createCatalogShape(x, y, size, color, shape, minorSize, lineWidth, featherWidth, isImagePixelSize);
     if (element) createRotatedElement(element, x, y, rotation);
     return element;
 }
@@ -196,7 +198,7 @@ function renderCatalogShape(x: number, y: number, size: number, color: string, s
  *   is `lineWidth × sin 60°` and `lineWidth / 2` wide, with no feather offset.
  * A mitred stroke on the middle outline covers the same band.
  */
-function createCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize: number | undefined, lineWidth: number, featherWidth: number): SVGElement | null {
+function createCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize: number | undefined, lineWidth: number, featherWidth: number, isImagePixelSize: boolean): SVGElement | null {
     const halfSize = size / 2;
     const shapeName = typeof shape === "number" ? CatalogOverlayShape[shape] : shape;
     // The middle radius of the band, for the shapes with feathered edges.
@@ -221,7 +223,7 @@ function createCatalogShape(x: number, y: number, size: number, color: string, s
             return flipCatalogAxes(createSvgElement("ellipse", {cx: x, cy: y, rx: halfSize, ry: (minorSize ?? size * 0.6) / 2, fill: color, stroke: "none"}), x, y);
         case "EllipseLined":
         case "ELLIPSE_LINED":
-            return flipCatalogAxes(createSvgElement("ellipse", {cx: x, cy: y, rx: halfSize, ry: (minorSize ?? size * 0.6) / 2, fill: "none", stroke: color, "stroke-width": lineWidth}), x, y);
+            return flipCatalogAxes(createLinedEllipse(x, y, size, minorSize, color, lineWidth, featherWidth, isImagePixelSize), x, y);
         case "Cross":
         case "CROSS_FILLED":
             return flipCatalogAxes(createCrossMarker({x, y}, halfSize, false, color, lineWidth), x, y);
@@ -259,6 +261,37 @@ function createCatalogShape(x: number, y: number, size: number, color: string, s
         default:
             return flipCatalogAxes(createSvgElement("circle", {cx: x, cy: y, r: halfSize, fill: color, stroke: "none"}), x, y);
     }
+}
+
+/**
+ * Returns the semi-axes of the outer and the inner edge of a lined ellipse, as
+ * the catalog pixel shader draws it. The export fills the area between them.
+ * - The shader's ellipse is `size` tall. Its width is the minor size, or the
+ *   height divided by √3 when there is none.
+ * - The vertex shader gives ellipses a feather width that grows with the size.
+ *   It uses that feather width for the shader coordinates, but the uniform
+ *   feather width for the size of the point. So the ellipse shrinks by
+ *   (size + uniform feather) / (size + ellipse feather), about 0.74 at 38 px.
+ * - Each edge is where its smoothstep reaches half: the ellipse equation
+ *   equals the feather width plus half the smoothstep range.
+ */
+export function getLinedEllipseAxes(size: number, minorSize: number | undefined, lineWidth: number, featherWidth: number, isImagePixelSize: boolean): {rx: number; ry: number}[] {
+    const ellipseFeather = isImagePixelSize ? size : (size / 50) * 15 + 0.7;
+    const minor = minorSize !== undefined && minorSize >= 0 ? minorSize : undefined;
+    const heights = [size / 2, Math.max(0, size / 2 - lineWidth)].map(radius => radius * radius);
+    const widths = minor !== undefined ? [minor / 2, Math.max(0, minor / 2 - lineWidth)].map(radius => radius * radius) : heights.map(height => height / 3);
+    const range = (minor !== undefined && widths[0] > heights[0] ? 3 : 6) * ellipseFeather;
+    const edge = ellipseFeather + range / 2;
+    const side = Math.max(size, minor ?? -1);
+    const scale = (side + featherWidth) / (side + ellipseFeather);
+    // `rx` is along the shader's height, before the axis flip.
+    return heights.flatMap((height, i) => (height > edge && widths[i] > 0 ? [{rx: Math.sqrt(height - edge) * scale, ry: Math.sqrt((widths[i] * (height - edge)) / height) * scale}] : []));
+}
+
+function createLinedEllipse(x: number, y: number, size: number, minorSize: number | undefined, color: string, lineWidth: number, featherWidth: number, isImagePixelSize: boolean): SVGElement {
+    const arc = ({rx, ry}: {rx: number; ry: number}) => `M${x - rx},${y}a${rx},${ry} 0 1,0 ${2 * rx},0a${rx},${ry} 0 1,0 ${-2 * rx},0Z`;
+    const axes = getLinedEllipseAxes(size, minorSize, lineWidth, featherWidth, isImagePixelSize);
+    return createSvgElement("path", {d: axes.map(arc).join(""), fill: color, "fill-rule": "evenodd", stroke: "none"});
 }
 
 function createOutlinedCross(x: number, y: number, halfSize: number, color: string, lineWidth: number, isDiagonal = false): SVGElement {
