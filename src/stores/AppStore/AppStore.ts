@@ -3787,20 +3787,24 @@ export class AppStore {
         return Boolean(this.activeFrame && this.imageViewConfigStore.visibleFrames.includes(this.activeFrame));
     };
 
-    private runImageExport = async (imageRatio: number, exportFrame: (frame: FrameStore, backgroundColor: string) => void | Promise<void>): Promise<void> => {
+    private runImageExport = async (imageRatio: number, formatName: string, exportFrame: (frame: FrameStore, backgroundColor: string) => void | Promise<void>): Promise<void> => {
         if (this.isExportingImage || !this.canExportActiveImage()) return;
         this.setIsExportingImage(true);
         try {
             this.setImageRatio(imageRatio);
             await this.waitForImageData();
             if (this.activeFrame) await exportFrame(this.activeFrame, GetExportBackgroundColor(this.preferenceStore.exportBackgroundColor, this.isDarkTheme));
+        } catch (error) {
+            // Tell the user, and still reject for the scripting interface.
+            AppToaster.show(ErrorToast(`Failed to export the image as ${formatName}: ${error instanceof Error ? error.message : error}`));
+            throw error;
         } finally {
             this.setIsExportingImage(false);
         }
     };
 
     exportImage = (imageRatio: number) =>
-        this.runImageExport(imageRatio, async (frame, backgroundColor) => {
+        this.runImageExport(imageRatio, "PNG", async (frame, backgroundColor) => {
             const canvas = getImageViewCanvas(backgroundColor);
             if (!canvas) return;
             const filename = this.getExportFilename("png");
@@ -3810,7 +3814,7 @@ export class AppStore {
         });
 
     private exportVectorImage = (imageRatio: number, format: VectorGraphicFormat) =>
-        this.runImageExport(imageRatio, async (_frame, backgroundColor) => {
+        this.runImageExport(imageRatio, format === VectorGraphicFormat.SVG ? "SVG" : "PDF", async (_frame, backgroundColor) => {
             const {getImageViewSvg} = await import("utilities/export/imageViewSvgExport");
             const svgDoc = getImageViewSvg(backgroundColor, format === VectorGraphicFormat.PDF);
             if (!svgDoc) return;
