@@ -55,6 +55,10 @@ interface TileMessageArgs {
     syncId?: number | null;
 }
 
+function isTileKeyForFile(key: string | undefined, fileId: number) {
+    return key?.startsWith(`${fileId}_`) ?? false;
+}
+
 export class TileService {
     private static staticInstance: TileService;
 
@@ -436,9 +440,8 @@ export class TileService {
     clearRequestQueue(fileId?: number) {
         if (fileId !== undefined) {
             // Clear all requests with the given file ID
-            const fileKey = `${fileId}`;
             this.pendingRequests.forEach((value, key) => {
-                if (key?.startsWith(fileKey)) {
+                if (isTileKeyForFile(key, fileId)) {
                     value.clear();
                 }
             });
@@ -478,19 +481,19 @@ export class TileService {
     }
 
     handleFileClosed(fileId: number) {
+        this.clearRequestQueue(fileId);
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
         this.channelMap.delete(fileId);
-        const fileKey = `${fileId}`;
         // remove all entries from the map with fileId in the key
         this.completedChannels.forEach((isCompleted, key) => {
-            if (key.startsWith(fileKey)) {
+            if (isTileKeyForFile(key, fileId)) {
                 this.completedChannels.delete(key);
             }
         });
 
         this.pendingDecompressions.forEach((value, key) => {
-            if (key.startsWith(fileKey)) {
+            if (isTileKeyForFile(key, fileId)) {
                 this.pendingDecompressions.delete(key);
             }
         });
