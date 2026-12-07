@@ -44,7 +44,7 @@ describe("SpectralProfileWidgetStore moments", () => {
             spectralUnit: SpectralUnit.GHZ,
             spectralUnitSecondary: SpectralUnit.GHZ,
             spectralUnitStr: SpectralUnit.GHZ,
-            spectralAxis: {type: {code: SpectralType.FREQ, unit: SpectralUnit.GHZ}, specsys: SpectralSystem.LSRK}
+            spectralAxis: {type: {code: SpectralType.FREQ, unit: SpectralUnit.GHZ}, specsys: SpectralSystem.LSRK as string} as {type: {code: SpectralType; unit: SpectralUnit}; specsys: string} | undefined
         });
         const appStore = {
             activeFrame: frame,
@@ -116,38 +116,37 @@ describe("SpectralProfileWidgetStore moments", () => {
         expect(appStore.requestMoment).toHaveBeenCalledTimes(1);
     });
 
-    test.each([
-        [SpectralType.VOPT, SpectralUnit.KMS, 5100, 5400, SpectralSystem.LSRD],
-        [SpectralType.VRAD, SpectralUnit.MS, 5100000, 5400000, SpectralSystem.BARY],
-        [SpectralType.FREQ, SpectralUnit.GHZ, 226.4589, 226.6818, SpectralSystem.TOPO],
-        [SpectralType.WAVE, SpectralUnit.MM, 1.32253, 1.32384, SpectralSystem.BARY]
-    ])("sends channel bounds and standard of rest when using %s in %s", (spectralType, spectralUnit, min, max, spectralSystem) => {
+    const requestMomentAndDecode = (widgetStore: SpectralProfileWidgetStore, appStore: {requestMoment: ReturnType<typeof rs.fn>}) => {
+        widgetStore.requestMoment();
+        expect(appStore.requestMoment).toHaveBeenCalledTimes(1);
+        const request = appStore.requestMoment.mock.calls[0][0];
+        return CARTA.MomentRequest.decode(CARTA.MomentRequest.encode(request).finish());
+    };
+
+    test.each(Object.values(SpectralSystem))("sends the selected spectral system %s with the channel bounds", spectralSystem => {
         const {frame, appStore, widgetStore} = createWidgetStore(false);
         runInAction(() => {
-            frame.findChannelIndexByValue = rs.fn((value: number) => (value === min ? 1 : 0));
-            frame.spectralType = spectralType;
-            frame.spectralUnit = spectralUnit;
             frame.spectralSystem = spectralSystem;
-            widgetStore.channelValueRange = [min, max];
+            // reversed range: channel 1 then channel 0
+            widgetStore.channelValueRange = [110, 100];
         });
-        widgetStore.requestMoment();
-        const request = appStore.requestMoment.mock.calls[0][0];
-        const decoded = CARTA.MomentRequest.decode(CARTA.MomentRequest.encode(request).finish());
+        const decoded = requestMomentAndDecode(widgetStore, appStore);
         expect(decoded.spectralSystem).toBe(spectralSystem);
         expect(decoded.spectralRange?.min).toBe(0);
         expect(decoded.spectralRange?.max).toBe(1);
     });
 
-    test.each([null, undefined])("uses the native spectral system when the selected system is %s", spectralSystem => {
+    test.each([
+        ["an unsupported SPECSYS", {type: {code: SpectralType.VRAD, unit: SpectralUnit.KMS}, specsys: "LSR"}],
+        ["no SPECSYS", {type: {code: SpectralType.VRAD, unit: SpectralUnit.KMS}, specsys: ""}],
+        ["no spectral axis", undefined]
+    ])("sends an empty spectral system for a frame with %s", (_, spectralAxis) => {
         const {frame, appStore, widgetStore} = createWidgetStore(false);
         runInAction(() => {
-            frame.spectralSystem = spectralSystem;
-            frame.spectralAxis.specsys = SpectralSystem.LSRD;
+            frame.spectralSystem = null;
+            frame.spectralAxis = spectralAxis;
         });
-        widgetStore.requestMoment();
-        const request = appStore.requestMoment.mock.calls[0][0];
-        const decoded = CARTA.MomentRequest.decode(CARTA.MomentRequest.encode(request).finish());
-        expect(decoded.spectralSystem).toBe(SpectralSystem.LSRD);
+        expect(requestMomentAndDecode(widgetStore, appStore).spectralSystem).toBe("");
     });
 });
 
