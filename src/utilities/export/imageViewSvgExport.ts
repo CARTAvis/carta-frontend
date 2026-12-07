@@ -283,6 +283,12 @@ function buildChannelMapAstSvg(frame: FrameStore, image: ImageViewItem, overlayS
     defs.appendChild(source);
     group.appendChild(defs);
 
+    // Crop and place each cell as `ChannelMapViewComponent` copies it: the
+    // crop is in whole canvas pixels, and the browser puts each cell canvas at
+    // a whole CSS pixel.
+    const extraBorderWidth = overlaySettings.border.width - 1;
+    const innerPaddingLeft = Math.floor(innerPadding.left * pixelRatio - extraBorderWidth);
+    const innerPaddingBottom = Math.floor(innerPadding.bottom * pixelRatio - extraBorderWidth);
     channelMapStore.channelArray.forEach((channel, index) => {
         if (channel >= frame.frameInfo.fileInfoExtended.depth) {
             return;
@@ -290,10 +296,10 @@ function buildChannelMapAstSvg(frame: FrameStore, image: ImageViewItem, overlayS
 
         const {column, row, left, top} = getChannelMapCell(index, channelMapLayout);
         const isBottom = row === channelMapStore.numRows - 1 || row === lastRow || (row === lastRow - 1 && column > columnOfLastFrame);
-        const cropLeft = column === 0 ? 0 : innerPadding.left * pixelRatio;
-        const cropBottom = isBottom ? 0 : innerPadding.bottom * pixelRatio;
-        const x = (left - innerPadding.left) * pixelRatio + cropLeft;
-        const y = (top - innerPadding.top) * pixelRatio;
+        const cropLeft = column === 0 ? 0 : innerPaddingLeft;
+        const cropBottom = isBottom ? 0 : innerPaddingBottom;
+        const x = Math.round(left - innerPadding.left) * pixelRatio + cropLeft;
+        const y = Math.round(top - innerPadding.top) * pixelRatio;
         const width = overlayStore.viewWidth * pixelRatio - cropLeft;
         const height = overlayStore.viewHeight * pixelRatio - cropBottom;
         const viewport = createSvgElement("svg", {x, y, width, height, viewBox: `${cropLeft} 0 ${width} ${height}`, overflow: "hidden"});
@@ -482,6 +488,9 @@ function buildColorbarSvg(frame: FrameStore, colorbarSettings: OverlayColorbarSe
 
     // Scale tick positions to SVG coordinates
     const scaledPositions = positions.map((p: number) => p * pixelRatio);
+    // `ColorbarComponent` moves a tick of 1 px or less to the middle of a screen pixel.
+    const isThinTick = colorbarSettings.tickWidth * appStore.imageRatio <= 1;
+    const tickLinePositions = positions.map((p: number) => (isThinTick ? Math.floor(p) + 0.5 / devicePixelRatio : p) * pixelRatio);
 
     const frameUnit = frame.requiredUnit === undefined || !frame.requiredUnit.length ? "arbitrary units" : frame.requiredUnit;
     const labelText = colorbarSettings.isLabelVisible ? (colorbarSettings.hasLabelCustomText ? (frame.colorbarLabelCustomText ?? "") : frameUnit) : "";
@@ -498,6 +507,7 @@ function buildColorbarSvg(frame: FrameStore, colorbarSettings: OverlayColorbarSe
         },
         ticks: {
             positions: scaledPositions,
+            linePositions: tickLinePositions,
             texts,
             visible: colorbarSettings.isTickVisible,
             color: resolveColor(colorbarSettings.hasTickCustomColor, colorbarSettings.tickColor),
