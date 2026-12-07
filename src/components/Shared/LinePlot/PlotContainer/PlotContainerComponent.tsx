@@ -227,7 +227,13 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
     // prevent ticks overlapped
     private skipLinearLongTicks = (axis: Scale) => {
         if (axis.ticks && axis.ticks.length >= 4) {
-            const interTickPixelDist = axis.getPixelForValue(axis.ticks[2].value) - axis.getPixelForValue(axis.ticks[1].value);
+            // Chart.js calls this before it maps values to pixels for the current layout pass, so getPixelForValue
+            // would still use the axis width of the previous pass. Measure the tick spacing with the current width.
+            const range = axis.max - axis.min;
+            if (!(range > 0)) {
+                return;
+            }
+            const interTickPixelDist = (Math.abs(axis.ticks[2].value - axis.ticks[1].value) / range) * axis.width;
             const firstTickLabel = axis.ticks[0].label;
             if (interTickPixelDist < (firstTickLabel?.length || 0) * 6 + 5) {
                 const ticks: Tick[] = [];

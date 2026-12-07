@@ -70,3 +70,27 @@ test("[unit] PlotContainerComponent updates when only the colours of a line in a
     expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#000000"]]])})).toBe(false);
     expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#808080"]]])})).toBe(true);
 });
+
+// A top axis from 0 to 90 with ten ticks and labels of 12 characters, which need 12 * 6 + 5 = 77 px each.
+// Chart.js runs afterTickToLabelConversion before it maps values to pixels for the current layout pass, so
+// getPixelForValue still uses the width of the previous pass (staleWidth).
+function topAxis(width: number, staleWidth: number) {
+    const ticks = Array.from({length: 10}, (_, i) => ({value: i * 10, label: `17:56:21.${String(441 - i * 36).padStart(3, "0")}`}));
+    return {min: 0, max: 90, width, ticks, getPixelForValue: (value: number) => (value / 90) * staleWidth};
+}
+
+function skipLinearLongTicks(axis: ReturnType<typeof topAxis>) {
+    const component = new PlotContainerComponent({data: []});
+    (component as unknown as {skipLinearLongTicks: (axis: unknown) => void}).skipLinearLongTicks(axis);
+    return axis.ticks.map(tick => tick.value);
+}
+
+test("[unit] PlotContainerComponent skips every other top axis label when the current axis width is too narrow for them", () => {
+    // 64 px between ticks now, though the previous layout pass had 100 px
+    expect(skipLinearLongTicks(topAxis(640, 900))).toEqual([10, 30, 50, 70, 90]);
+});
+
+test("[unit] PlotContainerComponent keeps every top axis label when the current axis width has room for them", () => {
+    // 100 px between ticks now, though the previous layout pass had 64 px
+    expect(skipLinearLongTicks(topAxis(900, 640))).toEqual([0, 10, 20, 30, 40, 50, 60, 70, 80, 90]);
+});
