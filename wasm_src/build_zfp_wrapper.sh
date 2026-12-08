@@ -8,7 +8,7 @@ npx tsc -p tsconfig.json
 emcc -o build/zfp_wrapper.js zfp_wrapper.c --pre-js build/pre.js --post-js build/post.js -I ../../wasm_libs/built/include \
     -L../../wasm_libs/built/lib -lm -lzfp -g0 -O2 -msimd128 \
     -s ALLOW_MEMORY_GROWTH=1 \
-    -s NO_EXIT_RUNTIME=1 -s EXPORTED_FUNCTIONS='["_zfpDecompress", "_malloc", "_free"]' \
+    -s ENVIRONMENT=web,worker -s NO_EXIT_RUNTIME=1 -s EXPORTED_FUNCTIONS='["_zfpDecompress", "_malloc", "_free"]' \
     -s EXPORTED_RUNTIME_METHODS='["cwrap", "HEAPU8"]'
 
 printf "Checking for ZFP wrapper WASM..."

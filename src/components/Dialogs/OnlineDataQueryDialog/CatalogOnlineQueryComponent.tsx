@@ -23,6 +23,8 @@ const MIRROR_BENCHMARK_TIMEOUT_MS = 10000;
 export class CatalogQueryComponent extends React.Component {
     @observable resultSize: number | undefined = undefined;
     @observable objectSize: number | undefined = undefined;
+    // Whether SIMBAD found the object, but the image projection cannot show it, such as the far side of a SIN image
+    @observable isObjectOutsideImage: boolean = false;
     @observable isBenchmarking: boolean = false;
     @observable mirrorBenchmarks: Map<string, MirrorBenchmark> = new Map();
     private mirrorBenchmarkAbort: AbortController | undefined = undefined;
@@ -45,6 +47,10 @@ export class CatalogQueryComponent extends React.Component {
         this.objectSize = objectSize;
     }
 
+    @action setObjectOutsideImage(isObjectOutsideImage: boolean) {
+        this.isObjectOutsideImage = isObjectOutsideImage;
+    }
+
     @computed get resultInfo(): string | undefined {
         const configStore = CatalogOnlineQueryConfigStore.Instance;
         if (configStore.isQuerying) {
@@ -59,8 +65,13 @@ export class CatalogQueryComponent extends React.Component {
             } else {
                 return `Found ${this.resultSize} object(s)`;
             }
+        } else if (configStore.isObjectSearchDisabled) {
+            // The name is cleared when the center is set in another way, so a lookup result no longer applies
+            return undefined;
         } else if (this.objectSize === 0) {
             return `Object ${configStore.objectName} not found`;
+        } else if (this.isObjectOutsideImage) {
+            return `${configStore.objectName} is outside the image projection. The center coordinates are not changed.`;
         } else if (this.objectSize && this.objectSize >= 1) {
             return `Updated Center Coordinates according ${configStore.objectName}`;
         }
@@ -82,7 +93,7 @@ export class CatalogQueryComponent extends React.Component {
             objectSize = undefined;
         }
 
-        if (objectSize === 0) {
+        if (objectSize === 0 || (this.isObjectOutsideImage && !configStore.isObjectSearchDisabled)) {
             sourceIndicator = <Icon icon="cross" intent="warning" size={30} />;
         } else if (objectSize === 1) {
             sourceIndicator = <Icon icon="tick" intent="success" size={30} />;
@@ -134,7 +145,7 @@ export class CatalogQueryComponent extends React.Component {
                     <InputGroup
                         asyncControl={false}
                         disabled={isDisabled}
-                        rightElement={objectSize === undefined ? null : sourceIndicator}
+                        rightElement={sourceIndicator ?? null}
                         onChange={event => this.updateObjectName(event.target.value)}
                         value={configStore.objectName}
                         data-testid="catalog-query-object-name-input"
@@ -426,20 +437,27 @@ export class CatalogQueryComponent extends React.Component {
         const objectName = configStore.objectName.replace(/'/g, "''");
         const query = `SELECT basic.* FROM ident JOIN basic ON ident.oidref = basic.oid WHERE id = '${objectName}'`;
         configStore.setObjectQueryStatus(true);
+        // The result of an earlier query would hide the result of this lookup
+        this.initTextInfo();
         CatalogApiService.Instance.getSimbadCatalog(query)
             .then(response => {
                 configStore.setObjectQueryStatus(false);
                 const size = response.data?.data?.length;
-                this.setObjectSize(size);
                 if (response.status === 200 && size) {
                     const i = this.getDataIndex("ra", response.data?.metadata);
                     const j = this.getDataIndex("dec", response.data?.metadata);
-                    if (i && j && size) {
+                    if (i && j) {
                         const pixelCoord = configStore.convertToPixel({x: response.data?.data[0][i], y: response.data?.data[0][j]});
+                        // Report a match only after the center is updated
                         if (pixelCoord && pixelCoord.x !== undefined && pixelCoord.y !== undefined) {
                             configStore.updateCenterPixelCoord(pixelCoord as Point2D);
+                            this.setObjectSize(size);
+                        } else {
+                            this.setObjectOutsideImage(true);
                         }
                     }
+                } else {
+                    this.setObjectSize(size);
                 }
             })
             .catch(error => {
@@ -470,6 +488,7 @@ export class CatalogQueryComponent extends React.Component {
 
     private initTextInfo() {
         this.setObjectSize(undefined);
+        this.setObjectOutsideImage(false);
         this.setResultSize(undefined);
     }
 
