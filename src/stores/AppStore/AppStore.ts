@@ -91,7 +91,8 @@ import {
     offsetPointsToAvoidCollision,
     ProtobufProcessing,
     type RegionClipboardData,
-    type RegionClipboardItem
+    type RegionClipboardItem,
+    scriptingMapToObject
 } from "utilities";
 import * as Utils from "utilities";
 
@@ -3882,7 +3883,7 @@ export class AppStore {
 
     fetchParameter = (val: any) => {
         if (val instanceof Map) {
-            return markAsScriptingMap(Object.fromEntries(val));
+            return markAsScriptingMap(scriptingMapToObject(val));
         }
         return val;
     };
