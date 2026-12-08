@@ -1284,7 +1284,7 @@ export class FrameStore {
         let totalProgress = 0;
         this.contourStores.forEach((contourStore, level) => {
             if (this.contourConfig.levels.indexOf(level) !== -1) {
-                totalProgress += contourStore.progress; // need to be updated
+                totalProgress += contourStore.progress[this.requiredChannel] ?? 0;
             }
         });
 
@@ -3098,7 +3098,8 @@ export class FrameStore {
         const channel = contourImageData.channel ?? 0;
         const stokes = contourImageData.stokes ?? 0;
         const isAnimating = AnimatorStore.Instance.isServerAnimationStreaming;
-        if (!isAnimating && (channel !== this.requiredChannel || stokes !== this.requiredStokes)) {
+        const isChannelMap = AppStore.Instance.channelMapStore?.isChannelMapEnabled;
+        if (!isChannelMap && !isAnimating && (channel !== this.requiredChannel || stokes !== this.requiredStokes)) {
             return;
         }
         // A raster sync advances the displayed selection when the viewport is receiving tiles.
@@ -3106,7 +3107,7 @@ export class FrameStore {
             this.channel = this.requiredChannel = channel;
             this.stokes = this.requiredStokes = stokes;
         }
-        if (!this.isContourStreamActive || this.contourSelection?.channel !== channel || this.contourSelection.stokes !== stokes) {
+        if (!isChannelMap && (!this.isContourStreamActive || this.contourSelection?.channel !== channel || this.contourSelection.stokes !== stokes)) {
             this.contourStores.forEach(store => store.clearData());
             this.contourStores.clear();
             this.isContourStreamActive = true;
@@ -3114,6 +3115,19 @@ export class FrameStore {
         }
 
         const processedData = ProtobufProcessing.processContourData(contourImageData);
+        const contourChannel = processedData.channel ?? 0;
+        if (!processedData.contourSets?.length && processedData.progress != null) {
+            for (const level of this.contourConfig.levels) {
+                let contourStore = this.contourStores.get(level);
+                if (!contourStore) {
+                    contourStore = new ContourStore();
+                    this.contourStores.set(level, contourStore);
+                }
+                contourStore.clearData(contourChannel);
+                contourStore.setProgress(contourChannel, processedData.progress);
+            }
+        }
+
         for (const contourSet of processedData.contourSets ?? []) {
             if (contourSet.level != null) {
                 let contourStore = this.contourStores.get(contourSet.level);
@@ -3124,11 +3138,11 @@ export class FrameStore {
 
                 if (processedData.progress != null) {
                     if (!contourSet.coordinates) {
-                        contourStore.setProgress(processedData.progress);
-                    } else if (!contourStore.isComplete && processedData.progress > 0) {
-                        contourStore.addContourData(contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
+                        contourStore.setProgress(contourChannel, processedData.progress);
+                    } else if (!contourStore.isComplete(contourChannel) && processedData.progress > 0) {
+                        contourStore.addContourData(contourChannel, contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
                     } else {
-                        contourStore.setContourData(contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
+                        contourStore.setContourData(contourChannel, contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
                     }
                 }
             }
@@ -3542,6 +3556,11 @@ export class FrameStore {
         this.isContourStreamActive = false;
         this.contourConfig.setEnabled(true);
 
+        if (AppStore.Instance.channelMapStore.isChannelMapEnabled) {
+            AppStore.Instance.contourRequestStore.throttledRequestContours(AppStore.Instance.channelMapStore.displayedFrame ?? this);
+            return;
+        }
+
         // TODO: Allow a different reference frame
         const contourParameters: CARTA.SetContourParameters.$Properties = {
             fileId: this.frameInfo.fileId,
@@ -3563,6 +3582,7 @@ export class FrameStore {
     };
 
     @action clearContours = (shouldUpdateBackend: boolean = true) => {
+        AppStore.Instance.contourRequestStore.reset(this.frameInfo.fileId);
         // Clear up GPU resources
         this.contourStores.forEach(contourStore => contourStore.clearData());
         this.contourStores.clear();

@@ -10,7 +10,8 @@ export class LoadingStateStore {
         private readonly tileService: TileService,
         private readonly channelMapStore: ChannelMapStore,
         private readonly getActiveFrame: () => FrameStore | null,
-        private readonly getVisibleFrames: () => FrameStore[]
+        private readonly getVisibleFrames: () => FrameStore[],
+        private readonly getContourProgress: (frame: FrameStore) => number = frame => frame.contourProgress
     ) {
         makeObservable(this);
     }
@@ -19,9 +20,13 @@ export class LoadingStateStore {
         return this.channelMapStore.isChannelMapEnabled ? this.tileService.channelMapRemainingTiles : this.getVisibleFrames().reduce((count, frame) => count + this.tileService.getNormalViewRemainingTiles(frame.frameInfo.fileId), 0);
     }
 
+    @computed get contourProgress() {
+        const frame = this.getActiveFrame();
+        return frame ? this.getContourProgress(frame) : -1;
+    }
+
     @computed get isLoadingContours() {
-        const progress = this.getActiveFrame()?.contourProgress;
-        return progress !== undefined && progress >= 0 && progress < 1;
+        return this.contourProgress >= 0 && this.contourProgress < 1;
     }
 
     @computed get isLoadingVectorOverlay() {
@@ -33,7 +38,7 @@ export class LoadingStateStore {
         return (
             this.remainingTiles > 0 ||
             this.getVisibleFrames().some(frame => {
-                const contourProgress = frame.contourProgress;
+                const contourProgress = this.getContourProgress(frame);
                 const vectorProgress = frame.vectorOverlayStore.progress;
                 return (contourProgress >= 0 && contourProgress < 1) || (vectorProgress >= 0 && vectorProgress < 1);
             })

@@ -653,6 +653,10 @@ export class TileService {
         }
     }
 
+    hasPendingChannelMapRequests() {
+        return [...this.channelMapStates.values()].some(state => state.activeRequest || state.queue.length > 0);
+    }
+
     private sendNextChannelMapRequest(fileId: number, completedBatchTiming?: ChannelMapRequest["batchTiming"]) {
         const channelMapState = this.getChannelMapState(fileId);
         let request = channelMapState.queue.shift();

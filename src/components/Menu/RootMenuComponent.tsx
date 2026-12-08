@@ -413,7 +413,7 @@ export class RootMenuComponent extends React.Component {
                 break;
         }
 
-        const {isLoadingContours, isLoadingVectorOverlay, remainingTiles} = appStore.loadingStateStore;
+        const {contourProgress, isLoadingContours, isLoadingVectorOverlay, remainingTiles} = appStore.loadingStateStore;
         const isLoadingTiles = remainingTiles > 0;
         let loadingTooltipFragment;
         const loadingIndicatorClass = "contour-loading-icon";
@@ -425,8 +425,8 @@ export class RootMenuComponent extends React.Component {
                 tilesTooltipContent = <span>Streaming image tiles. {remainingTiles} remaining</span>;
             }
             let contourTooltipContent;
-            if (isLoadingContours && appStore.activeFrame) {
-                contourTooltipContent = <span>Streaming contours. {toFixed(100 * appStore.activeFrame.contourProgress, 1)}% complete</span>;
+            if (isLoadingContours) {
+                contourTooltipContent = <span>Streaming contours. {toFixed(100 * contourProgress, 1)}% complete</span>;
             }
 
             let vectorOverlayTooltipContent;

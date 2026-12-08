@@ -44,6 +44,7 @@ type TestTileService = {
     getCompressedCache: Mock;
     getTile: TileService["getTile"];
     getRequiredRequestTiles: Mock;
+    hasPendingChannelMapRequests: TileService["hasPendingChannelMapRequests"];
     handleChannelMapFlowControl: (eventId: number, message: {fileId: number; completedChannel: number; status: CARTA.ChannelMapFlowControl.Status}) => void;
     handleStreamSync: (message: CARTA.RasterTileSync.$Properties, requestId?: number) => void;
     handleStreamedTiles: (message: CARTA.RasterTileData.$Properties) => void;
@@ -146,6 +147,19 @@ describe("TileService channel map request queue", () => {
         rs.useFakeTimers();
         MockDismissInteractiveAlert.mockReset();
         MockShowInteractiveAlert.mockReset();
+    });
+
+    test("reports whether channel-map raster requests are pending", () => {
+        const service = CreateService();
+        expect(service.hasPendingChannelMapRequests()).toBe(false);
+
+        const state = {queue: [MakeRequest(1)]};
+        service.channelMapStates.set(1, state);
+        expect(service.hasPendingChannelMapRequests()).toBe(true);
+
+        state.queue = [];
+        service.queueChannelMapRequests(1, [MakeRequest(1)]);
+        expect(service.hasPendingChannelMapRequests()).toBe(true);
     });
 
     afterEach(() => {

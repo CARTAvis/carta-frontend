@@ -205,6 +205,22 @@ describe("FrameStore", () => {
                 channelMapStore.setChannelMapEnabled(false);
             }
         });
+
+        test("marks an empty channel contour response complete", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
+
+            const channelMapStore = AppStore.Instance.channelMapStore;
+            channelMapStore.setChannelMapEnabled(true);
+
+            try {
+                frame.updateFromContourData(CARTA.ContourImageData.create({fileId: 0, channel: 2, stokes: 0, progress: 1}));
+
+                expect(frame.contourStores.get(1)?.progress[2]).toBe(1);
+            } finally {
+                channelMapStore.setChannelMapEnabled(false);
+            }
+        });
     });
 
     test("keeps new overlays hidden until the raster shows their channel", () => {

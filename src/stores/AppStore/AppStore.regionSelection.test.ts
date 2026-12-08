@@ -90,6 +90,7 @@ rs.mock("stores", () => ({
     AnimatorStore: {Instance: MockMakeStore()},
     CatalogStore: {Instance: MockMakeStore()},
     ChannelMapStore: {Instance: MockMakeStore()},
+    ContourRequestStore: {Instance: MockMakeStore({acceptsContourData: rs.fn(() => true)})},
     DialogStore: {Instance: MockMakeStore()},
     DynamicLayoutStore: {Instance: MockMakeStore()},
     FileBrowserStore: {Instance: MockMakeStore()},

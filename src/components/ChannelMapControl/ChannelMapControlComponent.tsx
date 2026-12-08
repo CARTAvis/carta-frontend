@@ -129,6 +129,17 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                         disabled={!channelMapSettings.isChannelMapEnabled}
                     />
                 </FormGroup>
+                <FormGroup className="channel-map-control-label" inline={true} label="Channel step" disabled={!channelMapSettings.isChannelMapEnabled}>
+                    <SafeNumericInput
+                        placeholder="Channel step"
+                        min={1}
+                        max={Math.min(channelMapSettings.totalChannelNum, appStore.animatorStore.maxStep)}
+                        value={channelMapSettings.channelStep}
+                        stepSize={1}
+                        onValueChange={(value: number) => channelMapSettings.setChannelStep(value)}
+                        disabled={!channelMapSettings.isChannelMapEnabled}
+                    />
+                </FormGroup>
                 <FormGroup className="channel-map-control-label" inline={true} label="Number of columns" disabled={!channelMapSettings.isChannelMapEnabled}>
                     <SafeNumericInput
                         placeholder="Number of columns"

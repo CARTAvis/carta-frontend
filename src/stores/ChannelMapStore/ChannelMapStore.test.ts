@@ -28,10 +28,16 @@ rs.mock("stores", () => {
         {},
         {deep: false}
     );
+    const throttledRequestContours = Object.assign(rs.fn(), {cancel: rs.fn()});
     return {
         AppStore: {
             Instance: {
                 animatorStore,
+                contourFrames: observable.map(),
+                contourRequestStore: {
+                    reset: rs.fn(),
+                    throttledRequestContours
+                },
                 preferenceStore: {
                     imageCompressionQuality: 11
                 },
@@ -129,6 +135,8 @@ describe("ChannelMapStore", () => {
             store.setChannelMapEnabled(false);
 
             expect(cancel).toHaveBeenCalledTimes(1);
+            expect(AppStore.Instance.contourRequestStore.throttledRequestContours.cancel).toHaveBeenCalled();
+            expect(AppStore.Instance.contourRequestStore.reset).toHaveBeenCalled();
         });
 
         it("cancels the pending debounce when disabled", () => {
@@ -285,6 +293,44 @@ describe("ChannelMapStore", () => {
                 store.setNumColumns(2);
                 store.setChannelMapEnabled(false);
             }
+        });
+    });
+
+    describe("contour requests", () => {
+        it("requests the correct contour channels when spectral matching changes", () => {
+            rs.useFakeTimers();
+            const appStore = AppStore.Instance;
+            const requestContours = appStore.contourRequestStore.throttledRequestContours as Mock;
+            const frame = store.displayedFrame;
+            const contourFrame = observable.object(
+                {
+                    contourConfig: {levels: [1]},
+                    frameInfo: {fileId: 2},
+                    requiredChannel: 6,
+                    requiredStokes: 0,
+                    spectralReference: null
+                },
+                {},
+                {deep: false}
+            );
+            appStore.contourFrames.set(frame, [contourFrame]);
+            rs.runOnlyPendingTimers();
+            requestContours.mockClear();
+
+            runInAction(() => {
+                contourFrame.spectralReference = frame;
+            });
+            rs.advanceTimersByTime(100);
+            expect(requestContours).toHaveBeenCalledWith(frame);
+
+            requestContours.mockClear();
+            runInAction(() => {
+                contourFrame.spectralReference = null;
+            });
+            rs.advanceTimersByTime(100);
+            expect(requestContours).toHaveBeenCalledWith(frame);
+
+            appStore.contourFrames.clear();
         });
     });
 
@@ -516,6 +562,34 @@ describe("ChannelMapStore", () => {
                 });
                 store.setStartChannel(previous.start);
             }
+        });
+    });
+
+    describe("setChannelStep", () => {
+        it("shares the channel step with the animator and requests sparse channels", () => {
+            store.setStartChannel(1);
+            store.setChannelStep(2);
+
+            expect(store.channelStep).toBe(2);
+            expect(store.endChannel).toBe(7);
+            expect(store.channelArray).toEqual([1, 3, 5, 7]);
+
+            store.setChannelStep(3);
+            expect(store.channelArray).toEqual([1, 4, 7, 10]);
+
+            store.setChannelStep(1);
+            store.setStartChannel(0);
+        });
+
+        it("rejects invalid channel steps", () => {
+            store.setChannelStep(0);
+            expect(store.channelStep).toBe(1);
+
+            store.setChannelStep(1.5);
+            expect(store.channelStep).toBe(1);
+
+            store.setChannelStep(13);
+            expect(store.channelStep).toBe(1);
         });
     });
 
