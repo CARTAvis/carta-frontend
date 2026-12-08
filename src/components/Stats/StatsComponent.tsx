@@ -243,8 +243,10 @@ export class StatsComponent extends React.Component<WidgetProps> {
 
     private getTableRows = (): StatsTableRow[] => {
         const rows: StatsTableRow[] = [];
+        // Read once: exportData calls this outside a reaction, where the computed is not cached.
+        const enabledStatistics = new Set(AppStore.Instance.preferenceStore.statistics);
         STATISTICS_NAME_MAP.forEach((name, type) => {
-            if (!AppStore.Instance.preferenceStore.statistics.includes(type)) {
+            if (!enabledStatistics.has(type)) {
                 return;
             }
             const value = this.getTableValue(type);
