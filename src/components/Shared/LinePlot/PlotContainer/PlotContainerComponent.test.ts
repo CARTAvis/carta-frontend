@@ -88,6 +88,29 @@ test("[unit] PlotContainerComponent removes overlapping WCS labels after the axe
     expect(topScale.ticks.map(tick => tick.value)).toEqual([10, 130]);
 });
 
+test("[unit] PlotContainerComponent keeps WCS labels a fifth of their width apart", () => {
+    const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "-21:57:56.95"});
+    const [layoutPlugin] = component.render().props.plugins;
+    const ctx = document.createElement("canvas").getContext("2d");
+    rs.spyOn(ctx, "measureText").mockReturnValue({width: 70} as TextMetrics);
+
+    // 7 px between 70 px labels: they no longer overlap, but they read as one string.
+    const closeTicks = {
+        ticks: [0, 77, 154, 231, 308].map(value => ({value, label: "-21:57:56.95"})),
+        getPixelForValue: (value: number) => value
+    };
+    layoutPlugin.afterLayout({ctx, options: {font: {}}, scales: {"x-secondary": closeTicks}} as unknown as Chart);
+    expect(closeTicks.ticks.map(tick => tick.value)).toEqual([0, 154, 308]);
+
+    // 14 px, a fifth of the label width, is enough.
+    const spacedTicks = {
+        ticks: [0, 84, 168].map(value => ({value, label: "-21:57:56.95"})),
+        getPixelForValue: (value: number) => value
+    };
+    layoutPlugin.afterLayout({ctx, options: {font: {}}, scales: {"x-secondary": spacedTicks}} as unknown as Chart);
+    expect(spacedTicks.ticks.map(tick => tick.value)).toEqual([0, 84, 168]);
+});
+
 test("[unit] PlotContainerComponent uses a uniform stride when only some WCS labels vary in width", () => {
     const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "10:00:00.0"});
     const [layoutPlugin] = component.render().props.plugins;

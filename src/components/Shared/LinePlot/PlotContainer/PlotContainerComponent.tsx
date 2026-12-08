@@ -239,6 +239,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         return ctx.measureText(String(label)).width;
     }
 
+    private static readonly TopAxisLabelGapFraction = 0.2;
+
     private skipOverlappingTopAxisTicks = (chart: Chart) => {
         const axis = chart.scales?.["x-secondary"];
         if (!axis?.ticks || axis.ticks.length < 2 || !chart.ctx) {
@@ -246,8 +248,9 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         }
 
         // Runs after the axes are fitted, so the tick positions are final. Pick the smallest uniform
-        // stride anchored on the rightmost tick so labels keep at least autoSkipPadding (3 px)
-        // between neighbours without leaving uneven gaps.
+        // stride anchored on the rightmost tick that leaves a clear gap between neighbouring labels:
+        // a fifth of the wider label's width, and at least autoSkipPadding (3 px). A gap of only a
+        // few pixels makes the WCS labels read as one string.
         const {ctx} = chart;
         const tickOptions = (axis.options as {ticks?: {font?: Partial<FontSpec>; autoSkipPadding?: number}} | undefined)?.ticks;
         const tickFont = typeof tickOptions?.font === "object" && tickOptions.font !== null ? tickOptions.font : undefined;
@@ -268,7 +271,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             let hasOverlap = false;
             for (let i = n - 1; i - step >= 0; i -= step) {
                 const gap = Math.abs(centers[i] - centers[i - step]) - halfWidths[i] - halfWidths[i - step];
-                if (gap < minimumGap) {
+                const requiredGap = Math.max(minimumGap, 2 * Math.max(halfWidths[i], halfWidths[i - step]) * PlotContainerComponent.TopAxisLabelGapFraction);
+                if (gap < requiredGap) {
                     hasOverlap = true;
                     break;
                 }
