@@ -831,7 +831,8 @@ export class SpectralProfileSelectionStore {
             disabledSelections.forEach(type => this.widgetStore.removeProfileColor(type));
         }
         if (this.activeProfileCategory === MultiProfileCategory.STATISTIC && !remainingSelections.length) {
-            this.assignColor(CARTA.StatsType.Mean);
+            // Mean is the only profile again, so it takes the primary color as when entering the statistic mode.
+            this.widgetStore.setProfileColor(CARTA.StatsType.Mean, this.widgetStore.primaryLineColor);
         }
     };
 

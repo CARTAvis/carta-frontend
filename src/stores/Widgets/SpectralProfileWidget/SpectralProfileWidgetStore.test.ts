@@ -122,6 +122,21 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         expect(widgetStore.getProfileColor(CARTA.StatsType.Mean)).toBeDefined();
     });
 
+    test("gives the Mean fallback the primary line color", () => {
+        const {widgetStore} = createWidgetStore(false);
+        const selection = widgetStore.profileSelectionStore;
+        widgetStore.setProfileColor(SpectralProfileWidgetStore.PRIMARY_LINE_KEY, "#ff0000");
+        runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median]));
+        selection.selectStatSingleMode(CARTA.StatsType.Median);
+        selection.setActiveProfileCategory(MultiProfileCategory.STATISTIC);
+        expect(widgetStore.getProfileColor(CARTA.StatsType.Median)).toBe("#ff0000");
+
+        runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.STATISTICS));
+
+        expect(selection.selectedStatsTypes).toEqual([CARTA.StatsType.Mean]);
+        expect(widgetStore.getProfileColor(CARTA.StatsType.Mean)).toBe("#ff0000");
+    });
+
     test("keeps multi-selected statistics in menu order", () => {
         const {widgetStore} = createWidgetStore(false);
         const selection = widgetStore.profileSelectionStore;
