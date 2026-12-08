@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">rejectOutOfRangeLatitude | API | CARTA Frontend Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://cartavis.org/carta-frontend/api/next/utilities/function/rejectOutOfRangeLatitude"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="rejectOutOfRangeLatitude | API | CARTA Frontend Documentation"><link data-rh="true" rel="icon" href="/carta-frontend/img/carta_icon_128px.png"><link data-rh="true" rel="canonical" href="https://cartavis.org/carta-frontend/api/next/utilities/function/rejectOutOfRangeLatitude"><link data-rh="true" rel="alternate" href="https://cartavis.org/carta-frontend/api/next/utilities/function/rejectOutOfRangeLatitude" hreflang="en"><link data-rh="true" rel="alternate" href="https://cartavis.org/carta-frontend/api/next/utilities/function/rejectOutOfRangeLatitude" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[]}</script><link rel="stylesheet" href="/carta-frontend/assets/css/styles.fffda85c.css">
-<script src="/carta-frontend/assets/js/runtime~main.db17e1d7.js" defer="defer"></script>
-<script src="/carta-frontend/assets/js/main.9b8d8310.js" defer="defer"></script>
+<script src="/carta-frontend/assets/js/runtime~main.938f3a47.js" defer="defer"></script>
+<script src="/carta-frontend/assets/js/main.26289569.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -18,7 +18,7 @@
 <p>Longitude needs no equivalent: AST&#x27;s sky-to-pixel transform is trigonometric and so already
 periodic in 360 degrees, and 375 lands on exactly the same pixel as 15. Latitude gets no such
 treatment. Past the near pole the projection keeps evaluating and returns a finite but wrong
-pixel, and on the far hemisphere it returns AST__BAD, which reaches the render path as
+pixel, and on the far hemisphere it returns AST<!-- -->__BAD, which reaches the render path as
 -Infinity and drags the whole catalog&#x27;s bounding box with it -- <code>minMaxArray</code> skips NaN but not
 infinities. NaN is the state that pipeline already handles, so a row beyond the pole is dropped
 exactly as an unparseable one is.</p>
