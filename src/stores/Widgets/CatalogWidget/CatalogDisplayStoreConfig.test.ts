@@ -3,7 +3,8 @@ import {rs} from "@rstest/core";
 rs.mock("services/CatalogWebGLService", () => ({
     CatalogWebGLService: {
         Instance: {
-            updateDataTexture: rs.fn()
+            updateDataTexture: rs.fn(),
+            clearDataTexture: rs.fn()
         }
     }
 }));

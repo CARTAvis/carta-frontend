@@ -389,10 +389,12 @@ export class CatalogDisplayStore {
 
         this.disposers.push(
             reaction(
-                () => this.sizeArray(),
+                () => this.majorSizeTextureData,
                 size => {
                     if (size.length) {
                         CatalogWebGLService.Instance.updateDataTexture(this.catalogFileId, size, CatalogTextureType.Size);
+                    } else {
+                        CatalogWebGLService.Instance.clearDataTexture(this.catalogFileId, CatalogTextureType.Size);
                     }
                 }
             )
@@ -446,10 +448,12 @@ export class CatalogDisplayStore {
 
         this.disposers.push(
             reaction(
-                () => this.sizeMinorArray(),
+                () => this.minorSizeTextureData,
                 size => {
                     if (size.length) {
                         CatalogWebGLService.Instance.updateDataTexture(this.catalogFileId, size, CatalogTextureType.SizeMinor);
+                    } else {
+                        CatalogWebGLService.Instance.clearDataTexture(this.catalogFileId, CatalogTextureType.SizeMinor);
                     }
                 }
             )
@@ -1669,16 +1673,28 @@ export class CatalogDisplayStore {
     }
 
     sizeArray(): Float32Array {
+        return this.majorSizeTextureData.slice();
+    }
+
+    sizeMinorArray(): Float32Array {
+        return this.minorSizeTextureData.slice();
+    }
+
+    @computed private get majorSizeTextureData(): Float32Array {
         const column = this.sizeMapData;
-        if (!this.isSizeMapDisabled && column?.length && this.sizeColumnMin.clipd !== undefined && this.sizeColumnMax.clipd !== undefined) {
+        const isAngular = this.catalogDisplayMode === CatalogDisplayMode.WORLD;
+        const dataMin = this.sizeColumnMin.clipd;
+        const dataMax = this.sizeColumnMax.clipd;
+        // Angular mapping uses the column values directly and ignores the clip bounds.
+        if (!this.isSizeMapDisabled && column?.length && (isAngular || (dataMin !== undefined && dataMax !== undefined))) {
             const pointSize = this.pointSizebyType;
             const min = (this.isImagePixelSize ? 0 : this.isSizeAreaMode ? this.shapeSettings?.areaBase : this.shapeSettings?.diameterBase) ?? NaN;
-            const sizeMapType = this.catalogDisplayMode === CatalogDisplayMode.WORLD ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
+            const sizeMapType = isAngular ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
 
             return CARTACompute.CalculateCatalogSize(
                 column,
-                this.sizeColumnMin.clipd,
-                this.sizeColumnMax.clipd,
+                dataMin ?? 0,
+                dataMax ?? 0,
                 pointSize.min + min,
                 pointSize.max + min,
                 this.sizeScalingType,
@@ -1691,17 +1707,20 @@ export class CatalogDisplayStore {
         return new Float32Array(0);
     }
 
-    sizeMinorArray(): Float32Array {
+    @computed private get minorSizeTextureData(): Float32Array {
         const column = this.sizeMinorMapData;
-        if (!this.isSizeMinorMapDisabled && column?.length && this.sizeMinorColumnMin.clipd !== undefined && this.sizeMinorColumnMax.clipd !== undefined) {
+        const isAngular = this.catalogDisplayMode === CatalogDisplayMode.WORLD;
+        const dataMin = this.sizeMinorColumnMin.clipd;
+        const dataMax = this.sizeMinorColumnMax.clipd;
+        if (!this.isSizeMinorMapDisabled && column?.length && (isAngular || (dataMin !== undefined && dataMax !== undefined))) {
             const pointSize = this.minorPointSizebyType;
             const min = (this.isImagePixelSize ? 0 : this.isSizeAreaMode ? this.shapeSettings?.areaBase : this.shapeSettings?.diameterBase) ?? NaN;
-            const sizeMapType = this.catalogDisplayMode === CatalogDisplayMode.WORLD ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeMinorAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
+            const sizeMapType = isAngular ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeMinorAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
 
             return CARTACompute.CalculateCatalogSize(
                 column,
-                this.sizeMinorColumnMin.clipd,
-                this.sizeMinorColumnMax.clipd,
+                dataMin ?? 0,
+                dataMax ?? 0,
                 pointSize.min + min,
                 pointSize.max + min,
                 this.sizeMinorScalingType,
@@ -1724,6 +1743,56 @@ export class CatalogDisplayStore {
      */
     @computed get isSourceSizeDefined(): boolean {
         return this.catalogDisplayMode !== CatalogDisplayMode.WORLD || !this.isSizeMapDisabled;
+    }
+
+    private static tuneAngularSizeForShader(size: number, shape: CatalogOverlayShape): number {
+        switch (shape) {
+            case CatalogOverlayShape.BOX_LINED:
+            case CatalogOverlayShape.X_FILLED:
+            case CatalogOverlayShape.X_LINED:
+                return Math.fround(size / 0.70710678118);
+            case CatalogOverlayShape.TRIANGLE_LINED_UP:
+            case CatalogOverlayShape.TRIANGLE_LINED_DOWN:
+                return Math.fround(size / 0.86602540378);
+            case CatalogOverlayShape.ELLIPSE_LINED:
+                return Math.fround(size * 2.0);
+            default:
+                return Math.fround(size);
+        }
+    }
+
+    /**
+     * Predicate returning whether the catalog source at the given index is plotted on the image,
+     * or undefined when every source is plotted. In angular size mode, sources with non-finite
+     * sizes after conversion to pixels, shader shape tuning, and zoom scaling are omitted.
+     * Ellipses also check their mapped minor size.
+     */
+    public getPlottedSourcePredicate(zoomLevelY?: number): ((index: number) => boolean) | undefined {
+        if (!this.isSourceSizeDefined) {
+            return () => false;
+        }
+        if (this.catalogDisplayMode !== CatalogDisplayMode.WORLD) {
+            return undefined;
+        }
+        const majorData = this.majorSizeTextureData;
+        const minorData = !this.isSizeMinorMapDisabled && this.catalogShape === CatalogOverlayShape.ELLIPSE_LINED ? this.minorSizeTextureData : undefined;
+        let resolvedZoomY = zoomLevelY;
+        if (resolvedZoomY === undefined) {
+            const frame = CatalogStore.Instance.frameOf(this.catalogFileId);
+            resolvedZoomY = (frame?.spatialReference ?? frame)?.effectiveZoomLevel?.y ?? 1;
+        }
+        const effectiveZoomY = Math.fround(resolvedZoomY);
+        const shape = this.catalogShape;
+        const isFiniteRenderedSize = (value: number) => Number.isFinite(Math.fround(CatalogDisplayStore.tuneAngularSizeForShader(value, shape) * effectiveZoomY));
+        return (index: number) => {
+            if (!isFiniteRenderedSize(majorData[index])) {
+                return false;
+            }
+            if (minorData && !isFiniteRenderedSize(minorData[index])) {
+                return false;
+            }
+            return true;
+        };
     }
 
     @computed get isSizeMinorMapDisabled(): boolean {

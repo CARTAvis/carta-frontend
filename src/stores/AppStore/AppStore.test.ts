@@ -1,11 +1,11 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
-import {runInAction} from "mobx";
+import {observable, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, CatalogUpdateMode, ImageType, WorkspaceItemKind} from "enums";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
-import {CatalogAxisEligibility, ProtobufProcessing} from "utilities";
+import {CatalogAxisEligibility, isScriptingMap, ProtobufProcessing, ScriptingMapKeyCollisionError} from "utilities";
 
 describe("AppStore.handleCatalogFilterStream", () => {
     const appStore = AppStore.Instance;
@@ -623,5 +623,65 @@ describe("AppStore.saveWorkspace", () => {
 describe("scaleZoomForImageRatio", () => {
     test("preserves independent axis zoom while scaling for image export", () => {
         expect(scaleZoomForImageRatio({effectiveZoomLevel: {x: 2, y: 4}, isAxisZoomable: true, zoomLevel: 4} as any, 2)).toEqual({x: 4, y: 8});
+    });
+});
+
+describe("AppStore.fetchParameter", () => {
+    test("converts a native Map into a marked scripting map object", () => {
+        const result = AppStore.Instance.fetchParameter(
+            new Map<number, {id: number}>([
+                [1, {id: 1}],
+                [2, {id: 2}]
+            ])
+        );
+
+        expect(result).toEqual({"1": {id: 1}, "2": {id: 2}});
+        expect(isScriptingMap(result)).toBe(true);
+    });
+
+    test("reports duplicate JSON keys when converting a native Map", () => {
+        const collidingMap = new Map<number | string, string>([
+            [1, "number"],
+            ["1", "string"]
+        ]);
+
+        expect(() => AppStore.Instance.fetchParameter(collidingMap)).toThrow(ScriptingMapKeyCollisionError);
+        expect(() => AppStore.Instance.fetchParameter(collidingMap)).toThrow('Scripting response map contains duplicate JSON key "1"');
+    });
+
+    test("returns ObservableMap and non-Map values unchanged", () => {
+        const observableMap = observable.map([[1, "a"]]);
+        const plainObject = {a: 1};
+
+        expect(AppStore.Instance.fetchParameter(observableMap)).toBe(observableMap);
+        expect(AppStore.Instance.fetchParameter(plainObject)).toBe(plainObject);
+    });
+});
+
+describe("AppStore.updateView", () => {
+    const appStore = AppStore.Instance;
+    const tiles = [{x: 0, y: 0, layer: 0}] as any[];
+    const updateView = (fileId: number) => (appStore as any).updateView(tiles, fileId, 0, 0, {x: 0, y: 0}, "");
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("requests the tiles of an open image", () => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue({} as any);
+        const requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
+
+        updateView(3);
+
+        expect(requestTiles).toHaveBeenCalledWith(tiles, 3, 0, 0, {x: 0, y: 0}, expect.any(Number));
+    });
+
+    test("does not request tiles for an image that is closed", () => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue(undefined);
+        const requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
+
+        updateView(3);
+
+        expect(requestTiles).not.toHaveBeenCalled();
     });
 });
