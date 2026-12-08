@@ -85,7 +85,7 @@ export interface RegionTransformSource {
 export function getTransformedAnnulusProperties(region: RegionTransformSource, spatialTransformAST: AST.Mapping, isForward = false): {controlPoints: Point2D[]; rotation: number} | null {
     const innerSize = region.innerSize ?? region.controlPoints[2];
     const innerRatio = innerSize ? innerSize.x / region.size.x : NaN;
-    if (!(innerRatio > 0 && innerRatio < 1)) {
+    if (!(region.size.x > 0 && region.size.y > 0) || !(innerRatio > 0 && innerRatio < 1)) {
         return null;
     }
 

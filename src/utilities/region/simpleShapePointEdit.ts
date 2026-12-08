@@ -312,7 +312,7 @@ function getSimpleShapeBounds(regionType: CARTA.RegionType, size: Point2D): Simp
 
 function moveSimpleShapeBounds(bounds: SimpleShapeBounds, delta: Point2D, selectedPointIndex: number): SimpleShapeBounds | null {
     const anchor = getSimpleShapeAnchorName(selectedPointIndex);
-    if (!anchor || anchor === "rotator") {
+    if (!anchor || anchor === "rotator" || anchor === "inner-radius") {
         return null;
     }
 

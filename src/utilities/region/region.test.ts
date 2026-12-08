@@ -108,6 +108,12 @@ describe("region transform utilities", () => {
         expect(getTransformedAnnulusProperties(region, mapping)).toBeNull();
     });
 
+    test("annulus mappings reject negative outer and inner sizes", () => {
+        const region = MakeRegion({regionType: CARTA.RegionType.ANNULUS, center: {x: 20, y: 20}, size: {x: -6, y: -4}, innerSize: {x: -3, y: -2}});
+        MockedTransformPoint.mockImplementation((_mapping, point) => ({...point}));
+        expect(getTransformedAnnulusProperties(region, {} as any)).toBeNull();
+    });
+
     test("treats ANNCOMPASS as a center-plus-size region when transforming", () => {
         const result = getTransformedRegionProperties(
             {
