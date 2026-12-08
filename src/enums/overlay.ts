@@ -52,3 +52,31 @@ export enum BeamOverlayMode {
     BottomLeft = "bottom-left",
     AllPanels = "all-panels"
 }
+
+export enum OverlayCorner {
+    BottomRight = "bottom-right",
+    BottomLeft = "bottom-left",
+    TopRight = "top-right",
+    TopLeft = "top-left"
+}
+
+export enum ScaleBarLengthMode {
+    Auto = "auto",
+    Fixed = "fixed"
+}
+
+export enum ScaleBarUnit {
+    Milliarcsec = "mas",
+    Arcsec = "arcsec",
+    Arcmin = "arcmin",
+    Degree = "deg",
+    AU = "au",
+    Parsec = "pc",
+    Kiloparsec = "kpc"
+}
+
+export enum DistanceUnit {
+    Parsec = "pc",
+    Kiloparsec = "kpc",
+    Megaparsec = "Mpc"
+}
