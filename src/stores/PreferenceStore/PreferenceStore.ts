@@ -707,10 +707,17 @@ export class PreferenceStore {
         this.setPreference(PreferenceKeys.STATISTICS, statistics);
     };
 
+    @computed get isSelectingAllExtraStatistics(): boolean {
+        return EXTRA_STATISTICS_TYPES.every(type => this.statistics.includes(type));
+    }
+
+    @computed get isSelectingIndeterminateExtraStatistics(): boolean {
+        return !this.isSelectingAllExtraStatistics && EXTRA_STATISTICS_TYPES.some(type => this.statistics.includes(type));
+    }
+
     @action toggleAllExtraStatistics = () => {
-        const shouldSelectAll = !EXTRA_STATISTICS_TYPES.every(type => this.statistics.includes(type));
         const statistics = this.statistics.filter(type => !EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType));
-        this.setPreference(PreferenceKeys.STATISTICS, shouldSelectAll ? [...statistics, ...EXTRA_STATISTICS_TYPES] : statistics);
+        this.setPreference(PreferenceKeys.STATISTICS, this.isSelectingAllExtraStatistics ? statistics : [...statistics, ...EXTRA_STATISTICS_TYPES]);
     };
 
     // getters for telemetry

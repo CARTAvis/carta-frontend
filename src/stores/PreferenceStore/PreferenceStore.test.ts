@@ -41,6 +41,16 @@ describe("PreferenceStore statistics", () => {
         expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, DEFAULT_STATS_DISPLAY_TYPES);
     });
 
+    test.each([
+        {selection: [], isAll: false, isIndeterminate: false},
+        {selection: [CARTA.StatsType.Q1], isAll: false, isIndeterminate: true},
+        {selection: EXTRA_STATISTICS_TYPES, isAll: true, isIndeterminate: false}
+    ])("reports the select-all state for $selection", ({selection, isAll, isIndeterminate}) => {
+        runInAction(() => preferenceStore.preferences.set(PreferenceKeys.STATISTICS, selection));
+        expect(preferenceStore.isSelectingAllExtraStatistics).toBe(isAll);
+        expect(preferenceStore.isSelectingIndeterminateExtraStatistics).toBe(isIndeterminate);
+    });
+
     test("resets extra statistics and clears the saved preference", () => {
         const clear = rs.spyOn(ApiService.Instance, "clearPreferences").mockResolvedValue(true);
         runInAction(() => preferenceStore.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Q1]));

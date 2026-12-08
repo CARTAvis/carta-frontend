@@ -996,8 +996,8 @@ export class PreferenceDialogComponent extends React.Component {
                 <Checkbox
                     className="statistics-checkbox"
                     label="Select all"
-                    checked={EXTRA_STATISTICS_TYPES.every(type => preference.statistics.includes(type))}
-                    indeterminate={EXTRA_STATISTICS_TYPES.some(type => preference.statistics.includes(type)) && !EXTRA_STATISTICS_TYPES.every(type => preference.statistics.includes(type))}
+                    checked={preference.isSelectingAllExtraStatistics}
+                    indeterminate={preference.isSelectingIndeterminateExtraStatistics}
                     onChange={preference.toggleAllExtraStatistics}
                 />
                 <div className="statistics-list">
