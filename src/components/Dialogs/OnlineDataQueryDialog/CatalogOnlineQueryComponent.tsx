@@ -65,9 +65,12 @@ export class CatalogQueryComponent extends React.Component {
             } else {
                 return `Found ${this.resultSize} object(s)`;
             }
+        } else if (configStore.isObjectSearchDisabled) {
+            // The name is cleared when the center is set in another way, so a lookup result no longer applies
+            return undefined;
         } else if (this.objectSize === 0) {
             return `Object ${configStore.objectName} not found`;
-        } else if (this.isObjectOutsideImage && !configStore.isObjectSearchDisabled) {
+        } else if (this.isObjectOutsideImage) {
             return `${configStore.objectName} is outside the image projection. The center coordinates are not changed.`;
         } else if (this.objectSize && this.objectSize >= 1) {
             return `Updated Center Coordinates according ${configStore.objectName}`;

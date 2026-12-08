@@ -196,12 +196,12 @@ Module.transformPointArrays = function (wcsInfo: number, xIn: Float64Array, yIn:
     Module.HEAPF64.set(yIn, yInPtr / 8);
 
     // Perform the AST transform
-    Module.transform(wcsInfo, N, xInPtr, yInPtr, forward, xOutPtr, yOutPtr);
+    const status = Module.transform(wcsInfo, N, xInPtr, yInPtr, forward, xOutPtr, yOutPtr);
 
-    // Copy result out to an object
+    // Copy result out to an object. A failed transform leaves the new output buffers unset, so it gives NaN.
     const xOut = new Float64Array(Module.HEAPF64.buffer, xOutPtr, N);
     const yOut = new Float64Array(Module.HEAPF64.buffer, yOutPtr, N);
-    const result = {x: xOut.slice(0), y: yOut.slice(0)};
+    const result = status === 0 ? {x: xOut.slice(0), y: yOut.slice(0)} : {x: new Float64Array(N).fill(NaN), y: new Float64Array(N).fill(NaN)};
 
     // Free WASM memory
     Module._free(xInPtr);
@@ -229,10 +229,13 @@ Module.transform3DPointArrays = function (wcsInfo: number, xIn: Float64Array, yI
     Module.HEAPF64.set(zIn, zInPtr / 8);
 
     // Perform the AST transform
-    Module.transform3DArray(wcsInfo, N, inPtr, forward, outPtr);
+    const status = Module.transform3DArray(wcsInfo, N, inPtr, forward, outPtr);
 
-    // Copy result out to an object
+    // Copy result out to an object. A failed transform leaves the new output buffer unset, so it gives NaN.
     const out = new Float64Array(Module.HEAPF64.buffer, outPtr, N * 3);
+    if (status !== 0) {
+        out.fill(NaN);
+    }
     const result = {x: out.slice(0, N), y: out.slice(N, 2 * N), z: out.slice(2 * N, 3 * N)};
 
     // Free WASM memory
@@ -305,9 +308,10 @@ Module.transformPoint = function (transformFrameSet: number, xIn: number, yIn: n
 
 Module.transform3DPoint = function (transformFrameSet: number, xIn: number, yIn: number, zIn: number, forward: boolean = true) {
     const outPtr = Module._malloc(24);
-    Module.transform3D(transformFrameSet, xIn, yIn, zIn, forward, outPtr);
+    const status = Module.transform3D(transformFrameSet, xIn, yIn, zIn, forward, outPtr);
     const out = new Float64Array(Module.HEAPF64.buffer, outPtr, 3);
-    const res = {x: out[0], y: out[1], z: out[2]};
+    // A failed transform leaves the new output buffer unset
+    const res = status === 0 ? {x: out[0], y: out[1], z: out[2]} : {x: NaN, y: NaN, z: NaN};
     Module._free(outPtr);
     return res;
 };

@@ -325,6 +325,7 @@ describe("CatalogQueryComponent object resolution", () => {
 
         component.handleObjectUpdate();
         await new Promise(resolve => setTimeout(resolve, 0));
+        expect(component.resultInfo).toBe("M31 is outside the image projection. The center coordinates are not changed.");
         MOCK_CONFIG_STORE.objectName = "";
         MOCK_CONFIG_STORE.isObjectSearchDisabled = true;
 
@@ -341,5 +342,24 @@ describe("CatalogQueryComponent object resolution", () => {
         await new Promise(resolve => setTimeout(resolve, 0));
 
         expect(component.resultInfo).toBe("M31 is outside the image projection. The center coordinates are not changed.");
+    });
+
+    test.each([
+        ["not found", {status: 200, data: {metadata: [], data: []}}, undefined],
+        ["found", simbadResponse, {x: 1, y: 2}]
+    ])("drops the result of a lookup whose object was %s when the object name is cleared", async (_description, response, pixel) => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(response);
+        if (pixel) {
+            MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(pixel);
+        }
+        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(component.resultInfo).toBeDefined();
+        MOCK_CONFIG_STORE.objectName = "";
+        MOCK_CONFIG_STORE.isObjectSearchDisabled = true;
+
+        expect(component.resultInfo).toBeUndefined();
     });
 });
