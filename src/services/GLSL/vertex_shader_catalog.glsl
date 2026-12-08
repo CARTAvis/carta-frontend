@@ -23,6 +23,7 @@ uniform bool uAreaMode;
 uniform bool uShowSelectedSource;
 uniform bool uSizeMinorMapEnabled;
 uniform bool uIsImagePixelSize;
+uniform bool uIsAngularSizeMode;
 uniform bool uAreaModeMinor;
 uniform bool uCmapEnabled;
 uniform bool uOmapEnabled;
@@ -97,6 +98,7 @@ void main() {
     }
 
     float point_size = 0.0;
+    bool hideSource = false;
 
     v_colour = uPointColor;
     v_orientation = 0.0;
@@ -128,10 +130,12 @@ void main() {
         float size = sizeMajor.x;
         if (uIsImagePixelSize) {
             size = tuneSize(size) * uZoomLevel.y;
-        } 
+        }
 
-        if(!isNaN(size)) {
+        if (!isNaN(size)) {
             v_pointSize = size;
+        } else if (uIsAngularSizeMode) {
+            hideSource = true;
         }
     }
 
@@ -151,17 +155,30 @@ void main() {
 
     if (uSizeMinorMapEnabled) {
         vec4 sizeMinor = getValueByIndexFromTexture(uSizeMinorTexture, dataPointIndex);
-        v_minorSize = sizeMinor.x;
+        float minorSize = sizeMinor.x;
         if (uIsImagePixelSize) {
-            v_minorSize = tuneSize(v_minorSize) * uZoomLevel.y;
-        } 
+            minorSize = tuneSize(minorSize) * uZoomLevel.y;
+        }
 
-        if (uAreaModeMinor) {
-            v_minorSize = getSquareSideByArea(v_pointSize, v_minorSize);
+        if (uIsAngularSizeMode && isNaN(minorSize)) {
+            hideSource = true;
+        } else {
+            v_minorSize = minorSize;
+            if (uAreaModeMinor) {
+                v_minorSize = getSquareSideByArea(v_pointSize, v_minorSize);
+            }
+            if (v_pointSize < v_minorSize) {
+                point_size = v_minorSize + v_featherWidth;
+            }
         }
-        if (v_pointSize < v_minorSize) {
-            point_size = v_minorSize + v_featherWidth;
-        }
+    }
+
+    if (hideSource) {
+        v_pointSize = 0.0;
+        v_minorSize = -1.0;
+        v_pointCoord = vec2(0.5);
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        return;
     }
 
     if (uShapeType == ELLIPSE_LINED) {

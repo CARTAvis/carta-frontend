@@ -12,7 +12,15 @@ rs.mock("components/Shared", () => ({
 rs.mock("services", () => ({CatalogApiService: {Instance: {benchmarkMirror: rs.fn(), getSimbadCatalog: rs.fn()}}}));
 
 const {MOCK_CONFIG_STORE, MOCK_MIRROR_SITES, MOCK_ACTIVE_MIRRORS, MOCK_MIRROR_STORE} = rs.hoisted(() => {
-    const configStore = {catalogDB: "SIMBAD", objectName: "M31", setCatalogDB: rs.fn(), setObjectQueryStatus: rs.fn()};
+    const configStore = {
+        catalogDB: "SIMBAD",
+        objectName: "M31",
+        setCatalogDB: rs.fn(),
+        setObjectQueryStatus: rs.fn(),
+        isObjectSearchDisabled: false,
+        convertToPixel: rs.fn(),
+        updateCenterPixelCoord: rs.fn()
+    };
     const mirrorSites: Partial<Record<CatalogDatabase, string[]>> = {};
     const activeMirrors: Partial<Record<CatalogDatabase, string>> = {};
     const mirrorStore = {
@@ -68,6 +76,8 @@ interface TestableCatalogQueryComponent {
     getMirrorBenchmarkKey: (database: CatalogDatabase, site: string) => string;
     handleDatabaseSelect: (database: CatalogDatabase) => void;
     handleObjectUpdate: () => void;
+    objectSize: number | undefined;
+    resultInfo: string | undefined;
     handleMirrorSelect: (database: CatalogDatabase, mirror: string) => void;
     handleMirrorToggle: (database: CatalogDatabase, mirror: string) => void;
     runMirrorBenchmark: () => Promise<void>;
@@ -269,5 +279,108 @@ describe("CatalogQueryComponent result size", () => {
 
         component.componentDidMount();
         expect(resetResultSize).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("CatalogQueryComponent object resolution", () => {
+    // SIMBAD gives the matched object as a row, with its position in the "ra" and "dec" columns
+    const simbadResponse = {status: 200, data: {metadata: [{name: "main_id"}, {name: "ra"}, {name: "dec"}], data: [["M 31", 10.68, 41.27]]}};
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        MOCK_CONFIG_STORE.objectName = "M31";
+        MOCK_CONFIG_STORE.isObjectSearchDisabled = false;
+    });
+
+    test("keeps the search center and reports a failure when the object is outside the image projection", async () => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(simbadResponse);
+        MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(null);
+        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        expect(MOCK_CONFIG_STORE.convertToPixel).toHaveBeenCalledWith({x: 10.68, y: 41.27});
+        expect(MOCK_CONFIG_STORE.updateCenterPixelCoord).not.toHaveBeenCalled();
+        expect(component.objectSize).not.toBe(1);
+        expect(component.resultInfo).toBe("M31 is outside the image projection. The center coordinates are not changed.");
+    });
+
+    test("updates the search center when the object is inside the image projection", async () => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(simbadResponse);
+        MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce({x: 1, y: 2});
+        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        expect(MOCK_CONFIG_STORE.updateCenterPixelCoord).toHaveBeenCalledWith({x: 1, y: 2});
+        expect(component.objectSize).toBe(1);
+        expect(component.resultInfo).toBe("Updated Center Coordinates according M31");
+    });
+
+    test("clears the failure of an earlier lookup when a new lookup updates the center", async () => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(simbadResponse).mockResolvedValueOnce(simbadResponse);
+        MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(null).mockReturnValueOnce({x: 1, y: 2});
+        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        expect(component.resultInfo).toBe("Updated Center Coordinates according M31");
+    });
+
+    test("drops the failure when the object name is cleared, as when the center is reset", async () => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(simbadResponse);
+        MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(null);
+        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(component.resultInfo).toBe("M31 is outside the image projection. The center coordinates are not changed.");
+        MOCK_CONFIG_STORE.objectName = "";
+        MOCK_CONFIG_STORE.isObjectSearchDisabled = true;
+
+        expect(component.resultInfo).toBeUndefined();
+    });
+
+    test("shows the failure even after an earlier catalog query found sources", async () => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(simbadResponse);
+        MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(null);
+        // The lookup clears the result size of the earlier query through the store
+        const queryStore = CatalogOnlineQueryStore.Instance as unknown as {resultSize?: number; resetResultSize: Mock};
+        queryStore.resultSize = 15;
+        queryStore.resetResultSize.mockImplementationOnce(() => delete queryStore.resultSize);
+        try {
+            const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+
+            component.handleObjectUpdate();
+            await new Promise(resolve => setTimeout(resolve, 0));
+
+            expect(component.resultInfo).toBe("M31 is outside the image projection. The center coordinates are not changed.");
+        } finally {
+            delete queryStore.resultSize;
+        }
+    });
+
+    test.each([
+        ["not found", {status: 200, data: {metadata: [], data: []}}, undefined],
+        ["found", simbadResponse, {x: 1, y: 2}]
+    ])("drops the result of a lookup whose object was %s when the object name is cleared", async (_description, response, pixel) => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(response);
+        if (pixel) {
+            MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(pixel);
+        }
+        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(component.resultInfo).toBeDefined();
+        MOCK_CONFIG_STORE.objectName = "";
+        MOCK_CONFIG_STORE.isObjectSearchDisabled = true;
+
+        expect(component.resultInfo).toBeUndefined();
     });
 });

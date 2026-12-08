@@ -68,7 +68,9 @@ import {
     getTransformedChannel,
     getTransformedRegionProperties,
     getUnformattedWCSPoint,
+    getValidFormattedWCSPoint,
     getValueFromArcsecString,
+    isAstBad,
     isAstBadPoint,
     isRestFrameSpectralType,
     isUniformlySpaced,
@@ -1515,10 +1517,7 @@ export class FrameStore {
             if (isAstGridVisible !== overlaySettings.grid.isVisible) {
                 overlaySettings.grid.setVisible(isAstGridVisible);
             }
-            const isAstLabelsVisible = preferenceStore.isAstLabelsVisible;
-            if (isAstLabelsVisible !== overlaySettings.labels.isVisible) {
-                overlaySettings.labels.setVisible(isAstLabelsVisible);
-            }
+            overlaySettings.applyLabelsPreference();
             const isColorbarVisible = preferenceStore.isColorbarVisible;
             if (isColorbarVisible !== overlaySettings.colorbar.isVisible) {
                 overlaySettings.colorbar.setVisible(isColorbarVisible);
@@ -2484,10 +2483,11 @@ export class FrameStore {
      * Note: This function is used by carta-python and must not be removed.
      *
      * @param wcsList - An array of positions in WCS coordinates.
-     * @returns An array of corresponding positions in image coordinates.
+     * @returns An array of corresponding positions in image coordinates, one for each position. A position that cannot
+     * be converted, such as one outside the projection, has NaN for x and y.
      */
     getImagePosFromWCS = (wcsList: WCSPoint2D[]): Point2D[] => {
-        return wcsList.map(wcs => getPixelValueFromWCS(this.wcsInfoForTransformation, wcs)).filter((point): point is Point2D => point !== null);
+        return wcsList.map(wcs => getPixelValueFromWCS(this.wcsInfoForTransformation, wcs) ?? {x: NaN, y: NaN});
     };
 
     /**
@@ -2495,10 +2495,12 @@ export class FrameStore {
      * Note: This function is used by carta-python and must not be removed.
      *
      * @param posList - An array of positions in image coordinates.
-     * @returns An array of corresponding positions in WCS coordinates.
+     * @returns An array of corresponding positions in WCS coordinates, one for each position. A position that cannot
+     * be converted, such as a pixel outside the sky of an all-sky image, a pixel that is not finite, or a pixel whose
+     * world coordinate overflows, has null for x and y.
      */
-    getWCSFromImagePos = (posList: Point2D[]): WCSPoint2D[] => {
-        return posList.map(p => getFormattedWCSPoint(this.wcsInfoForTransformation, p)).filter((point): point is WCSPoint2D => point !== null);
+    getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | {x: null; y: null})[] => {
+        return posList.map(p => getValidFormattedWCSPoint(this.wcsInfoForTransformation, p) ?? {x: null, y: null});
     };
 
     public getRegion = (regionId: number): RegionStore | undefined => {
@@ -2889,7 +2891,8 @@ export class FrameStore {
      * @returns - true if offset center is setted succesfully
      */
     @action setOffsetCenter = (x: number, y: number, shouldEnableSpatialTransform: boolean = true): boolean => {
-        if (!isFinite(x) || !isFinite(y)) {
+        // isFinite accepts null, which a script sends for a point that could not be converted
+        if (isAstBad(x) || isAstBad(y)) {
             return false;
         }
 
@@ -3390,7 +3393,8 @@ export class FrameStore {
      * @returns - true if offset center is setted succesfully
      */
     @action setCenter = (x: number, y: number, shouldEnableSpatialTransform: boolean = true): boolean => {
-        if (!isFinite(x) || !isFinite(y)) {
+        // isFinite accepts null, which a script sends for a point that could not be converted
+        if (isAstBad(x) || isAstBad(y)) {
             return false;
         }
 
