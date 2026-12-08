@@ -194,8 +194,10 @@ export const Anchor = (props: AnchorProps) => {
     // - Secondary-selected anchors: gray fill/stroke
     const isSecondary = props.selectionType === SelectionType.Secondary;
     // Secondary anchors use a slightly darker gray fill for visibility
-    const fillColor = props.isInnerRadius && !props.isSelected ? INNER_RADIUS_ANCHOR_FILL_COLOR : props.isSelected ? SELECTED_ANCHOR_FILL_COLOR : isSecondary ? SECONDARY_ANCHOR_FILL_COLOR : ACTIVE_ANCHOR_FILL_COLOR;
-    const strokeColor = props.isInnerRadius && !props.isSelected ? INNER_RADIUS_ANCHOR_STROKE_COLOR : props.isSelected ? SELECTED_ANCHOR_STROKE_COLOR : isSecondary ? SECONDARY_ANCHOR_STROKE_COLOR : ACTIVE_ANCHOR_STROKE_COLOR;
+    // The annulus inner-axis anchor is red only on the active region, so secondary selection stays visible
+    const isInnerRadiusHighlight = props.isInnerRadius && !props.isSelected && !isSecondary;
+    const fillColor = isInnerRadiusHighlight ? INNER_RADIUS_ANCHOR_FILL_COLOR : props.isSelected ? SELECTED_ANCHOR_FILL_COLOR : isSecondary ? SECONDARY_ANCHOR_FILL_COLOR : ACTIVE_ANCHOR_FILL_COLOR;
+    const strokeColor = isInnerRadiusHighlight ? INNER_RADIUS_ANCHOR_STROKE_COLOR : props.isSelected ? SELECTED_ANCHOR_STROKE_COLOR : isSecondary ? SECONDARY_ANCHOR_STROKE_COLOR : ACTIVE_ANCHOR_STROKE_COLOR;
     const strokeWidth = props.isSelected ? 2 : 1;
 
     return (
