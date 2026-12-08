@@ -1,9 +1,13 @@
-jest.mock("services", () => ({
+import {rs} from "@rstest/core";
+
+const MockSubscribe = rs.hoisted(() => rs.fn());
+
+rs.mock("services", () => ({
     PreviewWebGLService: {Instance: {}},
-    TileService: {Instance: {tileStream: {subscribe: jest.fn()}}},
+    TileService: {Instance: {tileStream: {subscribe: MockSubscribe}}},
     TileWebGLService: {Instance: {cmapTexture: {}, gl: {}}}
 }));
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AppStore: Object.defineProperty({}, "Instance", {configurable: true, get: () => undefined})
 }));
 
@@ -13,15 +17,14 @@ import {AppStore} from "stores";
 import {RasterViewComponent} from "./RasterViewComponent";
 
 describe("RasterViewComponent", () => {
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => rs.restoreAllMocks());
 
     test("ignores tile events for other files and off-page channels", () => {
         const frame = {frameInfo: {fileId: 1}};
         const component = new RasterViewComponent({image: {type: ImageType.FRAME, store: frame}, channel: [2, 3]} as any) as any;
-        component.scheduleCanvasUpdate = jest.fn();
+        component.scheduleCanvasUpdate = rs.fn();
         component.componentDidMount();
-        const subscribe = jest.requireMock("services").TileService.Instance.tileStream.subscribe as jest.Mock;
-        const notify = subscribe.mock.lastCall?.[0];
+        const notify = MockSubscribe.mock.lastCall?.[0];
 
         notify({fileId: 2, channel: 2});
         notify({fileId: 1, channel: 4});
@@ -31,13 +34,12 @@ describe("RasterViewComponent", () => {
     });
 
     test("ignores normal-view tile events for stale channels or stokes", () => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({channelMapStore: {isChannelMapEnabled: false}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({channelMapStore: {isChannelMapEnabled: false}} as any);
         const frame = {frameInfo: {fileId: 1}, channel: 2, stokes: 1};
         const component = new RasterViewComponent({image: {type: ImageType.FRAME, store: frame}} as any) as any;
-        component.scheduleCanvasUpdate = jest.fn();
+        component.scheduleCanvasUpdate = rs.fn();
         component.componentDidMount();
-        const subscribe = jest.requireMock("services").TileService.Instance.tileStream.subscribe as jest.Mock;
-        const notify = subscribe.mock.lastCall?.[0];
+        const notify = MockSubscribe.mock.lastCall?.[0];
 
         notify({fileId: 1, channel: 1, stokes: 1});
         notify({fileId: 1, channel: 2, stokes: 0});
@@ -47,8 +49,8 @@ describe("RasterViewComponent", () => {
     });
 
     test("keeps the current canvas until the new channel histogram is ready", () => {
-        const clearRect = jest.fn();
-        const drawImage = jest.fn();
+        const clearRect = rs.fn();
+        const drawImage = rs.fn();
         const frame = {
             channel: 2,
             stokes: 0,
@@ -65,11 +67,11 @@ describe("RasterViewComponent", () => {
         const component = new RasterViewComponent({image: {type: ImageType.FRAME, store: frame}, column: 0, row: 0, pixelHighlightValue: NaN} as any) as any;
         component.canvas = {width: 10, height: 10, getContext: () => ({clearRect, drawImage})};
         component.gl = {canvas: {height: 10}};
-        component.updateCanvasSize = jest.fn();
-        component.updateUniforms = jest.fn();
-        component.renderCanvas = jest.fn();
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
-            setCanvasUpdated: jest.fn(),
+        component.updateCanvasSize = rs.fn();
+        component.updateUniforms = rs.fn();
+        component.renderCanvas = rs.fn();
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            setCanvasUpdated: rs.fn(),
             imageViewConfigStore: {numImageColumns: 1, numImageRows: 1},
             pixelRatio: 1,
             channelMapStore: {isChannelMapEnabled: false}
@@ -84,11 +86,11 @@ describe("RasterViewComponent", () => {
     });
 
     test("observes every histogram readiness field used to gate canvas updates", () => {
-        const readChannel = jest.fn(() => 2);
-        const readStokes = jest.fn(() => 0);
-        const readHistChannel = jest.fn(() => 1);
-        const readHistStokesIndex = jest.fn(() => 0);
-        const readIsUsingCubeHistogram = jest.fn(() => false);
+        const readChannel = rs.fn(() => 2);
+        const readStokes = rs.fn(() => 0);
+        const readHistChannel = rs.fn(() => 1);
+        const readHistStokesIndex = rs.fn(() => 0);
+        const readIsUsingCubeHistogram = rs.fn(() => false);
         const frame = {
             get channel() {
                 return readChannel();
@@ -129,7 +131,7 @@ describe("RasterViewComponent", () => {
                 isVisible: true
             }
         };
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             preferenceStore: {
                 shouldUseSmoothedBiasContrast: false,
                 nanColorHex: "#000000",

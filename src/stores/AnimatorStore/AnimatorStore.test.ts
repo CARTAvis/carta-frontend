@@ -1,25 +1,36 @@
+import {rs} from "@rstest/core";
 import {flowResult} from "mobx";
 
-const MOCK_APP_STORE = {
-    activeFrame: null as {frameInfo: {fileInfoExtended: {depth: number; stokes: number}}} | null,
-    activeImageIndex: 3,
-    imageViewConfigStore: {imageNum: 5},
-    setActiveImageByIndex: jest.fn(),
-    backendService: {animationId: -1, startAnimation: jest.fn(), stopAnimation: jest.fn()},
-    tileService: {setAnimationEnabled: jest.fn()},
-    channelMapStore: {isChannelMapEnabled: false},
-    updateChannels: jest.fn()
-};
+import * as AnimationPlayback from "models/AnimationPlayback/AnimationPlayback" with {rstest: "importActual"};
 
-const MOCK_TIME_SERIES_STORE = {
-    elements: [] as unknown[],
-    ensureActiveElement: jest.fn()
-};
+const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
+    MOCK_APP_STORE: {
+        activeFrame: null as {frameInfo: {fileInfoExtended: {depth: number; stokes: number}}} | null,
+        activeImageIndex: 3,
+        imageViewConfigStore: {imageNum: 5},
+        setActiveImageByIndex: rs.fn(),
+        backendService: {animationId: -1, startAnimation: rs.fn(), stopAnimation: rs.fn()},
+        tileService: {setAnimationEnabled: rs.fn()},
+        channelMapStore: {isChannelMapEnabled: false},
+        updateChannels: rs.fn()
+    },
+    MOCK_TIME_SERIES_STORE: {
+        elements: [] as unknown[],
+        ensureActiveElement: rs.fn()
+    }
+}));
 
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AppStore: {Instance: MOCK_APP_STORE},
     PreferenceStore: {Instance: {}},
     TimeSeriesStore: {Instance: MOCK_TIME_SERIES_STORE}
+}));
+rs.mock("models", () => AnimationPlayback);
+rs.mock("utilities", () => ({
+    clamp: (value: number, min: number, max: number) => Math.min(Math.max(value, min), max),
+    GetRequiredTiles: rs.fn(),
+    getTransformedChannelList: rs.fn(),
+    mapToObject: rs.fn()
 }));
 
 import {AnimationMode, PlayMode} from "enums";
@@ -51,7 +62,7 @@ const MakeAnimationFrame = () => ({
     animationChannelRange: [0, 2],
     polarizations: [1],
     spectralSiblings: [],
-    setChannels: jest.fn()
+    setChannels: rs.fn()
 });
 
 test("does not restart tile animation when a stopped request is acknowledged", async () => {
