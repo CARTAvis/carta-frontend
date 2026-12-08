@@ -295,6 +295,25 @@ export function getFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Po
     return null;
 }
 
+/**
+ * Converts an image coordinate to a formatted world coordinate, like `getFormattedWCSPoint`.
+ *
+ * @returns null when there is no transform, when the pixel or its world coordinate is not finite, or when AST cannot
+ * format the point. For example, a pixel at x = 1e308 can overflow, and AST would format it as "INF".
+ */
+export function getValidFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D): WCSPoint2D | null {
+    if (!astTransform || isAstBadPoint(pixelCoords)) {
+        return null;
+    }
+    const pointWCS = transformPoint(astTransform, pixelCoords);
+    if (isAstBadPoint(pointWCS)) {
+        return null;
+    }
+    const normVals = AST.normalizeCoordinates(astTransform, pointWCS.x, pointWCS.y);
+    const wcsCoords = AST.getFormattedCoordinates(astTransform, normVals.x, normVals.y);
+    return isAstBadWCSPoint(wcsCoords) ? null : wcsCoords;
+}
+
 export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D) {
     if (astTransform) {
         if (OverlaySettings.Instance.isImgCoordinates) {

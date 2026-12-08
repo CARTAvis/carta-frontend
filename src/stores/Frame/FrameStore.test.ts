@@ -1452,6 +1452,28 @@ describe("FrameStore conversions between image and world coordinates", () => {
         expect(AST.getFormattedCoordinates).not.toHaveBeenCalled();
     });
 
+    test("getWCSFromImagePos refuses a finite pixel whose world coordinate overflows", () => {
+        // With CDELT1 = 10, a pixel at x = 1e308 overflows, and AST formats the world coordinate as "INF"
+        const frame = frameWithWcs();
+        (AST.transformPoint as Mock).mockReturnValueOnce({x: Infinity, y: 0}).mockReturnValueOnce({x: 1, y: 2});
+        (AST.normalizeCoordinates as Mock).mockImplementation((_frame: unknown, x: number, y: number) => ({x, y}));
+        (AST.getFormattedCoordinates as Mock).mockImplementation((_frame: unknown, x: number) => (x === Infinity ? {x: "INF", y: "0"} : {x: "10", y: "20"}));
+        try {
+            const positions = frame.getWCSFromImagePos([
+                {x: 1e308, y: 50},
+                {x: 1, y: 1}
+            ]);
+
+            expect(positions).toEqual([
+                {x: null, y: null},
+                {x: "10", y: "20"}
+            ]);
+        } finally {
+            (AST.normalizeCoordinates as Mock).mockImplementation(() => ({x: 0, y: 0}));
+            (AST.getFormattedCoordinates as Mock).mockImplementation(() => ({x: "0", y: "0"}));
+        }
+    });
+
     test("gives a failed position for each input when the image has no WCS", () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
 
