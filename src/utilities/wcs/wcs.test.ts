@@ -2,12 +2,15 @@ import {type Mock, rs} from "@rstest/core";
 import * as AST from "ast_wrapper";
 
 import {NumberFormatType, SpectralSystem, SpectralType, SpectralUnit, SystemType} from "../../enums";
+import type {Point2D, WCSPoint2D} from "../../models";
 
 rs.mock("ast_wrapper", () => ({
     __esModule: true,
     fonts: [],
     transformSpectralPoint: rs.fn(),
-    transformSpectralPointArray: rs.fn()
+    transformSpectralPointArray: rs.fn(),
+    getWCSValueFromFormattedString: rs.fn(),
+    transformPoint: rs.fn()
 }));
 
 rs.mock("models", () => ({
@@ -35,7 +38,19 @@ rs.mock("stores/Frame", () => ({
     CURSOR_REGION_ID: 0
 }));
 
-import {buildSwappedZWcsSettings, convertFreqMHzToSettingWCS, convertFreqMHzToSettingWCSArray, convertSettingWCSToFreqMHz, convertSettingWCSToFreqMHzArray, convertToNativeWCS, getDefaultWcsFormats, getSwappedDirAxisInfo} from "./wcs";
+import {
+    buildSwappedZWcsSettings,
+    convertFreqMHzToSettingWCS,
+    convertFreqMHzToSettingWCSArray,
+    convertSettingWCSToFreqMHz,
+    convertSettingWCSToFreqMHzArray,
+    convertToNativeWCS,
+    getDefaultWcsFormats,
+    getPixelValueFromWCS,
+    getSwappedDirAxisInfo,
+    isAstBadPoint,
+    isAstBadWCSPoint
+} from "./wcs";
 
 describe("spectral WCS conversion helpers", () => {
     beforeEach(() => {
@@ -189,5 +204,67 @@ describe("getDefaultWcsFormats", () => {
     test("follows an explicit degrees or sexagesimal preference for any system", () => {
         expect(getDefaultWcsFormats("degrees", SystemType.ICRS)).toEqual(degrees);
         expect(getDefaultWcsFormats("sexagesimal", SystemType.Galactic)).toEqual(sexagesimal);
+    });
+});
+
+describe("getPixelValueFromWCS", () => {
+    const astTransform = 1 as unknown as AST.FrameSet;
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        (AST.getWCSValueFromFormattedString as Mock).mockReturnValue({x: 1.5, y: 0.4});
+    });
+
+    test("returns the image coordinates of a world coordinate", () => {
+        (AST.transformPoint as Mock).mockReturnValue({x: 12, y: 34});
+        expect(getPixelValueFromWCS(astTransform, {x: "89", y: "22"})).toEqual({x: 12, y: 34});
+        expect(AST.transformPoint).toHaveBeenCalledWith(astTransform, 1.5, 0.4, false);
+    });
+
+    test.each([
+        ["the bad value of AST", {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}],
+        ["the bad value of AST for one axis", {x: 12, y: -Number.MAX_VALUE}],
+        ["NaN", {x: NaN, y: 34}]
+    ])("returns null when AST returns %s, as for a point outside the projection", (_description, point) => {
+        (AST.transformPoint as Mock).mockReturnValue(point);
+        expect(getPixelValueFromWCS(astTransform, {x: "89", y: "22"})).toBeNull();
+    });
+
+    test("returns null without converting when AST cannot read the formatted value", () => {
+        (AST.getWCSValueFromFormattedString as Mock).mockReturnValue({x: NaN, y: 0.4});
+        expect(getPixelValueFromWCS(astTransform, {x: "junk", y: "22"})).toBeNull();
+        expect(AST.transformPoint).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        ["the null point of getWCSFromImagePos", {x: null, y: null}],
+        ["no point", null]
+    ])("returns null without asking AST for %s", (_description, point) => {
+        expect(getPixelValueFromWCS(astTransform, point as unknown as WCSPoint2D)).toBeNull();
+        expect(AST.getWCSValueFromFormattedString).not.toHaveBeenCalled();
+    });
+});
+
+describe("isAstBadPoint", () => {
+    test.each([
+        {description: "a finite point", point: {x: 0, y: -2.5}, isBad: false},
+        {description: "the bad value of AST", point: {x: 1, y: -Number.MAX_VALUE}, isBad: true},
+        {description: "NaN", point: {x: NaN, y: 1}, isBad: true},
+        {description: "null axes, as a scripting client sends for NaN", point: {x: null, y: null}, isBad: true},
+        {description: "no point", point: null, isBad: true}
+    ])("returns $isBad for $description", ({point, isBad}) => {
+        expect(isAstBadPoint(point as unknown as Point2D)).toBe(isBad);
+    });
+});
+
+describe("isAstBadWCSPoint", () => {
+    test.each([
+        {description: "a converted point", point: {x: "269.1", y: "-22.0"}, isBad: false},
+        {description: "a point AST cannot convert", point: {x: "<bad>", y: "<bad>"}, isBad: true},
+        {description: "a point with one axis AST cannot convert", point: {x: "269.1", y: "<bad>"}, isBad: true},
+        {description: "a point AST cannot format", point: {x: "", y: ""}, isBad: true},
+        {description: "no point", point: null, isBad: true}
+    ])("returns $isBad for $description", ({point, isBad}) => {
+        expect(isAstBadWCSPoint(point)).toBe(isBad);
     });
 });

@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import {Pre} from "@blueprintjs/core";
 
 import "./ProfilerInfoComponent.scss";

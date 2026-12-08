@@ -7,4 +7,4 @@ if [ "$(uname -m)" == "arm64" ] || [ "$(uname -m)" == "aarch64" ]; then
     echo "ARM host detected, using arm64 docker images"
 fi
 
-docker run --rm -u $(id -u):$(id -g) -v `pwd`:/src emscripten/emsdk:4.0.3${arch_tag} /src/wasm_libs/build_libs.sh
+docker run --rm -u $(id -u):$(id -g) -v `pwd`:/src emscripten/emsdk:7.0.1${arch_tag} /src/wasm_libs/build_libs.sh
