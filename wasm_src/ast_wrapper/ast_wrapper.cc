@@ -432,13 +432,15 @@ EMSCRIPTEN_KEEPALIVE int unformat(AstFrameSet* wcsInfo, int axis, const char* fo
         return 1;
     }
 
-    astUnformat(wcsInfo, axis, formattedString, value);
+    // AST reports no error for a string it cannot read at all, such as "banana" or "". It then reads no characters
+    // and leaves `value` unchanged. A string with text after the value, such as "269.1deg", still gives the value.
+    const int charsRead = astUnformat(wcsInfo, axis, formattedString, value);
     if (!astOK)
     {
         astClearStatus;
         return 1;
     }
-    return 0;
+    return charsRead > 0 ? 0 : 1;
 }
 
 EMSCRIPTEN_KEEPALIVE int set(AstFrameSet* wcsInfo, const char* attrib)
