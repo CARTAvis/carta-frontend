@@ -144,7 +144,7 @@ export default [
                             "^@?\\w"
                         ],
                         [
-                            "^(components|enums|icons|models|scripting|services|stores|utilities)(/.*|$)"
+                            "^(components|enums|icons|models|services|stores|utilities)(/.*|$)"
                         ],
                         [
                             "^\\u0000"
@@ -172,5 +172,9 @@ export default [
             "@blueprintjs/classes-constants": "error",
             "@blueprintjs/html-components": "error"
         }
+    },
+    {
+        files: ["**/*.{test,spec}.{js,jsx,ts,tsx}"],
+        rules: {"no-restricted-globals": ["error", {name: "jest", message: "Use rs from @rstest/core."}]}
     }
 ];

@@ -1,16 +1,18 @@
+import {rs} from "@rstest/core";
+
 import {ImagePanelMode, ImageType} from "enums";
 import {FrameStore} from "stores";
 
 import {ImageViewConfigStore} from "./ImageViewConfigStore";
 
-const MockUpdateActiveImage = jest.fn();
-const MockIsActiveImage = jest.fn();
-const MockSetActiveImage = jest.fn();
+const MockUpdateActiveImage = rs.fn();
+const MockIsActiveImage = rs.fn();
+const MockSetActiveImage = rs.fn();
 var mockChannelMapStore;
 var mockPreferenceStore;
 
 // Mock RenderConfigStore to handle import chain
-jest.mock("stores/Frame", () => ({
+rs.mock("stores/Frame", () => ({
     RenderConfigStore: {
         COLOR_MAPS_SELECTED: ["viridis", "plasma", "inferno", "magma"],
         COLOR_MAPS_MONO: new Map([
@@ -31,7 +33,7 @@ jest.mock("stores/Frame", () => ({
     }
 }));
 
-jest.mock("stores", () => {
+rs.mock("stores", () => {
     class MockColorBlendingStore {
         id;
         selectedFrames: any[] = [];
@@ -63,9 +65,9 @@ jest.mock("stores", () => {
         PreferenceStore: {
             Instance: mockPreferenceStore
         },
-        FrameStore: jest.fn(frameInfo => ({
+        FrameStore: rs.fn(frameInfo => ({
             id: frameInfo.fileId,
-            clearContours: jest.fn()
+            clearContours: rs.fn()
         })),
         ColorBlendingStore: MockColorBlendingStore
     };
@@ -250,6 +252,44 @@ describe("ImageViewConfigStore", () => {
         });
     });
 
+    describe("sortImagesByTime", () => {
+        const makeTimedFrame = (fileId: number, obsTimeMjdUtc?: number) => {
+            const frame = new FrameStore({fileId} as any);
+            Object.setPrototypeOf(frame, FrameStore.prototype);
+            return Object.assign(frame, {obsTimeMjdUtc});
+        };
+
+        it("sorts images by ascending observation time", () => {
+            const late = makeTimedFrame(10, 59100);
+            const early = makeTimedFrame(11, 58900);
+            const middle = makeTimedFrame(12, 59000);
+            imageViewConfigStore.addFrame(late);
+            imageViewConfigStore.addFrame(early);
+            imageViewConfigStore.addFrame(middle);
+
+            imageViewConfigStore.sortImagesByTime();
+            expect(imageViewConfigStore.getImage(0).store).toBe(early);
+            expect(imageViewConfigStore.getImage(1).store).toBe(middle);
+            expect(imageViewConfigStore.getImage(2).store).toBe(late);
+        });
+
+        it("keeps images without a valid time at the end in their original order", () => {
+            const late = makeTimedFrame(10, 59100);
+            const noTime = makeTimedFrame(11);
+            const early = makeTimedFrame(12, 58900);
+            imageViewConfigStore.addFrame(late);
+            imageViewConfigStore.addFrame(noTime);
+            imageViewConfigStore.addFrame(early);
+            const colorBlending = imageViewConfigStore.createColorBlending();
+
+            imageViewConfigStore.sortImagesByTime();
+            expect(imageViewConfigStore.getImage(0).store).toBe(early);
+            expect(imageViewConfigStore.getImage(1).store).toBe(late);
+            expect(imageViewConfigStore.getImage(2).store).toBe(noTime);
+            expect(imageViewConfigStore.getImage(3).store).toBe(colorBlending);
+        });
+    });
+
     describe("image panel dimensions", () => {
         beforeEach(() => {
             imageViewConfigStore.removeAllImages();
@@ -328,6 +368,23 @@ describe("ImageViewConfigStore", () => {
             imageViewConfigStore.addFrame(mockFrame1);
             const summary = imageViewConfigStore.imageListSummary;
             expect(Object.keys(summary[0]).sort()).toEqual(["id", "type"]);
+        });
+    });
+
+    describe("getImageIdsByType", () => {
+        it("returns matching view IDs in image list order", () => {
+            imageViewConfigStore.addFrame(mockFrame1);
+            const colorBlending = imageViewConfigStore.createColorBlending();
+            imageViewConfigStore.addFrame(mockFrame2);
+
+            expect(imageViewConfigStore.getImageIdsByType(ImageType.FRAME)).toEqual([mockFrame1.id, mockFrame2.id]);
+            expect(imageViewConfigStore.getImageIdsByType(ImageType.COLOR_BLENDING)).toEqual([colorBlending.id]);
+        });
+
+        it("returns an empty list when no view matches the type", () => {
+            imageViewConfigStore.addFrame(mockFrame1);
+
+            expect(imageViewConfigStore.getImageIdsByType(ImageType.PV_PREVIEW)).toEqual([]);
         });
     });
 });

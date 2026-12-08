@@ -1,13 +1,14 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {RegionOpacity} from "enums";
 
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             imageRatio: 1,
-            resetCursorRegionSpectralProfileProgress: jest.fn(),
-            resetRegionSpectralProfileProgress: jest.fn()
+            resetCursorRegionSpectralProfileProgress: rs.fn(),
+            resetRegionSpectralProfileProgress: rs.fn()
         }
     },
     PreferenceStore: {
@@ -22,19 +23,19 @@ jest.mock("stores", () => ({
     }
 }));
 
-jest.mock("models", () => ({
-    isValidWcsPoint: jest.fn(() => true)
+rs.mock("models", () => ({
+    isValidWcsPoint: rs.fn(() => true)
 }));
 
 import {MIN_EDITED_REGION_DIMENSION, SIMPLE_SHAPE_RIGHT_POINT_INDEX, SIMPLE_SHAPE_ROTATION_POINT_INDEX, SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX, SIMPLE_SHAPE_TOP_POINT_INDEX, SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX} from "utilities";
 
-import {CompassAnnotationStore} from "../AnnotationStore";
+import {CompassAnnotationStore, getWorkspaceAnnotationStyles} from "../AnnotationStore";
 
 import {CURSOR_REGION_ID, RegionStore} from "./RegionStore";
 
 const BACKEND_SERVICE = {
-    setCursor: jest.fn(),
-    setRegion: jest.fn(() => Promise.resolve({regionId: 1}))
+    setCursor: rs.fn(),
+    setRegion: rs.fn(() => Promise.resolve({regionId: 1}))
 };
 
 const MakeFrame = (overrides: Partial<any> = {}) =>
@@ -42,8 +43,8 @@ const MakeFrame = (overrides: Partial<any> = {}) =>
         hasSquarePixels: true,
         renderHeight: 100,
         renderWidth: 100,
-        setCenter: jest.fn(),
-        setZoom: jest.fn(),
+        setCenter: rs.fn(),
+        setZoom: rs.fn(),
         validWcs: false,
         zoomLevel: 1,
         ...overrides
@@ -57,7 +58,7 @@ const MakeRegion = (regionType: CARTA.RegionType, controlPoints: Array<{x: numbe
 
 describe("RegionStore selection and keyboard-edit helpers", () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        rs.clearAllMocks();
     });
 
     test("rejects unsupported and out-of-range point selections", () => {
@@ -251,6 +252,24 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
         expect(ellipse.size).toEqual({x: 6, y: 12});
     });
 
+    test("focus preserves independent axis zoom ratio", () => {
+        const setAxisZoom = rs.fn();
+        const rectangle = MakeRegion(
+            CARTA.RegionType.RECTANGLE,
+            [
+                {x: 0, y: 0},
+                {x: 100, y: 50}
+            ],
+            {frame: {effectiveZoomLevel: {x: 2, y: 4}, isAxisZoomable: true, setAxisZoom}}
+        );
+
+        rectangle.focusCenter();
+
+        expect(setAxisZoom).toHaveBeenCalled();
+        const [zoomX, zoomY] = setAxisZoom.mock.calls[0];
+        expect(zoomX / zoomY).toBeCloseTo(0.5);
+    });
+
     test("moves selected compass point by updating compass length", () => {
         const compass = new CompassAnnotationStore(
             BACKEND_SERVICE as any,
@@ -272,5 +291,20 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
 
         compass.moveSelectedPoint(-100, 0);
         expect(compass.length).toBe(MIN_EDITED_REGION_DIMENSION);
+    });
+});
+
+describe("getWorkspaceAnnotationStyles", () => {
+    test("leaves out the label offsets of a compass and keeps its other styles", () => {
+        const styles = {textLabel0: "N", fontSize: 30, northTextOffset: {x: 7, y: 24}, eastTextOffset: {x: 20, y: 10}};
+
+        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNCOMPASS, styles)).toEqual({textLabel0: "N", fontSize: 30});
+    });
+
+    test("keeps the styles of other regions, and a compass without styles", () => {
+        const styles = {textOffset: {x: 1, y: 2}};
+
+        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNRULER, styles)).toBe(styles);
+        expect(getWorkspaceAnnotationStyles(CARTA.RegionType.ANNCOMPASS, undefined)).toBeUndefined();
     });
 });

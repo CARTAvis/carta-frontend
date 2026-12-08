@@ -2,6 +2,10 @@ export enum PreferenceKeys {
     SILENT_FILE_SORTING_STRING = "fileSortingString",
     SILENT_FILE_FILTERING_TYPE = "fileFilteringType",
     SILENT_PV_AXES_ORDER_REVERSE = "pvAxesOrderReverse",
+    SILENT_IMAGE_VIEW_REST_FRAME_SHIFT_MODE = "imageViewRestFrameShiftMode",
+    SILENT_IMAGE_VIEW_REST_FRAME_VELOCITY_CONVENTION = "imageViewRestFrameVelocityConvention",
+    SILENT_SPECTRAL_PROFILER_REST_FRAME_SHIFT_MODE = "spectralProfilerRestFrameShiftMode",
+    SILENT_SPECTRAL_PROFILER_REST_FRAME_VELOCITY_CONVENTION = "spectralProfilerRestFrameVelocityConvention",
 
     GLOBAL_THEME = "theme",
     GLOBAL_AUTOLAUNCH = "autoLaunch",
@@ -19,13 +23,19 @@ export enum PreferenceKeys {
 
     RENDER_CONFIG_SCALING = "scaling",
     RENDER_CONFIG_COLORMAP = "colormap",
+    RENDER_CONFIG_COLORMAP_INVERTED = "colormapInverted",
     RENDER_CONFIG_COLORMAP_HEX = "colormapHex",
     RENDER_CONFIG_COLORMAP_HEX_START = "colormapHexStart",
     RENDER_CONFIG_PERCENTILE = "percentile",
-    RENDER_CONFIG_SCALING_ALPHA = "scalingAlpha",
+    RENDER_CONFIG_SCALING_ALPHA_LEGACY = "scalingAlpha",
+    RENDER_CONFIG_SCALING_ALPHA_LOG = "scalingAlphaLog",
+    RENDER_CONFIG_SCALING_ALPHA_POWER = "scalingAlphaPower",
+    RENDER_CONFIG_SCALING_ALPHA_SINH = "scalingAlphaSinh",
+    RENDER_CONFIG_SCALING_ALPHA_ASINH = "scalingAlphaAsinh",
     RENDER_CONFIG_SCALING_GAMMA = "scalingGamma",
+    RENDER_CONFIG_BIAS = "renderConfigBias",
+    RENDER_CONFIG_CONTRAST = "renderConfigContrast",
     RENDER_CONFIG_NAN_COLOR_HEX = "nanColorHex",
-    RENDER_CONFIG_NAN_ALPHA = "nanAlpha",
     RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST = "useSmoothedBiasContrast",
 
     CONTOUR_CONFIG_GENERATOR_TYPE = "contourGeneratorType",
@@ -34,6 +44,7 @@ export enum PreferenceKeys {
     CONTOUR_CONFIG_NUM_LEVELS = "contourNumLevels",
     CONTOUR_CONFIG_THICKNESS = "contourThickness",
     CONTOUR_CONFIG_COLORMAP_ENABLED = "contourColormapEnabled",
+    CONTOUR_CONFIG_COLORMAP_INVERTED = "contourColormapInverted",
     CONTOUR_CONFIG_COLOR = "contourColor",
     CONTOUR_CONFIG_COLORMAP = "contourColormap",
 
@@ -41,6 +52,7 @@ export enum PreferenceKeys {
     VECTOR_OVERLAY_FRACTIONAL_INTENSITY = "vectorOverlayFractionalIntensity",
     VECTOR_OVERLAY_THICKNESS = "vectorOverlayThickness",
     VECTOR_OVERLAY_COLORMAP_ENABLED = "vectorOverlayColormapEnabled",
+    VECTOR_OVERLAY_COLORMAP_INVERTED = "vectorOverlayColormapInverted",
     VECTOR_OVERLAY_COLOR = "vectorOverlayColor",
     VECTOR_OVERLAY_COLORMAP = "vectorOverlayColormap",
 
@@ -68,6 +80,7 @@ export enum PreferenceKeys {
     REGION_COLOR = "regionColor",
     REGION_LINE_WIDTH = "regionLineWidth",
     REGION_DASH_LENGTH = "regionDashLength",
+    REGION_LABEL_OFFSET = "regionLabelOffset",
     REGION_TYPE = "regionType",
     REGION_CREATION_MODE = "regionCreationMode",
     REGION_SIZE = "regionSize",
@@ -93,13 +106,14 @@ export enum PreferenceKeys {
     PERFORMANCE_STOP_ANIMATION_PLAYBACK_MINUTES = "stopAnimationPlaybackMinutes",
     PERFORMANCE_LIMIT_OVERLAY_REDRAW = "limitOverlayRedraw",
     PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT = "pvPreviewCubeSizeLimit",
-    PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT_UNIT = "pvPreviewCubeSizeLimitUnit",
 
     LOG_EVENT = "logEventList",
 
     CATALOG_DISPLAYED_COLUMN_SIZE = "catalogDisplayedColumnSize",
     CATALOG_TABLE_SEPARATOR_POSITION = "catalogTableSeparatorPosition",
     CATALOG_AUTO_SELECT_IMAGE_OVERLAY_COLUMNS = "catalogAutoSelectImageOverlayColumns",
+    CATALOG_QUERY_SIMBAD_ENABLED_MIRRORS = "catalogQuerySimbadEnabledMirrors",
+    CATALOG_QUERY_VIZIER_ENABLED_MIRRORS = "catalogQueryVizierEnabledMirrors",
 
     PIXEL_GRID_VISIBLE = "pixelGridVisible",
     PIXEL_GRID_COLOR = "pixelGridColor",

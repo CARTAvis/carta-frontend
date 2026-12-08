@@ -1,6 +1,7 @@
 import * as React from "react";
 import classNames from "classnames";
 import {observer} from "mobx-react";
+import type {Point2D} from "models";
 import {type Subscription} from "rxjs";
 
 import {ContourDashMode} from "enums";
@@ -19,6 +20,13 @@ export interface ContourViewComponentProps {
     renderWidth?: number;
     renderHeight?: number;
     channel?: number[];
+}
+
+export function getContourZoomParameters(effectiveZoomLevel: Point2D, frameAspectRatio: number, transformScale: number = 1) {
+    return {
+        pixelAspectRatio: frameAspectRatio * (effectiveZoomLevel.x / effectiveZoomLevel.y),
+        zoomY: effectiveZoomLevel.y * transformScale
+    };
 }
 
 @observer
@@ -67,10 +75,8 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
 
     private triggerUpdate = () => {
         const appStore = AppStore.Instance;
-        const animatorStore = AnimatorStore.Instance;
-        if (appStore.contourRequestStore.areContoursComplete(this.props.frame) && animatorStore.isServerAnimationActive) {
-            this.scheduleUpdate();
-        } else if (!animatorStore.isServerAnimationActive) {
+        const contourFrames = appStore.contourFrames.get(this.props.frame);
+        if (!AnimatorStore.Instance.isServerAnimationStreaming || contourFrames?.some(frame => !frame.hasCurrentContours) || contourFrames?.every(frame => frame.contourProgress === 1)) {
             this.scheduleUpdate();
         }
     };
@@ -118,22 +124,21 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         if (baseFrame && this.canvas && this.gl && this.contourWebGLService.shaderUniforms) {
             appStore.setCanvasUpdated();
 
-            const contourFrames = appStore.contourFrames.get(baseFrame);
-            if (contourFrames) {
-                if (this.props.channel && appStore.channelMapStore.isChannelMapEnabled) {
-                    this.updateChannelMapCanvas(baseFrame, contourFrames, this.props.channel);
-                } else {
-                    this.resizeAndClearCanvas();
-                    // Render back-to-front to preserve ordering
-                    for (let i = contourFrames.length - 1; i >= 0; --i) {
-                        const frame = contourFrames[i];
-                        const channel = frame.requiredChannel;
-                        frame.contourStores.forEach(store => store.cleanupChannelsOutsideRange([channel]));
-                        this.renderFrameContours(frame, baseFrame, channel);
-                    }
-                    this.copyGLToCanvas();
+            const contourFrames = appStore.contourFrames.get(baseFrame) ?? [];
+            if (this.props.channel && appStore.channelMapStore.isChannelMapEnabled) {
+                this.updateChannelMapCanvas(baseFrame, contourFrames, this.props.channel);
+                return;
+            }
+
+            this.resizeAndClearCanvas();
+            // Render back-to-front to preserve ordering
+            for (let i = contourFrames.length - 1; i >= 0; --i) {
+                const frame = contourFrames[i];
+                if (frame.hasCurrentContours && (!AnimatorStore.Instance.isServerAnimationStreaming || frame.contourProgress === 1)) {
+                    this.renderFrameContours(frame, baseFrame, frame.channel);
                 }
             }
+            this.copyGLToCanvas();
         }
     };
 
@@ -195,8 +200,8 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
 
     private renderFrameContours = (frame: FrameStore, baseFrame: FrameStore, channel: number) => {
         const isActive = frame === baseFrame;
-        let lineThickness: number;
         let dashFactor: number;
+        let transformScale = 1;
 
         if (baseFrame.spatialReference) {
             const baseRequiredView = baseFrame.spatialReference.requiredFrameView;
@@ -223,7 +228,7 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.RotationAngle, -baseFrame.spatialTransform.rotation);
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.ScaleAdjustment, baseFrame.spatialTransform.scale);
 
-            lineThickness = (AppStore.Instance.pixelRatio * frame.contourConfig.thickness) / (baseFrame.spatialReference.zoomLevel * baseFrame.spatialTransform.scale);
+            transformScale = baseFrame.spatialTransform.scale;
             dashFactor = ceilToPower(1.0 / baseFrame.spatialReference.zoomLevel, 3.0);
         } else {
             const baseRequiredView = baseFrame.requiredFrameView;
@@ -242,9 +247,12 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.RotationAngle, 0.0);
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.ScaleAdjustment, 1.0);
 
-            lineThickness = (AppStore.Instance.pixelRatio * frame.contourConfig.thickness) / baseFrame.zoomLevel;
             dashFactor = ceilToPower(1.0 / baseFrame.zoomLevel, 3.0);
         }
+
+        const zoomFrame = baseFrame.spatialReference ?? baseFrame;
+        const contourZoom = getContourZoomParameters(zoomFrame.effectiveZoomLevel, frame.aspectRatio, transformScale);
+        const lineThickness = (AppStore.Instance.pixelRatio * frame.contourConfig.thickness) / contourZoom.zoomY;
 
         if (isActive) {
             this.gl.uniform1i(this.contourWebGLService.shaderUniforms.ControlMapEnabled, 0);
@@ -265,8 +273,9 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         }
 
         this.gl.uniform1f(this.contourWebGLService.shaderUniforms.LineThickness, lineThickness);
-        this.gl.uniform1f(this.contourWebGLService.shaderUniforms.PixelRatio, frame.aspectRatio);
+        this.gl.uniform1f(this.contourWebGLService.shaderUniforms.PixelRatio, contourZoom.pixelAspectRatio);
         this.gl.uniform1i(this.contourWebGLService.shaderUniforms.CmapEnabled, frame.contourConfig.isColormapEnabled ? 1 : 0);
+        this.gl.uniform1i(this.contourWebGLService.shaderUniforms.CmapInverted, frame.contourConfig.isColormapInverted ? 1 : 0);
         if (frame.contourConfig.isColormapEnabled) {
             this.gl.uniform1i(this.contourWebGLService.shaderUniforms.CmapIndex, COLOR_MAPS_ALL.indexOf(frame.contourConfig.colormap));
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.Bias, frame.contourConfig.colormapBias);
@@ -331,12 +340,16 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             const view = baseFrame.requiredFrameView;
         }
 
-        const contourFrames = appStore.contourFrames.get(baseFrame);
+        const isServerAnimationStreaming = AnimatorStore.Instance.isServerAnimationStreaming;
+        const contourFrames = appStore.contourFrames.get(baseFrame) ?? [];
         if (contourFrames) {
             for (const frame of contourFrames) {
+                const hasCurrentContours = frame.hasCurrentContours;
+                const contourProgress = frame.contourProgress;
                 const config = frame.contourConfig;
                 const thickness = config.thickness;
                 const color = config.isColormapEnabled ? config.colormap : config.color;
+                const isInverted = config.isColormapInverted;
                 const dashMode = config.dashMode;
                 const bias = config.colormapBias;
                 const contrast = config.colormapContrast;

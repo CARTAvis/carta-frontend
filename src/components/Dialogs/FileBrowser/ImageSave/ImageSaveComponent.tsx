@@ -6,6 +6,7 @@ import {observer} from "mobx-react";
 
 import {ClearableNumericInputComponent, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
 import {FrequencyUnit, ImageType, type SpectralSystem} from "enums";
+import {NONLINEAR_SPECTRAL_AXIS_MESSAGE} from "models";
 import {AppStore, FileBrowserStore} from "stores";
 
 import "./ImageSaveComponent.scss";
@@ -150,6 +151,9 @@ export class ImageSaveComponent extends React.Component {
                 />
             );
         }
+        if (AppStore.Instance.activeFrame?.isSpectralAxisNonlinear) {
+            return <NonIdealState icon="document" description={<span>{NONLINEAR_SPECTRAL_AXIS_MESSAGE}</span>} />;
+        }
 
         const fileBrowser = FileBrowserStore.Instance;
         const activeFrame = AppStore.Instance.activeFrame;
@@ -225,7 +229,11 @@ export class ImageSaveComponent extends React.Component {
                             {activeFrame.hasStokes && (
                                 <div className="stokes-select">
                                     <FormGroup label={"Polarization"} inline={true}>
-                                        <HTMLSelect value={fileBrowser.saveStokesOption || ""} options={this.stokesOptions} onChange={(event: React.FormEvent<HTMLSelectElement>) => this.updateStokes(parseInt(event.currentTarget.value))} />
+                                        <HTMLSelect
+                                            value={fileBrowser.saveStokesOption || ""}
+                                            options={this.stokesOptions}
+                                            onChange={(event: React.ChangeEvent<HTMLSelectElement>) => this.updateStokes(parseInt(event.currentTarget.value))}
+                                        />
                                     </FormGroup>
                                 </div>
                             )}

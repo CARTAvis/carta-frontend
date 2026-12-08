@@ -1,12 +1,21 @@
 import {CARTA} from "carta-protobuf";
 import {action, makeObservable, observable, runInAction} from "mobx";
+import * as protobuf from "protobufjs/minimal";
 import {Subject, throwError} from "rxjs";
 
 import {ConnectionStatus, TelemetryAction} from "enums";
+import {NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS} from "models";
 import {ApiService, TelemetryService} from "services";
 import {AppStore, PreferenceStore} from "stores";
 import {type RegionStore} from "stores/Frame";
 import {mapToObject} from "utilities";
+
+// protobufjs >= 8.7 rejects a whole message if any string field contains invalid UTF-8.
+// Backend strings may contain such bytes (e.g. Latin-1 characters in a FITS header or non-UTF-8 file names),
+// so read them loosely as protobufjs 8.5 did, replacing invalid bytes instead of throwing.
+protobuf.Reader.prototype.stringVerify = function (this: protobuf.Reader) {
+    return this.string();
+};
 
 export const INVALID_ANIMATION_ID = -1;
 
@@ -70,7 +79,7 @@ export class BackendService {
     @observable hasConnectionDropped: boolean = false;
     @observable endToEndPing: number = NaN;
 
-    public animationId: number;
+    @observable public animationId = INVALID_ANIMATION_ID;
     public sessionId: number;
     public serverFeatureFlags: number;
     public serverUrl: string;
@@ -83,7 +92,7 @@ export class BackendService {
     private pingIntervalHandle: ReturnType<typeof setInterval> | undefined;
 
     readonly rasterTileStream: Subject<CARTA.RasterTileData>;
-    readonly rasterSyncStream: Subject<CARTA.RasterTileSync>;
+    readonly rasterSyncStream: Subject<{eventId: number; rasterTileSync: CARTA.RasterTileSync}>;
     readonly channelMapFlowControlStream: Subject<ChannelMapFlowControlEvent>;
     readonly histogramStream: Subject<CARTA.RegionHistogramData>;
     readonly errorStream: Subject<CARTA.ErrorData>;
@@ -91,7 +100,7 @@ export class BackendService {
     readonly spectralProfileStream: Subject<CARTA.SpectralProfileData>;
     readonly statsStream: Subject<CARTA.RegionStatsData>;
     readonly contourStream: Subject<ContourDataEvent>;
-    readonly catalogStream: Subject<CARTA.CatalogFilterResponse>;
+    readonly catalogStream: Subject<CARTA.CatalogFilterResponse & {eventId?: number}>;
     readonly momentProgressStream: Subject<CARTA.MomentProgress>;
     readonly scriptingStream: Subject<CARTA.ScriptingRequest>;
     readonly listProgressStream: Subject<CARTA.ListProgress>;
@@ -109,9 +118,8 @@ export class BackendService {
 
         this.eventCounter = 1;
         this.sessionId = 0;
-        this.animationId = INVALID_ANIMATION_ID;
         this.rasterTileStream = new Subject<CARTA.RasterTileData>();
-        this.rasterSyncStream = new Subject<CARTA.RasterTileSync>();
+        this.rasterSyncStream = new Subject<{eventId: number; rasterTileSync: CARTA.RasterTileSync}>();
         this.channelMapFlowControlStream = new Subject<ChannelMapFlowControlEvent>();
         this.histogramStream = new Subject<CARTA.RegionHistogramData>();
         this.errorStream = new Subject<CARTA.ErrorData>();
@@ -145,7 +153,7 @@ export class BackendService {
             [CARTA.EventType.EXPORT_REGION_ACK, {messageClass: CARTA.ExportRegionAck, handler: this.onSaveFileAndRegionAck}],
             [CARTA.EventType.SET_REGION_ACK, {messageClass: CARTA.SetRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.RESUME_SESSION_ACK, {messageClass: CARTA.ResumeSessionAck, handler: this.onDeferredResponse}],
-            [CARTA.EventType.START_ANIMATION_ACK, {messageClass: CARTA.StartAnimationAck, handler: this.onStartAnimationAck}],
+            [CARTA.EventType.START_ANIMATION_ACK, {messageClass: CARTA.StartAnimationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.RASTER_TILE_DATA, {messageClass: CARTA.RasterTileData, handler: this.onStreamedRasterTileData}],
             [CARTA.EventType.REGION_HISTOGRAM_DATA, {messageClass: CARTA.RegionHistogramData, handler: this.onStreamedRegionHistogramData}],
             [CARTA.EventType.ERROR_DATA, {messageClass: CARTA.ErrorData, handler: this.onStreamedErrorData}],
@@ -170,7 +178,9 @@ export class BackendService {
         ]);
 
         // check ping every 5 seconds
-        this.pingIntervalHandle = setInterval(this.sendPing, 5000);
+        if (process.env.NODE_ENV !== "test") {
+            this.pingIntervalHandle = setInterval(this.sendPing, 5000);
+        }
         window.addEventListener("unload", this.dispose);
     }
 
@@ -491,6 +501,9 @@ export class BackendService {
         restFreq?: number,
         shouldOverwrite: boolean = false
     ): Promise<CARTA.SaveFileAck.$Properties> {
+        if (AppStore.Instance.getFrame(fileId)?.isSpectralAxisNonlinear) {
+            throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
+        }
         if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
             throw new Error("Not connected");
         } else {
@@ -519,9 +532,9 @@ export class BackendService {
     }
 
     @action("set channels")
-    setChannels(fileId: number, channel: number, stokes: number, requiredTiles: CARTA.AddRequiredTiles.$Properties, isChannelMapEnabled?: boolean): number | null {
+    setChannels(fileId: number, channel: number, stokes: number, requiredTiles: CARTA.AddRequiredTiles.$Properties, isChannelMapEnabled?: boolean, channels?: number[]): number | null {
         if (this.connectionStatus === ConnectionStatus.ACTIVE) {
-            const message = CARTA.SetImageChannels.create({fileId, channel, stokes, requiredTiles, channelMapEnabled: isChannelMapEnabled});
+            const message = CARTA.SetImageChannels.create({fileId, channel, stokes, requiredTiles, channelMapEnabled: isChannelMapEnabled, channels});
             const requestId = this.eventCounter;
             this.logEvent(CARTA.EventType.SET_IMAGE_CHANNELS, requestId, message, false);
             if (this.sendEvent(CARTA.EventType.SET_IMAGE_CHANNELS, CARTA.SetImageChannels.encode(message).finish())) {
@@ -582,11 +595,12 @@ export class BackendService {
     }
 
     @action("set catalog filter")
-    setCatalogFilterRequest(filterRequest: CARTA.CatalogFilterRequest.$Properties) {
+    setCatalogFilterRequest(filterRequest: CARTA.CatalogFilterRequest.$Properties): number | false {
         if (this.connectionStatus === ConnectionStatus.ACTIVE) {
-            this.logEvent(CARTA.EventType.CATALOG_FILTER_REQUEST, this.eventCounter, filterRequest, false);
+            const requestId = this.eventCounter;
+            this.logEvent(CARTA.EventType.CATALOG_FILTER_REQUEST, requestId, filterRequest, false);
             if (this.sendEvent(CARTA.EventType.CATALOG_FILTER_REQUEST, CARTA.CatalogFilterRequest.encode(filterRequest).finish())) {
-                return true;
+                return requestId;
             }
         }
         return false;
@@ -637,15 +651,16 @@ export class BackendService {
     }
 
     @action("add required tiles")
-    addRequiredTiles(fileId: number, tiles: Array<number>, quality: number): boolean {
+    addRequiredTiles(fileId: number, tiles: Array<number>, quality: number): number | null {
         if (this.connectionStatus === ConnectionStatus.ACTIVE) {
             const message = CARTA.AddRequiredTiles.create({fileId, tiles, compressionQuality: quality, compressionType: CARTA.CompressionType.ZFP});
-            this.logEvent(CARTA.EventType.ADD_REQUIRED_TILES, this.eventCounter, message, false);
+            const requestId = this.eventCounter;
+            this.logEvent(CARTA.EventType.ADD_REQUIRED_TILES, requestId, message, false);
             if (this.sendEvent(CARTA.EventType.ADD_REQUIRED_TILES, CARTA.AddRequiredTiles.encode(message).finish())) {
-                return true;
+                return requestId;
             }
         }
-        return false;
+        return null;
     }
 
     @action("remove required tiles")
@@ -660,6 +675,7 @@ export class BackendService {
         return false;
     }
 
+    @action("start animation")
     async startAnimation(animationMessage: CARTA.StartAnimation.$Properties): Promise<CARTA.StartAnimationAck.$Properties> {
         if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
             throw new Error("Not connected");
@@ -667,6 +683,7 @@ export class BackendService {
             const requestId = this.eventCounter;
             this.logEvent(CARTA.EventType.START_ANIMATION, requestId, animationMessage, false);
             if (this.sendEvent(CARTA.EventType.START_ANIMATION, CARTA.StartAnimation.encode(animationMessage).finish())) {
+                this.animationId = INVALID_ANIMATION_ID;
                 const deferredResponse = new Deferred<CARTA.StartAnimationAck.$Properties>();
                 this.deferredMap.set(requestId, deferredResponse);
                 return await deferredResponse.promise;
@@ -744,6 +761,9 @@ export class BackendService {
     };
 
     async requestMoment(message: CARTA.MomentRequest.$Properties): Promise<CARTA.MomentResponse.$Properties> {
+        if (AppStore.Instance.getFrame(message.fileId ?? NaN)?.isSpectralAxisNonlinear && message.moments?.some(momentType => NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS.includes(momentType))) {
+            throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
+        }
         if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
             throw new Error("Not connected");
         } else {
@@ -787,6 +807,9 @@ export class BackendService {
     }
 
     async requestPV(message: CARTA.PvRequest.$Properties): Promise<CARTA.PvResponse.$Properties> {
+        if (AppStore.Instance.getFrame(message.fileId ?? NaN)?.isSpectralAxisNonlinear) {
+            throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
+        }
         if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
             throw new Error("Not connected");
         } else {
@@ -975,17 +998,12 @@ export class BackendService {
         this.onDeferredResponse(eventId, ack);
     }
 
-    private onStartAnimationAck(eventId: number, ack: CARTA.StartAnimationAck) {
-        this.animationId = ack.success ? ack.animationId : INVALID_ANIMATION_ID;
-        this.onDeferredResponse(eventId, ack);
-    }
-
     private onStreamedRasterTileData(_eventId: number, rasterTileData: CARTA.RasterTileData) {
         this.rasterTileStream.next(rasterTileData);
     }
 
-    private onStreamedRasterSync(_eventId: number, rasterTileSync: CARTA.RasterTileSync) {
-        this.rasterSyncStream.next(rasterTileSync);
+    private onStreamedRasterSync(eventId: number, rasterTileSync: CARTA.RasterTileSync) {
+        this.rasterSyncStream.next({eventId, rasterTileSync});
     }
 
     private onChannelMapFlowControl(eventId: number, flowControl: CARTA.ChannelMapFlowControl) {
@@ -1024,7 +1042,8 @@ export class BackendService {
         this.scriptingStream.next(scriptingRequest);
     }
 
-    private onStreamedCatalogData(_eventId: number, catalogFilter: CARTA.CatalogFilterResponse) {
+    private onStreamedCatalogData(eventId: number, catalogFilter: CARTA.CatalogFilterResponse) {
+        Object.defineProperty(catalogFilter, "eventId", {configurable: true, enumerable: false, value: eventId});
         this.catalogStream.next(catalogFilter);
     }
 

@@ -1,6 +1,5 @@
 import * as React from "react";
 import classNames from "classnames";
-import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 import {type Subscription} from "rxjs";
 import tinycolor from "tinycolor2";
@@ -10,7 +9,7 @@ import {COMPUTED_POLARIZATIONS, type FrameView, type ImageItem, type Point2D, Ti
 import {PreviewWebGLService, type RasterTile, TEXTURE_SIZE, TILE_SIZE, TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, scale2D, smoothStep} from "utilities";
+import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GL2, LayerToMip, multiply2D, smoothStep} from "utilities";
 
 import "./RasterViewComponent.scss";
 
@@ -30,25 +29,11 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
     private sub: Subscription;
     private canvas: HTMLCanvasElement;
     private gl: WebGL2RenderingContext;
-    private animationFrameRequest: number | null = null;
+    private updateCanvasFrame: number | undefined;
     private static readonly Float32Max = 3.402823466e38;
 
-    @observable private channels: number[] | undefined;
-    @observable private image: ImageItem | undefined;
-    @observable private imageStore: FrameStore | undefined;
-
-    constructor(props: RasterViewComponentProps) {
-        super(props);
-        makeObservable(this);
-
-        // Initialize observable properties
-        this.channels = props.channel;
-        this.image = props.image;
-        this.imageStore = props.image?.store as FrameStore;
-    }
-
     componentDidMount() {
-        const isPreview = this.image?.type === ImageType.PV_PREVIEW;
+        const isPreview = this.props.image?.type === ImageType.PV_PREVIEW;
         const gl = isPreview ? PreviewWebGLService.Instance.gl : TileWebGLService.Instance.gl;
         if (!gl) {
             return;
@@ -61,42 +46,47 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         }
 
         this.sub = TileService.Instance.tileStream.subscribe(tileMessage => {
-            if ((!isFinite(this.channels?.length ?? NaN) && (!AppStore.Instance.channelMapStore.isChannelMapEnabled || this.imageStore?.isPreview)) || this.channels?.includes(tileMessage.channel ?? 0)) {
-                this.scheduleUpdate();
+            const {image, channel: channels} = this.props;
+            const frames = image?.type === ImageType.COLOR_BLENDING ? image.store.frames : [image?.store];
+            const hasMatchingFrame =
+                tileMessage.fileId != null &&
+                frames.some(
+                    frame =>
+                        frame?.frameInfo.fileId === tileMessage.fileId &&
+                        (tileMessage.stokes == null || frame.stokes == null || frame.stokes === tileMessage.stokes) &&
+                        (channels
+                            ? channels.includes(tileMessage.channel ?? 0)
+                            : isPreview || (!AppStore.Instance.channelMapStore.isChannelMapEnabled && (tileMessage.channel == null || frame.channel == null || frame.channel === tileMessage.channel)))
+                );
+            if (hasMatchingFrame) {
+                this.scheduleCanvasUpdate();
             }
         });
     }
 
-    @action componentDidUpdate(prevProps: RasterViewComponentProps) {
-        // Update observable properties when props change
-        if (prevProps.channel !== this.props.channel) {
-            this.channels = this.props.channel;
-        }
-        if (prevProps.image !== this.props.image) {
-            this.image = this.props.image;
-            this.imageStore = this.props.image?.store as FrameStore;
-        }
-
-        this.scheduleUpdate();
+    componentDidUpdate() {
+        this.scheduleCanvasUpdate();
     }
 
     componentWillUnmount(): void {
         if (this.sub) {
             this.sub.unsubscribe();
         }
-        if (this.animationFrameRequest !== null) {
-            cancelAnimationFrame(this.animationFrameRequest);
+        if (this.updateCanvasFrame !== undefined) {
+            cancelAnimationFrame(this.updateCanvasFrame);
+            this.updateCanvasFrame = undefined;
         }
     }
 
-    private scheduleUpdate() {
-        if (this.animationFrameRequest === null) {
-            this.animationFrameRequest = requestAnimationFrame(() => {
-                this.animationFrameRequest = null;
-                this.updateCanvas();
-            });
+    private scheduleCanvasUpdate = () => {
+        if (this.updateCanvasFrame !== undefined) {
+            return;
         }
-    }
+        this.updateCanvasFrame = requestAnimationFrame(() => {
+            this.updateCanvasFrame = undefined;
+            this.updateCanvas();
+        });
+    };
 
     private renderMultipleCanvas = (frame: FrameStore) => {
         const canvas = this.canvas;
@@ -177,7 +167,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
 
         const w = canvas.width;
         const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
+        let isCanvasCleared = false;
 
         if (image?.type === ImageType.COLOR_BLENDING) {
             ctx.globalCompositeOperation = "lighter";
@@ -191,6 +181,10 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                 const frameStokesIndex = COMPUTED_POLARIZATIONS.has(frame.stokes) && frame.polarizations.includes(frame.stokes) ? frame.polarizations.indexOf(frame.stokes) : frame.stokes;
                 const canRender = (frame.renderConfig.isUsingCubeHistogram || frame.channel === histChannel || frame.isPreview || AppStore.Instance.channelMapStore.isChannelMapEnabled) && frameStokesIndex === histStokesIndex;
                 if (canRender) {
+                    if (!isCanvasCleared) {
+                        ctx.clearRect(0, 0, w, h);
+                        isCanvasCleared = true;
+                    }
                     this.updateUniforms(frame, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), this.props.pixelHighlightValue);
                     if (channel && isFinite((channel as number[]).length)) {
                         this.renderMultipleCanvas(frame);
@@ -262,7 +256,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             this.gl.uniform1f(shaderUniforms.CanvasWidth, renderWidth * appStore.pixelRatio);
             this.gl.uniform1f(shaderUniforms.CanvasHeight, renderHeight * appStore.pixelRatio);
 
-            const nanColor = tinycolor(appStore.preferenceStore.nanColorHex).setAlpha(appStore.preferenceStore.nanAlpha);
+            const nanColor = tinycolor(appStore.preferenceStore.nanColorHex);
             if (nanColor.isValid()) {
                 const rgba = nanColor.toRgb();
                 this.gl.uniform4f(shaderUniforms.NaNColor, rgba.r / 255, rgba.g / 255, rgba.b / 255, rgba.a);
@@ -319,24 +313,16 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
     }
 
     private renderTiledCanvas(frame: FrameStore, channel: number) {
-        const imageSize = {x: frame.frameInfo.fileInfoExtended.width, y: frame.frameInfo.fileInfoExtended.height};
-        const boundedView: FrameView = {
-            xMin: Math.max(-0.5, frame.requiredFrameView.xMin),
-            xMax: Math.min(frame.requiredFrameView.xMax, imageSize.x - 0.5),
-            yMin: Math.max(-0.5, frame.requiredFrameView.yMin),
-            yMax: Math.min(frame.requiredFrameView.yMax, imageSize.y - 0.5),
-            mip: frame.requiredFrameView.mip
-        };
-
         this.gl.activeTexture(GL2.TEXTURE0);
 
-        const requiredTiles = GetRequiredTiles(boundedView, imageSize, {x: TILE_SIZE, y: TILE_SIZE});
+        const [requiredTiles] = frame.requiredTiles;
         // Special case when zoomed out
         if (requiredTiles.length === 1 && requiredTiles[0].layer === 0) {
+            const imageSize = {x: frame.frameInfo.fileInfoExtended.width, y: frame.frameInfo.fileInfoExtended.height};
             const mip = LayerToMip(0, imageSize, {x: TILE_SIZE, y: TILE_SIZE});
             this.renderTiles(frame, requiredTiles, channel, mip, false, 3, true);
         } else {
-            this.renderTiles(frame, requiredTiles, channel, boundedView.mip, false, 3, true);
+            this.renderTiles(frame, requiredTiles, channel, frame.requiredFrameView.mip, false, 3, true);
         }
     }
 
@@ -351,7 +337,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
 
         for (const tile of tiles) {
             const encodedCoordinate = TileCoordinate.encodeCoordinate(tile);
-            const rasterTile = tileService.getTile(encodedCoordinate, frame.frameInfo.fileId, channel, shouldPeek);
+            const rasterTile = tileService.getTile(frame.frameInfo.fileId, frame.stokes, channel, encodedCoordinate, shouldPeek);
             if (rasterTile) {
                 this.renderTile(frame, tile, rasterTile, mip);
             } else {
@@ -455,15 +441,15 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             mip: 1
         };
         let bottomLeft = {x: tileImageView.xMin - full.xMin - 0.5, y: tileImageView.yMin - full.yMin - 0.5};
-        const tileScaling = scale2D({x: 1, y: 1}, mip * spatialRef.zoomLevel);
+        const tileScaling = {x: mip * spatialRef.effectiveZoomLevel.x, y: mip * spatialRef.effectiveZoomLevel.y};
 
         if (frame.spatialReference && frame.spatialTransform) {
             bottomLeft = add2D(bottomLeft, frame.spatialTransform.translation);
             // set origin of rotation to image center
             const rotationOriginImageSpace: Point2D = add2D(frame.spatialTransform.origin, frame.spatialTransform.translation);
             const rotationOriginCanvasSpace: Point2D = {
-                x: spatialRef.zoomLevel * (rotationOriginImageSpace.x - full.xMin),
-                y: spatialRef.zoomLevel * (rotationOriginImageSpace.y - full.yMin)
+                x: spatialRef.effectiveZoomLevel.x * (rotationOriginImageSpace.x - full.xMin),
+                y: spatialRef.effectiveZoomLevel.y * (rotationOriginImageSpace.y - full.yMin)
             };
             this.gl.uniform2f(shaderUniforms.RotationOrigin, rotationOriginCanvasSpace.x, rotationOriginCanvasSpace.y);
             this.gl.uniform1f(shaderUniforms.RotationAngle, -frame.spatialTransform.rotation);
@@ -498,7 +484,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         }
         this.gl.uniform1f(shaderUniforms.PixelAspectRatio, aspectRatio);
         // take zoom level into account to convert from image space to canvas space
-        bottomLeft = scale2D(bottomLeft, spatialRef.zoomLevel);
+        bottomLeft = multiply2D(bottomLeft, spatialRef.effectiveZoomLevel);
         this.gl.uniform2f(shaderUniforms.TileSize, rasterTile.width ?? 0, rasterTile.height ?? 0);
         this.gl.uniform2f(shaderUniforms.TileOffset, bottomLeft.x, bottomLeft.y);
         this.gl.uniform2f(shaderUniforms.TileScaling, tileScaling.x, tileScaling.y);
@@ -521,6 +507,11 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                 const spatialReference = frame.spatialReference || frame;
                 const frameView = spatialReference.requiredFrameView;
                 const currentView = spatialReference.currentFrameView;
+                const channel = frame.channel;
+                const stokes = frame.stokes;
+                const histChannel = frame.renderConfig.histChannel;
+                const histStokesIndex = frame.renderConfig.stokesIndex;
+                const isUsingCubeHistogram = frame.renderConfig.isUsingCubeHistogram;
                 const colorMapping = {
                     min: frame.renderConfig.scaleMinVal,
                     max: frame.renderConfig.scaleMaxVal,
@@ -536,9 +527,10 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                     inverted: frame.renderConfig.isInverted,
                     visibility: frame.renderConfig.isVisible,
                     nanColorHex: appStore.preferenceStore.nanColorHex,
-                    nanAlpha: appStore.preferenceStore.nanAlpha,
                     pixelGridVisible: appStore.preferenceStore.isPixelGridVisible,
-                    pixelGridColor: getColorForTheme(appStore.preferenceStore.pixelGridColor)
+                    pixelGridColor: getColorForTheme(appStore.preferenceStore.pixelGridColor),
+                    axisZoomX: spatialReference.axisZoomLevel.x,
+                    axisZoomY: spatialReference.axisZoomLevel.y
                 };
                 const ratio = appStore.imageRatio;
             }

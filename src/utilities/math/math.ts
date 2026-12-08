@@ -1,7 +1,4 @@
 import {type CARTA} from "carta-protobuf";
-import type {TypedArray} from "utilities";
-
-import {FrameScaling} from "enums";
 
 export function smoothStepOffset(val: number, edge0: number, edge1: number, level0: number, level1: number) {
     const stepVal = smoothStep(val, edge0, edge1);
@@ -86,100 +83,6 @@ export function getPercentiles(histogram: CARTA.Histogram.$Properties, ranks: nu
     return calculatedPercentiles;
 }
 
-function errorFunction(x: number, c: number, x0: number) {
-    const y = Math.exp(c * (x - x0));
-    return y / (y + 1);
-}
-
-function errorFunctionInverse(x: number, c: number, x0: number) {
-    return Math.log(x / (1 - x)) / c + x0;
-}
-
-function getSmoothedValue(bias: number, contrast: number) {
-    const smoothedBias = bias / 2 + 0.5; // [-1, 1] map to [0, 1]
-    let smoothedContrast = contrast < 1 ? 0 : contrast - 1; // [1, 2] map to [0, 1]
-
-    smoothedContrast = smoothedContrast === 0 ? 0.001 : smoothedContrast * 12;
-    const offset = errorFunction(0, smoothedContrast, smoothedBias);
-    let denominator = errorFunction(1, smoothedContrast, smoothedBias) - offset;
-    if (denominator <= 0) {
-        denominator = 0.1;
-    }
-    return {bias: smoothedBias, contrast: smoothedContrast, offset: offset, denominator: denominator};
-}
-
-export function scaleValue(x: number, scaling: FrameScaling, alpha: number = 1000, gamma: number = 1.5, bias: number = 0, contrast: number = 1, shouldUseSmoothedBiasContrast: boolean = true) {
-    let scaleValue;
-    switch (scaling) {
-        case FrameScaling.SQUARE:
-            scaleValue = x * x;
-            break;
-        case FrameScaling.SQRT:
-            scaleValue = Math.sqrt(x);
-            break;
-        case FrameScaling.LOG:
-            scaleValue = Math.log(alpha * x + 1.0) / Math.log(alpha + 1.0);
-            break;
-        case FrameScaling.POWER:
-            scaleValue = (Math.pow(alpha, x) - 1.0) / (alpha - 1.0);
-            break;
-        case FrameScaling.GAMMA:
-            scaleValue = Math.pow(x, gamma);
-            break;
-        default:
-            scaleValue = x;
-    }
-
-    if (shouldUseSmoothedBiasContrast) {
-        if (contrast <= 1) {
-            const smoothedBias = 0.5 - bias / 2; // [-1, 1] map to [1, 0]
-            scaleValue = clamp((scaleValue - smoothedBias) * contrast + smoothedBias, 0, 1);
-        } else {
-            const smoothedValue = getSmoothedValue(bias, contrast);
-            scaleValue = (errorFunction(scaleValue, smoothedValue.contrast, smoothedValue.bias) - smoothedValue.offset) / smoothedValue.denominator;
-        }
-    } else {
-        scaleValue = clamp(scaleValue - bias, 0, 1);
-        scaleValue = clamp((scaleValue - 0.5) * contrast + 0.5, 0, 1);
-    }
-    return scaleValue;
-}
-
-export function scaleValueInverse(x: number, scaling: FrameScaling, alpha: number = 1000, gamma: number = 1.5, bias: number = 0, contrast: number = 1, shouldUseSmoothedBiasContrast: boolean = true) {
-    let scaleValue;
-    if (shouldUseSmoothedBiasContrast) {
-        if (contrast <= 1) {
-            const smoothedBias = 0.5 - bias / 2; // [-1, 1] map to [1, 0]
-            if (x === 0 && smoothedBias === 0 && contrast === 0) {
-                scaleValue = 1;
-            } else {
-                scaleValue = clamp((x - smoothedBias) / contrast + smoothedBias, 0, 1);
-            }
-        } else {
-            const smoothedValue = getSmoothedValue(bias, contrast);
-            scaleValue = clamp(errorFunctionInverse(x * smoothedValue.denominator + smoothedValue.offset, smoothedValue.contrast, smoothedValue.bias), 0, 1);
-        }
-    } else {
-        scaleValue = (x - 0.5) / contrast + 0.5;
-        scaleValue = clamp(scaleValue + bias, 0, 1);
-    }
-
-    switch (scaling) {
-        case FrameScaling.SQUARE:
-            return Math.sqrt(scaleValue);
-        case FrameScaling.SQRT:
-            return scaleValue * scaleValue;
-        case FrameScaling.LOG:
-            return (Math.pow(alpha + 1, scaleValue) - 1.0) / alpha;
-        case FrameScaling.POWER:
-            return alpha === 1 ? 0 : Math.log((alpha - 1.0) * scaleValue + 1.0) / Math.log(alpha);
-        case FrameScaling.GAMMA:
-            return Math.pow(scaleValue, 1.0 / gamma);
-        default:
-            return scaleValue;
-    }
-}
-
 export function roundToPower(val: number, power: number) {
     return Math.pow(power, Math.round(Math.log(val) / Math.log(power)));
 }
@@ -192,14 +95,14 @@ export function floorToPower(val: number, power: number) {
     return Math.pow(power, Math.floor(Math.log(val) / Math.log(power)));
 }
 
-export function minMaxArray(data: Array<number> | TypedArray): {minVal: number; maxVal: number} {
+export function minMaxArray(data: ArrayLike<number>): {minVal: number; maxVal: number} {
     if (data && data.length) {
         let maxVal = -Number.MAX_VALUE;
         let minVal = Number.MAX_VALUE;
 
         for (let i = data.length - 1; i >= 0; i--) {
             const val = data[i];
-            if (isNaN(val)) {
+            if (!Number.isFinite(val)) {
                 continue;
             }
             if (val > maxVal) {
@@ -224,4 +127,22 @@ export function gaussian(x: number, amp: number, center: number, fwhm: number) {
 
 export function lorentzian(x: number, amp: number, center: number, fwhm: number) {
     return (amp * 0.25 * Math.pow(fwhm, 2)) / (Math.pow(x - center, 2) + 0.25 * Math.pow(fwhm, 2));
+}
+
+export function isUniformlySpaced(values: ArrayLike<number>, relativeTolerance: number = 1e-6): boolean {
+    if (!values || values.length < 3) {
+        return true;
+    }
+    const step = values[1] - values[0];
+    if (!isFinite(step)) {
+        return false;
+    }
+    for (let i = 2; i < values.length; i++) {
+        const delta = values[i] - values[i - 1];
+        const tolerance = Math.max(Math.abs(step) * relativeTolerance, Math.abs(values[i]) * 1e-12);
+        if (!isFinite(delta) || Math.abs(delta - step) > tolerance) {
+            return false;
+        }
+    }
+    return true;
 }

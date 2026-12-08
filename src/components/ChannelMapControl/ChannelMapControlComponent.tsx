@@ -1,13 +1,13 @@
 import * as React from "react";
-import {Button, ButtonGroup, Checkbox, Classes, Collapse, FormGroup, HTMLSelect, NonIdealState, Position, Slider, Switch, Tooltip} from "@blueprintjs/core";
+import {Button, ButtonGroup, Checkbox, Classes, Collapse, FormGroup, HTMLSelect, NonIdealState, Position, Switch, Tooltip} from "@blueprintjs/core";
 import classNames from "classnames";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {AutoColorPickerComponent, fontSelect, ResizeDetector, SafeNumericInput, ScrollShadow} from "components/Shared";
+import {AutoColorPickerComponent, fontSelect, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
 import {HelpType} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
-import {clamp, SWATCH_COLORS} from "utilities";
+import {getDiscreteSliderTicks, SWATCH_COLORS} from "utilities";
 
 import "./ChannelMapControlComponent.scss";
 
@@ -40,14 +40,6 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
         this.height = height;
     };
 
-    @action onChannelChanged = (val: number) => {
-        const channelMapStore = AppStore.Instance.channelMapStore;
-        const frame = channelMapStore.displayedFrame;
-        if (frame) {
-            channelMapStore.setStartChannel(clamp(val, 0, channelMapStore.totalChannelNum - 1));
-        }
-    };
-
     public render() {
         const appStore = AppStore.Instance;
         const channelMapSettings = appStore.channelMapStore;
@@ -63,22 +55,22 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                 <div className="channel-map-channel-control">
                     <ButtonGroup fill={true} className="channel-map-channel-control-buttons">
                         <Tooltip content="Previous page" position={Position.TOP} disabled={!channelMapSettings.isChannelMapEnabled}>
-                            <Button icon={"chevron-backward"} onClick={() => appStore.channelMapStore.setPrevPage()} disabled={!channelMapSettings.isChannelMapEnabled}>
+                            <Button icon={"chevron-backward"} onClick={channelMapSettings.setPrevPage} disabled={!channelMapSettings.isChannelMapEnabled}>
                                 {!isIconOnly && "Page"}
                             </Button>
                         </Tooltip>
                         <Tooltip content="Previous channel" position={Position.TOP} disabled={!channelMapSettings.isChannelMapEnabled}>
-                            <Button icon={"step-backward"} onClick={() => appStore.channelMapStore.setPrevChannel()} disabled={!channelMapSettings.isChannelMapEnabled}>
+                            <Button icon={"step-backward"} onClick={channelMapSettings.setPrevChannel} disabled={!channelMapSettings.isChannelMapEnabled}>
                                 {!isIconOnly && "Channel"}
                             </Button>
                         </Tooltip>
                         <Tooltip content="Next channel" position={Position.TOP} disabled={!channelMapSettings.isChannelMapEnabled}>
-                            <Button icon={"step-forward"} onClick={() => appStore.channelMapStore.setNextChannel()} disabled={!channelMapSettings.isChannelMapEnabled}>
+                            <Button icon={"step-forward"} onClick={channelMapSettings.setNextChannel} disabled={!channelMapSettings.isChannelMapEnabled}>
                                 {!isIconOnly && "Channel"}
                             </Button>
                         </Tooltip>
                         <Tooltip content="Next page" position={Position.TOP} disabled={!channelMapSettings.isChannelMapEnabled}>
-                            <Button icon={"chevron-forward"} onClick={() => appStore.channelMapStore.setNextPage()} disabled={!channelMapSettings.isChannelMapEnabled}>
+                            <Button icon={"chevron-forward"} onClick={channelMapSettings.setNextPage} disabled={!channelMapSettings.isChannelMapEnabled}>
                                 {!isIconOnly && "Page"}
                             </Button>
                         </Tooltip>
@@ -87,10 +79,7 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
             </div>
         );
 
-        const numLabels = 5;
-        const channelStep = numChannels > 10 ? Math.floor((numChannels - 1) / (numLabels - 1)) : 1;
-        const channelTickPre = numChannels - 1 - 4 * channelStep < channelStep / 2 ? [0, channelStep, 2 * channelStep, 3 * channelStep, numChannels - 1] : [0, channelStep, 2 * channelStep, 3 * channelStep, 4 * channelStep, numChannels - 1];
-        const channelTick = numChannels > 10 ? channelTickPre : Array.from(Array(numChannels).keys());
+        const {values: channelTick} = getDiscreteSliderTicks(numChannels);
 
         const isChannelMapLabelVisible = channelMapSettings.shouldShowChannelString || channelMapSettings.shouldShowFrequencyString || channelMapSettings.shouldShowVelocityString;
 
@@ -102,8 +91,8 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                         max={channelMapSettings.totalChannelNum - 1}
                         labelValues={channelTick}
                         stepSize={1}
-                        value={appStore.channelMapStore.startChannel}
-                        onChange={channel => appStore.channelMapStore.setStartChannel(channel)}
+                        value={channelMapSettings.startChannel}
+                        onChange={channelMapSettings.setStartChannel}
                         disabled={!channelMapSettings.isChannelMapEnabled || channelMapSettings.totalChannelNum <= 1}
                     />
                 </FormGroup>
@@ -118,7 +107,27 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                     />
                 </FormGroup>
                 <FormGroup className="channel-map-control-label" inline={true} label="Start channel" disabled={!channelMapSettings.isChannelMapEnabled}>
-                    <SafeNumericInput placeholder="Start channel" value={channelMapSettings.startChannel} min={0} max={numChannels - 1} onValueChange={this.onChannelChanged} disabled={!channelMapSettings.isChannelMapEnabled} />
+                    <SafeNumericInput
+                        placeholder="Start channel"
+                        intOnly={true}
+                        value={channelMapSettings.startChannel}
+                        min={0}
+                        max={numChannels - 1}
+                        onValueChange={channelMapSettings.setStartChannel}
+                        disabled={!channelMapSettings.isChannelMapEnabled}
+                    />
+                </FormGroup>
+                <FormGroup className="channel-map-control-label" inline={true} label="Channel step" disabled={!channelMapSettings.isChannelMapEnabled}>
+                    <SafeNumericInput
+                        placeholder="Channel step"
+                        intOnly={true}
+                        min={1}
+                        max={channelMapSettings.maxChannelStep}
+                        value={channelMapSettings.channelStep}
+                        stepSize={1}
+                        onValueChange={channelMapSettings.setChannelStep}
+                        disabled={!channelMapSettings.isChannelMapEnabled}
+                    />
                 </FormGroup>
                 <FormGroup className="channel-map-control-label" inline={true} label="Channel step" disabled={!channelMapSettings.isChannelMapEnabled}>
                     <SafeNumericInput
@@ -134,22 +143,24 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                 <FormGroup className="channel-map-control-label" inline={true} label="Number of columns" disabled={!channelMapSettings.isChannelMapEnabled}>
                     <SafeNumericInput
                         placeholder="Number of columns"
+                        intOnly={true}
                         min={1}
                         max={10}
                         value={channelMapSettings.numColumns}
                         stepSize={1}
-                        onValueChange={(value: number) => channelMapSettings.setNumColumns(value)}
+                        onValueChange={channelMapSettings.setNumColumns}
                         disabled={!channelMapSettings.isChannelMapEnabled}
                     />
                 </FormGroup>
                 <FormGroup className="channel-map-control-label" inline={true} label="Number of rows" disabled={!channelMapSettings.isChannelMapEnabled}>
                     <SafeNumericInput
                         placeholder="Number of rows"
+                        intOnly={true}
                         min={1}
                         max={10}
                         value={channelMapSettings.numRows}
                         stepSize={1}
-                        onValueChange={(value: number) => channelMapSettings.setNumRows(value)}
+                        onValueChange={channelMapSettings.setNumRows}
                         disabled={!channelMapSettings.isChannelMapEnabled}
                     />
                 </FormGroup>

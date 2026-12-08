@@ -35,9 +35,10 @@ import {
     COMPUTED_POLARIZATIONS,
     type FileId,
     FloatingObjzIndexManager,
-    type FrameView,
     type ImageItem,
     type ImageViewItem,
+    NONLINEAR_SPECTRAL_AXIS_MESSAGE,
+    NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS,
     type Point2D,
     PresetLayout,
     type RegionId,
@@ -45,14 +46,13 @@ import {
     type TileCoordinate,
     ToFileListFilterMode,
     type Workspace,
-    WorkspaceConfig,
     type WorkspaceFile
 } from "models";
-import {GetEnumSnapshots as getEnumSnapshotsFromRegistry, ListEnumSnapshots as listEnumSnapshotsFromRegistry} from "scripting";
 import {ApiService, BackendService, type ContourDataEvent, ScriptingService, TelemetryService, TileService, type TileStreamDetails} from "services";
 import {
     AlertStore,
     AnimatorStore,
+    type CatalogDisplayStore,
     CatalogProfileStore,
     CatalogStore,
     ChannelMapStore,
@@ -65,6 +65,7 @@ import {
     ImageFittingStore,
     ImageViewConfigStore,
     LayoutStore,
+    LoadingStateStore,
     type LogEntry,
     LogStore,
     OverlaySettings,
@@ -73,11 +74,25 @@ import {
     SnippetStore,
     SpatialProfileStore,
     SpectralProfileStore,
+    TimeSeriesStore,
     WidgetsStore
 } from "stores";
-import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
+import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, getWorkspaceAnnotationStyles, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
-import {Distinct, exportScreenshot, getColorForTheme, getPasteRegionOffset, GetRequiredTiles, getTimestamp, mapToObject, offsetPointsToAvoidCollision, ProtobufProcessing, type RegionClipboardData, type RegionClipboardItem} from "utilities";
+import {
+    CatalogAxisEligibility,
+    Distinct,
+    exportScreenshot,
+    getColorForTheme,
+    getExportFileName,
+    getPasteRegionOffset,
+    mapToObject,
+    markAsScriptingMap,
+    offsetPointsToAvoidCollision,
+    ProtobufProcessing,
+    type RegionClipboardData,
+    type RegionClipboardItem
+} from "utilities";
 import * as Utils from "utilities";
 
 import GitCommit from "../../static/gitInfo";
@@ -88,11 +103,8 @@ interface FrameOption extends OptionProps {
 
 interface ViewUpdate {
     tiles: TileCoordinate[];
-    fileId: number;
-    channel: number;
-    stokes: number;
+    frame: FrameStore;
     focusPoint: Point2D;
-    headerUnit: string;
 }
 
 interface ChannelUpdate {
@@ -104,6 +116,47 @@ interface ChannelUpdate {
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const EXPORT_IMAGE_DELAY = 500;
 export const PREVIEW_PV_FILEID = -2;
+
+export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
+    const zoom = frame.isAxisZoomable ? frame.effectiveZoomLevel : {x: frame.zoomLevel, y: frame.zoomLevel};
+    return {x: zoom.x * imageRatioScale, y: zoom.y * imageRatioScale};
+}
+
+export function restoreWorkspaceZoom(frame: FrameStore, workspaceZoom: Pick<WorkspaceFile, "axisZoomLevel" | "zoomAxis" | "zoomLevel">) {
+    const zoomFrame = frame.spatialReference ?? frame;
+    const axisZoom = workspaceZoom.axisZoomLevel;
+    if (zoomFrame.isAxisZoomable && axisZoom && typeof axisZoom.x === "number" && typeof axisZoom.y === "number" && axisZoom.x > 0 && axisZoom.y > 0 && isFinite(axisZoom.x) && isFinite(axisZoom.y)) {
+        zoomFrame.setAxisZoom(axisZoom.x, axisZoom.y);
+    } else if (workspaceZoom.zoomLevel && workspaceZoom.zoomLevel > 0) {
+        if (zoomFrame.isAxisZoomable) {
+            zoomFrame.setAxisZoom(workspaceZoom.zoomLevel, workspaceZoom.zoomLevel);
+        } else {
+            frame.zoomLevel = workspaceZoom.zoomLevel;
+        }
+    }
+    if (zoomFrame.isAxisZoomable && (workspaceZoom.zoomAxis === "x" || workspaceZoom.zoomAxis === "y")) {
+        zoomFrame.setZoomAxis(workspaceZoom.zoomAxis);
+    }
+}
+
+function scaleFrameZoom(frame: FrameStore, imageRatioScale: number) {
+    const zoom = scaleZoomForImageRatio(frame, imageRatioScale);
+    if (frame.isAxisZoomable) {
+        frame.setAxisZoom(zoom.x, zoom.y);
+    } else {
+        frame.setZoom(zoom.x, true);
+    }
+}
+
+/** The two columns currently plotted on the image overlay, or undefined when either slot is empty. */
+function getPlottedOverlayColumns(catalogDisplayStore: CatalogDisplayStore | undefined): [string, string] | undefined {
+    const xColumn = catalogDisplayStore?.xAxis;
+    const yColumn = catalogDisplayStore?.yAxis;
+    if (!xColumn || !yColumn || xColumn === CatalogOverlay.NONE || yColumn === CatalogOverlay.NONE) {
+        return undefined;
+    }
+    return [xColumn, yColumn];
+}
 
 export class AppStore {
     private static staticInstance: AppStore;
@@ -136,6 +189,9 @@ export class AppStore {
     readonly imageFittingStore: ImageFittingStore;
     readonly channelMapStore: ChannelMapStore;
     readonly contourRequestStore: ContourRequestStore;
+    readonly loadingStateStore: LoadingStateStore;
+    /** Management of the virtual time-series axis. */
+    readonly timeSeriesStore: TimeSeriesStore;
     /** Management of HiPS data queries. */
     readonly hipsQueryStore = HipsQueryStore.Instance;
     /** Configuration of the images in the image view widget. */
@@ -860,6 +916,9 @@ export class AppStore {
         if (!this.activeFrame) {
             throw new Error("No active image");
         }
+        if (this.activeFrame.isSpectralAxisNonlinear) {
+            throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
+        }
         this.startFileSaving();
         const fileId = this.activeFrame.frameInfo.fileId;
         try {
@@ -1064,6 +1123,8 @@ export class AppStore {
                     }
                 }
 
+                this.setTimeSeriesMember(frame, false);
+
                 // TODO: check this
                 this.tileService.handleFileClosed(fileId);
                 // Clean up if frame has associated catalog files
@@ -1083,6 +1144,7 @@ export class AppStore {
     @action removeAllFrames = () => {
         // Stop animations playing before removing frames
         this.animatorStore.stopAnimation();
+        this.timeSeriesStore.clearMembers();
         this.clearSpectralReference();
         this.clearSpatialReference();
         this.clearRasterScalingReference();
@@ -1168,17 +1230,17 @@ export class AppStore {
             if (frame && ack.success && ack.dataSize) {
                 const catalogInfo: CatalogInfo = {fileId, directory, fileInfo: ack.fileInfo, dataSize: ack.dataSize};
                 const columnData = ProtobufProcessing.processCatalogData(ack.previewData);
-                const catalogWidgetId = this.updateCatalogProfile(fileId, frame);
-                if (catalogWidgetId) {
+                const catalogComponentId = this.updateCatalogProfile(fileId, frame, catalogInfo);
+                if (catalogComponentId) {
                     TelemetryService.Instance.addTelemetryEntry(TelemetryAction.CatalogLoading, {column: ack.headers.length, row: ack.dataSize, remote: false});
-                    this.catalogStore.catalogWidgets.set(fileId, catalogWidgetId);
                     this.catalogStore.addCatalog(fileId, ack.dataSize);
                     this.fileBrowserStore.hideFileBrowser();
                     const catalogProfileStore = new CatalogProfileStore(catalogInfo, ack.headers, columnData, CatalogType.FILE);
                     this.catalogStore.catalogProfileStores.set(fileId, catalogProfileStore);
+                    this.catalogStore.validateCatalogPlotColumns(fileId);
                     return fileId;
                 } else {
-                    throw new Error("No catalog widget ID");
+                    throw new Error("No catalog widget");
                 }
             } else {
                 throw new Error("No catalog file loaded");
@@ -1191,46 +1253,35 @@ export class AppStore {
         }
     }
 
-    @action updateCatalogProfile = (fileId: number, frame: FrameStore): string => {
-        let catalogWidgetId;
+    @action updateCatalogProfile = (fileId: number, frame: FrameStore, catalogInfo?: Pick<CatalogInfo, "directory" | "fileInfo">): string | undefined => {
         // update image associated catalog file
         let associatedCatalogFiles: number[] = [];
         const catalogStore = CatalogStore.Instance;
-        const catalogComponentSize = catalogStore.catalogProfiles.size;
+        this.widgetsStore.bindPendingCatalogWidgets(fileId, catalogInfo);
         const currentAssociatedCatalogFile = catalogStore.imageAssociatedCatalogId.get(frame.frameInfo.fileId);
         if (currentAssociatedCatalogFile?.length) {
             associatedCatalogFiles = currentAssociatedCatalogFile;
         } else {
             // new image append
-            catalogStore.catalogProfiles.forEach((value, componentId) => {
-                catalogStore.catalogProfiles.set(componentId, fileId);
-            });
+            this.widgetsStore.resetCatalogWidgetSelections([fileId]);
         }
         associatedCatalogFiles.push(fileId);
         if (AppStore.Instance.activeFrame) {
             catalogStore.updateImageAssociatedCatalogId(AppStore.Instance.activeFrame.frameInfo.fileId, associatedCatalogFiles);
         }
 
-        if (catalogComponentSize === 0) {
-            const catalog = this.widgetsStore.createFloatingCatalogWidget(fileId);
-            catalogWidgetId = catalog.widgetStoreId;
-            catalogStore.catalogProfiles.set(catalog.widgetComponentId, fileId);
-        } else {
-            catalogWidgetId = this.widgetsStore.addCatalogWidget(fileId);
-            const key = catalogStore.catalogProfiles.keys().next().value;
-            catalogStore.catalogProfiles.set(key, fileId);
-        }
-        return catalogWidgetId;
+        catalogStore.getOrCreateCatalogDisplayStore(fileId);
+        catalogStore.bindPendingCatalogPlots(fileId, catalogInfo);
+        return this.widgetsStore.updateCatalogWidgetSelection(fileId) ?? this.widgetsStore.createFloatingCatalogWidget(fileId);
     };
 
-    @action removeCatalog(fileId: number, catalogWidgetId: string, catalogComponentId?: string) {
+    @action removeCatalog(fileId: number, catalogComponentId?: string) {
         if (fileId > -1 && this.backendService.closeCatalogFile(fileId)) {
             const catalogStore = CatalogStore.Instance;
             // close all associated catalog plots widgets
             catalogStore.clearCatalogPlotsByFileId(fileId);
-            // remove catalog overlay widget store
-            this.catalogStore.catalogWidgets.delete(fileId);
-            this.widgetsStore.catalogWidgets.delete(catalogWidgetId);
+            // remove catalog overlay display store
+            catalogStore.removeCatalogDisplayStore(fileId);
             // remove overlay
             catalogStore.removeCatalog(fileId, catalogComponentId);
             // remove profile store
@@ -1242,12 +1293,54 @@ export class AppStore {
         }
     }
 
-    @action sendCatalogFilter(catalogFilter: CARTA.CatalogFilterRequest.$Properties) {
+    @action sendCatalogFilter(catalogFilter: CARTA.CatalogFilterRequest.$Properties): number | false {
         if (!this.activeFrame) {
-            return;
+            return false;
         }
-        this.backendService.setCatalogFilterRequest(catalogFilter);
+        const requestId = this.backendService.setCatalogFilterRequest(catalogFilter);
+        if (typeof requestId === "number" && catalogFilter.fileId !== null && catalogFilter.fileId !== undefined) {
+            this.catalogStore.registerCatalogRequest(catalogFilter.fileId, requestId);
+        }
+        return requestId;
     }
+
+    /** Request catalog columns needed by a display config restored before the preview contained them. */
+    @action requestCatalogColumns = (catalogFileId: number, columnNames: string[]): number | false => {
+        const profileStore = this.catalogStore.catalogProfileStores.get(catalogFileId);
+        if (!profileStore?.isFileBasedCatalog || profileStore.isLoadingOntoImage) {
+            return false;
+        }
+
+        const previousUpdateMode = profileStore.updateMode;
+        const isOriginalUpdateColumnMode = profileStore.isUpdateColumnMode;
+        const isOriginalLoadingData = profileStore.isLoadingData;
+
+        // Hidden config columns must be displayed temporarily so the backend includes their data;
+        // this intentionally changes the table's displayed-column selection during restoration.
+        columnNames.forEach(columnName => profileStore.setHeaderDisplay(true, columnName));
+        profileStore.setUpdateMode(CatalogUpdateMode.TableUpdate);
+        profileStore.setIsUpdateColumn(true);
+
+        const filter = profileStore.updateRequestDataSize;
+        const displayStore = this.catalogStore.getCatalogDisplayStore(catalogFileId);
+        if (filter.imageBounds) {
+            filter.imageBounds.xColumnName = displayStore?.xAxis ?? CatalogOverlay.NONE;
+            filter.imageBounds.yColumnName = displayStore?.yAxis ?? CatalogOverlay.NONE;
+        }
+        filter.fileId = catalogFileId;
+        filter.filterConfigs = profileStore.getUserFilters();
+        filter.columnIndices = profileStore.displayedColumnHeaders.map(column => column.columnIndex);
+        const requestId = this.sendCatalogFilter(filter);
+        if (requestId === false) {
+            profileStore.setIsUpdateColumn(isOriginalUpdateColumnMode);
+            profileStore.setUpdateMode(previousUpdateMode);
+            profileStore.setLoadingDataStatus(isOriginalLoadingData);
+            return false;
+        }
+
+        profileStore.resetFilterRequest();
+        return requestId;
+    };
 
     /**
      * Reorders images in the image list.
@@ -1257,6 +1350,45 @@ export class AppStore {
      */
     @action reorderFrame = (oldIndex: number, newIndex: number, length: number) => {
         this.imageViewConfigStore.reorderImage(oldIndex, newIndex, length);
+    };
+
+    /** Sorts the image list by ascending observation time; images without a valid time keep their relative order at the end. */
+    @action sortImagesByTime = () => {
+        this.imageViewConfigStore.sortImagesByTime();
+    };
+
+    @action setTimeSeriesMember = (frame: FrameStore, isMember: boolean): boolean => {
+        const didUpdate = this.timeSeriesStore.setMember(frame, isMember);
+        this.reconcileTimeSeriesAnimationMode(didUpdate);
+        return didUpdate;
+    };
+
+    @action setTimeSeriesMembers = (frames: readonly FrameStore[], isMember: boolean): number => {
+        const numUpdated = this.timeSeriesStore.setMembers(frames, isMember);
+        this.reconcileTimeSeriesAnimationMode(numUpdated > 0);
+        return numUpdated;
+    };
+
+    @action toggleTimeSeriesMember = (frame: FrameStore) => {
+        if (!this.animatorStore.isAnimationActive) {
+            this.setTimeSeriesMember(frame, !this.timeSeriesStore.isMember(frame));
+        }
+    };
+
+    @action toggleAllEligibleTimeSeriesMembers = (anchor: FrameStore) => {
+        if (this.animatorStore.isAnimationActive || !this.timeSeriesStore.canBeMember(anchor)) {
+            return;
+        }
+        const eligibleFrames = this.frames.filter(this.timeSeriesStore.canBeMember);
+        const areAllMembers = eligibleFrames.every(this.timeSeriesStore.isMember);
+        this.setTimeSeriesMembers(eligibleFrames, !areAllMembers);
+    };
+
+    private reconcileTimeSeriesAnimationMode = (didUpdate: boolean) => {
+        if (didUpdate && this.animatorStore.animationMode === AnimationMode.TIME_SERIES && this.timeSeriesStore.elements.length < 2) {
+            this.animatorStore.stopAnimation();
+            this.animatorStore.selectFirstAvailableAnimationMode();
+        }
     };
 
     // Region file actions
@@ -1434,7 +1566,7 @@ export class AppStore {
     @action requestCubeHistogram = (fileId: number = -1) => {
         const frame = this.getFrame(fileId);
         if (frame && frame.renderConfig.cubeHistogramProgress < 1.0) {
-            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: -2, histograms: [{channel: -2, fixedNumBins: false, numBins: -1, fixedBounds: false, bounds: {min: 0, max: 0}}]});
+            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: RegionIdType.CUBE, histograms: [{channel: -2, fixedNumBins: false, numBins: -1, fixedBounds: false, bounds: {min: 0, max: 0}}]});
             this.restartTaskProgress();
         }
     };
@@ -1443,7 +1575,7 @@ export class AppStore {
         const frame = this.getFrame(fileId);
         if (frame && frame.renderConfig.cubeHistogramProgress < 1.0) {
             frame.renderConfig.updateCubeHistogram(null, 0);
-            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: -2, histograms: []});
+            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: RegionIdType.CUBE, histograms: []});
         }
     };
 
@@ -1451,6 +1583,9 @@ export class AppStore {
     *requestMoment(message: CARTA.MomentRequest.$Properties, frame: FrameStore) {
         if (!message || !frame) {
             return;
+        }
+        if (frame.isSpectralAxisNonlinear && message.moments?.some(momentType => NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS.includes(momentType))) {
+            throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
 
         this.startFileLoading();
@@ -1505,6 +1640,9 @@ export class AppStore {
         if (!message || !frame) {
             return;
         }
+        if (frame.isSpectralAxisNonlinear) {
+            throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
+        }
 
         this.startFileLoading();
         // clear previously generated moment images under this frame
@@ -1545,6 +1683,9 @@ export class AppStore {
     @flow.bound *requestPreviewPV(message: CARTA.PvRequest.$Properties, frame: FrameStore, id: string) {
         if (!message || !frame) {
             return;
+        }
+        if (frame.isSpectralAxisNonlinear) {
+            throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
         try {
             this.startFileLoading();
@@ -1739,11 +1880,13 @@ export class AppStore {
     };
 
     @action setImageRatio = (val: number) => {
+        const imageRatioScale = val / this.imageRatio;
         for (const f of this.frames) {
             if (!f.spatialReference) {
-                f.setZoom((f.zoomLevel * val) / this.imageRatio);
+                scaleFrameZoom(f, imageRatioScale);
             }
         }
+        this.previewFrames.forEach(previewFrame => scaleFrameZoom(previewFrame, imageRatioScale));
         this.imageRatio = val;
     };
 
@@ -1779,27 +1922,23 @@ export class AppStore {
     private histogramRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>;
     private pendingChannelHistograms: Map<string, CARTA.RegionHistogramData.$Properties>;
 
-    @action updateChannels = (updates: ChannelUpdate[]) => {
-        if (!updates || !updates.length) {
+    @action updateChannels = (updates: ChannelUpdate[], shouldRestoreSelection = true) => {
+        if (!updates?.length || (!shouldRestoreSelection && this.animatorStore.isAnimationActive)) {
             return;
         }
 
         for (const update of updates) {
             const frame = update.frame;
-            if (!frame) {
-                return;
+            if (!frame || frame.isDisposed || (!shouldRestoreSelection && (update.channel !== frame.requiredChannel || update.stokes !== frame.requiredStokes))) {
+                continue;
             }
 
-            if (this.channelMapStore.isChannelMapEnabled) {
+            if (this.channelMapStore.isChannelMapEnabled && frame === this.channelMapStore.displayedFrame) {
                 frame.channel = update.channel;
                 frame.stokes = update.stokes;
-                this.tileService.updateChannelMapActiveChannel(frame.frameInfo.fileId, frame.channel, frame.stokes);
-            } else if (this.imageViewConfigStore.visibleFrames.includes(frame)) {
-                const [tiles, midPointTileCoords] = frame.requiredTiles;
-                // If BUNIT = km/s, adopted compressionQuality is set to 32 regardless the preferences setup
-                const bunitVariant = ["km/s", "km s-1", "km s^-1", "km.s-1"];
-                const compressionQuality = frame.headerUnit && bunitVariant.includes(frame.headerUnit) ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
-                this.tileService.requestTiles(tiles, frame.frameInfo.fileId, update.channel, update.stokes, midPointTileCoords, compressionQuality, true);
+            } else if (!this.channelMapStore.isChannelMapEnabled && this.imageViewConfigStore.visibleFrames.includes(frame)) {
+                const [tiles, focusPoint] = frame.requiredTiles;
+                this.updateView(tiles, frame, update.channel, update.stokes, focusPoint, shouldRestoreSelection);
             } else {
                 frame.channel = update.channel;
                 frame.stokes = update.stokes;
@@ -1808,7 +1947,7 @@ export class AppStore {
         }
     };
 
-    private throttledSetChannels = _.throttle(this.updateChannels, AppStore.ImageChannelThrottleTime);
+    private throttledSetChannels = _.throttle((updates: ChannelUpdate[]) => this.updateChannels(updates, false), AppStore.ImageChannelThrottleTime);
 
     @action setChannelsByFrame = (frame: FrameStore) => {
         if (frame) {
@@ -1834,13 +1973,17 @@ export class AppStore {
         }
     };
 
-    private updateViews = (updates: ViewUpdate[]) => {
-        for (const update of updates) {
-            this.updateView(update.tiles, update.fileId, update.channel, update.stokes, update.focusPoint, update.headerUnit);
+    @action private updateViews = (updates: ViewUpdate[]) => {
+        const isAnimating = this.animatorStore.isServerAnimationActive;
+        for (const {tiles, frame, focusPoint} of updates) {
+            if (!frame.isDisposed) {
+                this.updateView(tiles, frame, isAnimating ? frame.channel : frame.requiredChannel, isAnimating ? frame.stokes : frame.requiredStokes, focusPoint);
+            }
         }
     };
 
-    private updateView = (tiles: TileCoordinate[], fileId: number, channel: number, stokes: number, focusPoint: Point2D, headerUnit: string) => {
+    private updateView = (tiles: TileCoordinate[], frame: FrameStore, channel: number, stokes: number, focusPoint: Point2D, shouldRestoreSelection = false) => {
+        const fileId = frame.frameInfo.fileId;
         const isAnimating = this.animatorStore.isServerAnimationActive;
         if (isAnimating && !this.channelMapStore.isChannelMapEnabled) {
             this.backendService.addRequiredTiles(
@@ -1851,8 +1994,9 @@ export class AppStore {
         } else if (!this.channelMapStore.isChannelMapEnabled) {
             // If BUNIT = km/s, adopted compressionQuality is set to 32 regardless the preferences setup
             const bunitVariant = ["km/s", "km s-1", "km s^-1", "km.s-1"];
-            const compressionQuality = bunitVariant.includes(headerUnit) ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
-            this.tileService.requestTiles(tiles, fileId, channel, stokes, focusPoint, compressionQuality);
+            const compressionQuality = bunitVariant.includes(frame.headerUnit ?? "") ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
+            const isChannelTransition = channel !== frame.channel || stokes !== frame.stokes;
+            this.tileService.requestTiles(tiles, fileId, channel, stokes, focusPoint, compressionQuality, isChannelTransition, shouldRestoreSelection);
         }
     };
 
@@ -1931,6 +2075,14 @@ export class AppStore {
         this.imageFittingStore = ImageFittingStore.Instance;
         this.channelMapStore = ChannelMapStore.Instance;
         this.contourRequestStore = ContourRequestStore.Instance;
+        this.loadingStateStore = new LoadingStateStore(
+            this.tileService,
+            this.channelMapStore,
+            () => this.activeFrame,
+            () => this.imageViewConfigStore.visibleFrames,
+            frame => (this.channelMapStore.isChannelMapEnabled ? this.contourRequestStore.getContourProgress(frame) : frame.contourProgress)
+        );
+        this.timeSeriesStore = TimeSeriesStore.Instance;
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
@@ -2027,7 +2179,6 @@ export class AppStore {
 
         // Throttled functions for use in autoruns
         const throttledSetViews = _.throttle(this.updateViews, AppStore.ImageThrottleTime);
-        const throttledSetChannels = _.throttle(this.updateChannels, AppStore.ImageChannelThrottleTime);
         const throttledSetCursorRotated = _.throttle(this.setCursor, AppStore.CursorThrottleTimeRotated);
         const throttledSetCursor = _.throttle(this.setCursor, AppStore.CursorThrottleTime);
         // Low-bandwidth mode
@@ -2040,30 +2191,15 @@ export class AppStore {
                 // Group all view updates for visible images into one throttled call
                 const viewUpdates: ViewUpdate[] = [];
                 for (const frame of this.imageViewConfigStore.visibleFrames) {
-                    const reqView = frame.requiredFrameView;
-                    const croppedReq: FrameView = {
-                        xMin: Math.max(-0.5, reqView.xMin),
-                        xMax: Math.min(frame.frameInfo.fileInfoExtended.width - 0.5, reqView.xMax),
-                        yMin: Math.max(-0.5, reqView.yMin),
-                        yMax: Math.min(frame.frameInfo.fileInfoExtended.height - 0.5, reqView.yMax),
-                        mip: reqView.mip
-                    };
-
-                    const imageSize: Point2D = {x: frame.frameInfo.fileInfoExtended.width, y: frame.frameInfo.fileInfoExtended.height};
-                    const tiles = GetRequiredTiles(croppedReq, imageSize, {x: 256, y: 256});
-                    const midPointImageCoords = {x: (reqView.xMax + reqView.xMin) / 2.0, y: (reqView.yMin + reqView.yMax) / 2.0};
-                    const tileSizeFullRes = reqView.mip * 256;
-                    const midPointTileCoords = {x: midPointImageCoords.x / tileSizeFullRes - 0.5, y: midPointImageCoords.y / tileSizeFullRes - 0.5};
-                    if (tiles.length) {
-                        viewUpdates.push({tiles, fileId: frame.frameInfo.fileId, channel: frame.channel, stokes: frame.stokes, focusPoint: midPointTileCoords, headerUnit: frame.headerUnit ?? ""});
-                    }
+                    const [tiles, focusPoint] = frame.requiredTiles;
+                    viewUpdates.push({tiles, frame, focusPoint});
                 }
 
                 // Clear tiles of invisible matched images during animation
                 if (this.animatorStore?.isServerAnimationActive) {
                     for (const frame of this.activeFrame.spectralSiblings) {
                         if (!this.imageViewConfigStore.visibleFrames.includes(frame)) {
-                            viewUpdates.push({tiles: [], fileId: frame.frameInfo.fileId, channel: frame.channel, stokes: frame.stokes, focusPoint: {x: 0, y: 0}, headerUnit: frame.headerUnit ?? ""});
+                            viewUpdates.push({tiles: [], frame, focusPoint: {x: 0, y: 0}});
                         }
                     }
                 }
@@ -2098,7 +2234,7 @@ export class AppStore {
             }
 
             if (updates.length) {
-                throttledSetChannels(updates);
+                this.throttledSetChannels(updates);
             }
         });
 
@@ -2137,7 +2273,9 @@ export class AppStore {
         });
 
         // Update requirements every 200 ms
-        setInterval(this.recalculateRequirements, AppStore.RequirementsCheckInterval);
+        if (process.env.NODE_ENV !== "test") {
+            setInterval(this.recalculateRequirements, AppStore.RequirementsCheckInterval);
+        }
 
         // Subscribe to frontend streams
         this.backendService.spatialProfileStream.subscribe(this.handleSpatialProfileStream);
@@ -2171,7 +2309,7 @@ export class AppStore {
             if (this.backendService.connectionStatus === ConnectionStatus.ACTIVE) {
                 setTimeout(this.hideSplashScreen, 500);
             } else {
-                this.tileService.cancelChannelMapRequests();
+                this.tileService.resetPendingRasterWork();
                 this.showSplashScreen();
             }
         });
@@ -2200,22 +2338,21 @@ export class AppStore {
 
     // update devicePixelRatio and make the image size invariant on screen
     @action private handleDevicePixelRatioChange(prevDevicePixelRatio: number) {
+        const devicePixelRatioScale = devicePixelRatio / prevDevicePixelRatio;
         this.frames.forEach(frame => {
             if (frame === this.spatialReference || !frame.spatialReference) {
-                frame.setZoom((frame.zoomLevel * devicePixelRatio) / prevDevicePixelRatio, true);
+                scaleFrameZoom(frame, devicePixelRatioScale);
             }
         });
 
-        this.previewFrames.forEach((previewFrameStore, previewFrameId) => {
-            previewFrameStore.setZoom((previewFrameStore.zoomLevel * devicePixelRatio) / prevDevicePixelRatio, true);
-        });
+        this.previewFrames.forEach(previewFrame => scaleFrameZoom(previewFrame, devicePixelRatioScale));
 
         this.devicePixelRatio = devicePixelRatio;
     }
 
     // region Subscription handlers
     @action handleSpatialProfileStream = (spatialProfileData: CARTA.SpatialProfileData.$Properties) => {
-        const frame = this.getFrame(spatialProfileData.fileId ?? -1);
+        const frame = this.getFrame(spatialProfileData.fileId ?? NaN);
         if (frame && (!this.channelMapStore.isChannelMapEnabled || (frame.channel === spatialProfileData.channel && frame.stokes === spatialProfileData.stokes))) {
             const key = `${spatialProfileData.fileId}-${spatialProfileData.regionId}`;
             let profileStore = this.spatialProfiles.get(key);
@@ -2265,7 +2402,8 @@ export class AppStore {
         }
         const frame = this.getFrame(regionHistogramData.fileId);
         const isCubeHistogram = regionHistogramData.regionId === RegionIdType.CUBE;
-        if (this.channelMapStore.isChannelMapEnabled && !isCubeHistogram && (!frame || frame.channel !== regionHistogramData.channel || frame.stokes !== regionHistogramData.stokes)) {
+        const isCurrentChannel = !!frame && frame.channel === regionHistogramData.channel && frame.stokes === regionHistogramData.stokes;
+        if (this.channelMapStore.isChannelMapEnabled && !isCubeHistogram && !isCurrentChannel) {
             return;
         }
 
@@ -2286,48 +2424,62 @@ export class AppStore {
         // TODO: update histograms directly if the image is not active!
 
         // Add histogram to pending histogram list
-        if (regionHistogramData.regionId === RegionIdType.IMAGE && !regionHistogramData.config?.fixedNumBins && !regionHistogramData.config?.fixedBounds) {
+        const isRequiredChannel = !!frame && frame.requiredChannel === regionHistogramData.channel && frame.requiredStokes === regionHistogramData.stokes;
+        if (
+            regionHistogramData.regionId === RegionIdType.IMAGE &&
+            !regionHistogramData.config?.fixedNumBins &&
+            !regionHistogramData.config?.fixedBounds &&
+            (isCurrentChannel || isRequiredChannel || this.animatorStore.isServerAnimationActive)
+        ) {
             const key = `${regionHistogramData.fileId}_${regionHistogramData.stokes}_${regionHistogramData.channel}`;
             this.pendingChannelHistograms.set(key, regionHistogramData);
-        } else if (regionHistogramData.regionId === RegionIdType.CUBE) {
+        } else if (isCubeHistogram && frame) {
             // Update cube histogram if it is still required
-            const updatedFrame = this.getFrame(regionHistogramData.fileId);
-            if (updatedFrame) {
-                const cubeHist = regionHistogramData.histograms;
-                if (cubeHist && (updatedFrame.renderConfig.isUsingCubeHistogram || updatedFrame.renderConfig.isUsingCubeHistogramContours)) {
-                    updatedFrame.renderConfig.updateCubeHistogram(cubeHist, regionHistogramData.progress);
-                    this.updateTaskProgress(regionHistogramData.progress);
-                }
+            const cubeHist = regionHistogramData.histograms;
+            if (cubeHist && (frame.renderConfig.isUsingCubeHistogram || frame.renderConfig.isUsingCubeHistogramContours)) {
+                frame.renderConfig.updateCubeHistogram(cubeHist, regionHistogramData.progress);
+                this.updateTaskProgress(regionHistogramData.progress);
             }
         }
 
-        const isCurrentChannel = frame?.channel === regionHistogramData.channel && frame.stokes === regionHistogramData.stokes;
-        if (regionHistogramData.regionId === RegionIdType.IMAGE && ((this.channelMapStore.isChannelMapEnabled && regionHistogramData.stokes === this.activeFrame?.stokes) || (!this.channelMapStore.isChannelMapEnabled && isCurrentChannel))) {
+        if (regionHistogramData.regionId === RegionIdType.IMAGE && isCurrentChannel) {
             this.updateHistogram(regionHistogramData.fileId, regionHistogramData.stokes, regionHistogramData.channel);
         }
     };
 
     @action handleTileStream = (tileStreamDetails: TileStreamDetails) => {
-        const frame = this.getFrame(tileStreamDetails.fileId ?? -1);
-        if (this.animatorStore.isServerAnimationActive && tileStreamDetails?.fileId === this.activeFrameFileId) {
-            // Get stokes from the backend tile stream message
-            const stokes = tileStreamDetails.stokes ?? 0;
+        const {fileId, animationId} = tileStreamDetails;
+        if (fileId === undefined || fileId === null) {
+            return;
+        }
+        const isAnimationFrame = animationId === this.backendService.animationId && this.animatorStore.isServerAnimationStreaming;
+        if (animationId !== 0 && !isAnimationFrame) {
+            return;
+        }
+        const frame = this.getFrame(fileId);
+        const isRequiredTileStream = !!frame && tileStreamDetails.tileCount !== undefined && tileStreamDetails.channel === frame.requiredChannel && tileStreamDetails.stokes === frame.requiredStokes;
+        const isRequiredViewReady = isRequiredTileStream && this.tileService.getNormalViewRemainingTiles(fileId) === 0;
+        if (isAnimationFrame) {
+            if (fileId === this.activeFrameFileId) {
+                // Get stokes from the backend tile stream message
+                const stokes = tileStreamDetails.stokes ?? 0;
 
-            // Set stokes index in the animation flow control message
-            const stokesIndex = COMPUTED_POLARIZATIONS.has(stokes) ? frame?.polarizations.indexOf(stokes) : stokes;
+                // Set stokes index in the animation flow control message
+                const stokesIndex = COMPUTED_POLARIZATIONS.has(stokes) ? frame?.polarizations.indexOf(stokes) : stokes;
 
-            // Flow control
-            const flowControlMessage: CARTA.AnimationFlowControl.$Properties = {
-                fileId: tileStreamDetails.fileId,
-                animationId: 0,
-                receivedFrame: {
-                    channel: tileStreamDetails.channel,
-                    stokes: stokesIndex
-                },
-                timestamp: Long.fromNumber(Date.now())
-            };
+                // Flow control
+                const flowControlMessage: CARTA.AnimationFlowControl.$Properties = {
+                    fileId: tileStreamDetails.fileId,
+                    animationId,
+                    receivedFrame: {
+                        channel: tileStreamDetails.channel,
+                        stokes: stokesIndex
+                    },
+                    timestamp: Long.fromNumber(Date.now())
+                };
 
-            this.backendService.sendAnimationFlowControl(flowControlMessage);
+                this.backendService.sendAnimationFlowControl(flowControlMessage);
+            }
 
             if (frame) {
                 const tileStreamChannel = tileStreamDetails.channel ?? 0;
@@ -2336,35 +2488,40 @@ export class AppStore {
                 frame.channel = tileStreamChannel;
                 frame.stokes = tileStreamStokes;
             }
-        } else if (!this.channelMapStore.isChannelMapEnabled && frame && tileStreamDetails.tileCount !== undefined) {
-            frame.channel = tileStreamDetails.channel ?? frame.channel;
-            frame.stokes = tileStreamDetails.stokes ?? frame.stokes;
+        } else if (!this.channelMapStore.isChannelMapEnabled && frame && isRequiredViewReady) {
+            frame.channel = frame.requiredChannel;
+            frame.stokes = frame.requiredStokes;
         }
 
-        this.updateHistogram(tileStreamDetails.fileId ?? -1, tileStreamDetails.stokes ?? 0, tileStreamDetails.channel ?? 0);
+        const stokes = tileStreamDetails.stokes ?? 0;
+        const channel = tileStreamDetails.channel ?? 0;
+        const shouldUpdateHistogram = this.channelMapStore.isChannelMapEnabled || isAnimationFrame || isRequiredViewReady;
+        if (shouldUpdateHistogram) {
+            this.updateHistogram(fileId, stokes, channel);
+        } else if (!isRequiredTileStream) {
+            this.pendingChannelHistograms.delete(`${fileId}_${stokes}_${channel}`);
+        }
     };
 
     updateHistogram = (fileId: number, stokes: number, channel: number) => {
         // Apply pending channel histogram
         const key = `${fileId}_${stokes}_${channel}`;
         const pendingHistogram = this.pendingChannelHistograms.get(key);
-        if (pendingHistogram?.histograms) {
-            const updatedFrame = this.getFrame(pendingHistogram.fileId ?? -1);
-            const channelHist = pendingHistogram.histograms;
-            if (updatedFrame && channelHist) {
-                if (this.channelMapStore.isChannelMapEnabled && (updatedFrame.channel !== channel || updatedFrame.stokes !== stokes)) {
-                    this.pendingChannelHistograms.delete(key);
-                    return;
-                }
-                const pendingHistogramStokes = pendingHistogram.stokes ?? 0;
-                const stokesIndex = COMPUTED_POLARIZATIONS.has(pendingHistogramStokes) && updatedFrame.polarizations.includes(pendingHistogramStokes) ? updatedFrame.polarizations.indexOf(pendingHistogramStokes) : pendingHistogramStokes;
-                updatedFrame.renderConfig.setStokesIndex(stokesIndex);
-                updatedFrame.renderConfig.setHistChannel(pendingHistogram.channel ?? 0);
-                updatedFrame.renderConfig.updateChannelHistogram(channelHist);
-            }
-
-            this.pendingChannelHistograms.delete(key);
+        if (!pendingHistogram?.histograms) {
+            return;
         }
+
+        this.pendingChannelHistograms.delete(key);
+        const updatedFrame = this.getFrame(pendingHistogram.fileId ?? -1);
+        if (!updatedFrame || (this.channelMapStore.isChannelMapEnabled && (updatedFrame.channel !== channel || updatedFrame.stokes !== stokes))) {
+            return;
+        }
+
+        const pendingHistogramStokes = pendingHistogram.stokes ?? 0;
+        const stokesIndex = COMPUTED_POLARIZATIONS.has(pendingHistogramStokes) && updatedFrame.polarizations.includes(pendingHistogramStokes) ? updatedFrame.polarizations.indexOf(pendingHistogramStokes) : pendingHistogramStokes;
+        updatedFrame.renderConfig.setStokesIndex(stokesIndex);
+        updatedFrame.renderConfig.setHistChannel(pendingHistogram.channel ?? 0);
+        updatedFrame.renderConfig.updateChannelHistogram(pendingHistogram.histograms);
     };
 
     @action handleRegionStatsStream = (regionStatsData: CARTA.RegionStatsData) => {
@@ -2398,14 +2555,24 @@ export class AppStore {
         }
     };
 
-    @action handleCatalogFilterStream = (catalogFilter: CARTA.CatalogFilterResponse) => {
+    @action handleCatalogFilterStream = (catalogFilter: CARTA.CatalogFilterResponse & {eventId?: number}) => {
         const catalogFileId = catalogFilter.fileId;
+        if (!this.catalogStore.acceptsCatalogResponse(catalogFileId, catalogFilter.eventId)) {
+            return;
+        }
         const catalogProfileStore = this.catalogStore.catalogProfileStores.get(catalogFileId);
-        const catalogWidgetStoreId = this.catalogStore.catalogWidgets.get(catalogFileId);
 
         const progress = catalogFilter.progress;
+        if (progress === 1) {
+            this.catalogStore.completeCatalogRequest(catalogFileId, catalogFilter.eventId);
+        }
         if (catalogProfileStore) {
             const isColumnUpdateMode = catalogProfileStore.isUpdateColumnMode;
+            const catalogDisplayStore = this.catalogStore.getCatalogDisplayStore(catalogFileId);
+            const isViewUpdate = !isColumnUpdateMode && catalogProfileStore.updateMode === CatalogUpdateMode.ViewUpdate;
+            const overlayColumns = getPlottedOverlayColumns(catalogDisplayStore);
+            const getEligibilityStatus = (columnName: string) => catalogProfileStore.getCoordinateEligibility(columnName).status;
+            const didHaveUnknownCoordinateFormat = isViewUpdate && Boolean(overlayColumns?.some(columnName => getEligibilityStatus(columnName) === CatalogAxisEligibility.Unknown));
             const catalogData = ProtobufProcessing.processCatalogData(catalogFilter.columns);
             catalogProfileStore.updateCatalogData(catalogFilter, catalogData);
             catalogProfileStore.setProgress(progress);
@@ -2414,27 +2581,33 @@ export class AppStore {
                 catalogProfileStore.setUpdatingDataStream(false);
             }
 
-            if (!isColumnUpdateMode && catalogProfileStore.updateMode === CatalogUpdateMode.ViewUpdate && catalogWidgetStoreId) {
-                const catalogWidgetStore = this.widgetsStore.catalogWidgets.get(catalogWidgetStoreId);
-                const xColumn = catalogWidgetStore?.xAxis;
-                const yColumn = catalogWidgetStore?.yAxis;
+            if (isViewUpdate && overlayColumns) {
+                const [xColumn, yColumn] = overlayColumns;
                 const frame = this.getFrame(this.catalogStore.getFrameIdByCatalogId(catalogFileId));
-                if (xColumn && yColumn && xColumn !== CatalogOverlay.NONE && yColumn !== CatalogOverlay.NONE && frame) {
-                    const coords = catalogProfileStore.get2DPlotData(xColumn, yColumn, catalogData);
+                if (frame) {
+                    let coords = catalogProfileStore.get2DCoordinateData(xColumn, yColumn, catalogData);
+                    const isCoordinateFormatSettled = didHaveUnknownCoordinateFormat && overlayColumns.every(columnName => getEligibilityStatus(columnName) === CatalogAxisEligibility.Eligible);
+                    if (isCoordinateFormatSettled) {
+                        // Earlier chunks were deliberately kept in the buffer as NaN while the
+                        // unitless string descriptor was unresolved. Re-read the accumulated
+                        // prefix now that the descriptor is known, and write it from row zero.
+                        this.catalogStore.clearImageCoordsData(catalogFileId);
+                        coords = catalogProfileStore.get2DCoordinateData(xColumn, yColumn, catalogProfileStore.catalogData, catalogFilter.subsetEndIndex);
+                    }
                     const wcs = frame.isValidWcs ? frame.wcsInfo : 0;
-                    if (coords.wcsX && coords.wcsY && coords.xHeaderInfo.units && coords.yHeaderInfo.units) {
+                    if (coords.wcsX && coords.wcsY) {
                         this.catalogStore.convertToImageCoordinate(
                             catalogFileId,
                             coords.wcsX,
                             coords.wcsY,
                             wcs,
-                            coords.xHeaderInfo.units,
-                            coords.yHeaderInfo.units,
-                            catalogProfileStore.catalogCoordinateSystem.system,
-                            catalogFilter.subsetEndIndex,
-                            catalogFilter.subsetDataSize
+                            coords.xHeaderInfo?.units ?? "",
+                            coords.yHeaderInfo?.units ?? "",
+                            catalogProfileStore.catalogCoordinateSystem,
+                            isCoordinateFormatSettled ? 0 : catalogFilter.subsetEndIndex,
+                            isCoordinateFormatSettled ? 0 : catalogFilter.subsetDataSize
                         );
-                        catalogWidgetStore?.setPlottedImageOverlayState(xColumn, yColumn, catalogProfileStore.catalogCoordinateSystem.system);
+                        catalogDisplayStore?.setPlottedImageOverlayState(xColumn, yColumn, catalogProfileStore.catalogCoordinateSystem.system);
                     }
                 }
             }
@@ -2537,7 +2710,7 @@ export class AppStore {
     private *resumeSession() {
         // Some things should be reset when the user reconnects
         this.animatorStore.stopAnimation();
-        this.tileService.resetForSessionResume();
+        this.tileService.resetPendingRasterWork();
 
         // Ignore & remove generated in-memory images
         const inMemoryImages = this.frames.filter(frame => frame?.frameInfo?.generated);
@@ -2704,7 +2877,7 @@ export class AppStore {
 
         this.imageViewConfigStore.visibleFrames.forEach(frame => {
             const [tiles, focusPoint] = frame.requiredTiles;
-            this.updateView(tiles, frame.frameInfo.fileId, frame.channel, frame.stokes, focusPoint, frame.headerUnit ?? "");
+            this.updateView(tiles, frame, frame.requiredChannel, frame.requiredStokes, focusPoint, true);
         });
     };
 
@@ -2749,6 +2922,9 @@ export class AppStore {
                         if (workspace.references?.raster === fileInfo.id) {
                             this.setRasterScalingReference(frame);
                         }
+                        if (fileInfo.timeSeriesMember) {
+                            this.setTimeSeriesMember(frame, true);
+                        }
                     }
                 }
 
@@ -2766,12 +2942,12 @@ export class AppStore {
                         continue;
                     }
 
-                    if (workspace.selectedFile === frame.frameInfo.fileId) {
+                    if (workspace.selectedFile === fileInfo.id) {
                         this.updateActiveImageByFrame(frame);
                     }
 
                     if (fileInfo.renderConfig) {
-                        frame.renderConfig.updateFromWorkspace(fileInfo.renderConfig);
+                        frame.renderConfig.applyConfig(fileInfo.renderConfig);
                     }
 
                     if (workspace.references && fileInfo.references) {
@@ -2787,11 +2963,11 @@ export class AppStore {
                     }
 
                     if (fileInfo.contourConfig) {
-                        frame.contourConfig.updateFromWorkspace(fileInfo.contourConfig);
+                        frame.contourConfig.applyConfig(fileInfo.contourConfig);
                         frame.applyContours();
                     }
                     if (fileInfo.vectorOverlayConfig) {
-                        frame.vectorOverlayConfig.updateFromWorkspace(fileInfo.vectorOverlayConfig);
+                        frame.vectorOverlayConfig.applyConfig(fileInfo.vectorOverlayConfig);
                         frame.applyVectorOverlay();
                     }
 
@@ -2799,9 +2975,7 @@ export class AppStore {
                     if (fileInfo.center) {
                         frame.center = fileInfo.center;
                     }
-                    if (fileInfo.zoomLevel) {
-                        frame.zoomLevel = fileInfo.zoomLevel;
-                    }
+                    restoreWorkspaceZoom(frame, fileInfo);
 
                     // Apply regions if spatial matching isn't enabled
                     if (!frame.spatialReference && fileInfo.regionsSet?.regions) {
@@ -2817,7 +2991,7 @@ export class AppStore {
                                 regionInfo.lineWidth ?? preferenceStore.regionLineWidth,
                                 regionInfo.dashes ?? [preferenceStore.regionDashLength],
                                 false,
-                                regionInfo.annotationStyles
+                                getWorkspaceAnnotationStyles(regionInfo.type, regionInfo.annotationStyles)
                             );
                             if (region) {
                                 region.setLocked(regionInfo.locked ?? false);
@@ -2856,6 +3030,10 @@ export class AppStore {
                     this.reorderFrame(this.imageViewConfigStore.imageNum - 1, imageListIndex, 1);
                 }
             }
+
+            // A workspace replaces the session's catalogs. Keep restores that matched one of its
+            // catalogs, but discard pending widget state still waiting for a catalog from an older workspace.
+            this.widgetsStore.clearUnmatchedPendingCatalogRestores();
 
             // Sync up raster scaling once all images are loaded and configured
             if (this.rasterScalingReference) {
@@ -2916,8 +3094,9 @@ export class AppStore {
             const workspaceFile: WorkspaceFile = {
                 id: frame.frameInfo.fileId,
                 directory: frame.frameInfo.directory,
-                filename: frame.filename,
-                hdu: frame.frameInfo.hdu
+                filename: frame.frameInfo.fileInfo.name,
+                hdu: frame.frameInfo.hdu,
+                timeSeriesMember: this.timeSeriesStore.isMember(frame) || undefined
             };
             workspaceFile.references = {};
 
@@ -2951,6 +3130,11 @@ export class AppStore {
 
             workspaceFile.center = frame.center;
             workspaceFile.zoomLevel = frame.zoomLevel;
+            const zoomFrame = frame.spatialReference ?? frame;
+            if (zoomFrame.isAxisZoomable) {
+                workspaceFile.axisZoomLevel = {...zoomFrame.effectiveZoomLevel};
+                workspaceFile.zoomAxis = zoomFrame.zoomAxis;
+            }
             workspaceFile.channel = frame.channel;
             workspaceFile.stokes = frame.stokes;
 
@@ -2962,14 +3146,14 @@ export class AppStore {
             }
 
             // Render config (TODO: A more extensible way of saving/loading state for simple stores)
-            workspaceFile.renderConfig = WorkspaceConfig.createRenderConfig(frame.renderConfig);
+            workspaceFile.renderConfig = frame.renderConfig.toConfig();
 
-            const contourConfig = WorkspaceConfig.createContourConfig(frame.contourConfig);
+            const contourConfig = frame.contourConfig.toConfig();
             if (contourConfig) {
                 workspaceFile.contourConfig = contourConfig;
             }
 
-            const vectorOverlayConfig = WorkspaceConfig.createVectorOverlayConfig(frame.vectorOverlayConfig);
+            const vectorOverlayConfig = frame.vectorOverlayConfig.toConfig();
             if (vectorOverlayConfig) {
                 workspaceFile.vectorOverlayConfig = vectorOverlayConfig;
             }
@@ -3650,8 +3834,7 @@ export class AppStore {
                             if (blob) {
                                 const link = document.createElement("a") as HTMLAnchorElement;
                                 const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-                                // Trim filename before timestamp to 200 characters to prevent browser errors
-                                link.download = `${joinedNames}-image`.substring(0, 200) + `-${getTimestamp()}.png`;
+                                link.download = `${getExportFileName(joinedNames, "image")}.png`;
                                 link.href = URL.createObjectURL(blob);
                                 link.dispatchEvent(new MouseEvent("click"));
                             }
@@ -3701,23 +3884,14 @@ export class AppStore {
 
     // Waits for image data to be ready. This consists of three steps:
     // 1. Wait 500 ms to allow other commands that may request new data to execute
-    // 2. Use a MobX "when" to wait until no tiles or contours are required
+    // 2. Use a MobX "when" to wait until no image data is required
     // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
     waitForImageData = async () => {
         await this.delay(500);
         return new Promise<void>(resolve => {
             when(
                 () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        const contourProgress = this.contourRequestStore.getContourProgress(frame);
-                        if (contourProgress >= 0 && contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
+                    return !this.loadingStateStore.isLoading;
                 },
                 () => {
                     this.setIsCanvasUpdated(false);
@@ -3738,20 +3912,11 @@ export class AppStore {
     };
 
     fetchParameter = (val: any) => {
-        if (val && val instanceof Map) {
-            const obj = {};
-            const map = val as Map<any, any>;
-            for (const [key, value] of map) {
-                obj[key] = value;
-            }
-            return obj;
+        if (val instanceof Map) {
+            return markAsScriptingMap(Object.fromEntries(val));
         }
         return val;
     };
-
-    // For carta-python
-    listEnumSnapshots = listEnumSnapshotsFromRegistry;
-    getEnumSnapshots = getEnumSnapshotsFromRegistry;
 
     getFileList = async (directory: string) => {
         return await this.backendService.getFileList(directory, ToFileListFilterMode(this.preferenceStore.fileFilterMode));

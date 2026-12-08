@@ -2,9 +2,28 @@ import {Colors} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import {action, computed, flow, makeObservable, observable} from "mobx";
 
-import {BeamType, ColorMap, ContourGeneratorType, CursorInfoVisibility, FileFilteringType, FileFilterMode, FrameScaling, ImagePanelMode, PasteOffsetUnit, PreferenceKeys, SpectralType, TelemetryMode, WCSMatchingType} from "enums";
+import {
+    BeamType,
+    ColorMap,
+    ContourGeneratorType,
+    CursorInfoVisibility,
+    FileFilteringType,
+    FileFilterMode,
+    FrameScaling,
+    ImagePanelMode,
+    PasteOffsetUnit,
+    PreferenceKeys,
+    RestFrameShiftMode,
+    SpectralType,
+    TelemetryMode,
+    VelocityConvention,
+    WCSMatchingType
+} from "enums";
 import {CARTA_INFO, CompressionQuality, CursorPosition, Event, getEventList, PresetLayout, RegionCreationMode, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {ApiService} from "services";
+import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
+
+const PREFERENCES_SCHEMA = require("carta-schemas/preferences_schema_2.json");
 
 const DEFAULTS = {
     SILENT: {
@@ -18,7 +37,11 @@ const DEFAULTS = {
         imagePanelRows: 2,
         checkNewRelease: true,
         latestRelease: "v" + CARTA_INFO.version,
-        pvAxesOrderReverse: false
+        pvAxesOrderReverse: false,
+        imageViewRestFrameShiftMode: RestFrameShiftMode.RADIAL_VELOCITY,
+        imageViewRestFrameVelocityConvention: VelocityConvention.RADIO,
+        spectralProfilerRestFrameShiftMode: RestFrameShiftMode.RADIAL_VELOCITY,
+        spectralProfilerRestFrameVelocityConvention: VelocityConvention.RADIO
     },
     GLOBAL: {
         theme: Theme.AUTO,
@@ -38,13 +61,11 @@ const DEFAULTS = {
     RENDER_CONFIG: {
         scaling: FrameScaling.LINEAR,
         colormap: ColorMap.Inferno,
+        colormapInverted: false,
         colormapHex: "#FFFFFF",
         colormapHexStart: "#000000",
         percentile: 99.9,
-        scalingAlpha: 1000,
-        scalingGamma: 1,
         nanColorHex: "#137CBD",
-        nanAlpha: 1,
         useSmoothedBiasContrast: true
     },
     CONTOUR_CONFIG: {
@@ -54,6 +75,7 @@ const DEFAULTS = {
         contourNumLevels: 5,
         contourThickness: 1,
         contourColormapEnabled: false,
+        contourColormapInverted: false,
         contourColor: Colors.GREEN3,
         contourColormap: ColorMap.Viridis
     },
@@ -62,6 +84,7 @@ const DEFAULTS = {
         vectorOverlayFractionalIntensity: false,
         vectorOverlayThickness: 1,
         vectorOverlayColormapEnabled: false,
+        vectorOverlayColormapInverted: false,
         vectorOverlayColor: Colors.GREEN3,
         vectorOverlayColormap: ColorMap.Viridis
     },
@@ -159,6 +182,20 @@ export class PreferenceStore {
     @observable preferences: Map<PreferenceKeys, any> = new Map<PreferenceKeys, any>();
 
     /**
+     * Get the minimum constraint from the schema for a preference key
+     */
+    public getMinConstraint(key: PreferenceKeys): number | undefined {
+        return PREFERENCES_SCHEMA.properties[key]?.minimum;
+    }
+
+    /**
+     * Get the maximum constraint from the schema for a preference key
+     */
+    public getMaxConstraint(key: PreferenceKeys): number | undefined {
+        return PREFERENCES_SCHEMA.properties[key]?.maximum;
+    }
+
+    /**
      * Whether the preference data is initialized from the preference file or localStorage.
      */
     @observable isPreferenceReady: boolean = false;
@@ -208,6 +245,26 @@ export class PreferenceStore {
         return this.preferences.get(PreferenceKeys.GLOBAL_AUTO_WCS_MATCHING) ?? DEFAULTS.GLOBAL.autoWCSMatching;
     }
 
+    @computed get imageViewRestFrameShiftMode(): RestFrameShiftMode {
+        const mode = this.preferences.get(PreferenceKeys.SILENT_IMAGE_VIEW_REST_FRAME_SHIFT_MODE);
+        return Object.values(RestFrameShiftMode).includes(mode) ? mode : DEFAULTS.SILENT.imageViewRestFrameShiftMode;
+    }
+
+    @computed get imageViewRestFrameVelocityConvention(): VelocityConvention {
+        const convention = this.preferences.get(PreferenceKeys.SILENT_IMAGE_VIEW_REST_FRAME_VELOCITY_CONVENTION);
+        return Object.values(VelocityConvention).includes(convention) ? convention : DEFAULTS.SILENT.imageViewRestFrameVelocityConvention;
+    }
+
+    @computed get spectralProfilerRestFrameShiftMode(): RestFrameShiftMode {
+        const mode = this.preferences.get(PreferenceKeys.SILENT_SPECTRAL_PROFILER_REST_FRAME_SHIFT_MODE);
+        return Object.values(RestFrameShiftMode).includes(mode) ? mode : DEFAULTS.SILENT.spectralProfilerRestFrameShiftMode;
+    }
+
+    @computed get spectralProfilerRestFrameVelocityConvention(): VelocityConvention {
+        const convention = this.preferences.get(PreferenceKeys.SILENT_SPECTRAL_PROFILER_REST_FRAME_VELOCITY_CONVENTION);
+        return Object.values(VelocityConvention).includes(convention) ? convention : DEFAULTS.SILENT.spectralProfilerRestFrameVelocityConvention;
+    }
+
     public isWCSMatchingEnabled = (matchingType: WCSMatchingType): boolean => {
         if (WCSMatching.isTypeValid(matchingType) && matchingType & this.preferences.get(PreferenceKeys.GLOBAL_AUTO_WCS_MATCHING)) {
             return true;
@@ -233,11 +290,16 @@ export class PreferenceStore {
 
     // getters for render config
     @computed get scaling(): FrameScaling {
-        return this.preferences.get(PreferenceKeys.RENDER_CONFIG_SCALING) ?? DEFAULTS.RENDER_CONFIG.scaling;
+        const scaling = this.preferences.get(PreferenceKeys.RENDER_CONFIG_SCALING);
+        return isSupportedFrameScaling(scaling) ? scaling : DEFAULTS.RENDER_CONFIG.scaling;
     }
 
     @computed get colormap(): string {
         return this.preferences.get(PreferenceKeys.RENDER_CONFIG_COLORMAP) ?? DEFAULTS.RENDER_CONFIG.colormap;
+    }
+
+    @computed get isColormapInverted(): boolean {
+        return this.preferences.get(PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED) ?? DEFAULTS.RENDER_CONFIG.colormapInverted;
     }
 
     @computed get colormapHex(): string {
@@ -252,20 +314,44 @@ export class PreferenceStore {
         return this.preferences.get(PreferenceKeys.RENDER_CONFIG_PERCENTILE) ?? DEFAULTS.RENDER_CONFIG.percentile;
     }
 
-    @computed get scalingAlpha(): number {
-        return this.preferences.get(PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA) ?? DEFAULTS.RENDER_CONFIG.scalingAlpha;
+    @computed get scalingAlphaLog(): number {
+        return this.getScalingParameter(FrameScaling.LOG);
+    }
+
+    @computed get scalingAlphaPower(): number {
+        return this.getScalingParameter(FrameScaling.POWER);
+    }
+
+    @computed get scalingAlphaSinh(): number {
+        return this.getScalingParameter(FrameScaling.SINH);
+    }
+
+    @computed get scalingAlphaAsinh(): number {
+        return this.getScalingParameter(FrameScaling.ASINH);
     }
 
     @computed get scalingGamma(): number {
-        return this.preferences.get(PreferenceKeys.RENDER_CONFIG_SCALING_GAMMA) ?? DEFAULTS.RENDER_CONFIG.scalingGamma;
+        return this.getScalingParameter(FrameScaling.GAMMA);
+    }
+
+    public getScalingParameter(scaling: FrameScaling): number {
+        const config = getScalingParameterConfig(scaling);
+        if (!config) {
+            return 1;
+        }
+
+        const storedValue = this.preferences.get(config.preferenceKey);
+        if (storedValue !== undefined) {
+            return storedValue;
+        }
+
+        const legacyAlpha = this.preferences.get(PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_LEGACY);
+        const isLegacyAlphaSupported = scaling === FrameScaling.LOG || scaling === FrameScaling.POWER;
+        return isLegacyAlphaSupported && legacyAlpha !== undefined ? legacyAlpha : config.defaultValue;
     }
 
     @computed get nanColorHex(): string {
         return this.preferences.get(PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX) ?? DEFAULTS.RENDER_CONFIG.nanColorHex;
-    }
-
-    @computed get nanAlpha(): number {
-        return this.preferences.get(PreferenceKeys.RENDER_CONFIG_NAN_ALPHA) ?? DEFAULTS.RENDER_CONFIG.nanAlpha;
     }
 
     @computed get shouldUseSmoothedBiasContrast(): boolean {
@@ -279,6 +365,10 @@ export class PreferenceStore {
 
     @computed get isContourColormapEnabled(): boolean {
         return this.preferences.get(PreferenceKeys.CONTOUR_CONFIG_COLORMAP_ENABLED) ?? DEFAULTS.CONTOUR_CONFIG.contourColormapEnabled;
+    }
+
+    @computed get isContourColormapInverted(): boolean {
+        return this.preferences.get(PreferenceKeys.CONTOUR_CONFIG_COLORMAP_INVERTED) ?? DEFAULTS.CONTOUR_CONFIG.contourColormapInverted;
     }
 
     @computed get contourColormap(): string {
@@ -332,6 +422,10 @@ export class PreferenceStore {
 
     @computed get isVectorOverlayColormapEnabled(): boolean {
         return this.preferences.get(PreferenceKeys.VECTOR_OVERLAY_COLORMAP_ENABLED) ?? DEFAULTS.VECTOR_OVERLAY.vectorOverlayColormapEnabled;
+    }
+
+    @computed get isVectorOverlayColormapInverted(): boolean {
+        return this.preferences.get(PreferenceKeys.VECTOR_OVERLAY_COLORMAP_INVERTED) ?? DEFAULTS.VECTOR_OVERLAY.vectorOverlayColormapInverted;
     }
 
     @computed get vectorOverlayColor(): string {
@@ -644,6 +738,18 @@ export class PreferenceStore {
             return false;
         }
 
+        if (key === PreferenceKeys.RENDER_CONFIG_SCALING && !isSupportedFrameScaling(value)) {
+            return false;
+        }
+
+        const scaling = getScalingForParameterPreference(key);
+        if (scaling !== undefined) {
+            if (typeof value !== "number" || !Number.isFinite(value)) {
+                return false;
+            }
+            value = sanitizeScalingParameter(scaling, value);
+        }
+
         // set preference in variable
         if (key === PreferenceKeys.LOG_EVENT) {
             if (!Event.isTypeValid(value)) {
@@ -691,7 +797,11 @@ export class PreferenceStore {
             PreferenceKeys.IMAGE_PANEL_MODE,
             PreferenceKeys.IMAGE_PANEL_COLUMNS,
             PreferenceKeys.IMAGE_PANEL_ROWS,
-            PreferenceKeys.SILENT_PV_AXES_ORDER_REVERSE
+            PreferenceKeys.SILENT_PV_AXES_ORDER_REVERSE,
+            PreferenceKeys.SILENT_IMAGE_VIEW_REST_FRAME_SHIFT_MODE,
+            PreferenceKeys.SILENT_IMAGE_VIEW_REST_FRAME_VELOCITY_CONVENTION,
+            PreferenceKeys.SILENT_SPECTRAL_PROFILER_REST_FRAME_SHIFT_MODE,
+            PreferenceKeys.SILENT_SPECTRAL_PROFILER_REST_FRAME_VELOCITY_CONVENTION
         ]);
     };
 
@@ -722,13 +832,17 @@ export class PreferenceStore {
     @action resetRenderConfigSettings = () => {
         this.clearPreferences([
             PreferenceKeys.RENDER_CONFIG_COLORMAP,
+            PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START,
-            PreferenceKeys.RENDER_CONFIG_NAN_ALPHA,
             PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX,
             PreferenceKeys.RENDER_CONFIG_PERCENTILE,
             PreferenceKeys.RENDER_CONFIG_SCALING,
-            PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA,
+            PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_LEGACY,
+            PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_LOG,
+            PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_POWER,
+            PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_SINH,
+            PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_ASINH,
             PreferenceKeys.RENDER_CONFIG_SCALING_GAMMA,
             PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST
         ]);
@@ -742,6 +856,7 @@ export class PreferenceStore {
             PreferenceKeys.CONTOUR_CONFIG_COLOR,
             PreferenceKeys.CONTOUR_CONFIG_COLORMAP,
             PreferenceKeys.CONTOUR_CONFIG_COLORMAP_ENABLED,
+            PreferenceKeys.CONTOUR_CONFIG_COLORMAP_INVERTED,
             PreferenceKeys.CONTOUR_CONFIG_GENERATOR_TYPE,
             PreferenceKeys.CONTOUR_CONFIG_NUM_LEVELS,
             PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR,
@@ -760,6 +875,7 @@ export class PreferenceStore {
             PreferenceKeys.VECTOR_OVERLAY_COLOR,
             PreferenceKeys.VECTOR_OVERLAY_COLORMAP,
             PreferenceKeys.VECTOR_OVERLAY_COLORMAP_ENABLED,
+            PreferenceKeys.VECTOR_OVERLAY_COLORMAP_INVERTED,
             PreferenceKeys.VECTOR_OVERLAY_THICKNESS
         ]);
     };
@@ -840,8 +956,7 @@ export class PreferenceStore {
             PreferenceKeys.PERFORMANCE_STREAM_CONTOURS_WHILE_ZOOMING,
             PreferenceKeys.PERFORMANCE_SYSTEM_TILE_CACHE,
             PreferenceKeys.PERFORMANCE_LIMIT_OVERLAY_REDRAW,
-            PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT,
-            PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT_UNIT
+            PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT
         ]);
     };
 
@@ -893,6 +1008,9 @@ export class PreferenceStore {
             const keys = Object.keys(preferences);
             for (const key of keys) {
                 const val = preferences[key];
+                if (key === PreferenceKeys.RENDER_CONFIG_SCALING && !isSupportedFrameScaling(val)) {
+                    continue;
+                }
                 this.preferences.set(key as PreferenceKeys, val);
             }
         }

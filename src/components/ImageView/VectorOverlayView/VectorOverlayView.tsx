@@ -22,6 +22,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
     private canvas: HTMLCanvasElement;
     private gl: WebGL2RenderingContext;
     private vectorOverlayWebGLService: VectorOverlayWebGLService;
+    private updateCanvasFrame?: number;
 
     componentDidMount() {
         this.vectorOverlayWebGLService = VectorOverlayWebGLService.Instance;
@@ -40,10 +41,24 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
 
         appStore.resetImageRatio();
 
+        if (this.updateCanvasFrame !== undefined) {
+            return;
+        }
+
         const baseFrame = this.props.frame;
         const vectorOverlayFrames = appStore.vectorOverlayFrames?.get(baseFrame);
-        if (vectorOverlayFrames?.every(f => f?.vectorOverlayStore?.isComplete)) {
-            requestAnimationFrame(this.updateCanvas);
+        if (vectorOverlayFrames?.some(frame => !frame.hasCurrentVectorOverlay) || vectorOverlayFrames?.every(frame => frame.vectorOverlayStore.isComplete)) {
+            this.updateCanvasFrame = requestAnimationFrame(() => {
+                this.updateCanvasFrame = undefined;
+                this.updateCanvas();
+            });
+        }
+    }
+
+    componentWillUnmount() {
+        if (this.updateCanvasFrame !== undefined) {
+            cancelAnimationFrame(this.updateCanvasFrame);
+            this.updateCanvasFrame = undefined;
         }
     }
 
@@ -111,6 +126,9 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
     };
 
     private renderFrameVectorOverlay = (frame: FrameStore, baseFrame: FrameStore) => {
+        if (!frame.hasCurrentVectorOverlay || !frame.vectorOverlayStore.isComplete) {
+            return;
+        }
         const shaderUniforms = this.vectorOverlayWebGLService.shaderUniforms;
         const appStore = AppStore.Instance;
         const isActive = frame === baseFrame;
@@ -135,7 +153,6 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             this.gl.uniform2f(shaderUniforms.RangeOffset, rangeOffset.x, rangeOffset.y);
             this.gl.uniform1f(shaderUniforms.RotationAngle, -baseFrame.spatialTransform.rotation);
             this.gl.uniform1f(shaderUniforms.ScaleAdjustment, baseFrame.spatialTransform.scale);
-            this.gl.uniform1f(shaderUniforms.ZoomLevel, baseFrame.spatialReference.zoomLevel);
         } else {
             const baseRequiredView = baseFrame.requiredFrameView;
             const rangeScale = {
@@ -152,8 +169,12 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             this.gl.uniform2f(shaderUniforms.RangeScale, rangeScale.x, rangeScale.y);
             this.gl.uniform1f(shaderUniforms.RotationAngle, 0.0);
             this.gl.uniform1f(shaderUniforms.ScaleAdjustment, 1.0);
-            this.gl.uniform1f(shaderUniforms.ZoomLevel, baseFrame.zoomLevel);
         }
+
+        const zoomFrame = baseFrame.spatialReference ?? baseFrame;
+        const effectiveZoomLevel = zoomFrame.effectiveZoomLevel;
+        this.gl.uniform2f(shaderUniforms.ZoomLevel, effectiveZoomLevel.x, effectiveZoomLevel.y);
+        this.gl.uniform1f(shaderUniforms.PixelRatio, frame.aspectRatio);
 
         if (isActive) {
             this.gl.uniform1i(shaderUniforms.ControlMapEnabled, 0);
@@ -206,9 +227,8 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             this.gl.uniform1i(shaderUniforms.IntensityPlot, 0);
         }
 
-        // TODO: support non-uniform pixel ratios
-        // this.gl.uniform1f(shaderUniforms.PixelRatio, frame.aspectRatio);
         this.gl.uniform1i(shaderUniforms.CmapEnabled, frame.vectorOverlayConfig.isColormapEnabled ? 1 : 0);
+        this.gl.uniform1i(shaderUniforms.CmapInverted, frame.vectorOverlayConfig.isColormapInverted ? 1 : 0);
         if (frame.vectorOverlayConfig.isColormapEnabled) {
             this.gl.uniform1i(shaderUniforms.CmapIndex, COLOR_MAPS_ALL.indexOf(frame.vectorOverlayConfig.colormap));
             this.gl.uniform1f(shaderUniforms.Bias, frame.vectorOverlayConfig.colormapBias);
@@ -247,8 +267,10 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
         const overlayFrames = appStore.vectorOverlayFrames.get(baseFrame);
         if (overlayFrames) {
             for (const frame of overlayFrames) {
+                const hasCurrentVectorOverlay = frame.hasCurrentVectorOverlay;
+                const isComplete = frame.vectorOverlayStore.isComplete;
                 const config = frame.vectorOverlayConfig;
-                const {angularSource, intensitySource, thickness, rotationOffset, color, colormapBias, colormapContrast, isColormapEnabled, colormap, lengthMin, lengthMax, isVisible} = config;
+                const {angularSource, intensitySource, thickness, rotationOffset, color, colormapBias, colormapContrast, isColormapEnabled, isColormapInverted, colormap, lengthMin, lengthMax, isVisible} = config;
                 config.intensityMin = isFinite(config.intensityMin ?? NaN) ? config.intensityMin : frame.vectorOverlayStore.intensityMin;
                 config.intensityMax = isFinite(config.intensityMax ?? NaN) ? config.intensityMax : frame.vectorOverlayStore.intensityMax;
 

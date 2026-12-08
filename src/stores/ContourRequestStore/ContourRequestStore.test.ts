@@ -1,13 +1,19 @@
+import {type Mock, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
+
+import {AppStore} from "stores";
+import {transformChannelToFrame} from "utilities";
 
 import {ContourRequestStore} from "./ContourRequestStore";
 
-jest.mock("stores", () => ({
+const MockSubscribe = rs.hoisted(() => rs.fn());
+
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             backendService: {
-                channelMapFlowControlStream: {subscribe: jest.fn()},
-                setContourParameters: jest.fn()
+                channelMapFlowControlStream: {subscribe: MockSubscribe},
+                setContourParameters: rs.fn()
             },
             channelMapStore: {
                 channelArray: [1, 3, 5],
@@ -21,22 +27,21 @@ jest.mock("stores", () => ({
             },
             spectralMatchingType: 0,
             tileService: {
-                hasPendingChannelMapRequests: jest.fn(() => false)
+                hasPendingChannelMapRequests: rs.fn(() => false)
             }
         }
     }
 }));
 
-jest.mock("utilities", () => ({
-    transformChannelToFrame: jest.fn((_base, _target, channel) => channel)
+rs.mock("utilities", () => ({
+    transformChannelToFrame: rs.fn((_base, _target, channel) => channel)
 }));
 
 describe("ContourRequestStore", () => {
-    const appStore = jest.requireMock("stores").AppStore.Instance;
-    const mockTransformChannelToFrame = jest.requireMock("utilities").transformChannelToFrame as jest.Mock;
-    const mockSubscribe = appStore.backendService.channelMapFlowControlStream.subscribe as jest.Mock;
-    const mockSetContourParameters = appStore.backendService.setContourParameters as jest.Mock;
-    const mockHasPendingChannelMapRequests = appStore.tileService.hasPendingChannelMapRequests as jest.Mock;
+    const appStore = AppStore.Instance;
+    const mockTransformChannelToFrame = transformChannelToFrame as Mock;
+    const mockSetContourParameters = appStore.backendService.setContourParameters as Mock;
+    const mockHasPendingChannelMapRequests = appStore.tileService.hasPendingChannelMapRequests as Mock;
     let store: ContourRequestStore;
     let onFlowControl: (event: unknown) => void;
     let firstRequestId = 31;
@@ -52,13 +57,13 @@ describe("ContourRequestStore", () => {
 
     beforeAll(() => {
         store = ContourRequestStore.Instance;
-        onFlowControl = mockSubscribe.mock.calls[0][0];
+        onFlowControl = MockSubscribe.mock.calls[0][0];
     });
 
     beforeEach(() => {
         firstRequestId += 10;
         store.reset();
-        jest.clearAllMocks();
+        rs.clearAllMocks();
         mockSetContourParameters.mockReset();
         mockTransformChannelToFrame.mockReset();
         mockHasPendingChannelMapRequests.mockReturnValue(false);
@@ -190,7 +195,7 @@ describe("ContourRequestStore", () => {
     });
 
     test("stops the queue when a contour request is rejected", () => {
-        const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const warn = rs.spyOn(console, "warn").mockImplementation(() => undefined);
         store.requestContours(frame as any);
 
         onFlowControl({eventId: firstRequestId, flowControl: {fileId: 7, completedChannel: 3, status: CARTA.ChannelMapFlowControl.Status.REJECTED}});
@@ -200,15 +205,15 @@ describe("ContourRequestStore", () => {
     });
 
     test("releases a request queue after a flow-control timeout", () => {
-        const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
-        jest.useFakeTimers();
+        const warn = rs.spyOn(console, "warn").mockImplementation(() => undefined);
+        rs.useFakeTimers();
         store.requestContours(frame as any);
 
-        jest.advanceTimersByTime(10_000);
+        rs.advanceTimersByTime(10_000);
         store.requestContours(frame as any);
 
         expect(mockSetContourParameters).toHaveBeenCalledTimes(2);
-        jest.useRealTimers();
+        rs.useRealTimers();
         warn.mockRestore();
     });
 });

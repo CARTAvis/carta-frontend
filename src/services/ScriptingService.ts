@@ -3,6 +3,14 @@ import * as _ from "lodash";
 import {toJS} from "mobx";
 
 import {AppStore} from "stores";
+import {isScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath} from "utilities/scripting/returnPath";
+
+/**
+ * A macro with this variable and an empty target gives the AppStore itself. It has no "$", because
+ * "$" in the parameters starts a macro in the string form. Only fetchParameter with a list or dict
+ * return path may use it, so that a response never holds the whole AppStore.
+ */
+export const APP_STORE_MACRO = "@app";
 
 export class ExecutionEntry {
     target: string | null | undefined;
@@ -10,6 +18,8 @@ export class ExecutionEntry {
     parameters: any[];
     isValid: boolean;
     isAsync: boolean | null | undefined;
+    hasResolvedUndefinedMacro = false;
+    canUseAppStoreMacro = false;
 
     public static fromString(entryString: string): ExecutionEntry {
         const executionEntry = new ExecutionEntry();
@@ -61,8 +71,8 @@ export class ExecutionEntry {
     }
 
     async execute() {
-        const targetObject = ExecutionEntry.getTargetObject(AppStore.Instance, this.target);
-        if (targetObject == null) {
+        const {hasTarget, value: targetObject} = ExecutionEntry.resolveTargetObject(AppStore.Instance, this.target);
+        if (!hasTarget || targetObject == null) {
             throw new Error(`Missing target object: ${this.target}`);
         }
         const currentParameters = this.parameters.map(this.mapMacro);
@@ -80,9 +90,9 @@ export class ExecutionEntry {
         return response;
     }
 
-    private static getTargetObject(baseObject: any, targetString: string | null | undefined) {
+    private static resolveTargetObject(baseObject: any, targetString: string | null | undefined): {hasTarget: boolean; value: any} {
         if (!targetString) {
-            return baseObject;
+            return {hasTarget: true, value: baseObject};
         }
 
         let target = baseObject;
@@ -93,26 +103,35 @@ export class ExecutionEntry {
             const matches = arrayRegex.exec(targetEntry);
             // Check if there's an array index in this parameter
             if (matches && matches.length === 3 && matches[2] !== undefined) {
+                if (!_.hasIn(target, matches[1])) {
+                    return {hasTarget: false, value: undefined};
+                }
                 target = target[matches[1]];
                 if (target == null) {
-                    return null;
+                    return {hasTarget: false, value: undefined};
                 }
                 if (target instanceof Map) {
                     const key = JSON.parse(matches[2]);
+                    if (!target.has(key)) {
+                        return {hasTarget: false, value: undefined};
+                    }
                     target = target.get(key);
                 } else if (Array.isArray(target)) {
+                    if (!(Number(matches[2]) in target)) {
+                        return {hasTarget: false, value: undefined};
+                    }
                     target = target[matches[2]];
                 } else {
-                    return null;
+                    return {hasTarget: false, value: undefined};
                 }
             } else {
+                if (!_.hasIn(target, targetEntry)) {
+                    return {hasTarget: false, value: undefined};
+                }
                 target = target[targetEntry];
             }
-            if (target === null) {
-                return null;
-            }
         }
-        return target;
+        return {hasTarget: true, value: target};
     }
 
     private mapMacro = (parameter: any) => {
@@ -123,8 +142,21 @@ export class ExecutionEntry {
             if (parameter.macroVariable === "undefined") {
                 return undefined;
             }
+            if (parameter.macroVariable === APP_STORE_MACRO && !parameter.macroTarget) {
+                if (!this.canUseAppStoreMacro) {
+                    throw new Error(`The ${APP_STORE_MACRO} macro is allowed only as the parameter of fetchParameter with a list or dict return path`);
+                }
+                return AppStore.Instance;
+            }
             const targetString = parameter?.macroTarget ? `${parameter.macroTarget}.${parameter.macroVariable}` : parameter.macroVariable;
-            return ExecutionEntry.getTargetObject(AppStore.Instance, targetString);
+            const {hasTarget, value} = ExecutionEntry.resolveTargetObject(AppStore.Instance, targetString);
+            if (!hasTarget) {
+                throw new Error(`Missing macro target: ${targetString}`);
+            }
+            if (value === undefined) {
+                this.hasResolvedUndefinedMacro = true;
+            }
+            return value;
         }
         return parameter;
     };
@@ -146,6 +178,60 @@ export class ScriptingService {
         });
     }
 
+    private static applyReturnPath(response: any, returnPath: ReturnPath): any {
+        let selectValue: (value: any) => any;
+        if (typeof returnPath === "string") {
+            selectValue = value => ScriptingService.getReturnPathValue(value, returnPath);
+        } else {
+            // A list path is also its key, without the optional marker. A dict keeps its own keys.
+            const entries = Array.isArray(returnPath) ? returnPath.map(path => [undefined, path] as const) : Object.entries(returnPath);
+            const paths = entries.map(([key, structuredPath]) => {
+                const {path, isOptional} = parseStructuredPath(structuredPath);
+                return {key: key ?? path, path, isOptional};
+            });
+            selectValue = value => Object.fromEntries(paths.map(({key, path, isOptional}) => [key, ScriptingService.getReturnPathValue(value, path, isOptional)]));
+        }
+
+        if (Array.isArray(response)) {
+            return response.map(selectValue);
+        }
+
+        if (response instanceof Map || isScriptingMap(response)) {
+            const entries = response instanceof Map ? response.entries() : Object.entries(response);
+            return Object.fromEntries(Array.from(entries, ([key, value]) => [key, selectValue(value)]));
+        }
+
+        if (response !== null && typeof response === "object") {
+            return selectValue(response);
+        }
+
+        return response;
+    }
+
+    /** @param isOptional - whether a missing path gives null instead of an error */
+    private static getReturnPathValue(value: any, returnPath: string, isOptional: boolean = false): any {
+        const hasResponsePath = _.hasIn(value, returnPath);
+        const selectedResponse = _.get(value, returnPath);
+        if (!hasResponsePath) {
+            if (isOptional) {
+                return null;
+            }
+            throw new Error(`Response path not found: ${returnPath}`);
+        }
+        // JSON cannot represent undefined. Preserve the distinction between a
+        // missing path and an existing path without a value by returning null.
+        return selectedResponse === undefined ? null : selectedResponse;
+    }
+
+    private static serializeResponse(response: any): string | undefined {
+        try {
+            return JSON.stringify(toJS(response));
+        } catch (error) {
+            console.error("Failed to serialize scripting response:", error);
+            throw new Error("Response cannot be serialized to JSON because it contains a circular reference or unsupported value. Use return_path to select JSON-serializable fields.");
+        }
+    }
+
     handleScriptingRequest = async (requestMessage: CARTA.ScriptingRequest.$Properties): Promise<CARTA.ScriptingResponse.$Properties> => {
         const entry = ExecutionEntry.fromScriptingRequest(requestMessage);
         if (!entry.isValid) {
@@ -157,6 +243,9 @@ export class ScriptingService {
         }
 
         try {
+            // Check the return path before the action runs, so that an invalid one does not leave a change behind
+            const returnPath = requestMessage.returnPath ? parseReturnPath(requestMessage.returnPath) : undefined;
+            entry.canUseAppStoreMacro = entry.action === "fetchParameter" && !entry.target && returnPath !== undefined && typeof returnPath !== "string";
             let response: any;
             if (entry.isAsync) {
                 // If entry is asynchronous, don't wait for it to complete before moving to the next entry
@@ -166,21 +255,28 @@ export class ScriptingService {
             }
 
             // Adjust the response to just the specified path if it is non-empty
-            if (typeof response === "object" && requestMessage.returnPath) {
-                response = _.get(response, requestMessage.returnPath);
+            if (returnPath !== undefined) {
+                if (response === null || typeof response !== "object") {
+                    throw new Error(`Cannot read response path from a non-object response: ${requestMessage.returnPath}`);
+                }
+                response = ScriptingService.applyReturnPath(response, returnPath);
+            }
+
+            if (response === undefined && entry.hasResolvedUndefinedMacro) {
+                response = null;
             }
 
             return {
                 scriptingRequestId: requestMessage.scriptingRequestId,
                 success: true,
-                response: JSON.stringify(toJS(response))
+                response: ScriptingService.serializeResponse(response)
             };
         } catch (err) {
             console.error(err);
             return {
                 scriptingRequestId: requestMessage.scriptingRequestId,
                 success: false,
-                message: err?.toString()
+                message: err instanceof Error ? err.message : String(err)
             };
         }
     };

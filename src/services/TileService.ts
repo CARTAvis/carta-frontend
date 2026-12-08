@@ -19,7 +19,6 @@ export interface RasterTile {
 
 export interface CompressedTile {
     tile: CARTA.TileData.$Properties;
-    channel: number | null | undefined;
     compressionQuality: number | null | undefined;
 }
 
@@ -28,18 +27,18 @@ export interface TileStreamDetails {
     fileId: number | null | undefined;
     channel: number | null | undefined;
     stokes: number | null | undefined;
-    flush: boolean;
+    animationId: number;
 }
 
 export const TEXTURE_SIZE = 4096;
 export const TILE_SIZE = 256;
 export const MAX_TEXTURES = 8;
-const SINGLE_TILE_DECOMPRESION_SYNC_ID = -1;
+const SINGLE_TILE_DECOMPRESSION_SYNC_ID = -1;
 
 const MAX_TILE_WORKERS = 8;
 const MIN_TILE_WORKERS = 1;
 const MAX_TILE_WORKERS_PER_CORE = 0.75;
-const CHANNEL_MAP_REQUEST_TIMEOUT = 10_000;
+const CHANNEL_MAP_REQUEST_TIMEOUT_PER_CHANNEL = 20_000; // ms
 
 interface TileMessageArgs {
     width: number | null | undefined;
@@ -54,7 +53,35 @@ interface TileMessageArgs {
     compression?: number | null;
     nanEncodings?: Int32Array;
     syncId?: number | null;
-    generation: number;
+}
+
+interface CompressedTileRequest {
+    fileId: number;
+    channel: number | null | undefined;
+    stokes: number | null | undefined;
+    tile: CARTA.TileData.$Properties;
+    precision: number | null | undefined;
+    tileCoordinate: number;
+    syncId?: number | null;
+}
+
+interface DecompressedTileResult {
+    fileId: number | null | undefined;
+    channel: number | null | undefined;
+    stokes: number | null | undefined;
+    data: Float32Array;
+    width: number | null | undefined;
+    height: number | null | undefined;
+    encodedCoordinate: number;
+    syncId: number | null | undefined;
+    requestId?: number;
+}
+
+interface RasterSyncLocation {
+    fileId: number | null | undefined;
+    channel: number | null | undefined;
+    stokes: number | null | undefined;
+    syncId: number;
 }
 
 interface ChannelMapRequest {
@@ -62,22 +89,57 @@ interface ChannelMapRequest {
     channel: number;
     stokes: number;
     requiredTiles: CARTA.AddRequiredTiles.$Properties;
+    channels?: number[];
+    batchTiming?: {
+        timeoutMs: number;
+        deadlineMs: number;
+        timeoutAlert?: Promise<boolean>;
+    };
+    rasterRequest?: RasterRequestState;
 }
 
 interface ActiveChannelMapRequest extends ChannelMapRequest {
     requestId: number;
 }
 
+interface RasterRequestState {
+    key: string;
+    requestedTiles: Set<number>;
+    shouldSynchronize: boolean;
+    setsChannel?: boolean;
+}
+
+interface RasterSyncState extends RasterRequestState {
+    animationId: number;
+    pendingRequestTiles: Set<number>;
+    pendingDecompressions: Map<number, number>;
+    receivedTiles: Map<number, RasterTile>;
+    isComplete: boolean;
+}
+
+interface ChannelMapFileState {
+    queue: ChannelMapRequest[];
+    activeRequest?: ActiveChannelMapRequest;
+    timeout?: ReturnType<typeof setTimeout>;
+    desiredStokes?: number;
+    confirmedStokes?: number;
+}
+
 function getTileRequestKey(fileId: number | null | undefined, stokes: number | null | undefined, channel: number | null | undefined) {
     return `${fileId}_${stokes}_${channel}`;
 }
 
-function getTileCacheKey(fileId: number | null | undefined, channel: number | null | undefined, encodedCoordinate: number) {
-    return `${fileId}_${channel}_${encodedCoordinate}`;
+function getTileCacheKey(fileId: number | null | undefined, stokes: number | null | undefined, channel: number | null | undefined, encodedCoordinate: number) {
+    return `${fileId}_${stokes}_${channel}_${encodedCoordinate}`;
 }
 
 function isTileKeyForFile(key: string | undefined, fileId: number) {
     return key?.startsWith(`${fileId}_`) ?? false;
+}
+
+function sortTilesByFocus(tiles: TileCoordinate[], focusPoint: Point2D) {
+    const distanceSquared = (tile: TileCoordinate) => (focusPoint.x - tile.x) ** 2 + (focusPoint.y - tile.y) ** 2;
+    return tiles.sort((a, b) => distanceSquared(a) - distanceSquared(b));
 }
 
 export class TileService {
@@ -93,9 +155,8 @@ export class TileService {
     private readonly backendService: BackendService;
     private readonly cacheMapCompressedTiles: Map<number, LRUCache<string, CompressedTile>>;
     private readonly pendingRequests: Map<string | undefined, Map<number, boolean>>;
-    private readonly pendingDecompressions: Map<string, Map<number, Map<number, boolean>>>;
-    private readonly channelMap: Map<number, {channel: number | null | undefined; stokes: number | null | undefined}>;
-    private readonly completedChannels: Map<string, boolean>;
+    private readonly pendingDecompressions: Map<string, Map<number, Map<number, number>>>;
+    private readonly fileStateMap = new Map<number, {channel: number | null | undefined; stokes: number | null | undefined; isSelectionPending?: boolean}>();
     readonly tileStream: Subject<TileStreamDetails>;
     private cachedTiles: LRUCache<string, RasterTile>;
     private lruCapacitySystem: number;
@@ -103,26 +164,29 @@ export class TileService {
     private textureCoordinateQueue: Array<number | undefined>;
     private readonly workers: Worker[];
     private compressionRequestCounter: number;
-    private pendingSynchronisedTiles: Map<string, Set<number>>;
-    private receivedSynchronisedTiles: Map<string, Map<number, Map<number, RasterTile>>>;
     private isAnimationEnabled: boolean;
     private readonly gl: WebGL2RenderingContext | null;
-    private syncIdMap: Map<number, boolean>;
-    private syncIdTileCountMap: Map<number, number>;
-    private readonly channelMapRequestQueues: Map<number, ChannelMapRequest[]>;
-    private readonly activeChannelMapRequests: Map<number, ActiveChannelMapRequest>;
-    private readonly channelMapRequestTimeouts: Map<number, ReturnType<typeof setTimeout>>;
-    private readonly channelMapGenerations: Map<number, number>;
-    private readonly syncIdGenerationMap: Map<number, number>;
-    // Invariant: tile-bearing requests wait until an empty-tile request makes the backend-confirmed Stokes match the desired Stokes.
-    private readonly desiredChannelMapStokes: Map<number, number>;
-    private readonly confirmedChannelMapStokes: Map<number, number>;
+    private readonly rasterSyncStates: Map<number, RasterSyncState>;
+    private readonly lastPresentedAnimationSync = new Map<number, number>();
+    private readonly pendingRasterRequests: Map<number, RasterRequestState>;
+    private readonly channelMapStates: Map<number, ChannelMapFileState>;
+    private readonly channelMapPendingTiles: Set<string>;
+    private readonly normalViewPendingTiles = observable.map<number, Set<string>>();
+    private channelMapTargetFileId: number | undefined;
 
-    @observable remainingTiles: number = 0;
+    @observable private channelMapPendingTileCount: number = 0;
     @observable workersReady: boolean[] | undefined;
 
     @computed get isZfpReady() {
         return this.workersReady && this.workersReady.every(isReady => isReady);
+    }
+
+    @computed get channelMapRemainingTiles() {
+        return this.channelMapPendingTileCount;
+    }
+
+    getNormalViewRemainingTiles(fileId: number) {
+        return this.normalViewPendingTiles.get(fileId)?.size ?? 0;
     }
 
     @action setWorkerReady(index: number) {
@@ -156,9 +220,12 @@ export class TileService {
         this.workers[0].postMessage(["preview decompress", compressedView.buffer, eventArgs, previewData], [compressedView.buffer, nanEncodings32.buffer]);
     }
 
-    public setAnimationEnabled = (isEnabled: boolean) => {
-        this.isAnimationEnabled = isEnabled;
-    };
+    @action setAnimationEnabled(isEnabled: boolean) {
+        if (this.isAnimationEnabled !== isEnabled) {
+            this.isAnimationEnabled = isEnabled;
+            this.resetRasterRequests();
+        }
+    }
 
     public setCache = (lruCapacityGPU: number, lruCapacitySystem: number) => {
         // L1 cache: on GPU
@@ -180,29 +247,20 @@ export class TileService {
         this.backendService = BackendService.Instance;
         this.gl = TileWebGLService.Instance.gl;
 
-        this.channelMap = new Map<number, {channel: number; stokes: number}>();
         this.pendingRequests = new Map<string, Map<number, boolean>>();
         this.cacheMapCompressedTiles = new Map<number, LRUCache<string, CompressedTile>>();
-        this.pendingDecompressions = new Map<string, Map<number, Map<number, boolean>>>();
-        this.completedChannels = new Map<string, boolean>();
-        this.receivedSynchronisedTiles = new Map<string, Map<number, Map<number, RasterTile>>>();
-        this.pendingSynchronisedTiles = new Map<string, Set<number>>();
-        this.syncIdMap = new Map<number, boolean>();
-        this.syncIdTileCountMap = new Map<number, number>();
-        this.channelMapRequestQueues = new Map<number, ChannelMapRequest[]>();
-        this.activeChannelMapRequests = new Map<number, ActiveChannelMapRequest>();
-        this.channelMapRequestTimeouts = new Map<number, ReturnType<typeof setTimeout>>();
-        this.channelMapGenerations = new Map<number, number>();
-        this.syncIdGenerationMap = new Map<number, number>();
-        this.desiredChannelMapStokes = new Map<number, number>();
-        this.confirmedChannelMapStokes = new Map<number, number>();
+        this.pendingDecompressions = new Map<string, Map<number, Map<number, number>>>();
+        this.rasterSyncStates = new Map<number, RasterSyncState>();
+        this.pendingRasterRequests = new Map<number, RasterRequestState>();
+        this.channelMapStates = new Map<number, ChannelMapFileState>();
+        this.channelMapPendingTiles = new Set<string>();
 
         this.compressionRequestCounter = 0;
         this.isAnimationEnabled = false;
 
         this.tileStream = new Subject<TileStreamDetails>();
-        this.backendService.rasterTileStream.subscribe(this.handleStreamedTiles);
-        this.backendService.rasterSyncStream.subscribe(message => this.handleStreamSync(message));
+        this.backendService.rasterTileStream.subscribe(message => this.handleStreamedTiles(message));
+        this.backendService.rasterSyncStream.subscribe(event => this.handleStreamSync(event.rasterTileSync, event.eventId));
         this.backendService.channelMapFlowControlStream.subscribe(event => this.handleChannelMapFlowControl(event.eventId, event.flowControl));
         this.workers = new Array<Worker>(clamp(Math.ceil((navigator.hardwareConcurrency || 6) * MAX_TILE_WORKERS_PER_CORE), MIN_TILE_WORKERS, MAX_TILE_WORKERS));
         this.workersReady = new Array<boolean>(this.workers.length);
@@ -217,7 +275,17 @@ export class TileService {
                     const eventArgs = event.data[2] as TileMessageArgs;
                     const length = (eventArgs.width ?? NaN) * (eventArgs.subsetHeight ?? NaN);
                     const resultArray = new Float32Array(buffer, 0, length);
-                    this.updateStream(eventArgs.fileId, eventArgs.channel, eventArgs.stokes, resultArray, eventArgs.width, eventArgs.subsetHeight, eventArgs.layer, eventArgs.tileCoordinate, eventArgs.syncId, eventArgs.generation);
+                    this.updateStream({
+                        fileId: eventArgs.fileId,
+                        channel: eventArgs.channel,
+                        stokes: eventArgs.stokes,
+                        data: resultArray,
+                        width: eventArgs.width,
+                        height: eventArgs.subsetHeight,
+                        encodedCoordinate: eventArgs.tileCoordinate,
+                        syncId: eventArgs.syncId,
+                        requestId: eventArgs.requestId
+                    });
                 } else if (event.data?.[0] === "preview decompress") {
                     const buffer = event.data[1];
                     const eventArgs = event.data[2];
@@ -229,6 +297,132 @@ export class TileService {
             };
         }
         makeObservable(this);
+    }
+
+    private getChannelMapState(fileId: number) {
+        let state = this.channelMapStates.get(fileId);
+        if (!state) {
+            state = {queue: []};
+            this.channelMapStates.set(fileId, state);
+        }
+        return state;
+    }
+
+    private queueRasterRequest(requestId: number, request: RasterRequestState) {
+        this.pendingRasterRequests.set(requestId, request);
+    }
+
+    private takePendingRasterRequest(requestId: number, key: string, requestedTileCount: number) {
+        const exactRequest = this.pendingRasterRequests.get(requestId);
+        if (exactRequest?.key === key) {
+            this.pendingRasterRequests.delete(requestId);
+            return exactRequest;
+        }
+        if (requestId !== 0) {
+            return undefined;
+        }
+
+        const matchingRequests = Array.from(this.pendingRasterRequests.entries()).filter(([, request]) => request.key === key);
+        const fallback = matchingRequests.find(([, request]) => request.requestedTiles.size === requestedTileCount) ?? matchingRequests[0];
+        if (fallback) {
+            this.pendingRasterRequests.delete(fallback[0]);
+            return fallback[1];
+        }
+        return undefined;
+    }
+
+    private setChannelMapTargetTiles(tiles: TileCoordinate[], fileId: number, stokes: number, channels: number[]) {
+        this.channelMapTargetFileId = fileId;
+        this.channelMapPendingTiles.clear();
+        for (const channel of channels) {
+            for (const tile of tiles) {
+                if (tile.layer < 0) {
+                    continue;
+                }
+                const cacheKey = getTileCacheKey(fileId, stokes, channel, tile.encode());
+                if (!this.cachedTiles.has(cacheKey)) {
+                    this.channelMapPendingTiles.add(cacheKey);
+                }
+            }
+        }
+        this.channelMapPendingTileCount = this.channelMapPendingTiles.size;
+    }
+
+    private resolveChannelMapTile(fileId: number | null | undefined, stokes: number | null | undefined, channel: number | null | undefined, encodedCoordinate: number) {
+        if (this.channelMapPendingTiles.delete(getTileCacheKey(fileId, stokes, channel, encodedCoordinate))) {
+            this.channelMapPendingTileCount = this.channelMapPendingTiles.size;
+        }
+    }
+
+    private resetChannelMapLoading() {
+        this.channelMapTargetFileId = undefined;
+        this.channelMapPendingTiles.clear();
+        this.channelMapPendingTileCount = 0;
+    }
+
+    private setNormalViewTargetTiles(tiles: TileCoordinate[], fileId: number, stokes: number, channel: number) {
+        const pendingTiles = new Set<string>();
+        for (const tile of tiles) {
+            if (tile.layer < 0) {
+                continue;
+            }
+            const cacheKey = getTileCacheKey(fileId, stokes, channel, tile.encode());
+            if (!this.cachedTiles.has(cacheKey)) {
+                pendingTiles.add(cacheKey);
+            }
+        }
+        if (pendingTiles.size) {
+            this.normalViewPendingTiles.set(fileId, pendingTiles);
+        } else {
+            this.resetNormalViewLoading(fileId);
+        }
+    }
+
+    private resolveNormalViewTile(fileId: number | null | undefined, stokes: number | null | undefined, channel: number | null | undefined, encodedCoordinate: number) {
+        if (fileId === null || fileId === undefined) {
+            return;
+        }
+        const pendingTiles = this.normalViewPendingTiles.get(fileId);
+        if (pendingTiles?.delete(getTileCacheKey(fileId, stokes, channel, encodedCoordinate))) {
+            if (!pendingTiles.size) {
+                this.resetNormalViewLoading(fileId);
+            }
+        }
+    }
+
+    private resetNormalViewLoading(fileId?: number) {
+        if (fileId === undefined) {
+            this.normalViewPendingTiles.clear();
+        } else {
+            this.normalViewPendingTiles.delete(fileId);
+        }
+    }
+
+    private removePendingTiles(key: string, tiles: Iterable<number>) {
+        const pendingTiles = this.pendingRequests.get(key);
+        for (const tile of tiles) {
+            pendingTiles?.delete(tile);
+        }
+        if (!pendingTiles?.size) {
+            this.pendingRequests.delete(key);
+        }
+    }
+
+    private isTileRequestedByAnotherSync(key: string, encodedCoordinate: number, excludedSyncId: number) {
+        if (this.pendingDecompressions.get(key)?.get(SINGLE_TILE_DECOMPRESSION_SYNC_ID)?.has(encodedCoordinate)) {
+            return true;
+        }
+        for (const request of this.pendingRasterRequests.values()) {
+            if (request.key === key && request.requestedTiles.has(encodedCoordinate)) {
+                return true;
+            }
+        }
+        for (const [syncId, state] of this.rasterSyncStates) {
+            if (syncId !== excludedSyncId && state.key === key && (state.pendingRequestTiles.has(encodedCoordinate) || state.pendingDecompressions.has(encodedCoordinate) || state.receivedTiles.has(encodedCoordinate))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private resetCoordinateQueue() {
@@ -253,223 +447,259 @@ export class TileService {
         }
     }
 
-    getTile(tileCoordinateEncoded: number, fileId: number, channel: number, shouldPeek: boolean = false) {
-        const tileCacheKey = getTileCacheKey(fileId, channel, tileCoordinateEncoded);
+    getTile(fileId: number, stokes: number, channel: number, encodedCoordinate: number, shouldPeek: boolean = false) {
+        const tileCacheKey = getTileCacheKey(fileId, stokes, channel, encodedCoordinate);
         if (shouldPeek) {
             return this.cachedTiles.peek(tileCacheKey);
         }
         return this.cachedTiles.get(tileCacheKey);
     }
 
-    private getRequiredRequestTiles(tiles: TileCoordinate[], fileId: number, channel: number, stokes: number, shouldTrackPending: boolean = true) {
+    private getRequiredRequestTiles(tiles: TileCoordinate[], fileId: number, channel: number, stokes: number) {
         const newRequests = new Array<TileCoordinate>();
         const key = getTileRequestKey(fileId, stokes, channel);
+        const pendingTiles = this.pendingRequests.get(key);
+        let pendingCompressionMap = this.pendingDecompressions.get(key);
         for (const tile of tiles) {
             if (tile.layer < 0) {
                 continue;
             }
             const encodedCoordinate = tile.encode();
-            const tileCacheKey = getTileCacheKey(fileId, channel, encodedCoordinate);
-            const compressedTile = this.getCompressedCache(fileId).get(tileCacheKey);
-            const pendingCompressionMap = this.pendingDecompressions.get(key);
-            const isTileQueuedForDecompression = pendingCompressionMap && Array.from(pendingCompressionMap.values()).some(map => map.has(encodedCoordinate));
-            const isTileCached = this.cachedTiles?.has(tileCacheKey);
-            if (this.pendingRequests.has(key) && this.pendingRequests.get(key)?.has(encodedCoordinate)) {
+            const tileCacheKey = getTileCacheKey(fileId, stokes, channel, encodedCoordinate);
+            if (this.cachedTiles.has(tileCacheKey) || pendingTiles?.has(encodedCoordinate) || pendingCompressionMap?.get(SINGLE_TILE_DECOMPRESSION_SYNC_ID)?.has(encodedCoordinate)) {
                 continue;
             }
-
-            if (!isTileCached && compressedTile && !isTileQueuedForDecompression) {
+            const compressedTile = this.getCompressedCache(fileId).get(tileCacheKey);
+            if (!compressedTile) {
+                newRequests.push(tile);
+            } else if (!pendingCompressionMap || !Array.from(pendingCompressionMap.values()).some(map => map.has(encodedCoordinate))) {
                 if (!pendingCompressionMap) {
-                    this.pendingDecompressions.set(key, new Map<number, Map<number, boolean>>().set(SINGLE_TILE_DECOMPRESION_SYNC_ID, new Map<number, boolean>()));
-                } else if (!pendingCompressionMap.has(SINGLE_TILE_DECOMPRESION_SYNC_ID)) {
-                    pendingCompressionMap.set(SINGLE_TILE_DECOMPRESION_SYNC_ID, new Map<number, boolean>());
+                    pendingCompressionMap = new Map();
+                    this.pendingDecompressions.set(key, pendingCompressionMap);
+                }
+                if (!pendingCompressionMap.has(SINGLE_TILE_DECOMPRESSION_SYNC_ID)) {
+                    pendingCompressionMap.set(SINGLE_TILE_DECOMPRESSION_SYNC_ID, new Map());
                 }
                 // Load from L2 cache instead
-                this.asyncDecompressTile(fileId, channel, stokes, compressedTile.tile, compressedTile.compressionQuality, encodedCoordinate, SINGLE_TILE_DECOMPRESION_SYNC_ID);
-            } else if (!isTileCached && !compressedTile) {
-                newRequests.push(tile);
+                this.asyncDecompressTile({fileId, channel, stokes, tile: compressedTile.tile, precision: compressedTile.compressionQuality, tileCoordinate: encodedCoordinate, syncId: SINGLE_TILE_DECOMPRESSION_SYNC_ID});
             }
         }
-
-        if (shouldTrackPending) {
-            this.trackPendingRequests(
-                fileId,
-                channel,
-                stokes,
-                newRequests.map(tile => tile.encode())
-            );
-        }
-
         return newRequests;
     }
 
     private trackPendingRequests(fileId: number, channel: number, stokes: number, tiles: number[]) {
-        const key = getTileRequestKey(fileId, stokes, channel);
-        if (!this.pendingRequests.has(key)) {
-            this.pendingRequests.set(key, new Map<number, boolean>());
+        if (!tiles.length) {
+            return;
         }
-        tiles.forEach(tile => this.pendingRequests.get(key)?.set(tile, true));
-        this.updateRemainingTileCount();
+        const key = getTileRequestKey(fileId, stokes, channel);
+        let pendingTiles = this.pendingRequests.get(key);
+        if (!pendingTiles) {
+            pendingTiles = new Map();
+            this.pendingRequests.set(key, pendingTiles);
+        }
+        tiles.forEach(tile => pendingTiles.set(tile, true));
     }
 
-    requestTiles(tiles: TileCoordinate[], fileId: number, channel: number, stokes: number, focusPoint: Point2D, compressionQuality: number, areChannelsChanged: boolean = false) {
+    @action requestTiles(tiles: TileCoordinate[], fileId: number, channel: number, stokes: number, focusPoint: Point2D, compressionQuality: number, isChannelTransition = false, shouldRestoreSelection = false) {
         const key = getTileRequestKey(fileId, stokes, channel);
+        const currentSelection = this.fileStateMap.get(fileId);
+        const hasSelectionChanged = currentSelection ? currentSelection.channel !== channel || currentSelection.stokes !== stokes : isChannelTransition;
+        const shouldSelectChannel = hasSelectionChanged || shouldRestoreSelection;
+        const shouldSynchronize = isChannelTransition || shouldSelectChannel || !currentSelection;
 
-        if (areChannelsChanged || !this.channelMap.has(fileId)) {
-            this.pendingSynchronisedTiles.set(key, new Set(tiles.map(tile => tile.encode())));
-            this.receivedSynchronisedTiles.delete(key);
-            this.clearRequestQueue(fileId);
-            this.setCurrentChannel(fileId, channel, stokes);
-            this.clearCompressedCache(fileId);
+        if (shouldSelectChannel) {
+            this.retireRasterRequests(fileId);
         }
 
         const newRequests = this.getRequiredRequestTiles(tiles, fileId, channel, stokes);
+        this.setNormalViewTargetTiles(tiles, fileId, stokes, channel);
 
+        let requestId: number | null = null;
+        const shouldSendSelection = shouldSelectChannel || ((isChannelTransition || currentSelection?.isSelectionPending) && newRequests.length > 0);
         if (newRequests.length) {
+            const superseded = new Map<number, RasterRequestState>();
+            if (shouldSendSelection) {
+                for (const [id, request] of this.pendingRasterRequests) {
+                    if (request.key === key && request.setsChannel) {
+                        superseded.set(id, request);
+                    }
+                }
+            }
+            if (superseded.size) {
+                // The backend can coalesce SetImageChannels before a stream starts.
+                // Carry forward pending tiles from the current viewport in the replacement.
+                const previousTiles = new Set(Array.from(superseded.values()).flatMap(request => Array.from(request.requestedTiles)));
+                newRequests.push(...tiles.filter(tile => tile.layer >= 0 && previousTiles.has(tile.encode())));
+            }
             // sort by distance to midpoint and encode
-            const sortedRequests = newRequests
-                .sort((a, b) => {
-                    const aX = focusPoint.x - a.x;
-                    const aY = focusPoint.y - a.y;
-                    const bX = focusPoint.x - b.x;
-                    const bY = focusPoint.y - b.y;
-                    return aX * aX + aY * aY - (bX * bX + bY * bY);
-                })
-                .map(tile => tile.encode());
-            if (areChannelsChanged) {
-                this.backendService.setChannels(fileId, channel, stokes, {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: sortedRequests});
+            const sortedRequests = sortTilesByFocus(newRequests, focusPoint).map(tile => tile.encode());
+            const rasterRequest: RasterRequestState = {key, requestedTiles: new Set(sortedRequests), shouldSynchronize, setsChannel: shouldSendSelection};
+            if (shouldSendSelection) {
+                requestId = this.backendService.setChannels(fileId, channel, stokes, {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: sortedRequests});
             } else {
-                this.backendService.addRequiredTiles(fileId, sortedRequests, compressionQuality);
+                requestId = this.backendService.addRequiredTiles(fileId, sortedRequests, compressionQuality);
+            }
+            if (requestId !== null) {
+                for (const [id, request] of superseded) {
+                    this.pendingRasterRequests.delete(id);
+                    this.removePendingTiles(key, request.requestedTiles);
+                }
+                this.trackPendingRequests(fileId, channel, stokes, sortedRequests);
+                this.queueRasterRequest(requestId, rasterRequest);
+            } else {
+                for (const tile of sortedRequests) {
+                    if (!this.pendingRequests.get(key)?.has(tile)) {
+                        this.resolveNormalViewTile(fileId, stokes, channel, tile);
+                    }
+                }
             }
         } else {
-            if (areChannelsChanged) {
-                this.backendService.setChannels(fileId, channel, stokes, {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: []});
+            if (shouldSendSelection) {
+                requestId = this.backendService.setChannels(fileId, channel, stokes, {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: []});
             }
-            this.completedChannels.set(key, true);
-            this.tileStream.next({tileCount: 0, fileId, channel, stokes, flush: false});
+            if (requestId !== null || (!shouldSendSelection && !currentSelection)) {
+                this.setCurrentChannel(fileId, channel, stokes, shouldSendSelection);
+            }
+            if ((!shouldSendSelection || requestId !== null) && !this.normalViewPendingTiles.has(fileId)) {
+                this.tileStream.next({tileCount: 0, fileId, channel, stokes, animationId: 0});
+            }
+            return;
+        }
+        if (requestId !== null) {
+            this.setCurrentChannel(fileId, channel, stokes, shouldSendSelection);
         }
     }
 
-    requestChannelMapTiles(tiles: TileCoordinate[], frame: FrameStore, focusPoint: Point2D, compressionQuality: number, requestedChannels: number[], isPolarizationChanged: boolean = false) {
+    @action requestChannelMapTiles(tiles: TileCoordinate[], frame: FrameStore, focusPoint: Point2D, compressionQuality: number, requestedChannels: number[]) {
         if (!frame) {
             return;
         }
         const fileId = frame.frameInfo.fileId;
+        if (this.channelMapTargetFileId !== fileId) {
+            if (this.channelMapTargetFileId !== undefined) {
+                this.cancelChannelMapRequests(this.channelMapTargetFileId);
+            }
+            // The first channel-map selection can replace an unstarted normal-view selection on the backend.
+            this.retireRasterRequests(fileId);
+        }
         const stokes = frame.stokes;
-        const currentTiles = tiles.map(tile => tile.encode());
-        const previousStokes = this.channelMap.get(fileId)?.stokes;
-        if (!this.confirmedChannelMapStokes.has(fileId)) {
-            this.confirmedChannelMapStokes.set(fileId, previousStokes ?? stokes);
+        const previousStokes = this.fileStateMap.get(fileId)?.stokes;
+        const channelMapState = this.getChannelMapState(fileId);
+        if (channelMapState.confirmedStokes === undefined) {
+            channelMapState.confirmedStokes = previousStokes ?? stokes;
         }
-        this.desiredChannelMapStokes.set(fileId, stokes);
+        channelMapState.desiredStokes = stokes;
         this.setCurrentChannel(fileId, frame.channel, stokes);
-
-        if (isPolarizationChanged) {
-            for (const channel of requestedChannels) {
-                const key = getTileRequestKey(fileId, stokes, channel);
-                this.pendingSynchronisedTiles.set(key, new Set(tiles.map(tile => tile.encode())));
-                this.receivedSynchronisedTiles.delete(key);
-            }
-            this.clearRequestQueue(fileId);
-        }
-
-        this.clearQueueForChannelMap(fileId, stokes, requestedChannels, currentTiles);
-
         const requests: ChannelMapRequest[] = [];
+        const tilesByFocus = sortTilesByFocus([...tiles], focusPoint);
         for (const channel of requestedChannels) {
-            const sortedTiles = this.getRequiredRequestTiles(tiles, fileId, channel, stokes, false)
-                .sort((a, b) => {
-                    const aX = focusPoint.x - a.x;
-                    const aY = focusPoint.y - a.y;
-                    const bX = focusPoint.x - b.x;
-                    const bY = focusPoint.y - b.y;
-                    return aX * aX + aY * aY - (bX * bX + bY * bY);
-                })
-                .map(tile => tile.encode());
+            const sortedTiles = this.getRequiredRequestTiles(tilesByFocus, fileId, channel, stokes).map(tile => tile.encode());
             if (sortedTiles.length) {
-                requests.push({fileId, channel, stokes, requiredTiles: {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: sortedTiles}});
+                const key = getTileRequestKey(fileId, stokes, channel);
+                requests.push({
+                    fileId,
+                    channel,
+                    stokes,
+                    channels: requestedChannels,
+                    requiredTiles: {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: sortedTiles},
+                    rasterRequest: {
+                        key,
+                        requestedTiles: new Set(sortedTiles),
+                        shouldSynchronize: false
+                    }
+                });
             }
         }
 
-        const activeRequest = this.activeChannelMapRequests.get(fileId);
-        const activeChannelRequest: ChannelMapRequest = {fileId, channel: frame.channel, stokes, requiredTiles: {}};
+        const activeRequest = channelMapState.activeRequest;
+        const activeChannelRequest: ChannelMapRequest = {fileId, channel: frame.channel, stokes, requiredTiles: {}, channels: requestedChannels};
         const activeChannelIndex = requests.findIndex(request => request.channel === frame.channel);
         if (activeChannelIndex > 0) {
             requests.unshift(requests.splice(activeChannelIndex, 1)[0]);
         }
 
-        const isActiveRequestStokesTransition = activeRequest?.stokes === stokes && !activeRequest.requiredTiles.tiles?.length;
-        if (this.confirmedChannelMapStokes.get(fileId) !== this.desiredChannelMapStokes.get(fileId) && !isActiveRequestStokesTransition) {
-            requests.unshift(activeChannelRequest);
-        } else if (requests.length) {
+        const isStokesTransitionPending = activeRequest?.stokes === stokes && !activeRequest.requiredTiles.tiles?.length;
+        const isStokesTransitionRequired = channelMapState.confirmedStokes !== channelMapState.desiredStokes && !isStokesTransitionPending;
+        if (requests.length || isStokesTransitionRequired) {
             requests.unshift(activeChannelRequest);
         }
-        if (requests.some(request => request.channel !== frame.channel) || (activeRequest && (activeRequest.channel !== frame.channel || activeRequest.stokes !== stokes))) {
+
+        const isActiveChannelRequestPending =
+            activeRequest?.channel === frame.channel &&
+            activeRequest.stokes === stokes &&
+            !activeRequest.requiredTiles.tiles?.length &&
+            activeRequest.channels?.length === requestedChannels.length &&
+            activeRequest.channels.every((channel, index) => channel === requestedChannels[index]);
+        const shouldAppendActiveChannel = requests.some(request => request.channel !== frame.channel) || (!requests.length && !isActiveChannelRequestPending);
+        if (shouldAppendActiveChannel) {
             requests.push(activeChannelRequest);
         }
+        this.setChannelMapTargetTiles(tiles, fileId, stokes, requestedChannels);
         this.queueChannelMapRequests(fileId, requests);
     }
 
-    updateChannelMapActiveChannel(fileId: number, channel: number, stokes: number) {
-        const previousStokes = this.channelMap.get(fileId)?.stokes;
-        if (!this.confirmedChannelMapStokes.has(fileId)) {
-            this.confirmedChannelMapStokes.set(fileId, previousStokes ?? stokes);
-        }
-        this.desiredChannelMapStokes.set(fileId, stokes);
-        this.setCurrentChannel(fileId, channel, stokes);
-        this.queueChannelMapRequests(fileId, [{fileId, channel, stokes, requiredTiles: {}}]);
-    }
-
-    private setCurrentChannel(fileId: number, channel: number | null | undefined, stokes: number | null | undefined) {
-        const currentChannel = this.channelMap.get(fileId);
-        if (currentChannel && currentChannel.stokes !== stokes) {
-            this.clearCompressedCache(fileId);
-            this.clearGPUCache(fileId);
-        }
-        this.channelMap.set(fileId, {channel, stokes});
+    private setCurrentChannel(fileId: number, channel: number | null | undefined, stokes: number | null | undefined, isSelectionPending = false) {
+        this.fileStateMap.set(fileId, {channel, stokes, ...(isSelectionPending ? {isSelectionPending} : {})});
     }
 
     private queueChannelMapRequests(fileId: number, requests: ChannelMapRequest[]) {
-        this.channelMapRequestQueues.set(fileId, requests);
-        if (!this.activeChannelMapRequests.has(fileId)) {
+        const requestedChannelCount = new Set(requests.map(request => request.channel)).size;
+        const batchTimeoutMs = Math.max(requestedChannelCount, 1) * CHANNEL_MAP_REQUEST_TIMEOUT_PER_CHANNEL;
+        const batchTiming = {timeoutMs: batchTimeoutMs, deadlineMs: Date.now() + batchTimeoutMs};
+        const channelMapState = this.getChannelMapState(fileId);
+        channelMapState.queue = requests.map(request => ({...request, batchTiming}));
+        if (!channelMapState.activeRequest) {
             this.sendNextChannelMapRequest(fileId);
         }
     }
 
     hasPendingChannelMapRequests() {
-        return this.activeChannelMapRequests.size > 0 || [...this.channelMapRequestQueues.values()].some(requests => requests.length > 0);
+        return [...this.channelMapStates.values()].some(state => state.activeRequest || state.queue.length > 0);
     }
 
-    private sendNextChannelMapRequest(fileId: number) {
-        let request = this.channelMapRequestQueues.get(fileId)?.shift();
+    private sendNextChannelMapRequest(fileId: number, completedBatchTiming?: ChannelMapRequest["batchTiming"]) {
+        const channelMapState = this.getChannelMapState(fileId);
+        let request = channelMapState.queue.shift();
         if (!request) {
-            this.channelMapRequestQueues.delete(fileId);
+            this.dismissChannelMapTimeoutAlert(completedBatchTiming);
             return;
+        }
+        if (request.batchTiming !== completedBatchTiming) {
+            this.dismissChannelMapTimeoutAlert(completedBatchTiming);
         }
 
         let tiles = request.requiredTiles.tiles ?? [];
-        const desiredStokes = this.desiredChannelMapStokes.get(fileId);
-        if (tiles.length && desiredStokes !== undefined && this.confirmedChannelMapStokes.get(fileId) !== desiredStokes) {
-            this.channelMapRequestQueues.get(fileId)?.unshift(request);
+        const desiredStokes = channelMapState.desiredStokes;
+        if (tiles.length && desiredStokes !== undefined && channelMapState.confirmedStokes !== desiredStokes) {
+            channelMapState.queue.unshift(request);
             request = {
+                ...request,
                 fileId,
-                channel: this.channelMap.get(fileId)?.channel ?? request.channel,
+                channel: this.fileStateMap.get(fileId)?.channel ?? request.channel,
                 stokes: desiredStokes,
-                requiredTiles: {}
+                requiredTiles: {},
+                rasterRequest: undefined
             };
             tiles = [];
         }
 
-        this.trackPendingRequests(request.fileId, request.channel, request.stokes, tiles);
-        const requestId = this.backendService.setChannels(request.fileId, request.channel, request.stokes, request.requiredTiles, true);
+        const requestId = request.channels
+            ? this.backendService.setChannels(request.fileId, request.channel, request.stokes, request.requiredTiles, true, request.channels)
+            : this.backendService.setChannels(request.fileId, request.channel, request.stokes, request.requiredTiles, true);
         if (requestId !== null) {
-            this.activeChannelMapRequests.set(fileId, {...request, requestId});
-            this.startChannelMapRequestTimeout(fileId, requestId);
+            this.trackPendingRequests(request.fileId, request.channel, request.stokes, tiles);
+            channelMapState.activeRequest = {...request, requestId};
+            if (tiles.length && request.rasterRequest) {
+                this.queueRasterRequest(requestId, request.rasterRequest);
+            }
+            const remainingBatchTimeMs = Math.max((request.batchTiming?.deadlineMs ?? Date.now() + CHANNEL_MAP_REQUEST_TIMEOUT_PER_CHANNEL) - Date.now(), 0);
+            if (!request.batchTiming?.timeoutAlert) {
+                this.startChannelMapRequestTimeout(fileId, requestId, remainingBatchTimeMs);
+            }
         } else {
-            const key = getTileRequestKey(request.fileId, request.stokes, request.channel);
-            tiles.forEach(tile => this.pendingRequests.get(key)?.delete(tile));
-            this.updateRemainingTileCount();
-            this.channelMapRequestQueues.delete(fileId);
+            channelMapState.queue = [];
+            this.dismissChannelMapTimeoutAlert(request.batchTiming);
+            this.retireRasterRequests(fileId);
         }
     }
 
@@ -478,7 +708,8 @@ export class TileService {
         if (fileId === null || fileId === undefined) {
             return;
         }
-        const activeRequest = this.activeChannelMapRequests.get(fileId);
+        const channelMapState = this.channelMapStates.get(fileId);
+        const activeRequest = channelMapState?.activeRequest;
         if (!activeRequest || activeRequest.requestId !== eventId) {
             return;
         }
@@ -487,111 +718,143 @@ export class TileService {
             return;
         }
 
-        this.clearChannelMapRequestTimeout(fileId);
-        this.activeChannelMapRequests.delete(fileId);
+        this.clearChannelMapRequestTimers(fileId);
+        channelMapState.activeRequest = undefined;
         if (message.status !== CARTA.ChannelMapFlowControl.Status.COMPLETED) {
-            this.clearRequestQueue(fileId);
-            this.channelMapRequestQueues.delete(fileId);
+            console.warn(`Channel Map request ${eventId} failed with status ${CARTA.ChannelMapFlowControl.Status[message.status ?? -1]}`);
+            channelMapState.queue = [];
+            this.dismissChannelMapTimeoutAlert(activeRequest.batchTiming);
+            this.retireRasterRequests(fileId);
             return;
         }
 
         if (!activeRequest.requiredTiles.tiles?.length) {
-            this.confirmedChannelMapStokes.set(fileId, activeRequest.stokes);
+            channelMapState.confirmedStokes = activeRequest.stokes;
         }
-        this.sendNextChannelMapRequest(fileId);
+        this.sendNextChannelMapRequest(fileId, activeRequest.batchTiming);
     }
 
-    private startChannelMapRequestTimeout(fileId: number, requestId: number) {
-        this.clearChannelMapRequestTimeout(fileId);
-        const timeout = setTimeout(() => {
-            const activeRequest = this.activeChannelMapRequests.get(fileId);
-            if (!activeRequest || activeRequest.requestId !== requestId) {
-                return;
+    private startChannelMapRequestTimeout(fileId: number, requestId: number, channelMapRequestTimeoutMs: number = CHANNEL_MAP_REQUEST_TIMEOUT_PER_CHANNEL) {
+        const channelMapState = this.getChannelMapState(fileId);
+        const existingTimeout = channelMapState.timeout;
+        if (existingTimeout !== undefined) {
+            clearTimeout(existingTimeout);
+        }
+        channelMapState.timeout = setTimeout(() => {
+            void this.handleChannelMapRequestTimeout(fileId, requestId);
+        }, channelMapRequestTimeoutMs);
+    }
+
+    private async handleChannelMapRequestTimeout(fileId: number, requestId: number) {
+        const channelMapState = this.getChannelMapState(fileId);
+        const activeRequest = channelMapState.activeRequest;
+        if (!activeRequest || activeRequest.requestId !== requestId) {
+            return;
+        }
+        const batchTiming = activeRequest.batchTiming;
+        if (batchTiming?.timeoutAlert) {
+            return;
+        }
+
+        channelMapState.timeout = undefined;
+        const batchTimeoutMs = batchTiming?.timeoutMs ?? CHANNEL_MAP_REQUEST_TIMEOUT_PER_CHANNEL;
+        const timeoutAlert = AppStore.Instance.alertStore.showInteractiveAlert(`Updating channel map takes longer than ${batchTimeoutMs / 1000} seconds. Click OK to continue or Cancel to stop updating.`, "warning-sign");
+        if (batchTiming) {
+            batchTiming.timeoutAlert = timeoutAlert;
+        }
+        const shouldKeepWaiting = await timeoutAlert;
+        if (batchTiming?.timeoutAlert === timeoutAlert) {
+            batchTiming.timeoutAlert = undefined;
+        }
+        const currentRequest = channelMapState.activeRequest;
+        if (!currentRequest || currentRequest.batchTiming !== batchTiming) {
+            return;
+        }
+        if (shouldKeepWaiting) {
+            if (batchTiming) {
+                batchTiming.deadlineMs = Date.now() + batchTimeoutMs;
             }
-            console.warn(`Channel Map request ${requestId} timed out for file ${fileId}`);
-            this.activeChannelMapRequests.delete(fileId);
-            this.channelMapRequestTimeouts.delete(fileId);
-            this.clearRequestQueue(fileId);
-            this.channelMapRequestQueues.delete(fileId);
-        }, CHANNEL_MAP_REQUEST_TIMEOUT);
-        this.channelMapRequestTimeouts.set(fileId, timeout);
+            this.startChannelMapRequestTimeout(fileId, currentRequest.requestId, batchTimeoutMs);
+            return;
+        }
+
+        this.clearChannelMapRequestTimers(fileId);
+        channelMapState.activeRequest = undefined;
+        channelMapState.queue = [];
+        this.retireRasterRequests(fileId);
+        const selectedChannels = this.fileStateMap.get(fileId);
+        if (selectedChannels?.channel !== null && selectedChannels?.channel !== undefined && selectedChannels.stokes !== null && selectedChannels.stokes !== undefined) {
+            this.backendService.setChannels(fileId, selectedChannels.channel, selectedChannels.stokes, {});
+        }
     }
 
-    private clearChannelMapRequestTimeout(fileId: number) {
-        const timeout = this.channelMapRequestTimeouts.get(fileId);
+    private dismissChannelMapTimeoutAlert(batchTiming?: ChannelMapRequest["batchTiming"]) {
+        if (batchTiming?.timeoutAlert) {
+            AppStore.Instance.alertStore.dismissInteractiveAlert(batchTiming.timeoutAlert);
+            batchTiming.timeoutAlert = undefined;
+        }
+    }
+
+    private clearChannelMapRequestTimers(fileId: number) {
+        const channelMapState = this.getChannelMapState(fileId);
+        const timeout = channelMapState.timeout;
         if (timeout !== undefined) {
             clearTimeout(timeout);
-            this.channelMapRequestTimeouts.delete(fileId);
+            channelMapState.timeout = undefined;
         }
     }
 
     cancelChannelMapRequests(fileId?: number) {
-        const fileIds = fileId === undefined ? new Set([...this.channelMapRequestQueues.keys(), ...this.activeChannelMapRequests.keys(), ...this.desiredChannelMapStokes.keys(), ...this.confirmedChannelMapStokes.keys()]) : [fileId];
+        const fileIds = fileId === undefined ? Array.from(this.channelMapStates.keys()) : [fileId];
         fileIds.forEach(id => {
-            this.clearChannelMapRequestTimeout(id);
-            this.clearRequestQueue(id);
-            this.clearChannelMapSynchronisation(id);
+            const channelMapState = this.getChannelMapState(id);
+            this.dismissChannelMapTimeoutAlert(channelMapState.activeRequest?.batchTiming);
+            channelMapState.queue.forEach(request => this.dismissChannelMapTimeoutAlert(request.batchTiming));
+            this.clearChannelMapRequestTimers(id);
+            this.retireRasterRequests(id);
+            channelMapState.activeRequest = undefined;
+            this.channelMapStates.delete(id);
         });
-        if (fileId === undefined) {
-            this.channelMapRequestQueues.clear();
-            this.activeChannelMapRequests.clear();
-            this.channelMapRequestTimeouts.clear();
-            this.desiredChannelMapStokes.clear();
-            this.confirmedChannelMapStokes.clear();
-        } else {
-            this.channelMapRequestQueues.delete(fileId);
-            this.activeChannelMapRequests.delete(fileId);
-            this.channelMapRequestTimeouts.delete(fileId);
-            this.desiredChannelMapStokes.delete(fileId);
-            this.confirmedChannelMapStokes.delete(fileId);
-        }
     }
 
-    private clearChannelMapSynchronisation(fileId: number) {
-        this.channelMapGenerations.set(fileId, (this.channelMapGenerations.get(fileId) ?? 0) + 1);
-        this.pendingDecompressions.forEach((syncMaps, key) => {
+    private retireRasterRequests(fileId: number) {
+        this.clearRequestQueue(fileId);
+        this.lastPresentedAnimationSync.delete(fileId);
+        this.pendingDecompressions.forEach((_syncMaps, key) => {
             if (isTileKeyForFile(key, fileId)) {
-                syncMaps.forEach((_pendingTiles, syncId) => {
-                    this.syncIdMap.delete(syncId);
-                    this.syncIdTileCountMap.delete(syncId);
-                    this.syncIdGenerationMap.delete(syncId);
-                });
                 this.pendingDecompressions.delete(key);
             }
         });
-        [this.completedChannels, this.pendingSynchronisedTiles, this.receivedSynchronisedTiles].forEach(map => {
-            map.forEach((_value, key) => {
-                if (isTileKeyForFile(key, fileId)) {
-                    map.delete(key);
-                }
-            });
+        this.rasterSyncStates.forEach((state, syncId) => {
+            if (isTileKeyForFile(state.key, fileId)) {
+                this.rasterSyncStates.delete(syncId);
+            }
+        });
+        this.pendingRasterRequests.forEach((request, requestId) => {
+            if (isTileKeyForFile(request.key, fileId)) {
+                this.pendingRasterRequests.delete(requestId);
+            }
         });
     }
 
     updateHiddenFileChannels(fileId: number, channel: number, stokes: number) {
-        this.setCurrentChannel(fileId, channel, stokes);
-        this.backendService.setChannels(fileId, channel, stokes, {});
+        if (this.backendService.setChannels(fileId, channel, stokes, {}) !== null) {
+            this.retireRasterRequests(fileId);
+            this.setCurrentChannel(fileId, channel, stokes, true);
+        }
     }
 
-    resetForSessionResume() {
-        this.channelMapRequestTimeouts.forEach(timeout => clearTimeout(timeout));
-        this.channelMapRequestQueues.clear();
-        this.activeChannelMapRequests.clear();
-        this.channelMapRequestTimeouts.clear();
-        this.desiredChannelMapStokes.clear();
-        this.confirmedChannelMapStokes.clear();
-        this.pendingRequests.clear();
+    @action resetPendingRasterWork() {
+        this.cancelChannelMapRequests();
+        this.resetRasterRequests();
+    }
+
+    private resetRasterRequests() {
+        this.clearRequestQueue();
+        this.lastPresentedAnimationSync.clear();
         this.pendingDecompressions.clear();
-        this.pendingSynchronisedTiles.clear();
-        this.receivedSynchronisedTiles.clear();
-        this.completedChannels.clear();
-        this.syncIdMap.clear();
-        this.syncIdTileCountMap.clear();
-        this.syncIdGenerationMap.clear();
-        this.channelMap.forEach((_channels, fileId) => {
-            this.channelMapGenerations.set(fileId, (this.channelMapGenerations.get(fileId) ?? 0) + 1);
-        });
-        this.updateRemainingTileCount();
+        this.rasterSyncStates.clear();
+        this.pendingRasterRequests.clear();
     }
 
     clearGPUCache(fileId: number | null | undefined) {
@@ -602,7 +865,7 @@ export class TileService {
         for (const [key, tile] of this.cachedTiles) {
             // Clear tile if it matches the fileId, otherwise add it to the collection of tiles to add to the new cache
             if (fileId !== null && fileId !== undefined && isTileKeyForFile(key, fileId)) {
-                this.clearTile(tile, key);
+                this.clearTile(tile);
             } else {
                 keys.push(key);
                 tiles.push(tile);
@@ -624,12 +887,12 @@ export class TileService {
         }
     }
 
-    clearRequestQueue(fileId?: number) {
+    @action clearRequestQueue(fileId?: number) {
         if (fileId !== undefined) {
             // Clear all requests with the given file ID
-            this.pendingRequests.forEach((value, key) => {
+            this.pendingRequests.forEach((_pendingTiles, key) => {
                 if (isTileKeyForFile(key, fileId)) {
-                    value.clear();
+                    this.pendingRequests.delete(key);
                 }
             });
         } else {
@@ -637,51 +900,17 @@ export class TileService {
             this.pendingRequests.clear();
         }
 
-        this.updateRemainingTileCount();
-    }
-
-    clearQueueForChannelMap(fileId: number, stokes: number, requestedChannels: number[], currentTiles: number[]) {
-        const currentTileSet = new Set(currentTiles);
-        const requestedChannelSet = new Set(requestedChannels);
-        this.pendingRequests.forEach((value, key) => {
-            if (!key) {
-                return;
-            }
-            const [keyFileId, keyStokes, channel] = key.split("_").map(Number);
-            if (keyFileId !== fileId) {
-                return;
-            }
-            if (keyStokes !== stokes || !requestedChannelSet.has(channel)) {
-                this.pendingRequests.delete(key);
-            } else {
-                value.forEach((_isPending, tile) => {
-                    if (!currentTileSet.has(tile)) {
-                        value.delete(tile);
-                    }
-                });
-            }
-        });
-
-        this.updateRemainingTileCount();
+        if (fileId === undefined || this.channelMapTargetFileId === fileId) {
+            this.resetChannelMapLoading();
+        }
+        this.resetNormalViewLoading(fileId);
     }
 
     handleFileClosed(fileId: number) {
         this.cancelChannelMapRequests(fileId);
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
-        this.channelMap.delete(fileId);
-        // remove all entries from the map with fileId in the key
-        this.completedChannels.forEach((isCompleted, key) => {
-            if (isTileKeyForFile(key, fileId)) {
-                this.completedChannels.delete(key);
-            }
-        });
-
-        this.pendingDecompressions.forEach((value, key) => {
-            if (isTileKeyForFile(key, fileId)) {
-                this.pendingDecompressions.delete(key);
-            }
-        });
+        this.fileStateMap.delete(fileId);
     }
 
     private initTextures() {
@@ -712,24 +941,17 @@ export class TileService {
         };
     }
 
-    @action updateRemainingTileCount = () => {
-        let remainingTiles = 0;
-        this.pendingRequests.forEach(value => (remainingTiles += value.size));
-        this.remainingTiles = remainingTiles;
-    };
-
-    private clearTile = (tile: RasterTile, _key: any) => {
+    private clearTile(tile: RasterTile) {
         if (tile.data) {
             delete tile.data;
         }
         this.textureCoordinateQueue.push(tile.textureCoordinate);
-    };
+    }
 
-    private handleStreamSync(syncMessage: CARTA.RasterTileSync.$Properties) {
+    @action private handleStreamSync(syncMessage: CARTA.RasterTileSync.$Properties, requestId: number = 0) {
         const key = getTileRequestKey(syncMessage.fileId, syncMessage.stokes, syncMessage.channel);
-        if (this.isAnimationEnabled && syncMessage.animationId !== this.backendService.animationId) {
-            return;
-        } else if (!this.isAnimationEnabled && syncMessage.animationId !== 0) {
+        const animationId = syncMessage.animationId ?? 0;
+        if (animationId !== (this.isAnimationEnabled ? this.backendService.animationId : 0)) {
             return;
         }
 
@@ -737,121 +959,102 @@ export class TileService {
             return;
         }
 
-        // At the start of the stream, create a new pending decompression map for the channel about to be streamed
+        const syncId = syncMessage.syncId;
         if (!syncMessage.endSync) {
-            // This endSync message might arrive later than the streamed tiles? Oh, but it's ok, it just means that backend has finished sending but we can still wait for more.
-            this.completedChannels.delete(key);
-            if (syncMessage.tileCount !== null && syncMessage.tileCount !== undefined) {
-                this.syncIdTileCountMap.set(syncMessage.syncId, syncMessage.tileCount);
-            }
-            this.syncIdMap.set(syncMessage.syncId, false);
-            this.syncIdGenerationMap.set(syncMessage.syncId, this.channelMapGenerations.get(syncMessage.fileId ?? NaN) ?? 0);
-            if (this.pendingDecompressions.has(key)) {
-                this.pendingDecompressions.get(key)?.set(syncMessage.syncId, new Map<number, boolean>());
-            } else {
-                this.pendingDecompressions.set(key, new Map<number, Map<number, boolean>>().set(syncMessage.syncId, new Map<number, boolean>()));
-            }
-        } else {
-            if (!this.syncIdGenerationMap.has(syncMessage.syncId)) {
+            if (this.rasterSyncStates.has(syncId)) {
                 return;
             }
-            // mark the channel as complete
-            if (syncMessage.tileCount !== null && syncMessage.tileCount !== undefined) {
-                this.syncIdTileCountMap.set(syncMessage.syncId, syncMessage.tileCount);
+            const queuedRequest = this.takePendingRasterRequest(requestId, key, syncMessage.tileCount ?? 0);
+            if (!queuedRequest && !this.isAnimationEnabled) {
+                return;
             }
-            this.completedChannels.set(key, true);
-            this.syncIdMap.set(syncMessage.syncId, true);
-            this.pendingRequests.get(key)?.clear();
-            this.updateRemainingTileCount();
-            this.completeSynchronisedTiles(key, syncMessage.fileId, syncMessage.channel, syncMessage.stokes, syncMessage.syncId);
+            if (queuedRequest?.setsChannel && syncMessage.fileId != null) {
+                const selection = this.fileStateMap.get(syncMessage.fileId);
+                if (selection?.channel === syncMessage.channel && selection?.stokes === syncMessage.stokes) {
+                    this.setCurrentChannel(syncMessage.fileId, syncMessage.channel, syncMessage.stokes);
+                }
+            }
+            const requestedTiles = queuedRequest?.requestedTiles ?? new Set<number>();
+            const pendingDecompressions = new Map<number, number>();
+            this.rasterSyncStates.set(syncId, {
+                ...(queuedRequest ?? {key, shouldSynchronize: true}),
+                animationId,
+                requestedTiles,
+                pendingRequestTiles: new Set(requestedTiles),
+                pendingDecompressions,
+                receivedTiles: new Map<number, RasterTile>(),
+                isComplete: false
+            });
+            let syncMaps = this.pendingDecompressions.get(key);
+            if (!syncMaps) {
+                syncMaps = new Map();
+                this.pendingDecompressions.set(key, syncMaps);
+            }
+            syncMaps.set(syncId, pendingDecompressions);
+        } else {
+            const syncState = this.rasterSyncStates.get(syncId);
+            if (syncState?.key !== key || syncState.isComplete || syncState.animationId !== animationId) {
+                return;
+            }
+            syncState.isComplete = true;
+            for (const tile of syncState.pendingRequestTiles) {
+                if (!this.isTileRequestedByAnotherSync(key, tile, syncId)) {
+                    this.removePendingTiles(key, [tile]);
+                    this.resolveChannelMapTile(syncMessage.fileId, syncMessage.stokes, syncMessage.channel, tile);
+                    this.resolveNormalViewTile(syncMessage.fileId, syncMessage.stokes, syncMessage.channel, tile);
+                }
+            }
+            syncState.pendingRequestTiles.clear();
+            this.completeSynchronisedTiles({fileId: syncMessage.fileId, channel: syncMessage.channel, stokes: syncMessage.stokes, syncId});
         }
     }
 
-    private handleStreamedTiles = (tileMessage: CARTA.RasterTileData.$Properties) => {
+    @action private handleStreamedTiles(tileMessage: CARTA.RasterTileData.$Properties) {
         const key = getTileRequestKey(tileMessage.fileId, tileMessage.stokes, tileMessage.channel);
-
+        const syncState = this.rasterSyncStates.get(tileMessage.syncId ?? NaN);
+        const animationId = this.isAnimationEnabled ? this.backendService.animationId : 0;
+        if (syncState?.key !== key || syncState.isComplete || syncState.animationId !== animationId || (tileMessage.animationId ?? 0) !== animationId) {
+            return;
+        }
         if (tileMessage.compressionType !== CARTA.CompressionType.NONE && tileMessage.compressionType !== CARTA.CompressionType.ZFP) {
             console.error("Unsupported compression type");
-        }
-
-        const appStore = AppStore.Instance;
-        const currentChannels = this.channelMap.get(tileMessage.fileId ?? NaN);
-        // Ignore stale tiles that don't match the currently required tiles. During animation, ignore changes to channel
-        if (!appStore.channelMapStore.isChannelMapEnabled && !this.isAnimationEnabled && (!currentChannels || currentChannels.channel !== tileMessage.channel || currentChannels.stokes !== tileMessage.stokes)) {
-            console.log(`Ignoring stale tile for channel=${tileMessage.channel} (Current channel=${currentChannels ? currentChannels.channel : undefined})`);
             return;
         }
-
-        if (appStore.channelMapStore.isChannelMapEnabled && (!appStore.channelMapStore.channelArray.includes(tileMessage?.channel ?? NaN) || currentChannels?.stokes !== tileMessage.stokes)) {
-            console.log(`Skipping stale tile during channel map for key=${key}`);
-            return;
-        }
-
-        if (this.isAnimationEnabled && tileMessage.animationId !== this.backendService.animationId && !this.syncIdMap.has(tileMessage.syncId ?? NaN)) {
-            console.log(`Skipping stale tile during animation Message animation_id: ${tileMessage.animationId}. Service animation_id: ${this.backendService.animationId}`);
-            return;
-        } else if (!this.isAnimationEnabled && tileMessage.animationId !== 0) {
-            console.log(`Skipping stale animation tile outside of animation. Message animation_id: ${tileMessage.animationId}. Service animation_id: ${this.backendService.animationId}`);
-            return;
-        }
-
-        const hasPendingCompressionMap = this.pendingDecompressions.get(key)?.has(tileMessage.syncId || 0);
-        // When we stop animation playback, the code might have already deleted the compression map for the key, causing a missing compression map
-        if (!hasPendingCompressionMap) {
-            console.warn(`Missing compression map for key=${key}`);
-            return;
-        }
-        if (this.isAnimationEnabled && tileMessage.fileId !== null && tileMessage.fileId !== undefined) {
-            this.setCurrentChannel(tileMessage.fileId, tileMessage.channel, tileMessage.stokes);
-        }
-
         for (const tile of tileMessage.tiles ?? []) {
             const encodedCoordinate = TileCoordinate.encode(tile.x ?? NaN, tile.y ?? NaN, tile.layer ?? NaN);
-            const tileCacheKey = getTileCacheKey(tileMessage.fileId, tileMessage.channel, encodedCoordinate);
-            // Remove from the requested tile map. If in animation mode, don't check if we're still requesting tiles
-            const pendingRequestsMap = this.pendingRequests.get(key);
-
-            if (pendingRequestsMap?.has(encodedCoordinate) || this.isAnimationEnabled) {
-                if (pendingRequestsMap) {
-                    pendingRequestsMap.delete(encodedCoordinate);
-                }
-                this.updateRemainingTileCount();
-
+            const tileCacheKey = getTileCacheKey(tileMessage.fileId, tileMessage.stokes, tileMessage.channel, encodedCoordinate);
+            if (syncState.pendingRequestTiles.delete(encodedCoordinate) || this.isAnimationEnabled) {
                 if (tileMessage.compressionType === CARTA.CompressionType.NONE) {
                     const decompressedData = tile.imageData ? new Float32Array(tile.imageData.buffer.slice(tile.imageData.byteOffset, tile.imageData.byteOffset + tile.imageData.byteLength)) : new Float32Array();
-                    this.updateStream(
-                        tileMessage.fileId,
-                        tileMessage.channel,
-                        tileMessage.stokes,
-                        decompressedData,
-                        tile.width,
-                        tile.height,
-                        tile.layer,
+                    this.updateStream({
+                        fileId: tileMessage.fileId,
+                        channel: tileMessage.channel,
+                        stokes: tileMessage.stokes,
+                        data: decompressedData,
+                        width: tile.width,
+                        height: tile.height,
                         encodedCoordinate,
-                        tileMessage.syncId,
-                        this.syncIdGenerationMap.get(tileMessage.syncId ?? NaN) ?? this.channelMapGenerations.get(tileMessage.fileId ?? NaN) ?? 0
-                    );
+                        syncId: tileMessage.syncId
+                    });
                 } else {
                     if (tileMessage.fileId !== null && tileMessage.fileId !== undefined) {
-                        this.getCompressedCache(tileMessage.fileId).set(tileCacheKey, {tile, channel: tileMessage.channel ?? NaN, compressionQuality: tileMessage.compressionQuality});
-                        this.asyncDecompressTile(tileMessage.fileId, tileMessage.channel, tileMessage.stokes, tile, tileMessage.compressionQuality, encodedCoordinate, tileMessage.syncId);
+                        this.getCompressedCache(tileMessage.fileId).set(tileCacheKey, {tile, compressionQuality: tileMessage.compressionQuality});
+                        this.asyncDecompressTile({
+                            fileId: tileMessage.fileId,
+                            channel: tileMessage.channel,
+                            stokes: tileMessage.stokes,
+                            tile,
+                            precision: tileMessage.compressionQuality,
+                            tileCoordinate: encodedCoordinate,
+                            syncId: tileMessage.syncId
+                        });
                     }
                 }
-            } else {
-                console.warn(`No pending request for tile (${tile.x}, ${tile.y}, ${tile.layer}) and key=${key}`);
             }
         }
-    };
+    }
 
-    private asyncDecompressTile(
-        fileId: number,
-        channel: number | null | undefined,
-        stokes: number | null | undefined,
-        tile: CARTA.TileData.$Properties,
-        precision: number | null | undefined,
-        tileCoordinate: number,
-        syncId?: number | null | undefined
-    ) {
+    private asyncDecompressTile({fileId, channel, stokes, tile, precision, tileCoordinate, syncId}: CompressedTileRequest) {
         const compressedArray = tile.imageData;
         const workerIndex = this.compressionRequestCounter % this.workers.length;
         const nanEncodings32 = new Int32Array((tile.nanEncodings ?? new Uint8Array()).slice(0).buffer);
@@ -859,15 +1062,14 @@ export class TileService {
         compressedView.set(compressedArray ?? new Uint8Array());
 
         const key = getTileRequestKey(fileId, stokes, channel);
-        const pendingCompressionMap = this.pendingDecompressions.get(key);
+        const pendingCompressionMap = this.pendingDecompressions.get(key)?.get(syncId ?? SINGLE_TILE_DECOMPRESSION_SYNC_ID);
         if (!pendingCompressionMap) {
             console.warn("Problem decompressing tile!");
             return;
         }
 
-        if (syncId) {
-            pendingCompressionMap.get(syncId as number)?.set(tileCoordinate, true);
-        }
+        const requestId = this.compressionRequestCounter++;
+        pendingCompressionMap.set(tileCoordinate, requestId);
 
         const eventArgs: TileMessageArgs = {
             fileId,
@@ -880,136 +1082,105 @@ export class TileService {
             nanEncodings: nanEncodings32,
             tileCoordinate,
             layer: tile.layer,
-            requestId: this.compressionRequestCounter,
-            syncId,
-            generation: this.syncIdGenerationMap.get(syncId ?? NaN) ?? this.channelMapGenerations.get(fileId) ?? 0
+            requestId,
+            syncId
         };
 
         this.workers[workerIndex].postMessage(["decompress", compressedView.buffer, eventArgs], [compressedView.buffer, nanEncodings32.buffer]);
-        this.compressionRequestCounter++;
     }
 
-    private updateStream(
-        fileId: number | null | undefined,
-        channel: number | null | undefined,
-        stokes: number | null | undefined,
-        decompressedData: Float32Array,
-        width: number | null | undefined,
-        height: number | null | undefined,
-        _layer: number | null | undefined,
-        encodedCoordinate: number,
-        syncId: number | null | undefined,
-        generation: number
-    ) {
+    @action private updateStream({fileId, channel, stokes, data, width, height, encodedCoordinate, syncId, requestId}: DecompressedTileResult) {
         const key = getTileRequestKey(fileId, stokes, channel);
-        if (generation !== (this.channelMapGenerations.get(fileId ?? NaN) ?? 0)) {
-            return;
-        }
-        const currentChannels = this.channelMap.get(fileId ?? NaN);
-        const isStaleStokesTile = currentChannels?.stokes !== stokes;
-        if (isStaleStokesTile) {
-            const staleSyncId = syncId || SINGLE_TILE_DECOMPRESION_SYNC_ID;
-            this.pendingDecompressions.get(key)?.delete(staleSyncId);
-            this.pendingSynchronisedTiles.delete(key);
-            this.receivedSynchronisedTiles.delete(key);
-            if (syncId) {
-                this.syncIdMap.delete(syncId);
-                this.syncIdTileCountMap.delete(syncId);
-            }
-            return;
-        }
-        const pendingCompressionMap = this.pendingDecompressions.get(key)?.get(syncId || SINGLE_TILE_DECOMPRESION_SYNC_ID);
-        if (!pendingCompressionMap) {
-            console.warn(`Problem decompressing tile. Missing pending decompression map ${key}!`);
+        const pendingCompressionMap = this.pendingDecompressions.get(key)?.get(syncId ?? SINGLE_TILE_DECOMPRESSION_SYNC_ID);
+        if (!pendingCompressionMap || (requestId !== undefined && pendingCompressionMap.get(encodedCoordinate) !== requestId)) {
             return;
         }
 
-        // If there are pending tiles to be synchronized, don't send tiles one-by-one
-        const pendingTiles = this.pendingSynchronisedTiles.get(key);
-        if (syncId && syncId > 0 && (this.isAnimationEnabled || pendingTiles?.size)) {
+        const syncState = this.rasterSyncStates.get(syncId ?? NaN);
+        pendingCompressionMap.delete(encodedCoordinate);
+        if (syncId != null && syncState?.shouldSynchronize) {
             const nextTile: RasterTile = {
                 width,
                 height,
                 textureCoordinate: -1,
-                data: decompressedData
+                data
             };
 
-            let receivedTiles: Map<number, RasterTile> | undefined = this.receivedSynchronisedTiles.get(key)?.get(syncId);
-            if (this.receivedSynchronisedTiles.has(key)) {
-                if (!this.receivedSynchronisedTiles.get(key)?.has(syncId)) {
-                    this.receivedSynchronisedTiles.get(key)?.set(syncId, new Map<number, RasterTile>());
-                    receivedTiles = this.receivedSynchronisedTiles.get(key)?.get(syncId);
-                }
-            } else {
-                this.receivedSynchronisedTiles.set(key, new Map<number, Map<number, RasterTile>>());
-                this.receivedSynchronisedTiles.get(key)?.set(syncId, new Map<number, RasterTile>());
-                receivedTiles = this.receivedSynchronisedTiles.get(key)?.get(syncId);
-            }
-            receivedTiles?.set(encodedCoordinate, nextTile);
-            this.completeSynchronisedTiles(key, fileId, channel, stokes, syncId);
+            syncState.receivedTiles.set(encodedCoordinate, nextTile);
+            this.completeSynchronisedTiles({fileId, channel, stokes, syncId});
         } else {
             // Handle single tile, no sync required
             const rasterTile: RasterTile = {
                 width,
                 height,
                 textureCoordinate: 0,
-                data: decompressedData
+                data
             };
-            const tileCacheKey = getTileCacheKey(fileId, channel, encodedCoordinate);
+            const tileCacheKey = getTileCacheKey(fileId, stokes, channel, encodedCoordinate);
             const oldValue = this.cachedTiles.setpop(tileCacheKey, rasterTile);
             if (oldValue) {
-                this.clearTile(oldValue.value, oldValue.key);
+                this.clearTile(oldValue.value);
             }
             rasterTile.textureCoordinate = this.textureCoordinateQueue.pop();
 
-            pendingCompressionMap.delete(encodedCoordinate);
-            this.tileStream.next({tileCount: 1, fileId, channel, stokes, flush: false});
-            if (syncId) {
-                this.completeSynchronisedTiles(key, fileId, channel, stokes, syncId);
+            if (syncId !== SINGLE_TILE_DECOMPRESSION_SYNC_ID) {
+                this.removePendingTiles(key, [encodedCoordinate]);
+            } else if (!pendingCompressionMap.size) {
+                this.clearRasterSync(key, SINGLE_TILE_DECOMPRESSION_SYNC_ID);
+            }
+            this.resolveChannelMapTile(fileId, stokes, channel, encodedCoordinate);
+            this.resolveNormalViewTile(fileId, stokes, channel, encodedCoordinate);
+            this.tileStream.next({tileCount: 1, fileId, channel, stokes, animationId: 0});
+            if (syncState && syncId != null) {
+                this.completeSynchronisedTiles({fileId, channel, stokes, syncId});
             }
         }
     }
 
-    private completeSynchronisedTiles(key: string, fileId: number | null | undefined, channel: number | null | undefined, stokes: number | null | undefined, syncId: number) {
-        if (!this.isAnimationEnabled && !this.pendingSynchronisedTiles.get(key)?.size) {
-            if (this.syncIdMap.get(syncId) === true && this.pendingDecompressions.get(key)?.get(syncId)?.size === 0) {
-                this.clearRasterSync(key, syncId);
-            }
-            return;
-        }
-        const receivedTiles = this.receivedSynchronisedTiles.get(key)?.get(syncId);
-        const tileCount = receivedTiles?.size ?? 0;
-        if (this.syncIdMap.get(syncId) !== true || this.syncIdTileCountMap.get(syncId) !== tileCount) {
+    private completeSynchronisedTiles({fileId, channel, stokes, syncId}: RasterSyncLocation) {
+        const key = getTileRequestKey(fileId, stokes, channel);
+        const syncState = this.rasterSyncStates.get(syncId);
+        if (!syncState?.isComplete || syncState.pendingDecompressions.size > 0) {
             return;
         }
 
         this.clearRasterSync(key, syncId);
-        if (this.isAnimationEnabled) {
-            this.clearCompressedCache(fileId ?? NaN);
+        if (syncState.animationId > 0 && fileId != null) {
+            if (syncState.animationId !== this.backendService.animationId || syncId <= (this.lastPresentedAnimationSync.get(fileId) ?? -Infinity)) {
+                return;
+            }
+            this.lastPresentedAnimationSync.set(fileId, syncId);
+            this.setCurrentChannel(fileId, channel, stokes);
         }
-        receivedTiles?.forEach((tile, coordinate) => {
-            const tileCacheKey = getTileCacheKey(fileId, channel, coordinate);
+        if (!syncState.shouldSynchronize) {
+            if (!this.getNormalViewRemainingTiles(fileId ?? NaN)) {
+                this.tileStream.next({tileCount: 0, fileId, channel, stokes, animationId: 0});
+            }
+            return;
+        }
+
+        const tileCount = syncState.receivedTiles.size;
+        syncState.receivedTiles.forEach((tile, coordinate) => {
+            this.removePendingTiles(key, [coordinate]);
+            const tileCacheKey = getTileCacheKey(fileId, stokes, channel, coordinate);
             const oldValue = this.cachedTiles.setpop(tileCacheKey, tile);
             if (oldValue) {
-                this.clearTile(oldValue.value, oldValue.key);
+                this.clearTile(oldValue.value);
             }
             // This needs to be after clearTile to avoid empty textureCoordinateQueue
             tile.textureCoordinate = this.textureCoordinateQueue.pop();
+            this.resolveChannelMapTile(fileId, stokes, channel, coordinate);
+            this.resolveNormalViewTile(fileId, stokes, channel, coordinate);
         });
-        this.pendingSynchronisedTiles.delete(key);
-        this.receivedSynchronisedTiles.delete(key);
-        this.tileStream.next({tileCount, fileId, channel, stokes, flush: true});
+        this.tileStream.next({tileCount, fileId, channel, stokes, animationId: syncState.animationId});
     }
 
     private clearRasterSync(key: string, syncId: number) {
-        this.completedChannels.delete(key);
         const syncMaps = this.pendingDecompressions.get(key);
         syncMaps?.delete(syncId);
         if (!syncMaps?.size) {
             this.pendingDecompressions.delete(key);
         }
-        this.syncIdMap.delete(syncId);
-        this.syncIdTileCountMap.delete(syncId);
-        this.syncIdGenerationMap.delete(syncId);
+        this.rasterSyncStates.delete(syncId);
     }
 }

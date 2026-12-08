@@ -1,76 +1,112 @@
-jest.mock("models", () => ({TileCoordinate: {}}));
-jest.mock("services", () => ({BackendService: {Instance: {}}, TileWebGLService: {Instance: {gl: null}}}));
-jest.mock("stores", () => ({AppStore: {Instance: {}}, PREVIEW_PV_FILEID: -1}));
-jest.mock("utilities", () => ({clamp: jest.fn(), copyToFP32Texture: jest.fn(), createFP32Texture: jest.fn(), GL2: {}}));
-jest.mock("!worker-loader!zfp_wrapper", () => jest.fn());
+import {type Mock, rs} from "@rstest/core";
+
+rs.mock("models", () => ({TileCoordinate}));
+rs.mock("services", () => ({BackendService: {Instance: {}}, TileWebGLService: {Instance: {gl: null}}}));
+rs.mock("stores", () => ({
+    AppStore: {
+        Instance: {
+            alertStore: {dismissInteractiveAlert: rs.fn(), showInteractiveAlert: rs.fn()},
+            channelMapStore: {channelArray: [], isChannelMapEnabled: false}
+        }
+    },
+    PREVIEW_PV_FILEID: -1
+}));
+rs.mock("utilities", () => ({clamp: rs.fn(), copyToFP32Texture: rs.fn(), createFP32Texture: rs.fn(), GL2: {}}));
+rs.mock("!worker-loader!zfp_wrapper", () => rs.fn());
 
 import {CARTA} from "carta-protobuf";
+import {LRUCache} from "mnemonist";
+
+import {TileCoordinate} from "models/Tile/TileCoordinate" with {rstest: "importActual"};
+import {AppStore} from "stores";
 
 import {TileService} from "./TileService";
 
 type TestTileService = {
-    activeChannelMapRequests: Map<number, unknown>;
-    backendService: {addRequiredTiles: jest.Mock; animationId: number; setChannels: jest.Mock};
-    cachedTiles: {has: jest.Mock};
-    channelMapGenerations: Map<number, number>;
-    channelMapRequestQueues: Map<number, unknown[]>;
-    channelMapRequestTimeouts: Map<number, ReturnType<typeof setTimeout>>;
-    channelMap: Map<number, {channel: number; stokes: number}>;
-    clearCompressedCache: jest.Mock;
-    clearGPUCache: jest.Mock;
-    clearQueueForChannelMap: jest.Mock;
-    completedChannels: Map<string, boolean>;
-    confirmedChannelMapStokes: Map<number, number>;
-    desiredChannelMapStokes: Map<number, number>;
-    getCompressedCache: jest.Mock;
-    getRequiredRequestTiles: jest.Mock;
+    backendService: {addRequiredTiles: Mock; animationId: number; setChannels: Mock};
+    cachedTiles: {get?: Mock; has: Mock; peek?: Mock; setpop?: Mock};
+    channelMapPendingTileCount: number;
+    channelMapPendingTiles: Set<string>;
+    channelMapRemainingTiles: number;
+    channelMapStates: Map<
+        number,
+        {
+            queue: unknown[];
+            activeRequest?: {channel: number; requestId: number};
+            timeout?: ReturnType<typeof setTimeout>;
+            desiredStokes?: number;
+            confirmedStokes?: number;
+        }
+    >;
+    fileStateMap: Map<number, {channel: number; stokes: number}>;
+    clearCompressedCache: Mock;
+    clearGPUCache: Mock;
+    getCompressedCache: Mock;
+    getTile: TileService["getTile"];
+    getRequiredRequestTiles: Mock;
     hasPendingChannelMapRequests: TileService["hasPendingChannelMapRequests"];
     handleChannelMapFlowControl: (eventId: number, message: {fileId: number; completedChannel: number; status: CARTA.ChannelMapFlowControl.Status}) => void;
-    handleStreamSync: (message: CARTA.RasterTileSync.$Properties) => void;
+    handleStreamSync: (message: CARTA.RasterTileSync.$Properties, requestId?: number) => void;
+    handleStreamedTiles: (message: CARTA.RasterTileData.$Properties) => void;
     isAnimationEnabled: boolean;
-    pendingDecompressions: Map<string, Map<number, Map<number, boolean>>>;
+    normalViewPendingTiles: Map<number, Set<string>>;
+    getNormalViewRemainingTiles: TileService["getNormalViewRemainingTiles"];
+    clearRequestQueue: TileService["clearRequestQueue"];
+    pendingDecompressions: Map<string, Map<number, Map<number, number>>>;
+    pendingRasterRequests: Map<number, RasterRequestState>;
     pendingRequests: Map<string, Map<number, boolean>>;
-    pendingSynchronisedTiles: Map<string, Set<number>>;
     queueChannelMapRequests: (fileId: number, requests: unknown[]) => void;
-    receivedSynchronisedTiles: Map<string, Map<number, Map<number, unknown>>>;
+    queueRasterRequest: (requestId: number, request: RasterRequestState) => void;
+    rasterSyncStates: Map<number, RasterSyncState>;
+    lastPresentedAnimationSync: Map<number, number>;
+    resolveChannelMapTile: (fileId: number, stokes: number, channel: number, encodedCoordinate: number) => void;
     requestChannelMapTiles: TileService["requestChannelMapTiles"];
     requestTiles: TileService["requestTiles"];
     cancelChannelMapRequests: TileService["cancelChannelMapRequests"];
-    resetForSessionResume: TileService["resetForSessionResume"];
-    syncIdGenerationMap: Map<number, number>;
-    syncIdMap: Map<number, boolean>;
-    syncIdTileCountMap: Map<number, number>;
-    tileStream: {next: jest.Mock};
-    updateChannelMapActiveChannel: TileService["updateChannelMapActiveChannel"];
+    resetPendingRasterWork: TileService["resetPendingRasterWork"];
+    setChannelMapTargetTiles: (tiles: Array<{layer: number; encode: () => number}>, fileId: number, stokes: number, channels: number[]) => void;
+    setAnimationEnabled: TileService["setAnimationEnabled"];
+    tileStream: {next: Mock};
+    trackPendingRequests: (fileId: number, channel: number, stokes: number, tiles: number[]) => void;
+    textureCoordinateQueue: number[];
     updateHiddenFileChannels: TileService["updateHiddenFileChannels"];
-    updateRemainingTileCount: jest.Mock;
-    updateStream: (fileId: number, channel: number, stokes: number, data: Float32Array, width: number, height: number, layer: number, coordinate: number, syncId: number, generation: number) => void;
+    updateStream: (result: {fileId: number; channel: number; stokes: number; data: Float32Array; width: number; height: number; encodedCoordinate: number; syncId: number; requestId?: number}) => void;
+    completeSynchronisedTiles: (location: {fileId: number; channel: number; stokes: number; syncId: number}) => void;
+};
+
+type RasterRequestState = {
+    key: string;
+    requestedTiles: Set<number>;
+    shouldSynchronize: boolean;
+};
+
+type RasterSyncState = RasterRequestState & {
+    animationId: number;
+    pendingRequestTiles: Set<number>;
+    pendingDecompressions: Map<number, number>;
+    receivedTiles: Map<number, {width: number; height: number; textureCoordinate: number; data: Float32Array}>;
+    isComplete: boolean;
 };
 
 const CreateService = () => {
     const service = Object.create(TileService.prototype) as TestTileService;
     let requestId = 0;
-    service.backendService = {addRequiredTiles: jest.fn(), animationId: 0, setChannels: jest.fn(() => ++requestId)};
-    service.channelMapRequestQueues = new Map();
-    service.activeChannelMapRequests = new Map();
-    service.channelMapRequestTimeouts = new Map();
-    service.channelMapGenerations = new Map();
-    service.channelMap = new Map();
-    service.clearCompressedCache = jest.fn();
-    service.clearGPUCache = jest.fn();
-    service.completedChannels = new Map();
-    service.confirmedChannelMapStokes = new Map();
-    service.desiredChannelMapStokes = new Map();
+    service.backendService = {addRequiredTiles: rs.fn(() => ++requestId), animationId: 0, setChannels: rs.fn(() => ++requestId)};
+    service.channelMapStates = new Map();
+    service.channelMapPendingTileCount = 0;
+    service.channelMapPendingTiles = new Set();
+    service.normalViewPendingTiles = new Map();
+    service.cachedTiles = {has: rs.fn(() => false), setpop: rs.fn()};
+    service.fileStateMap = new Map();
+    service.clearCompressedCache = rs.fn();
+    service.clearGPUCache = rs.fn();
     service.pendingRequests = new Map();
     service.pendingDecompressions = new Map();
-    service.pendingSynchronisedTiles = new Map();
-    service.receivedSynchronisedTiles = new Map();
-    service.syncIdGenerationMap = new Map();
-    service.syncIdMap = new Map();
-    service.syncIdTileCountMap = new Map();
+    service.pendingRasterRequests = new Map();
+    service.rasterSyncStates = new Map();
+    service.lastPresentedAnimationSync = new Map();
     service.isAnimationEnabled = false;
-    service.tileStream = {next: jest.fn()};
-    service.updateRemainingTileCount = jest.fn();
+    service.tileStream = {next: rs.fn()};
     return service;
 };
 
@@ -78,7 +114,9 @@ const MakeRequest = (channel: number, tiles: number[] = []) => ({
     fileId: 1,
     channel,
     stokes: 0,
-    requiredTiles: {tiles}
+    requiredTiles: {tiles},
+    channels: [channel],
+    rasterRequest: tiles.length ? {key: `1_0_${channel}`, requestedTiles: new Set(tiles), shouldSynchronize: false} : undefined
 });
 
 const Complete = (channel: number) => ({
@@ -87,35 +125,55 @@ const Complete = (channel: number) => ({
     status: CARTA.ChannelMapFlowControl.Status.COMPLETED
 });
 
+const MockShowInteractiveAlert = AppStore.Instance.alertStore.showInteractiveAlert as Mock;
+const MockDismissInteractiveAlert = AppStore.Instance.alertStore.dismissInteractiveAlert as Mock;
+const GetChannelMapState = (service: TestTileService, fileId: number = 1) => service.channelMapStates.get(fileId);
+const MakeRasterRequest = (tiles: number[], shouldSynchronize: boolean = true): RasterRequestState => ({
+    key: "1_0_1",
+    requestedTiles: new Set(tiles),
+    shouldSynchronize
+});
+const MakeRasterSync = (tiles: number[], shouldSynchronize: boolean = true): RasterSyncState => ({
+    ...MakeRasterRequest(tiles, shouldSynchronize),
+    animationId: 0,
+    pendingRequestTiles: new Set(tiles),
+    pendingDecompressions: new Map(),
+    receivedTiles: new Map(),
+    isComplete: false
+});
+
 describe("TileService channel map request queue", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
+        MockDismissInteractiveAlert.mockReset();
+        MockShowInteractiveAlert.mockReset();
     });
 
     test("reports whether channel-map raster requests are pending", () => {
         const service = CreateService();
         expect(service.hasPendingChannelMapRequests()).toBe(false);
 
-        service.channelMapRequestQueues.set(1, [MakeRequest(1)]);
+        const state = {queue: [MakeRequest(1)]};
+        service.channelMapStates.set(1, state);
         expect(service.hasPendingChannelMapRequests()).toBe(true);
 
-        service.channelMapRequestQueues.set(1, []);
-        service.activeChannelMapRequests.set(1, MakeRequest(1));
+        state.queue = [];
+        service.queueChannelMapRequests(1, [MakeRequest(1)]);
         expect(service.hasPendingChannelMapRequests()).toBe(true);
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
-        jest.useRealTimers();
+        rs.restoreAllMocks();
+        rs.useRealTimers();
     });
 
     test("sends one channel at a time and ignores unrelated completion messages", () => {
         const service = CreateService();
-        jest.spyOn(console, "warn").mockImplementation();
+        rs.spyOn(console, "warn").mockImplementation();
         service.queueChannelMapRequests(1, [MakeRequest(2), MakeRequest(3)]);
 
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
-        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 2, 0, {tiles: []}, true);
+        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 2, 0, {tiles: []}, true, [2]);
 
         service.handleChannelMapFlowControl(1, Complete(9));
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
@@ -125,7 +183,7 @@ describe("TileService channel map request queue", () => {
 
         service.handleChannelMapFlowControl(1, Complete(2));
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
-        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 3, 0, {tiles: []}, true);
+        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 3, 0, {tiles: []}, true, [3]);
     });
 
     test("replaces unsent channels while allowing the active request to finish", () => {
@@ -136,25 +194,47 @@ describe("TileService channel map request queue", () => {
         service.handleChannelMapFlowControl(1, Complete(1));
 
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
-        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 7, 0, {tiles: []}, true);
+        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 7, 0, {tiles: []}, true, [7]);
     });
 
-    test("does not request channels whose tiles are already cached", () => {
+    test("requests the active channel histogram when all tiles are cached", () => {
         const service = CreateService();
-        service.clearQueueForChannelMap = jest.fn();
-        service.getRequiredRequestTiles = jest.fn(() => []);
+        service.getRequiredRequestTiles = rs.fn(() => []);
         const frame = {frameInfo: {fileId: 1}, stokes: 0, channel: 1};
 
         service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
 
-        expect(service.backendService.setChannels).not.toHaveBeenCalled();
+        expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
+        expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 1, 0, {}, true, [0, 1, 2]);
+    });
+
+    test("sends the new channel list even when the selected channel and its tiles stay the same", () => {
+        const service = CreateService();
+        const frame = {frameInfo: {fileId: 1}, stokes: 0, channel: 1};
+        service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
+        service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1]);
+        service.handleChannelMapFlowControl(1, Complete(1));
+
+        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 1, 0, {}, true, [0, 1]);
+    });
+
+    test("queues the active channel histogram when its tile request is already in flight", () => {
+        const service = CreateService();
+        service.getRequiredRequestTiles = rs.fn(() => []);
+        const frame = {frameInfo: {fileId: 1}, stokes: 0, channel: 1};
+        service.queueChannelMapRequests(1, [MakeRequest(1, [4])]);
+
+        service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
+        service.handleChannelMapFlowControl(1, Complete(1));
+
+        expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
+        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 1, 0, {}, true, [0, 1, 2]);
     });
 
     test("requests only uncached channels and restores the selected channel", () => {
         const service = CreateService();
-        service.clearQueueForChannelMap = jest.fn();
         const tile = {x: 0, y: 0, encode: () => 4};
-        service.getRequiredRequestTiles = jest.fn((_tiles, _fileId, channel) => (channel === 2 ? [tile] : []));
+        service.getRequiredRequestTiles = rs.fn((_tiles, _fileId, channel) => (channel === 2 ? [tile] : []));
         const frame = {frameInfo: {fileId: 1}, stokes: 0, channel: 1};
 
         service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
@@ -166,9 +246,8 @@ describe("TileService channel map request queue", () => {
 
     test("requests uncached active-channel tiles first and restores the selected channel", () => {
         const service = CreateService();
-        service.clearQueueForChannelMap = jest.fn();
         const tile = {x: 0, y: 0, encode: () => 4};
-        service.getRequiredRequestTiles = jest.fn(() => [tile]);
+        service.getRequiredRequestTiles = rs.fn(() => [tile]);
         const frame = {frameInfo: {fileId: 1}, stokes: 0, channel: 1};
 
         service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
@@ -183,41 +262,55 @@ describe("TileService channel map request queue", () => {
 
     test("tracks the requested channel-map Stokes", () => {
         const service = CreateService();
-        service.clearQueueForChannelMap = jest.fn();
-        service.getRequiredRequestTiles = jest.fn(() => []);
+        service.getRequiredRequestTiles = rs.fn(() => []);
         const frame = {frameInfo: {fileId: 1}, stokes: 1, channel: 1};
-        service.channelMap.set(1, {channel: 1, stokes: 0});
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
 
-        service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2], true);
+        service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
 
-        expect(service.clearCompressedCache).toHaveBeenCalledWith(1);
-        expect(service.clearGPUCache).toHaveBeenCalledWith(1);
-        expect(service.channelMap.get(1)).toEqual({channel: 1, stokes: 1});
-        expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 1, 1, {}, true);
+        expect(service.clearCompressedCache).not.toHaveBeenCalled();
+        expect(service.clearGPUCache).not.toHaveBeenCalled();
+        expect(service.fileStateMap.get(1)).toEqual({channel: 1, stokes: 1});
+        expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 1, 1, {}, true, [0, 1, 2]);
+    });
+
+    test("does not retain synchronization state for cached Stokes channels", () => {
+        const service = CreateService();
+        const tile = {x: 0, y: 0, encode: () => 4};
+        service.getRequiredRequestTiles = rs.fn((_tiles, _fileId, channel) => (channel === 1 ? [tile] : []));
+        const frame = {frameInfo: {fileId: 1}, stokes: 1, channel: 1};
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
+
+        service.requestChannelMapTiles([tile] as never, frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
+
+        const queuedRasterRequests = (GetChannelMapState(service)?.queue as Array<{rasterRequest?: RasterRequestState}>).flatMap(request => (request.rasterRequest ? [request.rasterRequest.key] : []));
+        expect(queuedRasterRequests).toEqual(["1_1_1"]);
     });
 
     test("preserves a Stokes transition when a refresh replaces the queue", () => {
         const service = CreateService();
-        service.clearQueueForChannelMap = jest.fn();
         const tile = {x: 0, y: 0, encode: () => 4};
-        service.getRequiredRequestTiles = jest.fn((_tiles, _fileId, channel) => (channel === 2 ? [tile] : []));
+        service.getRequiredRequestTiles = rs.fn((_tiles, _fileId, channel) => (channel === 2 ? [tile] : []));
         const frame = {frameInfo: {fileId: 1}, stokes: 1, channel: 1};
-        service.channelMap.set(1, {channel: 0, stokes: 0});
+        service.fileStateMap.set(1, {channel: 0, stokes: 0});
 
         service.queueChannelMapRequests(1, [MakeRequest(0, [4])]);
-        service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2], true);
+        service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
         service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
         service.handleChannelMapFlowControl(1, Complete(0));
 
-        expect(service.backendService.setChannels).toHaveBeenNthCalledWith(2, 1, 1, 1, {}, true);
+        expect(service.backendService.setChannels).toHaveBeenNthCalledWith(2, 1, 1, 1, {}, true, [0, 1, 2]);
 
         service.handleChannelMapFlowControl(2, Complete(1));
-        expect(service.backendService.setChannels).toHaveBeenNthCalledWith(3, 1, 2, 1, {fileId: 1, compressionQuality: 11, compressionType: CARTA.CompressionType.ZFP, tiles: [4]}, true);
+        expect(service.backendService.setChannels).toHaveBeenNthCalledWith(3, 1, 2, 1, {fileId: 1, compressionQuality: 11, compressionType: CARTA.CompressionType.ZFP, tiles: [4]}, true, [0, 1, 2]);
     });
 
     test.each([CARTA.ChannelMapFlowControl.Status.REJECTED, CARTA.ChannelMapFlowControl.Status.CANCELLED])("stops the sequence when the backend returns status %s", status => {
         const service = CreateService();
         service.queueChannelMapRequests(1, [MakeRequest(1, [4]), MakeRequest(2, [5])]);
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1, endSync: false}, 1);
+        expect(service.rasterSyncStates.has(7)).toBe(true);
+        expect(service.pendingDecompressions.has("1_0_1")).toBe(true);
 
         service.handleChannelMapFlowControl(1, {
             fileId: 1,
@@ -226,56 +319,204 @@ describe("TileService channel map request queue", () => {
         });
 
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
-        expect(service.channelMapRequestQueues.has(1)).toBe(false);
-        expect(service.pendingRequests.get("1_0_1")?.size).toBe(0);
+        expect(GetChannelMapState(service)?.queue).toEqual([]);
+        expect(service.pendingRequests.get("1_0_1")?.size ?? 0).toBe(0);
+        expect(service.pendingDecompressions.has("1_0_1")).toBe(false);
+        expect(service.rasterSyncStates.has(7)).toBe(false);
+    });
+
+    test("streams both requested channels and reuses evicted texture slots", () => {
+        const service = CreateService();
+        const cache = new LRUCache(Array, Array, 2);
+        service.cachedTiles = cache as never;
+        service.textureCoordinateQueue = [0, 1];
+        service.getCompressedCache = rs.fn(() => new Map());
+        const frame = {frameInfo: {fileId: 1}, channel: 1, stokes: 0};
+        const tiles = [new TileCoordinate(0, 0, 1), new TileCoordinate(0, 1, 1)];
+
+        service.requestChannelMapTiles(tiles, frame as never, {x: 0, y: 0}, 11, [1, 2]);
+        expect(service.channelMapRemainingTiles).toBe(4);
+        service.handleChannelMapFlowControl(1, Complete(1));
+
+        for (const [requestId, channel] of [
+            [2, 1],
+            [3, 2]
+        ]) {
+            expect(service.backendService.setChannels).toHaveBeenNthCalledWith(requestId, 1, channel, 0, expect.objectContaining({tiles: tiles.map(tile => tile.encode())}), true, [1, 2]);
+            const sync = {fileId: 1, channel, stokes: 0, syncId: requestId + 10, animationId: 0, tileCount: 2};
+            service.handleStreamSync(sync, requestId);
+            service.handleStreamedTiles({
+                ...sync,
+                compressionType: CARTA.CompressionType.NONE,
+                tiles: tiles.map(({x, y, layer}) => ({x, y, layer, width: 1, height: 1, imageData: new Uint8Array(new Float32Array([channel]).buffer)}))
+            });
+            service.handleStreamSync({...sync, endSync: true}, requestId);
+            service.handleChannelMapFlowControl(requestId, Complete(channel));
+        }
+        service.handleChannelMapFlowControl(4, Complete(1));
+
+        expect(service.channelMapRemainingTiles).toBe(0);
+        expect(service.pendingRequests.size).toBe(0);
+        expect(service.rasterSyncStates.size).toBe(0);
+        expect(service.tileStream.next.mock.calls.filter(([event]) => event.tileCount).map(([event]) => event.channel)).toEqual([1, 1, 2, 2]);
+        expect(tiles.map(tile => service.getTile(1, 0, 2, tile.encode())?.textureCoordinate).sort()).toEqual([0, 1]);
+    });
+
+    test("waits for the matching ZFP worker reply after end-sync", () => {
+        const service = CreateService();
+        const postMessage = rs.fn();
+        Object.assign(service, {workers: [{postMessage}], compressionRequestCounter: 42});
+        service.textureCoordinateQueue = [0];
+        service.getCompressedCache = rs.fn(() => new Map());
+        const tile = new TileCoordinate(0, 0, 0);
+        service.requestTiles([tile], 1, 1, 0, {x: 0, y: 0}, 11, true);
+
+        const sync = {fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1};
+        service.handleStreamSync(sync, 1);
+        service.handleStreamedTiles({...sync, compressionType: CARTA.CompressionType.ZFP, compressionQuality: 11, tiles: [{...tile, width: 1, height: 1, imageData: new Uint8Array([1])}]});
+        service.handleStreamSync({...sync, endSync: true}, 1);
+        expect(postMessage).toHaveBeenCalledTimes(1);
+        expect(service.tileStream.next).not.toHaveBeenCalled();
+
+        const [, , args] = postMessage.mock.calls[0][0];
+        const result = {...sync, width: 1, height: 1, encodedCoordinate: args.tileCoordinate, data: new Float32Array([1])};
+        service.updateStream({...result, requestId: sync.syncId});
+        expect(service.getNormalViewRemainingTiles(1)).toBe(1);
+        service.updateStream({...result, syncId: args.syncId, requestId: args.requestId});
+
+        expect(service.getNormalViewRemainingTiles(1)).toBe(0);
+        expect(service.tileStream.next).toHaveBeenCalledTimes(1);
     });
 
     test("treats GPU-cached tiles as satisfied", () => {
         const service = CreateService();
-        service.cachedTiles = {has: jest.fn(() => true)};
-        service.getCompressedCache = jest.fn(() => new Map());
+        service.cachedTiles = {has: rs.fn(() => true)};
+        service.getCompressedCache = rs.fn(() => new Map());
         const tile = {layer: 0, encode: () => 4};
 
-        expect(service.getRequiredRequestTiles([tile], 1, 32768, 0, false)).toEqual([]);
-        expect(service.cachedTiles.has).toHaveBeenCalledWith("1_32768_4");
+        expect(service.getRequiredRequestTiles([tile], 1, 32768, 0)).toEqual([]);
+        expect(service.cachedTiles.has).toHaveBeenCalledWith("1_0_32768_4");
+    });
+
+    test("uses separate GPU cache entries for each Stokes value", () => {
+        const service = CreateService();
+        service.cachedTiles = {get: rs.fn(), has: rs.fn(), peek: rs.fn()};
+
+        service.getTile(1, 0, 2, 4);
+        service.getTile(1, 1, 2, 4, true);
+
+        expect(service.cachedTiles.get).toHaveBeenCalledWith("1_0_2_4");
+        expect(service.cachedTiles.peek).toHaveBeenCalledWith("1_1_2_4");
+    });
+
+    test("does not reuse a compressed tile from another Stokes value", () => {
+        const service = CreateService();
+        service.cachedTiles = {has: rs.fn(() => false)};
+        service.getCompressedCache = rs.fn(() => new Map([["1_0_2_4", {tile: {}, compressionQuality: 11}]]));
+        const tile = {layer: 0, encode: () => 4};
+
+        expect(service.getRequiredRequestTiles([tile], 1, 2, 1)).toEqual([tile]);
+        const decompress = rs.fn();
+        Object.assign(service, {asyncDecompressTile: decompress});
+        expect(service.getRequiredRequestTiles([tile], 1, 2, 0)).toEqual([]);
+        expect(decompress).toHaveBeenCalledWith(expect.objectContaining({channel: 2, stokes: 0, tileCoordinate: 4}));
     });
 
     test("updates the backend channel when all normal-view tiles are cached", () => {
         const service = CreateService();
-        service.getRequiredRequestTiles = jest.fn(() => []);
+        service.getRequiredRequestTiles = rs.fn(() => []);
 
         service.requestTiles([], 1, 2, 0, {x: 0, y: 0}, 11, true);
 
         expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 2, 0, {fileId: 1, compressionQuality: 11, compressionType: CARTA.CompressionType.ZFP, tiles: []});
-        expect(service.tileStream.next).toHaveBeenCalledWith({tileCount: 0, fileId: 1, channel: 2, stokes: 0, flush: false});
+        expect(service.tileStream.next).toHaveBeenCalledWith({tileCount: 0, fileId: 1, channel: 2, stokes: 0, animationId: 0});
+    });
+
+    test("waits for L2 decompression before declaring a normal-view tile ready", () => {
+        const service = CreateService();
+        const tile = {layer: 0, encode: () => 4};
+        service.getCompressedCache = rs.fn(() => new Map([["1_0_2_4", {tile: {}, compressionQuality: 11}]]));
+        (service as any).asyncDecompressTile = rs.fn();
+        service.textureCoordinateQueue = [3];
+
+        service.requestTiles([tile] as never, 1, 2, 0, {x: 0, y: 0}, 11, true);
+
+        expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 2, 0, {fileId: 1, compressionQuality: 11, compressionType: CARTA.CompressionType.ZFP, tiles: []});
+        expect(service.getNormalViewRemainingTiles(1)).toBe(1);
+        expect(service.tileStream.next).not.toHaveBeenCalled();
+
+        service.updateStream({fileId: 1, channel: 2, stokes: 0, data: new Float32Array([1]), width: 1, height: 1, encodedCoordinate: 4, syncId: -1});
+
+        expect(service.getNormalViewRemainingTiles(1)).toBe(0);
+        expect(service.tileStream.next).toHaveBeenCalledWith({tileCount: 1, fileId: 1, channel: 2, stokes: 0, animationId: 0});
     });
 
     test("uses SetImageChannels only for the first normal-view synchronization", () => {
         const service = CreateService();
         const tile = {x: 0, y: 0, encode: () => 4};
-        service.getRequiredRequestTiles = jest.fn(() => [tile]);
+        service.getRequiredRequestTiles = rs.fn(() => [tile]);
 
         service.requestTiles([tile] as never, 1, 2, 0, {x: 0, y: 0}, 11, true);
+        service.handleStreamSync({fileId: 1, channel: 2, stokes: 0, syncId: 7, animationId: 0, tileCount: 1}, 1);
         service.requestTiles([tile] as never, 1, 2, 0, {x: 0, y: 0}, 11);
 
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
         expect(service.backendService.addRequiredTiles).toHaveBeenCalledTimes(1);
     });
 
-    test("clears normal-view GPU tiles when Stokes changes", () => {
+    test("carries pending tiles forward when a newer channel selection supersedes a queued request", () => {
         const service = CreateService();
-        service.channelMap.set(1, {channel: 2, stokes: 0});
-        service.getRequiredRequestTiles = jest.fn(() => []);
+        const tiles = [0, 1].map(x => new TileCoordinate(x, 0, 1));
+        service.getCompressedCache = rs.fn(() => new Map());
+
+        service.requestTiles([tiles[0]] as never, 1, 2, 0, {x: 0, y: 0}, 11, true);
+        service.requestTiles(tiles as never, 1, 2, 0, {x: 0, y: 0}, 11, true);
+
+        expect(service.backendService.setChannels.mock.calls.map(call => call[3].tiles)).toEqual([[tiles[0].encode()], tiles.map(tile => tile.encode())]);
+        expect(service.backendService.addRequiredTiles).not.toHaveBeenCalled();
+        expect(service.getNormalViewRemainingTiles(1)).toBe(2);
+        expect([...service.pendingRasterRequests.keys()]).toEqual([2]);
+        service.textureCoordinateQueue = [1, 2];
+        const sync = {fileId: 1, stokes: 0, channel: 2, syncId: 7, animationId: 0, tileCount: 2};
+        service.handleStreamSync(sync, 2);
+        service.handleStreamedTiles({
+            ...sync,
+            compressionType: CARTA.CompressionType.NONE,
+            tiles: tiles.map(({x, y, layer}) => ({x, y, layer, width: 1, height: 1, imageData: new Uint8Array(new Float32Array([x]).buffer)}))
+        });
+        expect(service.getNormalViewRemainingTiles(1)).toBe(2);
+        service.handleStreamSync({...sync, endSync: true}, 2);
+        expect(service.getNormalViewRemainingTiles(1)).toBe(0);
+        expect(service.tileStream.next).toHaveBeenLastCalledWith(expect.objectContaining({tileCount: 2, channel: 2}));
+    });
+
+    test("selects the channel again if the first viewport is cached and no sync confirmed it", () => {
+        const service = CreateService();
+        const tile = {x: 4, y: 0, layer: 0, encode: () => 4};
+        service.getCompressedCache = rs.fn(() => new Map());
+
+        service.requestTiles([], 1, 2, 0, {x: 0, y: 0}, 11, true);
+        service.requestTiles([tile] as never, 1, 2, 0, {x: 0, y: 0}, 11);
+
+        expect(service.backendService.setChannels.mock.calls.map(call => call[3].tiles)).toEqual([[], [4]]);
+        expect(service.backendService.addRequiredTiles).not.toHaveBeenCalled();
+    });
+
+    test("keeps normal-view tile caches when Stokes changes", () => {
+        const service = CreateService();
+        service.fileStateMap.set(1, {channel: 2, stokes: 0});
+        service.getRequiredRequestTiles = rs.fn(() => []);
 
         service.requestTiles([], 1, 2, 1, {x: 0, y: 0}, 11, true);
 
-        expect(service.clearGPUCache).toHaveBeenCalledWith(1);
+        expect(service.clearCompressedCache).not.toHaveBeenCalled();
+        expect(service.clearGPUCache).not.toHaveBeenCalled();
     });
 
     test("keeps normal-view GPU tiles when only the channel changes", () => {
         const service = CreateService();
-        service.channelMap.set(1, {channel: 2, stokes: 0});
-        service.getRequiredRequestTiles = jest.fn(() => []);
+        service.fileStateMap.set(1, {channel: 2, stokes: 0});
+        service.getRequiredRequestTiles = rs.fn(() => []);
 
         service.requestTiles([], 1, 3, 0, {x: 0, y: 0}, 11, true);
 
@@ -290,7 +531,17 @@ describe("TileService channel map request queue", () => {
         service.handleChannelMapFlowControl(1, Complete(1));
 
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
-        expect(service.pendingRequests.get("1_0_1")?.size).toBe(0);
+        expect(service.pendingRequests.get("1_0_1")?.size ?? 0).toBe(0);
+    });
+
+    test("cancels channel-map state for every file", () => {
+        const service = CreateService();
+        service.queueChannelMapRequests(1, [MakeRequest(1, [4])]);
+        service.queueChannelMapRequests(2, [{fileId: 2, channel: 2, stokes: 0, requiredTiles: {tiles: [5]}}]);
+
+        service.cancelChannelMapRequests();
+
+        expect(service.channelMapStates.size).toBe(0);
     });
 
     test("cancels pending tiles only for the exact file ID", () => {
@@ -300,132 +551,446 @@ describe("TileService channel map request queue", () => {
 
         service.cancelChannelMapRequests(1);
 
-        expect(service.pendingRequests.get("1_0_1")?.size).toBe(0);
+        expect(service.pendingRequests.get("1_0_1")?.size ?? 0).toBe(0);
         expect(service.pendingRequests.get("10_0_1")?.size).toBe(1);
     });
 
     test("resets in-flight tile state for session resume", () => {
         const service = CreateService();
-        service.channelMap.set(1, {channel: 1, stokes: 0});
-        service.channelMapGenerations.set(1, 3);
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
         service.pendingRequests.set("1_0_1", new Map([[4, true]]));
-        service.pendingDecompressions.set("1_0_1", new Map([[7, new Map([[4, true]])]]));
-        service.pendingSynchronisedTiles.set("1_0_1", new Set([4]));
-        service.receivedSynchronisedTiles.set("1_0_1", new Map([[7, new Map()]]));
-        service.completedChannels.set("1_0_1", true);
-        service.syncIdMap.set(7, false);
-        service.syncIdTileCountMap.set(7, 1);
-        service.syncIdGenerationMap.set(7, 3);
+        service.pendingDecompressions.set("1_0_1", new Map([[7, new Map([[4, 1]])]]));
+        service.pendingRasterRequests.set(7, MakeRasterRequest([4]));
+        service.rasterSyncStates.set(7, MakeRasterSync([4]));
 
-        service.resetForSessionResume();
+        service.resetPendingRasterWork();
 
         expect(service.pendingRequests.size).toBe(0);
         expect(service.pendingDecompressions.size).toBe(0);
-        expect(service.pendingSynchronisedTiles.size).toBe(0);
-        expect(service.receivedSynchronisedTiles.size).toBe(0);
-        expect(service.completedChannels.size).toBe(0);
-        expect(service.syncIdMap.size).toBe(0);
-        expect(service.syncIdTileCountMap.size).toBe(0);
-        expect(service.syncIdGenerationMap.size).toBe(0);
-        expect(service.channelMapGenerations.get(1)).toBe(4);
+        expect(service.pendingRasterRequests.size).toBe(0);
+        expect(service.rasterSyncStates.size).toBe(0);
     });
 
-    test("fails a queue when its completion event times out", () => {
+    test("accepts a reused request ID after connection loss", () => {
         const service = CreateService();
-        jest.spyOn(console, "warn").mockImplementation();
+        service.getCompressedCache = rs.fn(() => new Map());
+        const tiles = [new TileCoordinate(0, 0, 0)];
+        const focus = {x: 0, y: 0};
+        service.requestTiles(tiles, 1, 1, 0, focus, 11, true);
+        expect(service.pendingRasterRequests.has(1)).toBe(true);
+
+        service.resetPendingRasterWork();
+        service.backendService.setChannels.mockReturnValueOnce(1);
+        service.requestTiles(tiles, 1, 2, 0, focus, 11, true);
+        service.handleStreamSync({fileId: 1, channel: 2, stokes: 0, syncId: 7, animationId: 0, tileCount: 1}, 1);
+
+        expect(service.rasterSyncStates.get(7)?.key).toBe("1_0_2");
+        expect(service.pendingDecompressions.has("1_0_1")).toBe(false);
+    });
+
+    test("retires an in-flight animation sync on stop", () => {
+        const service = CreateService();
+        service.setAnimationEnabled(true);
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1});
+        expect(service.rasterSyncStates.has(7)).toBe(true);
+
+        service.setAnimationEnabled(false);
+
+        expect(service.rasterSyncStates.size).toBe(0);
+        expect(service.pendingDecompressions.size).toBe(0);
+    });
+
+    test("restarts the timeout when the user chooses to keep waiting", async () => {
+        const service = CreateService();
+        MockShowInteractiveAlert.mockResolvedValue(true);
         service.queueChannelMapRequests(1, [MakeRequest(1, [4]), MakeRequest(2, [5])]);
 
-        jest.advanceTimersByTime(10_000);
+        rs.advanceTimersByTime(39_999);
+        expect(MockShowInteractiveAlert).not.toHaveBeenCalled();
+        rs.advanceTimersByTime(1);
+        await rs.advanceTimersByTimeAsync(0);
 
-        expect(service.activeChannelMapRequests.has(1)).toBe(false);
-        expect(service.channelMapRequestQueues.has(1)).toBe(false);
-        expect(service.pendingRequests.get("1_0_1")?.size).toBe(0);
-        expect(console.warn).toHaveBeenCalledWith("Channel Map request 1 timed out for file 1");
+        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("Updating channel map takes longer than 40 seconds"), "warning-sign");
+        expect(GetChannelMapState(service)?.activeRequest).toBeDefined();
+        expect(GetChannelMapState(service)?.queue.length).toBeGreaterThan(0);
+        expect(GetChannelMapState(service)?.timeout).toBeDefined();
+
+        rs.advanceTimersByTime(10_000);
+        service.handleChannelMapFlowControl(1, Complete(1));
+        rs.advanceTimersByTime(29_999);
+        expect(MockShowInteractiveAlert).toHaveBeenCalledTimes(1);
+        rs.advanceTimersByTime(1);
+        await rs.advanceTimersByTimeAsync(0);
+        expect(MockShowInteractiveAlert).toHaveBeenCalledTimes(2);
     });
 
-    test("keeps the watchdog active after a mismatched completion channel", () => {
+    test("shares one timeout across all channels in a request", async () => {
         const service = CreateService();
-        jest.spyOn(console, "warn").mockImplementation();
+        MockShowInteractiveAlert.mockResolvedValue(false);
+        service.queueChannelMapRequests(1, [MakeRequest(1), MakeRequest(2), MakeRequest(3), MakeRequest(4)]);
+
+        rs.advanceTimersByTime(50_000);
+        service.handleChannelMapFlowControl(1, Complete(1));
+        rs.advanceTimersByTime(29_999);
+        expect(MockShowInteractiveAlert).not.toHaveBeenCalled();
+
+        rs.advanceTimersByTime(1);
+        await rs.advanceTimersByTimeAsync(0);
+
+        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("Updating channel map takes longer than 80 seconds"), "warning-sign");
+    });
+
+    test("dismisses its timeout alert when all requested channels finish", async () => {
+        const service = CreateService();
+        let resolveDecision: (shouldKeepWaiting: boolean) => void;
+        const timeoutAlert = new Promise<boolean>(resolve => (resolveDecision = resolve));
+        MockShowInteractiveAlert.mockReturnValue(timeoutAlert);
         service.queueChannelMapRequests(1, [MakeRequest(1), MakeRequest(2)]);
 
-        service.handleChannelMapFlowControl(1, Complete(9));
-        jest.advanceTimersByTime(10_000);
+        rs.advanceTimersByTime(40_000);
+        service.handleChannelMapFlowControl(1, Complete(1));
+        rs.advanceTimersByTime(100_000);
+        expect(MockShowInteractiveAlert).toHaveBeenCalledTimes(1);
+        expect(MockDismissInteractiveAlert).not.toHaveBeenCalled();
 
-        expect(service.channelMapRequestQueues.has(1)).toBe(false);
-        expect(console.warn).toHaveBeenNthCalledWith(1, "Channel Map completion mismatch for request 1: expected channel 1, received 9");
-        expect(console.warn).toHaveBeenNthCalledWith(2, "Channel Map request 1 timed out for file 1");
+        service.handleChannelMapFlowControl(2, Complete(2));
+        expect(MockDismissInteractiveAlert).toHaveBeenCalledWith(timeoutAlert);
+
+        resolveDecision!(false);
+        await rs.advanceTimersByTimeAsync(0);
     });
 
-    test("ignores a late completion from an expired request", () => {
+    test("clears the stalled request and restores the selected backend channels when the user stops waiting", async () => {
         const service = CreateService();
-        jest.spyOn(console, "warn").mockImplementation();
-        service.queueChannelMapRequests(1, [MakeRequest(1)]);
-        jest.advanceTimersByTime(10_000);
-        service.queueChannelMapRequests(1, [MakeRequest(2), MakeRequest(3)]);
+        MockShowInteractiveAlert.mockResolvedValue(false);
+        service.fileStateMap.set(1, {channel: 7, stokes: 1});
+        service.queueChannelMapRequests(1, [MakeRequest(1, [4]), MakeRequest(2, [5])]);
 
+        rs.advanceTimersByTime(40_000);
+        await rs.advanceTimersByTimeAsync(0);
+
+        expect(GetChannelMapState(service)?.activeRequest).toBeUndefined();
+        expect(GetChannelMapState(service)?.queue).toEqual([]);
+        expect(service.pendingRequests.get("1_0_1")?.size ?? 0).toBe(0);
+        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 7, 1, {});
+    });
+
+    test("applies a timeout decision to the current request in the same batch", async () => {
+        const service = CreateService();
+        let resolveDecision: (shouldKeepWaiting: boolean) => void;
+        MockShowInteractiveAlert.mockReturnValue(new Promise(resolve => (resolveDecision = resolve)));
+        service.queueChannelMapRequests(1, [MakeRequest(1), MakeRequest(2)]);
+
+        rs.advanceTimersByTime(40_000);
         service.handleChannelMapFlowControl(1, Complete(1));
+        resolveDecision!(false);
+        await rs.advanceTimersByTimeAsync(0);
 
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
-        expect(service.activeChannelMapRequests.get(1)).toEqual(expect.objectContaining({channel: 2, requestId: 2}));
+        expect(GetChannelMapState(service)?.activeRequest).toBeUndefined();
+        expect(GetChannelMapState(service)?.queue).toEqual([]);
     });
 
     test("retires synchronization state when cancelled", () => {
         const service = CreateService();
-        service.channelMap.set(1, {channel: 1, stokes: 0});
-        service.completedChannels.set("1_0_1", true);
-        service.pendingSynchronisedTiles.set("1_0_1", new Set([4]));
-        service.receivedSynchronisedTiles.set("1_0_1", new Map([[7, new Map()]]));
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
         service.pendingDecompressions.set("1_0_1", new Map([[7, new Map()]]));
-        service.syncIdMap.set(7, true);
-        service.syncIdTileCountMap.set(7, 1);
-        service.syncIdGenerationMap.set(7, 0);
+        service.pendingRasterRequests.set(7, MakeRasterRequest([4]));
+        service.rasterSyncStates.set(7, {...MakeRasterSync([4]), isComplete: true});
 
         service.cancelChannelMapRequests(1);
 
-        expect(service.channelMapGenerations.get(1)).toBe(1);
-        expect(service.completedChannels.has("1_0_1")).toBe(false);
-        expect(service.pendingSynchronisedTiles.has("1_0_1")).toBe(false);
-        expect(service.receivedSynchronisedTiles.has("1_0_1")).toBe(false);
+        expect(service.pendingRasterRequests.has(7)).toBe(false);
         expect(service.pendingDecompressions.has("1_0_1")).toBe(false);
-        expect(service.syncIdMap.has(7)).toBe(false);
-        expect(service.syncIdTileCountMap.has(7)).toBe(false);
-        expect(service.syncIdGenerationMap.has(7)).toBe(false);
+        expect(service.rasterSyncStates.has(7)).toBe(false);
     });
 
-    test("discards decompression results from a cancelled generation", () => {
+    test("discards decompression results that belong to a replaced request", () => {
         const service = CreateService();
-        service.channelMap.set(1, {channel: 1, stokes: 0});
-        service.channelMapGenerations.set(1, 1);
-        service.pendingDecompressions.set("1_0_1", new Map([[-1, new Map([[4, true]])]]));
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
+        service.pendingDecompressions.set("1_0_1", new Map([[-1, new Map([[4, 1]])]]));
 
-        service.updateStream(1, 1, 0, new Float32Array([1]), 1, 1, 0, 4, -1, 0);
+        service.updateStream({fileId: 1, channel: 1, stokes: 0, data: new Float32Array([1]), width: 1, height: 1, encodedCoordinate: 4, syncId: -1, requestId: 0});
 
         expect(service.pendingDecompressions.get("1_0_1")?.get(-1)?.has(4)).toBe(true);
         expect(service.tileStream.next).not.toHaveBeenCalled();
     });
 
+    test("caches a completed decompression from a previously selected Stokes value", () => {
+        const service = CreateService();
+        service.fileStateMap.set(1, {channel: 1, stokes: 1});
+        service.pendingDecompressions.set("1_0_1", new Map([[-1, new Map([[4, 1]])]]));
+        service.cachedTiles = {has: rs.fn(), setpop: rs.fn()};
+        service.textureCoordinateQueue = [3];
+
+        service.updateStream({fileId: 1, channel: 1, stokes: 0, data: new Float32Array([1]), width: 1, height: 1, encodedCoordinate: 4, syncId: -1, requestId: 1});
+
+        expect(service.cachedTiles.setpop).toHaveBeenCalledWith("1_0_1_4", expect.objectContaining({data: new Float32Array([1])}));
+        expect(service.tileStream.next).toHaveBeenCalledWith({tileCount: 1, fileId: 1, channel: 1, stokes: 0, animationId: 0});
+    });
+
+    test("tracks unique uncached tiles in the current channel-map viewport", () => {
+        const service = CreateService();
+        const tile = {layer: 0, encode: () => 4};
+        service.cachedTiles.has.mockImplementation(key => key === "1_0_0_4");
+
+        service.setChannelMapTargetTiles([tile], 1, 0, [0, 1, 2]);
+
+        expect(service.channelMapPendingTiles).toEqual(new Set(["1_0_1_4", "1_0_2_4"]));
+        expect(service.channelMapRemainingTiles).toBe(2);
+
+        service.resolveChannelMapTile(1, 0, 1, 4);
+        service.resolveChannelMapTile(1, 0, 1, 4);
+        service.resolveChannelMapTile(1, 0, 3, 4);
+        expect(service.channelMapPendingTileCount).toBe(1);
+
+        service.resolveChannelMapTile(1, 0, 2, 4);
+        expect(service.channelMapRemainingTiles).toBe(0);
+    });
+
+    test("retries tiles superseded on entry to channel-map mode", () => {
+        const service = CreateService();
+        service.getCompressedCache = rs.fn(() => new Map());
+        const tile = {x: 0, y: 0, layer: 0, encode: () => 4};
+        const focus = {x: 0, y: 0};
+        const frame = {frameInfo: {fileId: 1}, stokes: 0, channel: 1};
+
+        service.requestTiles([tile] as never, 1, 1, 0, focus, 11, true);
+        service.requestChannelMapTiles([tile] as never, frame as never, focus, 11, [1]);
+        service.handleChannelMapFlowControl(2, Complete(1));
+
+        expect(service.pendingRasterRequests.has(1)).toBe(false);
+        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 1, 0, expect.objectContaining({tiles: [4]}), true, [1]);
+    });
+
+    test("cancels the previous file when switching the channel map", () => {
+        const service = CreateService();
+        service.getCompressedCache = rs.fn(() => new Map());
+        const tiles = [new TileCoordinate(0, 0, 0)];
+        const focus = {x: 0, y: 0};
+        const frame = (fileId: number) => ({frameInfo: {fileId}, stokes: 0, channel: 1}) as never;
+        service.requestChannelMapTiles(tiles, frame(1), focus, 11, [1]);
+        service.requestChannelMapTiles(tiles, frame(2), focus, 11, [1]);
+
+        service.handleChannelMapFlowControl(1, Complete(1));
+
+        expect(service.channelMapStates.has(1)).toBe(false);
+        expect(service.backendService.setChannels.mock.calls.map(call => call[0])).toEqual([1, 2]);
+        expect(service.channelMapRemainingTiles).toBe(1);
+    });
+
+    test("keeps channel-map progress when another file's queue is cleared", () => {
+        const service = CreateService();
+        service.setChannelMapTargetTiles([{layer: 0, encode: () => 4}], 1, 0, [1]);
+
+        service.clearRequestQueue(2);
+
+        expect(service.channelMapRemainingTiles).toBe(1);
+    });
+
+    test("closes a file without evicting tiles belonging to a file with the same ID prefix", () => {
+        const service = CreateService();
+        const cache = new LRUCache(Array, Array, 2);
+        cache.set("1_0_1_0", {textureCoordinate: 0});
+        cache.set("10_0_1_0", {textureCoordinate: 1});
+        service.cachedTiles = cache as never;
+        service.textureCoordinateQueue = [];
+        service.clearGPUCache = TileService.prototype.clearGPUCache as never;
+        service.queueChannelMapRequests(1, [MakeRequest(1, [0])]);
+        const sync = {fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1};
+        service.handleStreamSync(sync, 1);
+
+        TileService.prototype.handleFileClosed.call(service as never, 1);
+        service.handleStreamedTiles({...sync, compressionType: CARTA.CompressionType.NONE, tiles: [{x: 0, y: 0, layer: 0}]});
+        service.handleChannelMapFlowControl(1, Complete(1));
+
+        expect(service.getTile(1, 0, 1, 0)).toBeUndefined();
+        expect(service.getTile(10, 0, 1, 0)?.textureCoordinate).toBe(1);
+        expect(service.textureCoordinateQueue).toEqual([0]);
+        expect(service.tileStream.next).not.toHaveBeenCalled();
+        expect(service.channelMapStates.size).toBe(0);
+    });
+
+    test("drops late tiles without completing a newer normal selection", () => {
+        const service = CreateService();
+        service.getCompressedCache = rs.fn(() => new Map());
+        const tiles = [new TileCoordinate(0, 0, 0)];
+        const focus = {x: 0, y: 0};
+        service.requestTiles(tiles, 1, 2, 0, focus, 11, true);
+        const sync = {fileId: 1, channel: 2, stokes: 0, syncId: 7, animationId: 0, tileCount: 1};
+        service.handleStreamSync(sync, 1);
+        service.requestTiles(tiles, 1, 3, 0, focus, 11, true);
+
+        service.handleStreamedTiles({...sync, compressionType: CARTA.CompressionType.NONE, tiles: [{x: 0, y: 0, layer: 0}]});
+        service.handleStreamSync({...sync, endSync: true}, 1);
+
+        expect(service.getNormalViewRemainingTiles(1)).toBe(1);
+        expect(service.cachedTiles.setpop).not.toHaveBeenCalled();
+        expect(service.tileStream.next).not.toHaveBeenCalled();
+    });
+
+    test("ignores late raster sync messages for cancelled requests", () => {
+        const service = CreateService();
+        service.queueRasterRequest(101, MakeRasterRequest([4]));
+        service.cancelChannelMapRequests(1);
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1}, 101);
+
+        expect(service.rasterSyncStates.size).toBe(0);
+        expect(service.pendingDecompressions.size).toBe(0);
+    });
+
     test("completes a synchronized stream when no requested tiles succeed", () => {
         const service = CreateService();
-        service.channelMap.set(1, {channel: 1, stokes: 0});
-        service.pendingSynchronisedTiles.set("1_0_1", new Set([4]));
+        const tile = {layer: 0, encode: () => 4};
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
+        service.setChannelMapTargetTiles([tile], 1, 0, [1]);
+        service.pendingRasterRequests.set(101, MakeRasterRequest([4]));
 
-        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1, endSync: false});
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1, endSync: false}, 101);
         service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 0, endSync: true});
 
-        expect(service.pendingSynchronisedTiles.has("1_0_1")).toBe(false);
         expect(service.pendingDecompressions.has("1_0_1")).toBe(false);
-        expect(service.tileStream.next).toHaveBeenCalledWith({tileCount: 0, fileId: 1, channel: 1, stokes: 0, flush: true});
+        expect(service.rasterSyncStates.has(7)).toBe(false);
+        expect(service.channelMapRemainingTiles).toBe(0);
+        expect(service.tileStream.next).toHaveBeenCalledWith({tileCount: 0, fileId: 1, channel: 1, stokes: 0, animationId: 0});
+    });
+
+    test("keeps a newer overlapping request pending when an older sync completes", () => {
+        const service = CreateService();
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
+        service.trackPendingRequests(1, 1, 0, [4]);
+        service.queueRasterRequest(101, MakeRasterRequest([4]));
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1, endSync: false}, 101);
+
+        service.trackPendingRequests(1, 1, 0, [4, 5]);
+        service.queueRasterRequest(102, MakeRasterRequest([4, 5]));
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 8, animationId: 0, tileCount: 2, endSync: false}, 102);
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 0, endSync: true});
+
+        expect(Array.from(service.pendingRequests.get("1_0_1")?.keys() ?? [])).toEqual([4, 5]);
+        expect(service.rasterSyncStates.get(8)?.pendingRequestTiles).toEqual(new Set([4, 5]));
+    });
+
+    test("binds a raster sync to the exact outbound request after pending tiles change", () => {
+        const service = CreateService();
+        service.trackPendingRequests(1, 1, 0, [4]);
+        service.queueRasterRequest(102, MakeRasterRequest([4]));
+        service.pendingRequests.set("1_0_1", new Map([[9, true]]));
+
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1, endSync: false}, 102);
+
+        expect(service.rasterSyncStates.get(7)?.requestedTiles).toEqual(new Set([4]));
+        expect(service.rasterSyncStates.get(7)?.pendingRequestTiles).toEqual(new Set([4]));
+    });
+
+    test("consumes the matching pending request for a legacy sync event ID", () => {
+        const service = CreateService();
+        service.trackPendingRequests(1, 1, 0, [4]);
+        service.queueRasterRequest(102, MakeRasterRequest([4]));
+
+        service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1, endSync: false}, 0);
+
+        expect(service.pendingRasterRequests.has(102)).toBe(false);
+        expect(service.rasterSyncStates.get(7)?.requestedTiles).toEqual(new Set([4]));
+    });
+
+    test("completes overlapping synchronized viewports independently", () => {
+        const service = CreateService();
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
+        service.cachedTiles = {has: rs.fn(), setpop: rs.fn()};
+        service.textureCoordinateQueue = [1, 2];
+
+        const oldSync = {...MakeRasterSync([4]), isComplete: true};
+        oldSync.receivedTiles.set(4, {width: 1, height: 1, textureCoordinate: -1, data: new Float32Array([4])});
+        const newSync = {...MakeRasterSync([5]), isComplete: true};
+        newSync.receivedTiles.set(5, {width: 1, height: 1, textureCoordinate: -1, data: new Float32Array([5])});
+        service.rasterSyncStates.set(7, oldSync);
+        service.rasterSyncStates.set(8, newSync);
+        service.pendingDecompressions.set(
+            "1_0_1",
+            new Map([
+                [7, oldSync.pendingDecompressions],
+                [8, newSync.pendingDecompressions]
+            ])
+        );
+
+        service.completeSynchronisedTiles({fileId: 1, channel: 1, stokes: 0, syncId: 7});
+
+        expect(service.rasterSyncStates.has(7)).toBe(false);
+        expect(service.rasterSyncStates.has(8)).toBe(true);
+        expect(service.tileStream.next).toHaveBeenLastCalledWith({tileCount: 1, fileId: 1, channel: 1, stokes: 0, animationId: 0});
+
+        service.completeSynchronisedTiles({fileId: 1, channel: 1, stokes: 0, syncId: 8});
+
+        expect(service.rasterSyncStates.has(8)).toBe(false);
+        expect(service.cachedTiles.setpop).toHaveBeenCalledTimes(2);
+        expect(service.tileStream.next).toHaveBeenLastCalledWith({tileCount: 1, fileId: 1, channel: 1, stokes: 0, animationId: 0});
     });
 
     test("keeps hidden-file caches when only the channel changes", () => {
         const service = CreateService();
-        service.channelMap.set(1, {channel: 1, stokes: 0});
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
 
         service.updateHiddenFileChannels(1, 2, 0);
 
         expect(service.clearCompressedCache).not.toHaveBeenCalled();
         expect(service.clearGPUCache).not.toHaveBeenCalled();
         expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 2, 0, {});
+    });
+
+    test("retries a pending tile when a hidden-file selection superseded its request", () => {
+        const service = CreateService();
+        service.getCompressedCache = rs.fn(() => new Map());
+        const tile = {x: 0, y: 0, layer: 0, encode: () => 4};
+        const focus = {x: 0, y: 0};
+        service.requestTiles([tile] as never, 1, 1, 0, focus, 11, true);
+
+        service.updateHiddenFileChannels(1, 1, 0);
+        service.requestTiles([tile] as never, 1, 1, 0, focus, 11);
+
+        expect(service.pendingRasterRequests.has(1)).toBe(false);
+        expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 1, 0, expect.objectContaining({tiles: [4]}));
+    });
+
+    test("does not duplicate the active channel when a Stokes transition occurs while another request is active", () => {
+        const service = CreateService();
+        service.getRequiredRequestTiles = rs.fn(() => []);
+        const frame = {frameInfo: {fileId: 1}, stokes: 1, channel: 1};
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
+        service.queueChannelMapRequests(1, [MakeRequest(0, [4])]);
+
+        service.requestChannelMapTiles([], frame as never, {x: 0, y: 0}, 11, [0, 1, 2]);
+        expect((GetChannelMapState(service)?.queue as Array<{channel: number}>).map(request => request.channel)).toEqual([1]);
+
+        service.handleChannelMapFlowControl(1, Complete(0));
+        expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
+        service.handleChannelMapFlowControl(2, Complete(1));
+        expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
+    });
+
+    test("only publishes the latest animation frame per file when decode workers finish out of order", () => {
+        const service = CreateService();
+        service.backendService.animationId = 5;
+        service.setAnimationEnabled(true);
+        service.textureCoordinateQueue = [1, 2];
+
+        for (const [syncId, channel] of [
+            [7, 1],
+            [8, 2]
+        ]) {
+            const sync = {fileId: 1, channel, stokes: 0, syncId, animationId: 5, tileCount: 1};
+            service.handleStreamSync(sync);
+            service.pendingDecompressions.get(`1_0_${channel}`)?.get(syncId)?.set(4, syncId);
+            service.handleStreamSync({...sync, endSync: true});
+        }
+
+        const tile = {fileId: 1, stokes: 0, encodedCoordinate: 4, data: new Float32Array([4]), width: 1, height: 1};
+        service.updateStream({...tile, channel: 2, syncId: 8, requestId: 8});
+        service.updateStream({...tile, channel: 1, syncId: 7, requestId: 7});
+
+        expect(service.rasterSyncStates.size).toBe(0);
+        expect(service.tileStream.next.mock.calls).toEqual([[{tileCount: 1, fileId: 1, channel: 2, stokes: 0, animationId: 5}]]);
+        expect(service.fileStateMap.get(1)).toEqual({channel: 2, stokes: 0});
     });
 
     test("abandons the sequence when sending fails", () => {
@@ -436,6 +1001,6 @@ describe("TileService channel map request queue", () => {
         service.handleChannelMapFlowControl(1, Complete(1));
 
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
-        expect(service.pendingRequests.get("1_0_1")?.size).toBe(0);
+        expect(service.pendingRequests.get("1_0_1")?.size ?? 0).toBe(0);
     });
 });
