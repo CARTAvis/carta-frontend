@@ -1,16 +1,17 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {TelemetryAction} from "enums";
 
-jest.mock("models", () => ({CARTA_INFO: {version: "test"}}));
-jest.mock("stores", () => ({PreferenceStore: {Instance: {}}}));
-jest.mock("utilities", () => ({getUnixTimestamp: jest.fn()}));
+rs.mock("models", () => ({CARTA_INFO: {version: "test"}}));
+rs.mock("stores", () => ({PreferenceStore: {Instance: {}}}));
+rs.mock("utilities", () => ({getUnixTimestamp: rs.fn()}));
 
 import {TelemetryService} from "./TelemetryService";
 
 test.each([CARTA.RegionType.ELLIPSE, CARTA.RegionType.ANNULUS])("records spectral profile telemetry for region type %s", regionType => {
-    const addTelemetryEntry = jest.fn();
-    const instance = jest.spyOn(TelemetryService, "Instance", "get").mockReturnValue({addTelemetryEntry} as unknown as TelemetryService);
+    const addTelemetryEntry = rs.fn();
+    const instance = rs.spyOn(TelemetryService, "Instance", "get").mockReturnValue({addTelemetryEntry} as unknown as TelemetryService);
     try {
         const service = Object.create(TelemetryService.prototype) as TelemetryService;
         service.addSpectralProfileEntry(100, regionType, 7, 6, 3, 100);

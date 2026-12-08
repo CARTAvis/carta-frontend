@@ -1,12 +1,19 @@
-jest.mock("stores", () => ({
+import {rs} from "@rstest/core";
+
+import {ZoomPoint} from "models/Zoom/ZoomPoint" with {rstest: "importActual"};
+
+// Loading the models barrel also initializes frame stores through a circular dependency.
+rs.mock("models", () => ({ZoomPoint}));
+
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             imageRatio: 1,
-            updateActiveLayer: jest.fn(),
-            updateLayerPixelRatio: jest.fn(),
+            updateActiveLayer: rs.fn(),
+            updateLayerPixelRatio: rs.fn(),
             isCursorFrozen: false,
             hoveredFrame: null,
-            setHoveredFrame: jest.fn(),
+            setHoveredFrame: rs.fn(),
             preferenceStore: {
                 isRegionCornerMode: false
             },
@@ -42,8 +49,8 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             newRegionType: 0,
             regionsAndAnnotationsForRender: [],
             selectedRegionIds: new Set(),
-            applyRegionBoxSelection: jest.fn(),
-            clearSelection: jest.fn()
+            applyRegionBoxSelection: rs.fn(),
+            clearSelection: rs.fn()
         };
 
         mockFrame = {
@@ -64,7 +71,7 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             height: 600,
             left: 0,
             top: 0,
-            onClickToCenter: jest.fn()
+            onClickToCenter: rs.fn()
         });
 
         (component as any).stageRef = {
@@ -72,22 +79,22 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
                 getPosition: () => ({x: 0, y: 0}),
                 scaleX: () => 1,
                 scaleY: () => 1,
-                scale: jest.fn(),
-                position: jest.fn()
+                scale: rs.fn(),
+                position: rs.fn()
             }
         };
     });
 
     afterEach(() => {
         component.componentWillUnmount();
-        jest.useRealTimers();
+        rs.useRealTimers();
     });
 
     test("starts annulus annotation creation at the clicked position", () => {
         const center = {x: 42, y: 73};
-        jest.spyOn(component as any, "getCursorPosImageSpace").mockReturnValue(center);
-        const region = {beginCreating: jest.fn()};
-        const addAnnAnnulusRegion = jest.fn(() => region);
+        rs.spyOn(component as any, "getCursorPosImageSpace").mockReturnValue(center);
+        const region = {beginCreating: rs.fn()};
+        const addAnnAnnulusRegion = rs.fn(() => region);
         const frame = (component as any).frame;
         frame.regionSet.newRegionType = CARTA.RegionType.ANNANNULUS;
         frame.regionSet.addAnnAnnulusRegion = addAnnAnnulusRegion;
@@ -97,7 +104,7 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
     });
 
     test.each([CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS])("creates annulus %s radii using independent axis zoom", regionType => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
         const frame = (component as any).frame;
         runInAction(() => {
             frame.effectiveZoomLevel = {x: 2, y: 4};
@@ -105,8 +112,8 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             frame.regionSet.newRegionType = regionType;
         });
         expect((component as any).stageRef.current.scale).toHaveBeenCalledWith({x: 2, y: 4});
-        frame.regionSet.selectSingleRegion = jest.fn();
-        frame.regionSet.setMode = jest.fn();
+        frame.regionSet.selectSingleRegion = rs.fn();
+        frame.regionSet.setMode = rs.fn();
         const region = {
             regionType,
             controlPoints: [
@@ -116,16 +123,16 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             ],
             size: {x: 0, y: 0},
             isValid: true,
-            setSize: jest.fn(function (size) {
+            setSize: rs.fn(function (size) {
                 this.size = size;
             }),
-            endCreating: jest.fn()
+            endCreating: rs.fn()
         };
         component.creatingRegion = region as any;
         (component as any).regionCreationEnd();
         expect(region.setSize).toHaveBeenCalledWith({x: 1.25, y: 2.5});
         expect(region.endCreating).toHaveBeenCalled();
-        jest.runOnlyPendingTimers();
+        rs.runOnlyPendingTimers();
     });
 
     test("shift+drag box selection suppresses subsequent stage click to prevent clearSelection", () => {

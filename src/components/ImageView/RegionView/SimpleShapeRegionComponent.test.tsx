@@ -1,11 +1,13 @@
-jest.mock("stores", () => ({AppStore: {Instance: {imageRatio: 1}}}));
-jest.mock("stores/Frame", () => ({}));
-jest.mock("models", () => ({}));
-jest.mock("utilities", () => ({
-    ...jest.requireActual("utilities/math2d/math2d"),
-    ...jest.requireActual("utilities/region/simpleShapePointEdit"),
-    transformPoint: jest.fn((_mapping, point) => ({...point})),
-    isAstBadPoint: jest.fn(() => false)
+import {rs} from "@rstest/core";
+
+rs.mock("stores", () => ({AppStore: {Instance: {imageRatio: 1}}}));
+rs.mock("stores/Frame", () => ({}));
+rs.mock("models", () => ({}));
+rs.mock("utilities", () => ({
+    ...rs.requireActual("utilities/math2d/math2d"),
+    ...rs.requireActual("utilities/region/simpleShapePointEdit"),
+    transformPoint: rs.fn((_mapping, point) => ({...point})),
+    isAstBadPoint: rs.fn(() => false)
 }));
 
 import {CARTA} from "carta-protobuf";

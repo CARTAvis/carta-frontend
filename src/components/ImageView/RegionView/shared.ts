@@ -55,6 +55,19 @@ export function getDirectionalStageScale(points: number[], stage: any): {along: 
     };
 }
 
+/**
+ * Returns the default offset of a compass label, as a Konva text offset. A positive x moves the label left, and a positive y moves it up.
+ * The label is centered on the tip of its arrow, and then moved outward along the arrow by the smaller of its width and height.
+ * @param textSize - The width and height of the label text.
+ * @param arrowPoints - The canvas points of the arrow, as x and y pairs. The last two points give the direction at the tip.
+ */
+export function getCompassLabelDefaultOffset(textSize: {width: number; height: number}, arrowPoints: number[]): Point2D {
+    const n = arrowPoints.length;
+    const angle = n >= 4 ? Math.atan2(arrowPoints[n - 3] - arrowPoints[n - 1], arrowPoints[n - 4] - arrowPoints[n - 2]) : 0;
+    const translation = Math.min(textSize.width, textSize.height);
+    return {x: textSize.width / 2 + Math.cos(angle) * translation, y: textSize.height / 2 + Math.sin(angle) * translation};
+}
+
 export function getScreenDistance(start: Point2D, end: Point2D, stage: any): number {
     const stageScale = getStageScale(stage);
     return Math.hypot((end.x - start.x) * stageScale.x, (end.y - start.y) * stageScale.y);

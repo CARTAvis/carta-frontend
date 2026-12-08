@@ -1,4 +1,6 @@
-jest.mock("stores", () => ({
+import {rs} from "@rstest/core";
+
+rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             overlaySettings: {
@@ -9,24 +11,24 @@ jest.mock("stores", () => ({
         }
     }
 }));
-jest.mock("stores/Frame", () => ({WCS_PRECISION: 3}));
-jest.mock("models", () => ({
-    ...jest.requireActual("models/AngularSize/AngularSize"),
-    ...jest.requireActual("models/Point2D/Point2D"),
-    ...jest.requireActual("models/Wcs/WCSValidation")
+rs.mock("stores/Frame", () => ({WCS_PRECISION: 3}));
+rs.mock("models", () => ({
+    ...rs.requireActual("models/AngularSize/AngularSize"),
+    ...rs.requireActual("models/Point2D/Point2D"),
+    ...rs.requireActual("models/Wcs/WCSValidation")
 }));
-jest.mock("utilities", () => ({
-    ...jest.requireActual("utilities/math/math"),
-    ...jest.requireActual("utilities/units/units"),
-    ...jest.requireActual("utilities/region/simpleShapePointEdit"),
+rs.mock("utilities", () => ({
+    ...rs.requireActual("utilities/math/math"),
+    ...rs.requireActual("utilities/units/units"),
+    ...rs.requireActual("utilities/region/simpleShapePointEdit"),
     NUMBER_FORMAT_LABEL: new Map(),
-    getFormattedWCSPoint: jest.fn(() => ({x: "00:00:00.000", y: "+00:00:00.000"})),
-    getPixelValueFromWCS: jest.fn(),
-    isWCSStringFormatValid: jest.fn(() => true)
+    getFormattedWCSPoint: rs.fn(() => ({x: "00:00:00.000", y: "+00:00:00.000"})),
+    getPixelValueFromWCS: rs.fn(),
+    isWCSStringFormatValid: rs.fn(() => true)
 }));
-jest.mock("components/Shared", () => {
-    const actualSafeNumericInput = jest.requireActual("components/Shared/SafeNumericInput/SafeNumericInput");
-    const actualCoordNumericInput = jest.requireActual("components/Shared/CoordNumericInput/CoordNumericInput");
+rs.mock("components/Shared", () => {
+    const actualSafeNumericInput = rs.requireActual("components/Shared/SafeNumericInput/SafeNumericInput");
+    const actualCoordNumericInput = rs.requireActual("components/Shared/CoordNumericInput/CoordNumericInput");
     return {
         ...actualSafeNumericInput,
         ...actualCoordNumericInput,
@@ -57,18 +59,18 @@ function makeProps(overrides: {region?: Partial<any>; frame?: Partial<any>; wcsI
             {x: 10, y: 20},
             {x: 5, y: 10}
         ],
-        setName: jest.fn(),
-        setCoordinate: jest.fn(),
-        setCenter: jest.fn(),
-        setSize: jest.fn(),
-        setInnerSize: jest.fn(),
-        setRotation: jest.fn(),
+        setName: rs.fn(),
+        setCoordinate: rs.fn(),
+        setCenter: rs.fn(),
+        setSize: rs.fn(),
+        setInnerSize: rs.fn(),
+        setRotation: rs.fn(),
         ...overrides.region
     };
     const frame = {
         hasSquarePixels: true,
-        getAnnulusWcsAxisScale: jest.fn(() => ({x: 2, y: 4})),
-        getAnnulusWcsSizeInArcsec: jest.fn((size: {x: number; y: number}) => ({x: size.x * 2, y: size.y * 4})),
+        getAnnulusWcsAxisScale: rs.fn(() => ({x: 2, y: 4})),
+        getAnnulusWcsSizeInArcsec: rs.fn((size: {x: number; y: number}) => ({x: size.x * 2, y: size.y * 4})),
         ...overrides.frame
     };
     return {
@@ -158,7 +160,7 @@ describe("AnnulusRegionForm", () => {
 
         const invalidScaleProps = makeProps({
             region: {coordinate: CoordinateMode.World},
-            frame: {getAnnulusWcsSizeInArcsec: jest.fn(() => ({x: NaN, y: NaN}))}
+            frame: {getAnnulusWcsSizeInArcsec: rs.fn(() => ({x: NaN, y: NaN}))}
         });
         rerender(<AnnulusRegionForm {...invalidScaleProps} />);
         expect(screen.getByTestId("annulus-outer-major-input")).toBeDisabled();

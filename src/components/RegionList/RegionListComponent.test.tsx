@@ -1,4 +1,5 @@
 import * as React from "react";
+import {rs} from "@rstest/core";
 import {act, render, screen} from "@testing-library/react";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
@@ -7,16 +8,16 @@ import {AppStore} from "stores";
 
 import {RegionListComponent} from "./RegionListComponent";
 
-jest.mock("react-window", () => ({
+rs.mock("react-window", () => ({
     List: ({rowComponent: Row}) => <Row index={0} style={{}} />
 }));
-jest.mock("components/Shared", () => ({ResizeDetector: ({children}) => children, getRegionIconOpacity: () => 1}));
-jest.mock("icons/CustomIcons", () => ({CustomIcon: () => null}));
-jest.mock("stores", () => ({AppStore: {Instance: {fileBrowserStore: {isLoadingDialogOpen: false}}}}));
-jest.mock("stores/Frame", () => ({CURSOR_REGION_ID: 0, RegionStore: {regionTypeString: () => "Annulus"}, WCS_PRECISION: 10}));
-jest.mock("utilities", () => ({
-    ...jest.requireActual("utilities/units/units"),
-    clamp: jest.requireActual("utilities/math/math").clamp,
+rs.mock("components/Shared", () => ({ResizeDetector: ({children}) => children, getRegionIconOpacity: () => 1}));
+rs.mock("icons/CustomIcons", () => ({CustomIcon: () => null}));
+rs.mock("stores", () => ({AppStore: {Instance: {fileBrowserStore: {isLoadingDialogOpen: false}}}}));
+rs.mock("stores/Frame", () => ({CURSOR_REGION_ID: 0, RegionStore: {regionTypeString: () => "Annulus"}, WCS_PRECISION: 10}));
+rs.mock("utilities", () => ({
+    ...rs.requireActual("utilities/units/units"),
+    clamp: rs.requireActual("utilities/math/math").clamp,
     getFormattedWCSPoint: () => ({x: "12:34:56", y: "+10:20:30"})
 }));
 

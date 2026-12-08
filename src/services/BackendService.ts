@@ -1,5 +1,6 @@
 import {CARTA} from "carta-protobuf";
 import {action, makeObservable, observable, runInAction} from "mobx";
+import * as protobuf from "protobufjs/minimal";
 import {Subject, throwError} from "rxjs";
 
 import {ConnectionStatus, TelemetryAction} from "enums";
@@ -8,6 +9,13 @@ import {ApiService, TelemetryService} from "services";
 import {AppStore, PreferenceStore} from "stores";
 import {type RegionStore} from "stores/Frame";
 import {mapToObject} from "utilities";
+
+// protobufjs >= 8.7 rejects a whole message if any string field contains invalid UTF-8.
+// Backend strings may contain such bytes (e.g. Latin-1 characters in a FITS header or non-UTF-8 file names),
+// so read them loosely as protobufjs 8.5 did, replacing invalid bytes instead of throwing.
+protobuf.Reader.prototype.stringVerify = function (this: protobuf.Reader) {
+    return this.string();
+};
 
 export const INVALID_ANIMATION_ID = -1;
 
@@ -158,7 +166,9 @@ export class BackendService {
         ]);
 
         // check ping every 5 seconds
-        this.pingIntervalHandle = setInterval(this.sendPing, 5000);
+        if (process.env.NODE_ENV !== "test") {
+            this.pingIntervalHandle = setInterval(this.sendPing, 5000);
+        }
         window.addEventListener("unload", this.dispose);
     }
 
