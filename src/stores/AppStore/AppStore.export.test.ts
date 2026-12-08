@@ -96,6 +96,33 @@ describe("AppStore image export lifecycle", () => {
         expect(store.isExportingImage).toBe(false);
     });
 
+    test.each([
+        ["PNG", () => store.exportImage(4)],
+        ["SVG", () => store.exportSvgImage(4)],
+        ["PDF", () => store.exportPdfImage(4)]
+    ])("returns the view to the screen resolution after a %s export", async (_format, exportImage) => {
+        const canvas = document.createElement("canvas");
+        rs.spyOn(canvas, "toBlob").mockImplementation(callback => callback(new Blob(["png"])));
+        rs.spyOn(imageView, "getImageViewCanvas").mockReturnValue(canvas);
+        rs.spyOn(svgExport, "getImageViewSvg").mockReturnValue(null);
+        rs.spyOn(svgDownload, "downloadBlob").mockImplementation(() => {});
+        const ratios: number[] = [];
+        rs.mocked(store.waitForImageData).mockImplementation(async () => {
+            ratios.push(store.imageRatio);
+        });
+        await exportImage();
+        expect(ratios).toEqual([4]);
+        expect(store.imageRatio).toBe(1);
+    });
+
+    test("returns the view to the screen resolution after a failed export", async () => {
+        rs.spyOn(imageView, "getImageViewCanvas").mockImplementation(() => {
+            throw new Error("render failed");
+        });
+        await expect(store.exportImage(2)).rejects.toThrow("render failed");
+        expect(store.imageRatio).toBe(1);
+    });
+
     test("ignores overlapping exports without changing the pending request's resolution or state", async () => {
         let release!: () => void;
         rs.mocked(store.waitForImageData).mockImplementation(

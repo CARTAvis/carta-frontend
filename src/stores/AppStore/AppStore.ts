@@ -3800,6 +3800,9 @@ export class AppStore {
             throw error;
         } finally {
             this.setIsExportingImage(false);
+            // Return the view to the screen resolution. The layers reset the ratio
+            // only when they redraw, and nothing may redraw after a long encode.
+            this.resetImageRatio();
         }
     };
 
