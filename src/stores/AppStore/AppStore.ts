@@ -1525,7 +1525,7 @@ export class AppStore {
         try {
             const ack: CARTA.ExportRegionAck.$Properties = yield this.backendService.exportRegion(directory, file, fileType, coordType, frame.frameInfo.fileId, regionStyles, shouldOverwrite);
             AppToaster.show(SuccessToast("saved", `Exported regions for ${frame.filename} using ${coordType === CARTA.CoordinateType.WORLD ? "world" : "pixel"} coordinates`));
-            if (ack.message) {
+            if (ack?.message) {
                 AppToaster.show(WarningToast(ack.message));
             }
             this.fileBrowserStore.hideFileBrowser();

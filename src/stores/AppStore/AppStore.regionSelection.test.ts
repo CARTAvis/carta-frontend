@@ -110,7 +110,7 @@ rs.mock("stores", () => ({
 
 import {CARTA} from "carta-protobuf";
 
-import {AppToaster, WarningToast} from "components/Shared";
+import {AppToaster, SuccessToast, WarningToast} from "components/Shared";
 import {ImageType} from "enums";
 import {BackendService} from "services";
 import {CURSOR_REGION_ID} from "stores/Frame";
@@ -474,6 +474,59 @@ describe("AppStore.importRegion", () => {
 
         expect(regionSet.addExistingRegion).toHaveBeenCalledTimes(1);
         expect(WarningToast).toHaveBeenCalledWith("Skipped unsupported region.");
+        expect(AppToaster.show).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("AppStore.exportRegions", () => {
+    const appStore = AppStore.Instance;
+
+    const setupExportMocks = (exportResponse: any) => {
+        const frame = {
+            filename: "test.fits",
+            frameInfo: {fileId: 1},
+            regionSet: {
+                regions: [
+                    {regionId: 0},
+                    {
+                        regionId: 1,
+                        regionType: CARTA.RegionType.ANNULUS,
+                        name: "annulus-1",
+                        color: "#fff",
+                        lineWidth: 1,
+                        dashLength: 0
+                    }
+                ]
+            }
+        };
+        Object.defineProperty(appStore, "fileBrowserStore", {
+            configurable: true,
+            value: {hideFileBrowser: rs.fn()}
+        });
+        (BackendService.Instance as any).exportRegion = rs.fn().mockResolvedValue(exportResponse);
+        rs.mocked(AppToaster.show).mockClear();
+        rs.mocked(SuccessToast).mockClear();
+        rs.mocked(WarningToast).mockClear();
+        return frame;
+    };
+
+    test("shows success and warning toasts when export succeeds with ack.message", async () => {
+        const frame = setupExportMocks({success: true, message: "CRTF only supports circular annuli."});
+
+        await (appStore.exportRegions("", "test.crtf", CARTA.CoordinateType.WORLD, CARTA.FileType.CRTF, [1], false, frame as any) as any);
+
+        expect(SuccessToast).toHaveBeenCalledTimes(1);
+        expect(WarningToast).toHaveBeenCalledWith("CRTF only supports circular annuli.");
+        expect(AppToaster.show).toHaveBeenCalledTimes(2);
+    });
+
+    test("completes without warning when export resolves with undefined", async () => {
+        const frame = setupExportMocks(undefined);
+
+        await (appStore.exportRegions("", "test.crtf", CARTA.CoordinateType.WORLD, CARTA.FileType.CRTF, [1], false, frame as any) as any);
+
+        expect(SuccessToast).toHaveBeenCalledTimes(1);
+        expect(WarningToast).not.toHaveBeenCalled();
         expect(AppToaster.show).toHaveBeenCalledTimes(1);
     });
 });

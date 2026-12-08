@@ -29,7 +29,15 @@ rs.mock("models", () => ({
     isValidWcsPoint: rs.fn(() => true)
 }));
 
-import {MIN_EDITED_REGION_DIMENSION, SIMPLE_SHAPE_RIGHT_POINT_INDEX, SIMPLE_SHAPE_ROTATION_POINT_INDEX, SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX, SIMPLE_SHAPE_TOP_POINT_INDEX, SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX} from "utilities";
+import {
+    MIN_EDITED_REGION_DIMENSION,
+    SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX,
+    SIMPLE_SHAPE_RIGHT_POINT_INDEX,
+    SIMPLE_SHAPE_ROTATION_POINT_INDEX,
+    SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX,
+    SIMPLE_SHAPE_TOP_POINT_INDEX,
+    SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX
+} from "utilities";
 
 import {CompassAnnotationStore, getWorkspaceAnnotationStyles} from "../AnnotationStore";
 
@@ -503,6 +511,38 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
             {x: 5, y: 5}
         ]);
         expect(mismatchedAnnulus.isValid).toBe(false);
+    });
+
+    test("ignores perpendicular keyboard movement on the annulus inner-radius handle without updating backend", () => {
+        const annulus = new RegionStore(
+            BACKEND_SERVICE as any,
+            1,
+            MakeFrame(),
+            [
+                {x: 0, y: 0},
+                {x: 10, y: 20},
+                {x: 5, y: 10}
+            ],
+            CARTA.RegionType.ANNULUS,
+            1,
+            0
+        );
+        annulus.selectPoint(SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX);
+        annulus.moveSelectedPoint(2, 0);
+
+        expect(annulus.innerSize).toEqual({x: 5, y: 10});
+        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
+    });
+
+    test("falls back to half-size inner ratio when existing inner size is zero", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 0, y: 10},
+            {x: 0, y: 0}
+        ]);
+        annulus.setSize({x: 10, y: 20});
+
+        expect(annulus.innerSize).toEqual({x: 5, y: 10});
     });
 });
 

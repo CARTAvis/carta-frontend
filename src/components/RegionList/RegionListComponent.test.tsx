@@ -85,3 +85,22 @@ test("switches the center between world and pixel coordinates on a WCS image", a
     );
     expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("12:34:56+10:20:30");
 });
+
+test("updates the pixel center in IMG mode when a visible region moves", async () => {
+    const overlaySettings = observable({isImgCoordinates: true, global: {}, numbers: {}});
+    const region = observable({regionId: 1, regionType: CARTA.RegionType.POINT, center: {x: 100, y: 200}, size: {x: 0, y: 0}, rotation: 0});
+    const regionSet = {regions: [region], selectedRegionIds: new Set(), visibleEditableRegionsList: [region]};
+    Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, regionSet}, overlaySettings});
+    await act(async () => {
+        render(<RegionListComponent id="region-list" docked={false} />);
+    });
+
+    expect(screen.getByText("(100.0, 200.0)")).toBeInTheDocument();
+
+    act(() => {
+        runInAction(() => {
+            region.center = {x: 150, y: 250};
+        });
+    });
+    expect(screen.getByText("(150.0, 250.0)")).toBeInTheDocument();
+});
