@@ -204,10 +204,10 @@ export class ApiService {
             const deletedKeys: string[] = [];
             if (!isValid) {
                 for (const error of ApiService.preferenceValidator.errors ?? []) {
-                    if (error.instancePath) {
+                    if (error.instancePath && !deletedKeys.includes(error.instancePath.split("/")[1])) {
                         console.log(`Removing invalid preference ${error.instancePath}`);
-                        // Trim the leading "." from the path
-                        const errorKey = error.instancePath.substring(1);
+                        // The key is the first segment of the path, such as "statistics" in "/statistics/0"
+                        const errorKey = error.instancePath.split("/")[1];
                         // Remove the invalid preference from the preferences object
                         delete preferences[errorKey];
                         this.clearPreferences([errorKey]);

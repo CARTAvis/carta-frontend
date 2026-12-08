@@ -23,7 +23,6 @@ import {
     CARTA_INFO,
     CompressionQuality,
     CursorPosition,
-    DEFAULT_STATS_DISPLAY_TYPES,
     Event,
     EXTRA_STATISTICS_TYPES,
     getEventList,
@@ -175,7 +174,8 @@ const DEFAULTS = {
         statsPanelMode: 0
     },
     STATISTICS: {
-        statistics: DEFAULT_STATS_DISPLAY_TYPES
+        // The saved preference lists only the selected extra statistics. The standard ones are always shown.
+        statistics: [] as CARTA.StatsType[]
     },
     TELEMETRY: {
         telemetryConsentShown: false,
@@ -696,12 +696,19 @@ export class PreferenceStore {
         return this.preferences.get(PreferenceKeys.STATS_PANEL_MODE) ?? DEFAULTS.STATS_PANEL.statsPanelMode;
     }
 
-    @computed get statistics(): StatsDisplayType[] {
+    /** The selected extra statistics, in the order of EXTRA_STATISTICS_TYPES */
+    @computed get extraStatistics(): CARTA.StatsType[] {
         const statistics = this.preferences.get(PreferenceKeys.STATISTICS);
         if (!Array.isArray(statistics)) {
             return DEFAULTS.STATISTICS.statistics;
         }
         const selected = new Set(statistics);
+        return EXTRA_STATISTICS_TYPES.filter(type => selected.has(type));
+    }
+
+    /** The standard statistics followed by the selected extra statistics */
+    @computed get statistics(): StatsDisplayType[] {
+        const selected = new Set<StatsDisplayType>(this.extraStatistics);
         return Array.from(STATISTICS_NAME_MAP.keys()).filter(type => !EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType) || selected.has(type));
     }
 
@@ -709,28 +716,24 @@ export class PreferenceStore {
         if (!EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType)) {
             return;
         }
-        const selected = new Set(this.statistics);
-        const isSelected = selected.has(type);
-        const statistics = Array.from(STATISTICS_NAME_MAP.keys()).filter(item => (item === type ? !isSelected : selected.has(item)));
-        this.setPreference(PreferenceKeys.STATISTICS, statistics);
+        const selected = new Set(this.extraStatistics);
+        const isSelected = selected.has(type as CARTA.StatsType);
+        this.setPreference(
+            PreferenceKeys.STATISTICS,
+            EXTRA_STATISTICS_TYPES.filter(item => (item === type ? !isSelected : selected.has(item)))
+        );
     };
 
     @computed get isSelectingAllExtraStatistics(): boolean {
-        const selected = new Set(this.statistics);
-        return EXTRA_STATISTICS_TYPES.every(type => selected.has(type));
+        return this.extraStatistics.length === EXTRA_STATISTICS_TYPES.length;
     }
 
     @computed get isSelectingIndeterminateExtraStatistics(): boolean {
-        const selected = new Set(this.statistics);
-        return EXTRA_STATISTICS_TYPES.some(type => selected.has(type)) && !EXTRA_STATISTICS_TYPES.every(type => selected.has(type));
+        return this.extraStatistics.length > 0 && !this.isSelectingAllExtraStatistics;
     }
 
     @action toggleAllExtraStatistics = () => {
-        const current = this.statistics;
-        const selected = new Set(current);
-        const isSelectingAll = EXTRA_STATISTICS_TYPES.every(type => selected.has(type));
-        const statistics = current.filter(type => !EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType));
-        this.setPreference(PreferenceKeys.STATISTICS, isSelectingAll ? statistics : [...statistics, ...EXTRA_STATISTICS_TYPES]);
+        this.setPreference(PreferenceKeys.STATISTICS, this.isSelectingAllExtraStatistics ? [] : [...EXTRA_STATISTICS_TYPES]);
     };
 
     // getters for telemetry

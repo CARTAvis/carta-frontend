@@ -17,17 +17,20 @@ describe("PreferenceStore statistics", () => {
 
     test("keeps known saved quantities and removes unknown entries and duplicates", () => {
         runInAction(() => preferenceStore.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median, "bad", CARTA.StatsType.Q1, 999, CARTA.StatsType.Median]));
+        expect(preferenceStore.extraStatistics).toEqual([CARTA.StatsType.Median, CARTA.StatsType.Q1]);
         expect(preferenceStore.statistics).toEqual([...DEFAULT_STATS_DISPLAY_TYPES, CARTA.StatsType.Median, CARTA.StatsType.Q1]);
     });
 
-    test("toggles an extra quantity and persists the resulting selection", () => {
+    test("toggles an extra quantity and saves only the selected extra quantities", () => {
         const save = rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
-        preferenceStore.toggleStatistic(CARTA.StatsType.Q1);
-        expect(preferenceStore.statistics).toEqual([...DEFAULT_STATS_DISPLAY_TYPES, CARTA.StatsType.Q1]);
-        expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, preferenceStore.statistics);
-        preferenceStore.toggleStatistic(CARTA.StatsType.Q1);
+        preferenceStore.toggleStatistic(CARTA.StatsType.Q3);
+        preferenceStore.toggleStatistic(CARTA.StatsType.Median);
+        expect(preferenceStore.statistics).toEqual([...DEFAULT_STATS_DISPLAY_TYPES, CARTA.StatsType.Median, CARTA.StatsType.Q3]);
+        expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median, CARTA.StatsType.Q3]);
+        preferenceStore.toggleStatistic(CARTA.StatsType.Median);
+        preferenceStore.toggleStatistic(CARTA.StatsType.Q3);
         expect(preferenceStore.statistics).toEqual(DEFAULT_STATS_DISPLAY_TYPES);
-        expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, DEFAULT_STATS_DISPLAY_TYPES);
+        expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, []);
     });
 
     test.each([[], [CARTA.StatsType.Q1]].map(selection => ({selection})))("selects all from $selection and clears all on the next toggle", ({selection}) => {
@@ -35,10 +38,10 @@ describe("PreferenceStore statistics", () => {
         runInAction(() => preferenceStore.preferences.set(PreferenceKeys.STATISTICS, selection));
         preferenceStore.toggleAllExtraStatistics();
         expect(preferenceStore.statistics).toEqual([...DEFAULT_STATS_DISPLAY_TYPES, ...EXTRA_STATISTICS_TYPES]);
-        expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, preferenceStore.statistics);
+        expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, EXTRA_STATISTICS_TYPES);
         preferenceStore.toggleAllExtraStatistics();
         expect(preferenceStore.statistics).toEqual(DEFAULT_STATS_DISPLAY_TYPES);
-        expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, DEFAULT_STATS_DISPLAY_TYPES);
+        expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, []);
     });
 
     test.each([
