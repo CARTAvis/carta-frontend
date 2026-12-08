@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
 import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
-import type {Point2D} from "../../models";
+import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
 import {TileService} from "../../services";
 import {AppStore, type FrameInfo, FrameStore, PreferenceStore} from "../index";
@@ -1479,6 +1479,33 @@ describe("FrameStore conversions between image and world coordinates", () => {
 
         expect(frame.getImagePosFromWCS([{x: "1", y: "1"}])).toEqual([{x: NaN, y: NaN}]);
         expect(frame.getWCSFromImagePos([{x: 1, y: 1}])).toEqual([{x: null, y: null}]);
+    });
+
+    test("setCenter and setOffsetCenter refuse the null and bad values that a script can send", () => {
+        const frame = frameWithWcs();
+        frame.setCenter(5, 6);
+        frame.setOffsetCenter(7, 8);
+
+        for (const value of [null, -Number.MAX_VALUE, NaN]) {
+            expect(frame.setCenter(value as unknown as number, 1)).toBe(false);
+            expect(frame.setOffsetCenter(1, value as unknown as number)).toBe(false);
+        }
+        expect(frame.center).toEqual({x: 5, y: 6});
+        expect(frame.offsetCenter).toEqual({x: 7, y: 8});
+    });
+
+    test("getImagePosFromWCS gives a failed position for a null point, without stopping the other points", () => {
+        const frame = frameWithWcs();
+        (AST.getWCSValueFromFormattedString as Mock).mockReturnValueOnce({x: 1.5, y: 0.4});
+        (AST.transformPoint as Mock).mockReturnValueOnce({x: 3, y: 4});
+
+        const positions = frame.getImagePosFromWCS([null, {x: null, y: null}, {x: "1", y: "1"}] as unknown as WCSPoint2D[]);
+
+        expect(positions).toEqual([
+            {x: NaN, y: NaN},
+            {x: NaN, y: NaN},
+            {x: 3, y: 4}
+        ]);
     });
 
     test("setCenterWcs and setOffsetCenterWcs refuse a world coordinate outside the projection", () => {

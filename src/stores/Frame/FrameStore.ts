@@ -70,6 +70,7 @@ import {
     getUnformattedWCSPoint,
     getValidFormattedWCSPoint,
     getValueFromArcsecString,
+    isAstBad,
     isAstBadPoint,
     isRestFrameSpectralType,
     isUniformlySpaced,
@@ -2842,7 +2843,8 @@ export class FrameStore {
      * @returns - true if offset center is setted succesfully
      */
     @action setOffsetCenter = (x: number, y: number, shouldEnableSpatialTransform: boolean = true): boolean => {
-        if (!isFinite(x) || !isFinite(y)) {
+        // isFinite accepts null, which a script sends for a point that could not be converted
+        if (isAstBad(x) || isAstBad(y)) {
             return false;
         }
 
@@ -3343,7 +3345,8 @@ export class FrameStore {
      * @returns - true if offset center is setted succesfully
      */
     @action setCenter = (x: number, y: number, shouldEnableSpatialTransform: boolean = true): boolean => {
-        if (!isFinite(x) || !isFinite(y)) {
+        // isFinite accepts null, which a script sends for a point that could not be converted
+        if (isAstBad(x) || isAstBad(y)) {
             return false;
         }
 

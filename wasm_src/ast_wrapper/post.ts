@@ -293,7 +293,11 @@ Module.transformPoint = function (transformFrameSet: number, xIn: number, yIn: n
     const N = 1;
     Module.HEAPF64.set(new Float64Array([xIn]), Module.xIn / 8);
     Module.HEAPF64.set(new Float64Array([yIn]), Module.yIn / 8);
-    Module.transform(transformFrameSet, N, Module.xIn, Module.yIn, forward, Module.xOut, Module.yOut);
+    const status = Module.transform(transformFrameSet, N, Module.xIn, Module.yIn, forward, Module.xOut, Module.yOut);
+    // The output buffers hold the result of the previous conversion, so a failed transform must not use them
+    if (status !== 0) {
+        return {x: NaN, y: NaN};
+    }
     const xOut = new Float64Array(Module.HEAPF64.buffer, Module.xOut, N);
     const yOut = new Float64Array(Module.HEAPF64.buffer, Module.yOut, N);
     return {x: xOut[0], y: yOut[0]};

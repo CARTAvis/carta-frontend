@@ -17,6 +17,7 @@ const {MOCK_CONFIG_STORE, MOCK_MIRROR_SITES, MOCK_ACTIVE_MIRRORS, MOCK_MIRROR_ST
         objectName: "M31",
         setCatalogDB: rs.fn(),
         setObjectQueryStatus: rs.fn(),
+        isObjectSearchDisabled: false,
         convertToPixel: rs.fn(),
         updateCenterPixelCoord: rs.fn()
     };
@@ -75,6 +76,7 @@ interface TestableCatalogQueryComponent {
     handleObjectUpdate: () => void;
     objectSize: number | undefined;
     resultInfo: string | undefined;
+    setResultSize: (resultSize: number | undefined) => void;
     handleMirrorSelect: (database: CatalogDatabase, mirror: string) => void;
     handleMirrorToggle: (database: CatalogDatabase, mirror: string) => void;
     runMirrorBenchmark: () => Promise<void>;
@@ -273,6 +275,7 @@ describe("CatalogQueryComponent object resolution", () => {
     beforeEach(() => {
         rs.clearAllMocks();
         MOCK_CONFIG_STORE.objectName = "M31";
+        MOCK_CONFIG_STORE.isObjectSearchDisabled = false;
     });
 
     test("keeps the search center and reports a failure when the object is outside the image projection", async () => {
@@ -313,5 +316,30 @@ describe("CatalogQueryComponent object resolution", () => {
         await new Promise(resolve => setTimeout(resolve, 0));
 
         expect(component.resultInfo).toBe("Updated Center Coordinates according M31");
+    });
+
+    test("drops the failure when the object name is cleared, as when the center is reset", async () => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(simbadResponse);
+        MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(null);
+        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        MOCK_CONFIG_STORE.objectName = "";
+        MOCK_CONFIG_STORE.isObjectSearchDisabled = true;
+
+        expect(component.resultInfo).toBeUndefined();
+    });
+
+    test("shows the failure even after an earlier catalog query found sources", async () => {
+        (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(simbadResponse);
+        MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(null);
+        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
+        component.setResultSize(15);
+
+        component.handleObjectUpdate();
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        expect(component.resultInfo).toBe("M31 is outside the image projection. The center coordinates are not changed.");
     });
 });

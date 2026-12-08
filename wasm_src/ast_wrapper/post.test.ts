@@ -12,13 +12,17 @@ type TestModule = {
     calledRun: boolean;
     cwrap: Mock;
     spectralTransform?: SpectralTransformMock;
+    transform?: Mock;
+    transformPoint?: (transformFrameSet: number, xIn: number, yIn: number, forward?: boolean) => {x: number; y: number};
+    xOut?: number;
+    yOut?: number;
     transformSpectralPoint?: (spectralFrameFrom: number | null, specType: string | null, specUnit: string | null, specSys: string | null, zIn: number, forward?: boolean) => number;
     transformSpectralPointArray?: (spectralFrameFrom: number | null, specType: string | null, specUnit: string | null, specSys: string | null, zIn: number[], forward?: boolean) => Float64Array;
     zIn?: number;
     zOut?: number;
 };
 
-const loadPostModule = (spectralTransformStatus: number, invalidOutputIndex?: number) => {
+const loadPostModule = (spectralTransformStatus: number, invalidOutputIndex?: number, transformStatus = 0) => {
     rs.resetModules();
 
     const buffer = new ArrayBuffer(4096);
@@ -43,7 +47,15 @@ const loadPostModule = (spectralTransformStatus: number, invalidOutputIndex?: nu
         }
         return spectralTransformStatus;
     });
-    module.cwrap.mockImplementation((name: string) => (name === "spectralTransform" ? spectralTransform : rs.fn()));
+    // The transform writes x + 1 and y + 2, or nothing when it fails
+    const transform = rs.fn((_frameSet: number, npoint: number, xInPointer: number, yInPointer: number, _forward: boolean, xOutPointer: number, yOutPointer: number) => {
+        if (transformStatus === 0) {
+            new Float64Array(buffer, xOutPointer, npoint)[0] = new Float64Array(buffer, xInPointer, npoint)[0] + 1;
+            new Float64Array(buffer, yOutPointer, npoint)[0] = new Float64Array(buffer, yInPointer, npoint)[0] + 2;
+        }
+        return transformStatus;
+    });
+    module.cwrap.mockImplementation((name: string) => (name === "spectralTransform" ? spectralTransform : name === "transform" ? transform : rs.fn()));
 
     const globals = globalThis as typeof globalThis & {Module?: TestModule; addOnPostRun?: (callback: () => void) => void};
     globals.Module = module;
@@ -95,5 +107,27 @@ describe("AST spectral transform helpers", () => {
         const {module} = loadPostModule(0, 1);
 
         expect(Array.from(module.transformSpectralPointArray?.(1, "AWAV", "nm", "LSRK", [10, 20], false) ?? [])).toEqual([20, NaN]);
+    });
+});
+
+describe("AST point transform", () => {
+    afterEach(() => {
+        const globals = globalThis as typeof globalThis & {Module?: TestModule; addOnPostRun?: (callback: () => void) => void};
+        delete globals.Module;
+        delete globals.addOnPostRun;
+    });
+
+    test("returns NaN instead of the values left in the output buffers when the transform fails", () => {
+        const {module} = loadPostModule(0, undefined, 1);
+        module.HEAPF64[(module.xOut ?? 0) / 8] = 1.5;
+        module.HEAPF64[(module.yOut ?? 0) / 8] = 0.4;
+
+        expect(module.transformPoint?.(1, 10, 20)).toEqual({x: NaN, y: NaN});
+    });
+
+    test("returns the transformed point when the transform succeeds", () => {
+        const {module} = loadPostModule(0);
+
+        expect(module.transformPoint?.(1, 10, 20)).toEqual({x: 11, y: 22});
     });
 });

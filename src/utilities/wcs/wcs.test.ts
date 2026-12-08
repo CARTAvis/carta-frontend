@@ -2,7 +2,7 @@ import {type Mock, rs} from "@rstest/core";
 import * as AST from "ast_wrapper";
 
 import {NumberFormatType, SpectralSystem, SpectralType, SpectralUnit, SystemType} from "../../enums";
-import type {Point2D} from "../../models";
+import type {Point2D, WCSPoint2D} from "../../models";
 
 rs.mock("ast_wrapper", () => ({
     __esModule: true,
@@ -234,6 +234,14 @@ describe("getPixelValueFromWCS", () => {
         (AST.getWCSValueFromFormattedString as Mock).mockReturnValue({x: NaN, y: 0.4});
         expect(getPixelValueFromWCS(astTransform, {x: "junk", y: "22"})).toBeNull();
         expect(AST.transformPoint).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        ["the null point of getWCSFromImagePos", {x: null, y: null}],
+        ["no point", null]
+    ])("returns null without asking AST for %s", (_description, point) => {
+        expect(getPixelValueFromWCS(astTransform, point as unknown as WCSPoint2D)).toBeNull();
+        expect(AST.getWCSValueFromFormattedString).not.toHaveBeenCalled();
     });
 });
 

@@ -343,6 +343,10 @@ export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: 
  * `isFinite` does not catch.
  */
 export function getPixelValueFromWCS(astTransform: AST.FrameSet, formattedWCSPoint: WCSPoint2D): Point2D | null {
+    // A script can send back the null point of getWCSFromImagePos
+    if (formattedWCSPoint?.x == null || formattedWCSPoint?.y == null) {
+        return null;
+    }
     if (astTransform) {
         const pointWCS = AST.getWCSValueFromFormattedString(astTransform, formattedWCSPoint);
         // An axis that AST cannot read is NaN

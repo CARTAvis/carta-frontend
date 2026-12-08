@@ -1,5 +1,6 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
+import type {Point2D} from "models";
 
 import {RegionOpacity} from "enums";
 
@@ -75,6 +76,24 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
         expect(polygon.selectedPointIndex).toBe(-1);
         polygon.selectPoint(2);
         expect(polygon.selectedPointIndex).toBe(2);
+    });
+
+    test.each([
+        ["a null point, as a script sends for a point that could not be converted", {x: null, y: null}],
+        ["the bad value of AST", {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}]
+    ])("keeps a line in place when its center or size is set to %s", (_description, point) => {
+        const line = MakeRegion(CARTA.RegionType.LINE, [
+            {x: 0, y: 0},
+            {x: 10, y: 0}
+        ]);
+
+        line.setCenter(point as unknown as Point2D);
+        line.setSize(point as unknown as Point2D);
+
+        expect(line.controlPoints).toEqual([
+            {x: 0, y: 0},
+            {x: 10, y: 0}
+        ]);
     });
 
     test("cycles point selection with wrapping", () => {

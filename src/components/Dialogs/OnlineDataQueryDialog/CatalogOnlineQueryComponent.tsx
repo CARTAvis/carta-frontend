@@ -67,7 +67,7 @@ export class CatalogQueryComponent extends React.Component {
             }
         } else if (this.objectSize === 0) {
             return `Object ${configStore.objectName} not found`;
-        } else if (this.isObjectOutsideImage) {
+        } else if (this.isObjectOutsideImage && !configStore.isObjectSearchDisabled) {
             return `${configStore.objectName} is outside the image projection. The center coordinates are not changed.`;
         } else if (this.objectSize && this.objectSize >= 1) {
             return `Updated Center Coordinates according ${configStore.objectName}`;
@@ -434,8 +434,8 @@ export class CatalogQueryComponent extends React.Component {
         const objectName = configStore.objectName.replace(/'/g, "''");
         const query = `SELECT basic.* FROM ident JOIN basic ON ident.oidref = basic.oid WHERE id = '${objectName}'`;
         configStore.setObjectQueryStatus(true);
-        this.setObjectSize(undefined);
-        this.setObjectOutsideImage(false);
+        // The result of an earlier query would hide the result of this lookup
+        this.initTextInfo();
         CatalogApiService.Instance.getSimbadCatalog(query)
             .then(response => {
                 configStore.setObjectQueryStatus(false);
