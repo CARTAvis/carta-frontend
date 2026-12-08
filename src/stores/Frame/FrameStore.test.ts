@@ -1402,6 +1402,8 @@ describe("FrameStore conversions between image and world coordinates", () => {
 
     beforeEach(() => {
         rs.clearAllMocks();
+        // Earlier tests make AST.copy return a WCS, and restoring their spies keeps it, because AST.copy is a module mock
+        (AST.copy as Mock).mockReset();
     });
 
     test("getImagePosFromWCS keeps one position for each input, in order", () => {
