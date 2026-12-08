@@ -1,4 +1,3 @@
-import * as React from "react";
 import {AnchorButton, Classes, Dialog, ProgressBar, Tooltip} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
