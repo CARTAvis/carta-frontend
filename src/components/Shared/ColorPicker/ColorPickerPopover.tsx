@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import {Classes, PopoverNext, type PopoverNextPlacement} from "@blueprintjs/core";
 import type {ColorResult, RgbaColor} from "@uiw/react-color";
 import Sketch from "@uiw/react-color-sketch";
