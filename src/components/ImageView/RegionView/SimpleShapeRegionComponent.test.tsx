@@ -12,6 +12,8 @@ rs.mock("utilities", () => ({
 
 import {CARTA} from "carta-protobuf";
 
+import {isAstBadPoint, transformPoint} from "utilities";
+
 import {SimpleShapeRegionComponent} from "./SimpleShapeRegionComponent";
 
 const ANNULUS_ANCHORS: Array<[string, {x: number; y: number}]> = [
@@ -42,6 +44,33 @@ test("keeps the inner resize handle between the center and outer radius", () => 
     const pastOuterRadius = (component as any).getBoundedInnerRadiusAnchorPosition({x: 30, y: 70});
     expect(pastOuterRadius.x).toBe(20);
     expect(pastOuterRadius.y).toBeCloseTo(77.003, 6);
+});
+
+test("preserves the current inner radius when inverse spatial transform fails", () => {
+    const region = {center: {x: 20, y: 20}, size: {x: 3, y: 6}, innerSize: {x: 1.5, y: 3}, rotation: 0};
+    const view = {xMin: 0, xMax: 100, yMin: 0, yMax: 100};
+    const component = new SimpleShapeRegionComponent({
+        region,
+        frame: {
+            requiredFrameView: view,
+            unitFrameView: view,
+            spatialReference: {requiredFrameView: view, unitFrameView: view},
+            spatialTransformAST: {} as any
+        },
+        layerWidth: 100,
+        layerHeight: 100,
+        stageRef: {current: {getPosition: () => ({x: 0, y: 0}), scaleX: () => 1, scaleY: () => 1}}
+    } as any);
+    rs.mocked(transformPoint).mockImplementation((_mapping, point, isForward) => (isForward ? {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE} : {...point}));
+    rs.mocked(isAstBadPoint).mockImplementation(point => point.x === -Number.MAX_VALUE);
+    try {
+        const position = (component as any).getBoundedInnerRadiusAnchorPosition({x: 30, y: 70});
+        expect(position.x).toBe(20);
+        expect(position.y).toBeCloseTo(78.5, 6);
+    } finally {
+        rs.mocked(transformPoint).mockImplementation((_mapping, point) => ({...point}));
+        rs.mocked(isAstBadPoint).mockImplementation(() => false);
+    }
 });
 
 test.each(ANNULUS_ANCHORS)("keeps the annulus %s resize handle on its projected anchor", (anchor, offset) => {

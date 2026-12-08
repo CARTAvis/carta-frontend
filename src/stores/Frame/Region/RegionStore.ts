@@ -671,7 +671,7 @@ export class RegionStore {
         }
     };
 
-    @action setAnnulusGeometry = (center: Point2D, outerSize: Point2D, innerRatio: number = this.size.y > 0 ? this.innerSize.y / this.size.y : 0.5, shouldSkipUpdate = false) => {
+    @action setAnnulusGeometry = (center: Point2D, outerSize: Point2D, innerRatio: number = this.size.y > 0 && this.innerSize.y > 0 ? this.innerSize.y / this.size.y : 0.5, shouldSkipUpdate = false) => {
         if (isAnnulusRegionType(this.regionType) && this.controlPoints.length >= 3) {
             const size = {
                 x: Math.max(MIN_EDITED_REGION_DIMENSION * 2, Math.abs(outerSize.x)),
@@ -964,7 +964,14 @@ export class RegionStore {
             if (isAnnulusRegionType(this.regionType) && this.selectedPointIndex === SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX) {
                 const rotation = (this.rotation * Math.PI) / 180.0;
                 const localDelta = rotate2D({x: deltaX, y: deltaY}, -rotation);
+                if (localDelta.y === 0) {
+                    return;
+                }
                 const newInnerX = this.innerSize.x + localDelta.y;
+                const nextInnerSize = getAnnulusInnerSize(this.size, {x: newInnerX, y: this.innerSize.y}, "x");
+                if (nextInnerSize.x === this.innerSize.x && nextInnerSize.y === this.innerSize.y) {
+                    return;
+                }
                 this.setInnerSize({x: newInnerX, y: this.innerSize.y}, false, "x");
                 return;
             }

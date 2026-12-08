@@ -458,8 +458,9 @@ export class RegionListComponent extends React.Component<WidgetProps> {
             const _isRegionLocked = region.isLocked;
             const _name = region.name;
             const _angle = region.rotation;
-            const _size = region.size;
-            const _innerSize = region.innerSize;
+            const _center = region.center ? region.center.x + region.center.y : 0;
+            const _size = region.size ? region.size.x + region.size.y : 0;
+            const _innerSize = region.innerSize ? region.innerSize.x + region.innerSize.y : 0;
             const _opacity = region.opacity;
             /* eslint-enable @typescript-eslint/no-unused-vars */
         }

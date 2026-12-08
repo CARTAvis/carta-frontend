@@ -18,6 +18,7 @@ import {
     getSimpleShapeAnchorName,
     getSimpleShapeAnchorPointIndex,
     getSimpleShapeAnchorSizeScale,
+    isAstBadPoint,
     isRectangleRegionType,
     isTextRegionType,
     multiply2D,
@@ -197,6 +198,9 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         let imagePosition = canvasToTransformedImagePos(canvasX, canvasY, frame, this.props.layerWidth, this.props.layerHeight);
         if (frame.spatialReference && frame.spatialTransformAST) {
             imagePosition = transformPoint(frame.spatialTransformAST, imagePosition, true);
+        }
+        if (isAstBadPoint(imagePosition) || !isFinite(imagePosition.x) || !isFinite(imagePosition.y)) {
+            return region.innerSize.x;
         }
         const delta = subtract2D(imagePosition, region.center);
         return rotate2D(delta, (-region.rotation * Math.PI) / 180.0).y;
