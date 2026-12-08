@@ -2,7 +2,8 @@ export const SVG_NS = "http://www.w3.org/2000/svg";
 const SVG_REFERENCE_ATTRIBUTES = new Set(["clip-path", "fill", "stroke", "filter", "mask", "marker", "marker-start", "marker-mid", "marker-end", "style", "cursor", "color-profile"]);
 const SVG_REFERENCE_SELECTOR = [...SVG_REFERENCE_ATTRIBUTES]
     .map(attribute => `[${attribute}*='url']`)
-    .concat(["[href^='#']", "[xlink\\:href^='#']"])
+    // `*|` also matches `xlink:href`, which has a namespace. `[xlink\:href]` matches only an attribute without one.
+    .concat(["[*|href^='#']"])
     .join(",");
 
 function setSvgAttributes(element: SVGElement, attrs: Record<string, string | number>): void {
