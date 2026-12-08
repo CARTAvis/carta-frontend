@@ -1,26 +1,29 @@
-const MOCK_UNDEFINED_TARGET = Object.create({value: undefined});
+import {rs} from "@rstest/core";
 
-const MOCK_APP_STORE = {
-    acceptUndefined: (value: unknown) => value === undefined,
-    fetchParameter: (value: unknown) => value,
-    getObject: () => ({nested: {id: 7}}),
-    getResponse: (): any => [],
-    getScalar: () => 5,
-    noResponse: () => undefined,
-    nullResponse: () => null,
-    objectResponse: () => ({nested: {value: 42, undefinedValue: undefined}}),
-    undefinedTargets: [MOCK_UNDEFINED_TARGET]
-};
+const MOCK_APP_STORE = rs.hoisted(() => {
+    const undefinedTarget = Object.create({value: undefined});
+    return {
+        acceptUndefined: (value: unknown) => value === undefined,
+        fetchParameter: (value: unknown) => value,
+        getObject: () => ({nested: {id: 7}}),
+        getResponse: (): any => [],
+        getScalar: () => 5,
+        noResponse: () => undefined,
+        nullResponse: () => null,
+        objectResponse: () => ({nested: {value: 42, undefinedValue: undefined}}),
+        undefinedTargets: [undefinedTarget]
+    };
+});
 
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AppStore: {Instance: MOCK_APP_STORE}
 }));
 
 import type {CARTA} from "carta-protobuf";
 
-import {markAsScriptingMap} from "utilities";
+import {markAsScriptingMap} from "utilities/scripting/returnPath";
 
-import {ScriptingService} from "./ScriptingService";
+import {APP_STORE_MACRO, ScriptingService} from "./ScriptingService";
 
 const MakeRequest = (action: string, parameters: unknown[] = [], returnPath = ""): CARTA.ScriptingRequest.$Properties => ({
     scriptingRequestId: 1,
@@ -35,11 +38,11 @@ describe("ScriptingService", () => {
     const scriptingService = new ScriptingService();
 
     beforeEach(() => {
-        jest.spyOn(console, "error").mockImplementation(() => undefined);
+        rs.spyOn(console, "error").mockImplementation(() => undefined);
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test.each([
@@ -230,6 +233,155 @@ describe("ScriptingService", () => {
         expect(JSON.parse(response.response ?? "null")).toEqual({
             first: {id: 1, type: "frame"},
             second: {id: 2, type: "colorBlending"}
+        });
+    });
+
+    describe("optional paths in a list or dict return path", () => {
+        const request = (returnPath: unknown) => scriptingService.handleScriptingRequest(MakeRequest("getResponse", [], typeof returnPath === "string" ? returnPath : JSON.stringify(returnPath)));
+
+        test("gives null for a missing optional path, and the value for an optional path that exists", async () => {
+            MOCK_APP_STORE.getResponse = () => ({name: "image.fits", beam: {majorAxis: 2}, contour: null});
+
+            const response = await request({name: "name", beam: "beam.majorAxis?", missing: "contourConfig.levels?", nested: "contour.levels?"});
+
+            expect(response.success).toBe(true);
+            expect(JSON.parse(response.response ?? "null")).toEqual({name: "image.fits", beam: 2, missing: null, nested: null});
+        });
+
+        test("uses a list path without the optional marker as its key", async () => {
+            MOCK_APP_STORE.getResponse = () => ({id: 1});
+
+            const response = await request(["id", "beam.majorAxis?"]);
+
+            expect(JSON.parse(response.response ?? "null")).toEqual({id: 1, "beam.majorAxis": null});
+        });
+
+        test("still rejects a missing path without the optional marker", async () => {
+            MOCK_APP_STORE.getResponse = () => ({id: 1});
+
+            const response = await request({id: "id?", renamed: "oldName"});
+
+            expect(response).toMatchObject({success: false, message: "Response path not found: oldName"});
+        });
+
+        test("applies optional paths to every element of an array and every value of a map", async () => {
+            MOCK_APP_STORE.getResponse = () => [{id: 1, beam: {majorAxis: 2}}, {id: 2}];
+            let response = await request({id: "id", beam: "beam.majorAxis?"});
+            expect(JSON.parse(response.response ?? "null")).toEqual([
+                {id: 1, beam: 2},
+                {id: 2, beam: null}
+            ]);
+
+            MOCK_APP_STORE.getResponse = () => markAsScriptingMap({first: {id: 1}, second: {id: 2, beam: {majorAxis: 3}}});
+            response = await request({id: "id", beam: "beam.majorAxis?"});
+            expect(JSON.parse(response.response ?? "null")).toEqual({first: {id: 1, beam: null}, second: {id: 2, beam: 3}});
+        });
+
+        test("gives the value of an optional path that exists in a list, and applies optional paths to every value of a native Map", async () => {
+            MOCK_APP_STORE.getResponse = () =>
+                new Map([
+                    ["first", {beam: {majorAxis: 2}}],
+                    ["second", {}]
+                ]);
+
+            const response = await request(["beam.majorAxis?"]);
+
+            expect(JSON.parse(response.response ?? "null")).toEqual({first: {"beam.majorAxis": 2}, second: {"beam.majorAxis": null}});
+        });
+
+        test.each([
+            [["?"], 'Invalid return path at index 0: expected a path before "?", got "?"'],
+            [{beam: "beam.majorAxis??"}, 'Invalid return path for key "beam": "?" is allowed only once, at the end, got "beam.majorAxis??"'],
+            [{beam: "beam?.majorAxis?"}, 'Invalid return path for key "beam": "?" is allowed only once, at the end, got "beam?.majorAxis?"']
+        ])("refuses an optional path %j that names nothing or has another marker", async (returnPath, message) => {
+            MOCK_APP_STORE.getResponse = () => ({beam: {majorAxis: 2}});
+
+            const response = await request(returnPath);
+
+            expect(response).toMatchObject({success: false, message});
+        });
+
+        test("does not treat a question mark at the end of a plain string return path as a marker", async () => {
+            MOCK_APP_STORE.getResponse = () => ({id: 1});
+
+            const response = await request("missing?");
+
+            expect(response).toMatchObject({success: false, message: "Response path not found: missing?"});
+        });
+
+        test.each([
+            [[""], "Invalid return path at index 0: expected a path, got an empty string"],
+            [{id: ""}, 'Invalid return path for key "id": expected a path, got an empty string']
+        ])("refuses an empty path in %j, also for an empty response", async (returnPath, message) => {
+            MOCK_APP_STORE.getResponse = () => [];
+
+            const response = await request(returnPath);
+
+            expect(response).toMatchObject({success: false, message});
+        });
+
+        test("refuses an invalid return path before the action runs", async () => {
+            const action = rs.fn(() => ({id: 1}));
+            MOCK_APP_STORE.getResponse = action;
+
+            const response = await request(["?"]);
+
+            expect(response.success).toBe(false);
+            expect(action).not.toHaveBeenCalled();
+        });
+
+        test("treats a path with a question mark only in the middle as required", async () => {
+            MOCK_APP_STORE.getResponse = () => ({id: 1});
+
+            const response = await request(["a?.b"]);
+
+            expect(response).toMatchObject({success: false, message: "Response path not found: a?.b"});
+        });
+    });
+
+    describe("the AppStore macro", () => {
+        const appStoreMacro = {macroTarget: "", macroVariable: APP_STORE_MACRO};
+
+        test("gives fields of the AppStore to fetchParameter with a dict return path", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [appStoreMacro], JSON.stringify({scalar: "undefinedTargets.length", missing: "activeFrame.cursorInfo?"})));
+
+            expect(response.success).toBe(true);
+            expect(JSON.parse(response.response ?? "null")).toEqual({scalar: 1, missing: null});
+        });
+
+        test("gives fields of the AppStore to fetchParameter with a list return path", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [appStoreMacro], JSON.stringify(["undefinedTargets.length", "activeFrame?"])));
+
+            expect(response.success).toBe(true);
+            expect(JSON.parse(response.response ?? "null")).toEqual({"undefinedTargets.length": 1, activeFrame: null});
+        });
+
+        test("refuses the macro for fetchParameter on another target", async () => {
+            const response = await scriptingService.handleScriptingRequest({...MakeRequest("fetchParameter", [appStoreMacro], JSON.stringify(["length"])), target: "undefinedTargets"});
+
+            expect(response).toMatchObject({
+                success: false,
+                message: `The ${APP_STORE_MACRO} macro is allowed only as the parameter of fetchParameter with a list or dict return path`
+            });
+        });
+
+        test.each([
+            ["fetchParameter without a return path", "fetchParameter", ""],
+            ["fetchParameter with a plain string return path", "fetchParameter", "undefinedTargets"],
+            ["another action", "acceptUndefined", JSON.stringify(["value"])]
+        ])("refuses the macro for %s", async (_name, action, returnPath) => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest(action, [appStoreMacro], returnPath));
+
+            expect(response).toMatchObject({
+                success: false,
+                message: `The ${APP_STORE_MACRO} macro is allowed only as the parameter of fetchParameter with a list or dict return path`
+            });
+        });
+
+        test("resolves a macro with a target and the same variable as a normal path", async () => {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("fetchParameter", [{macroTarget: "undefinedTargets", macroVariable: APP_STORE_MACRO}], JSON.stringify(["value"])));
+
+            expect(response).toMatchObject({success: false, message: `Missing macro target: undefinedTargets.${APP_STORE_MACRO}`});
         });
     });
 });
