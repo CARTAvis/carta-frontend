@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import {useEffect, useState} from "react";
 import {Alert, AnchorButton, Button, Classes, HTMLSelect, Icon, type IconName, Intent, NonIdealState, Overlay2, Spinner, Tag, Tooltip, Tree, type TreeNodeInfo} from "@blueprintjs/core";
 import classNames from "classnames";
