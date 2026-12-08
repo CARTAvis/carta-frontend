@@ -353,3 +353,31 @@ describe("AppStore.fetchParameter", () => {
         expect(AppStore.Instance.fetchParameter(plainObject)).toBe(plainObject);
     });
 });
+
+describe("AppStore.updateView", () => {
+    const appStore = AppStore.Instance;
+    const tiles = [{x: 0, y: 0, layer: 0}] as any[];
+    const updateView = (fileId: number) => (appStore as any).updateView(tiles, fileId, 0, 0, {x: 0, y: 0}, "");
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("requests the tiles of an open image", () => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue({} as any);
+        const requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
+
+        updateView(3);
+
+        expect(requestTiles).toHaveBeenCalledWith(tiles, 3, 0, 0, {x: 0, y: 0}, expect.any(Number));
+    });
+
+    test("does not request tiles for an image that is closed", () => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue(undefined);
+        const requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
+
+        updateView(3);
+
+        expect(requestTiles).not.toHaveBeenCalled();
+    });
+});

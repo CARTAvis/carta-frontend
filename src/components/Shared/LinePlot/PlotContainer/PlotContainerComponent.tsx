@@ -1,7 +1,8 @@
 import * as React from "react";
 import {Scatter} from "react-chartjs-2";
 import {Colors} from "@blueprintjs/core";
-import {Chart, type ChartArea, type ChartDataset, type ChartOptions, Legend, LinearScale, LineElement, LogarithmicScale, type Plugin, PointElement, type Scale, type Tick} from "chart.js";
+import {Chart, type ChartArea, type ChartDataset, type ChartOptions, type FontSpec, Legend, LinearScale, LineElement, LogarithmicScale, type Plugin, PointElement, type Scale, type Tick} from "chart.js";
+import {toFont} from "chart.js/helpers";
 import Annotation from "chartjs-plugin-annotation";
 import * as _ from "lodash";
 import tinycolor from "tinycolor2";
@@ -111,6 +112,10 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                 chart.chartArea.right = right;
                 this.setScalePixelRange(xScale, xScale.left, right);
             }
+        }
+
+        if (this.props.shouldShowTopAxis && this.props.topAxisTickFormatter) {
+            this.skipOverlappingTopAxisTicks(chart);
         }
 
         if (!_.isEqual(chart.chartArea, this.chartArea)) {
@@ -224,20 +229,65 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         return newTicks;
     };
 
-    // prevent ticks overlapped
-    private skipLinearLongTicks = (axis: Scale) => {
-        if (axis.ticks && axis.ticks.length >= 4) {
-            const interTickPixelDist = axis.getPixelForValue(axis.ticks[2].value) - axis.getPixelForValue(axis.ticks[1].value);
-            const firstTickLabel = axis.ticks[0].label;
-            if (interTickPixelDist < (firstTickLabel?.length || 0) * 6 + 5) {
-                const ticks: Tick[] = [];
-                // keep the last tick label for skipping the last one might cause a loop change between axis.width and interTickDisk
-                const shouldSkipOdd = axis.ticks.length % 2 === 0;
-                for (let i = shouldSkipOdd ? 1 : 0; i < axis.ticks.length; i = i + 2) {
-                    ticks.push(axis.ticks[i]);
+    private static measureLabelWidth(ctx: CanvasRenderingContext2D, label: Tick["label"]): number {
+        if (label == null) {
+            return 0;
+        }
+        if (Array.isArray(label)) {
+            return label.reduce((max, line) => (line == null ? max : Math.max(max, ctx.measureText(String(line)).width)), 0);
+        }
+        return ctx.measureText(String(label)).width;
+    }
+
+    private static readonly TopAxisLabelGapFraction = 0.2;
+
+    private skipOverlappingTopAxisTicks = (chart: Chart) => {
+        const axis = chart.scales?.["x-secondary"];
+        if (!axis?.ticks || axis.ticks.length < 2 || !chart.ctx) {
+            return;
+        }
+
+        // Runs after the axes are fitted, so the tick positions are final. Pick the smallest uniform
+        // stride anchored on the rightmost tick that leaves a clear gap between neighbouring labels:
+        // a fifth of the wider label's width, and at least autoSkipPadding (3 px). A gap of only a
+        // few pixels makes the WCS labels read as one string.
+        const {ctx} = chart;
+        const tickOptions = (axis.options as {ticks?: {font?: Partial<FontSpec>; autoSkipPadding?: number}} | undefined)?.ticks;
+        const tickFont = typeof tickOptions?.font === "object" && tickOptions.font !== null ? tickOptions.font : undefined;
+        const minimumGap = typeof tickOptions?.autoSkipPadding === "number" ? tickOptions.autoSkipPadding : 3;
+
+        ctx.save();
+        const fontString = toFont(tickFont ?? {}, toFont(chart.options?.font ?? {})).string;
+        if (fontString) {
+            ctx.font = fontString;
+        }
+        const centers = axis.ticks.map(tick => axis.getPixelForValue(tick.value));
+        const halfWidths = axis.ticks.map(tick => PlotContainerComponent.measureLabelWidth(ctx, tick.label) / 2);
+        ctx.restore();
+
+        const n = axis.ticks.length;
+        let step = 1;
+        for (; step < n; step++) {
+            let hasOverlap = false;
+            for (let i = n - 1; i - step >= 0; i -= step) {
+                const gap = Math.abs(centers[i] - centers[i - step]) - halfWidths[i] - halfWidths[i - step];
+                const requiredGap = Math.max(minimumGap, 2 * Math.max(halfWidths[i], halfWidths[i - step]) * PlotContainerComponent.TopAxisLabelGapFraction);
+                if (gap < requiredGap) {
+                    hasOverlap = true;
+                    break;
                 }
-                axis.ticks = ticks;
             }
+            if (!hasOverlap) {
+                break;
+            }
+        }
+
+        if (step > 1) {
+            const visibleTicks: Tick[] = [];
+            for (let i = (n - 1) % step; i < n; i += step) {
+                visibleTicks.push(axis.ticks[i]);
+            }
+            axis.ticks = visibleTicks;
         }
     };
 
@@ -437,13 +487,15 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     min: this.props.xMin,
                     max: this.props.xMax,
                     afterBuildTicks: (axis: Scale) => this.filterLinearTicks(axis, false),
-                    afterTickToLabelConversion: this.props.topAxisTickFormatter ? (axis: Scale) => this.skipLinearLongTicks(axis) : undefined,
                     type: "linear",
                     display: this.props.shouldShowTopAxis === true,
                     ticks: {
                         includeBounds: false,
                         color: labelColor,
                         maxRotation: 0,
+                        // skipOverlappingTopAxisTicks thins the WCS labels after layout. Chart.js's own skipping would
+                        // thin them first from the left, so which labels show would depend on the axis width.
+                        autoSkip: !this.props.topAxisTickFormatter,
                         callback: this.props.topAxisTickFormatter ? this.props.topAxisTickFormatter : PlotContainerComponent.getCallbackForTickType(this.props.tickTypeX ?? TickType.Automatic)
                     }
                 },
