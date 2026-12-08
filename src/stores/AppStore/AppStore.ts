@@ -93,7 +93,8 @@ import {
     offsetPointsToAvoidCollision,
     ProtobufProcessing,
     type RegionClipboardData,
-    type RegionClipboardItem
+    type RegionClipboardItem,
+    scriptingMapToObject
 } from "utilities";
 import * as Utils from "utilities";
 import {downloadBlob, downloadSvg} from "utilities/export/svgExport";
@@ -1987,6 +1988,10 @@ export class AppStore {
     };
 
     private updateView = (tiles: TileCoordinate[], fileId: number, channel: number, stokes: number, focusPoint: Point2D, headerUnit: string) => {
+        // A throttled view update can run after its image is closed. The backend does not answer requests for a closed image, so the tiles would stay pending.
+        if (!this.getFrame(fileId)) {
+            return;
+        }
         const isAnimating = this.animatorStore.isServerAnimationActive;
         if (isAnimating && !this.channelMapStore.isChannelMapEnabled) {
             this.backendService.addRequiredTiles(
@@ -3908,7 +3913,7 @@ export class AppStore {
 
     fetchParameter = (val: any) => {
         if (val instanceof Map) {
-            return markAsScriptingMap(Object.fromEntries(val));
+            return markAsScriptingMap(scriptingMapToObject(val));
         }
         return val;
     };
