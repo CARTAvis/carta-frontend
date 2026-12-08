@@ -1,6 +1,6 @@
 import type {ReactNode} from "react";
 import {afterEach, expect, rs, test} from "@rstest/core";
-import {fireEvent, render, screen, within} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
@@ -24,6 +24,7 @@ rs.mock("utilities/export/export", () => ({
 }));
 
 afterEach(() => {
+    cleanup();
     runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.STATISTICS));
     rs.restoreAllMocks();
 });

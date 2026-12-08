@@ -149,7 +149,7 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
 
     test("requests Mean when a disabled statistic was the single profile", () => {
         const {widgetStore} = createWidgetStore(false, {isClosedRegion: true, nameString: "Region 1"});
-        widgetStore.setRegionId(widgetStore.fileId, 1);
+        runInAction(() => widgetStore.setRegionId(widgetStore.fileId, 1));
         const selection = widgetStore.profileSelectionStore;
         const widgets = new Map([["a", widgetStore]]);
         runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median]));
