@@ -1465,10 +1465,7 @@ export class FrameStore {
         if (isAstGridVisible !== overlaySettings.grid.isVisible) {
             overlaySettings.grid.setVisible(isAstGridVisible);
         }
-        const isAstLabelsVisible = preferenceStore.isAstLabelsVisible;
-        if (isAstLabelsVisible !== overlaySettings.labels.isVisible) {
-            overlaySettings.labels.setVisible(isAstLabelsVisible);
-        }
+        overlaySettings.applyLabelsPreference();
         const isColorbarVisible = preferenceStore.isColorbarVisible;
         if (isColorbarVisible !== overlaySettings.colorbar.isVisible) {
             overlaySettings.colorbar.setVisible(isColorbarVisible);
