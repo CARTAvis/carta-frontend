@@ -1,3 +1,4 @@
+import {afterEach, describe, expect, rs, test} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
@@ -11,7 +12,7 @@ describe("PreferenceStore statistics", () => {
 
     afterEach(() => {
         runInAction(() => preferenceStore.preferences.delete(PreferenceKeys.STATISTICS));
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("keeps known saved quantities and removes unknown entries and duplicates", () => {
@@ -20,7 +21,7 @@ describe("PreferenceStore statistics", () => {
     });
 
     test("toggles an extra quantity and persists the resulting selection", () => {
-        const save = jest.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+        const save = rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
         preferenceStore.toggleStatistic(CARTA.StatsType.Q1);
         expect(preferenceStore.statistics).toEqual([...DEFAULT_STATS_DISPLAY_TYPES, CARTA.StatsType.Q1]);
         expect(save).toHaveBeenLastCalledWith(PreferenceKeys.STATISTICS, preferenceStore.statistics);
@@ -30,7 +31,7 @@ describe("PreferenceStore statistics", () => {
     });
 
     test.each([[], [CARTA.StatsType.Q1]].map(selection => ({selection})))("selects all from $selection and clears all on the next toggle", ({selection}) => {
-        const save = jest.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+        const save = rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
         runInAction(() => preferenceStore.preferences.set(PreferenceKeys.STATISTICS, selection));
         preferenceStore.toggleAllExtraStatistics();
         expect(preferenceStore.statistics).toEqual([...DEFAULT_STATS_DISPLAY_TYPES, ...EXTRA_STATISTICS_TYPES]);
@@ -41,7 +42,7 @@ describe("PreferenceStore statistics", () => {
     });
 
     test("resets extra statistics and clears the saved preference", () => {
-        const clear = jest.spyOn(ApiService.Instance, "clearPreferences").mockResolvedValue(true);
+        const clear = rs.spyOn(ApiService.Instance, "clearPreferences").mockResolvedValue(true);
         runInAction(() => preferenceStore.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Q1]));
         preferenceStore.resetStatisticsSettings();
         expect(preferenceStore.statistics).toEqual(DEFAULT_STATS_DISPLAY_TYPES);

@@ -1,3 +1,4 @@
+import {afterEach, describe, expect, rs, test} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
@@ -15,13 +16,13 @@ describe("StatsWidgetStore requirements", () => {
     const widget = {effectiveFrame: frame, effectiveRegionId: -1, coordinate: "z"} as StatsWidgetStore;
 
     beforeEach(() => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({preferenceStore} as AppStore);
-        jest.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({preferenceStore} as AppStore);
+        rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
     });
 
     afterEach(() => {
         runInAction(() => preferenceStore.preferences.delete(PreferenceKeys.STATISTICS));
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test.each(QUANTILE_STATISTICS_TYPES)("adds and drops only the enabled quantile %s", type => {
