@@ -21,6 +21,11 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
 
 ENV PATH="/usr/local/bin:${PATH}"
 
+# Install uv and Python 3.11 for the carta-python compatibility checks
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /usr/local/bin/
+ENV UV_PYTHON_INSTALL_DIR=/opt/uv/python
+RUN uv python install 3.11
+
 # Copy CARTA WASM library sources and build scripts
 WORKDIR /opt/carta
 

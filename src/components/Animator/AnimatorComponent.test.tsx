@@ -1,37 +1,40 @@
 import * as React from "react";
 import {HTMLSelect} from "@blueprintjs/core";
+import {rs} from "@rstest/core";
 
 import {AnimationMode, NumericInputType} from "enums/animation";
 import {AppStore} from "stores";
 
 import {AnimatorComponent} from "./AnimatorComponent";
 
-jest.mock("components/Shared", () => ({
+const MockSafeNumericInput = rs.hoisted(() => () => null);
+
+rs.mock("components/Shared", () => ({
     ResizeDetector: () => null,
-    SafeNumericInput: () => null,
+    SafeNumericInput: MockSafeNumericInput,
     ScrollShadow: () => null
 }));
-jest.mock("stores", () => ({
+rs.mock("stores", () => ({
     AnimatorStore: {Instance: {}},
     AppStore: Object.defineProperty({}, "Instance", {configurable: true, get: () => undefined})
 }));
 
 describe("AnimatorComponent", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
-        jest.useRealTimers();
+        rs.restoreAllMocks();
+        rs.useRealTimers();
     });
 
     test("throttles channel changes and delivers the final value", () => {
         const frame = {
             frameInfo: {fileInfoExtended: {depth: 100_000}},
-            setChannel: jest.fn()
+            setChannel: rs.fn()
         };
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, channelMapStore: {isChannelMapEnabled: true}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, channelMapStore: {isChannelMapEnabled: true}} as any);
         const component = new AnimatorComponent({} as any);
 
         component.onChannelChanged(10);
@@ -39,7 +42,7 @@ describe("AnimatorComponent", () => {
         expect(frame.setChannel).toHaveBeenCalledTimes(1);
         expect(frame.setChannel).toHaveBeenLastCalledWith(10);
 
-        jest.advanceTimersByTime(50);
+        rs.advanceTimersByTime(50);
         expect(frame.setChannel).toHaveBeenCalledTimes(2);
         expect(frame.setChannel).toHaveBeenLastCalledWith(20);
 
@@ -47,9 +50,9 @@ describe("AnimatorComponent", () => {
     });
 
     test("applies normal channel changes immediately and cancels a pending throttled value", () => {
-        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: jest.fn()};
+        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: rs.fn()};
         const appStore = {activeFrame: frame, channelMapStore: {isChannelMapEnabled: true}};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(10);
         component.onChannelChanged(15);
@@ -58,37 +61,37 @@ describe("AnimatorComponent", () => {
 
         expect(frame.setChannel).toHaveBeenCalledTimes(2);
         expect(frame.setChannel).toHaveBeenLastCalledWith(20);
-        jest.advanceTimersByTime(50);
+        rs.advanceTimersByTime(50);
         expect(frame.setChannel).toHaveBeenCalledTimes(2);
         component.componentWillUnmount();
     });
 
     test("does not apply a pending channel change to a different active frame", () => {
-        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: jest.fn()};
-        const otherFrame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: jest.fn()};
+        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: rs.fn()};
+        const otherFrame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: rs.fn()};
         const appStore = {activeFrame: frame, channelMapStore: {isChannelMapEnabled: true}};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(10);
         component.onChannelChanged(20);
         appStore.activeFrame = otherFrame;
-        jest.advanceTimersByTime(50);
+        rs.advanceTimersByTime(50);
         expect(frame.setChannel).toHaveBeenCalledTimes(1);
         expect(otherFrame.setChannel).not.toHaveBeenCalled();
         component.componentWillUnmount();
     });
 
     test.each([false, true])("drops a pending channel change after leaving the map (re-enabled: %s)", isChannelMapEnabled => {
-        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: jest.fn()};
+        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: rs.fn()};
         const appStore = {activeFrame: frame, channelMapStore: {isChannelMapEnabled: true, modeVersion: 0}};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(10);
         component.onChannelChanged(20);
 
         appStore.channelMapStore.modeVersion += isChannelMapEnabled ? 2 : 1;
         appStore.channelMapStore.isChannelMapEnabled = isChannelMapEnabled;
-        jest.advanceTimersByTime(50);
+        rs.advanceTimersByTime(50);
 
         expect(frame.setChannel.mock.calls).toEqual([[10]]);
         component.componentWillUnmount();
@@ -99,18 +102,18 @@ describe("AnimatorComponent", () => {
             requiredChannel: 0,
             channelSelectionToken: {},
             frameInfo: {fileInfoExtended: {depth: 100}},
-            setChannel: jest.fn((selectedChannel: number) => {
+            setChannel: rs.fn((selectedChannel: number) => {
                 frame.requiredChannel = selectedChannel;
                 frame.channelSelectionToken = {};
             })
         };
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, channelMapStore: {isChannelMapEnabled: true}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, channelMapStore: {isChannelMapEnabled: true}} as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(10);
         component.onChannelChanged(20);
         frame.setChannel(channel);
 
-        jest.advanceTimersByTime(50);
+        rs.advanceTimersByTime(50);
 
         expect(frame.requiredChannel).toBe(channel);
         expect(frame.setChannel).toHaveBeenCalledTimes(2);
@@ -118,13 +121,13 @@ describe("AnimatorComponent", () => {
     });
 
     test("cancels the pending channel change on unmount", () => {
-        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: jest.fn()};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, channelMapStore: {isChannelMapEnabled: true}} as any);
+        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: rs.fn()};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, channelMapStore: {isChannelMapEnabled: true}} as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(10);
         component.onChannelChanged(20);
         component.componentWillUnmount();
-        jest.advanceTimersByTime(50);
+        rs.advanceTimersByTime(50);
         expect(frame.setChannel).toHaveBeenCalledTimes(1);
     });
 
@@ -143,13 +146,13 @@ describe("AnimatorComponent", () => {
             channel: 5,
             stokes: 0,
             polarizations: [0],
-            setChannel: jest.fn((channel: number) => {
+            setChannel: rs.fn((channel: number) => {
                 selectedChannel = channel;
             }),
-            setChannels: jest.fn((channel: number) => {
+            setChannels: rs.fn((channel: number) => {
                 selectedChannel = channel;
             }),
-            incrementChannels: jest.fn((delta: number) => {
+            incrementChannels: rs.fn((delta: number) => {
                 selectedChannel = (selectedChannel + delta + 100) % 100;
             })
         };
@@ -157,16 +160,16 @@ describe("AnimatorComponent", () => {
             isChannelMapEnabled: true,
             getAdjacentChannel: (channel: number, direction: number) => channel + direction
         };
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, animatorStore: {animationMode: AnimationMode.CHANNEL, step: 1}, channelMapStore} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, animatorStore: {animationMode: AnimationMode.CHANNEL, step: 1}, channelMapStore} as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(10);
-        jest.advanceTimersByTime(20);
+        rs.advanceTimersByTime(20);
         component.onChannelChanged(20);
-        jest.advanceTimersByTime(10);
+        rs.advanceTimersByTime(10);
 
         (component as any)[handler]();
         expect(selectedChannel).toBe(expectedChannel);
-        jest.advanceTimersByTime(50);
+        rs.advanceTimersByTime(50);
         expect(selectedChannel).toBe(expectedChannel);
         component.componentWillUnmount();
     });
@@ -175,8 +178,8 @@ describe("AnimatorComponent", () => {
         [-1, 99],
         [100, 0]
     ])("wraps channel %i to %i", (input, expected) => {
-        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: jest.fn()};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, channelMapStore: {isChannelMapEnabled: false}} as any);
+        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: rs.fn()};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, channelMapStore: {isChannelMapEnabled: false}} as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(input);
         expect(frame.setChannel).toHaveBeenLastCalledWith(expected);
@@ -184,7 +187,7 @@ describe("AnimatorComponent", () => {
     });
 
     test.each([false, true])("selects the appropriate control with step two and channel-map mode %s", isChannelMapEnabled => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},
             activeImageIndex: 0,
             imageViewConfigStore: {imageNum: 2},
@@ -214,11 +217,11 @@ describe("AnimatorComponent", () => {
         const frame = {
             frameInfo: {fileInfoExtended: {depth: 100, stokes: 1}},
             requiredChannel: 6,
-            setChannel: jest.fn(),
-            incrementChannels: jest.fn()
+            setChannel: rs.fn(),
+            incrementChannels: rs.fn()
         };
         const channelMapStore = {isChannelMapEnabled, startChannel: 0, getAdjacentChannel: (channel: number, direction: number) => channel + 2 * direction};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: frame,
             animatorStore: {animationMode: AnimationMode.CHANNEL, step: 3},
             channelMapStore
@@ -245,7 +248,7 @@ describe("AnimatorComponent", () => {
         [false, 3, 0, 19, 10],
         [true, 15, 0, 19, 15]
     ])("configures compact channel input bounds and majorStepSize (channelMap=%s, step=%i)", (isChannelMapEnabled, step, expectedMin, expectedMax, expectedMajorStepSize) => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: {
                 requiredChannel: 2,
                 channelType: "Channel",
@@ -261,12 +264,11 @@ describe("AnimatorComponent", () => {
         const component = new AnimatorComponent({} as any);
         component.onResize(350, 200);
 
-        const {SafeNumericInput: mockSafeNumericInput} = jest.requireMock("components/Shared");
         const findChannelInput = (node: React.ReactNode): React.ReactElement<{min: number; max: number; stepSize: number; majorStepSize?: number; intOnly?: boolean}> | undefined => {
             if (!React.isValidElement<{children?: React.ReactNode}>(node)) {
                 return undefined;
             }
-            if (node.type === mockSafeNumericInput && (node.props as {fill?: boolean}).fill) {
+            if (node.type === MockSafeNumericInput && (node.props as {fill?: boolean}).fill) {
                 return node as React.ReactElement<{min: number; max: number; stepSize: number; majorStepSize?: number; intOnly?: boolean}>;
             }
             return React.Children.toArray(node.props.children).map(findChannelInput).find(Boolean);

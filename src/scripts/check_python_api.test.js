@@ -1,7 +1,7 @@
 const FS = require("fs");
 const OS = require("os");
 const PATH = require("path");
-const {spawnSync: SPAWN_SYNC} = require("child_process");
+const {spawnSync: SpawnSync} = require("child_process");
 
 // @ts-expect-error The CLI checker is intentionally outside the frontend rootDir.
 const CHECKER = require("../../scripts/check_python_api");
@@ -17,7 +17,7 @@ function runChecker(value) {
     const manifestPath = PATH.join(directory, "manifest.json");
     FS.writeFileSync(manifestPath, JSON.stringify(value));
     try {
-        return SPAWN_SYNC(process.execPath, [SCRIPT, "--manifest", manifestPath], {encoding: "utf8"});
+        return SpawnSync(process.execPath, [SCRIPT, "--manifest", manifestPath], {encoding: "utf8"});
     } finally {
         FS.rmSync(directory, {recursive: true, force: true});
     }
@@ -97,11 +97,76 @@ describe("check_python_api", () => {
         expect(result).toMatchObject({skipped: true, skip_reason: "legacy compatibility entry"});
     });
 
-    test("normalizes nested return path collections with stable labels", () => {
-        expect(CHECKER.returnPathEntries(["value", {first: ["nested.value"]}])).toEqual([
-            {path: "value", label: "return_path[0]"},
-            {path: "nested.value", label: "return_path[1].first[0]"}
+    test("lists the paths of a list or dict with stable labels", () => {
+        expect(CHECKER.returnPathEntries(["value", "other.value?"])).toEqual([
+            {path: "value", label: "return_path[0]", isOptional: false},
+            {path: "other.value", label: "return_path[1]", isOptional: true}
         ]);
+        expect(CHECKER.returnPathEntries({first: "nested.value"})).toEqual([{path: "nested.value", label: "return_path.first", isOptional: false}]);
+    });
+
+    test.each([
+        [["value", {first: ["nested.value"]}], "return_path[1] must be a string path"],
+        [{id: ["frameInfo.fileId?"]}, "return_path.id must be a string path"]
+    ])("rejects a nested return path %j, as the frontend does", (returnPath, message) => {
+        expect(() => CHECKER.returnPathEntries(returnPath)).toThrow(message);
+    });
+
+    test("checks a list or dict path without its optional marker, and keeps a plain string path literal", () => {
+        const results = CHECKER.checkManifest(
+            manifest([
+                {kind: "action", path: "appendFile", return_path: ["frameInfo.fileId?"], runtime_types: ["AppStore"]},
+                {kind: "action", path: "appendFile", return_path: {id: "frameInfo.missing?"}, runtime_types: ["AppStore"]},
+                {kind: "action", path: "appendFile", return_path: "frameInfo.fileId?", runtime_types: ["AppStore"]}
+            ]),
+            typeInfo
+        );
+
+        expect(results.map(result => result.found)).toEqual([true, false, false]);
+        expect(results[1]).toMatchObject({missing: "appendFile -> frameInfo.missing"});
+        expect(results[2]).toMatchObject({missing: "appendFile -> frameInfo.fileId?"});
+    });
+
+    test.each([
+        [[""], "return_path[0] must not contain an empty path"],
+        [{id: ""}, "return_path.id must not contain an empty path"],
+        [["?"], "return_path[0] must not contain an empty path"],
+        [{id: "frameInfo.fileId??"}, 'return_path.id may have "?" only once, at the end'],
+        [{id: "frameInfo?.fileId?"}, 'return_path.id may have "?" only once, at the end']
+    ])("rejects the optional marker in %j", (returnPath, message) => {
+        expect(() => CHECKER.returnPathEntries(returnPath)).toThrow(message);
+    });
+
+    test("accepts an optional path that exists on one type of the response, and refuses a required one", () => {
+        const results = CHECKER.checkManifest(
+            manifest([
+                {kind: "action", path: "imageViewConfigStore.getImage", return_path: {id: "store.frameInfo.fileId?"}, runtime_types: ["ImageViewConfigStore"]},
+                {kind: "action", path: "imageViewConfigStore.getImage", return_path: {id: "store.frameInfo.fileId"}, runtime_types: ["ImageViewConfigStore"]},
+                {kind: "action", path: "imageViewConfigStore.getImage", return_path: {id: "store.missing?"}, runtime_types: ["ImageViewConfigStore"]}
+            ]),
+            typeInfo
+        );
+
+        expect(results.map(result => result.found)).toEqual([true, false, false]);
+        expect(results[2]).toMatchObject({missing: "imageViewConfigStore.getImage -> store.missing"});
+    });
+
+    test("checks the paths of the AppStore macro against the AppStore type", () => {
+        const results = CHECKER.checkManifest(
+            manifest([
+                {kind: "parameter", path: "@app", return_path: {fileId: "activeFrame.frameInfo.fileId?", missing: "activeFrame.missing?"}},
+                {kind: "parameter", path: "@app", return_path: "activeFrame"},
+                {kind: "parameter", path: "@app"}
+            ]),
+            typeInfo
+        );
+
+        expect(results[0]).toMatchObject({found: false, missing: "@app -> activeFrame.missing"});
+        expect(results[1]).toMatchObject({found: false, reason: "the AppStore macro needs a list or dict return_path"});
+        expect(results[2]).toMatchObject({found: false, reason: "the AppStore macro needs a list or dict return_path"});
+
+        const [valid] = CHECKER.checkManifest(manifest([{kind: "parameter", path: "@app", return_path: {fileId: "activeFrame.frameInfo.fileId?"}}]), typeInfo);
+        expect(valid.found).toBe(true);
     });
 
     test("runs successfully as a CLI", () => {
