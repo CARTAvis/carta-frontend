@@ -6,8 +6,8 @@
  * - AST does not read the CASA dot-separated form, and does not fail on it either. It reads the
  *   leading decimal and stops, so "-021.57.15.4625" comes back as -21.57 -- about two arcminutes
  *   from the truth, with a success status.
- * - The wrapper's `unformat` discards astUnformat's character count, which is the only signal that
- *   separates a full read from a partial one, so trailing garbage is accepted silently too.
+ * - The wrapper's `unformat` fails only when astUnformat reads no characters at all. A partial read
+ *   is still a success, so trailing garbage is accepted silently too.
  *
  * If either of those is ever fixed, the "documents why AST is not the parser" block below starts
  * failing, which is the intended prompt to revisit the decision.
@@ -257,13 +257,31 @@ describe("documents why AST is not the parser", () => {
         expect(parseCoordinateValue("6::2.5", {kind: "sexagesimal", fieldUnit: "degree", source: "units"})).toBeNaN();
     });
 
-    test("AST reports success for a string it did not read at all", () => {
-        // astUnformat leaves the output untouched and sets no error status; only the character
-        // count it returns -- which the wrapper drops -- would reveal that nothing was read.
-        AST.HEAPF64[valuePointer / 8] = SENTINEL;
-        expect(AST.unformat(frameSet, RA_AXIS, "banana", valuePointer)).toBe(0);
-        expect(AST.HEAPF64[valuePointer / 8]).toBe(SENTINEL);
+    test("the wrapper fails for a string AST did not read at all", () => {
+        // astUnformat leaves the output untouched and sets no error status. The wrapper fails because it
+        // read no characters, so that the caller does not read the value of an earlier conversion.
+        for (const text of ["banana", ""]) {
+            AST.HEAPF64[valuePointer / 8] = SENTINEL;
+            expect(AST.unformat(frameSet, RA_AXIS, text, valuePointer)).toBe(1);
+            expect(AST.HEAPF64[valuePointer / 8]).toBe(SENTINEL);
+        }
 
         expect(parseCoordinateValue("banana", {kind: "sexagesimal", fieldUnit: "hour", source: "units"})).toBeNaN();
+    });
+
+    test("the wrapper still reads a value with a degree unit after it, as carta-python sends", () => {
+        // carta-python sends a world coordinate such as "22.5deg" without changing it. AST stops at the unit.
+        expect(astUnformat(DEC_AXIS, "22.5deg")).toBeCloseTo(22.5, 9);
+        expect(astUnformat(DEC_AXIS, "22.5 degrees")).toBeCloseTo(22.5, 9);
+    });
+
+    test("getWCSValueFromFormattedString gives NaN for an axis AST cannot read, not the earlier value", () => {
+        const earlier = AST.getWCSValueFromFormattedString(frameSet, {x: "12:30:00", y: "-22:00:00"});
+        expect(Number.isFinite(earlier.x) && Number.isFinite(earlier.y)).toBe(true);
+
+        const value = AST.getWCSValueFromFormattedString(frameSet, {x: "junk", y: "-22:00:00"});
+        expect(value.x).toBeNaN();
+        expect(value.y).toBeCloseTo(earlier.y, 12);
+        expect(AST.getWCSValueFromFormattedString(frameSet, {x: "", y: ""})).toEqual({x: NaN, y: NaN});
     });
 });
