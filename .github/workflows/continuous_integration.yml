@@ -91,7 +91,8 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: CARTAvis/carta-python
-          ref: dev
+          # TEMPORARY: test against carta-python #363. Revert to dev before merging.
+          ref: kuanchou/annannulus-enum
           path: carta-python
 
       - name: Check uv and Python 3.11 in the builder image
