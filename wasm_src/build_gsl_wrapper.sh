@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-command -v emcc >/dev/null 2>&1 || { echo "Script requires emcc but it's not installed or in PATH.Aborting." >&2; exit 1; }
+command -v em++ >/dev/null 2>&1 || { echo "Script requires em++ but it's not installed or in PATH.Aborting." >&2; exit 1; }
 cd "${0%/*}"
 cd gsl_wrapper
 mkdir -p build
 printf "Building GSL wrapper..."
 npx tsc -p tsconfig.json
-emcc -o build/gsl_wrapper.js gsl_wrapper.cc --pre-js build/pre.js --post-js build/post.js -I ../../wasm_libs/built/include \
+em++ -o build/gsl_wrapper.js gsl_wrapper.cc --pre-js build/pre.js --post-js build/post.js -I ../../wasm_libs/built/include \
     -L../../wasm_libs/built/lib -lm -lgsl -lm -lgslcblas -g0 -O2 -msimd128 -std=c++11 \
     -s ALLOW_MEMORY_GROWTH=1 \
     -s NO_EXIT_RUNTIME=1 -s EXPORTED_FUNCTIONS='["_filterGaussian", "_malloc", "_free", "_linearRegression"]' \

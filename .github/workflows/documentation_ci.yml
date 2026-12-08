@@ -17,13 +17,17 @@ jobs:
     if: github.event_name == 'merge_group'
     runs-on: [self-hosted, Linux, X64, Docker]
     container:
-      image: carta/frontend-format-check
+      image: node:26-bookworm-slim
     defaults:
       run:
         working-directory: ./docs_website
     steps:
       - uses: actions/checkout@v6
-      - run: prettier --check ./api ./docs ./src sidebars.js ./versioned_docs
+      # Runs the prettier version of docs_website/package-lock.json, so an update needs no new image
+      - name: Check formatting
+        run: |
+          PRETTIER_VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/prettier"].version')
+          npx --yes "prettier@$PRETTIER_VERSION" --check ./api ./docs ./src sidebars.js ./versioned_docs
 
   test-doc:
     name: Test deployment of the documentation website
