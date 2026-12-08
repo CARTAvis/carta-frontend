@@ -1,9 +1,9 @@
-import {afterEach, describe, expect, rs, test} from "@rstest/core";
+import {afterEach, beforeEach, describe, expect, rs, test} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
 import {PreferenceKeys} from "enums/preference";
-import {DEFAULT_STATS_DISPLAY_TYPES, QUANTILE_STATISTICS_TYPES} from "models/StatisticsDefinition/StatisticsDefinition";
+import {DEFAULT_STATS_DISPLAY_TYPES, EXTRA_STATISTICS_TYPES} from "models/StatisticsDefinition/StatisticsDefinition";
 import {ApiService} from "services";
 import {AppStore, PreferenceStore} from "stores";
 
@@ -25,7 +25,7 @@ describe("StatsWidgetStore requirements", () => {
         rs.restoreAllMocks();
     });
 
-    test.each(QUANTILE_STATISTICS_TYPES)("adds and drops only the enabled quantile %s", type => {
+    test.each(EXTRA_STATISTICS_TYPES)("adds and drops only the enabled extra statistic %s", type => {
         const widgets = new Map([["a", widget]]);
         const original = StatsWidgetStore.calculateRequirementsMap(widgets);
         expect(original.get(0)?.get(-1)?.statsConfigs?.[0].statsTypes).toEqual(standardTypes);
@@ -55,5 +55,26 @@ describe("StatsWidgetStore requirements", () => {
         expect(requirements[0].statsTypes).toContain(CARTA.StatsType.NumPixels);
         expect(requirements[1].statsTypes).toEqual(requirements[0].statsTypes);
         expect(requirements[1].statsTypes).not.toBe(requirements[0].statsTypes);
+    });
+
+    test("compares statistic enums numerically without mutating either requirement", () => {
+        const original = new CARTA.SetStatsRequirements({
+            fileId: 0,
+            regionId: -1,
+            statsConfigs: [{coordinate: "z", statsTypes: [CARTA.StatsType.Median, CARTA.StatsType.Mean]}]
+        });
+        const updated = new CARTA.SetStatsRequirements({
+            fileId: 0,
+            regionId: -1,
+            statsConfigs: [{coordinate: "z", statsTypes: [CARTA.StatsType.Mean, CARTA.StatsType.Median]}]
+        });
+        const originalStats = [...original.statsConfigs[0].statsTypes];
+        const updatedStats = [...updated.statsConfigs[0].statsTypes];
+
+        const diff = StatsWidgetStore.diffStatsRequirements(new Map([[0, new Map([[-1, original]])]]), new Map([[0, new Map([[-1, updated]])]]));
+
+        expect(diff).toEqual([]);
+        expect(original.statsConfigs[0].statsTypes).toEqual(originalStats);
+        expect(updated.statsConfigs[0].statsTypes).toEqual(updatedStats);
     });
 });

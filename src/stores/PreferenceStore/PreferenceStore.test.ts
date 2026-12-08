@@ -68,4 +68,18 @@ describe("PreferenceStore statistics", () => {
         runInAction(() => preferenceStore.preferences.set(PreferenceKeys.STATISTICS, selection));
         expect(preferenceStore.statistics).toEqual(Array.from(new Set([...DEFAULT_STATS_DISPLAY_TYPES, ...selection])));
     });
+
+    test("ignores toggling standard or unknown statistics", () => {
+        const save = rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+        preferenceStore.toggleStatistic(CARTA.StatsType.Mean);
+        preferenceStore.toggleStatistic(NUM_BEAMS_STATS_TYPE);
+        preferenceStore.toggleStatistic(999 as CARTA.StatsType);
+        expect(save).not.toHaveBeenCalled();
+        expect(preferenceStore.statistics).toEqual(DEFAULT_STATS_DISPLAY_TYPES);
+    });
+
+    test("orders saved extra statistics consistently", () => {
+        runInAction(() => preferenceStore.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.MedAbsDevMed, CARTA.StatsType.Q3, CARTA.StatsType.Median]));
+        expect(preferenceStore.statistics).toEqual([...DEFAULT_STATS_DISPLAY_TYPES, CARTA.StatsType.Median, CARTA.StatsType.Q3, CARTA.StatsType.MedAbsDevMed]);
+    });
 });

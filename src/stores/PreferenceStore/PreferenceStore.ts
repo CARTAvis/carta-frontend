@@ -698,26 +698,39 @@ export class PreferenceStore {
 
     @computed get statistics(): StatsDisplayType[] {
         const statistics = this.preferences.get(PreferenceKeys.STATISTICS);
-        return Array.isArray(statistics) ? Array.from(new Set([...DEFAULT_STATS_DISPLAY_TYPES, ...statistics.filter(type => STATISTICS_NAME_MAP.has(type))])) : DEFAULTS.STATISTICS.statistics;
+        if (!Array.isArray(statistics)) {
+            return DEFAULTS.STATISTICS.statistics;
+        }
+        const selected = new Set(statistics);
+        return Array.from(STATISTICS_NAME_MAP.keys()).filter(type => !EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType) || selected.has(type));
     }
 
     @action toggleStatistic = (type: StatsDisplayType) => {
-        const isSelected = this.statistics.includes(type);
-        const statistics = Array.from(STATISTICS_NAME_MAP.keys()).filter(item => (item === type ? !isSelected : this.statistics.includes(item)));
+        if (!EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType)) {
+            return;
+        }
+        const selected = new Set(this.statistics);
+        const isSelected = selected.has(type);
+        const statistics = Array.from(STATISTICS_NAME_MAP.keys()).filter(item => (item === type ? !isSelected : selected.has(item)));
         this.setPreference(PreferenceKeys.STATISTICS, statistics);
     };
 
     @computed get isSelectingAllExtraStatistics(): boolean {
-        return EXTRA_STATISTICS_TYPES.every(type => this.statistics.includes(type));
+        const selected = new Set(this.statistics);
+        return EXTRA_STATISTICS_TYPES.every(type => selected.has(type));
     }
 
     @computed get isSelectingIndeterminateExtraStatistics(): boolean {
-        return !this.isSelectingAllExtraStatistics && EXTRA_STATISTICS_TYPES.some(type => this.statistics.includes(type));
+        const selected = new Set(this.statistics);
+        return EXTRA_STATISTICS_TYPES.some(type => selected.has(type)) && !EXTRA_STATISTICS_TYPES.every(type => selected.has(type));
     }
 
     @action toggleAllExtraStatistics = () => {
-        const statistics = this.statistics.filter(type => !EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType));
-        this.setPreference(PreferenceKeys.STATISTICS, this.isSelectingAllExtraStatistics ? statistics : [...statistics, ...EXTRA_STATISTICS_TYPES]);
+        const current = this.statistics;
+        const selected = new Set(current);
+        const isSelectingAll = EXTRA_STATISTICS_TYPES.every(type => selected.has(type));
+        const statistics = current.filter(type => !EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType));
+        this.setPreference(PreferenceKeys.STATISTICS, isSelectingAll ? statistics : [...statistics, ...EXTRA_STATISTICS_TYPES]);
     };
 
     // getters for telemetry

@@ -163,6 +163,40 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         expect(SpectralProfileWidgetStore.diffSpectralRequirements(original, updated)[0]?.spectralProfiles?.[0].statsTypes).toEqual([CARTA.StatsType.Mean]);
     });
 
+    test("keeps remaining selected statistics and their colors when one extra statistic is disabled", () => {
+        const {widgetStore} = createWidgetStore(false);
+        const selection = widgetStore.profileSelectionStore;
+        runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median]));
+        selection.setActiveProfileCategory(MultiProfileCategory.STATISTIC);
+        selection.selectStatMultiMode(CARTA.StatsType.Median);
+        expect(selection.selectedStatsTypes).toEqual([CARTA.StatsType.Mean, CARTA.StatsType.Median]);
+        const meanColor = widgetStore.getProfileColor(CARTA.StatsType.Mean);
+        expect(meanColor).toBeDefined();
+        expect(widgetStore.getProfileColor(CARTA.StatsType.Median)).toBeDefined();
+
+        runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.STATISTICS));
+
+        expect(selection.selectedStatsTypes).toEqual([CARTA.StatsType.Mean]);
+        expect(widgetStore.getProfileColor(CARTA.StatsType.Mean)).toBe(meanColor);
+        expect(widgetStore.getProfileColor(CARTA.StatsType.Median)).toBeUndefined();
+    });
+
+    test("preserves non-statistic profile colors when disabling an extra statistic with the same numeric key", () => {
+        const collidingId = CARTA.StatsType.Median as number;
+        const {widgetStore} = createWidgetStore(false, {isClosedRegion: true, nameString: `Region ${collidingId}`});
+        const selection = widgetStore.profileSelectionStore;
+        runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median]));
+        selection.selectStatSingleMode(CARTA.StatsType.Median);
+        selection.setActiveProfileCategory(MultiProfileCategory.REGION);
+        selection.selectRegionMultiMode(collidingId);
+        widgetStore.setProfileColor(collidingId, "#00ff00");
+
+        runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.STATISTICS));
+
+        expect(selection.selectedStatsTypes).toEqual([CARTA.StatsType.Mean]);
+        expect(widgetStore.getProfileColor(collidingId)).toBe("#00ff00");
+    });
+
     test("keeps every moment available and selected on a linear spectral axis", () => {
         const {widgetStore} = createWidgetStore(false);
         widgetStore.selectMoment(CARTA.Moment.MEDIAN_COORDINATE);
