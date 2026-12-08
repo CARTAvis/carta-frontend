@@ -70,7 +70,7 @@ class ProfileSelectionButtonComponent extends React.Component<ProfileSelectionBu
                                     key={item.value}
                                     text={
                                         item.disabled && this.props.categoryName === MultiProfileCategory.STATISTIC ? (
-                                            <Tooltip content="Enable this quantity in Preferences → Statistics." placement="right" fill>
+                                            <Tooltip className="disabled-statistic-tooltip" content="Enable this quantity in Preferences → Statistics." placement="right" fill>
                                                 {item.label}
                                             </Tooltip>
                                         ) : item.active ? (
