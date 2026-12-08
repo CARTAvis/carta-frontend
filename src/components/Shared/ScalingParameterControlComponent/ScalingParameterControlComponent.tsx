@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import {Button, Slider} from "@blueprintjs/core";
 import classNames from "classnames";
 
