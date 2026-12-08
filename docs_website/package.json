@@ -96,7 +96,7 @@
     },
     "devDependencies": {
         "eslint-plugin-simple-import-sort": "^13.0.0",
-        "prettier": "^3.9.10"
+        "prettier": "^3.10.2"
     },
     "overrides": {
         "postcss-selector-parser": "^7.1.6",

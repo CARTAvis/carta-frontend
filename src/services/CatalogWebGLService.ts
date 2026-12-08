@@ -38,6 +38,7 @@ interface ShaderUniforms {
     SizeMinorMapEnabled: WebGLUniformLocation | null;
     AreaModeMinor: WebGLUniformLocation | null;
     IsImagePixelSize: WebGLUniformLocation | null;
+    IsAngularSizeMode: WebGLUniformLocation | null;
     // color map
     CmapEnabled: WebGLUniformLocation | null;
     CmapTexture: WebGLUniformLocation | null;
@@ -145,6 +146,34 @@ export class CatalogWebGLService {
         return this.noSelectedSourceTexture;
     }
 
+    public clearDataTexture = (fileId: number, textureType: CatalogTextureType) => {
+        if (!this.gl) {
+            return;
+        }
+        switch (textureType) {
+            case CatalogTextureType.Position:
+                this.positionTextures.delete(fileId);
+                break;
+            case CatalogTextureType.Size:
+                this.sizeTextures.delete(fileId);
+                break;
+            case CatalogTextureType.Color:
+                this.colorTextures.delete(fileId);
+                break;
+            case CatalogTextureType.Orientation:
+                this.orientationTextures.delete(fileId);
+                break;
+            case CatalogTextureType.SelectedSource:
+                this.selectedSourceTextures.delete(fileId);
+                break;
+            case CatalogTextureType.SizeMinor:
+                this.sizeMinorTextures.delete(fileId);
+                break;
+            default:
+                break;
+        }
+    };
+
     public getDataTexture = (fileId: number, textureType: CatalogTextureType): WebGLTexture | null | undefined => {
         switch (textureType) {
             case CatalogTextureType.Position:
@@ -197,6 +226,7 @@ export class CatalogWebGLService {
                 SizeMajorMapEnabled: this.gl.getUniformLocation(shaderProgram, "uSizeMajorMapEnabled"),
                 SizeMinorMapEnabled: this.gl.getUniformLocation(shaderProgram, "uSizeMinorMapEnabled"),
                 IsImagePixelSize: this.gl.getUniformLocation(shaderProgram, "uIsImagePixelSize"),
+                IsAngularSizeMode: this.gl.getUniformLocation(shaderProgram, "uIsAngularSizeMode"),
                 OmapEnabled: this.gl.getUniformLocation(shaderProgram, "uOmapEnabled"),
                 CmapEnabled: this.gl.getUniformLocation(shaderProgram, "uCmapEnabled"),
                 RotationAngle: this.gl.getUniformLocation(shaderProgram, "uRotationAngle"),
