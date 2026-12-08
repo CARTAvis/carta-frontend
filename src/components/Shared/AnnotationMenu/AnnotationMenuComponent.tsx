@@ -1,4 +1,3 @@
-import * as React from "react";
 import {type IconName, MenuItem} from "@blueprintjs/core";
 import {type CARTA} from "carta-protobuf";
 
