@@ -1,4 +1,3 @@
-import * as React from "react";
 import {Button, ButtonGroup, Icon, Intent, MenuItem} from "@blueprintjs/core";
 import {Select} from "@blueprintjs/select";
 import {observer} from "mobx-react";

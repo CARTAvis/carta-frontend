@@ -229,22 +229,21 @@ export class SpatialProfileWidgetStore
     }
 
     private static getSpatialConfig(frame: FrameStore, coordinate: string, region: RegionStore, lineRegionSampleWidth: number): CARTA.SetSpatialRequirements.SpatialConfig.$Properties {
-        if (frame.isCursorMoving && !AppStore.Instance.isCursorFrozen && region?.regionId === RegionId.CURSOR) {
-            if (coordinate.includes("x")) {
-                return {
-                    coordinate,
-                    mip: clamp(frame.requiredFrameView.mip, 1, frame.maxMip),
-                    start: Math.floor(clamp(frame.requiredFrameView.xMin, 0, frame.frameInfo.fileInfoExtended.width)),
-                    end: Math.ceil(clamp(frame.requiredFrameView.xMax, 0, frame.frameInfo.fileInfoExtended.width))
-                };
-            } else {
-                return {
-                    coordinate,
-                    mip: clamp(frame.requiredFrameView.mip, 1, frame.maxMip),
-                    start: Math.floor(clamp(frame.requiredFrameView.yMin, 0, frame.frameInfo.fileInfoExtended.height)),
-                    end: Math.ceil(clamp(frame.requiredFrameView.yMax, 0, frame.frameInfo.fileInfoExtended.height))
-                };
-            }
+        // Spatially matched images share the cursor. setCursorPosition always flags the spatial reference as moving,
+        // so treat a secondary image as moving when its reference is moving.
+        const isCursorMoving = frame.isCursorMoving || !!frame.spatialReference?.isCursorMoving;
+        if (isCursorMoving && !AppStore.Instance.isCursorFrozen && region?.regionId === RegionId.CURSOR) {
+            const view = frame.requiredFrameView;
+            const isX = coordinate.includes("x");
+            const min = isX ? view.xMin : view.yMin;
+            const max = isX ? view.xMax : view.yMax;
+            const size = isX ? frame.frameInfo.fileInfoExtended.width : frame.frameInfo.fileInfoExtended.height;
+            return {
+                coordinate,
+                mip: clamp(view.mip, 1, frame.maxMip),
+                start: Math.floor(clamp(min, 0, size)),
+                end: Math.ceil(clamp(max, 0, size))
+            };
         } else {
             return {
                 coordinate,

@@ -1,6 +1,7 @@
 import {type MockInstance, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {reaction} from "mobx";
+import type {Point2D} from "models";
 
 import {RegionOpacity} from "enums";
 
@@ -347,6 +348,22 @@ describe("RegionSetStore multi-selection behavior", () => {
         regionSet.setEditableRegionsOpacity(RegionOpacity.Visible);
         expect(first.isLocked).toBe(false);
         expect(second.isLocked).toBe(true);
+    });
+
+    test("addRegionAsync refuses a point that is not finite, and adds no region", async () => {
+        const {regionSet} = MakeRegionSet();
+        const regionCount = regionSet.regions.length;
+        const nullPoint = {x: null, y: null} as unknown as Point2D;
+
+        await expect(regionSet.addRegionAsync(CARTA.RegionType.POINT, [nullPoint])).rejects.toThrow("not finite");
+        await expect(
+            regionSet.addRegionAsync(CARTA.RegionType.RECTANGLE, [
+                {x: 10, y: -Number.MAX_VALUE},
+                {x: 4, y: 4}
+            ])
+        ).rejects.toThrow("not finite");
+        expect(regionSet.regions).toHaveLength(regionCount);
+        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
     });
 
     test("bulk locking skips hidden regions", () => {

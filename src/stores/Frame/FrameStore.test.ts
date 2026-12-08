@@ -4,6 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
 import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
+import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
 import {TileService} from "../../services";
 import {AppStore, type FrameInfo, FrameStore, PreferenceStore} from "../index";
@@ -1406,5 +1407,221 @@ describe("FrameStore WCS header cards", () => {
         expect(cards.length).toBeGreaterThan(0);
         expect(cards.filter(card => /^\s*=/.test(card))).toEqual([]);
         expect(cards.every(card => /^[A-Z0-9_-][A-Z0-9_ -]{7}=/.test(card))).toBe(true);
+    });
+});
+
+describe("FrameStore conversions between image and world coordinates", () => {
+    const badPixel = {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE};
+
+    // The constructor calls AST too, so the AST mocks are cleared after it
+    const frameWithWcs = () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        (frame as unknown as {wcsInfoForTransformation: unknown}).wcsInfoForTransformation = {};
+        rs.clearAllMocks();
+        return frame;
+    };
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        // Earlier tests make AST.copy return a WCS, and restoring their spies keeps it, because AST.copy is a module mock
+        (AST.copy as Mock).mockReset();
+    });
+
+    test("getImagePosFromWCS keeps one position for each input, in order", () => {
+        const frame = frameWithWcs();
+        (AST.transformPoint as Mock).mockReturnValueOnce({x: 1, y: 2}).mockReturnValueOnce(badPixel).mockReturnValueOnce({x: 3, y: 4});
+
+        const positions = frame.getImagePosFromWCS([
+            {x: "1", y: "1"},
+            {x: "89", y: "22"},
+            {x: "2", y: "2"}
+        ]);
+
+        expect(positions).toEqual([
+            {x: 1, y: 2},
+            {x: NaN, y: NaN},
+            {x: 3, y: 4}
+        ]);
+    });
+
+    test("getWCSFromImagePos keeps one position for each input, in order", () => {
+        const frame = frameWithWcs();
+        (AST.getFormattedCoordinates as Mock).mockReturnValueOnce({x: "10", y: "20"}).mockReturnValueOnce({x: "<bad>", y: "<bad>"}).mockReturnValueOnce({x: "", y: ""}).mockReturnValueOnce({x: "30", y: "40"});
+
+        const positions = frame.getWCSFromImagePos([
+            {x: 1, y: 1},
+            {x: 2, y: 2},
+            {x: 3, y: 3},
+            {x: 4, y: 4}
+        ]);
+
+        expect(positions).toEqual([
+            {x: "10", y: "20"},
+            {x: null, y: null},
+            {x: null, y: null},
+            {x: "30", y: "40"}
+        ]);
+    });
+
+    test("getWCSFromImagePos refuses a pixel that is not finite without asking AST", () => {
+        // A scripting client sends null for a position that getImagePosFromWCS could not convert
+        const positions = frameWithWcs().getWCSFromImagePos([{x: NaN, y: 1}, {x: 1, y: Infinity}, {x: null, y: null} as unknown as Point2D]);
+
+        expect(positions).toEqual([
+            {x: null, y: null},
+            {x: null, y: null},
+            {x: null, y: null}
+        ]);
+        expect(AST.getFormattedCoordinates).not.toHaveBeenCalled();
+    });
+
+    test("getWCSFromImagePos refuses a finite pixel whose world coordinate overflows", () => {
+        // With CDELT1 = 10, a pixel at x = 1e308 overflows, and AST formats the world coordinate as "INF"
+        const frame = frameWithWcs();
+        (AST.transformPoint as Mock).mockReturnValueOnce({x: Infinity, y: 0}).mockReturnValueOnce({x: 1, y: 2});
+        (AST.normalizeCoordinates as Mock).mockImplementation((_frame: unknown, x: number, y: number) => ({x, y}));
+        (AST.getFormattedCoordinates as Mock).mockImplementation((_frame: unknown, x: number) => (x === Infinity ? {x: "INF", y: "0"} : {x: "10", y: "20"}));
+        try {
+            const positions = frame.getWCSFromImagePos([
+                {x: 1e308, y: 50},
+                {x: 1, y: 1}
+            ]);
+
+            expect(positions).toEqual([
+                {x: null, y: null},
+                {x: "10", y: "20"}
+            ]);
+        } finally {
+            (AST.normalizeCoordinates as Mock).mockImplementation(() => ({x: 0, y: 0}));
+            (AST.getFormattedCoordinates as Mock).mockImplementation(() => ({x: "0", y: "0"}));
+        }
+    });
+
+    test("gives a failed position for each input when the image has no WCS", () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+
+        expect(frame.getImagePosFromWCS([{x: "1", y: "1"}])).toEqual([{x: NaN, y: NaN}]);
+        expect(frame.getWCSFromImagePos([{x: 1, y: 1}])).toEqual([{x: null, y: null}]);
+    });
+
+    test("setCenter and setOffsetCenter refuse the null and bad values that a script can send", () => {
+        const frame = frameWithWcs();
+        frame.setCenter(5, 6);
+        frame.setOffsetCenter(7, 8);
+
+        for (const value of [null, -Number.MAX_VALUE, NaN]) {
+            expect(frame.setCenter(value as unknown as number, 1)).toBe(false);
+            expect(frame.setOffsetCenter(1, value as unknown as number)).toBe(false);
+        }
+        expect(frame.center).toEqual({x: 5, y: 6});
+        expect(frame.offsetCenter).toEqual({x: 7, y: 8});
+    });
+
+    test("getImagePosFromWCS gives a failed position for a null point, without stopping the other points", () => {
+        const frame = frameWithWcs();
+        (AST.getWCSValueFromFormattedString as Mock).mockReturnValueOnce({x: 1.5, y: 0.4});
+        (AST.transformPoint as Mock).mockReturnValueOnce({x: 3, y: 4});
+
+        const positions = frame.getImagePosFromWCS([null, {x: null, y: null}, {x: "1", y: "1"}] as unknown as WCSPoint2D[]);
+
+        expect(positions).toEqual([
+            {x: NaN, y: NaN},
+            {x: NaN, y: NaN},
+            {x: 3, y: 4}
+        ]);
+    });
+
+    test("setCenterWcs and setOffsetCenterWcs refuse a world coordinate outside the projection", () => {
+        const numbers = AppStore.Instance.overlaySettings.numbers;
+        numbers.setValidWcs(true);
+        numbers.setCustomFormat(true);
+        numbers.setFormatX(NumberFormatType.Degrees);
+        numbers.setFormatY(NumberFormatType.Degrees);
+        try {
+            const frame = frameWithWcs();
+            frame.setCenter(5, 6);
+            frame.setOffsetCenter(7, 8);
+
+            (AST.transformPoint as Mock).mockReturnValue(badPixel);
+            expect(frame.setCenterWcs("89", "22")).toBe(false);
+            expect(frame.setOffsetCenterWcs("89", "22")).toBe(false);
+            expect(frame.center).toEqual({x: 5, y: 6});
+            expect(frame.offsetCenter).toEqual({x: 7, y: 8});
+
+            (AST.transformPoint as Mock).mockReturnValue({x: 1, y: 2});
+            expect(frame.setCenterWcs("10", "20")).toBe(true);
+            expect(frame.center).toEqual({x: 1, y: 2});
+            expect(frame.setOffsetCenterWcs("10", "20")).toBe(true);
+            expect(frame.offsetCenter).toEqual({x: 1, y: 2});
+        } finally {
+            numbers.setFormatX(NumberFormatType.Degrees);
+            numbers.setFormatY(NumberFormatType.Degrees);
+            numbers.setCustomFormat(false);
+            numbers.setValidWcs(false);
+        }
+    });
+});
+
+describe("FrameStore overlay preference sync", () => {
+    test.each(["append", "replace"])("keeps toolbar-hidden labels hidden on %s", operation => {
+        const {imageViewConfigStore, overlaySettings} = AppStore.Instance;
+        const {title, labels, numbers} = overlaySettings;
+        const previousVisibility = {title: title.isVisible, labels: labels.isVisible, numbers: numbers.isVisible};
+        const firstFrame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        const secondFileId = 1;
+        imageViewConfigStore.addFrame(firstFrame);
+
+        try {
+            expect(PreferenceStore.Instance.isAstLabelsVisible).toBe(true);
+            title.setVisible(false);
+            labels.setVisible(true);
+            numbers.setVisible(true);
+            overlaySettings.toggleLabels();
+            expect(labels.isShown).toBe(false);
+
+            if (operation === "replace") {
+                imageViewConfigStore.removeFrame(firstFrame.frameInfo.fileId);
+            }
+            imageViewConfigStore.addFrame(new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: secondFileId}));
+
+            expect(labels.isShown).toBe(false);
+            expect(numbers.isShown).toBe(false);
+            expect(overlaySettings.isLabelsHidden).toBe(true);
+
+            overlaySettings.toggleLabels();
+            expect(labels.isShown).toBe(true);
+            expect(numbers.isShown).toBe(true);
+        } finally {
+            imageViewConfigStore.removeFrame(secondFileId);
+            imageViewConfigStore.removeFrame(firstFrame.frameInfo.fileId);
+            title.setVisible(previousVisibility.title);
+            labels.setVisible(previousVisibility.labels);
+            numbers.setVisible(previousVisibility.numbers);
+        }
+    });
+
+    test("applies a changed label preference when the next frame is created", () => {
+        const {imageViewConfigStore, overlaySettings} = AppStore.Instance;
+        const {labels} = overlaySettings;
+        const isLabelsVisibleBefore = labels.isVisible;
+        const firstFrame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        const secondFileId = 1;
+        imageViewConfigStore.addFrame(firstFrame);
+
+        try {
+            expect(labels.isShown).toBe(true);
+            runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, false));
+
+            expect(labels.isShown).toBe(true);
+
+            imageViewConfigStore.addFrame(new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: secondFileId}));
+
+            expect(labels.isShown).toBe(false);
+        } finally {
+            runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE));
+            imageViewConfigStore.removeFrame(secondFileId);
+            imageViewConfigStore.removeFrame(firstFrame.frameInfo.fileId);
+            labels.setVisible(isLabelsVisibleBefore);
+        }
     });
 });

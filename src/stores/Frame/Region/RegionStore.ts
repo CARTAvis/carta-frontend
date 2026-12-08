@@ -539,6 +539,10 @@ export class RegionStore {
     };
 
     @action setCenter = (p: Point2D, shouldSkipUpdate = false) => {
+        // A line computes its end points from the center, and null + 1 is 1, so a bad center is refused first
+        if (isAstBadPoint(p)) {
+            return;
+        }
         if (this.isLineLikeRegion) {
             const rotation = (this.rotation * Math.PI) / 180.0;
             // the rotation angle is defined to be 0 at North (mostly in +y axis) and increases counter-clockwisely. This is
@@ -576,6 +580,9 @@ export class RegionStore {
      * @param shouldSkipUpdate - Whether to update the changes with the backend.
      */
     @action setSize = (p: Point2D, shouldSkipUpdate = false) => {
+        if (isAstBadPoint(p)) {
+            return;
+        }
         if (this.isLineLikeRegion) {
             const rotation = (this.rotation * Math.PI) / 180.0;
             const x = Math.abs(p.x);
