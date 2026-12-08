@@ -583,8 +583,13 @@ export class RegionSetStore {
      * @param rotation - Rotation angle of the region in degrees. Only applicable for rectangles, ellipses, and text annotations.
      * @param regionName - Optional name for the region. If it is not provided or is an empty string, a default name will be applied.
      * @returns A promise that resolves to the RegionStore object representing the added region.
+     * @throws An error when a point is not finite, such as the null point that a scripting client sends for a world
+     * coordinate outside the image projection. No region is added then.
      */
     addRegionAsync = async (regionType: CARTA.RegionType, points: Point2D[], rotation: number = 0, regionName: string = ""): Promise<RegionStore> => {
+        if (points.some(point => isAstBadPoint(point))) {
+            throw new Error("Cannot add a region with a point that is not finite, such as a world coordinate outside the image projection");
+        }
         const tempRegionId = this.getTempRegionId();
         const region = this.initRegion(points, rotation, regionType, tempRegionId, regionName);
         this.regions.push(region);

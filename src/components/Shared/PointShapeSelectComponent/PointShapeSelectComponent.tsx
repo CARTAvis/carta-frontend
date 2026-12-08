@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import {Button, Classes, Icon, MenuItem, PopoverPosition} from "@blueprintjs/core";
 import {type ItemRendererProps, Select} from "@blueprintjs/select";
 import {CARTA} from "carta-protobuf";
