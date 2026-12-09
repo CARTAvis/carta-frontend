@@ -347,6 +347,12 @@ export class TileService {
         this.clearRequestQueue(fileId);
     }
 
+    /** Stops the backend stream of every file with channel-map requests, then clears all request queues. */
+    cancelAllChannelMapRequests() {
+        Array.from(this.channelMapRequestedChannels.keys()).forEach(fileId => this.cancelChannelMapRequests(fileId));
+        this.cancelChannelMapRequests();
+    }
+
     requestChannelMapTiles(tiles: TileCoordinate[], frame: FrameStore, focusPoint: Point2D, compressionQuality: number, requestedChannels: number[], isPolarizationChanged: boolean = false) {
         if (!frame) {
             return;
