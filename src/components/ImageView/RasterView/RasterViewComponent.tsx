@@ -179,25 +179,30 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         ctx.globalCompositeOperation = image?.type === ImageType.COLOR_BLENDING ? "lighter" : "source-over";
 
         const frames = this.props.image?.type === ImageType.COLOR_BLENDING ? this.props.image?.store?.frames : [this.props.image?.store];
+        const isColorBlending = image?.type === ImageType.COLOR_BLENDING;
         frames.forEach((frame, index) => {
-            if (frame && (image?.type !== ImageType.COLOR_BLENDING || frame.renderConfig.isVisible)) {
+            if (frame && (!isColorBlending || frame.renderConfig.isVisible)) {
                 const histStokesIndex = frame.renderConfig.stokesIndex;
                 const histChannel = frame.renderConfig.histChannel;
-                if (
+                const isRendered =
                     (frame.renderConfig.isUsingCubeHistogram || frame.channel === histChannel || frame.isPreview || AppStore.Instance.channelMapStore.isChannelMapEnabled) &&
-                    (frame.stokes === histStokesIndex || frame.polarizations.indexOf(frame.stokes) === histStokesIndex)
-                ) {
+                    (frame.stokes === histStokesIndex || frame.polarizations.indexOf(frame.stokes) === histStokesIndex);
+                if (isRendered) {
                     this.updateUniforms(frame, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), this.props.pixelHighlightValue);
                     if (channel) {
                         this.renderMultipleCanvas(frame, AppStore.Instance.channelMapStore.getChannelsForFrame(frame));
                     } else {
                         this.renderCanvas(frame, xOffset, yOffset, renderWidth, renderHeight, frame.channel);
                     }
-                    if (image?.type === ImageType.COLOR_BLENDING) {
-                        ctx.globalAlpha = image.store.alpha[index];
-                    }
-                    ctx.drawImage(this.gl.canvas, column * w, row * h, w, h, 0, 0, w, h);
                 }
+                // A single frame keeps its previous image while its new tiles load; a blend layer is drawn only when rendered
+                if (isColorBlending) {
+                    if (!isRendered) {
+                        return;
+                    }
+                    ctx.globalAlpha = image.store.alpha[index];
+                }
+                ctx.drawImage(this.gl.canvas, column * w, row * h, w, h, 0, 0, w, h);
             }
         });
         ctx.globalAlpha = 1;

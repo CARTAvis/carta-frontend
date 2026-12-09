@@ -155,11 +155,19 @@ export class ChannelMapStore {
         if (!isEnabled) {
             this.throttledRequestChannels.cancel();
             this.debouncedSetActiveChannel.cancel();
+            // Only images that were shown in the channel map need single-channel tiles again
+            const requestedFrames = AppStore.Instance.imageViewConfigStore.visibleFrames.filter(frame => this.requestedFileIds.has(frame.frameInfo.fileId));
+            const visibleFileIds = new Set(requestedFrames.map(frame => frame.frameInfo.fileId));
+            // Stop the backend stream of a file that left the view, such as a layer removed within the request throttle
+            this.requestedFileIds.forEach(fileId => {
+                if (!isDisablingChannelMap || !visibleFileIds.has(fileId)) {
+                    TileService.Instance.cancelChannelMapRequests(fileId);
+                }
+            });
             TileService.Instance.cancelChannelMapRequests();
             this.requestedFileIds.clear();
             if (isDisablingChannelMap) {
-                const updates = AppStore.Instance.imageViewConfigStore.visibleFrames.map(frame => ({frame, channel: frame.channel, stokes: frame.stokes}));
-                AppStore.Instance.updateChannels(updates);
+                AppStore.Instance.updateChannels(requestedFrames.map(frame => ({frame, channel: frame.channel, stokes: frame.stokes})));
             }
         }
     };

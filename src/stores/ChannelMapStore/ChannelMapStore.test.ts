@@ -90,6 +90,29 @@ describe("ChannelMapStore", () => {
             store.setChannelMapEnabled(true);
             expect(store.isChannelMapEnabled).toBe(true);
         });
+
+        it("on disabling, re-requests only the channel-map images and stops removed layers", () => {
+            const app = AppStore.Instance as any;
+            const frame = (fileId: number) => ({channel: 2, stokes: 0, frameInfo: {fileId}});
+            const shown = frame(1);
+            const neverInMap = frame(3);
+            runInAction(() => {
+                app.imageViewConfigStore.visibleFrames = [shown, neverInMap];
+            });
+            // File 2 was a blend layer removed before the throttled request ran.
+            (store as any).requestedFileIds = new Set([1, 2]);
+            const cancel = TileService.Instance.cancelChannelMapRequests as any;
+            cancel.mockClear();
+            app.updateChannels.mockClear();
+
+            store.setChannelMapEnabled(false);
+
+            expect(app.updateChannels).toHaveBeenCalledWith([{frame: shown, channel: 2, stokes: 0}]);
+            expect(cancel.mock.calls).toEqual([[2], []]);
+            runInAction(() => {
+                app.imageViewConfigStore.visibleFrames = [];
+            });
+        });
     });
 
     describe("setStartChannel", () => {

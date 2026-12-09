@@ -84,4 +84,27 @@ describe("RasterViewComponent", () => {
         component.updateCanvas();
         expect(compositeStates.at(-1)).toEqual({alpha: 1, operation: "source-over"});
     });
+
+    test("keeps drawing a single frame while its tiles for a new channel load", () => {
+        const context = {clearRect: rs.fn(), globalAlpha: 1, globalCompositeOperation: "source-over", drawImage: rs.fn()};
+        // The histogram still belongs to channel 0 after the frame moved to channel 3.
+        const frame = {channel: 3, stokes: 0, polarizations: [], isPreview: false, renderWidth: 10, renderHeight: 10, renderConfig: {histChannel: 0, isVisible: true, stokesIndex: 0, isUsingCubeHistogram: false}};
+        const component = new RasterViewComponent({image: {type: ImageType.FRAME, store: frame}, column: 0, row: 0, pixelHighlightValue: NaN} as any) as any;
+        component.canvas = {width: 10, height: 10, getContext: () => context};
+        component.gl = {canvas: {height: 10}};
+        component.updateCanvasSize = rs.fn();
+        component.updateUniforms = rs.fn();
+        component.renderCanvas = rs.fn();
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            setCanvasUpdated: rs.fn(),
+            imageViewConfigStore: {numImageColumns: 1, numImageRows: 1},
+            channelMapStore: {isChannelMapEnabled: false},
+            pixelRatio: 1
+        } as any);
+
+        component.updateCanvas();
+
+        expect(component.renderCanvas).not.toHaveBeenCalled();
+        expect(context.drawImage).toHaveBeenCalledTimes(1);
+    });
 });
