@@ -40,7 +40,7 @@ import {fireEvent, render, screen} from "@testing-library/react";
 import {CARTA} from "carta-protobuf";
 
 import {CoordinateMode} from "enums";
-import {MIN_EDITED_REGION_DIMENSION} from "utilities";
+import {getPixelValueFromWCS, MIN_EDITED_REGION_DIMENSION} from "utilities";
 
 import {AnnulusRegionForm} from "./AnnulusRegionForm";
 
@@ -142,6 +142,51 @@ describe("AnnulusRegionForm", () => {
         fireEvent.keyDown(innerInput, {key: "Enter"});
 
         expect(props.region.setInnerSize).toHaveBeenCalledWith({x: 0.003, y: 10}, false, "x");
+    });
+
+    test("updates the center and P.A. in image coordinates, and ignores unchanged values", () => {
+        const props = makeProps();
+        render(<AnnulusRegionForm {...props} />);
+
+        const enter = (testId: string, value: string) => {
+            const input = screen.getByTestId(testId) as HTMLInputElement;
+            fireEvent.change(input, {target: {value}});
+            fireEvent.keyDown(input, {key: "Enter"});
+        };
+        enter("annulus-center-x-input", "55");
+        expect(props.region.setCenter).toHaveBeenLastCalledWith({x: 55, y: 60});
+        enter("annulus-center-y-input", "65");
+        expect(props.region.setCenter).toHaveBeenLastCalledWith({x: 50, y: 65});
+        enter("annulus-rotation-input", "30");
+        expect(props.region.setRotation).toHaveBeenCalledWith(30);
+
+        props.region.setCenter.mockClear();
+        props.region.setRotation.mockClear();
+        enter("annulus-center-x-input", "50");
+        enter("annulus-rotation-input", "0");
+        expect(props.region.setCenter).not.toHaveBeenCalled();
+        expect(props.region.setRotation).not.toHaveBeenCalled();
+    });
+
+    test("updates the center in world coordinates through the WCS conversion", () => {
+        rs.mocked(getPixelValueFromWCS).mockReturnValue({x: 51, y: 60});
+        const props = makeProps({region: {coordinate: CoordinateMode.World}});
+        render(<AnnulusRegionForm {...props} />);
+
+        const input = screen.getByTestId("annulus-center-x-input") as HTMLInputElement;
+        fireEvent.change(input, {target: {value: "00:00:01.000"}});
+        fireEvent.keyDown(input, {key: "Enter"});
+
+        expect(getPixelValueFromWCS).toHaveBeenCalledWith(1, {x: "00:00:01.000", y: "+00:00:00.000"});
+        expect(props.region.setCenter).toHaveBeenCalledWith({x: 51, y: 60});
+    });
+
+    test("disables the P.A. input on an image with non-square pixels", () => {
+        const {rerender} = render(<AnnulusRegionForm {...makeProps()} />);
+        expect(screen.getByTestId("annulus-rotation-input")).toBeEnabled();
+
+        rerender(<AnnulusRegionForm {...makeProps({frame: {hasSquarePixels: false}})} />);
+        expect(screen.getByTestId("annulus-rotation-input")).toBeDisabled();
     });
 
     test("updates axes in world coordinates and disables WCS size inputs when WCS size is unavailable", () => {

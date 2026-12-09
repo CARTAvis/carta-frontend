@@ -426,6 +426,27 @@ describe("RegionSetStore multi-selection behavior", () => {
         expect(regionSet.regions.length).toBe(regionCount);
     });
 
+    // A workspace restores each region through addExistingRegion with its saved control points.
+    test.each([CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS])("addExistingRegion restores type %d with its inner axes, rotation and style", regionType => {
+        const {regionSet} = MakeRegionSet();
+        const points = [
+            {x: 45, y: 45},
+            {x: 12, y: 20},
+            {x: 6, y: 10}
+        ];
+
+        const region = regionSet.addExistingRegion(points, 35, regionType, 7, "saved annulus", "#ff00ff", 3, [4], false);
+
+        expect(region.regionType).toBe(regionType);
+        expect(region.regionId).toBe(7);
+        expect(region.controlPoints).toEqual(points);
+        expect(region.center).toEqual(points[0]);
+        expect(region.size).toEqual(points[1]);
+        expect(region.innerSize).toEqual(points[2]);
+        expect(region.rotation).toBe(35);
+        expect(region).toMatchObject({name: "saved annulus", color: "#ff00ff", lineWidth: 3, dashLength: 4});
+    });
+
     test.each(["addAnnulusRegion", "addAnnAnnulusRegion"] as const)("%s starts a temporary region with zero axes for drawing", method => {
         const {regionSet} = MakeRegionSet();
 

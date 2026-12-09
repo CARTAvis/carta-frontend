@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 
 import "stores";
 
-import {getRegionWcsProperties, type RegionWcsContext} from "./region";
+import {getRegionPixelProperties, getRegionWcsProperties, type RegionWcsContext} from "./region";
 
 describe("getRegionWcsProperties", () => {
     const badX = 999;
@@ -86,5 +86,33 @@ describe("getRegionWcsProperties", () => {
         expect(getRegionWcsProperties(CARTA.RegionType.POINT, [{x: NaN, y: 2}], 0, context)).toBeUndefined();
         expect(getRegionWcsProperties(CARTA.RegionType.POINT, [{x: badX, y: 2}], 0, context)).toBeUndefined();
         expect(getRegionWcsProperties(CARTA.RegionType.POINT, [], 0, context)).toBeUndefined();
+    });
+
+    // size.x lies along the rotated image y axis, so at P.A. 0 it takes the y pixel size and at P.A. 90 the x pixel size.
+    test.each([
+        [0, '[7.5000", 10.0000"], [15.0000", 20.0000"], 0.000000deg'],
+        [90, '[5.0000", 15.0000"], [10.0000", 30.0000"], 90.000000deg']
+    ])("formats annulus inner then outer sizes with the pixel size along each axis at P.A. %d", (rotation, sizes) => {
+        const points = [
+            {x: 1, y: 2},
+            {x: 5, y: 10},
+            {x: 2.5, y: 5}
+        ];
+        for (const regionType of [CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS]) {
+            expect(getRegionWcsProperties(regionType, points, rotation, context)).toBe(`annulus(wcs:FK5)[[x1, y2], ${sizes}]`);
+        }
+    });
+});
+
+describe("getRegionPixelProperties", () => {
+    test("formats annulus center, inner and outer sizes, and rotation in pixels", () => {
+        const points = [
+            {x: 1.5, y: 2},
+            {x: 5, y: 10},
+            {x: 2.5, y: 5}
+        ];
+        for (const regionType of [CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS]) {
+            expect(getRegionPixelProperties(regionType, points, 30)).toBe("annulus[[1.500000pix, 2.000000pix], [2.500000pix, 5.000000pix], [5.000000pix, 10.000000pix], 30.000000deg]");
+        }
     });
 });
