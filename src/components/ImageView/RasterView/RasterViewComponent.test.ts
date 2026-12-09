@@ -66,10 +66,13 @@ describe("RasterViewComponent", () => {
             {alpha: 0.75, operation: "lighter"}
         ]);
 
+        // A layer whose Stokes histogram is out of date keeps the previous blend instead of a partial one.
         compositeStates.length = 0;
+        clearRect.mockClear();
         secondFrame.stokes = 1;
         component.updateCanvas();
-        expect(compositeStates).toEqual([{alpha: 0.25, operation: "lighter"}]);
+        expect(clearRect).not.toHaveBeenCalled();
+        expect(compositeStates).toEqual([]);
 
         compositeStates.length = 0;
         secondFrame.stokes = 0;
@@ -106,5 +109,48 @@ describe("RasterViewComponent", () => {
 
         expect(component.renderCanvas).not.toHaveBeenCalled();
         expect(context.drawImage).toHaveBeenCalledTimes(1);
+    });
+
+    test("keeps the previous normal-view blend until every visible layer has its new channel", () => {
+        const context = {clearRect: rs.fn(), globalAlpha: 1, globalCompositeOperation: "source-over", drawImage: rs.fn()};
+        const makeFrame = (histChannel: number) => ({
+            channel: 1,
+            stokes: 0,
+            polarizations: [],
+            isPreview: false,
+            renderWidth: 10,
+            renderHeight: 10,
+            renderConfig: {histChannel, isVisible: true, stokesIndex: 0, isUsingCubeHistogram: false}
+        });
+        const ready = makeFrame(1);
+        const stale = makeFrame(0);
+        const image = {type: ImageType.COLOR_BLENDING, store: {baseFrame: ready, frames: [ready, stale], alpha: [1, 1]}};
+        const component = new RasterViewComponent({image, column: 0, row: 0, pixelHighlightValue: NaN} as any) as any;
+        component.canvas = {width: 10, height: 10, getContext: () => context};
+        component.gl = {canvas: {height: 10}};
+        component.updateCanvasSize = rs.fn();
+        component.updateUniforms = rs.fn();
+        component.renderCanvas = rs.fn();
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            setCanvasUpdated: rs.fn(),
+            imageViewConfigStore: {numImageColumns: 1, numImageRows: 1},
+            channelMapStore: {isChannelMapEnabled: false},
+            pixelRatio: 1
+        } as any);
+
+        component.updateCanvas();
+        expect(context.clearRect).not.toHaveBeenCalled();
+        expect(context.drawImage).not.toHaveBeenCalled();
+
+        // A hidden stale layer does not hold back the blend.
+        stale.renderConfig.isVisible = false;
+        component.updateCanvas();
+        expect(component.renderCanvas).toHaveBeenCalledTimes(1);
+        expect(context.drawImage).toHaveBeenCalledTimes(1);
+
+        stale.renderConfig.isVisible = true;
+        stale.renderConfig.histChannel = 1;
+        component.updateCanvas();
+        expect(context.drawImage).toHaveBeenCalledTimes(3);
     });
 });

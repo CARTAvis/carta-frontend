@@ -6,6 +6,25 @@ import {CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogUpdateMode} f
 import {AppStore, CatalogStore, scaleZoomForImageRatio} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ProtobufProcessing, ScriptingMapKeyCollisionError} from "utilities";
 
+test("resuming a session cancels channel-map tile requests before requesting them again", async () => {
+    const app = AppStore.Instance as any;
+    const calls: string[] = [];
+    const spies = [
+        rs.spyOn(app.tileService, "cancelChannelMapRequests").mockImplementation(() => calls.push("cancel")),
+        rs.spyOn(app.backendService, "resumeSession").mockImplementation(() => {
+            calls.push("resume");
+            return Promise.resolve();
+        }),
+        rs.spyOn(app.channelMapStore, "requestTilesAfterSessionResume").mockImplementation(() => calls.push("request"))
+    ];
+    try {
+        await app["resumeSession"]();
+        expect(calls).toEqual(["cancel", "resume", "request"]);
+    } finally {
+        spies.forEach(spy => spy.mockRestore());
+    }
+});
+
 test("channel-map histograms follow the secondary layer's requested selection", () => {
     const app = AppStore.Instance;
     const frame = {
