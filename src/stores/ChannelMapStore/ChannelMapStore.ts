@@ -113,7 +113,8 @@ export class ChannelMapStore {
     };
 
     private requestChannels = (frame: FrameStore, isPolarizationChanged: boolean = false) => {
-        if (!this.isChannelMapEnabled) {
+        // A throttled request can run after the image is closed; the backend would not answer it
+        if (!this.isChannelMapEnabled || !AppStore.Instance.getFrame(frame.frameInfo.fileId)) {
             return;
         }
         const requestedChannels = Array.from(this.channelsByFile.get(frame.frameInfo.fileId)?.requested ?? []).sort((a, b) => a - b);
@@ -155,19 +156,19 @@ export class ChannelMapStore {
         if (!isEnabled) {
             this.throttledRequestChannels.cancel();
             this.debouncedSetActiveChannel.cancel();
-            // Only images that were shown in the channel map need single-channel tiles again
-            const requestedFrames = AppStore.Instance.imageViewConfigStore.visibleFrames.filter(frame => this.requestedFileIds.has(frame.frameInfo.fileId));
-            const visibleFileIds = new Set(requestedFrames.map(frame => frame.frameInfo.fileId));
-            // Stop the backend stream of a file that left the view, such as a layer removed within the request throttle
-            this.requestedFileIds.forEach(fileId => {
-                if (!isDisablingChannelMap || !visibleFileIds.has(fileId)) {
-                    TileService.Instance.cancelChannelMapRequests(fileId);
-                }
-            });
-            TileService.Instance.cancelChannelMapRequests();
+            // Stop every channel-map stream, including a layer removed within the request throttle
+            TileService.Instance.cancelAllChannelMapRequests();
             this.requestedFileIds.clear();
             if (isDisablingChannelMap) {
-                AppStore.Instance.updateChannels(requestedFrames.map(frame => ({frame, channel: frame.channel, stokes: frame.stokes})));
+                // Request only the missing tiles of the single-channel view. A new synchronised batch would wait for
+                // tiles that the cancelled channel-map stream may still deliver under the same channel key.
+                const appStore = AppStore.Instance;
+                appStore.imageViewConfigStore.visibleFrames.forEach(frame => {
+                    const [tiles, midPointTileCoords] = frame.requiredTiles;
+                    if (tiles.length && appStore.getFrame(frame.frameInfo.fileId)) {
+                        TileService.Instance.requestTiles(tiles, frame.frameInfo.fileId, frame.channel, frame.stokes, midPointTileCoords, appStore.getImageCompressionQuality(frame.headerUnit));
+                    }
+                });
             }
         }
     };

@@ -121,4 +121,43 @@ describe("channel-map color blending", () => {
         service.cancelChannelMapRequests(2);
         expect(service.backendService.setChannels.mock.calls).toEqual([[2, 7, 0, {}, false]]);
     });
+
+    test("cancelling all channel-map requests stops each file's stream once and clears every queue", () => {
+        const service = makeService();
+        service.requestChannelMapTiles([{encode: () => 42}], {frameInfo: {fileId: 1}, channel: 0, stokes: 0}, {x: 0, y: 0}, 11, [0, 1]);
+        service.requestChannelMapTiles([{encode: () => 42}], {frameInfo: {fileId: 2}, channel: 5, stokes: 1}, {x: 0, y: 0}, 11, [5]);
+        service.pendingRequests.set("3_0_0", new Map([[10, true]]));
+        service.backendService.setChannels.mockClear();
+
+        service.cancelAllChannelMapRequests();
+
+        expect(service.backendService.setChannels.mock.calls).toEqual([
+            [1, 0, 0, {}, false],
+            [2, 5, 1, {}, false]
+        ]);
+        expect(service.channelMapRequestedChannels.size).toBe(0);
+        expect(service.streamingTileRanges.size).toBe(0);
+        expect(service.pendingRequests.has("3_0_0")).toBe(false);
+    });
+
+    test("a Stokes change clears the file's GPU tiles in both request paths", () => {
+        const service = makeService();
+        service.clearGPUCache = rs.fn();
+        service.clearCompressedCache = rs.fn();
+        service.pendingSynchronisedTiles = new Map();
+        service.receivedSynchronisedTiles = new Map();
+        service.completedChannels = new Map();
+        service.tileStream = {next: rs.fn()};
+        service.channelMap.set(1, {channel: 0, stokes: 0});
+
+        service.updateChannelMapActiveChannel(1, 0, 0);
+        expect(service.clearGPUCache).not.toHaveBeenCalled();
+        service.updateChannelMapActiveChannel(1, 0, 1);
+        expect(service.clearGPUCache).toHaveBeenCalledWith(1);
+
+        service.clearGPUCache.mockClear();
+        service.getRequiredRequestTiles = rs.fn(() => []);
+        service.requestTiles([], 1, 0, 2, {x: 0, y: 0}, 11, true);
+        expect(service.clearGPUCache).toHaveBeenCalledWith(1);
+    });
 });

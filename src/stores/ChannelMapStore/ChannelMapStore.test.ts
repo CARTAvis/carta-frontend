@@ -12,8 +12,10 @@ rs.mock("utilities", () => ({getTransformedChannelList: rs.fn()}));
 rs.mock("services", () => ({
     TileService: {
         Instance: {
+            cancelAllChannelMapRequests: rs.fn(),
             cancelChannelMapRequests: rs.fn(),
-            requestChannelMapTiles: rs.fn()
+            requestChannelMapTiles: rs.fn(),
+            requestTiles: rs.fn()
         }
     }
 }));
@@ -39,6 +41,7 @@ rs.mock("stores", () => {
                 preferenceStore: {
                     imageCompressionQuality: 11
                 },
+                getFrame: rs.fn(() => ({})),
                 getImageCompressionQuality: rs.fn(() => 11),
                 imageViewConfigStore: observable.object(
                     {
@@ -91,27 +94,33 @@ describe("ChannelMapStore", () => {
             expect(store.isChannelMapEnabled).toBe(true);
         });
 
-        it("on disabling, re-requests only the channel-map images and stops removed layers", () => {
+        it("on disabling, stops every channel-map stream and requests only the missing single-channel tiles", () => {
             const app = AppStore.Instance as any;
-            const frame = (fileId: number) => ({channel: 2, stokes: 0, frameInfo: {fileId}});
-            const shown = frame(1);
-            const neverInMap = frame(3);
+            const tiles = [{encode: () => 42}];
+            const shown = {channel: 2, stokes: 0, headerUnit: "K", frameInfo: {fileId: 1}, requiredTiles: [tiles, {x: 1, y: 2}]};
+            const empty = {channel: 0, stokes: 0, frameInfo: {fileId: 3}, requiredTiles: [[], {x: 0, y: 0}]};
             runInAction(() => {
-                app.imageViewConfigStore.visibleFrames = [shown, neverInMap];
+                app.imageViewConfigStore.visibleFrames = [shown, empty];
             });
-            // File 2 was a blend layer removed before the throttled request ran.
-            (store as any).requestedFileIds = new Set([1, 2]);
-            const cancel = TileService.Instance.cancelChannelMapRequests as any;
-            cancel.mockClear();
+            store.setChannelMapEnabled(true);
+            const cancelAll = rs.mocked(TileService.Instance.cancelAllChannelMapRequests);
+            const requestTiles = rs.mocked(TileService.Instance.requestTiles);
+            cancelAll.mockClear();
+            requestTiles.mockClear();
             app.updateChannels.mockClear();
 
-            store.setChannelMapEnabled(false);
+            try {
+                store.setChannelMapEnabled(false);
 
-            expect(app.updateChannels).toHaveBeenCalledWith([{frame: shown, channel: 2, stokes: 0}]);
-            expect(cancel.mock.calls).toEqual([[2], []]);
-            runInAction(() => {
-                app.imageViewConfigStore.visibleFrames = [];
-            });
+                expect(cancelAll).toHaveBeenCalledTimes(1);
+                // Without the "channels changed" flag, so no new synchronised batch waits for the cancelled stream.
+                expect(requestTiles.mock.calls).toEqual([[tiles, 1, 2, 0, {x: 1, y: 2}, 11]]);
+                expect(app.updateChannels).not.toHaveBeenCalled();
+            } finally {
+                runInAction(() => {
+                    app.imageViewConfigStore.visibleFrames = [];
+                });
+            }
         });
     });
 
@@ -261,6 +270,53 @@ describe("ChannelMapStore", () => {
                 AppStore.Instance.imageViewConfigStore.visibleImages = image ? [image] : [];
             });
         };
+
+        it("cancels a layer removed while channel map is on and skips a closed image", () => {
+            rs.useFakeTimers();
+            const app = AppStore.Instance as any;
+            const frameImage = app.imageViewConfigStore.visibleImages[0];
+            const baseFrame = frameImage.store;
+            const layer = {...baseFrame, channel: 4, frameInfo: {fileId: 2, fileInfoExtended: {depth: 12}}, spectralSiblings: []};
+            const requestChannelMapTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
+            const cancelRequests = rs.mocked(TileService.Instance.cancelChannelMapRequests);
+            runInAction(() => (baseFrame.requiredFrameView = true));
+            setDisplayedImage({type: 1, store: {frames: [baseFrame, layer]}});
+            store.setChannelMapEnabled(true);
+            rs.advanceTimersByTime(200);
+            try {
+                cancelRequests.mockClear();
+                requestChannelMapTiles.mockClear();
+                setDisplayedImage({type: 1, store: {frames: [baseFrame]}});
+                rs.advanceTimersByTime(200);
+                expect(cancelRequests.mock.calls).toContainEqual([2]);
+
+                // The image closes before the throttled request runs.
+                requestChannelMapTiles.mockClear();
+                app.getFrame.mockReturnValue(undefined);
+                store.requestTilesAfterSessionResume();
+                expect(requestChannelMapTiles).not.toHaveBeenCalled();
+            } finally {
+                app.getFrame.mockReturnValue({});
+                store.setChannelMapEnabled(false);
+                runInAction(() => (baseFrame.requiredFrameView = false));
+                setDisplayedImage(frameImage);
+            }
+        });
+
+        it("ignores a polarization change of an image that is not shown in the channel map", () => {
+            const frameImage = AppStore.Instance.imageViewConfigStore.visibleImages[0];
+            const requestChannelMapTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
+            store.setChannelMapEnabled(true);
+            requestChannelMapTiles.mockClear();
+            try {
+                store.handlePolarizationChanged({...frameImage.store, frameInfo: {fileId: 9}} as any);
+                expect(requestChannelMapTiles).not.toHaveBeenCalled();
+                store.handlePolarizationChanged(frameImage.store);
+                expect(requestChannelMapTiles).toHaveBeenLastCalledWith(expect.anything(), frameImage.store, expect.anything(), 11, expect.any(Array), true);
+            } finally {
+                store.setChannelMapEnabled(false);
+            }
+        });
 
         it("maps matched layers and leaves cells outside their spectral range empty", () => {
             const frameImage = AppStore.Instance.imageViewConfigStore.visibleImages[0];
