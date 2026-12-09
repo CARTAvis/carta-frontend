@@ -590,6 +590,9 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                     case CARTA.RegionType.ANNCOMPASS:
                         tooltipContent = "Axes Length";
                         break;
+                    case CARTA.RegionType.ANNCROSS:
+                        tooltipContent = "Outer radius and inner gap";
+                        break;
                     default:
                         tooltipContent = "Width and height";
                 }

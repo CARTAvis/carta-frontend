@@ -28,6 +28,10 @@ describe("AppearanceForm control selection", () => {
         );
     });
 
+    test("returns default appearance controls for cross annotations", () => {
+        expect(AppearanceForm.getControlsForRegion(MakeRegion(CARTA.RegionType.ANNCROSS))).toEqual(new Set([AppearanceControl.Color, AppearanceControl.LineWidth, AppearanceControl.DashLength]));
+    });
+
     test("returns only controls common to all selected regions", () => {
         expect(AppearanceForm.getCommonControls([MakeRegion(CARTA.RegionType.ANNVECTOR), MakeRegion(CARTA.RegionType.ANNCOMPASS)])).toEqual(new Set([AppearanceControl.Color, AppearanceControl.LineWidth, AppearanceControl.DashLength]));
         expect(AppearanceForm.getCommonControls([])).toEqual(new Set());

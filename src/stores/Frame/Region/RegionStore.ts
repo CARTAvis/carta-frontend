@@ -12,6 +12,7 @@ import {AppStore, PreferenceStore, WidgetsStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {
     add2D,
+    clamp,
     getApproximateEllipsePoints,
     getApproximatePolygonPoints,
     getMovedSimpleShapeSide,
@@ -20,6 +21,7 @@ import {
     getSimpleShapePointSelectionOrder,
     isAstBadPoint,
     length2D,
+    MIN_EDITED_REGION_DIMENSION,
     minMax2D,
     rotate2D,
     scale2D,
@@ -36,6 +38,7 @@ export const FOCUS_REGION_RATIO = 0.4;
 
 export const CENTER_POINT_INDEX = 0;
 export const SIZE_POINT_INDEX = 1;
+export {DEFAULT_CROSS_GAP_RATIO} from "utilities";
 
 // New region types should support point selection by default. Add a type here only
 // when selecting individual control points is intentionally unsupported.
@@ -125,6 +128,8 @@ export class RegionStore {
                 return "Compass - Ann";
             case CARTA.RegionType.ANNRULER:
                 return "Ruler - Ann";
+            case CARTA.RegionType.ANNCROSS:
+                return "Cross - Ann";
             default:
                 return "Not Implemented";
         }
@@ -147,6 +152,7 @@ export class RegionStore {
             case CARTA.RegionType.POLYLINE:
             case CARTA.RegionType.ANNPOLYLINE:
             case CARTA.RegionType.ANNRULER:
+            case CARTA.RegionType.ANNCROSS:
                 return true;
             default:
                 return false;
@@ -181,6 +187,8 @@ export class RegionStore {
                 return "font";
             case CARTA.RegionType.ANNRULER:
                 return "distanceMeasuring";
+            case CARTA.RegionType.ANNCROSS:
+                return "cross";
             default:
                 return "error";
         }
@@ -205,7 +213,8 @@ export class RegionStore {
         [CARTA.RegionType.ANNVECTOR, "Vector"],
         [CARTA.RegionType.ANNTEXT, "Text"],
         [CARTA.RegionType.ANNCOMPASS, "Compass"],
-        [CARTA.RegionType.ANNRULER, "Ruler"]
+        [CARTA.RegionType.ANNRULER, "Ruler"],
+        [CARTA.RegionType.ANNCROSS, "Cross"]
     ]);
 
     public static isRegionTypeValid(regionType: CARTA.RegionType): boolean {
@@ -243,6 +252,7 @@ export class RegionStore {
             case CARTA.RegionType.ANNELLIPSE:
             case CARTA.RegionType.ANNTEXT:
             case CARTA.RegionType.ANNCOMPASS:
+            case CARTA.RegionType.ANNCROSS:
                 return this.controlPoints[SIZE_POINT_INDEX];
             case CARTA.RegionType.POLYGON:
             case CARTA.RegionType.ANNPOLYGON:
@@ -282,6 +292,8 @@ export class RegionStore {
             case CARTA.RegionType.ANNELLIPSE:
             case CARTA.RegionType.ANNCOMPASS:
                 return scale2D(this.size, 2);
+            case CARTA.RegionType.ANNCROSS:
+                return {x: this.size.x * 2, y: this.size.x * 2};
             case CARTA.RegionType.POLYGON:
             case CARTA.RegionType.ANNPOLYGON:
             case CARTA.RegionType.POLYLINE:
@@ -329,6 +341,8 @@ export class RegionStore {
             case CARTA.RegionType.ANNELLIPSE:
             case CARTA.RegionType.ANNCOMPASS:
                 return this.controlPoints.length === 2 && this.size.x > 0 && this.size.y > 0;
+            case CARTA.RegionType.ANNCROSS:
+                return this.controlPoints.length === 2 && this.size.x > 0 && this.size.y >= 0 && this.size.y < this.size.x;
             case CARTA.RegionType.ANNTEXT:
                 return this.controlPoints.length === 2;
             case CARTA.RegionType.POLYGON:
@@ -395,6 +409,9 @@ export class RegionStore {
         if (this.isCompassRegion) {
             return 1;
         }
+        if (this.isCrossRegion) {
+            return hasSquarePixels ? 3 : 2;
+        }
         return this.controlPoints.length;
     }
 
@@ -418,6 +435,10 @@ export class RegionStore {
         return this.regionType === CARTA.RegionType.ANNCOMPASS;
     }
 
+    @computed get isCrossRegion(): boolean {
+        return this.regionType === CARTA.RegionType.ANNCROSS;
+    }
+
     @computed get isVisible(): boolean {
         return this.opacity !== RegionOpacity.Invisible;
     }
@@ -428,6 +449,9 @@ export class RegionStore {
         }
         if (this.isRotationSelectableLineLikeRegion) {
             return this.controlPoints.length;
+        }
+        if (this.isCrossRegion) {
+            return 2;
         }
         return -1;
     }
@@ -855,6 +879,11 @@ export class RegionStore {
             return;
         }
 
+        if (this.isCrossRegion) {
+            this.moveSelectedCrossPoint(deltaX, deltaY);
+            return;
+        }
+
         if (this.isSimpleShapeRegion) {
             this.moveSelectedSimpleShapeSide(deltaX, deltaY);
             return;
@@ -867,6 +896,21 @@ export class RegionStore {
     protected moveSelectedCompassPoint(deltaX: number) {
         void deltaX;
     }
+
+    private moveSelectedCrossPoint = (deltaX: number, deltaY: number) => {
+        const delta = deltaX !== 0 ? deltaX : deltaY;
+        if (delta === 0) {
+            return;
+        }
+
+        if (this.selectedPointIndex === 0) {
+            const newOuter = Math.max(MIN_EDITED_REGION_DIMENSION, this.size.y + MIN_EDITED_REGION_DIMENSION, this.size.x + delta);
+            this.setSize({x: newOuter, y: this.size.y});
+        } else if (this.selectedPointIndex === 1) {
+            const newGap = clamp(this.size.y + delta, 0, Math.max(0, this.size.x - MIN_EDITED_REGION_DIMENSION));
+            this.setSize({x: this.size.x, y: newGap});
+        }
+    };
 
     @action rotateSelectedPoint = (deltaDegrees: number) => {
         if (this.hasSelectedRotationPoint && deltaDegrees !== 0) {

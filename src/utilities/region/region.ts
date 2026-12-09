@@ -21,12 +21,14 @@ import {
     minMax2D,
     multiply2D,
     type Rect2D,
+    rotate2D,
     subtract2D
 } from "../math2d/math2d";
 
 const CENTER_POINT_INDEX = 0;
 const SIZE_POINT_INDEX = 1;
 export const PASTE_OFFSET = 20;
+export const DEFAULT_CROSS_GAP_RATIO = 0.35;
 
 /**
  * Returns the next opacity state in the region visibility cycle.
@@ -197,7 +199,8 @@ export function getTransformedRegionProperties(region: RegionTransformSource, sp
         case CARTA.RegionType.ANNRECTANGLE:
         case CARTA.RegionType.ANNELLIPSE:
         case CARTA.RegionType.ANNCOMPASS:
-        case CARTA.RegionType.ANNTEXT: {
+        case CARTA.RegionType.ANNTEXT:
+        case CARTA.RegionType.ANNCROSS: {
             const center = transformPoint(spatialTransformAST, region.center, false);
             if (isAstBadPoint(center)) {
                 return {controlPoints: [center, region.size], rotation: region.rotation};
@@ -328,6 +331,25 @@ export function offsetPointsToAvoidCollision(points: Point2D[], regionType: CART
 }
 
 /**
+ * Returns the 8 image-space endpoints of the 4 cross arms in pairs:
+ * [innerRight, outerRight, innerTop, outerTop, innerLeft, outerLeft, innerBottom, outerBottom].
+ */
+export function getCrossArmEndpoints(center: Point2D, outerRadius: number, innerGap: number, rotationDeg: number): Point2D[] {
+    const rad = (rotationDeg * Math.PI) / 180.0;
+    const offsets: Point2D[] = [
+        {x: innerGap, y: 0},
+        {x: outerRadius, y: 0},
+        {x: 0, y: innerGap},
+        {x: 0, y: outerRadius},
+        {x: -innerGap, y: 0},
+        {x: -outerRadius, y: 0},
+        {x: 0, y: -innerGap},
+        {x: 0, y: -outerRadius}
+    ];
+    return offsets.map(offset => add2D(center, rotate2D(offset, rad)));
+}
+
+/**
  * Builds representative points used for region selection hit testing.
  *
  * Point regions contribute their center, line-like and polygonal regions
@@ -344,6 +366,10 @@ export function getRegionSelectionPoints(region: RegionStore): Point2D[] {
 
     if (region.isPolygonalRegion || region.isLineLikeRegion) {
         return region.controlPoints;
+    }
+
+    if (region.regionType === CARTA.RegionType.ANNCROSS) {
+        return getCrossArmEndpoints(region.center, region.size.x, region.size.y, region.rotation);
     }
 
     const rotation = (region.rotation * Math.PI) / 180.0;
@@ -409,6 +435,15 @@ export function getRegionSelectionSegments(region: RegionStore, points: Point2D[
         return [
             [points[0], points[1]],
             [points[0], points[2]]
+        ];
+    }
+
+    if (region.regionType === CARTA.RegionType.ANNCROSS && points.length >= 8) {
+        return [
+            [points[0], points[1]],
+            [points[2], points[3]],
+            [points[4], points[5]],
+            [points[6], points[7]]
         ];
     }
 
@@ -523,6 +558,7 @@ export function translateRegionPoints(points: Point2D[], regionType: CARTA.Regio
         case CARTA.RegionType.ANNELLIPSE:
         case CARTA.RegionType.ANNTEXT:
         case CARTA.RegionType.ANNCOMPASS:
+        case CARTA.RegionType.ANNCROSS:
             return points.map((point, index) => (index === CENTER_POINT_INDEX ? add2D(point, delta) : {...point}));
         default:
             return points.map(point => add2D(point, delta));

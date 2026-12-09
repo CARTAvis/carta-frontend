@@ -375,4 +375,17 @@ describe("RegionSetStore multi-selection behavior", () => {
         expect(first.isLocked).toBe(true);
         expect(second.isLocked).toBe(false);
     });
+
+    test("addAnnCrossRegion initializes an ANNCROSS annotation with center, outer radius, and inner gap", () => {
+        const {regionSet} = MakeRegionSet();
+        const cross = regionSet.addAnnCrossRegion({x: 15, y: 25}, 18, 5, true);
+
+        expect(cross.regionType).toBe(CARTA.RegionType.ANNCROSS);
+        expect(cross.isAnnotation).toBe(true);
+        expect(cross.isValid).toBe(true);
+        expect(cross.center).toEqual({x: 15, y: 25});
+        expect(cross.size).toEqual({x: 18, y: 5});
+        expect(cross.color).toBe(PREFERENCE.annotationColor);
+        expect(cross.lineWidth).toBe(PREFERENCE.annotationLineWidth);
+    });
 });

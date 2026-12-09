@@ -324,6 +324,56 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
         compass.moveSelectedPoint(-100, 0);
         expect(compass.length).toBe(MIN_EDITED_REGION_DIMENSION);
     });
+
+    test("validates and keyboard-edits ANNCROSS outer radius, inner gap, and rotation", () => {
+        const cross = MakeRegion(CARTA.RegionType.ANNCROSS, [
+            {x: 50, y: 60},
+            {x: 20, y: 6}
+        ]);
+
+        expect(cross.isValid).toBe(true);
+        expect(cross.isAnnotation).toBe(true);
+        expect(cross.isCrossRegion).toBe(true);
+        expect(cross.boundingBox).toEqual({x: 40, y: 40});
+        expect(cross.selectablePointCount).toBe(3);
+        expect(cross.rotationPointIndex).toBe(2);
+
+        // Zero inner gap is valid; gap >= outer or outer <= 0 is invalid
+        const zeroGapCross = MakeRegion(CARTA.RegionType.ANNCROSS, [
+            {x: 50, y: 60},
+            {x: 20, y: 0}
+        ]);
+        expect(zeroGapCross.isValid).toBe(true);
+
+        const invalidGapCross = MakeRegion(CARTA.RegionType.ANNCROSS, [
+            {x: 50, y: 60},
+            {x: 10, y: 10}
+        ]);
+        expect(invalidGapCross.isValid).toBe(false);
+
+        // Keyboard point selection and movement: 0 = outer radius, 1 = inner gap, 2 = rotation
+        cross.selectNextPoint();
+        expect(cross.selectedPointIndex).toBe(0);
+        cross.moveSelectedPoint(5, 0);
+        expect(cross.size).toEqual({x: 25, y: 6});
+
+        cross.moveSelectedPoint(-100, 0);
+        expect(cross.size.x).toBeCloseTo(6 + MIN_EDITED_REGION_DIMENSION);
+
+        cross.setSize({x: 25, y: 6});
+        cross.selectNextPoint();
+        expect(cross.selectedPointIndex).toBe(1);
+        cross.moveSelectedPoint(4, 0);
+        expect(cross.size).toEqual({x: 25, y: 10});
+
+        cross.moveSelectedPoint(-100, 0);
+        expect(cross.size).toEqual({x: 25, y: 0});
+
+        cross.selectNextPoint();
+        expect(cross.hasSelectedRotationPoint).toBe(true);
+        cross.rotateSelectedPoint(15);
+        expect(cross.rotation).toBe(15);
+    });
 });
 
 describe("getWorkspaceAnnotationStyles", () => {

@@ -26,7 +26,8 @@ export declare type CustomIconName =
     | "vectorOverlay"
     | "popout"
     | "zoomAxisX"
-    | "zoomAxisY";
+    | "zoomAxisY"
+    | "cross";
 
 export class CustomIcon extends React.Component<{icon: CustomIconName; size?: number; viewBox?: string}> {
     public static readonly SIZE_STANDARD = 16;
@@ -330,6 +331,15 @@ const ZOOM_AXIS_Y_SVG = (
     </g>
 );
 
+const CROSS_SVG = (
+    <g>
+        <rect x="7" y="1" width="2" height="4.5" />
+        <rect x="7" y="10.5" width="2" height="4.5" />
+        <rect x="1" y="7" width="4.5" height="2" />
+        <rect x="10.5" y="7" width="4.5" height="2" />
+    </g>
+);
+
 const ICONS = {
     contour: CONTOUR_SVG,
     center: CENTER_SVG,
@@ -351,5 +361,6 @@ const ICONS = {
     vectorOverlay: VECTOR_OVERLAY_SVG,
     popout: POPOUT_SVG,
     zoomAxisX: ZOOM_AXIS_X_SVG,
-    zoomAxisY: ZOOM_AXIS_Y_SVG
+    zoomAxisY: ZOOM_AXIS_Y_SVG,
+    cross: CROSS_SVG
 };

@@ -14,6 +14,7 @@ import {CURSOR_REGION_ID, type RegionStore} from "stores/Frame";
 
 import {AppearanceForm} from "./AppearanceForm/AppearanceForm";
 import {CompassRulerRegionForm} from "./CompassRulerRegionForm/CompassRulerRegionForm";
+import {CrossRegionForm} from "./CrossRegionForm/CrossRegionForm";
 import {EllipticalRegionForm} from "./EllipticalRegionForm/EllipticalRegionForm";
 import {LineRegionForm} from "./LineRegionForm/LineRegionForm";
 import {PointRegionForm} from "./PointRegionForm/PointRegionForm";
@@ -135,6 +136,9 @@ export class RegionDialogComponent extends React.Component {
                 case CARTA.RegionType.ANNCOMPASS:
                 case CARTA.RegionType.ANNRULER:
                     configurationPanel = <CompassRulerRegionForm region={region} wcsInfo={frame.isValidWcs ? frame.wcsInfoForTransformation : 0} />;
+                    break;
+                case CARTA.RegionType.ANNCROSS:
+                    configurationPanel = <CrossRegionForm region={region} frame={frame} wcsInfo={frame.isValidWcs ? frame.wcsInfoForTransformation : 0} />;
                     break;
                 default:
                     bodyContent = RegionDialogComponent.InvalidRegionNode;

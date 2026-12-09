@@ -529,6 +529,10 @@ export class RegionSetStore {
         return this.addRegion(points, 0, CARTA.RegionType.ANNRULER, isTemporary);
     };
 
+    @action addAnnCrossRegion = (center: Point2D, outerRadius: number, innerGap: number, isTemporary: boolean = false) => {
+        return this.addRegion([center, {x: outerRadius, y: innerGap}], 0, CARTA.RegionType.ANNCROSS, isTemporary);
+    };
+
     @action addExistingRegion = (points: Point2D[], rotation: number, regionType: CARTA.RegionType, regionId: number, name: string, color: string, lineWidth: number, dashes: number[], isTemporary = true, annotationStyles?: any) => {
         const region = this.addRegion(points, rotation, regionType, isTemporary, regionId, name);
         // additional imported style properties;
@@ -632,6 +636,7 @@ export class RegionSetStore {
             case CARTA.RegionType.ANNPOLYGON:
             case CARTA.RegionType.ANNPOLYLINE:
             case CARTA.RegionType.ANNLINE:
+            case CARTA.RegionType.ANNCROSS:
                 return new RegionStore(...commonInputs, ...annotationStyles);
             default:
                 return new RegionStore(...commonInputs, ...regionStyles);
@@ -790,6 +795,7 @@ export class RegionSetStore {
                     case CARTA.RegionType.RECTANGLE:
                     case CARTA.RegionType.ANNRECTANGLE:
                     case CARTA.RegionType.ELLIPSE:
+                    case CARTA.RegionType.ANNCROSS:
                         switch (region.regionType) {
                             case CARTA.RegionType.ANNTEXT:
                                 annotationStyles = (region as TextAnnotationStore).getAnnotationStyles();

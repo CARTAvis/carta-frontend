@@ -27,6 +27,7 @@ rs.mock("utilities", () => MOCK_UTILITIES);
 import {
     doSelectionRectAndRegionPointsIntersect,
     doSelectionRectAndRulerPathsIntersect,
+    getCrossArmEndpoints,
     getInterpolatedPathAtDistance,
     getNextRegionOpacity,
     getPasteRegionOffset,
@@ -92,6 +93,32 @@ describe("region transform utilities", () => {
         expect(MockedTransformPoint).toHaveBeenCalledTimes(1);
         expect(MockedScale2D).toHaveBeenCalledWith({x: 4, y: 6}, 0.5);
     });
+
+    test("treats ANNCROSS as a center-plus-size region when transforming", () => {
+        const result = getTransformedRegionProperties(
+            {
+                regionType: CARTA.RegionType.ANNCROSS,
+                center: {x: 10, y: 20},
+                size: {x: 12, y: 4},
+                controlPoints: [
+                    {x: 10, y: 20},
+                    {x: 12, y: 4}
+                ],
+                rotation: 30
+            },
+            {} as any
+        );
+
+        expect(result).toEqual({
+            controlPoints: [
+                {x: 110, y: 120},
+                {x: 6, y: 2}
+            ],
+            rotation: 30
+        });
+        expect(MockedTransformPoint).toHaveBeenCalledTimes(1);
+        expect(MockedScale2D).toHaveBeenCalledWith({x: 12, y: 4}, 0.5);
+    });
 });
 
 describe("region selection utilities", () => {
@@ -134,6 +161,20 @@ describe("region selection utilities", () => {
         expect(getRegionSelectionSegments(MakeRegion({isPolygonalRegion: true, regionType: CARTA.RegionType.POLYGON}), points)).toHaveLength(3);
         expect(getRegionSelectionSegments(MakeRegion({isPolygonalRegion: true, regionType: CARTA.RegionType.POLYLINE}), points)).toHaveLength(2);
         expect(getRegionSelectionSegments(MakeRegion({isSimpleShapeRegion: true}), points)).toHaveLength(3);
+
+        const crossRegion = MakeRegion({
+            regionType: CARTA.RegionType.ANNCROSS,
+            center: {x: 10, y: 10},
+            size: {x: 6, y: 2},
+            rotation: 0
+        });
+        const crossPoints = getRegionSelectionPoints(crossRegion);
+        expect(crossPoints).toEqual(getCrossArmEndpoints({x: 10, y: 10}, 6, 2, 0));
+        expect(getRegionSelectionSegments(crossRegion, crossPoints)).toHaveLength(4);
+        // Center point inside the gap must NOT intersect the selection rect
+        expect(doSelectionRectAndRegionPointsIntersect({x: 9.5, y: 9.5, width: 1, height: 1}, crossPoints, getRegionSelectionSegments(crossRegion, crossPoints))).toBe(false);
+        // Right arm [12..16, 10] DOES intersect selection rect
+        expect(doSelectionRectAndRegionPointsIntersect({x: 13, y: 9, width: 2, height: 2}, crossPoints, getRegionSelectionSegments(crossRegion, crossPoints))).toBe(true);
     });
 
     test("selects regions when the selection rect intersects points, segments, or bounding boxes", () => {
@@ -232,6 +273,21 @@ describe("region paste utilities", () => {
         expect(result).toEqual([
             {x: 6, y: -4},
             {x: 3, y: 4}
+        ]);
+
+        const crossPaste = offsetPointsToAvoidCollision(
+            [
+                {x: 10, y: 10},
+                {x: 8, y: 3}
+            ],
+            CARTA.RegionType.ANNCROSS,
+            [],
+            true,
+            5
+        );
+        expect(crossPaste).toEqual([
+            {x: 15, y: 5},
+            {x: 8, y: 3}
         ]);
     });
 

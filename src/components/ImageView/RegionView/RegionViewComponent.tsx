@@ -12,10 +12,11 @@ import {DialogId, ImageViewLayer, RegionMode} from "enums";
 import {ZoomPoint} from "models/Zoom/ZoomPoint";
 import {AppStore, PreferenceStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
-import {add2D, average2D, getRectFromPoints, length2D, pointDistanceSquared, type Rect2D, subtract2D, transformPoint} from "utilities";
+import {add2D, average2D, DEFAULT_CROSS_GAP_RATIO, getRectFromPoints, length2D, pointDistanceSquared, type Rect2D, subtract2D, transformPoint} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
 import {CompassAnnotation, RulerAnnotation} from "./CompassAndRulerAnnotationComponent";
+import {CrossAnnotationComponent} from "./CrossAnnotationComponent";
 import {CursorRegionComponent} from "./CursorRegionComponent";
 import {LineSegmentRegionComponent} from "./LineSegmentRegionComponent";
 import {PointRegionComponent} from "./PointRegionComponent";
@@ -285,6 +286,10 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                 this.creatingRegion = frame.regionSet.addAnnRulerRegion([cursorPosImageSpace, cursorPosImageSpace], true);
                 this.regionStartPoint = cursorPosImageSpace;
                 break;
+            case CARTA.RegionType.ANNCROSS:
+                this.creatingRegion = frame.regionSet.addAnnCrossRegion(cursorPosImageSpace, 0, 0, true);
+                this.regionStartPoint = cursorPosImageSpace;
+                break;
             default:
                 return;
         }
@@ -312,6 +317,15 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                     const zoom = frame.effectiveZoomLevel;
                     const size = this.creatingRegion.regionType === CARTA.RegionType.LINE ? {x: 2, y: 0} : {x: 1, y: 1};
                     this.creatingRegion.setSize({x: (size.x * sizeFactor) / zoom.x, y: (size.y * sizeFactor) / zoom.y});
+                }
+                break;
+            case CARTA.RegionType.ANNCROSS:
+                frame = this.frame.spatialReference || this.frame;
+                if (this.creatingRegion.controlPoints.length > 1 && length2D(this.creatingRegion.size) === 0) {
+                    const sizeFactor = PreferenceStore.Instance.regionSize * 0.5;
+                    const zoom = frame.effectiveZoomLevel;
+                    const outerRadius = sizeFactor / zoom.x;
+                    this.creatingRegion.setSize({x: outerRadius, y: outerRadius * DEFAULT_CROSS_GAP_RATIO});
                 }
                 break;
             case CARTA.RegionType.ANNCOMPASS:
@@ -409,6 +423,11 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                 case CARTA.RegionType.ANNELLIPSE:
                     this.creatingRegion.setControlPoints([center, {y: Math.abs(dx) / 2.0, x: Math.abs(dy) / 2.0}]);
                     break;
+                case CARTA.RegionType.ANNCROSS: {
+                    const outerRadius = Math.max(Math.abs(dx), Math.abs(dy)) / 2.0;
+                    this.creatingRegion.setControlPoints([center, {x: outerRadius, y: outerRadius * DEFAULT_CROSS_GAP_RATIO}]);
+                    break;
+                }
                 case CARTA.RegionType.LINE:
                 case CARTA.RegionType.ANNLINE:
                 case CARTA.RegionType.ANNVECTOR:
@@ -432,6 +451,11 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                 case CARTA.RegionType.ANNELLIPSE:
                     this.creatingRegion.setControlPoints([this.regionStartPoint, {y: Math.abs(dx), x: Math.abs(dy)}]);
                     break;
+                case CARTA.RegionType.ANNCROSS: {
+                    const outerRadius = Math.hypot(dx, dy);
+                    this.creatingRegion.setControlPoints([this.regionStartPoint, {x: outerRadius, y: outerRadius * DEFAULT_CROSS_GAP_RATIO}]);
+                    break;
+                }
                 case CARTA.RegionType.LINE:
                 case CARTA.RegionType.ANNLINE:
                 case CARTA.RegionType.ANNVECTOR:
@@ -806,6 +830,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             case CARTA.RegionType.ANNVECTOR:
             case CARTA.RegionType.ANNTEXT:
             case CARTA.RegionType.ANNRULER:
+            case CARTA.RegionType.ANNCROSS:
                 this.regionCreationStart(konvaEvent.evt);
                 break;
             case CARTA.RegionType.POINT:
@@ -844,6 +869,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             case CARTA.RegionType.ANNVECTOR:
             case CARTA.RegionType.ANNTEXT:
             case CARTA.RegionType.ANNRULER:
+            case CARTA.RegionType.ANNCROSS:
                 this.regionCreationEnd();
                 break;
             case CARTA.RegionType.POLYGON:
@@ -898,6 +924,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                 case CARTA.RegionType.ANNVECTOR:
                 case CARTA.RegionType.ANNTEXT:
                 case CARTA.RegionType.ANNRULER:
+                case CARTA.RegionType.ANNCROSS:
                     this.regionCreating(mouseEvent);
                     break;
                 case CARTA.RegionType.POLYGON:
@@ -1140,6 +1167,9 @@ export class RegionComponents extends React.Component<RegionComponentsProps> {
                         listening: regionSet.mode !== RegionMode.CREATING,
                         isRegionCornerMode: AppStore.Instance.preferenceStore.isRegionCornerMode
                     };
+                    if (r.regionType === CARTA.RegionType.ANNCROSS) {
+                        return <CrossAnnotationComponent {...allProps} key={r.regionId} />;
+                    }
                     return r.isPolygonalRegion || r.isLineLikeRegion ? <LineSegmentRegionComponent {...allProps} key={r.regionId} /> : <SimpleShapeRegionComponent {...allProps} key={r.regionId} />;
                 }
             });
