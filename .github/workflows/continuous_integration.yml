@@ -177,11 +177,10 @@ jobs:
     runs-on: [self-hosted, macOS, Docker]
     steps:
       - uses: actions/checkout@v6
-      # The container runs as root, so hand the workspace back to the runner user afterwards
+      # --check is read-only, so nothing root-owned is left in the workspace
       - name: Check formatting
         shell: bash
         run: |
-          trap 'docker run --rm -v "$GITHUB_WORKSPACE:/src" node:26-bookworm-slim chown -R '"$(id -u):$(id -g)"' /src' EXIT
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/src" \
             -w /src \
@@ -238,7 +237,9 @@ jobs:
       - name: Fix ownership
         shell: bash
         run: |
-          docker exec "$CONTAINER_NAME" chown -R "$(id -u):$(id -g)" /src
+          # Docker Desktop does not allow chown on Git metadata in bind mounts.
+          docker exec -e RUNNER_UID="$(id -u)" -e RUNNER_GID="$(id -g)" "$CONTAINER_NAME" \
+            bash -ec 'find /src -path "*/.git" -prune -o -exec chown "$RUNNER_UID:$RUNNER_GID" {} +'
 
       # carta/frontend-builder builds these from CI_dockerfile/Dockerfile, with its Emscripten
       - name: Use precompiled WASM libraries
@@ -354,7 +355,10 @@ jobs:
         shell: bash
         run: |
           if [ -n "${CONTAINER_NAME:-}" ]; then
-            docker exec "$CONTAINER_NAME" chown -R "$(id -u):$(id -g)" /src /runner-temp || true
+            # Skip Git metadata for the same Docker Desktop bind mount limitation.
+            docker exec -e RUNNER_UID="$(id -u)" -e RUNNER_GID="$(id -g)" "$CONTAINER_NAME" \
+              bash -ec 'find /src -path "*/.git" -prune -o -exec chown "$RUNNER_UID:$RUNNER_GID" {} +'
+            docker exec "$CONTAINER_NAME" chown -R "$(id -u):$(id -g)" /runner-temp || true
             docker rm -f "$CONTAINER_NAME"
           fi
 
