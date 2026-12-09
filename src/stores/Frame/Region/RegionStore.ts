@@ -37,10 +37,20 @@ import {
 import {isAnnulusRegionType} from "utilities/region/region";
 
 export const CURSOR_REGION_ID = 0;
+
+/**
+ * Returns whether a workspace saves the region. The cursor region and regions without a backend ID, such as one the backend refused, are left out: the workspace schema requires region IDs from 1.
+ */
+export function isWorkspaceRegion(region: {regionId: number}): boolean {
+    return region.regionId > CURSOR_REGION_ID;
+}
 export const FOCUS_REGION_RATIO = 0.4;
 
 export const CENTER_POINT_INDEX = 0;
 export const SIZE_POINT_INDEX = 1;
+export const INNER_SIZE_POINT_INDEX = 2;
+// A keyboard step that rotates to less than this, in pixels, along the inner axis is rounding residue
+const MIN_INNER_AXIS_KEY_STEP = 1e-9;
 
 // New region types should support point selection by default. Add a type here only
 // when selecting individual control points is intentionally unsupported.
@@ -674,7 +684,7 @@ export class RegionStore {
             const diffX = Math.abs(p.x - this.innerSize.x);
             const diffY = Math.abs(p.y - this.innerSize.y);
             const axis = editedAxis ?? (diffY > diffX ? "y" : "x");
-            this.setControlPoint(2, getAnnulusInnerSize(this.size, p, axis), shouldSkipUpdate);
+            this.setControlPoint(INNER_SIZE_POINT_INDEX, getAnnulusInnerSize(this.size, p, axis), shouldSkipUpdate);
         }
     };
 
@@ -689,7 +699,32 @@ export class RegionStore {
         }
     };
 
+    /**
+     * Returns inner axes that fit inside the outer ellipse with its shape, keeping the inner semi-major axis where it can.
+     * Positive axes that already form a valid annulus are returned unchanged. Zero or negative axes are returned unchanged too: the region stays invalid, as an ellipse with such a size does.
+     */
+    private static containedAnnulusInnerSize(outerSize: Point2D, innerSize: Point2D): Point2D {
+        if (outerSize.x <= 0 || outerSize.y <= 0 || innerSize.x <= 0 || innerSize.y <= 0) {
+            return innerSize;
+        }
+        if (innerSize.x < outerSize.x && innerSize.y < outerSize.y && hasValidAnnulusShape(outerSize, innerSize)) {
+            return innerSize;
+        }
+        return getAnnulusInnerSize(outerSize, innerSize, "y");
+    }
+
     @action setControlPoint = (index: number, p: Point2D, shouldSkipUpdate = false) => {
+        // An annulus keeps its inner ellipse inside the outer one and of the same shape: a new outer size scales the inner axes with it
+        if (isAnnulusRegionType(this.regionType) && this.controlPoints.length === 3 && (index === SIZE_POINT_INDEX || index === INNER_SIZE_POINT_INDEX)) {
+            const points = this.controlPoints.slice();
+            points[index] = p;
+            if (index === SIZE_POINT_INDEX && this.size.y > 0 && this.innerSize.y > 0) {
+                points[INNER_SIZE_POINT_INDEX] = scale2D(p, this.innerSize.y / this.size.y);
+            }
+            this.setControlPoints(points, shouldSkipUpdate);
+            return;
+        }
+
         // Check for control point NaN values
         if (index >= 0 && index < this.controlPoints.length && !isAstBadPoint(p) && isFinite(p?.x) && isFinite(p?.y)) {
             this.regionApproximationMap.clear();
@@ -725,6 +760,10 @@ export class RegionStore {
             if (isAstBadPoint(p) || !isFinite(p?.x) || !isFinite(p?.y)) {
                 return;
             }
+        }
+
+        if (isAnnulusRegionType(this.regionType) && points.length === 3) {
+            points = [points[CENTER_POINT_INDEX], points[SIZE_POINT_INDEX], RegionStore.containedAnnulusInnerSize(points[SIZE_POINT_INDEX], points[INNER_SIZE_POINT_INDEX])];
         }
 
         this.regionApproximationMap.clear();
@@ -971,7 +1010,7 @@ export class RegionStore {
             if (isAnnulusRegionType(this.regionType) && this.selectedPointIndex === SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX) {
                 const rotation = (this.rotation * Math.PI) / 180.0;
                 const localDelta = rotate2D({x: deltaX, y: deltaY}, -rotation);
-                if (localDelta.y === 0) {
+                if (Math.abs(localDelta.y) < MIN_INNER_AXIS_KEY_STEP) {
                     return;
                 }
                 const newInnerX = this.innerSize.x + localDelta.y;

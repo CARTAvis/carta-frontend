@@ -76,7 +76,18 @@ import {
     TimeSeriesStore,
     WidgetsStore
 } from "stores";
-import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, getWorkspaceAnnotationStyles, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
+import {
+    type CompassAnnotationStore,
+    CURSOR_REGION_ID,
+    type FrameInfo,
+    FrameStore,
+    getWorkspaceAnnotationStyles,
+    isWorkspaceRegion,
+    type PointAnnotationStore,
+    type RegionStore,
+    type RulerAnnotationStore,
+    type TextAnnotationStore
+} from "stores/Frame";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {
     CatalogAxisEligibility,
@@ -3076,8 +3087,7 @@ export class AppStore {
                 };
                 workspaceFile.regionsSet.regions = [];
                 for (const region of frame.regionSet.regions) {
-                    // Skip cursor region
-                    if (region.regionId === CURSOR_REGION_ID) {
+                    if (!isWorkspaceRegion(region)) {
                         continue;
                     }
                     workspaceFile.regionsSet.regions.push({

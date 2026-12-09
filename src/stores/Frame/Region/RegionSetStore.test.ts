@@ -410,4 +410,27 @@ describe("RegionSetStore multi-selection behavior", () => {
         expect(annulus.size).toEqual({x: 10, y: 20});
         expect(annulus.innerSize).toEqual({x: 5, y: 10});
     });
+
+    test.each([
+        ["addAnnulusRegion", [20, 10, 0, 5], "Annulus axes must be positive numbers"],
+        ["addAnnulusRegion", [20, -10, 10, 5], "Annulus axes must be positive numbers"],
+        ["addAnnulusRegion", [20, 10, NaN, 5], "Annulus axes must be positive numbers"],
+        ["addAnnulusRegion", [20, 10, 20, 10], "Annulus inner axes must be smaller than its outer axes"],
+        ["addAnnulusRegion", [20, 10, 10, 8], "Annulus inner axes must have the same ratio as its outer axes"],
+        ["addAnnAnnulusRegion", [20, 10, 25, 12.5], "Annulus inner axes must be smaller than its outer axes"]
+    ] as const)("%s refuses invalid axes %j with an error and adds no region", (method, [outerMajor, outerMinor, innerMajor, innerMinor], message) => {
+        const {regionSet} = MakeRegionSet();
+        const regionCount = regionSet.regions.length;
+
+        expect(() => regionSet[method]({x: 50, y: 50}, outerMajor, outerMinor, innerMajor, innerMinor)).toThrow(message);
+        expect(regionSet.regions.length).toBe(regionCount);
+    });
+
+    test.each(["addAnnulusRegion", "addAnnAnnulusRegion"] as const)("%s starts a temporary region with zero axes for drawing", method => {
+        const {regionSet} = MakeRegionSet();
+
+        const draft = regionSet[method]({x: 50, y: 50}, 0, 0, 0, 0, true);
+        expect(regionSet.regions).toContain(draft);
+        expect(draft.size).toEqual({x: 0, y: 0});
+    });
 });

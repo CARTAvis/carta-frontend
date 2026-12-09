@@ -41,7 +41,7 @@ import {
 
 import {CompassAnnotationStore, getWorkspaceAnnotationStyles} from "../AnnotationStore";
 
-import {CURSOR_REGION_ID, RegionStore} from "./RegionStore";
+import {CURSOR_REGION_ID, isWorkspaceRegion, RegionStore} from "./RegionStore";
 
 test("all default region options can be persisted by the preference schema", () => {
     const validate = new Ajv({strictTypes: false}).compile(require("carta-schemas/preferences_schema_2.json"));
@@ -543,6 +543,111 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
         annulus.setSize({x: 10, y: 20});
 
         expect(annulus.innerSize).toEqual({x: 5, y: 10});
+    });
+
+    test("setControlPoints keeps a scripted annulus valid by fitting its inner axes to the outer ellipse", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+
+        // A different shape keeps the inner semi-major axis and takes the outer shape
+        annulus.setControlPoints([
+            {x: 1, y: 2},
+            {x: 10, y: 20},
+            {x: 5, y: 5}
+        ]);
+        expect(annulus.center).toEqual({x: 1, y: 2});
+        expect(annulus.innerSize).toEqual({x: 2.5, y: 5});
+        expect(annulus.isValid).toBe(true);
+
+        // Inner axes as large as the outer axes are clamped inside them
+        annulus.setControlPoints([
+            {x: 1, y: 2},
+            {x: 10, y: 20},
+            {x: 10, y: 20}
+        ]);
+        expect(annulus.innerSize.x).toBeCloseTo(9.99);
+        expect(annulus.innerSize.y).toBeCloseTo(19.98);
+        expect(annulus.isValid).toBe(true);
+    });
+
+    test("setControlPoints leaves a valid or zero-size annulus as given", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+        annulus.setControlPoints([
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 3, y: 6}
+        ]);
+        expect(annulus.innerSize).toEqual({x: 3, y: 6});
+
+        // A region being drawn starts with zero axes
+        annulus.setControlPoints([
+            {x: 0, y: 0},
+            {x: 0, y: 0},
+            {x: 0, y: 0}
+        ]);
+        expect(annulus.size).toEqual({x: 0, y: 0});
+        expect(annulus.innerSize).toEqual({x: 0, y: 0});
+    });
+
+    test("setControlPoint keeps the annulus inner ratio when the outer size changes, and fits a new inner size", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+
+        annulus.setControlPoint(1, {x: 20, y: 30});
+        expect(annulus.size).toEqual({x: 20, y: 30});
+        expect(annulus.innerSize).toEqual({x: 10, y: 15});
+        expect(annulus.isValid).toBe(true);
+
+        annulus.setControlPoint(2, {x: 10, y: 5});
+        expect(annulus.innerSize.x).toBeCloseTo(20 / 6);
+        expect(annulus.innerSize.y).toBe(5);
+        expect(annulus.isValid).toBe(true);
+
+        annulus.setControlPoint(0, {x: 3, y: 4});
+        expect(annulus.center).toEqual({x: 3, y: 4});
+        expect(annulus.innerSize.x).toBeCloseTo(20 / 6);
+        expect(annulus.innerSize.y).toBe(5);
+    });
+
+    test.each([90, 180, 270])("ignores the rounding residue of a perpendicular key on the annulus inner-radius handle at P.A. %i", rotation => {
+        const annulus = new RegionStore(
+            BACKEND_SERVICE as any,
+            1,
+            MakeFrame(),
+            [
+                {x: 0, y: 0},
+                {x: 0.4, y: 0.8},
+                {x: 0.2, y: 0.4}
+            ],
+            CARTA.RegionType.ANNULUS,
+            1,
+            rotation
+        );
+        annulus.selectPoint(SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX);
+        // The key that runs along the inner axis at this angle rotates to a residue of about 1e-16, not to 0
+        const perpendicularKey = rotation === 180 ? {x: 1, y: 0} : {x: 0, y: 1};
+        annulus.moveSelectedPoint(perpendicularKey.x, perpendicularKey.y);
+
+        expect(annulus.innerSize).toEqual({x: 0.2, y: 0.4});
+        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
+    });
+});
+
+describe("isWorkspaceRegion", () => {
+    test("saves only regions with a backend ID, leaving out the cursor and refused regions", () => {
+        expect(isWorkspaceRegion({regionId: 3})).toBe(true);
+        expect(isWorkspaceRegion({regionId: CURSOR_REGION_ID})).toBe(false);
+        expect(isWorkspaceRegion({regionId: -1})).toBe(false);
     });
 });
 
