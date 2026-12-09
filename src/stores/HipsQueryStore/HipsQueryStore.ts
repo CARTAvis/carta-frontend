@@ -14,6 +14,21 @@ export interface HipsSurvey {
     type: "Sky map" | "Planet map" | "Cube";
 }
 
+const MOC_SERVER_URL = "https://alasky.cds.unistra.fr/MocServer/query";
+const FITS_IMAGES = "dataproduct_type!=catalog,cube && hips_service_url=* && hips_tile_format=*fits*";
+
+/** The MocServer queries for the HiPS surveys that provide FITS tiles, in the order of the survey list. */
+const SURVEY_QUERIES: {type: HipsSurvey["type"]; params: Record<string, string>}[] = [
+    {type: "Sky map", params: {expr: `(hips_frame=equatorial,galactic,ecliptic || hips_frame=!*) && ${FITS_IMAGES}`}},
+    {type: "Planet map", params: {expr: `hips_frame!=equatorial,galactic,ecliptic && hips_frame=* && ${FITS_IMAGES}`}},
+    {type: "Cube", params: {hips_service_url: "*", dataproduct_type: "cube", hips_tile_format: "*fits*"}}
+];
+
+/** Returns the MocServer URL that lists the IDs of the surveys matching `params`. Every value is URL-encoded, because MocServer refuses a raw "||" with 400. */
+export function mocServerUrl(params: Record<string, string>): string {
+    return `${MOC_SERVER_URL}?${new URLSearchParams({...params, get: "id", fmt: "json"})}`;
+}
+
 /** Management of HiPS data queries. */
 export class HipsQueryStore {
     private static staticInstance: HipsQueryStore;
@@ -267,27 +282,18 @@ export class HipsQueryStore {
 
     /** Gets the list of available HiPS surveys which provide FITS format. */
     private fetchSurveyList = async () => {
-        try {
-            const skyMaps = await axios.get(
-                "https://alasky.cds.unistra.fr/MocServer/query?expr=(hips_frame%3Dequatorial%2Cgalactic%2Cecliptic+||+hips_frame%3D!*)+%26%26+dataproduct_type!%3Dcatalog%2Ccube+%26%26+hips_service_url%3D*+%26%26+hips_tile_format=*fits*&get=id&fmt=json"
-            );
-            if (skyMaps?.data) {
-                this.surveyList = skyMaps?.data.map(x => ({name: x, type: "Sky map"}));
-            }
-
-            const planetMaps = await axios.get(
-                "https://alasky.cds.unistra.fr/MocServer/query?expr=hips_frame!%3Dequatorial%2Cgalactic%2Cecliptic+%26%26+hips_frame%3D*+%26%26+dataproduct_type!%3Dcatalog%2Ccube+%26%26+hips_service_url%3D*+%26%26+hips_tile_format=*fits*&get=id&fmt=json"
-            );
-            if (planetMaps?.data) {
-                planetMaps.data.forEach(x => this.surveyList.push({name: x, type: "Planet map"}));
-            }
-
-            const cubes = await axios.get("https://alasky.cds.unistra.fr/MocServer/query?hips_service_url=*&dataproduct_type=cube&hips_tile_format=*fits*&get=id&fmt=json");
-            if (cubes?.data) {
-                cubes.data.forEach(x => this.surveyList.push({name: x, type: "Cube"}));
-            }
-        } catch (error) {
-            console.error(error);
-        }
+        // Each list is asked for on its own, so that one failed request leaves the other lists.
+        const lists = await Promise.all(
+            SURVEY_QUERIES.map(async ({type, params}) => {
+                try {
+                    const response = await axios.get(mocServerUrl(params));
+                    return Array.isArray(response?.data) ? response.data.map((name: string): HipsSurvey => ({name, type})) : [];
+                } catch (error) {
+                    console.error(error);
+                    return [];
+                }
+            })
+        );
+        this.surveyList = lists.flat();
     };
 }

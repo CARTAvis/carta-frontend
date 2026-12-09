@@ -1,8 +1,9 @@
-import {rs} from "@rstest/core";
+import {type Mock, rs} from "@rstest/core";
+import axios from "axios";
 
 import {HipsCoord, HipsProjection} from "enums";
 
-import {HipsQueryStore} from "./HipsQueryStore";
+import {HipsQueryStore, mocServerUrl} from "./HipsQueryStore";
 
 const MockLoadRemoteFile = rs.fn();
 rs.mock("stores", () => ({
@@ -145,5 +146,42 @@ describe("HipsQueryStore", () => {
 
         await store.queryByCenter();
         expect(MockLoadRemoteFile).toHaveBeenCalledWith(message);
+    });
+});
+
+describe("HipsQueryStore survey list", () => {
+    afterEach(() => {
+        (axios.get as Mock).mockReset();
+        (axios.get as Mock).mockImplementation(() => Promise.resolve({data: []}));
+    });
+
+    it("encodes the MocServer query, so that MocServer accepts the || operator", () => {
+        const url = mocServerUrl({expr: "(hips_frame=galactic || hips_frame=!*) && hips_service_url=*"});
+        expect(url).not.toMatch(/[|()! ]/);
+        expect(new URL(url).searchParams.get("expr")).toBe("(hips_frame=galactic || hips_frame=!*) && hips_service_url=*");
+        expect(new URL(url).searchParams.get("fmt")).toBe("json");
+    });
+
+    it("keeps the other lists when one request fails", async () => {
+        (axios.get as Mock).mockImplementation((url: string) => {
+            const params = new URL(url).searchParams;
+            if (params.get("dataproduct_type") === "cube") {
+                return Promise.resolve({data: ["Cube/A"]});
+            }
+            if (params.get("expr")?.startsWith("(")) {
+                return Promise.reject(new Error("Request failed with status code 400"));
+            }
+            return Promise.resolve({data: ["Planet/A"]});
+        });
+        const errorSpy = rs.spyOn(console, "error").mockImplementation(() => {});
+
+        const store = new HipsQueryStore();
+        // The constructor starts the requests. Their mocked answers settle before the next task.
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(store.surveyList).toEqual([
+            {name: "Planet/A", type: "Planet map"},
+            {name: "Cube/A", type: "Cube"}
+        ]);
+        errorSpy.mockRestore();
     });
 });
