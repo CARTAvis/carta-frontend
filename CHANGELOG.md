@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
 * Fixed the top WCS axis of the Spatial Profiler sometimes labelling every tick, so the labels ran together ([#3123](https://github.com/CARTAvis/carta-frontend/issues/3123)).
-* Fixed the Region List center column ignoring the image coordinate setting ([#3087](https://github.com/CARTAvis/carta-frontend/issues/3087)).
+* Fixed the Region List center and size columns ignoring the image coordinate setting ([#3087](https://github.com/CARTAvis/carta-frontend/issues/3087)).
 * Fixed slow animation playback while the Spectral Profiler shows a profile with many channels ([#3093](https://github.com/CARTAvis/carta-frontend/issues/3093)).
 * Fixed an image opened after closing an image with a ruler annotation being shown without world coordinates ([#3081](https://github.com/CARTAvis/carta-frontend/issues/3081)).
 * Fixed SIMBAD object links ignoring the selected SIMBAD mirror and breaking on names with "+" ([#3078](https://github.com/CARTAvis/carta-frontend/issues/3078)).

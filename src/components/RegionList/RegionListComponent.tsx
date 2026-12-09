@@ -26,6 +26,8 @@ export class RegionListComponent extends React.Component<WidgetProps> {
     private static readonly TypeColumnDefaultWidth = 90;
     private static readonly CenterColumnDefaultWidth = 140;
     private static readonly SizeColumnDefaultWidth = 160;
+    // An annulus shows two axes per line, so it uses fewer decimals than other regions to fit "outer / inner" in the Size column
+    private static readonly AnnulusSizePrecision = 4;
     private static readonly RotationColumnDefaultWidth = 80;
     private static readonly RowHeight = 35;
     private static readonly HeaderRowHeight = 25;
@@ -491,6 +493,7 @@ export class RegionListComponent extends React.Component<WidgetProps> {
         };
 
         const shouldShowWcsCenter = frame.isValidWcs && !appStore.overlaySettings.isImgCoordinates;
+        const shouldShowWcsSize = shouldShowWcsCenter;
 
         const headerRenderer = (props: {index: number; style: CSSProperties}) => {
             const className = classNames("row-header", {[Classes.DARK]: isDarkTheme});
@@ -521,7 +524,7 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                     </div>
                     {shouldShowSizeColumn && (
                         <div className="cell" style={{width: RegionListComponent.SizeColumnDefaultWidth}}>
-                            {frame.isValidWcs ? "Size" : "Size (px)"}
+                            {shouldShowWcsSize ? "Size" : "Size (px)"}
                         </div>
                     )}
                     {shouldShowRotationColumn && (
@@ -565,11 +568,12 @@ export class RegionListComponent extends React.Component<WidgetProps> {
             let sizeEntry: React.ReactNode;
             if (shouldShowSizeColumn) {
                 let sizeContent: React.ReactNode;
+                const isLengthRegion = region.regionType === CARTA.RegionType.LINE || region.regionType === CARTA.RegionType.ANNLINE || region.regionType === CARTA.RegionType.ANNVECTOR || region.regionType === CARTA.RegionType.ANNRULER;
                 if (region.size) {
                     if (isAnnulusRegionType(region.regionType)) {
-                        const outerSize = frame.isValidWcs ? region.wcsSize : region.size;
-                        const innerSize = frame.isValidWcs ? region.wcsInnerSize : region.innerSize;
-                        const formatAxis = (axis: number) => (frame.isValidWcs ? formattedArcsec(axis, WCS_PRECISION) : toFixed(axis, 1));
+                        const outerSize = shouldShowWcsSize ? region.wcsSize : region.size;
+                        const innerSize = shouldShowWcsSize ? region.wcsInnerSize : region.innerSize;
+                        const formatAxis = (axis: number) => (shouldShowWcsSize ? formattedArcsec(axis, RegionListComponent.AnnulusSizePrecision) : toFixed(axis, 1));
                         sizeContent = (
                             <React.Fragment>
                                 {formatAxis(outerSize.x)} / {formatAxis(innerSize.x)}
@@ -577,19 +581,18 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                                 {formatAxis(outerSize.y)} / {formatAxis(innerSize.y)}
                             </React.Fragment>
                         );
-                    } else if (frame.isValidWcs) {
-                        sizeContent =
-                            region.regionType === CARTA.RegionType.LINE || region.regionType === CARTA.RegionType.ANNLINE || region.regionType === CARTA.RegionType.ANNVECTOR || region.regionType === CARTA.RegionType.ANNRULER ? (
-                                formattedArcsec(region.wcsSize && length2D(region.wcsSize), WCS_PRECISION)
-                            ) : (
-                                <React.Fragment>
-                                    {formattedArcsec(region.wcsSize?.x, WCS_PRECISION)}
-                                    <br />
-                                    {formattedArcsec(region.wcsSize?.y, WCS_PRECISION)}
-                                </React.Fragment>
-                            );
+                    } else if (shouldShowWcsSize) {
+                        sizeContent = isLengthRegion ? (
+                            formattedArcsec(region.wcsSize && length2D(region.wcsSize), WCS_PRECISION)
+                        ) : (
+                            <React.Fragment>
+                                {formattedArcsec(region.wcsSize?.x, WCS_PRECISION)}
+                                <br />
+                                {formattedArcsec(region.wcsSize?.y, WCS_PRECISION)}
+                            </React.Fragment>
+                        );
                     } else {
-                        sizeContent = region.regionType === CARTA.RegionType.LINE ? toFixed(region.size && length2D(region.size), 1) : `(${toFixed(region.size.x, 1)}, ${toFixed(region.size.y, 1)})`;
+                        sizeContent = isLengthRegion ? toFixed(region.size && length2D(region.size), 1) : `(${toFixed(region.size.x, 1)}, ${toFixed(region.size.y, 1)})`;
                     }
                 }
                 let tooltipContent = "";
