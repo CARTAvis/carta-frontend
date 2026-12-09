@@ -1,5 +1,5 @@
-import {type Mock, rs} from "@rstest/core";
-import {runInAction} from "mobx";
+import {rs} from "@rstest/core";
+import {observable, runInAction} from "mobx";
 
 import {SpectralType} from "enums/spectral";
 import {getTransformedChannelList} from "utilities";
@@ -57,6 +57,7 @@ rs.mock("stores", () => {
                                         requiredTiles: [[], {x: 0, y: 0}],
                                         spectralSiblings: [],
                                         wcsInfo3D: {},
+                                        renderConfig: {isVisible: true},
                                         setChannel: rs.fn()
                                     },
                                     {},
@@ -279,13 +280,13 @@ describe("ChannelMapStore", () => {
             const requestChannelMapTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
             const cancelRequests = rs.mocked(TileService.Instance.cancelChannelMapRequests);
             runInAction(() => (baseFrame.requiredFrameView = true));
-            setDisplayedImage({type: 1, store: {frames: [baseFrame, layer]}});
+            setDisplayedImage({type: 1, store: {isRasterVisible: true, frames: [baseFrame, layer]}});
             store.setChannelMapEnabled(true);
             rs.advanceTimersByTime(200);
             try {
                 cancelRequests.mockClear();
                 requestChannelMapTiles.mockClear();
-                setDisplayedImage({type: 1, store: {frames: [baseFrame]}});
+                setDisplayedImage({type: 1, store: {isRasterVisible: true, frames: [baseFrame]}});
                 rs.advanceTimersByTime(200);
                 expect(cancelRequests.mock.calls).toContainEqual([2]);
 
@@ -296,6 +297,47 @@ describe("ChannelMapStore", () => {
                 expect(requestChannelMapTiles).not.toHaveBeenCalled();
             } finally {
                 app.getFrame.mockReturnValue({});
+                store.setChannelMapEnabled(false);
+                runInAction(() => (baseFrame.requiredFrameView = false));
+                setDisplayedImage(frameImage);
+            }
+        });
+
+        it("stops streaming a hidden layer or a hidden blend raster and resumes when shown", () => {
+            rs.useFakeTimers();
+            const frameImage = AppStore.Instance.imageViewConfigStore.visibleImages[0];
+            const baseFrame = frameImage.store;
+            const layer = observable.object({...baseFrame, channel: 4, frameInfo: {fileId: 2, fileInfoExtended: {depth: 12}}, spectralSiblings: [], renderConfig: {isVisible: true}}, {}, {deep: false});
+            const blend = observable.object({isRasterVisible: true, frames: [baseFrame, layer]}, {}, {deep: false});
+            const requestChannelMapTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
+            const cancelRequests = rs.mocked(TileService.Instance.cancelChannelMapRequests);
+            runInAction(() => (baseFrame.requiredFrameView = true));
+            setDisplayedImage({type: 1, store: blend});
+            store.setChannelMapEnabled(true);
+            rs.advanceTimersByTime(200);
+            const requestedFiles = () => requestChannelMapTiles.mock.calls.map(call => call[1].frameInfo.fileId);
+            try {
+                cancelRequests.mockClear();
+                requestChannelMapTiles.mockClear();
+                runInAction(() => (layer.renderConfig = {isVisible: false}));
+                rs.advanceTimersByTime(200);
+                expect(cancelRequests.mock.calls).toContainEqual([2]);
+                expect(store.streamedFrames).toEqual([baseFrame]);
+                expect(store.hasDisplayedTileChannel(2, 4, layer.stokes)).toBe(false);
+
+                requestChannelMapTiles.mockClear();
+                runInAction(() => (layer.renderConfig = {isVisible: true}));
+                rs.advanceTimersByTime(200);
+                expect(requestedFiles()).toContain(2);
+
+                cancelRequests.mockClear();
+                runInAction(() => (blend.isRasterVisible = false));
+                rs.advanceTimersByTime(200);
+                expect(store.streamedFrames).toEqual([]);
+                expect(cancelRequests.mock.calls).toEqual(expect.arrayContaining([[baseFrame.frameInfo.fileId], [2]]));
+                // The labels still follow the blend's base frame.
+                expect(store.displayedFrame).toBe(baseFrame);
+            } finally {
                 store.setChannelMapEnabled(false);
                 runInAction(() => (baseFrame.requiredFrameView = false));
                 setDisplayedImage(frameImage);
@@ -325,7 +367,7 @@ describe("ChannelMapStore", () => {
             store.setStartChannel(0);
             const matchedFrame = {...baseFrame, channel: 1, frameInfo: {fileId: 2, fileInfoExtended: {depth: 3}}, spectralSiblings: [baseFrame]};
             baseFrame.spectralSiblings = [matchedFrame];
-            setDisplayedImage({type: 1, store: {frames: [baseFrame, matchedFrame]}});
+            setDisplayedImage({type: 1, store: {isRasterVisible: true, frames: [baseFrame, matchedFrame]}});
 
             expect(store.getChannelsForFrame(matchedFrame)).toEqual([0, 1, 2, null]);
 
@@ -344,7 +386,7 @@ describe("ChannelMapStore", () => {
             rs.mocked(getTransformedChannelList).mockReturnValue([2.49, 2.5, 2.51, NaN, 1, 0]);
             appStore.spectralMatchingType = SpectralType.FREQ;
             baseFrame.spectralSiblings = [matchedFrame];
-            setDisplayedImage({type: 1, store: {frames: [baseFrame, matchedFrame]}});
+            setDisplayedImage({type: 1, store: {isRasterVisible: true, frames: [baseFrame, matchedFrame]}});
 
             try {
                 expect(store.getChannelsForFrame(matchedFrame)).toEqual([2, null, null, null, 1, 0]);
@@ -366,8 +408,8 @@ describe("ChannelMapStore", () => {
             store.setNumRows(2);
             store.setStartChannel(0);
             const unmatchedFrame = {...baseFrame, channel: 7, frameInfo: {fileId: 2, fileInfoExtended: {depth: 12}}, spectralSiblings: []};
-            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
-            setDisplayedImage({type: 1, store: {frames: [baseFrame, unmatchedFrame]}});
+            const requestChannelMapTiles = rs.mocked(TileService.Instance.requestChannelMapTiles);
+            setDisplayedImage({type: 1, store: {isRasterVisible: true, frames: [baseFrame, unmatchedFrame]}});
             store.setChannelMapEnabled(true);
             requestChannelMapTiles.mockClear();
 

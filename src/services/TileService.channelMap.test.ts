@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-rs.mock("models", () => ({TileCoordinate: {addFileIdAndChannel: (coordinate: number) => coordinate}}));
+rs.mock("models", () => ({TileCoordinate: {addFileIdAndChannel: (coordinate: number) => coordinate, encode: (x: number, y: number, layer: number) => x * 100 + y * 10 + layer}}));
 rs.mock("services", () => ({BackendService: {Instance: {}}, TileWebGLService: {Instance: {gl: null}}}));
 rs.mock("stores", () => ({
     AppStore: {
@@ -159,5 +159,26 @@ describe("channel-map color blending", () => {
         service.getRequiredRequestTiles = rs.fn(() => []);
         service.requestTiles([], 1, 0, 2, {x: 0, y: 0}, 11, true);
         expect(service.clearGPUCache).toHaveBeenCalledWith(1);
+    });
+
+    test("a plain tile request does not start a synchronised batch that cancelled stream tiles could block", () => {
+        const service = makeService();
+        service.backendService.addRequiredTiles = rs.fn();
+        service.pendingSynchronisedTiles = new Map();
+        service.receivedSynchronisedTiles = new Map();
+        service.clearGPUCache = rs.fn();
+        service.clearCompressedCache = rs.fn();
+        service.channelMap.set(1, {channel: 0, stokes: 0});
+        const tiles = [{encode: () => 42, x: 0, y: 0}];
+
+        // Leaving channel map: only the missing tiles, added to the current stream.
+        service.requestTiles(tiles, 1, 0, 0, {x: 0, y: 0}, 11);
+        expect(service.pendingSynchronisedTiles.has("1_0_0")).toBe(false);
+        expect(service.backendService.addRequiredTiles).toHaveBeenCalledWith(1, [42], 11);
+        expect(service.backendService.setChannels).not.toHaveBeenCalled();
+
+        // A channel change starts a batch that waits for all of its tiles.
+        service.requestTiles(tiles, 1, 1, 0, {x: 0, y: 0}, 11, true);
+        expect(service.pendingSynchronisedTiles.get("1_0_1")).toEqual(new Set([42]));
     });
 });

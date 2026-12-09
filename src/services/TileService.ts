@@ -634,6 +634,13 @@ export class TileService {
 
         if (appStore.channelMapStore.isChannelMapEnabled && (currentChannels?.stokes !== tileMessage.stokes || !this.channelMapRequestedChannels.get(tileMessage.fileId ?? NaN)?.has(tileMessage.channel ?? NaN))) {
             console.log(`Skipping stale tile during channel map for key=${key}`);
+            // The tile answers a request that is no longer shown, such as a panel outside the channel map: stop
+            // counting it as pending. Leaving channel map requests the tiles that are still missing.
+            const pendingRequestsMap = this.pendingRequests.get(key);
+            if (pendingRequestsMap?.size) {
+                (tileMessage.tiles ?? []).forEach(tile => pendingRequestsMap.delete(TileCoordinate.encode(tile.x ?? NaN, tile.y ?? NaN, tile.layer ?? NaN)));
+                this.updateRemainingTileCount();
+            }
             return;
         }
 

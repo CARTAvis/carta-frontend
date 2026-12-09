@@ -35,7 +35,7 @@ export class ChannelMapStore {
             } else if (this.displayedFrame.requiredFrameView) {
                 // Track every value that can change the tiles required by any displayed layer.
                 void this.channelsByFile;
-                this.displayedFrames.forEach(frame => {
+                this.streamedFrames.forEach(frame => {
                     void frame.center;
                     void frame.requiredFrameView;
                     void frame.requiredTiles;
@@ -107,7 +107,7 @@ export class ChannelMapStore {
      * @param frame - the frame to request tiles for.
      */
     handlePolarizationChanged = (frame: FrameStore) => {
-        if (this.displayedFrames.includes(frame)) {
+        if (this.streamedFrames.includes(frame)) {
             this.requestChannels(frame, true);
         }
     };
@@ -132,14 +132,14 @@ export class ChannelMapStore {
             return;
         }
 
-        const displayedFileIds = new Set(this.displayedFrames.map(frame => frame.frameInfo.fileId));
+        const displayedFileIds = new Set(this.streamedFrames.map(frame => frame.frameInfo.fileId));
         this.requestedFileIds.forEach(fileId => {
             if (!displayedFileIds.has(fileId)) {
                 TileService.Instance.cancelChannelMapRequests(fileId);
             }
         });
         this.requestedFileIds = displayedFileIds;
-        this.displayedFrames.forEach(frame => this.requestChannels(frame));
+        this.streamedFrames.forEach(frame => this.requestChannels(frame));
     };
 
     requestTilesAfterSessionResume = () => {
@@ -337,6 +337,14 @@ export class ChannelMapStore {
         return [];
     }
 
+    /** The displayed frames that need raster tiles: a hidden blend raster or a hidden blend layer needs none. */
+    @computed get streamedFrames(): FrameStore[] {
+        if (this.displayedImage?.type === ImageType.COLOR_BLENDING) {
+            return this.displayedImage.store.isRasterVisible ? this.displayedFrames.filter(frame => frame.renderConfig.isVisible) : [];
+        }
+        return this.displayedFrames;
+    }
+
     /**
      * The channel rendered by a frame in each channel-map cell.
      * Spectrally matched frames follow the base frame; unmatched frames keep their selected channel.
@@ -353,7 +361,7 @@ export class ChannelMapStore {
 
     @computed private get channelsByFile(): Map<number, {frame: FrameStore; cells: Array<number | null>; requested: Set<number>}> {
         return new Map(
-            this.displayedFrames.map(frame => {
+            this.streamedFrames.map(frame => {
                 const cells = this.mapChannelsForFrame(frame);
                 return [frame.frameInfo.fileId, {frame, cells, requested: new Set(cells.filter((channel): channel is number => channel !== null))}];
             })
