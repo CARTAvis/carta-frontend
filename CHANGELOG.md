@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for color blending in channel map mode ([#2944](https://github.com/CARTAvis/carta-frontend/issues/2944)).
 * Added support for displaying beam overlays on every channel when per-channel beam data is available, with configurable placement in image settings ([#2942](https://github.com/CARTAvis/carta-frontend/issues/2942)).
 ### Fixed
+* Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
+* Fixed the top WCS axis of the Spatial Profiler sometimes labelling every tick, so the labels ran together ([#3123](https://github.com/CARTAvis/carta-frontend/issues/3123)).
 * Fixed slow animation playback while the Spectral Profiler shows a profile with many channels ([#3093](https://github.com/CARTAvis/carta-frontend/issues/3093)).
 * Fixed an image opened after closing an image with a ruler annotation being shown without world coordinates ([#3081](https://github.com/CARTAvis/carta-frontend/issues/3081)).
 * Fixed SIMBAD object links ignoring the selected SIMBAD mirror and breaking on names with "+" ([#3078](https://github.com/CARTAvis/carta-frontend/issues/3078)).
@@ -39,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed a catalog's `COOSYS` declaration being misread when plotting its overlay: the standard VOTable ecliptic systems (`ecl_FK5`, `ecl_FK4`) were read as equatorial, and the declared equinox and epoch were ignored ([#2954](https://github.com/CARTAvis/carta-frontend/issues/2954)).
 * Fixed the missing mean/RMS marker in the Histogram widget when the setting is enabled, and the marker being drawn in the wrong orientation in the exported PNG of histogram plots ([#2963](https://github.com/CARTAvis/carta-frontend/issues/2963)).
 * Fixed missing spectral coordinate conversions for images with a non-linear spectral axis such as `WAVE-LOG` in SDSS MaNGA cubes ([#2890](https://github.com/CARTAvis/carta-frontend/issues/2890)).
+* Fixed the streaming indicator staying on, and scripted exports timing out, after closing an image whose tiles had not all arrived ([#3125](https://github.com/CARTAvis/carta-frontend/issues/3125)).
 * Fixed the missing world-coordinate region definition in the header of the histogram TSV export, and the `Invalid` region line written by the region-based TSV exports in IMG display mode, which now give the world definition in the image's own coordinate system; region coordinates in the degrees format are now marked with `deg` ([#2981](https://github.com/CARTAvis/carta-frontend/issues/2981)).
 * Fixed the 2D image fitting text exports putting the timestamp before the content name, unlike the other exports, and named all TSV, PNG and text exports with one `{file name}-{content}-{timestamp}` rule, which adds the image name to the profile fitting log ([#2984](https://github.com/CARTAvis/carta-frontend/issues/2984)).
 * Fixed the misaligned column divider between the header and the rows of the Statistics widget for images with beam information ([#2979](https://github.com/CARTAvis/carta-frontend/issues/2979)).
@@ -46,6 +49,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed image, region, and catalog files failing to load when the initial folder is the same as the top-level folder ([#2964](https://github.com/CARTAvis/carta-frontend/issues/2964)).
 * Fixed annotation text drawn at the wrong size after switching images, and misplaced compass labels after a label or font change, and lost compass label offsets after switching images ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Fixed backend messages being dropped when a string field contains invalid UTF-8, such as Latin-1 characters in a FITS header or non-UTF-8 file names ([#3098](https://github.com/CARTAvis/carta-frontend/issues/3098)).
+* Fixed spatial profiles of spatially matched images being requested at full resolution while the cursor moves in another matched image ([#3092](https://github.com/CARTAvis/carta-frontend/issues/3092)).
+* Fixed scripting responses returning empty objects or index-keyed objects for maps and numeric arrays. Responses now report duplicate map keys when converting them to JSON strings. Malformed scripting paths are rejected for both synchronous and asynchronous requests ([#3103](https://github.com/CARTAvis/carta-frontend/issues/3103)).
+* Fixed the visible switches of labels, numbers and title in the image view settings not following the toggle labels button in the image viewer ([#3112](https://github.com/CARTAvis/carta-frontend/issues/3112)).
+* Fixed a world coordinate outside the image projection or one that cannot be read moving the image view or a region to a wrong position, the catalog query reporting an updated center for an object outside the image projection, and scripts getting `<bad>` or `INF` for a pixel outside the sky or a pixel that overflows ([#3106](https://github.com/CARTAvis/carta-frontend/issues/3106)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).

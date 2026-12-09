@@ -295,6 +295,25 @@ export function getFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Po
     return null;
 }
 
+/**
+ * Converts an image coordinate to a formatted world coordinate, like `getFormattedWCSPoint`.
+ *
+ * @returns null when there is no transform, when the pixel or its world coordinate is not finite, or when AST cannot
+ * format the point. For example, a pixel at x = 1e308 can overflow, and AST would format it as "INF".
+ */
+export function getValidFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D): WCSPoint2D | null {
+    if (!astTransform || isAstBadPoint(pixelCoords)) {
+        return null;
+    }
+    const pointWCS = transformPoint(astTransform, pixelCoords);
+    if (isAstBadPoint(pointWCS)) {
+        return null;
+    }
+    const normVals = AST.normalizeCoordinates(astTransform, pointWCS.x, pointWCS.y);
+    const wcsCoords = AST.getFormattedCoordinates(astTransform, normVals.x, normVals.y);
+    return isAstBadWCSPoint(wcsCoords) ? null : wcsCoords;
+}
+
 export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D) {
     if (astTransform) {
         if (OverlaySettings.Instance.isImgCoordinates) {
@@ -316,10 +335,26 @@ export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: 
     return null;
 }
 
+/**
+ * Converts a formatted world coordinate to image coordinates.
+ *
+ * @returns null when there is no transform, when AST cannot read the formatted value, or when AST cannot convert the
+ * point. For example, a SIN projection cannot show the far side of the sky. AST then returns -Number.MAX_VALUE, which
+ * `isFinite` does not catch.
+ */
 export function getPixelValueFromWCS(astTransform: AST.FrameSet, formattedWCSPoint: WCSPoint2D): Point2D | null {
+    // A script can send back the null point of getWCSFromImagePos
+    if (formattedWCSPoint?.x == null || formattedWCSPoint?.y == null) {
+        return null;
+    }
     if (astTransform) {
         const pointWCS = AST.getWCSValueFromFormattedString(astTransform, formattedWCSPoint);
-        return transformPoint(astTransform, pointWCS, false);
+        // An axis that AST cannot read is NaN
+        if (isAstBadPoint(pointWCS)) {
+            return null;
+        }
+        const point = transformPoint(astTransform, pointWCS, false);
+        return isAstBadPoint(point) ? null : point;
     }
     return null;
 }
@@ -405,12 +440,21 @@ export function getTransformedChannelList(srcTransform: AST.FrameSet, destTransf
     return destChannels;
 }
 
+/** Whether a value is not a finite number, or is AST's bad value. A null value, which a scripting client sends for NaN, is bad too. */
 export function isAstBad(value: number) {
-    return !isFinite(value) || value === -Number.MAX_VALUE;
+    return !Number.isFinite(value) || value === -Number.MAX_VALUE;
 }
 
 export function isAstBadPoint(point: Point2D) {
     return !point || isAstBad(point.x) || isAstBad(point.y);
+}
+
+/**
+ * Whether a formatted world coordinate is missing, or is AST's text for a point it cannot convert, such as a pixel
+ * outside the sky. AST gives an empty string when it cannot format a value.
+ */
+export function isAstBadWCSPoint(point: WCSPoint2D | null | undefined) {
+    return !point || !point.x || !point.y || point.x === "<bad>" || point.y === "<bad>";
 }
 
 export function getApproximateEllipsePoints(astTransform: AST.FrameSet, centerReferenceImage: Point2D, radA: number, radB: number, rotation: number, targetVertexCount: number): Point2D[] {

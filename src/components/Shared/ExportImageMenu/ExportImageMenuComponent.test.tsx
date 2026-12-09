@@ -1,4 +1,3 @@
-import React from "react";
 import {rs} from "@rstest/core";
 import {fireEvent, render, screen} from "@testing-library/react";
 
