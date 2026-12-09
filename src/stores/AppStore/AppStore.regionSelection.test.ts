@@ -357,6 +357,40 @@ describe("AppStore region copy-paste", () => {
         expect(pastedRegions[1].setLocked).toHaveBeenCalledWith(false);
     });
 
+    test("copies an annulus with its inner axes and pastes it with only the center moved", () => {
+        const controlPoints = [
+            {x: 10, y: 10},
+            {x: 3, y: 6},
+            {x: 1.5, y: 3}
+        ];
+        const annulus = MakeRegion(4, false, {center: {x: 10, y: 10}, controlPoints, regionType: CARTA.RegionType.ANNULUS, rotation: 35});
+        const pasted: any[] = [];
+        const regionSet = {
+            addExistingRegion: rs.fn((points, rotation, regionType, regionId) => {
+                const region = MakeRegion(regionId, false, {controlPoints: points, regionType, rotation, setLocked: rs.fn()});
+                pasted.push(region);
+                return region;
+            }),
+            focusedRegion: annulus,
+            getTempRegionId: rs.fn(() => -1),
+            regions: [annulus],
+            selectedRegionIds: new Set([annulus.regionId]),
+            selectedRegionsList: [annulus],
+            setSelectionByIds: rs.fn()
+        };
+        setActiveFrame(regionSet);
+
+        expect(appStore.copySelectedRegion()).toBe(true);
+        expect(appStore.regionClipboard?.regions[0].controlPoints).toEqual(controlPoints);
+        expect(appStore.regionClipboard?.regions[0].controlPoints).not.toBe(controlPoints);
+
+        expect(appStore.pasteRegion()).toBe(true);
+        expect(pasted).toHaveLength(1);
+        expect(pasted[0].regionType).toBe(CARTA.RegionType.ANNULUS);
+        expect(pasted[0].rotation).toBe(35);
+        expect(pasted[0].controlPoints).toEqual([{x: 30, y: -10}, controlPoints[1], controlPoints[2]]);
+    });
+
     test("pastes mixed line and point regions using their single-region paste directions", () => {
         const pastedRegions: any[] = [];
         let nextRegionId = -1;
