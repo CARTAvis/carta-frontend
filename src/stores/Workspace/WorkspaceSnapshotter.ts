@@ -23,7 +23,7 @@ import {
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
-import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
+import {CURSOR_REGION_ID, isWorkspaceRegion, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, toRowRanges} from "utilities";
@@ -559,7 +559,7 @@ export class WorkspaceSnapshotter {
     private captureRegions(frame: FrameStore): NonNullable<NonNullable<WorkspaceFile["regionsSet"]>["regions"]> {
         this.reportUnacceptedRegions(frame);
         return frame.regionSet.regions
-            .filter(region => region.regionId > CURSOR_REGION_ID)
+            .filter(isWorkspaceRegion)
             .map(region => ({
                 id: region.regionId,
                 type: region.regionType,
