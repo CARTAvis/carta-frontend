@@ -1,7 +1,7 @@
 import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
-import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
+import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
 
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
 import {
@@ -1716,6 +1716,8 @@ export class FrameStore {
                 const formatStyingY = overlaySettings?.numbers?.formatStringY;
                 const explicitSystem = overlaySettings?.global?.explicitSystem;
                 this.updateWcsSystem(formatStringX, formatStyingY, explicitSystem);
+                // Show the cursor in the new system and format without waiting for the cursor to move.
+                untracked(() => this.refreshCursorInfo());
             })
         );
 
@@ -2099,9 +2101,7 @@ export class FrameStore {
         }
         this.wcsInfo = astFrameSet;
 
-        if (this.cursorInfo?.posImageSpace) {
-            this.cursorInfo = this.getCursorInfo(this.cursorInfo.posImageSpace);
-        }
+        this.refreshCursorInfo();
     };
 
     private astSpectralTransform = (type: SpectralType, unit: SpectralUnit, system: SpectralSystem | null, value: number): number | undefined => {
@@ -2572,6 +2572,13 @@ export class FrameStore {
             precision: {x: precisionX, y: precisionY}
         };
     }
+
+    /** Formats the cursor position again, in the current system and number format. */
+    @action refreshCursorInfo = () => {
+        if (this.cursorInfo?.posImageSpace) {
+            this.cursorInfo = this.getCursorInfo(this.cursorInfo.posImageSpace);
+        }
+    };
 
     @action setColorbarLabelCustomText = (text: string) => {
         this.colorbarLabelCustomText = text;

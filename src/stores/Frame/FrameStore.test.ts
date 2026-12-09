@@ -1225,6 +1225,46 @@ describe("FrameStore.getRegionProperties", () => {
     });
 });
 
+describe("FrameStore cursor info", () => {
+    const {global: overlay, numbers} = AppStore.Instance.overlaySettings;
+    let previousSystem: SystemType;
+
+    beforeEach(async () => {
+        previousSystem = overlay.system;
+        rs.spyOn(AST, "transformPoint").mockImplementation((_frame: unknown, x: number, y: number) => ({x, y}));
+        rs.spyOn(AST, "normalizeCoordinates").mockImplementation((_frame: unknown, x: number, y: number) => ({x, y}));
+        // Name each coordinate after the system that formats it.
+        rs.spyOn(AST, "getFormattedCoordinates").mockImplementation((_frame: unknown, x: number, y: number, format: string) => {
+            const system = /System=(\w+)/.exec(format)?.[1];
+            return {x: `${system} ${x}`, y: `${system} ${y}`};
+        });
+        overlay.setValidWcs(true);
+        numbers.setValidWcs(true);
+        await overlay.setSystem(SystemType.ICRS);
+    });
+
+    afterEach(async () => {
+        rs.restoreAllMocks();
+        numbers.setValidWcs(false);
+        await overlay.setSystem(previousSystem);
+        overlay.setValidWcs(false);
+    });
+
+    test("shows the cursor in the new system without a cursor move", async () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        runInAction(() => {
+            frame.isValidWcs = true;
+            frame.cursorInfo = frame.getCursorInfo({x: 10, y: 20});
+        });
+        expect(frame.cursorInfo?.infoWCS).toMatchObject({x: "ICRS 10", y: "ICRS 20"});
+
+        await overlay.setSystem(SystemType.Galactic);
+
+        expect(frame.cursorInfo?.infoWCS).toMatchObject({x: "GALACTIC 10", y: "GALACTIC 20"});
+        expect(frame.cursorInfo?.posImageSpace).toEqual({x: 10, y: 20});
+    });
+});
+
 describe("FrameStore.genRegionWcsProperties output", () => {
     const {global: overlay, numbers} = AppStore.Instance.overlaySettings;
     const badX = 999;
