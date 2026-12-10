@@ -1,23 +1,24 @@
+import {type Mock, rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
-jest.mock("services", () => ({
+rs.mock("services", () => ({
     TileService: {
         Instance: {
-            cancelChannelMapRequests: jest.fn(),
-            requestChannelMapTiles: jest.fn()
+            cancelChannelMapRequests: rs.fn(),
+            requestChannelMapTiles: rs.fn()
         }
     }
 }));
 
-jest.mock("stores", () => {
-    const {observable} = jest.requireActual("mobx");
+rs.mock("stores", () => {
+    const {observable} = rs.requireActual("mobx");
     return {
         AppStore: {
             Instance: {
                 animatorStore: {
-                    stopAnimation: jest.fn()
+                    stopAnimation: rs.fn()
                 },
                 preferenceStore: {
                     imageCompressionQuality: 11
@@ -33,7 +34,7 @@ jest.mock("stores", () => {
                                     frameInfo: {fileInfoExtended: {depth: 12}},
                                     requiredFrameView: false,
                                     requiredTiles: [[], {x: 0, y: 0}],
-                                    setChannel: jest.fn()
+                                    setChannel: rs.fn()
                                 },
                                 {},
                                 {deep: false}
@@ -42,7 +43,7 @@ jest.mock("stores", () => {
                     ],
                     visibleFrames: []
                 },
-                updateChannels: jest.fn()
+                updateChannels: rs.fn()
             }
         }
     };
@@ -54,7 +55,7 @@ describe("ChannelMapStore", () => {
     const store = ChannelMapStore.Instance;
 
     afterEach(() => {
-        jest.useRealTimers();
+        rs.useRealTimers();
     });
 
     describe("setChannelMapEnabled", () => {
@@ -66,7 +67,7 @@ describe("ChannelMapStore", () => {
         });
 
         it("stops animation before enabling channel-map mode", () => {
-            const stopAnimation = jest.requireMock("stores").AppStore.Instance.animatorStore.stopAnimation as jest.Mock;
+            const stopAnimation = rs.requireMock("stores").AppStore.Instance.animatorStore.stopAnimation as Mock;
             store.setChannelMapEnabled(false);
             stopAnimation.mockClear();
 
@@ -93,45 +94,45 @@ describe("ChannelMapStore", () => {
         });
 
         it("cancels delayed tile requests when disabled", () => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
             const testStore = store as unknown as {
                 throttledRequestChannels: (frame: unknown) => void;
             };
-            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as jest.Mock;
+            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
             const frame = store.displayedFrame;
 
             testStore.throttledRequestChannels(frame);
             requestChannelMapTiles.mockClear();
             testStore.throttledRequestChannels(frame);
             store.setChannelMapEnabled(false);
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             expect(requestChannelMapTiles).not.toHaveBeenCalled();
-            jest.useRealTimers();
+            rs.useRealTimers();
         });
 
         it("cancels delayed active-channel changes when disabled", () => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
             const testStore = store as unknown as {
                 debouncedSetActiveChannel: () => void;
             };
-            const setChannel = store.displayedFrame?.setChannel as jest.Mock;
+            const setChannel = store.displayedFrame?.setChannel as Mock;
             setChannel.mockClear();
 
             store.setChannelMapEnabled(true);
             testStore.debouncedSetActiveChannel();
             store.setChannelMapEnabled(false);
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             expect(setChannel).not.toHaveBeenCalled();
-            jest.useRealTimers();
+            rs.useRealTimers();
         });
 
         it("does not request tiles while disabled", () => {
             const testStore = store as unknown as {
                 requestChannels: (frame: unknown) => void;
             };
-            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as jest.Mock;
+            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
             requestChannelMapTiles.mockClear();
 
             testStore.requestChannels(store.displayedFrame);
@@ -140,7 +141,7 @@ describe("ChannelMapStore", () => {
         });
 
         it("requests the displayed frame after a polarization change", () => {
-            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as jest.Mock;
+            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
             store.setChannelMapEnabled(true);
             requestChannelMapTiles.mockClear();
 
@@ -151,7 +152,7 @@ describe("ChannelMapStore", () => {
         });
 
         it("requests tiles after session resume", () => {
-            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as jest.Mock;
+            const requestChannelMapTiles = TileService.Instance.requestChannelMapTiles as Mock;
             requestChannelMapTiles.mockClear();
             store.setChannelMapEnabled(true);
 
@@ -162,7 +163,7 @@ describe("ChannelMapStore", () => {
         });
 
         it("synchronizes visible frames when disabled", () => {
-            const appStore = jest.requireMock("stores").AppStore.Instance;
+            const appStore = rs.requireMock("stores").AppStore.Instance;
             const frame = {...store.displayedFrame, channel: 1, stokes: 0, requiredChannel: 2, requiredStokes: 1};
             appStore.imageViewConfigStore.visibleFrames = [frame];
             appStore.updateChannels.mockClear();
@@ -198,8 +199,8 @@ describe("ChannelMapStore", () => {
         });
 
         it("promotes the fallback channel immediately when the active channel leaves the page", () => {
-            jest.useFakeTimers();
-            const frame = store.displayedFrame as unknown as {channel: number; requiredChannel: number; setChannel: jest.Mock};
+            rs.useFakeTimers();
+            const frame = store.displayedFrame as unknown as {channel: number; requiredChannel: number; setChannel: Mock};
             store.setChannelMapEnabled(true);
             store.setStartChannel(0);
             runInAction(() => {
@@ -209,7 +210,7 @@ describe("ChannelMapStore", () => {
             frame.setChannel.mockClear();
 
             store.setNumColumns(1);
-            jest.advanceTimersByTime(200);
+            rs.advanceTimersByTime(200);
 
             expect(frame.setChannel).toHaveBeenCalledWith(0);
             expect(frame.channel).toBe(0);
@@ -236,7 +237,7 @@ describe("ChannelMapStore", () => {
         });
 
         it("promotes the start channel before requesting channel-map tiles", () => {
-            const frame = store.displayedFrame as unknown as {channel: number; setChannel: jest.Mock};
+            const frame = store.displayedFrame as unknown as {channel: number; setChannel: Mock};
             frame.channel = 0;
             frame.setChannel.mockClear();
 

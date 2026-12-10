@@ -10,6 +10,30 @@ import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
+test("saves the requested channel and Stokes while the previous plane is still displayed", async () => {
+    const frame = {
+        frameInfo: {fileId: 1, directory: "/data", fileInfo: {name: "cube.fits"}},
+        channel: 0,
+        stokes: 0,
+        requiredChannel: 4,
+        requiredStokes: 1,
+        renderConfig: {toConfig: () => ({})},
+        contourConfig: {toConfig: () => undefined},
+        vectorOverlayConfig: {toConfig: () => undefined}
+    };
+    const setWorkspace = rs.fn();
+    await AppStore.prototype.saveWorkspace.call(
+        {
+            frames: [frame],
+            apiService: {setWorkspace},
+            timeSeriesStore: {isMember: () => false},
+            imageViewConfigStore: {colorBlendingImageMap: new Map()}
+        },
+        "pending-viewport"
+    );
+    expect(setWorkspace).toHaveBeenCalledWith("pending-viewport", expect.objectContaining({files: [expect.objectContaining({channel: 4, stokes: 1})]}));
+});
+
 describe("AppStore.handleCatalogFilterStream", () => {
     const appStore = AppStore.Instance;
     const catalogStore = appStore.catalogStore;
