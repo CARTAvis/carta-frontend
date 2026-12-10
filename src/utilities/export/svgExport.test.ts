@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-import {alignSvgTextBaselines} from "./svgExport";
+import {alignSvgTextBaselines, placeTextOnKonvaBaseline} from "./svgExport";
 
 describe("alignSvgTextBaselines", () => {
     const fonts: string[] = [];
@@ -52,5 +52,34 @@ describe("alignSvgTextBaselines", () => {
 
         expect(svg.querySelector("text")).toHaveAttribute("y", "20");
         expect(svg.querySelector("text")).toHaveAttribute("dominant-baseline", "mathematical");
+    });
+});
+
+describe("placeTextOnKonvaBaseline", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("moves the text and each line from the middle of the line to Konva's baseline", () => {
+        const fonts: string[] = [];
+        const context = {
+            font: "",
+            measureText(text: string) {
+                fonts.push(`${this.font}|${text}`);
+                return {fontBoundingBoxAscent: 21, fontBoundingBoxDescent: 5};
+            }
+        };
+        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as never);
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.innerHTML = `<text x="5" y="20" font-size="28" font-family="Courier" font-weight="bold" dominant-baseline="central"><tspan x="5" y="20">one</tspan><tspan x="5" y="50">two</tspan></text>`;
+        const text = svg.querySelector("text")!;
+
+        placeTextOnKonvaBaseline(text);
+
+        // (21 - 5) / 2 = 8 px below the middle of each line, measured on "M" as Konva does.
+        expect(fonts).toEqual(["normal bold 28px Courier|M"]);
+        expect(text).toHaveAttribute("y", "28");
+        expect([...text.querySelectorAll("tspan")].map(span => span.getAttribute("y"))).toEqual(["28", "58"]);
+        expect(text).not.toHaveAttribute("dominant-baseline");
     });
 });

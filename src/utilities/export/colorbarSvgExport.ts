@@ -1,4 +1,4 @@
-import {createSvgElement, createSvgText, SVG_NS, svgGroupFromLayer} from "./svgExport";
+import {createSvgElement, createSvgText, placeTextOnKonvaBaseline, SVG_NS, svgGroupFromLayer} from "./svgExport";
 
 export type ColorbarPosition = "right" | "top" | "bottom";
 
@@ -148,6 +148,7 @@ export function renderColorbarToSvg({colorscaleArray, position, bar, ticks, numb
                     "dominant-baseline": "central",
                     ...(numbers.rotation !== 0 ? {transform: `rotate(${numbers.rotation},${labelX},${tickY})`} : {})
                 });
+                placeTextOnKonvaBaseline(numberLabel);
                 group.appendChild(numberLabel);
             }
         } else {
@@ -166,15 +167,18 @@ export function renderColorbarToSvg({colorscaleArray, position, bar, ticks, numb
             }
 
             if (numbers.visible && text) {
-                const labelY = position === "top" ? bar.y - numbers.gap : bar.y + bar.height + numbers.fontSize + numbers.gap;
+                // The middle of the line, which the screen puts `gap` from the bar.
+                const labelY = position === "top" ? bar.y - numbers.gap - numbers.fontSize / 2 : bar.y + bar.height + numbers.gap + numbers.fontSize / 2;
                 const numberLabel = createSvgText(text, tickX, labelY, {
                     fill: numbers.color,
                     "font-family": numbers.fontFamily,
                     "font-size": numbers.fontSize,
                     "font-style": numbers.fontStyle,
                     "font-weight": numbers.fontWeight,
-                    "text-anchor": "middle"
+                    "text-anchor": "middle",
+                    "dominant-baseline": "central"
                 });
+                placeTextOnKonvaBaseline(numberLabel);
                 group.appendChild(numberLabel);
             }
         }
@@ -195,17 +199,21 @@ export function renderColorbarToSvg({colorscaleArray, position, bar, ticks, numb
                 "dominant-baseline": "central",
                 ...(label.rotation !== 0 ? {transform: `rotate(${label.rotation},${labelX},${labelY})`} : {})
             });
+            placeTextOnKonvaBaseline(title);
             group.appendChild(title);
         } else {
-            const labelY = position === "top" ? bar.y - numbers.width - numbers.gap : bar.y + bar.height + numbers.width + numbers.gap + label.fontSize;
+            // The middle of the line, as for the numbers.
+            const labelY = position === "top" ? bar.y - numbers.width - numbers.gap - label.fontSize / 2 : bar.y + bar.height + numbers.width + numbers.gap + label.fontSize / 2;
             const title = createSvgText(label.text, bar.x + bar.width / 2, labelY, {
                 fill: label.color,
                 "font-family": label.fontFamily,
                 "font-size": label.fontSize,
                 "font-style": label.fontStyle,
                 "font-weight": label.fontWeight,
-                "text-anchor": "middle"
+                "text-anchor": "middle",
+                "dominant-baseline": "central"
             });
+            placeTextOnKonvaBaseline(title);
             group.appendChild(title);
         }
     }
