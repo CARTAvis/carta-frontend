@@ -22,6 +22,17 @@ if (version === "next") {
     console.error('Error: Cannot remove the "next" development version.');
     process.exit(1);
 }
+if (version === "public" || version === "." || version === ".." || path.basename(version) !== version) {
+    console.error(`Error: Invalid docs version "${version}".`);
+    process.exit(1);
+}
+
+const versionsFile = path.join(DOCS_WEBSITE_DIR, "versions.json");
+const versions = JSON.parse(fs.readFileSync(versionsFile, "utf8"));
+if (!versions.includes(version)) {
+    console.error(`Error: Version "${version}" not found in versions.json.`);
+    process.exit(1);
+}
 
 const versionDir = path.join(DOCS_WEBSITE_DIR, "docs", version);
 if (fs.existsSync(versionDir)) {
@@ -31,18 +42,12 @@ if (fs.existsSync(versionDir)) {
     console.warn(`[unversioning] Not found: ${path.relative(DOCS_WEBSITE_DIR, versionDir)}`);
 }
 
-const versionsFile = path.join(DOCS_WEBSITE_DIR, "versions.json");
-const versions = JSON.parse(fs.readFileSync(versionsFile, "utf8"));
 const filtered = versions.filter(v => v !== version);
-if (filtered.length === versions.length) {
-    console.warn(`[unversioning] Version "${version}" not found in versions.json`);
-} else {
-    fs.writeFileSync(versionsFile, JSON.stringify(filtered, null, 2) + "\n", "utf8");
-    const prettierBin = path.join(DOCS_WEBSITE_DIR, "node_modules", ".bin", "prettier");
-    if (fs.existsSync(prettierBin)) {
-        execFileSync(prettierBin, ["--write", versionsFile], {stdio: "ignore"});
-    }
-    console.log(`[unversioning] Removed "${version}" from versions.json`);
+fs.writeFileSync(versionsFile, JSON.stringify(filtered, null, 2) + "\n", "utf8");
+const prettierBin = path.join(DOCS_WEBSITE_DIR, "node_modules", ".bin", "prettier");
+if (fs.existsSync(prettierBin)) {
+    execFileSync(prettierBin, ["--write", versionsFile], {stdio: "ignore"});
 }
+console.log(`[unversioning] Removed "${version}" from versions.json`);
 
 console.log("[unversioning] Done.");
