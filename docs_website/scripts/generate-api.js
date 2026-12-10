@@ -67,7 +67,12 @@ function parseArgs(argv) {
 function extractGitRef(gitRef) {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `carta-api-${gitRef}-`));
     const tarPath = path.join(tmpDir, "src.tar");
-    execFileSync("git", ["-C", REPO_ROOT, "archive", "--format=tar", "-o", tarPath, gitRef, "src", "tsconfig.json", "declarations.d.ts", "CHANGELOG.md", "package.json"], {
+    const topEntries = new Set(execFileSync("git", ["-C", REPO_ROOT, "ls-tree", "--name-only", gitRef], {encoding: "utf8"}).split(/\r?\n/).filter(Boolean));
+    const wanted = ["src", "tsconfig.json", "declarations.d.ts", "CHANGELOG.md", "package.json"].filter(p => topEntries.has(p));
+    if (!wanted.includes("src") || !wanted.includes("tsconfig.json")) {
+        throw new Error(`Git ref "${gitRef}" is missing required "src" or "tsconfig.json"`);
+    }
+    execFileSync("git", ["-C", REPO_ROOT, "archive", "--format=tar", "-o", tarPath, gitRef, ...wanted], {
         stdio: "pipe"
     });
     execFileSync("tar", ["-xf", tarPath, "-C", tmpDir], {stdio: "pipe"});
@@ -294,12 +299,12 @@ async function generateVersion({version, gitRef = null, fromJson = null, ifMissi
         if (fs.existsSync(navJsonPath)) {
             const navItems = JSON.parse(fs.readFileSync(navJsonPath, "utf8"));
             buildMetaFiles(outDir, navItems);
-            fs.rmSync(navJsonPath, {force: true});
         }
 
         const elapsed = ((Date.now() - startMs) / 1000).toFixed(2);
         console.log(`[generate-api] Generated ${version} in ${elapsed}s -> ${path.relative(DOCS_WEBSITE_DIR, outDir)}`);
     } finally {
+        fs.rmSync(navJsonPath, {force: true});
         if (tempSrcDir) {
             fs.rmSync(tempSrcDir, {recursive: true, force: true});
         }
