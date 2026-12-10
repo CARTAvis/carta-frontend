@@ -467,6 +467,44 @@ describe("TileService channel map request queue", () => {
         expect(service.pendingRequests.get("10_0_1")?.size).toBe(1);
     });
 
+    test("sends the selection again after a cancelled channel-map batch never sent it", () => {
+        const service = CreateService();
+        service.getCompressedCache = rs.fn(() => new Map());
+        const tile = (encoded: number) => ({x: 0, y: 0, layer: 0, encode: () => encoded});
+        const focus = {x: 0, y: 0};
+        service.queueChannelMapRequests(1, [MakeRequest(1, [4])]);
+        // The user moves to channel 2 while channel 1 is still loading, so the request for channel 2 waits in the queue.
+        service.requestChannelMapTiles([tile(5)] as never, {frameInfo: {fileId: 1}, channel: 2, stokes: 0} as never, focus, 11, [2]);
+        service.backendService.setChannels.mockClear();
+
+        service.cancelChannelMapRequests(1);
+        service.requestTiles([tile(6)] as never, 1, 2, 0, focus, 11);
+
+        expect(service.backendService.addRequiredTiles).not.toHaveBeenCalled();
+        expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 2, 0, expect.objectContaining({tiles: [6]}));
+    });
+
+    test("closing a file clears its pending tiles and keeps those of file 10", () => {
+        const service = CreateService();
+        service.pendingRequests.set(
+            "1_0_1",
+            new Map([
+                [4, true],
+                [6, true]
+            ])
+        );
+        service.pendingRequests.set("10_0_1", new Map([[5, true]]));
+        service.pendingDecompressions.set("1_0_1", new Map());
+        service.pendingDecompressions.set("10_0_1", new Map());
+
+        service.handleFileClosed(1);
+
+        expect(service.pendingRequests.has("1_0_1")).toBe(false);
+        expect(service.pendingRequests.get("10_0_1")?.size).toBe(1);
+        expect(service.pendingDecompressions.has("1_0_1")).toBe(false);
+        expect(service.pendingDecompressions.has("10_0_1")).toBe(true);
+    });
+
     test("resets in-flight tile state for session resume", () => {
         const service = CreateService();
         service.fileStateMap.set(1, {channel: 1, stokes: 0});
