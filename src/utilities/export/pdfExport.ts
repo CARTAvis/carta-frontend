@@ -80,9 +80,10 @@ export function prepareSvgForPdf(svgElement: SVGSVGElement): SVGSVGElement {
 
 /**
  * Declares that the RGB colors of the PDF are sRGB, as on the screen. Without a
- * profile, each viewer shows DeviceRGB its own way: macOS Preview, for one,
- * shifts the colors. The profile is the document's output intent and the
- * DefaultRGB color space of every resource dictionary, which covers images.
+ * profile, each viewer shows DeviceRGB its own way: macOS Preview on a wide-gamut
+ * display, for one, shows the raster more saturated. The profile is the
+ * document's output intent, the DefaultRGB color space of every resource
+ * dictionary, and the color space of each RGB image.
  */
 export function addSrgbColorProfile(pdf: jsPDF): void {
     const internal = pdf.internal as unknown as {
@@ -91,7 +92,7 @@ export function addSrgbColorProfile(pdf: jsPDF): void {
         newObjectDeferred: () => number;
         newObjectDeferredBegin: (id: number, doOutput: boolean) => number;
         putStream: (options: {data: string; additionalKeyValues: {key: string; value: string | number}[]; objectId?: number}) => void;
-        write: (...lines: string[]) => void;
+        write: (...lines: string[]) => string[];
     };
     let profileId: number | undefined;
     let intentId: number | undefined;
@@ -111,8 +112,25 @@ export function addSrgbColorProfile(pdf: jsPDF): void {
         internal.write(`<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /DestOutputProfile ${profileId} 0 R >>`);
         internal.write("endobj");
     });
+    // jsPDF writes each RGB image through putStream. Name the profile as its
+    // color space, because a reader may apply DefaultRGB to vector colors only.
+    const putStream = internal.putStream;
+    internal.putStream = options => {
+        if (profileId !== undefined) {
+            for (const entry of options.additionalKeyValues ?? []) {
+                if (entry.key === "ColorSpace" && entry.value === "/DeviceRGB") entry.value = `[/ICCBased ${profileId} 0 R]`;
+            }
+        }
+        putStream(options);
+    };
+    // jsPDF has no event inside a resource dictionary, only inside its /XObject
+    // entry. So write the line there, and move it in front of "/XObject <<".
+    // The line stays in the same object, so the object offsets do not change.
     internal.events.subscribe("putXobjectDict", () => {
-        if (profileId !== undefined) internal.write(`/ColorSpace << /DefaultRGB [/ICCBased ${profileId} 0 R] >>`);
+        if (profileId === undefined) return;
+        const output = internal.write(`/ColorSpace << /DefaultRGB [/ICCBased ${profileId} 0 R] >>`);
+        const start = output.lastIndexOf("/XObject <<");
+        if (start >= 0) output.splice(start, 0, output.pop()!);
     });
     internal.events.subscribe("putCatalog", () => {
         if (intentId !== undefined) internal.write(`/OutputIntents [${intentId} 0 R]`);

@@ -49,7 +49,7 @@ test("compresses the embedded raster and its alpha mask", async () => {
         pdf.addImage(png, "PNG", 0, 0, 2, 2);
         const images = Array.from(pdf.output().matchAll(/\/Subtype \/Image\b([\s\S]*?)\nstream\r?\n/g), ([, dictionary]) => dictionary);
         expect(images).toHaveLength(2);
-        const raster = images.find(dictionary => dictionary.includes("/DeviceRGB"));
+        const raster = images.find(dictionary => !dictionary.includes("/DeviceGray"));
         expect(raster).toMatch(/\/SMask \d+ 0 R/);
         expect(raster).toContain("/Filter /FlateDecode");
         expect(images.find(dictionary => dictionary.includes("/DeviceGray"))).toContain("/Filter /FlateDecode");
@@ -80,6 +80,37 @@ test("declares the colors of the PDF as sRGB", async () => {
     expect(output).toMatch(new RegExp(`\\n${profileId} 0 obj\\n<<[^>]*\\/N 3`));
     const intentId = output.match(/\/OutputIntents \[(\d+) 0 R\]/)?.[1];
     expect(output).toMatch(new RegExp(`\\n${intentId} 0 obj\\n<< \\/Type \\/OutputIntent \\/S \\/GTS_PDFA1 .*\\/DestOutputProfile ${profileId} 0 R >>`));
+});
+
+test("puts the sRGB profile where readers apply it: the resource dictionary and each RGB image", async () => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "10");
+    svg.setAttribute("height", "10");
+    const save = rs.fn();
+    let output = "";
+    rs.mocked(svg2pdf).mockImplementation(async (_element, pdf) => {
+        // A 2 by 1 PNG with a transparent pixel, as the raster export has.
+        pdf.addImage("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADUlEQVR4nGP4z8AARgAO+gL+9R5MqQAAAABJRU5ErkJggg==", "PNG", 0, 0, 2, 1);
+        output = pdf.output();
+        pdf.save = save;
+        return pdf;
+    });
+    await downloadPdf(svg, "image.pdf");
+
+    const profileId = output.match(/\/ICCBased (\d+) 0 R/)?.[1];
+    expect(profileId).toBeDefined();
+    // DefaultRGB belongs to the resource dictionary itself. Inside /XObject it
+    // would name an XObject, and readers would ignore it.
+    const resources = output.match(/\n\d+ 0 obj\n<<\n\/ProcSet[\s\S]*?\nendobj/)![0].split("\n");
+    const xObjectStart = resources.indexOf("/XObject <<");
+    const xObjectEnd = resources.indexOf(">>", xObjectStart);
+    const colorSpace = resources.indexOf(`/ColorSpace << /DefaultRGB [/ICCBased ${profileId} 0 R] >>`);
+    expect(colorSpace).toBeGreaterThan(-1);
+    expect(colorSpace < xObjectStart || colorSpace > xObjectEnd).toBe(true);
+    // The RGB image names the profile too, so that a reader that ignores
+    // DefaultRGB for images still shows sRGB. Its soft mask stays gray.
+    const images = Array.from(output.matchAll(/\/Subtype \/Image[\s\S]*?\/ColorSpace (\S+(?: \d+ 0 R\])?)/g), match => match[1]);
+    expect(images).toEqual([`[/ICCBased ${profileId} 0 R]`, "/DeviceGray"]);
 });
 
 describe("prepareSvgForPdf", () => {
