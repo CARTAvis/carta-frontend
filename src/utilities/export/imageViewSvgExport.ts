@@ -397,15 +397,20 @@ export function getPanelSvg(column: number, row: number, viewHeight: number, ima
     const beamGroup = isColorBlending ? null : buildBeamsSvg(frame, padding, pixelRatio);
     appendClippedLayer(beamGroup, "beam", isChannelMap ? undefined : {x: 0, y: 0, width: frame.renderWidth * pixelRatio, height: frame.renderHeight * pixelRatio});
 
-    // 4. Contour — vector SVG from store data
+    // 4. Catalog — vector SVG from store data. The screen draws the catalog
+    // above the beam and below contours and vectors, as do the PNG and PDF.
+    const catalogSvg = isChannelMap ? null : buildCatalogSvg(frame, padding, pixelRatio, catalogMappedArrays);
+    appendClippedLayer(catalogSvg, "catalog", localBounds);
+
+    // 5. Contour — vector SVG from store data
     const contoursSvg = isChannelMap || colorBlendingStore?.isContourVisible === false ? null : buildContoursSvg(frame, padding, pixelRatio);
     appendClippedLayer(contoursSvg, "contour", rasterBounds);
 
-    // 5. Vector overlay — vector SVG from store data
+    // 6. Vector overlay — vector SVG from store data
     const vectorOverlaySvg = isChannelMap || colorBlendingStore?.isVectorOverlayVisible === false ? null : buildVectorOverlaySvg(frame, padding, pixelRatio);
     appendClippedLayer(vectorOverlaySvg, "vector", rasterBounds);
 
-    // 6. Colorbar — vector SVG from store data
+    // 7. Colorbar — vector SVG from store data
     const colorbarSettings = appStore.overlaySettings.colorbar;
     if (!isColorBlending && colorbarSettings.isVisible && frame.renderConfig?.colorscaleArray?.length) {
         const colorbarSvg = buildColorbarSvg(frame, colorbarSettings, viewHeight, padding, pixelRatio, rasterCanvas?.width, rasterCanvas?.height);
@@ -415,10 +420,6 @@ export function getPanelSvg(column: number, row: number, viewHeight: number, ima
             panelGroup.appendChild(colorbarSvg);
         }
     }
-
-    // 7. Catalog — vector SVG from store data
-    const catalogSvg = isChannelMap ? null : buildCatalogSvg(frame, padding, pixelRatio, catalogMappedArrays);
-    appendClippedLayer(catalogSvg, "catalog", localBounds);
 
     // 8. Channel map labels — SVG text
     const channelMapLabelArray = panelElement.querySelectorAll(".channel-map-label-span") as NodeListOf<HTMLSpanElement>;
