@@ -90,10 +90,26 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
         ctx.drawImage(rasterCanvas, padding.left * appStore.pixelRatio, padding.top * appStore.pixelRatio);
     }
 
-    // Keep the WCS grid beneath contours and vectors, as in the viewer and SVG export.
+    // Stack the layers as the screen does, and as the SVG and PDF exports do:
+    // raster, coordinate grid, beam, catalog, contours, vectors, colorbar,
+    // channel map labels and regions.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const overlayCanvas of overlayCanvasArray) {
         ctx.drawImage(overlayCanvas, overlayCanvas.offsetLeft * appStore.pixelRatio, overlayCanvas.offsetTop * appStore.pixelRatio);
+    }
+
+    for (const beamProfileDiv of beamProfileStageArray) {
+        const beamProfileCanvas = beamProfileDiv.querySelector("canvas");
+        if (!beamProfileCanvas) {
+            continue;
+        }
+        const offsetLeft = beamProfileDiv?.offsetLeft * appStore.pixelRatio || 0;
+        const offsetTop = beamProfileDiv?.offsetTop * appStore.pixelRatio || 0;
+        ctx.drawImage(beamProfileCanvas, offsetLeft, offsetTop);
+    }
+
+    if (catalogCanvas) {
+        ctx.drawImage(catalogCanvas, padding.left * appStore.pixelRatio, padding.top * appStore.pixelRatio);
     }
 
     if (contourCanvas) {
@@ -115,20 +131,6 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
             isTitleVisible: appStore.overlaySettings.title.isShown
         });
         ctx.drawImage(colorbarCanvas, stagePosition.left * appStore.pixelRatio, stagePosition.top * appStore.pixelRatio);
-    }
-
-    for (const beamProfileDiv of beamProfileStageArray) {
-        const beamProfileCanvas = beamProfileDiv.querySelector("canvas");
-        if (!beamProfileCanvas) {
-            continue;
-        }
-        const offsetLeft = beamProfileDiv?.offsetLeft * appStore.pixelRatio || 0;
-        const offsetTop = beamProfileDiv?.offsetTop * appStore.pixelRatio || 0;
-        ctx.drawImage(beamProfileCanvas, offsetLeft, offsetTop);
-    }
-
-    if (catalogCanvas) {
-        ctx.drawImage(catalogCanvas, padding.left * appStore.pixelRatio, padding.top * appStore.pixelRatio);
     }
 
     if (channelMapLabelArray?.length) {

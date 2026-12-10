@@ -49,6 +49,34 @@ describe("PNG panel export", () => {
         if (isRasterVisible) expect(ctx?.drawImage).toHaveBeenCalledWith(raster, 10, 14);
     });
 
+    test("stacks the layers in the screen's order", () => {
+        const panel = document.getElementById("image-panel-0-0")!;
+        const addStage = (className: string) => {
+            const stage = document.createElement("div");
+            stage.className = className;
+            const canvas = document.createElement("canvas");
+            stage.appendChild(canvas);
+            panel.appendChild(stage);
+            return canvas;
+        };
+        const catalog = document.createElement("canvas");
+        catalog.className = "catalog-canvas";
+        panel.appendChild(catalog);
+        const beam = addStage("beam-profile-stage");
+        const colorbar = addStage("colorbar-stage");
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            pixelRatio: 2,
+            channelMapStore: {isChannelMapEnabled: false},
+            overlaySettings: {colorbar: {position: "right", stageWidth: 60}, colorbarHoverInfoHeight: 0, title: {isShown: false}}
+        } as any);
+
+        const canvas = getPanelCanvas(0, 0, 240, 200, {overlayStore: {padding, renderWidth: 100}} as any, "white");
+        const drawn = rs.mocked(canvas!.getContext("2d")!.drawImage).mock.calls.map(([source]) => source);
+
+        // Bottom to top, as on the screen and in the SVG and PDF exports.
+        expect(drawn).toEqual([raster, overlay, beam, catalog, contour, vector, colorbar]);
+    });
+
     test("retains the raster requirement for ordinary image panels", () => {
         raster.remove();
         expect(getPanelCanvas(0, 0, 240, 200, frame as any)).toBeNull();

@@ -951,6 +951,29 @@ describe("getPanelSvg", () => {
         expect(indexOf("vector-overlays")).toBeGreaterThan(indexOf("beams"));
     });
 
+    test("stacks the layers in the screen's order", () => {
+        frame.hasVisibleBeam = true;
+        frame.beamProperties = {x: 10, y: 6, angle: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        const astOverlay = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        astOverlay.id = "ast-overlay";
+        renderAstOverlayToSvgMock.mockReturnValue(astOverlay);
+        const colorbar = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        colorbar.id = "colorbar";
+        renderColorbarToSvgMock.mockReturnValue(colorbar);
+        Object.assign(mockAppStore.overlaySettings.colorbar, {isVisible: true, width: 10, offset: 2, stageWidth: 60});
+        frame.renderConfig.colorscaleArray = [0, "#000", 1, "#fff"];
+        frame.colorbarStore = {positions: [], texts: []};
+
+        const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
+        const ids = [...(panelSvg?.children ?? [])].map(child => child.id).filter(Boolean);
+
+        // The screen draws, bottom to top: raster, coordinate grid, beam,
+        // catalog, contours, vectors, colorbar and regions. The PNG export
+        // composites the same order.
+        expect(ids).toEqual(["ast-overlay", "beams", "catalog-overlay", "contours", "vector-overlays", "colorbar"]);
+    });
+
     test("renders contours in front of the beam", () => {
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 10, y: 6, angle: 0};
