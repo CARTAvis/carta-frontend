@@ -82,6 +82,55 @@ test("declares the colors of the PDF as sRGB", async () => {
     expect(output).toMatch(new RegExp(`\\n${intentId} 0 obj\\n<< \\/Type \\/OutputIntent \\/S \\/GTS_PDFA1 .*\\/DestOutputProfile ${profileId} 0 R >>`));
 });
 
+// The entries of each resource dictionary of a PDF, with the text of each value.
+function resourceDictionaries(output: string): Record<string, string>[] {
+    return [...output.matchAll(/\d+ 0 obj\n<<\n(\/ProcSet[\s\S]*?)\nendobj/g)].map(([, body]) => {
+        // `body` starts inside the dictionary, so its entries are at depth 0.
+        const entries: Record<string, string> = {};
+        let depth = 0;
+        let isInArray = false;
+        let key = "";
+        let start = 0;
+        for (let i = 0; i < body.length; i++) {
+            if (body.startsWith("<<", i)) {
+                if (depth++ === 0) start = i + 2;
+                i++;
+            } else if (body.startsWith(">>", i)) {
+                if (--depth === 0) entries[key] = body.slice(start, i).trim();
+                i++;
+            } else if (depth === 0 && body[i] === "[") {
+                isInArray = true;
+            } else if (depth === 0 && body[i] === "]") {
+                isInArray = false;
+            } else if (depth === 0 && !isInArray && body[i] === "/") {
+                key = /^\/(\w+)/.exec(body.slice(i))![1];
+                i += key.length;
+            }
+        }
+        return entries;
+    });
+}
+
+test("puts the sRGB DefaultRGB color space in the resources, not among the images", async () => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "10");
+    svg.setAttribute("height", "10");
+    let output = "";
+    rs.mocked(svg2pdf).mockImplementation(async (_element, pdf) => {
+        // A 1×1 red PNG.
+        pdf.addImage("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "PNG", 0, 0, 5, 5);
+        output = pdf.output();
+        pdf.save = rs.fn();
+        return pdf;
+    });
+    await downloadPdf(svg, "image.pdf");
+
+    const [resources] = resourceDictionaries(output);
+    expect(resources).toBeDefined();
+    expect(resources.XObject).toMatch(/^\/I0 \d+ 0 R$/);
+    expect(resources.ColorSpace).toMatch(/^\/DefaultRGB \[\/ICCBased \d+ 0 R\]$/);
+});
+
 describe("prepareSvgForPdf", () => {
     test("inlines channel-map references while preserving viewport clips, transforms, text, and resource references", () => {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
