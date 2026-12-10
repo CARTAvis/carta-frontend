@@ -107,12 +107,13 @@ jobs:
             test -s ./wasm_libs/zstd/build/standalone_zstd.a
           '
 
+      # Resolve the major version against the builder image cache.
       - name: npm install with Node.js ${{ matrix.version }}
         shell: bash
         run: |
           docker exec "$CONTAINER_NAME" bash -ec '
-            n exec "$NODE_VERSION" node -v
-            n exec "$NODE_VERSION" npm install --prefer-offline --no-audit --fund=false
+            n --offline exec "$NODE_VERSION" node -v
+            n --offline exec "$NODE_VERSION" npm install --prefer-offline --no-audit --fund=false
           '
 
       - name: Production build with Node.js ${{ matrix.version }}
@@ -122,13 +123,13 @@ jobs:
             # emsdk_env.sh replaces PATH, so find n before it
             N="$(command -v n)"
             source /emsdk/emsdk_env.sh
-            "$N" exec "$NODE_VERSION" node -v
-            "$N" exec "$NODE_VERSION" npm run build
+            "$N" --offline exec "$NODE_VERSION" node -v
+            "$N" --offline exec "$NODE_VERSION" npm run build
           '
 
       - name: Run unit tests
         shell: bash
-        run: docker exec "$CONTAINER_NAME" bash -ec 'n exec "$NODE_VERSION" npm test'
+        run: docker exec "$CONTAINER_NAME" bash -ec 'n --offline exec "$NODE_VERSION" npm test'
 
       - name: Checkout carta-python
         id: checkout-carta-python
@@ -175,7 +176,7 @@ jobs:
         shell: bash
         run: |
           docker exec "$CONTAINER_NAME" bash -ec '
-            n exec "$NODE_VERSION" npm run check-python-api -- --manifest "$RUNNER_TEMP/carta-python-api.json"
+            n --offline exec "$NODE_VERSION" npm run check-python-api -- --manifest "$RUNNER_TEMP/carta-python-api.json"
           '
 
       - name: Check carta-python enum manifest
@@ -184,7 +185,7 @@ jobs:
         shell: bash
         run: |
           docker exec "$CONTAINER_NAME" bash -ec '
-            n exec "$NODE_VERSION" npm run check-python-enum -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
+            n --offline exec "$NODE_VERSION" npm run check-python-enum -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
           '
 
       - name: Record carta-python result
