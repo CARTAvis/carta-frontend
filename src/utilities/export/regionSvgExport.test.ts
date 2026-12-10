@@ -307,6 +307,31 @@ describe("renderRegionsToSvg", () => {
         expect(Number(spans[1].getAttribute("y"))).toBe(firstY + 20);
     });
 
+    it("puts each line of text on the baseline where Konva draws it", () => {
+        // Konva draws each line with its alphabetic baseline (ascent - descent) / 2
+        // below the middle of the line: (18 - 6) / 2 = 6 px here.
+        const context = Object.getPrototypeOf(document.createElement("canvas").getContext("2d"));
+        const measureText = context.measureText;
+        rs.spyOn(context, "measureText").mockImplementation(function (this: CanvasRenderingContext2D, text: string) {
+            return {...measureText.call(this, text), fontBoundingBoxAscent: 18, fontBoundingBoxDescent: 6};
+        });
+        const region = {
+            ...baseRegion(CARTA.RegionType.ANNTEXT, [
+                {x: 50, y: 50},
+                {x: 200, y: 100}
+            ]),
+            text: "first\nsecond",
+            fontSize: 20,
+            position: CARTA.TextAnnotationPosition.CENTER
+        };
+        const text = renderRegion(region).querySelector("text")!;
+        const spans = text.querySelectorAll("tspan");
+
+        expect(text).not.toHaveAttribute("dominant-baseline");
+        expect(Number(spans[0].getAttribute("y"))).toBe(496);
+        expect(Number(spans[1].getAttribute("y"))).toBe(516);
+    });
+
     it("wraps and limits text to the viewer's screen-space annotation box", () => {
         const region = {
             ...baseRegion(CARTA.RegionType.ANNTEXT, [

@@ -112,6 +112,36 @@ export function createSvgText(text: string, x: number, y: number, attrs: Record<
     return el;
 }
 
+// The canvas font of an SVG text, from its font attributes.
+function getCanvasFont(text: SVGTextElement): string {
+    const fontSize = text.getAttribute("font-size") ?? "12";
+    return [text.getAttribute("font-style") ?? "normal", text.getAttribute("font-weight") ?? "normal", /^[\d.]+$/.test(fontSize) ? `${fontSize}px` : fontSize, text.getAttribute("font-family") ?? "sans-serif"].join(" ");
+}
+
+/**
+ * Moves a text, and each of its lines, from the middle of the line to the
+ * alphabetic baseline where Konva draws it. Konva puts the baseline half the
+ * font's ascent minus its descent below the middle of the line. An SVG
+ * `central` baseline is the middle of the em box instead, which is 2 px higher
+ * for 28 px Courier. Use it for text that the screen draws with Konva, such as
+ * annotations and the colorbar.
+ */
+export function placeTextOnKonvaBaseline(text: SVGTextElement): void {
+    const context = document.createElement("canvas").getContext("2d");
+    if (!context) return;
+    context.font = getCanvasFont(text);
+    // Konva measures "M", as here.
+    const metrics = context.measureText("M");
+    const ascent = metrics.fontBoundingBoxAscent ?? metrics.actualBoundingBoxAscent;
+    const descent = metrics.fontBoundingBoxDescent ?? metrics.actualBoundingBoxDescent;
+    const shift = (ascent - descent) / 2;
+    if (!Number.isFinite(shift)) return;
+    [text, ...text.querySelectorAll("tspan")].forEach(line => {
+        if (line.hasAttribute("y")) line.setAttribute("y", `${Number(line.getAttribute("y")) + shift}`);
+    });
+    text.removeAttribute("dominant-baseline");
+}
+
 // The canvas baseline that matches each SVG dominant-baseline value.
 const CANVAS_BASELINES: Record<string, CanvasTextBaseline> = {
     "text-before-edge": "top",
@@ -140,8 +170,7 @@ export function alignSvgTextBaselines(root: SVGElement): void {
         const baseline = text.getAttribute("dominant-baseline") ?? text.getAttribute("alignment-baseline");
         const canvasBaseline = baseline ? CANVAS_BASELINES[baseline] : undefined;
         if (!canvasBaseline) return;
-        const fontSize = text.getAttribute("font-size") ?? "12";
-        context.font = [text.getAttribute("font-style") ?? "normal", text.getAttribute("font-weight") ?? "normal", /^[\d.]+$/.test(fontSize) ? `${fontSize}px` : fontSize, text.getAttribute("font-family") ?? "sans-serif"].join(" ");
+        context.font = getCanvasFont(text);
         context.textBaseline = canvasBaseline;
         // The distance from the canvas baseline up to the alphabetic baseline.
         const shift = -context.measureText(text.textContent ?? "").alphabeticBaseline;

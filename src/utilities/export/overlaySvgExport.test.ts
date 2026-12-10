@@ -187,6 +187,10 @@ describe("renderVectorOverlayToSvg", () => {
 });
 
 describe("renderColorbarToSvg", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
     const createOptions = (): ColorbarSvgOptions => ({
         colorscaleArray: [0, "#000", 1, "#fff"],
         position: "right",
@@ -272,10 +276,28 @@ describe("renderColorbarToSvg", () => {
         expect(stops[1]).toHaveAttribute("stop-color", "rgba(255, 255, 0, 0.5019607843137255)");
     });
 
+    test("puts vertical numbers and the label on the baseline where Konva draws them", () => {
+        // Konva draws a line with its alphabetic baseline (ascent - descent) / 2
+        // = 3 px below the middle, which is the tick for a rotated number.
+        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({font: "", measureText: () => ({fontBoundingBoxAscent: 9, fontBoundingBoxDescent: 3})} as never);
+        const options = createOptions();
+        const group = renderColorbarToSvg(options);
+        const ticks = group.querySelectorAll("line");
+        const labels = group.querySelectorAll("text");
+
+        expect(labels[1]).not.toHaveAttribute("dominant-baseline");
+        expect(Number(labels[1].getAttribute("y"))).toBe(Number(ticks[1].getAttribute("y1")) + 3);
+        expect(labels[1].getAttribute("transform")).toContain(`,${ticks[1].getAttribute("y1")})`);
+        expect(labels[3]).not.toHaveAttribute("dominant-baseline");
+    });
+
+    // The screen puts the top of each 12 px line `gap` from the bar, and Konva
+    // the baseline (ascent - descent) / 2 = 3 px below the middle of the line.
     test.each([
-        ["top", "14", "10", "0", "-22"],
-        ["bottom", "26", "30", "52", "74"]
+        ["top", "14", "10", "-3", "-25"],
+        ["bottom", "26", "30", "49", "71"]
     ])("renders %s ticks and labels like the canvas", (position, expectedY1, expectedY2, expectedNumberY, expectedLabelY) => {
+        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({font: "", measureText: () => ({fontBoundingBoxAscent: 9, fontBoundingBoxDescent: 3})} as never);
         const options = createOptions();
         options.position = position as ColorbarSvgOptions["position"];
         options.bar = {...options.bar, width: 80, height: 20};

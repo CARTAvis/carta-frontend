@@ -12,7 +12,7 @@ import {getInterpolatedPathAtDistance} from "utilities/region/region";
 import {getRulerDistanceText} from "utilities/region/ruler";
 import {getTextAnnotationProps} from "utilities/region/textAnnotation";
 
-import {createSvgElement, createSvgText, SVG_NS, svgGroupFromLayer} from "./svgExport";
+import {createSvgElement, createSvgText, placeTextOnKonvaBaseline, SVG_NS, svgGroupFromLayer} from "./svgExport";
 import {createCircleMarker, createCrossMarker, createDiamondMarker, createRectMarker} from "./svgMarkerPrimitives";
 
 const SPATIAL_APPROXIMATION_REGION_TYPES = new Set<CARTA.RegionType>([
@@ -297,7 +297,7 @@ function getAnnotationPath(origin: Point2D, approximatePoints: number[], frameVi
 }
 
 function renderAnnotationText(text: string, position: Point2D, region: RegionStore & {fontSize?: number; font?: string; fontStyle?: string}, pixelRatio: number, strokeWidth = region.lineWidth): SVGTextElement {
-    return createSvgText(
+    const element = createSvgText(
         text,
         position.x,
         position.y,
@@ -314,6 +314,8 @@ function renderAnnotationText(text: string, position: Point2D, region: RegionSto
             strokeWidth
         )
     );
+    placeTextOnKonvaBaseline(element);
+    return element;
 }
 
 function getAnnotationTextAttrs(region: RegionStore, pixelRatio: number, attrs: Record<string, string | number>, strokeWidth = region.lineWidth): Record<string, string | number> {
@@ -494,6 +496,7 @@ function renderTextAnnotation(center: Point2D, size: Point2D, region: RegionStor
             text.appendChild(span);
         });
     }
+    placeTextOnKonvaBaseline(text);
     if (rotation !== 0) {
         text.setAttribute("transform", `rotate(${-rotation},${center.x},${center.y})`);
     }
