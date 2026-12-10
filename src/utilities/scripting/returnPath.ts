@@ -1,5 +1,19 @@
 const SCRIPTING_MAP_MARKER = Symbol("cartaScriptingMap");
 
+export class ScriptingMapKeyCollisionError extends Error {}
+
+export function scriptingMapToObject(entries: Iterable<readonly [unknown, unknown]>): Record<string, unknown> {
+    const stringEntries = new Map<string, unknown>();
+    for (const [key, value] of entries) {
+        const jsonKey = String(key);
+        if (stringEntries.has(jsonKey)) {
+            throw new ScriptingMapKeyCollisionError(`Scripting response map contains duplicate JSON key ${JSON.stringify(jsonKey)}`);
+        }
+        stringEntries.set(jsonKey, value);
+    }
+    return Object.fromEntries(stringEntries);
+}
+
 export type StructuredReturnPath = string[] | Record<string, string>;
 export type ReturnPath = string | StructuredReturnPath;
 

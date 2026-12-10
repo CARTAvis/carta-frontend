@@ -49,6 +49,7 @@ type TestTileService = {
     normalViewPendingTiles: Map<number, Set<string>>;
     getNormalViewRemainingTiles: TileService["getNormalViewRemainingTiles"];
     clearRequestQueue: TileService["clearRequestQueue"];
+    handleFileClosed: TileService["handleFileClosed"];
     pendingDecompressions: Map<string, Map<number, Map<number, number>>>;
     pendingRasterRequests: Map<number, RasterRequestState>;
     pendingRequests: Map<string, Map<number, boolean>>;
@@ -467,6 +468,27 @@ describe("TileService channel map request queue", () => {
 
         expect(service.pendingRequests.get("1_0_1")?.size ?? 0).toBe(0);
         expect(service.pendingRequests.get("10_0_1")?.size).toBe(1);
+    });
+
+    test("closing a file clears its pending tiles and keeps those of file 10", () => {
+        const service = CreateService();
+        service.pendingRequests.set(
+            "1_0_1",
+            new Map([
+                [4, true],
+                [6, true]
+            ])
+        );
+        service.pendingRequests.set("10_0_1", new Map([[5, true]]));
+        service.pendingDecompressions.set("1_0_1", new Map());
+        service.pendingDecompressions.set("10_0_1", new Map());
+
+        service.handleFileClosed(1);
+
+        expect(service.pendingRequests.has("1_0_1")).toBe(false);
+        expect(service.pendingRequests.get("10_0_1")?.size).toBe(1);
+        expect(service.pendingDecompressions.has("1_0_1")).toBe(false);
+        expect(service.pendingDecompressions.has("10_0_1")).toBe(true);
     });
 
     test("resets in-flight tile state for session resume", () => {
