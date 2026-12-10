@@ -1,3 +1,4 @@
+import {PopoverNext} from "@blueprintjs/core";
 import {type MockInstance, rs} from "@rstest/core";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 
@@ -82,5 +83,26 @@ describe("ExportImageMenuComponent", () => {
         act(() => {
             AppStore.Instance.preferenceStore.preferences.delete(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT);
         });
+    });
+
+    test.each([
+        ["PNG", VectorGraphicFormat.PDF],
+        ["SVG", VectorGraphicFormat.SVG],
+        ["PDF", VectorGraphicFormat.PDF]
+    ])("closes the popover when %s export is clicked, but not when a resolution is chosen", (name, format) => {
+        AppStore.Instance.preferenceStore.preferences.set(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT, format);
+        const onInteraction = rs.fn();
+        render(
+            <PopoverNext content={<ExportImageMenuComponent />} isOpen={true} onInteraction={onInteraction} usePortal={false}>
+                <button>target</button>
+            </PopoverNext>
+        );
+
+        fireEvent.click(screen.getByRole("radio", {name: "200%"}));
+        expect(onInteraction).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole("button", {name}));
+        expect(onInteraction).toHaveBeenCalledWith(false, expect.anything());
+        act(() => AppStore.Instance.preferenceStore.preferences.delete(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT));
     });
 });

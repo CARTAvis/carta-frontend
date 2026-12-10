@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, ButtonGroup, H6, Radio, RadioGroup} from "@blueprintjs/core";
+import {Button, ButtonGroup, Classes, H6, Radio, RadioGroup} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {VectorGraphicFormat} from "enums";
@@ -18,12 +18,13 @@ export const ExportImageMenuComponent = observer(() => {
                 <Radio label="200%" value="2" />
                 <Radio label="400%" value="4" />
             </RadioGroup>
+            {/* An export closes the menu, as a menu item would. Choosing a resolution keeps it open. */}
             <ButtonGroup fill={true} vertical={true}>
-                <Button text="PNG" disabled={appStore.isExportingImage} onClick={() => appStore.exportImage(imageRatio)} />
+                <Button text="PNG" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportImage(imageRatio)} />
                 {vectorGraphicFormat === VectorGraphicFormat.SVG ? (
-                    <Button text="SVG" disabled={appStore.isExportingImage} onClick={() => appStore.exportSvgImage(imageRatio)} />
+                    <Button text="SVG" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportSvgImage(imageRatio)} />
                 ) : (
-                    <Button text="PDF" disabled={appStore.isExportingImage} onClick={() => appStore.exportPdfImage(imageRatio)} />
+                    <Button text="PDF" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportPdfImage(imageRatio)} />
                 )}
             </ButtonGroup>
         </React.Fragment>
