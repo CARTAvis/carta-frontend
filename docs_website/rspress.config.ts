@@ -31,9 +31,16 @@ export default defineConfig({
             {
                 name: "fix-rspress-default-version-link",
                 setup(api) {
-                    api.transform({test: /@rspress[\\/]core[\\/]dist[\\/]theme[\\/]components[\\/]Nav[\\/]hooks\.js$/}, ({code}) =>
-                        code.replace(/(if\s*\(version\.current\s*!==\s*version\.default\)\s*parts\.shift\(\);\s*\}\s*else)\s*parts\.shift\(\);/, "$1 if (version.current !== version.default) parts.shift();")
-                    );
+                    api.transform({test: /@rspress[\\/]core[\\/]dist[\\/]theme[\\/]components[\\/]Nav[\\/]hooks\.js$/}, ({code}) => {
+                        const pattern = /(if\s*\(version\.current\s*!==\s*version\.default\)\s*parts\.shift\(\);\s*\}\s*else)\s*parts\.shift\(\);/;
+                        if (pattern.test(code)) {
+                            return code.replace(pattern, "$1 if (version.current !== version.default) parts.shift();");
+                        }
+                        if (!code.includes("else if (version.current !== version.default) parts.shift();")) {
+                            console.warn("[fix-rspress-default-version-link] Expected replaceVersion pattern not found in @rspress/core Nav/hooks.js; check if the upstream bug is fixed or needs an updated patch.");
+                        }
+                        return code;
+                    });
                 }
             }
         ]

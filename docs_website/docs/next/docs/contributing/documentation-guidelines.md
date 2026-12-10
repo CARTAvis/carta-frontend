@@ -91,7 +91,7 @@ To tag a new version, run (from the `docs_website/` folder):
 npm run versioning -- 1.2.3
 ```
 
-This snapshots `docs/next/docs/`, `docs/next/index.mdx`, and `docs/next/_nav.json` into `docs/1.2.3/`, prepends `"1.2.3"` to `versions.json`, and generates API docs for `1.2.3` (from git tag `v1.2.3` if present, or the working tree otherwise). To modify the content or add new pages for a specific released version, edit the files inside `docs/<version>/docs/`.
+This snapshots `docs/next/docs/`, `docs/next/index.mdx`, and `docs/next/_nav.json` into `docs/1.2.3/`, generates API docs from git tag `v1.2.3`, and prepends `"1.2.3"` to `versions.json`. The git tag `v1.2.3` must exist first (pass `--allow-untagged` to test locally before tagging, though CI requires the tag). To modify the content or add new pages for a specific released version, edit the files inside `docs/<version>/docs/`.
 
 To remove a version, run (from the `docs_website/` folder):
 
