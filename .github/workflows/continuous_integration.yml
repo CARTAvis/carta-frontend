@@ -233,3 +233,4 @@ jobs:
           | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || 'unavailable' }} | ${{ needs.node.outputs.os-v24 || 'unavailable' }} |
           | carta-python (Node.js 26) | ${{ needs.node.outputs.carta-python-v26 || 'unavailable' }} | ${{ needs.node.outputs.os-v26 || 'unavailable' }} |
           EOF
+
