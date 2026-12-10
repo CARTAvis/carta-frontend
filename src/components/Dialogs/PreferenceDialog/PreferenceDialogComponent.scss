@@ -5,10 +5,19 @@
         height: 100%;
     }
 
+    .#{$ns}-tabs > .#{$ns}-tab-list {
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
+
     .#{$ns}-tab-panel {
         height: 100%;
         overflow: auto;
         width: 100%;
+
+        .scroll-shadow-cover {
+            overscroll-behavior-y: contain;
+        }
     }
 
     .#{$ns}-form-group {
