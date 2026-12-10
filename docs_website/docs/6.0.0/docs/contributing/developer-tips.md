@@ -31,6 +31,28 @@ To automatically fix the identified errors, particularly those related to import
 npm run fix-eslint
 ```
 
+## Unit tests
+
+To run unit tests with Jest:
+
+```
+npm test
+```
+
+To run unit tests in watch mode:
+
+```
+npm run test:watch
+```
+
+To generate a test coverage report:
+
+```
+npm run test:coverage
+```
+
+For setup prerequisites and writing guidelines, see [Unit test guidelines](./unit-test-guidelines).
+
 ## Git hooks
 
 This repository uses Husky and lint-staged to run checks automatically during commit and push.
@@ -55,3 +77,7 @@ If you modify files under `docs_website/`, make sure docs dependencies are insta
 ```
 npm --prefix docs_website install
 ```
+
+## CARTA tools
+
+Additional tools for CARTA developers and site operators (such as image converters and coding-agent workspace setup) are available in the [carta-tools](https://github.com/CARTAvis/carta-tools) repository.
