@@ -4,10 +4,10 @@
  * typedoc + typedoc-plugin-markdown, plus Rspress `_meta.json` sidebars.
  *
  * Usage:
- *   node scripts/generate-api.mjs                       # generates docs/next/api from working tree
- *   node scripts/generate-api.mjs --version 6.0.0 --git-ref v6.0.0
- *   node scripts/generate-api.mjs --version 6.0.0 --from-json versioned_docs/version-6.0.0/api-typedoc.json
- *   node scripts/generate-api.mjs --all                 # generates next, 6.0.0, 5.1.0
+ *   node scripts/generate-api.js                       # generates docs/next/api from working tree
+ *   node scripts/generate-api.js --version 6.0.0 --git-ref v6.0.0
+ *   node scripts/generate-api.js --all                 # generates next + every version in versions.json
+ *   node scripts/generate-api.js --all --if-missing    # generates only missing api/ directories
  */
 
 import {execFileSync} from "node:child_process";
@@ -42,11 +42,13 @@ const ENTRY_LABEL_MAP = new Map([
 ]);
 
 function parseArgs(argv) {
-    const args = {version: "next", gitRef: null, fromJson: null, all: false};
+    const args = {version: "next", gitRef: null, fromJson: null, all: false, ifMissing: false};
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         if (arg === "--all") {
             args.all = true;
+        } else if (arg === "--if-missing") {
+            args.ifMissing = true;
         } else if (arg === "--version" && argv[i + 1]) {
             args.version = argv[++i];
         } else if (arg === "--git-ref" && argv[i + 1]) {
@@ -65,7 +67,7 @@ function parseArgs(argv) {
 function extractGitRef(gitRef) {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `carta-api-${gitRef}-`));
     const tarPath = path.join(tmpDir, "src.tar");
-    execFileSync("git", ["-C", REPO_ROOT, "archive", "--format=tar", `-o`, tarPath, gitRef, "src", "tsconfig.json", "declarations.d.ts", "CHANGELOG.md", "package.json"], {
+    execFileSync("git", ["-C", REPO_ROOT, "archive", "--format=tar", "-o", tarPath, gitRef, "src", "tsconfig.json", "declarations.d.ts", "CHANGELOG.md", "package.json"], {
         stdio: "pipe"
     });
     execFileSync("tar", ["-xf", tarPath, "-C", tmpDir], {stdio: "pipe"});
@@ -99,7 +101,7 @@ function buildMetaFiles(apiDir, navItems) {
             const noExt = posixPath.replace(/\.(md|mdx)$/i, "");
             const parts = noExt.split("/");
             const isIndex = parts[parts.length - 1] === "index";
-            const ownDirRel = isIndex ? parts.slice(0, -1).join("/") : parts.slice(0, -1).join("/");
+            const ownDirRel = parts.slice(0, -1).join("/");
             const fileName = parts[parts.length - 1];
 
             if (item.children && item.children.length > 0 && isIndex) {
@@ -123,8 +125,7 @@ function buildMetaFiles(apiDir, navItems) {
                     addNavItem(child, ownDirRel);
                 }
             } else {
-                const targetDir = isIndex ? ownDirRel : parts.slice(0, -1).join("/");
-                const arr = targetDir === "" ? topMeta : ensureDir(targetDir);
+                const arr = ownDirRel === "" ? topMeta : ensureDir(ownDirRel);
                 if (!arr.some(e => typeof e === "object" && e.name === fileName)) {
                     arr.push({
                         type: "file",
@@ -137,7 +138,7 @@ function buildMetaFiles(apiDir, navItems) {
         }
 
         if (item.children && item.children.length > 0) {
-            // Group header without its own page (e.g. "Classes", "Interfaces", "Functions")
+            // Group header without its own page (e.g. "Classes", "Interfaces", "Enumerations")
             // Check if all children live under a shared folder like `stores/classes/...`
             const firstChildPath = findFirstPath(item);
             if (firstChildPath) {
@@ -189,8 +190,7 @@ function buildMetaFiles(apiDir, navItems) {
         addNavItem(item, "");
     }
 
-    // Ensure every subdirectory under api/ that wasn't explicitly added as a dir in its parent
-    // (for example components/Dialogs and components/Shared) is registered cleanly.
+    // Write the top-level and collected subdirectory `_meta.json` sidebar files.
     fs.writeFileSync(path.join(apiDir, "_meta.json"), JSON.stringify(topMeta, null, 2) + "\n", "utf8");
     for (const [dirRel, items] of dirMetaMap.entries()) {
         const fullDir = path.join(apiDir, dirRel);
@@ -229,9 +229,13 @@ function writeOverviewAndChangelog(apiDir, projectRoot) {
     fs.writeFileSync(path.join(apiDir, "index.md"), lines.join("\n") + "\n", "utf8");
 }
 
-async function generateVersion({version, gitRef = null, fromJson = null}) {
-    const startMs = Date.now();
+async function generateVersion({version, gitRef = null, fromJson = null, ifMissing = false}) {
     const outDir = path.join(DOCS_WEBSITE_DIR, "docs", version, "api");
+    if (ifMissing && fs.existsSync(path.join(outDir, "index.md"))) {
+        return;
+    }
+
+    const startMs = Date.now();
     const navJsonPath = path.join(os.tmpdir(), `rspress-typedoc-nav-${version}.json`);
 
     let tempSrcDir = null;
@@ -258,6 +262,7 @@ async function generateVersion({version, gitRef = null, fromJson = null}) {
             excludeProtected: true,
             readme: "none",
             entryFileName: "index",
+            membersWithOwnFile: ["Class", "Interface", "Enum"],
             useCodeBlocks: true,
             sanitizeComments: true,
             hideBreadcrumbs: true,
@@ -304,9 +309,12 @@ async function generateVersion({version, gitRef = null, fromJson = null}) {
 async function main() {
     const args = parseArgs(process.argv.slice(2));
     if (args.all) {
-        await generateVersion({version: "next"});
-        await generateVersion({version: "6.0.0", gitRef: "v6.0.0"});
-        await generateVersion({version: "5.1.0", gitRef: "v5.1.0"});
+        const versionsPath = path.join(DOCS_WEBSITE_DIR, "versions.json");
+        const versions = JSON.parse(fs.readFileSync(versionsPath, "utf8"));
+        await generateVersion({version: "next", ifMissing: args.ifMissing});
+        for (const v of versions) {
+            await generateVersion({version: v, gitRef: `v${v}`, ifMissing: args.ifMissing});
+        }
     } else {
         await generateVersion(args);
     }

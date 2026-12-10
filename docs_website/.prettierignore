@@ -1,1 +1,3 @@
-versioned_docs/**/api-*.json
+doc_build
+.rspress
+docs/*/api

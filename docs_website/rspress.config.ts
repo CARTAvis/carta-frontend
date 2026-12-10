@@ -1,5 +1,8 @@
+import fs from "node:fs";
 import path from "node:path";
 import {defineConfig} from "@rspress/core";
+
+const versions: string[] = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "versions.json"), "utf8"));
 
 export default defineConfig({
     root: path.join(import.meta.dirname, "docs"),
@@ -10,8 +13,8 @@ export default defineConfig({
     logo: "/img/carta_icon_128px.png",
     logoText: "CARTA Frontend Documentation",
     multiVersion: {
-        default: "6.0.0",
-        versions: ["6.0.0", "5.1.0", "next"]
+        default: versions[0],
+        versions: [...versions, "next"]
     },
     search: {
         mode: "local",
@@ -20,7 +23,20 @@ export default defineConfig({
     globalStyles: path.join(import.meta.dirname, "theme/custom.css"),
     themeDir: path.join(import.meta.dirname, "theme"),
     ssg: {
-        experimentalWorker: true
+        experimentalWorker: true,
+        experimentalExcludeRoutePaths: [/^\/(?:[^/]+\/)?api(?:\/|$)/]
+    },
+    builderConfig: {
+        plugins: [
+            {
+                name: "fix-rspress-default-version-link",
+                setup(api) {
+                    api.transform({test: /@rspress[\\/]core[\\/]dist[\\/]theme[\\/]components[\\/]Nav[\\/]hooks\.js$/}, ({code}) =>
+                        code.replace(/(if\s*\(version\.current\s*!==\s*version\.default\)\s*parts\.shift\(\);\s*\}\s*else)\s*parts\.shift\(\);/, "$1 if (version.current !== version.default) parts.shift();")
+                    );
+                }
+            }
+        ]
     },
     themeConfig: {
         socialLinks: [

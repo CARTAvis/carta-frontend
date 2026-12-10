@@ -4,13 +4,17 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "predev": "node scripts/generate-api.js --all --if-missing",
         "dev": "rspress dev",
+        "prebuild": "node scripts/generate-api.js --all --if-missing",
         "build": "rspress build",
         "preview": "rspress preview",
-        "generate-api": "node scripts/generate-api.mjs",
-        "generate-all-api": "node scripts/generate-api.mjs --all",
-        "reformat": "prettier --write rspress.config.ts ./components ./scripts ./theme ./docs/6.0.0/docs ./docs/5.1.0/docs ./docs/next/docs ./docs/6.0.0/index.mdx ./docs/5.1.0/index.mdx ./docs/next/index.mdx ./docs/6.0.0/_nav.json ./docs/5.1.0/_nav.json ./docs/next/_nav.json",
-        "checkformat": "prettier --check rspress.config.ts ./components ./scripts ./theme ./docs/6.0.0/docs ./docs/5.1.0/docs ./docs/next/docs ./docs/6.0.0/index.mdx ./docs/5.1.0/index.mdx ./docs/next/index.mdx ./docs/6.0.0/_nav.json ./docs/5.1.0/_nav.json ./docs/next/_nav.json"
+        "generate-api": "node scripts/generate-api.js",
+        "generate-all-api": "node scripts/generate-api.js --all",
+        "versioning": "node scripts/docs-version.js",
+        "unversioning": "node scripts/docs-unversion.js",
+        "reformat": "prettier --write rspress.config.ts versions.json ./components ./scripts ./theme ./docs",
+        "checkformat": "prettier --check rspress.config.ts versions.json ./components ./scripts ./theme ./docs"
     },
     "dependencies": {
         "@rspress/core": "^2.0.0",
@@ -26,6 +30,6 @@
         "typescript": "^6.0.3"
     },
     "engines": {
-        "node": ">=22.12.0"
+        "node": "^24.15.0 || >=26.0.0"
     }
 }
