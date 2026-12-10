@@ -33,8 +33,6 @@ To test the local production build:
 npm run preview
 ```
 
-Please note that the search feature is only available in production builds.
-
 ## Writing documentation pages
 
 The "Docs" pages for the upcoming release live in `docs/next/docs/`. Simply edit these markdown/MDX files to modify existing content or add new pages. Sidebar order and section titles are controlled by `_meta.json` in each folder.
