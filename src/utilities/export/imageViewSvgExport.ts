@@ -68,15 +68,21 @@ function getContourStrokeWidth(sourceFrame: FrameStore, pixelRatio: number): num
     return pixelRatio * sourceFrame.contourConfig.thickness;
 }
 
-function getContourDashLength(destinationFrame: FrameStore, dashMode: ContourDashMode, level: number, pixelRatio: number): number {
+/**
+ * Returns the dash length in export pixels. The contour shader measures dashes
+ * along the line in pixels of the image that the contours belong to. So one
+ * dash covers more of the view when that image has larger pixels than the
+ * spatial reference, whichever panel shows it.
+ */
+function getContourDashLength(destinationFrame: FrameStore, contourFrame: FrameStore, dashMode: ContourDashMode, level: number, pixelRatio: number): number {
     if (dashMode !== ContourDashMode.Dashed && !(dashMode === ContourDashMode.NegativeOnly && level < 0)) {
         return 0;
     }
 
     const zoomLevel = destinationFrame.spatialReference ? destinationFrame.spatialReference.zoomLevel : destinationFrame.zoomLevel;
-    const zoomScale = destinationFrame.spatialReference ? zoomLevel * (destinationFrame.spatialTransform?.scale ?? 1) : zoomLevel;
+    const contourScale = contourFrame.spatialReference ? (contourFrame.spatialTransform?.scale ?? 1) : 1;
     const dashFactor = ceilToPower(1.0 / zoomLevel, 3.0);
-    return pixelRatio * DEFAULT_CONTOUR_DASH_LENGTH * dashFactor * zoomScale;
+    return pixelRatio * DEFAULT_CONTOUR_DASH_LENGTH * dashFactor * zoomLevel * contourScale;
 }
 
 function getContourStrokeColor(frame: FrameStore, level: number, minLevel: number, maxLevel: number): string {
@@ -168,7 +174,7 @@ function buildContoursSvg(frame: FrameStore, padding: Padding, pixelRatio: numbe
                 contourStore.exportChunks,
                 getContourStrokeColor(contourFrame, level, minLevel, maxLevel),
                 lineWidth,
-                getContourDashLength(frame, contourFrame.contourConfig.dashMode, level, pixelRatio),
+                getContourDashLength(frame, contourFrame, contourFrame.contourConfig.dashMode, level, pixelRatio),
                 padding.left * pixelRatio,
                 padding.top * pixelRatio,
                 point => {
