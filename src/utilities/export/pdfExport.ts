@@ -80,9 +80,10 @@ export function prepareSvgForPdf(svgElement: SVGSVGElement): SVGSVGElement {
 
 /**
  * Declares that the RGB colors of the PDF are sRGB, as on the screen. Without a
- * profile, each viewer shows DeviceRGB its own way: macOS Preview, for one,
- * shifts the colors. The profile is the document's output intent and the
- * DefaultRGB color space of every resource dictionary, which covers images.
+ * profile, each viewer shows DeviceRGB its own way: macOS Preview on a wide-gamut
+ * display, for one, shows the raster more saturated. The profile is the
+ * document's output intent, the DefaultRGB color space of every resource
+ * dictionary, and the color space of each RGB image.
  */
 export function addSrgbColorProfile(pdf: jsPDF): void {
     const internal = pdf.internal as unknown as {
@@ -116,6 +117,17 @@ export function addSrgbColorProfile(pdf: jsPDF): void {
     // which jsPDF's own `>>` then closes. It must run after every other
     // handler, such as the one that lists the images, so it subscribes only
     // when the resources are written, after the images subscribe.
+    // jsPDF writes each RGB image through putStream. Name the profile as its
+    // color space, because a reader may apply DefaultRGB to vector colors only.
+    const putStream = internal.putStream;
+    internal.putStream = options => {
+        if (profileId !== undefined) {
+            for (const entry of options.additionalKeyValues ?? []) {
+                if (entry.key === "ColorSpace" && entry.value === "/DeviceRGB") entry.value = `[/ICCBased ${profileId} 0 R]`;
+            }
+        }
+        putStream(options);
+    };
     let isSubscribed = false;
     internal.events.subscribe("putResources", () => {
         if (isSubscribed || profileId === undefined) return;

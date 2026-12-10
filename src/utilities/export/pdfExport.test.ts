@@ -49,7 +49,7 @@ test("compresses the embedded raster and its alpha mask", async () => {
         pdf.addImage(png, "PNG", 0, 0, 2, 2);
         const images = Array.from(pdf.output().matchAll(/\/Subtype \/Image\b([\s\S]*?)\nstream\r?\n/g), ([, dictionary]) => dictionary);
         expect(images).toHaveLength(2);
-        const raster = images.find(dictionary => dictionary.includes("/DeviceRGB"));
+        const raster = images.find(dictionary => !dictionary.includes("/DeviceGray"));
         expect(raster).toMatch(/\/SMask \d+ 0 R/);
         expect(raster).toContain("/Filter /FlateDecode");
         expect(images.find(dictionary => dictionary.includes("/DeviceGray"))).toContain("/Filter /FlateDecode");
@@ -129,6 +129,27 @@ test("puts the sRGB DefaultRGB color space in the resources, not among the image
     expect(resources).toBeDefined();
     expect(resources.XObject).toMatch(/^\/I0 \d+ 0 R$/);
     expect(resources.ColorSpace).toMatch(/^\/DefaultRGB \[\/ICCBased \d+ 0 R\]$/);
+});
+
+test("names the sRGB profile as the color space of each RGB image, and keeps soft masks gray", async () => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "10");
+    svg.setAttribute("height", "10");
+    let output = "";
+    rs.mocked(svg2pdf).mockImplementation(async (_element, pdf) => {
+        // A 2 by 1 PNG with a transparent pixel, as the raster export has.
+        pdf.addImage("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADUlEQVR4nGP4z8AARgAO+gL+9R5MqQAAAABJRU5ErkJggg==", "PNG", 0, 0, 2, 1);
+        output = pdf.output();
+        pdf.save = rs.fn();
+        return pdf;
+    });
+    await downloadPdf(svg, "image.pdf");
+
+    const profileId = output.match(/\/ICCBased (\d+) 0 R/)?.[1];
+    expect(profileId).toBeDefined();
+    // A reader that ignores DefaultRGB for images still shows sRGB.
+    const images = Array.from(output.matchAll(/\/Subtype \/Image[\s\S]*?\/ColorSpace (\S+(?: \d+ 0 R\])?)/g), match => match[1]);
+    expect(images).toEqual([`[/ICCBased ${profileId} 0 R]`, "/DeviceGray"]);
 });
 
 describe("prepareSvgForPdf", () => {
