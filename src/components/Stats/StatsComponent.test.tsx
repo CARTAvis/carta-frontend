@@ -54,15 +54,15 @@ test("displays and exports only enabled statistics with the image intensity unit
         regionStats: new Map([[0, new Map([[-1, new Map([[0, {statistics}]])]])]]),
         widgetsStore: {statsWidgets: new Map([["stats", widget]]), setWidgetTitle: rs.fn()}
     } as unknown as AppStore);
-    runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median, CARTA.StatsType.Q1, CARTA.StatsType.Quartile, CARTA.StatsType.MedAbsDevMed]));
+    runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median, CARTA.StatsType.Q1, CARTA.StatsType.Q3, CARTA.StatsType.Quartile]));
 
     render(<StatsComponent id="stats" docked />);
     const table = within(screen.getByTestId("statistics-table"));
-    const enabledNames = ["Median", "Q1", "Quartile (Q3-Q1)", "MedAbsDevMed"];
+    const enabledNames = ["Median", "Q1", "Q3", "Quartile (Q3-Q1)"];
     for (const name of enabledNames) {
         expect(table.getByRole("cell", {name}).closest("tr")).toHaveTextContent("Jy/beam");
     }
-    expect(table.queryByRole("cell", {name: "Q3"})).not.toBeInTheDocument();
+    expect(table.queryByRole("cell", {name: "MedAbsDevMed"})).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", {name: "Export data"}));
     expect(exportTsvFile).toHaveBeenCalledWith("cube.fits", "statistics", expect.any(String));
@@ -71,5 +71,5 @@ test("displays and exports only enabled statistics with the image intensity unit
     for (const name of enabledNames) {
         expect(rows.find(([label]) => label.trim() === name)?.[2]).toBe("Jy/beam");
     }
-    expect(rows.some(([label]) => label.trim() === "Q3")).toBe(false);
+    expect(rows.some(([label]) => label.trim() === "MedAbsDevMed")).toBe(false);
 });

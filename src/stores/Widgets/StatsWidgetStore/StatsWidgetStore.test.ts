@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
 import {PreferenceKeys} from "enums/preference";
-import {DEFAULT_STATS_DISPLAY_TYPES, EXTRA_STATISTICS_TYPES} from "models/StatisticsDefinition/StatisticsDefinition";
+import {DEFAULT_STATS_DISPLAY_TYPES, EXTRA_STATISTICS_GROUPS} from "models/StatisticsDefinition/StatisticsDefinition";
 import {ApiService} from "services";
 import {AppStore, PreferenceStore} from "stores";
 
@@ -25,22 +25,22 @@ describe("StatsWidgetStore requirements", () => {
         rs.restoreAllMocks();
     });
 
-    test.each(EXTRA_STATISTICS_TYPES)("adds and drops only the enabled extra statistic %s", type => {
+    test("adds and drops only the enabled extra statistics groups", () => {
         const widgets = new Map([["a", widget]]);
+        const [quantiles, medAbsDevMed] = EXTRA_STATISTICS_GROUPS.map(group => group.types);
         const original = StatsWidgetStore.calculateRequirementsMap(widgets);
         expect(original.get(0)?.get(-1)?.statsConfigs?.[0].statsTypes).toEqual(standardTypes);
 
-        preferenceStore.toggleStatistic(type);
+        preferenceStore.toggleExtraStatisticsGroup(quantiles);
         const enabled = StatsWidgetStore.calculateRequirementsMap(widgets);
-        expect(StatsWidgetStore.diffStatsRequirements(original, enabled).map(req => req.statsConfigs?.[0].statsTypes)).toEqual([[...standardTypes, type]]);
+        expect(StatsWidgetStore.diffStatsRequirements(original, enabled).map(req => req.statsConfigs?.[0].statsTypes)).toEqual([[...standardTypes, ...quantiles]]);
 
-        const nextType = type === CARTA.StatsType.Median ? CARTA.StatsType.Q1 : CARTA.StatsType.Median;
-        preferenceStore.toggleStatistic(type);
-        preferenceStore.toggleStatistic(nextType);
+        preferenceStore.toggleExtraStatisticsGroup(quantiles);
+        preferenceStore.toggleExtraStatisticsGroup(medAbsDevMed);
         const switched = StatsWidgetStore.calculateRequirementsMap(widgets);
-        expect(StatsWidgetStore.diffStatsRequirements(enabled, switched).map(req => req.statsConfigs?.[0].statsTypes)).toEqual([[...standardTypes, nextType]]);
+        expect(StatsWidgetStore.diffStatsRequirements(enabled, switched).map(req => req.statsConfigs?.[0].statsTypes)).toEqual([[...standardTypes, ...medAbsDevMed]]);
 
-        preferenceStore.toggleStatistic(nextType);
+        preferenceStore.toggleExtraStatisticsGroup(medAbsDevMed);
         const disabled = StatsWidgetStore.calculateRequirementsMap(widgets);
         expect(StatsWidgetStore.diffStatsRequirements(switched, disabled).map(req => req.statsConfigs?.[0].statsTypes)).toEqual([standardTypes]);
     });

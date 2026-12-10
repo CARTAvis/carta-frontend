@@ -21,6 +21,12 @@ export const QUANTILE_STATISTICS_TYPES = [CARTA.StatsType.Median, CARTA.StatsTyp
 
 export const EXTRA_STATISTICS_TYPES = [...QUANTILE_STATISTICS_TYPES, CARTA.StatsType.MedAbsDevMed];
 
+/** The extra statistics that Preferences enables together: the backend computes the quantiles in one pass */
+export const EXTRA_STATISTICS_GROUPS: {label: string; types: CARTA.StatsType[]}[] = [
+    {label: "Median, Q1, Q3, Quartile (Q3-Q1)", types: QUANTILE_STATISTICS_TYPES},
+    {label: "MedAbsDevMed", types: [CARTA.StatsType.MedAbsDevMed]}
+];
+
 export const STATISTICS_NAME_MAP = new Map<StatsDisplayType, string>([
     [CARTA.StatsType.NumPixels, "NumPixels"],
     [NUM_BEAMS_STATS_TYPE, "NumBeams"],

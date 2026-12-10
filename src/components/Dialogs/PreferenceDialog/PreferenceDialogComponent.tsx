@@ -22,7 +22,7 @@ import {
     ScrollShadow
 } from "components/Shared";
 import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
-import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_TYPES, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, STATISTICS_NAME_MAP, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
+import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PreferenceStore} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
 import {clamp, getScalingParameterConfig, SWATCH_COLORS} from "utilities";
@@ -993,18 +993,9 @@ export class PreferenceDialogComponent extends React.Component {
 
         const statisticsPanel = (
             <FormGroup className="statistics-panel" label="Extra quantities">
-                <Checkbox
-                    className="statistics-checkbox"
-                    label="Select all"
-                    checked={preference.isSelectingAllExtraStatistics}
-                    indeterminate={preference.isSelectingIndeterminateExtraStatistics}
-                    onChange={preference.toggleAllExtraStatistics}
-                />
-                <div className="statistics-list">
-                    {EXTRA_STATISTICS_TYPES.map(type => (
-                        <Checkbox className="statistics-checkbox" key={type} checked={preference.statistics.includes(type)} label={STATISTICS_NAME_MAP.get(type)} onChange={() => preference.toggleStatistic(type)} />
-                    ))}
-                </div>
+                {EXTRA_STATISTICS_GROUPS.map(group => (
+                    <Checkbox className="statistics-checkbox" key={group.label} checked={preference.isExtraStatisticsGroupSelected(group.types)} label={group.label} onChange={() => preference.toggleExtraStatisticsGroup(group.types)} />
+                ))}
             </FormGroup>
         );
 
