@@ -14,10 +14,14 @@ jobs:
   format-check:
     runs-on: [self-hosted, Linux, X64, Docker]
     container:
-      image: carta/frontend-format-check
+      image: node:26-bookworm-slim
     steps:
       - uses: actions/checkout@v6
-      - run: prettier --check ./src
+      # Runs the prettier version of package-lock.json, so an update needs no new image
+      - name: Check formatting
+        run: |
+          PRETTIER_VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/prettier"].version')
+          npx --yes "prettier@$PRETTIER_VERSION" --check ./src
 
   node:
     name: node-v${{ matrix.version }}
@@ -25,19 +29,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [22, 24]
+        version: [24, 26]
     env:
       NODE_VERSION: ${{ matrix.version }}
       UV_PYTHON: "3.11"
       UV_PYTHON_DOWNLOADS: never
     outputs:
-      node-v22: ${{ steps.result.outputs.node-v22 }}
       node-v24: ${{ steps.result.outputs.node-v24 }}
-      carta-python-v22: ${{ steps.carta-python-result.outputs.carta-python-v22 }}
+      node-v26: ${{ steps.result.outputs.node-v26 }}
       carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
+      carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
     runs-on: [self-hosted, Linux, X64, Docker]
     container:
-      image: carta/frontend-builder
+      # Built from CI_dockerfile/Dockerfile. latest still has Emscripten 4.0.3 for dev
+      image: carta/frontend-builder:emsdk-7.0.1
       options: --security-opt seccomp=unconfined
     steps:
       - name: Checkout
@@ -49,10 +54,13 @@ jobs:
         run: |
           chown -R $(id -u):$(id -g) $PWD
 
+      # carta/frontend-builder builds these from CI_dockerfile/Dockerfile, with its Emscripten
       - name: Use precompiled WASM libraries
         shell: bash
         run: |
           set -e
+          source /emsdk/emsdk_env.sh
+          emcc --version | head -n 1
 
           cp -a /opt/carta/wasm_libs/built ./wasm_libs/
 
@@ -71,15 +79,16 @@ jobs:
         run: |
           n "$NODE_VERSION"
           n exec "$NODE_VERSION" node -v
-          n exec "$NODE_VERSION" npm install
+          n exec "$NODE_VERSION" npm install --no-audit
 
       - name: Production build with Node.js ${{ matrix.version }}
         shell: bash
         run: |
+          # emsdk_env.sh replaces PATH, so find n before it
+          N="$(command -v n)"
           source /emsdk/emsdk_env.sh
-          export PATH="$(dirname "$(find /usr/local/n/versions/node -path "*/$NODE_VERSION.*/bin/node" -print -quit)"):$PATH"
-          node -v
-          npm run build
+          "$N" exec "$NODE_VERSION" node -v
+          "$N" exec "$NODE_VERSION" npm run build
 
       - name: Run unit tests
         shell: bash
@@ -159,8 +168,8 @@ jobs:
           | Check | Result |
           | --- | --- |
           | Formatting | ${{ needs.format-check.result }} |
-          | Node.js 22 | ${{ needs.node.outputs.node-v22 || 'unavailable' }} |
           | Node.js 24 | ${{ needs.node.outputs.node-v24 || 'unavailable' }} |
-          | carta-python (Node.js 22) | ${{ needs.node.outputs.carta-python-v22 || 'unavailable' }} |
+          | Node.js 26 | ${{ needs.node.outputs.node-v26 || 'unavailable' }} |
           | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || 'unavailable' }} |
+          | carta-python (Node.js 26) | ${{ needs.node.outputs.carta-python-v26 || 'unavailable' }} |
           EOF

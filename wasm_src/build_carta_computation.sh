@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-command -v emcc >/dev/null 2>&1 || {
-  echo "Script requires emcc but it's not installed or in PATH.Aborting." >&2
+command -v em++ >/dev/null 2>&1 || {
+  echo "Script requires em++ but it's not installed or in PATH.Aborting." >&2
   exit 1
 }
 cd "${0%/*}"
@@ -10,7 +10,7 @@ printf "Building carta computation code..."
 npx tsc -p tsconfig.json
 cp typings.d.ts build/index.d.ts
 
-emcc -o build/carta_computation.js carta_computation.cc Point2D.cc ../../wasm_libs/zstd/build/standalone_zstd.a \
+em++ -o build/carta_computation.js carta_computation.cc Point2D.cc ../../wasm_libs/zstd/build/standalone_zstd.a \
   --pre-js build/pre.js --post-js build/post.js -std=c++11 -g0 -O3 -msimd128 \
   -s ALLOW_MEMORY_GROWTH=1 \
   -s NO_EXIT_RUNTIME=1 -s EXPORTED_FUNCTIONS='["_ZSTD_decompress", "_decodeArray", "_generateVertexData", "_calculateCatalogMap", "_convertInt64Array", "_convertUint64Array","_malloc", "_free"]' \
