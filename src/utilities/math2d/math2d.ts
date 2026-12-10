@@ -429,10 +429,13 @@ export function round2D(a: Point2D) {
     return {x: Math.round(a.x), y: Math.round(a.y)};
 }
 
-export function closestCatalogIndexToCursor(cursor: Point2D, xArray: Float32Array, yArray: Float32Array): {minIndex: number; minDistanceSquared: number} {
+export function closestCatalogIndexToCursor(cursor: Point2D, xArray: Float32Array, yArray: Float32Array, isSelectable?: (index: number) => boolean): {minIndex: number; minDistanceSquared: number} {
     let minDistanceSquared = Number.MAX_VALUE;
     let minIndex = 0;
     for (let index = 0; index < xArray.length; index++) {
+        if (isSelectable && !isSelectable(index)) {
+            continue;
+        }
         const distance = pointDistanceSquared(cursor, {x: xArray[index], y: yArray[index]});
         if (distance < minDistanceSquared) {
             minDistanceSquared = distance;

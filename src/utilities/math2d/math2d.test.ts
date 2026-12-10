@@ -1,4 +1,4 @@
-import {doesLineSegmentIntersectRect, getPathSegments, getRectFromPoints, getRotatedBoxPoints, isPointInPolygon, lineSegmentsIntersect, type Rect2D} from "./math2d";
+import {closestCatalogIndexToCursor, doesLineSegmentIntersectRect, getPathSegments, getRectFromPoints, getRotatedBoxPoints, isPointInPolygon, lineSegmentsIntersect, type Rect2D} from "./math2d";
 
 describe("math2d selection geometry helpers", () => {
     describe("lineSegmentsIntersect", () => {
@@ -72,5 +72,21 @@ describe("math2d selection geometry helpers", () => {
         const rotated = getRotatedBoxPoints({x: 0, y: 0}, 1, 2, Math.PI / 2);
         expect(rotated[0].x).toBeCloseTo(2);
         expect(rotated[0].y).toBeCloseTo(-1);
+    });
+
+    describe("closestCatalogIndexToCursor", () => {
+        const xArray = new Float32Array([10, 20, 30]);
+        const yArray = new Float32Array([10, 10, 10]);
+
+        test("skips non-selectable sources even when closer to the cursor", () => {
+            const closest = closestCatalogIndexToCursor({x: 21, y: 10}, xArray, yArray, index => index !== 1);
+            expect(closest.minIndex).toBe(2);
+            expect(closest.minDistanceSquared).toBe(81);
+        });
+
+        test("returns MAX_VALUE distance when no source is selectable", () => {
+            const closest = closestCatalogIndexToCursor({x: 10, y: 10}, xArray, yArray, () => false);
+            expect(closest.minDistanceSquared).toBe(Number.MAX_VALUE);
+        });
     });
 });
