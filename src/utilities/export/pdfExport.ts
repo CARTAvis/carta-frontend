@@ -111,8 +111,16 @@ export function addSrgbColorProfile(pdf: jsPDF): void {
         internal.write(`<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /DestOutputProfile ${profileId} 0 R >>`);
         internal.write("endobj");
     });
-    internal.events.subscribe("putXobjectDict", () => {
-        if (profileId !== undefined) internal.write(`/ColorSpace << /DefaultRGB [/ICCBased ${profileId} 0 R] >>`);
+    // jsPDF writes no event inside a resource dictionary except within its
+    // /XObject entry. This handler closes that entry and opens /ColorSpace,
+    // which jsPDF's own `>>` then closes. It must run after every other
+    // handler, such as the one that lists the images, so it subscribes only
+    // when the resources are written, after the images subscribe.
+    let isSubscribed = false;
+    internal.events.subscribe("putResources", () => {
+        if (isSubscribed || profileId === undefined) return;
+        isSubscribed = true;
+        internal.events.subscribe("putXobjectDict", () => internal.write(">>", "/ColorSpace <<", `/DefaultRGB [/ICCBased ${profileId} 0 R]`));
     });
     internal.events.subscribe("putCatalog", () => {
         if (intentId !== undefined) internal.write(`/OutputIntents [${intentId} 0 R]`);
