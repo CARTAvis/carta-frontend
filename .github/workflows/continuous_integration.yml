@@ -70,7 +70,6 @@ jobs:
           docker create \
             --name "$CONTAINER_NAME" \
             --security-opt seccomp=unconfined \
-            -v "$GITHUB_WORKSPACE:/src" \
             -w /src \
             -e NODE_VERSION \
             -e UV_PYTHON \
@@ -81,16 +80,11 @@ jobs:
           echo "CONTAINER_NAME=$CONTAINER_NAME" >> "$GITHUB_ENV"
           docker start "$CONTAINER_NAME"
 
-      - name: Trust the host checkout inside the container
+      # Keep build outputs in the container so cancellation cannot leave root-owned files on the runner.
+      - name: Copy frontend checkout into build container
+        id: copy-frontend
         shell: bash
-        run: docker exec "$CONTAINER_NAME" git config --global --add safe.directory /src
-
-      - name: Fix ownership
-        shell: bash
-        run: |
-          # Docker Desktop does not allow chown on Git metadata in bind mounts.
-          docker exec -e RUNNER_UID="$(id -u)" -e RUNNER_GID="$(id -g)" "$CONTAINER_NAME" \
-            bash -ec 'find /src -path "*/.git" -prune -o -exec chown "$RUNNER_UID:$RUNNER_GID" {} +'
+        run: docker cp "$GITHUB_WORKSPACE/." "$CONTAINER_NAME:/src/"
 
       # carta/frontend-builder builds these from CI_dockerfile/Dockerfile, with its Emscripten
       - name: Use precompiled WASM libraries
@@ -137,25 +131,32 @@ jobs:
         run: docker exec "$CONTAINER_NAME" bash -ec 'n exec "$NODE_VERSION" npm test'
 
       - name: Checkout carta-python
-        if: ${{ !cancelled() }}
+        id: checkout-carta-python
+        if: ${{ !cancelled() && steps.copy-frontend.outcome == 'success' }}
         uses: actions/checkout@v6
         with:
           repository: CARTAvis/carta-python
           ref: dev
           path: carta-python
 
+      - name: Copy carta-python checkout into build container
+        id: copy-carta-python
+        if: ${{ !cancelled() && steps.checkout-carta-python.outcome == 'success' }}
+        shell: bash
+        run: docker cp "$GITHUB_WORKSPACE/carta-python" "$CONTAINER_NAME:/src/"
+
       - name: Check uv and Python 3.11 in the builder image
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.copy-carta-python.outcome == 'success' }}
         shell: bash
         run: docker exec "$CONTAINER_NAME" bash -ec 'uv --version && uv python find 3.11'
 
       - name: Sync Python environment
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.copy-carta-python.outcome == 'success' }}
         shell: bash
         run: docker exec -w /src/carta-python "$CONTAINER_NAME" uv sync --locked --no-group dev
 
       - name: Generate carta-python manifests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.copy-carta-python.outcome == 'success' }}
         shell: bash
         run: |
           docker exec -w /src/carta-python "$CONTAINER_NAME" bash -ec '
@@ -170,7 +171,7 @@ jobs:
 
       - name: Check carta-python API manifest
         id: carta-python-api
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.copy-carta-python.outcome == 'success' }}
         shell: bash
         run: |
           docker exec "$CONTAINER_NAME" bash -ec '
@@ -179,7 +180,7 @@ jobs:
 
       - name: Check carta-python enum manifest
         id: carta-python-enum
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.copy-carta-python.outcome == 'success' }}
         shell: bash
         run: |
           docker exec "$CONTAINER_NAME" bash -ec '
@@ -198,18 +199,12 @@ jobs:
           fi
           printf 'carta-python-v%s=%s\n' "$NODE_VERSION" "$result" >> "$GITHUB_OUTPUT"
 
-      # Restore host ownership so subsequent jobs can clean the workspace.
-      - name: Restore ownership and remove build container
+      - name: Remove build container
         if: always()
         shell: bash
         run: |
           if [ -n "${CONTAINER_NAME:-}" ]; then
-            status=0
-            # Skip Git metadata for the Docker Desktop bind mount limitation.
-            docker exec -e RUNNER_UID="$(id -u)" -e RUNNER_GID="$(id -g)" "$CONTAINER_NAME" \
-              bash -ec 'find /src -path "*/.git" -prune -o -exec chown "$RUNNER_UID:$RUNNER_GID" {} +' || status=$?
-            docker rm -f "$CONTAINER_NAME" || status=$?
-            exit "$status"
+            docker rm -f "$CONTAINER_NAME"
           fi
 
       - name: Record result
