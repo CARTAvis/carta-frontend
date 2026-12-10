@@ -30,3 +30,23 @@ To automatically fix the identified errors, particularly those related to import
 ```
 npm run fix-eslint
 ```
+
+## Unit tests
+
+To run unit tests with Jest:
+
+```
+npm test
+```
+
+To display individual test results:
+
+```
+npm test --verbose
+```
+
+For setup prerequisites and writing guidelines, see [Unit test guidelines](./unit-test-guidelines).
+
+## CARTA tools
+
+Additional tools for CARTA developers and site operators (such as image converters and coding-agent workspace setup) are available in the [carta-tools](https://github.com/CARTAvis/carta-tools) repository.
