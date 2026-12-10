@@ -1,0 +1,32 @@
+[
+    {
+        "type": "file",
+        "name": "index",
+        "label": "Overview"
+    },
+    {
+        "type": "file",
+        "name": "developer-tips",
+        "label": "Developer tips"
+    },
+    {
+        "type": "file",
+        "name": "github-workflow",
+        "label": "GitHub workflow"
+    },
+    {
+        "type": "file",
+        "name": "unit-test-guidelines",
+        "label": "Unit test guidelines"
+    },
+    {
+        "type": "file",
+        "name": "documentation-guidelines",
+        "label": "Documentation guidelines"
+    },
+    {
+        "type": "file",
+        "name": "release-guidelines",
+        "label": "Release guidelines"
+    }
+]
