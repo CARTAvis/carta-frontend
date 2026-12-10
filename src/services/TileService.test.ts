@@ -42,7 +42,7 @@ type TestTileService = {
     getCompressedCache: Mock;
     getTile: TileService["getTile"];
     getRequiredRequestTiles: Mock;
-    handleChannelMapFlowControl: (eventId: number, message: {fileId: number; completedChannel: number; status: CARTA.ChannelMapFlowControl.Status}) => void;
+    handleChannelMapFlowControl: (eventId: number, message: CARTA.ChannelMapFlowControl.$Properties) => void;
     handleStreamSync: (message: CARTA.RasterTileSync.$Properties, requestId?: number) => void;
     handleStreamedTiles: (message: CARTA.RasterTileData.$Properties) => void;
     isAnimationEnabled: boolean;
@@ -158,7 +158,7 @@ describe("TileService channel map request queue", () => {
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
         expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 2, 0, {tiles: []}, true);
 
-        service.handleChannelMapFlowControl(1, Complete(9));
+        service.handleChannelMapFlowControl(1, {...Complete(2), fileId: 9});
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
 
         service.handleChannelMapFlowControl(99, Complete(2));
@@ -167,6 +167,17 @@ describe("TileService channel map request queue", () => {
         service.handleChannelMapFlowControl(1, Complete(2));
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
         expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 3, 0, {tiles: []}, true);
+    });
+
+    test("retires a mismatched acknowledgement for the active request and continues", () => {
+        const service = CreateService();
+        rs.spyOn(console, "warn").mockImplementation();
+        service.queueChannelMapRequests(1, [MakeRequest(2, [4]), MakeRequest(3, [5])]);
+
+        service.handleChannelMapFlowControl(1, Complete(9));
+
+        expect(service.pendingRequests.has("1_0_2")).toBe(false);
+        expect(GetChannelMapState(service)?.activeRequest?.channel).toBe(3);
     });
 
     test("replaces unsent channels while allowing the active request to finish", () => {
@@ -288,22 +299,40 @@ describe("TileService channel map request queue", () => {
         expect(service.backendService.setChannels).toHaveBeenNthCalledWith(3, 1, 2, 1, {fileId: 1, compressionQuality: 11, compressionType: CARTA.CompressionType.ZFP, tiles: [4]}, true, [0, 1, 2]);
     });
 
-    test.each([CARTA.ChannelMapFlowControl.Status.REJECTED, CARTA.ChannelMapFlowControl.Status.CANCELLED])("stops the sequence when the backend returns status %s", status => {
+    test.each([CARTA.ChannelMapFlowControl.Status.REJECTED, CARTA.ChannelMapFlowControl.Status.CANCELLED])("continues after a tile request returns status %s", status => {
         const service = CreateService();
-        service.queueChannelMapRequests(1, [MakeRequest(1, [4]), MakeRequest(2, [5])]);
+        const warn = rs.spyOn(console, "warn").mockImplementation();
+        service.queueChannelMapRequests(1, [{...MakeRequest(1, [4]), rasterRequest: MakeRasterRequest([4])}, MakeRequest(2, [5])]);
         service.handleStreamSync({fileId: 1, channel: 1, stokes: 0, syncId: 7, animationId: 0, tileCount: 1, endSync: false});
+        expect(service.rasterSyncStates.has(7)).toBe(true);
 
         service.handleChannelMapFlowControl(1, {
             fileId: 1,
             completedChannel: 1,
-            status
+            status,
+            message: "Tile request failed"
         });
 
-        expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
-        expect(GetChannelMapState(service)?.queue).toEqual([]);
+        expect(warn).toHaveBeenCalledWith(expect.any(String), "Tile request failed");
+        expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
+        expect(GetChannelMapState(service)?.activeRequest?.channel).toBe(2);
+        expect(service.pendingRequests.get("1_0_2")?.has(5)).toBe(true);
         expect(service.pendingRequests.get("1_0_1")?.size ?? 0).toBe(0);
         expect(service.pendingDecompressions.has("1_0_1")).toBe(false);
         expect(service.rasterSyncStates.has(7)).toBe(false);
+    });
+
+    test("resends the selection in normal view after an active-channel selection fails", () => {
+        const service = CreateService();
+        rs.spyOn(console, "warn").mockImplementation();
+        service.fileStateMap.set(1, {channel: 2, stokes: 1});
+        service.queueChannelMapRequests(1, [MakeRequest(2), MakeRequest(3, [5])]);
+
+        service.handleChannelMapFlowControl(1, {...Complete(2), status: CARTA.ChannelMapFlowControl.Status.REJECTED});
+
+        expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
+        expect(GetChannelMapState(service)).toBeUndefined();
+        expect(service.fileStateMap.get(1)).toMatchObject({isSelectionPending: true});
     });
 
     test("treats GPU-cached tiles as satisfied", () => {
@@ -541,55 +570,54 @@ describe("TileService channel map request queue", () => {
         MockShowInteractiveAlert.mockResolvedValue(true);
         service.queueChannelMapRequests(1, [MakeRequest(1, [4]), MakeRequest(2, [5])]);
 
-        rs.advanceTimersByTime(39_999);
+        rs.advanceTimersByTime(19_999);
         expect(MockShowInteractiveAlert).not.toHaveBeenCalled();
         rs.advanceTimersByTime(1);
         await Promise.resolve();
 
-        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("Updating channel map takes longer than 40 seconds"), "warning-sign");
+        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("longer than 20 seconds"), "warning-sign");
         expect(GetChannelMapState(service)?.activeRequest).toBeDefined();
         expect(GetChannelMapState(service)?.queue.length).toBeGreaterThan(0);
         expect(GetChannelMapState(service)?.timeout).toBeDefined();
 
         rs.advanceTimersByTime(10_000);
         service.handleChannelMapFlowControl(1, Complete(1));
-        rs.advanceTimersByTime(29_999);
+        rs.advanceTimersByTime(19_999);
         expect(MockShowInteractiveAlert).toHaveBeenCalledTimes(1);
         rs.advanceTimersByTime(1);
         await Promise.resolve();
         expect(MockShowInteractiveAlert).toHaveBeenCalledTimes(2);
     });
 
-    test("shares one timeout across all channels in a request", async () => {
+    test("gives each request its own timeout even on a large page", async () => {
         const service = CreateService();
         MockShowInteractiveAlert.mockResolvedValue(false);
-        service.queueChannelMapRequests(1, [MakeRequest(1), MakeRequest(2), MakeRequest(3), MakeRequest(4)]);
+        service.queueChannelMapRequests(
+            1,
+            Array.from({length: 25}, (_, index) => MakeRequest(index + 1))
+        );
 
-        rs.advanceTimersByTime(50_000);
+        rs.advanceTimersByTime(15_000);
         service.handleChannelMapFlowControl(1, Complete(1));
-        rs.advanceTimersByTime(29_999);
+        rs.advanceTimersByTime(19_999);
         expect(MockShowInteractiveAlert).not.toHaveBeenCalled();
 
         rs.advanceTimersByTime(1);
         await Promise.resolve();
 
-        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("Updating channel map takes longer than 80 seconds"), "warning-sign");
+        expect(MockShowInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("longer than 20 seconds"), "warning-sign");
     });
 
-    test("dismisses its timeout alert when all requested channels finish", async () => {
+    test("dismisses the timeout alert when its request finishes", async () => {
         const service = CreateService();
         let resolveDecision: (shouldKeepWaiting: boolean) => void;
         const timeoutAlert = new Promise<boolean>(resolve => (resolveDecision = resolve));
         MockShowInteractiveAlert.mockReturnValue(timeoutAlert);
         service.queueChannelMapRequests(1, [MakeRequest(1), MakeRequest(2)]);
 
-        rs.advanceTimersByTime(40_000);
+        rs.advanceTimersByTime(20_000);
         service.handleChannelMapFlowControl(1, Complete(1));
-        rs.advanceTimersByTime(100_000);
         expect(MockShowInteractiveAlert).toHaveBeenCalledTimes(1);
-        expect(MockDismissInteractiveAlert).not.toHaveBeenCalled();
-
-        service.handleChannelMapFlowControl(2, Complete(2));
         expect(MockDismissInteractiveAlert).toHaveBeenCalledWith(timeoutAlert);
 
         resolveDecision!(false);
@@ -602,28 +630,28 @@ describe("TileService channel map request queue", () => {
         service.fileStateMap.set(1, {channel: 7, stokes: 1});
         service.queueChannelMapRequests(1, [MakeRequest(1, [4]), MakeRequest(2, [5])]);
 
-        rs.advanceTimersByTime(40_000);
+        rs.advanceTimersByTime(20_000);
         await Promise.resolve();
 
         expect(GetChannelMapState(service)?.activeRequest).toBeUndefined();
-        expect(GetChannelMapState(service)?.queue).toEqual([]);
+        expect(GetChannelMapState(service)).toBeUndefined();
         expect(service.pendingRequests.get("1_0_1")?.size ?? 0).toBe(0);
         expect(service.backendService.setChannels).toHaveBeenLastCalledWith(1, 7, 1, {});
     });
 
-    test("applies a timeout decision to the current request in the same batch", async () => {
+    test("ignores a timeout decision after the next request has started", async () => {
         const service = CreateService();
         let resolveDecision: (shouldKeepWaiting: boolean) => void;
         MockShowInteractiveAlert.mockReturnValue(new Promise(resolve => (resolveDecision = resolve)));
         service.queueChannelMapRequests(1, [MakeRequest(1), MakeRequest(2)]);
 
-        rs.advanceTimersByTime(40_000);
+        rs.advanceTimersByTime(20_000);
         service.handleChannelMapFlowControl(1, Complete(1));
         resolveDecision!(false);
         await Promise.resolve();
 
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(2);
-        expect(GetChannelMapState(service)?.activeRequest).toBeUndefined();
+        expect(GetChannelMapState(service)?.activeRequest?.channel).toBe(2);
         expect(GetChannelMapState(service)?.queue).toEqual([]);
     });
 

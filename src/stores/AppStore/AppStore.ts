@@ -3134,8 +3134,8 @@ export class AppStore {
                 workspaceFile.axisZoomLevel = {...zoomFrame.effectiveZoomLevel};
                 workspaceFile.zoomAxis = zoomFrame.zoomAxis;
             }
-            workspaceFile.channel = frame.channel;
-            workspaceFile.stokes = frame.stokes;
+            workspaceFile.channel = frame.requiredChannel;
+            workspaceFile.stokes = frame.requiredStokes;
 
             if (frame.spectralReference) {
                 workspaceFile.references.spectral = frame.spectralReference.frameInfo.fileId;
