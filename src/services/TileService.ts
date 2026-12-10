@@ -808,6 +808,11 @@ export class TileService {
             channelMapState.queue.forEach(request => this.dismissChannelMapTimeoutAlert(request.batchTiming));
             this.clearChannelMapRequestTimers(id);
             this.retireRasterRequests(id);
+            // A cancelled batch can drop the active-channel request that the selection already records, so send the selection again next time.
+            const selection = this.fileStateMap.get(id);
+            if (selection && (channelMapState.activeRequest || channelMapState.queue.length)) {
+                this.setCurrentChannel(id, selection.channel, selection.stokes, true);
+            }
             channelMapState.activeRequest = undefined;
             this.channelMapStates.delete(id);
         });
