@@ -1,0 +1,12 @@
+[
+    {
+        "text": "Docs",
+        "link": "/docs/",
+        "activeMatch": "/docs/"
+    },
+    {
+        "text": "API",
+        "link": "/api/",
+        "activeMatch": "/api/"
+    }
+]

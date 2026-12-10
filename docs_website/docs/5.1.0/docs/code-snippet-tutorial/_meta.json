@@ -1,0 +1,47 @@
+[
+    {
+        "type": "file",
+        "name": "index",
+        "label": "Overview"
+    },
+    {
+        "type": "file",
+        "name": "quick-start",
+        "label": "Quick start"
+    },
+    {
+        "type": "file",
+        "name": "basics",
+        "label": "Basics"
+    },
+    {
+        "type": "file",
+        "name": "image-properties",
+        "label": "Image properties"
+    },
+    {
+        "type": "file",
+        "name": "regions",
+        "label": "Regions"
+    },
+    {
+        "type": "file",
+        "name": "moment-images",
+        "label": "Moment images"
+    },
+    {
+        "type": "file",
+        "name": "pv-images",
+        "label": "PV images"
+    },
+    {
+        "type": "file",
+        "name": "image-fitting",
+        "label": "Image fitting"
+    },
+    {
+        "type": "file",
+        "name": "image-blending",
+        "label": "Image blending"
+    }
+]
