@@ -1,10 +1,34 @@
 import {rs} from "@rstest/core";
 import type {CARTA} from "carta-protobuf";
-import {runInAction} from "mobx";
+import {observable, runInAction} from "mobx";
 
 import {AnimationMode, CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogUpdateMode} from "enums";
 import {AppStore, CatalogStore, scaleZoomForImageRatio} from "stores";
-import {CatalogAxisEligibility, ProtobufProcessing} from "utilities";
+import {CatalogAxisEligibility, isScriptingMap, ProtobufProcessing, ScriptingMapKeyCollisionError} from "utilities";
+
+test("saves the requested channel and Stokes while the previous plane is still displayed", async () => {
+    const frame = {
+        frameInfo: {fileId: 1, directory: "/data", fileInfo: {name: "cube.fits"}},
+        channel: 0,
+        stokes: 0,
+        requiredChannel: 4,
+        requiredStokes: 1,
+        renderConfig: {toConfig: () => ({})},
+        contourConfig: {toConfig: () => undefined},
+        vectorOverlayConfig: {toConfig: () => undefined}
+    };
+    const setWorkspace = rs.fn();
+    await AppStore.prototype.saveWorkspace.call(
+        {
+            frames: [frame],
+            apiService: {setWorkspace},
+            timeSeriesStore: {isMember: () => false},
+            imageViewConfigStore: {colorBlendingImageMap: new Map()}
+        },
+        "pending-viewport"
+    );
+    expect(setWorkspace).toHaveBeenCalledWith("pending-viewport", expect.objectContaining({files: [expect.objectContaining({channel: 4, stokes: 1})]}));
+});
 
 describe("AppStore.handleCatalogFilterStream", () => {
     const appStore = AppStore.Instance;
@@ -521,5 +545,65 @@ describe("AppStore channel-map data streams", () => {
 describe("scaleZoomForImageRatio", () => {
     test("preserves independent axis zoom while scaling for image export", () => {
         expect(scaleZoomForImageRatio({effectiveZoomLevel: {x: 2, y: 4}, isAxisZoomable: true, zoomLevel: 4} as any, 2)).toEqual({x: 4, y: 8});
+    });
+});
+
+describe("AppStore.fetchParameter", () => {
+    test("converts a native Map into a marked scripting map object", () => {
+        const result = AppStore.Instance.fetchParameter(
+            new Map<number, {id: number}>([
+                [1, {id: 1}],
+                [2, {id: 2}]
+            ])
+        );
+
+        expect(result).toEqual({"1": {id: 1}, "2": {id: 2}});
+        expect(isScriptingMap(result)).toBe(true);
+    });
+
+    test("reports duplicate JSON keys when converting a native Map", () => {
+        const collidingMap = new Map<number | string, string>([
+            [1, "number"],
+            ["1", "string"]
+        ]);
+
+        expect(() => AppStore.Instance.fetchParameter(collidingMap)).toThrow(ScriptingMapKeyCollisionError);
+        expect(() => AppStore.Instance.fetchParameter(collidingMap)).toThrow('Scripting response map contains duplicate JSON key "1"');
+    });
+
+    test("returns ObservableMap and non-Map values unchanged", () => {
+        const observableMap = observable.map([[1, "a"]]);
+        const plainObject = {a: 1};
+
+        expect(AppStore.Instance.fetchParameter(observableMap)).toBe(observableMap);
+        expect(AppStore.Instance.fetchParameter(plainObject)).toBe(plainObject);
+    });
+});
+
+describe("AppStore.updateView", () => {
+    const appStore = AppStore.Instance;
+    const tiles = [{x: 0, y: 0, layer: 0}] as any[];
+    const updateView = (fileId: number) => (appStore as any).updateView(tiles, {frameInfo: {fileId}, channel: 0, stokes: 0, headerUnit: ""}, 0, 0, {x: 0, y: 0});
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("requests the tiles of an open image", () => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue({} as any);
+        const requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
+
+        updateView(3);
+
+        expect(requestTiles).toHaveBeenCalledWith(tiles, 3, 0, 0, {x: 0, y: 0}, expect.any(Number), false, false);
+    });
+
+    test("does not request tiles for an image that is closed", () => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue(undefined);
+        const requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
+
+        updateView(3);
+
+        expect(requestTiles).not.toHaveBeenCalled();
     });
 });

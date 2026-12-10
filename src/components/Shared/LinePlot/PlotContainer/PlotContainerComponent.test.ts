@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import {type Chart} from "chart.js";
 
 import {PlotType} from "enums";
 import {type Point2D} from "models";
@@ -69,4 +70,155 @@ test("[unit] PlotContainerComponent updates when only the colours of a line in a
 
     expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#000000"]]])})).toBe(false);
     expect(component.shouldComponentUpdate({multiPlotPropsMap: profileMap(1), multiColorMultiLinesColors: new Map([["profile0", ["#808080"]]])})).toBe(true);
+});
+
+test("[unit] PlotContainerComponent removes overlapping WCS labels after the axes are fitted", () => {
+    const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"});
+    const [layoutPlugin] = component.render().props.plugins;
+    const ctx = document.createElement("canvas").getContext("2d");
+    rs.spyOn(ctx, "measureText").mockReturnValue({width: 70} as TextMetrics);
+    const topScale = {
+        ticks: [10, 70, 130].map(value => ({value, label: "17:56:21.405"})),
+        getPixelForValue: (value: number) => value
+    };
+    const chart = {ctx, options: {font: {}}, scales: {"x-secondary": topScale}} as unknown as Chart;
+
+    layoutPlugin.afterLayout(chart);
+
+    expect(topScale.ticks.map(tick => tick.value)).toEqual([10, 130]);
+});
+
+test("[unit] PlotContainerComponent keeps WCS labels a fifth of their width apart", () => {
+    const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "-21:57:56.95"});
+    const [layoutPlugin] = component.render().props.plugins;
+    const ctx = document.createElement("canvas").getContext("2d");
+    rs.spyOn(ctx, "measureText").mockReturnValue({width: 70} as TextMetrics);
+
+    // 7 px between 70 px labels: they no longer overlap, but they read as one string.
+    const closeTicks = {
+        ticks: [0, 77, 154, 231, 308].map(value => ({value, label: "-21:57:56.95"})),
+        getPixelForValue: (value: number) => value
+    };
+    layoutPlugin.afterLayout({ctx, options: {font: {}}, scales: {"x-secondary": closeTicks}} as unknown as Chart);
+    expect(closeTicks.ticks.map(tick => tick.value)).toEqual([0, 154, 308]);
+
+    // 14 px, a fifth of the label width, is enough.
+    const spacedTicks = {
+        ticks: [0, 84, 168].map(value => ({value, label: "-21:57:56.95"})),
+        getPixelForValue: (value: number) => value
+    };
+    layoutPlugin.afterLayout({ctx, options: {font: {}}, scales: {"x-secondary": spacedTicks}} as unknown as Chart);
+    expect(spacedTicks.ticks.map(tick => tick.value)).toEqual([0, 84, 168]);
+});
+
+test("[unit] PlotContainerComponent uses a uniform stride when only some WCS labels vary in width", () => {
+    const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "10:00:00.0"});
+    const [layoutPlugin] = component.render().props.plugins;
+    const ctx = document.createElement("canvas").getContext("2d");
+    const widths = new Map([
+        ["9:59:58.0", 70],
+        ["9:59:59.0", 70],
+        ["10:00:00.0", 64],
+        ["10:00:01.0", 64],
+        ["10:00:02.0", 64]
+    ]);
+    rs.spyOn(ctx, "measureText").mockImplementation(text => ({width: widths.get(text) ?? 64}) as TextMetrics);
+    const topScale = {
+        ticks: [
+            {value: 0, label: "9:59:58.0"},
+            {value: 70, label: "9:59:59.0"},
+            {value: 140, label: "10:00:00.0"},
+            {value: 210, label: "10:00:01.0"},
+            {value: 280, label: "10:00:02.0"}
+        ],
+        getPixelForValue: (value: number) => value
+    };
+    const chart = {ctx, options: {font: {}}, scales: {"x-secondary": topScale}} as unknown as Chart;
+
+    layoutPlugin.afterLayout(chart);
+
+    expect(topScale.ticks.map(tick => tick.value)).toEqual([0, 140, 280]);
+});
+
+test("[unit] PlotContainerComponent increases the uniform stride on very narrow top axes", () => {
+    const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"});
+    const [layoutPlugin] = component.render().props.plugins;
+    const ctx = document.createElement("canvas").getContext("2d");
+    rs.spyOn(ctx, "measureText").mockReturnValue({width: 70} as TextMetrics);
+
+    const threeTicks = {
+        ticks: [10, 40, 70].map(value => ({value, label: "17:56:21.405"})),
+        getPixelForValue: (value: number) => value
+    };
+    layoutPlugin.afterLayout({ctx, options: {font: {}}, scales: {"x-secondary": threeTicks}} as unknown as Chart);
+    expect(threeTicks.ticks.map(tick => tick.value)).toEqual([70]);
+
+    const fiveTicks = {
+        ticks: [0, 30, 60, 90, 120].map(value => ({value, label: "17:56:21.405"})),
+        getPixelForValue: (value: number) => value
+    };
+    layoutPlugin.afterLayout({ctx, options: {font: {}}, scales: {"x-secondary": fiveTicks}} as unknown as Chart);
+    expect(fiveTicks.ticks.map(tick => tick.value)).toEqual([30, 120]);
+});
+
+test("[unit] PlotContainerComponent measures top axis labels with the tick font", () => {
+    const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"});
+    const [layoutPlugin] = component.render().props.plugins;
+    const fontsSeen: string[] = [];
+    const ctx = {
+        font: "",
+        save: rs.fn(),
+        restore: rs.fn(),
+        measureText: () => {
+            fontsSeen.push(ctx.font);
+            return {width: 50} as TextMetrics;
+        }
+    } as unknown as CanvasRenderingContext2D;
+    const topScale = {
+        options: {ticks: {font: {size: 16}}},
+        ticks: [0, 80].map(value => ({value, label: "17:56:21.405"})),
+        getPixelForValue: (value: number) => value
+    };
+    const chart = {ctx, options: {font: {}}, scales: {"x-secondary": topScale}} as unknown as Chart;
+
+    layoutPlugin.afterLayout(chart);
+
+    expect(fontsSeen.length).toBe(2);
+    expect(fontsSeen.every(font => font.includes("16px"))).toBe(true);
+});
+
+test("[unit] PlotContainerComponent handles missing top scale, nullish labels, and multiline labels", () => {
+    const component = new PlotContainerComponent({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => ""});
+    const [layoutPlugin] = component.render().props.plugins;
+    const ctx = document.createElement("canvas").getContext("2d");
+    const measured: string[] = [];
+    rs.spyOn(ctx, "measureText").mockImplementation(text => {
+        measured.push(text);
+        return {width: text === "wider line" ? 70 : 10} as TextMetrics;
+    });
+
+    expect(() => layoutPlugin.afterLayout({ctx, options: {font: {}}, scales: {}} as unknown as Chart)).not.toThrow();
+
+    const topScale = {
+        ticks: [
+            {value: 0, label: undefined},
+            {value: 20, label: null},
+            {value: 40, label: ["short", "wider line"]},
+            {value: 80, label: "short"}
+        ],
+        getPixelForValue: (value: number) => value
+    };
+    layoutPlugin.afterLayout({ctx, options: {font: {}}, scales: {"x-secondary": topScale}} as unknown as Chart);
+    expect(measured).not.toContain("undefined");
+    expect(measured).not.toContain("null");
+    expect(topScale.ticks.map(tick => tick.value)).toEqual([20, 80]);
+});
+
+test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skipping, not Chart.js autoSkip", () => {
+    // Chart.js autoSkip runs before the axes are fitted and keeps ticks from the left, so it would decide which WCS
+    // labels show before skipOverlappingTopAxisTicks sees them.
+    const topAxisTicks = (props: ConstructorParameters<typeof PlotContainerComponent>[0]) => new PlotContainerComponent(props).render().props.options.scales["x-secondary"].ticks;
+
+    expect(topAxisTicks({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"}).autoSkip).toBe(false);
+    expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
 });
