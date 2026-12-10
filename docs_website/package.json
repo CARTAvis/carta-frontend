@@ -8,6 +8,7 @@
         "dev": "rspress dev",
         "prebuild": "node scripts/generate-api.js --all --if-missing",
         "build": "rspress build",
+        "test:build": "node --test scripts/docs-build.test.js",
         "preview": "rspress preview",
         "generate-api": "node scripts/generate-api.js",
         "generate-all-api": "node scripts/generate-api.js --all",

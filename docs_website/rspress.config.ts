@@ -1,12 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import {defineConfig} from "@rspress/core";
+import {writeLegacyRedirects} from "./scripts/legacy-redirects.js";
 
 const versions: string[] = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "versions.json"), "utf8"));
 
 export default defineConfig({
     root: path.join(import.meta.dirname, "docs"),
     base: "/carta-frontend/",
+    siteOrigin: "https://cartavis.org",
     title: "CARTA Frontend Documentation",
     description: "Welcome to the CARTA frontend documentation",
     icon: "/img/carta_icon_128px.png",
@@ -26,6 +28,16 @@ export default defineConfig({
         experimentalWorker: true,
         experimentalExcludeRoutePaths: [/^\/(?:[^/]+\/)?api(?:\/|$)/]
     },
+    plugins: [
+        {
+            name: "carta-legacy-redirects",
+            afterBuild(config, isProd) {
+                if (isProd) {
+                    writeLegacyRedirects(path.resolve(config.outDir ?? "doc_build"), config.base ?? "/");
+                }
+            }
+        }
+    ],
     builderConfig: {
         plugins: [
             {
