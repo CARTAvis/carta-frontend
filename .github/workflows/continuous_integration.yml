@@ -11,17 +11,49 @@ permissions:
   contents: read
 
 jobs:
-  # Each job can run on any available Linux or macOS Docker runner.
-  format-check:
+  # Job containers need a Linux runner. Select each check's OS independently.
+  select-runners:
+    name: Select runner for ${{ matrix.check }}
     runs-on: [self-hosted, Docker]
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [format, node-v24, node-v26]
     outputs:
-      os: ${{ steps.runner.outputs.os }}
+      format-os: ${{ steps.runner.outputs.format-os }}
+      node-v24-os: ${{ steps.runner.outputs.node-v24-os }}
+      node-v26-os: ${{ steps.runner.outputs.node-v26-os }}
     steps:
       - name: Record runner OS
         id: runner
         shell: bash
-        run: printf 'os=%s\n' "$RUNNER_OS" >> "$GITHUB_OUTPUT"
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          case "$RUNNER_OS" in
+            Linux|macOS) printf '%s-os=%s\n' "$CHECK" "$RUNNER_OS" >> "$GITHUB_OUTPUT" ;;
+            *) printf 'Unsupported runner OS: %s\n' "$RUNNER_OS" >&2; exit 1 ;;
+          esac
 
+  format-check:
+    needs: select-runners
+    if: needs.select-runners.outputs.format-os == 'Linux'
+    runs-on: [self-hosted, Linux, X64, Docker]
+    container:
+      image: node:26-bookworm-slim
+    steps:
+      - uses: actions/checkout@v6
+      # Runs the prettier version of package-lock.json, so an update needs no new image
+      - name: Check formatting
+        run: |
+          PRETTIER_VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/prettier"].version')
+          npx --yes "prettier@$PRETTIER_VERSION" --check ./src
+
+  format-check-macos:
+    needs: select-runners
+    if: needs.select-runners.outputs.format-os == 'macOS'
+    runs-on: [self-hosted, macOS, Docker]
+    steps:
       - uses: actions/checkout@v6
       # Runs the prettier version in package-lock.json.
       - name: Check formatting
@@ -38,11 +70,17 @@ jobs:
 
   node:
     name: node-v${{ matrix.version }}
-    needs: format-check
+    needs: [select-runners, format-check, format-check-macos]
+    if: >-
+      ${{ !cancelled() && needs.select-runners.result == 'success' &&
+      (needs.format-check.result == 'success' || needs.format-check-macos.result == 'success') &&
+      (needs.select-runners.outputs.node-v24-os == 'Linux' || needs.select-runners.outputs.node-v26-os == 'Linux') }}
     strategy:
       fail-fast: false
       matrix:
-        version: [24, 26]
+        version: >-
+          ${{ fromJSON(needs.select-runners.outputs.node-v24-os == 'Linux'
+          && (needs.select-runners.outputs.node-v26-os == 'Linux' && '[24,26]' || '[24]') || '[26]') }}
     env:
       NODE_VERSION: ${{ matrix.version }}
       UV_PYTHON: "3.11"
@@ -50,18 +88,155 @@ jobs:
     outputs:
       node-v24: ${{ steps.result.outputs.node-v24 }}
       node-v26: ${{ steps.result.outputs.node-v26 }}
-      os-v24: ${{ steps.result.outputs.os-v24 }}
-      os-v26: ${{ steps.result.outputs.os-v26 }}
       carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
       carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
-    runs-on: [self-hosted, Docker]
+    runs-on: [self-hosted, Linux, X64, Docker]
+    container:
+      # Built from CI_dockerfile/Dockerfile. latest still has Emscripten 4.0.3 for dev
+      image: carta/frontend-builder:emsdk-7.0.1
+      options: --security-opt seccomp=unconfined
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           submodules: recursive
 
-      # Use Docker CLI on both platforms because job containers require Linux.
+      - name: Fix ownership
+        run: |
+          chown -R $(id -u):$(id -g) $PWD
+
+      # carta/frontend-builder builds these from CI_dockerfile/Dockerfile, with its Emscripten
+      - name: Use precompiled WASM libraries
+        shell: bash
+        run: |
+          set -e
+          source /emsdk/emsdk_env.sh
+          emcc --version | head -n 1
+
+          cp -a /opt/carta/wasm_libs/built ./wasm_libs/
+
+          mkdir -p ./wasm_libs/zstd/build
+          cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a \
+             ./wasm_libs/zstd/build/
+
+          test -s ./wasm_libs/built/lib/libast.a
+          test -s ./wasm_libs/built/lib/libgsl.a
+          test -s ./wasm_libs/built/lib/libgslcblas.a
+          test -s ./wasm_libs/built/lib/libzfp.a
+          test -s ./wasm_libs/zstd/build/standalone_zstd.a
+
+      - name: npm install with Node.js ${{ matrix.version }}
+        shell: bash
+        run: |
+          n "$NODE_VERSION"
+          n exec "$NODE_VERSION" node -v
+          n exec "$NODE_VERSION" npm install --no-audit
+
+      - name: Production build with Node.js ${{ matrix.version }}
+        shell: bash
+        run: |
+          # emsdk_env.sh replaces PATH, so find n before it
+          N="$(command -v n)"
+          source /emsdk/emsdk_env.sh
+          "$N" exec "$NODE_VERSION" node -v
+          "$N" exec "$NODE_VERSION" npm run build
+
+      - name: Run unit tests
+        shell: bash
+        run: |
+          n exec "$NODE_VERSION" npm test
+
+      - name: Checkout carta-python
+        if: ${{ !cancelled() }}
+        uses: actions/checkout@v6
+        with:
+          repository: CARTAvis/carta-python
+          ref: dev
+          path: carta-python
+
+      - name: Check uv and Python 3.11 in the builder image
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          uv --version
+          uv python find 3.11
+
+      - name: Sync Python environment
+        if: ${{ !cancelled() }}
+        working-directory: carta-python
+        run: uv sync --locked --no-group dev
+
+      - name: Generate carta-python manifests
+        if: ${{ !cancelled() }}
+        working-directory: carta-python
+        run: |
+          uv run --no-sync python scripts/extract_api.py \
+            --check \
+            --write-manifest \
+            --output "$RUNNER_TEMP/carta-python-api.json"
+          uv run --no-sync python scripts/extract_enum.py \
+            --write-manifest \
+            --output "$RUNNER_TEMP/carta-python-enum.json"
+
+      - name: Check carta-python API manifest
+        id: carta-python-api
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: n exec "$NODE_VERSION" npm run check-python-api -- --manifest "$RUNNER_TEMP/carta-python-api.json"
+
+      - name: Check carta-python enum manifest
+        id: carta-python-enum
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: n exec "$NODE_VERSION" npm run check-python-enum -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
+
+      - name: Record carta-python result
+        id: carta-python-result
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.carta-python-api.outcome }}" = success ] && [ "${{ steps.carta-python-enum.outcome }}" = success ]; then
+            result=success
+          else
+            result=failure
+          fi
+          printf 'carta-python-v%s=%s\n' "$NODE_VERSION" "$result" >> "$GITHUB_OUTPUT"
+
+      - name: Record result
+        id: result
+        if: always()
+        run: printf 'node-v%s=%s\n' "$NODE_VERSION" "${{ job.status }}" >> "$GITHUB_OUTPUT"
+
+  node-macos:
+    name: node-v${{ matrix.version }}-macos
+    needs: [select-runners, format-check, format-check-macos]
+    if: >-
+      ${{ !cancelled() && needs.select-runners.result == 'success' &&
+      (needs.format-check.result == 'success' || needs.format-check-macos.result == 'success') &&
+      (needs.select-runners.outputs.node-v24-os == 'macOS' || needs.select-runners.outputs.node-v26-os == 'macOS') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: >-
+          ${{ fromJSON(needs.select-runners.outputs.node-v24-os == 'macOS'
+          && (needs.select-runners.outputs.node-v26-os == 'macOS' && '[24,26]' || '[24]') || '[26]') }}
+    env:
+      NODE_VERSION: ${{ matrix.version }}
+      UV_PYTHON: "3.11"
+      UV_PYTHON_DOWNLOADS: never
+    outputs:
+      node-v24: ${{ steps.result.outputs.node-v24 }}
+      node-v26: ${{ steps.result.outputs.node-v26 }}
+      carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
+      carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
+    runs-on: [self-hosted, macOS, Docker]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      # Use the Docker CLI because GitHub Actions job containers require Linux.
       - name: Start build container
         shell: bash
         run: |
@@ -214,12 +389,11 @@ jobs:
         shell: bash
         run: |
           printf 'node-v%s=%s\n' "$NODE_VERSION" "${{ job.status }}" >> "$GITHUB_OUTPUT"
-          printf 'os-v%s=%s\n' "$NODE_VERSION" "$RUNNER_OS" >> "$GITHUB_OUTPUT"
 
   summary:
     name: Summarize CI results
     runs-on: ubuntu-latest
-    needs: [format-check, node]
+    needs: [select-runners, format-check, format-check-macos, node, node-macos]
     if: always()
     steps:
       - name: Write job summary
@@ -227,10 +401,9 @@ jobs:
           cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           | Check | Result | Runner OS |
           | --- | --- | --- |
-          | Formatting | ${{ needs.format-check.result }} | ${{ needs.format-check.outputs.os || 'unavailable' }} |
-          | Node.js 24 | ${{ needs.node.outputs.node-v24 || 'unavailable' }} | ${{ needs.node.outputs.os-v24 || 'unavailable' }} |
-          | Node.js 26 | ${{ needs.node.outputs.node-v26 || 'unavailable' }} | ${{ needs.node.outputs.os-v26 || 'unavailable' }} |
-          | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || 'unavailable' }} | ${{ needs.node.outputs.os-v24 || 'unavailable' }} |
-          | carta-python (Node.js 26) | ${{ needs.node.outputs.carta-python-v26 || 'unavailable' }} | ${{ needs.node.outputs.os-v26 || 'unavailable' }} |
+          | Formatting | ${{ needs.select-runners.outputs.format-os == 'Linux' && needs.format-check.result || needs.format-check-macos.result }} | ${{ needs.select-runners.outputs.format-os || 'unavailable' }} |
+          | Node.js 24 | ${{ needs.node.outputs.node-v24 || needs.node-macos.outputs.node-v24 || 'unavailable' }} | ${{ needs.select-runners.outputs.node-v24-os || 'unavailable' }} |
+          | Node.js 26 | ${{ needs.node.outputs.node-v26 || needs.node-macos.outputs.node-v26 || 'unavailable' }} | ${{ needs.select-runners.outputs.node-v26-os || 'unavailable' }} |
+          | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || needs.node-macos.outputs.carta-python-v24 || 'unavailable' }} | ${{ needs.select-runners.outputs.node-v24-os || 'unavailable' }} |
+          | carta-python (Node.js 26) | ${{ needs.node.outputs.carta-python-v26 || needs.node-macos.outputs.carta-python-v26 || 'unavailable' }} | ${{ needs.select-runners.outputs.node-v26-os || 'unavailable' }} |
           EOF
-
