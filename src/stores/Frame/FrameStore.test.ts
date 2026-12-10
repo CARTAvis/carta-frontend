@@ -259,6 +259,44 @@ describe("FrameStore", () => {
         expect(frame.vectorOverlayStore.progress).toBe(0.25);
     });
 
+    test("keeps a streaming channel's overlay data after a quick round trip and replaces it when the stream restarts", () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
+        const vectorTile = {width: 1, height: 1, x: 0, y: 0, mip: 1, imageData: new Uint8Array(new Float32Array([1]).buffer)};
+        const contourChunk = (progress: number) =>
+            CARTA.ContourImageData.create({
+                fileId: 0,
+                channel: 0,
+                stokes: 0,
+                progress,
+                contourSets: [{level: 1, rawCoordinates: new Uint8Array(new Float32Array([0, 0, 1, 1]).buffer), rawStartIndices: new Uint8Array(new Int32Array([0]).buffer)}]
+            });
+        const vectorChunk = (progress: number) => ({fileId: 0, channel: 0, progress, intensityTiles: [vectorTile], angleTiles: [vectorTile]});
+
+        frame.updateFromContourData(contourChunk(0.5));
+        frame.updateFromVectorOverlayData(vectorChunk(0.5));
+
+        // The request for channel 1 is replaced in the backend queue, so the channel 0 stream goes on.
+        frame.setChannel(1);
+        frame.setChannel(0);
+        frame.updateFromContourData(contourChunk(0.75));
+        frame.updateFromVectorOverlayData(vectorChunk(0.75));
+
+        expect(frame.contourStores.get(1)?.chunkCount).toBe(2);
+        expect(frame.vectorOverlayStore.tiles).toHaveLength(2);
+
+        // The backend did change to channel 1 and back, so the channel 0 stream starts again.
+        frame.setChannel(1);
+        frame.setChannel(0);
+        frame.updateFromContourData(contourChunk(0.25));
+        frame.updateFromVectorOverlayData(vectorChunk(0.25));
+
+        expect(frame.contourStores.get(1)?.chunkCount).toBe(1);
+        expect(frame.contourStores.get(1)?.progress).toBe(0.25);
+        expect(frame.vectorOverlayStore.tiles).toHaveLength(1);
+        expect(frame.vectorOverlayStore.progress).toBe(0.25);
+    });
+
     test("waits for the animated raster before promoting contours in a visible viewport", () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         const appStore = AppStore.Instance;

@@ -3128,7 +3128,8 @@ export class FrameStore {
                 if (processedData.progress != null) {
                     if (!contourSet.coordinates) {
                         contourStore.setProgress(processedData.progress);
-                    } else if (!contourStore.isComplete && processedData.progress > 0) {
+                    } else if (!contourStore.isComplete && processedData.progress > 0 && processedData.progress >= contourStore.progress) {
+                        // Progress only rises within a stream, so a lower value means that the stream started again.
                         contourStore.addContourData(contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
                     } else {
                         contourStore.setContourData(contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
@@ -3151,7 +3152,14 @@ export class FrameStore {
             return;
         }
         if (vectorOverlayData.progress != null && vectorOverlayData.intensityTiles && vectorOverlayData.angleTiles) {
-            if (this.isVectorOverlayStreamActive && this.vectorOverlayChannel === channel && !this.vectorOverlayStore.isComplete && vectorOverlayData.progress > 0) {
+            const isSameStream =
+                this.isVectorOverlayStreamActive &&
+                this.vectorOverlayChannel === channel &&
+                !this.vectorOverlayStore.isComplete &&
+                vectorOverlayData.progress > 0 &&
+                // Progress only rises within a stream, so a lower value means that the stream started again.
+                vectorOverlayData.progress >= this.vectorOverlayStore.progress;
+            if (isSameStream) {
                 this.vectorOverlayStore.addData(vectorOverlayData.intensityTiles, vectorOverlayData.angleTiles, vectorOverlayData.progress);
             } else {
                 this.isVectorOverlayStreamActive = true;
@@ -3223,14 +3231,6 @@ export class FrameStore {
             this.renderConfig.updateCubeHistogram(null, 0);
         }
 
-        if (this.requiredChannel !== sanitizedChannel || this.requiredStokes !== stokes) {
-            if (this.contourSelection?.channel !== sanitizedChannel || this.contourSelection.stokes !== stokes) {
-                this.isContourStreamActive = false;
-            }
-            if (this.vectorOverlayChannel !== sanitizedChannel) {
-                this.isVectorOverlayStreamActive = false;
-            }
-        }
         this.requiredChannel = sanitizedChannel;
         this.channelSelectionToken = {};
         this.requiredStokes = stokes;
