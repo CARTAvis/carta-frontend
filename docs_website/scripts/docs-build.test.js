@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
+import {getApiNotFoundHref} from "../components/notFoundHref.js";
 
 const buildDir = path.resolve(import.meta.dirname, "../doc_build");
 const site = "https://cartavis.org/carta-frontend/";
@@ -111,4 +112,36 @@ test("versioning rejects reserved or path-traversal version names", t => {
         assert.ok(!fs.existsSync(path.join(fixture, "docs", "public")));
         assert.ok(!fs.existsSync(path.join(fixture, "escape")));
     }
+});
+
+test("API 404 Take me home target resolves to the active version API Overview", () => {
+    const versions = ["6.0.0", "5.1.0", "next"];
+    const baseOpts = {defaultVersion: "6.0.0", versions, lang: "", defaultLang: ""};
+
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/api/stores/classes/Missing", version: "6.0.0"}), "/api/");
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/6.0.0/api/stores/classes/Missing", version: "6.0.0"}), "/api/");
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/5.1.0/api/stores/classes/Missing", version: "5.1.0"}), "/5.1.0/api/");
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/next/api/stores/classes/Missing", version: "next"}), "/next/api/");
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/api/5.1.0/stores/class/AppStore", version: "5.1.0"}), "/5.1.0/api/");
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/api/next/stores/class/AppStore", version: "next"}), "/next/api/");
+
+    for (const pathname of ["/docs/nonexistent", "/docs/api/something", "/5.1.0/docs/nonexistent", "/404"]) {
+        assert.equal(getApiNotFoundHref({...baseOpts, pathname, version: "6.0.0"}), null);
+    }
+
+    const cssDir = path.join(buildDir, "static/css");
+    const css = fs
+        .readdirSync(cssDir)
+        .filter(f => f.endsWith(".css"))
+        .map(f => fs.readFileSync(path.join(cssDir, f), "utf8"))
+        .join("\n");
+    assert.ok(css.includes(".rp-not-found"), "Built CSS must include .rp-not-found styles");
+
+    const jsDir = path.join(buildDir, "static/js");
+    const js = fs
+        .readdirSync(jsDir)
+        .filter(f => f.endsWith(".js"))
+        .map(f => fs.readFileSync(path.join(jsDir, f), "utf8"))
+        .join("\n");
+    assert.ok(js.includes("go to API overview"), "Built JS must include the API 404 NotFoundLayout override");
 });
