@@ -10,11 +10,6 @@
 
 extern size_t ZSTD_decompress(void* dst, size_t dstCapacity, const void* src, size_t srcSize);
 
-union Block {
-    int intValues[4];
-    char byteValues[16];
-};
-
 typedef enum {
     LINEAR = 0,
     LOG = 1,
@@ -43,57 +38,30 @@ const int VertexDataElements = 8;
 extern "C" {
 
 void decodeArray(char* dst, size_t dstCapacity, int decimationFactor) {
-    int numIntegers = dstCapacity / 4;
-    int* intArray = (int*) dst;
-    float* floatArray = (float*) dst;
+    constexpr size_t blockSize = 4 * sizeof(int32_t);
 
-    float scale = 1.0 / decimationFactor;
-
-    int blockedLength = 4 * (numIntegers / 4);
-    int v = 0;
-
-    Block block;
-
-    // Un-shuffle data and convert from int to float based on decimation factor
-    for (v = 0; v < blockedLength; v += 4) {
-        const int i = 4 * v;
-        block.byteValues[0] = dst[i];
-        block.byteValues[1] = dst[i + 4];
-        block.byteValues[2] = dst[i + 8];
-        block.byteValues[3] = dst[i + 12];
-        block.byteValues[4] = dst[i + 1];
-        block.byteValues[5] = dst[i + 5];
-        block.byteValues[6] = dst[i + 9];
-        block.byteValues[7] = dst[i + 13];
-        block.byteValues[8] = dst[i + 2];
-        block.byteValues[9] = dst[i + 6];
-        block.byteValues[10] = dst[i + 10];
-        block.byteValues[11] = dst[i + 14];
-        block.byteValues[12] = dst[i + 3];
-        block.byteValues[13] = dst[i + 7];
-        block.byteValues[14] = dst[i + 11];
-        block.byteValues[15] = dst[i + 15];
-
-        floatArray[v] = block.intValues[0] * scale;
-        floatArray[v + 1] = block.intValues[1] * scale;
-        floatArray[v + 2] = block.intValues[2] * scale;
-        floatArray[v + 3] = block.intValues[3] * scale;
+    // Undo the byte shuffle in each full block. The remaining coordinates are already in order.
+    for (size_t offset = 0; offset + blockSize <= dstCapacity; offset += blockSize) {
+        char block[blockSize];
+        for (size_t byte = 0; byte < sizeof(int32_t); ++byte) {
+            for (size_t value = 0; value < 4; ++value) {
+                block[value * sizeof(int32_t) + byte] = dst[offset + byte * 4 + value];
+            }
+        }
+        memcpy(dst + offset, block, blockSize);
     }
 
-    for (; v < numIntegers; v++) {
-        floatArray[v] = intArray[v] * scale;
-    }
-
-    float lastX = 0;
-    float lastY = 0;
-
-    for (int i = 0; i < numIntegers - 1; i += 2) {
-        float deltaX = floatArray[i];
-        float deltaY = floatArray[i + 1];
-        lastX += deltaX;
-        lastY += deltaY;
-        floatArray[i] = lastX;
-        floatArray[i + 1] = lastY;
+    const double scale = 1.0 / decimationFactor;
+    int64_t x = 0;
+    int64_t y = 0;
+    for (size_t offset = 0; offset + 2 * sizeof(int32_t) <= dstCapacity; offset += 2 * sizeof(int32_t)) {
+        int32_t deltas[2];
+        memcpy(deltas, dst + offset, sizeof(deltas));
+        // Accumulate on the integer grid so a loop returns to the exact starting point.
+        x += deltas[0];
+        y += deltas[1];
+        const float coordinates[] = {static_cast<float>(x * scale), static_cast<float>(y * scale)};
+        memcpy(dst + offset, coordinates, sizeof(coordinates));
     }
 }
 
