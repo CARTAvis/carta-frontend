@@ -26,25 +26,33 @@ test("legacy tutorial and API links redirect to the corresponding pages", () => 
         ["api/5.1.0/", "5.1.0/api/"],
         ["api/next/stores/class/AppStore", "next/api/stores/classes/AppStore"],
         ["api/stores/class/AppStore", "api/stores/classes/AppStore"],
-        ["api/utilities/function/add2D", "api/utilities/#add2d"]
+        ["api/utilities/function/add2D", "api/utilities/#add2d"],
+        ["api/utilities/function/histogram", "api/utilities/#histogram-1"],
+        ["api/5.1.0/utilities/function/histogram", "5.1.0/api/utilities/#histogram-1"],
+        ["api/next/utilities/function/histogram", "next/api/utilities/#histogram-2"]
     ];
     for (const [legacy, destination] of examples) {
         assert.equal(readPage(legacy).match(refresh)?.[1], `/carta-frontend/${destination}`);
     }
 
-    const script = readPage("api/stores/class/AppStore").match(/<script>(.*?)<\/script>/)[1];
+    const redirectHtml = readPage("api/stores/class/AppStore");
+    assert.match(redirectHtml, /<link rel="canonical" href="https:\/\/cartavis\.org\/carta-frontend\/api\/stores\/classes\/AppStore">/);
+    const script = redirectHtml.match(/<script>(.*?)<\/script>/)[1];
+    let replaced;
     const location = {
         search: "?from=bookmark",
         hash: "#openfile",
         replace(url) {
-            assert.equal(url, "/carta-frontend/api/stores/classes/AppStore?from=bookmark#openfile");
+            replaced = url;
         }
     };
     runInNewContext(script, {location});
+    assert.equal(replaced, "/carta-frontend/api/stores/classes/AppStore?from=bookmark#openfile");
 });
 
 test("every published legacy URL resolves to a built page", () => {
     const routes = fs.readFileSync(new URL("./legacy-routes.txt", import.meta.url), "utf8").split(/\r?\n/);
+    const bundleCache = new Map();
     for (const route of routes) {
         if (!route || route.startsWith("#")) {
             continue;
@@ -53,8 +61,22 @@ test("every published legacy URL resolves to a built page", () => {
         if (redirect) {
             const target = new URL(redirect, site).href;
             assert.ok(target.startsWith(site), `Redirect leaves the documentation site: ${route}`);
-            const targetRoute = target.slice(site.length).split("#")[0];
-            assert.doesNotMatch(readPage(targetRoute), refresh, `Unexpected redirect chain for ${route}`);
+            const [targetRoute, fragment] = target.slice(site.length).split("#");
+            const targetHtml = readPage(targetRoute);
+            assert.doesNotMatch(targetHtml, refresh, `Unexpected redirect chain for ${route}`);
+            if (fragment) {
+                const escapedFragment = fragment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const preload = targetHtml.match(/<link rel="preload" href="\/carta-frontend\/(static\/js\/async\/route-[^"]+\.js)" as="script">/);
+                if (preload) {
+                    const chunkPath = preload[1];
+                    if (!bundleCache.has(chunkPath)) {
+                        bundleCache.set(chunkPath, fs.readFileSync(path.join(buildDir, chunkPath), "utf8"));
+                    }
+                    assert.match(bundleCache.get(chunkPath), new RegExp(`\\.h3,\\{id:"${escapedFragment}"`), `Missing API anchor #${fragment} for ${route}`);
+                } else {
+                    assert.match(targetHtml, new RegExp(`id="${escapedFragment}"`), `Missing anchor #${fragment} for ${route}`);
+                }
+            }
         }
     }
 });
@@ -95,4 +117,25 @@ test("unversioning only deletes registered release directories", t => {
     assert.equal(result.status, 0, result.stderr);
     assert.ok(!fs.existsSync(releaseDir));
     assert.deepEqual(JSON.parse(fs.readFileSync(versionsFile, "utf8")), ["6.0.0"]);
+});
+
+test("versioning rejects reserved or path-traversal version names", t => {
+    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "carta-docs-version-"));
+    t.after(() => fs.rmSync(fixture, {recursive: true, force: true}));
+    fs.writeFileSync(path.join(fixture, "package.json"), '{"type":"module"}');
+    const script = path.join(fixture, "scripts/docs-version.js");
+    fs.mkdirSync(path.dirname(script));
+    fs.copyFileSync(new URL("./docs-version.js", import.meta.url), script);
+    fs.mkdirSync(path.join(fixture, "docs/next"), {recursive: true});
+    const versionsFile = path.join(fixture, "versions.json");
+    const versions = ["6.0.0"];
+    fs.writeFileSync(versionsFile, JSON.stringify(versions));
+
+    for (const version of ["next", "public", ".", "..", "../escape"]) {
+        const result = spawnSync(process.execPath, [script, version, "--allow-untagged"], {encoding: "utf8"});
+        assert.notEqual(result.status, 0, `Rejected version: ${version}`);
+        assert.deepEqual(JSON.parse(fs.readFileSync(versionsFile, "utf8")), versions);
+        assert.ok(!fs.existsSync(path.join(fixture, "docs", "public")));
+        assert.ok(!fs.existsSync(path.join(fixture, "escape")));
+    }
 });

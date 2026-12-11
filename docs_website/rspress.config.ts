@@ -33,7 +33,7 @@ export default defineConfig({
             name: "carta-legacy-redirects",
             afterBuild(config, isProd) {
                 if (isProd) {
-                    writeLegacyRedirects(path.resolve(config.outDir ?? "doc_build"), config.base ?? "/");
+                    writeLegacyRedirects(path.resolve(import.meta.dirname, config.outDir ?? "doc_build"), config.base ?? "/", config.siteOrigin);
                 }
             }
         }
