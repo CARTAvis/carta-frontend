@@ -217,7 +217,8 @@ function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: 
         const transformPoint = createOverlayPointTransform(vectorFrame, frame);
         const style = createVectorStyleResolver(vectorFrame, frame, pixelRatio);
         const lineWidth = pixelRatio * vectorFrame.vectorOverlayConfig.thickness;
-        const featherWidth = pixelRatio / (frame.spatialTransform?.scale ?? 1);
+        // As on the screen, the feather width is in canvas pixels, whatever the frame's spatial scale.
+        const featherWidth = pixelRatio;
         const isIntensityPlot = vectorFrame.vectorOverlayConfig.angularSource === VectorOverlaySource.None;
         const centerScratch = {x: 0, y: 0};
         vectorFrame.vectorOverlayStore.tiles.forEach(tile => {
