@@ -378,6 +378,11 @@ export class CatalogStore {
         this.pendingFileIds.delete(fileId);
     }
 
+    /** Releases the file IDs of the catalogs being opened, for requests that will get no answer. */
+    @action forgetPendingOpens(): void {
+        this.pendingFileIds.clear();
+    }
+
     /** Whether a catalog is being opened: its file ID is held, but it is not in the session yet. */
     @computed get isOpeningCatalog(): boolean {
         return this.pendingFileIds.size > 0;

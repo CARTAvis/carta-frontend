@@ -3018,6 +3018,13 @@ export class AppStore {
         this.isResumingSession = false;
         this.backendService.hasConnectionDropped = false;
 
+        // The backend service drops the requests that wait for an answer when it reconnects, so an
+        // image or a catalog that was being opened then is never opened. Forget it. Otherwise it
+        // would refuse every workspace save for the rest of the session.
+        this.openingImageCount = 0;
+        this.catalogStore.forgetPendingOpens();
+        this.endFileLoading();
+
         // Reset file browser loading states
         if (this.fileBrowserStore.isImportingRegions) {
             this.fileBrowserStore.setImportingRegions(false);

@@ -796,6 +796,22 @@ describe("AppStore.saveWorkspace", () => {
         appStore.imageViewConfigStore.removeAllImages();
     });
 
+    test("forgets the images and catalogs that were being opened when the connection dropped, so that they do not refuse saves after the session resumes", () => {
+        rs.spyOn(appStore.backendService, "loadFile").mockReturnValue(new Promise(() => {}) as never);
+        rs.spyOn(appStore.backendService, "loadCatalogFile").mockReturnValue(new Promise(() => {}) as never);
+        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: 0}});
+        appStore.imageViewConfigStore.addFrame(frame);
+        // The answers never come: the backend service drops the requests when it reconnects.
+        appStore.loadFile("folder", "image.fits", "", false).catch(() => {});
+        appStore.appendCatalog("folder", "catalog.xml", 50, 0).catch(() => {});
+        expect(appStore.workspaceSaveBlocker).toBeDefined();
+
+        (appStore as any).onSessionResumed();
+
+        expect(appStore.workspaceSaveBlocker).toBeUndefined();
+        appStore.imageViewConfigStore.removeAllImages();
+    });
+
     test("refuses to save while a script job still makes images, after another load has cleared the shared loading flag", async () => {
         // A job that waits for the region data has not started to load a file yet.
         rs.spyOn(appStore.imageGenerationJobs, "hasRunningJobs").mockReturnValue(true);
