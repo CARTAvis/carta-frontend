@@ -111,6 +111,10 @@ export class VectorOverlayWebGLService {
         }
 
         this.initShaders();
+        // The fragment shader writes premultiplied colour. Blend it over what is already drawn, so that the faded
+        // edge of a vector does not erase a vector below it.
+        this.gl.enable(GL2.BLEND);
+        this.gl.blendFunc(GL2.ONE, GL2.ONE_MINUS_SRC_ALPHA);
         loadImageTexture(this.gl, allMaps, GL2.TEXTURE2).then(texture => {
             this.cmapTexture = texture;
         });
