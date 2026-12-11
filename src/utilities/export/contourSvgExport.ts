@@ -61,22 +61,28 @@ export function renderContoursToSvg(
             }
             let linePathData = "";
             let hasLineFirst = false;
-            let lineFirstX = 0;
-            let lineFirstY = 0;
-            let lineLastX = 0;
-            let lineLastY = 0;
+            let subpathPoints = 0;
+            let rawFirstX = 0;
+            let rawFirstY = 0;
+            let rawLastX = 0;
+            let rawLastY = 0;
             let minCanvasX = Infinity;
             let maxCanvasX = -Infinity;
             let minCanvasY = Infinity;
             let maxCanvasY = -Infinity;
+            // Close a subpath only when the backend's own vertices form a ring. Transformed ends can meet
+            // for an open line, and a lone vertex left by a break is no ring.
             const closeLine = () => {
-                if (hasLineFirst && Math.abs(lineFirstX - lineLastX) < 1e-6 && Math.abs(lineFirstY - lineLastY) < 1e-6) linePathData += "Z";
+                if (subpathPoints >= 3 && Math.hypot(rawLastX - rawFirstX, rawLastY - rawFirstY) < 1e-6) linePathData += "Z";
                 hasLineFirst = false;
+                subpathPoints = 0;
             };
             for (let index = indexOffsets[line]; index < end; index += 2) {
+                const rawX = vertices[index];
+                const rawY = vertices[index + 1];
                 // The transform callback receives borrowed scratch storage; it may mutate this point.
-                vertexScratch.x = vertices[index];
-                vertexScratch.y = vertices[index + 1];
+                vertexScratch.x = rawX;
+                vertexScratch.y = rawY;
                 const point = transformPoint(vertexScratch);
                 if (!point || !isFinite(point.x) || !isFinite(point.y)) {
                     closeLine();
@@ -85,14 +91,14 @@ export function renderContoursToSvg(
                 const canvasX = point.x + offsetX;
                 const canvasY = point.y + offsetY;
                 linePathData += `${hasLineFirst ? "L" : "M"}${canvasX.toFixed(2)},${canvasY.toFixed(2)}`;
-                // Snapshot endpoints because transforms may return the reused input point.
                 if (!hasLineFirst) {
                     hasLineFirst = true;
-                    lineFirstX = point.x;
-                    lineFirstY = point.y;
+                    rawFirstX = rawX;
+                    rawFirstY = rawY;
                 }
-                lineLastX = point.x;
-                lineLastY = point.y;
+                rawLastX = rawX;
+                rawLastY = rawY;
+                subpathPoints++;
                 minCanvasX = Math.min(minCanvasX, canvasX);
                 maxCanvasX = Math.max(maxCanvasX, canvasX);
                 minCanvasY = Math.min(minCanvasY, canvasY);

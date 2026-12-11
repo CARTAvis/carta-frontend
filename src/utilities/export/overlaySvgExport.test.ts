@@ -105,6 +105,20 @@ describe("renderContoursToSvg", () => {
         expect(path).toHaveAttribute("d", "M10.00,20.00L30.00,40.00L10.00,20.00Z");
     });
 
+    test("does not close an open contour whose transformed ends meet", () => {
+        const chunk = {vertices: new Float32Array([0, 0, 5, 5, 10, 0]), indexOffsets: new Int32Array([0])};
+        const path = renderContoursToSvg([chunk], "#fff", 1, 0, 0, 0, point => (point.x === 5 ? {x: 5, y: 5} : {x: 0, y: 0})).querySelector("path");
+
+        expect(path).toHaveAttribute("d", "M0.00,0.00L5.00,5.00L0.00,0.00");
+    });
+
+    test("does not close a lone vertex left by a break", () => {
+        const chunk = {vertices: new Float32Array([1, 1, 2, 2, 3, 3, 4, 4]), indexOffsets: new Int32Array([0])};
+        const path = renderContoursToSvg([chunk], "#fff", 1, 0, 0, 0, point => (point.x === 3 ? null : {x: point.x, y: point.y})).querySelector("path");
+
+        expect(path).toHaveAttribute("d", "M1.00,1.00L2.00,2.00M4.00,4.00");
+    });
+
     test.each([true, false])("preserves open and closed contours when transforms reuse their input (%s)", shouldReuseInput => {
         const chunk = {vertices: new Float32Array([1, 2, 3, 4, 1, 2, 10, 20, 30, 40]), indexOffsets: new Int32Array([0, 6])};
         const original = chunk.vertices.slice();
