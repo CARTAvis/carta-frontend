@@ -233,8 +233,12 @@ export class CatalogOnlineQueryConfigStore {
         this.centerPixelCoord.y = center.y.toString();
     }
 
+    /** Sets the maximum number of objects. A cleared input gives NaN, which keeps the number as it is. */
     @action setMaxObjects(size: number) {
-        this.maxObject = size;
+        if (!Number.isFinite(size)) {
+            return;
+        }
+        this.maxObject = Math.min(Math.max(Math.round(size), CatalogOnlineQueryConfigStore.MIN_OBJECTS), CatalogOnlineQueryConfigStore.MAX_OBJECTS);
     }
 
     @action resetMaxObjects() {

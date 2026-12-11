@@ -93,12 +93,18 @@ export class AnimatorStore {
         return this.animationMode === candidate.mode;
     };
 
+    /** Sets the frame rate, as a whole number of frames per second. */
     @action setFrameRate = (val: number) => {
-        this.frameRate = val;
+        if (Number.isFinite(val)) {
+            this.frameRate = Math.round(val);
+        }
     };
 
+    /** Sets the step, as a whole number of channels. */
     @action setStep = (val: number) => {
-        this.step = val;
+        if (Number.isFinite(val)) {
+            this.step = Math.round(val);
+        }
     };
 
     @action setPlayMode = (playMode: PlayMode) => {

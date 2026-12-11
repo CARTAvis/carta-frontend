@@ -131,3 +131,16 @@ describe("AnimatorStore reset", () => {
         expect(store.animationMode).toBe(AnimationMode.STOKES);
     });
 });
+
+describe("AnimatorStore frame rate and step", () => {
+    test("keep whole numbers, so that a workspace can save them", () => {
+        const store = new AnimatorStore();
+
+        store.setFrameRate(2.5);
+        store.setStep(3.2);
+        expect([store.frameRate, store.step]).toEqual([3, 3]);
+        store.setFrameRate(NaN);
+        store.setStep(NaN);
+        expect([store.frameRate, store.step]).toEqual([3, 3]);
+    });
+});

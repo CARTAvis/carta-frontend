@@ -127,3 +127,14 @@ describe("VectorOverlayConfigStore settings that a workspace leaves out", () => 
         expect([store.intensityMin, store.intensityMax]).toEqual([undefined, undefined]);
     });
 });
+
+describe("VectorOverlayConfigStore intensity range", () => {
+    test("takes a cleared input, which gives NaN, as automatic, so that a workspace can save the range", () => {
+        const store = createStore(false);
+
+        store.setIntensityRange(NaN, 2);
+        expect([store.intensityMin, store.intensityMax]).toEqual([undefined, 2]);
+        store.setIntensityRange(1, NaN);
+        expect([store.intensityMin, store.intensityMax]).toEqual([1, undefined]);
+    });
+});

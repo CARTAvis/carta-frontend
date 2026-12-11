@@ -130,9 +130,10 @@ export class VectorOverlayConfigStore implements ConfigurableStore<WorkspaceVect
         this.lengthMax = max;
     };
 
+    /** Sets the intensity range. A value that is not a finite number, such as NaN from a cleared input, means automatic. */
     @action setIntensityRange = (min: number | undefined, max: number | undefined) => {
-        this.intensityMin = min;
-        this.intensityMax = max;
+        this.intensityMin = Number.isFinite(min) ? min : undefined;
+        this.intensityMax = Number.isFinite(max) ? max : undefined;
     };
 
     @action setRotationOffset = (val: number) => {

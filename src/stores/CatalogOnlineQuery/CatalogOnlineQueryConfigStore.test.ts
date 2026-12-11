@@ -165,3 +165,17 @@ describe("CatalogOnlineQueryConfigStore reset for a workspace", () => {
         expect(store.centerPixelCoord).toEqual({x: undefined, y: undefined});
     });
 });
+
+describe("CatalogOnlineQueryConfigStore maximum number of objects", () => {
+    test("keeps the number when the input is cleared, and keeps a typed number whole and in range, so that a workspace can save it", () => {
+        const store = new CatalogOnlineQueryConfigStore();
+        store.setMaxObjects(200);
+
+        store.setMaxObjects(NaN);
+        expect(store.maxObject).toBe(200);
+        store.setMaxObjects(12.6);
+        expect(store.maxObject).toBe(13);
+        store.setMaxObjects(0);
+        expect(store.maxObject).toBe(CatalogOnlineQueryConfigStore.MIN_OBJECTS);
+    });
+});
