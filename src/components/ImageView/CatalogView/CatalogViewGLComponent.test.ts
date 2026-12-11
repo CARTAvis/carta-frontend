@@ -105,7 +105,7 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
             catalogStore.catalogDisplayStores.set(fileId, displayStore);
             catalogStore.catalogCounts.set(fileId, 2);
             catalogStore.catalogGLData.set(fileId, {x: Float32Array.from([10, 50]), y: Float32Array.from([10, 50])});
-            catalogStore.imageAssociatedCatalogId.set(10, [fileId]);
+            catalogStore.catalogImageIds.set(fileId, 10);
         });
         const addedFrame = AppStore.Instance.imageViewConfigStore.visibleFrames.find(f => f.id === 10)!;
         rs.spyOn(AppStore.Instance, "getFrame").mockReturnValue(addedFrame);
@@ -125,7 +125,7 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
             catalogStore.catalogDisplayStores.delete(fileId);
             catalogStore.catalogCounts.delete(fileId);
             catalogStore.catalogGLData.delete(fileId);
-            catalogStore.imageAssociatedCatalogId.delete(10);
+            catalogStore.catalogImageIds.delete(fileId);
             AppStore.Instance.imageViewConfigStore.removeFrame(10);
         });
         (CatalogWebGLService.Instance as any).shaderUniforms = previousShaderUniforms;
@@ -270,7 +270,7 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
                 catalogStore.catalogCounts.set(hiddenFileId, 1);
                 catalogStore.catalogDisplayStores.set(hiddenFileId, hiddenDisplayStore);
                 catalogStore.catalogProfileStores.set(hiddenFileId, {...mockProfileStore, setSelectedPointIndices: selectHiddenPoint} as unknown as CatalogProfileStore);
-                catalogStore.imageAssociatedCatalogId.set(11, [hiddenFileId]);
+                catalogStore.catalogImageIds.set(hiddenFileId, 11);
             });
 
             (component as any).onClick({nativeEvent: {offsetX: 50, offsetY: 50}});
@@ -284,7 +284,7 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
                 catalogStore.catalogCounts.delete(hiddenFileId);
                 catalogStore.catalogDisplayStores.delete(hiddenFileId);
                 catalogStore.catalogProfileStores.delete(hiddenFileId);
-                catalogStore.imageAssociatedCatalogId.delete(11);
+                catalogStore.catalogImageIds.delete(hiddenFileId);
             });
         }
     });

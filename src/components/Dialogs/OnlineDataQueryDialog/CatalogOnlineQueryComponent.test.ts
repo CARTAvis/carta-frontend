@@ -45,6 +45,7 @@ const {MOCK_CONFIG_STORE, MOCK_MIRROR_SITES, MOCK_ACTIVE_MIRRORS, MOCK_MIRROR_ST
 rs.mock("stores", () => ({
     AppStore: {Instance: {}},
     CatalogOnlineQueryConfigStore: {Instance: MOCK_CONFIG_STORE},
+    CatalogOnlineQueryStore: {Instance: {resetResultSize: rs.fn()}},
     MirrorSiteStore: {Instance: MOCK_MIRROR_STORE}
 }));
 rs.mock("utilities", () => ({
@@ -58,6 +59,7 @@ rs.mock("utilities", () => ({
 import {AppToaster, ErrorToast} from "components/Shared";
 import {CatalogDatabase} from "enums";
 import {CatalogApiService} from "services";
+import {CatalogOnlineQueryStore} from "stores";
 
 import {CatalogQueryComponent} from "./CatalogOnlineQueryComponent";
 
@@ -76,7 +78,6 @@ interface TestableCatalogQueryComponent {
     handleObjectUpdate: () => void;
     objectSize: number | undefined;
     resultInfo: string | undefined;
-    setResultSize: (resultSize: number | undefined) => void;
     handleMirrorSelect: (database: CatalogDatabase, mirror: string) => void;
     handleMirrorToggle: (database: CatalogDatabase, mirror: string) => void;
     runMirrorBenchmark: () => Promise<void>;
@@ -268,6 +269,19 @@ describe("CatalogQueryComponent object resolution error", () => {
     });
 });
 
+describe("CatalogQueryComponent result size", () => {
+    test("clears the last query's result size when it is mounted, not when it is constructed", () => {
+        const resetResultSize = CatalogOnlineQueryStore.Instance.resetResultSize as unknown as Mock;
+        resetResultSize.mockClear();
+
+        const component = new CatalogQueryComponent({});
+        expect(resetResultSize).not.toHaveBeenCalled();
+
+        component.componentDidMount();
+        expect(resetResultSize).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe("CatalogQueryComponent object resolution", () => {
     // SIMBAD gives the matched object as a row, with its position in the "ra" and "dec" columns
     const simbadResponse = {status: 200, data: {metadata: [{name: "main_id"}, {name: "ra"}, {name: "dec"}], data: [["M 31", 10.68, 41.27]]}};
@@ -335,13 +349,20 @@ describe("CatalogQueryComponent object resolution", () => {
     test("shows the failure even after an earlier catalog query found sources", async () => {
         (CatalogApiService.Instance.getSimbadCatalog as Mock).mockResolvedValueOnce(simbadResponse);
         MOCK_CONFIG_STORE.convertToPixel.mockReturnValueOnce(null);
-        const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
-        component.setResultSize(15);
+        // The lookup clears the result size of the earlier query through the store
+        const queryStore = CatalogOnlineQueryStore.Instance as unknown as {resultSize?: number; resetResultSize: Mock};
+        queryStore.resultSize = 15;
+        queryStore.resetResultSize.mockImplementationOnce(() => delete queryStore.resultSize);
+        try {
+            const component = new CatalogQueryComponent({}) as unknown as TestableCatalogQueryComponent;
 
-        component.handleObjectUpdate();
-        await new Promise(resolve => setTimeout(resolve, 0));
+            component.handleObjectUpdate();
+            await new Promise(resolve => setTimeout(resolve, 0));
 
-        expect(component.resultInfo).toBe("M31 is outside the image projection. The center coordinates are not changed.");
+            expect(component.resultInfo).toBe("M31 is outside the image projection. The center coordinates are not changed.");
+        } finally {
+            delete queryStore.resultSize;
+        }
     });
 
     test.each([
