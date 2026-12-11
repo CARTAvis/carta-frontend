@@ -218,7 +218,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
         } else {
             const color = frame.vectorOverlayConfig.color;
             if (color) {
-                this.gl.uniform4f(shaderUniforms.LineColor, color.r / 255.0, color.g / 255.0, color.b / 255.0, color.a || 1.0);
+                this.gl.uniform4f(shaderUniforms.LineColor, color.r / 255.0, color.g / 255.0, color.b / 255.0, color.a ?? 1.0);
             } else {
                 this.gl.uniform4f(shaderUniforms.LineColor, 1, 1, 1, 1);
             }
