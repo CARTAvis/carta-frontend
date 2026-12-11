@@ -100,19 +100,19 @@ describe("VectorOverlayConfigStore workspace round trip", () => {
 });
 
 describe("VectorOverlayConfigStore settings of a vector overlay that is off", () => {
-    const frame = {hasLinearStokes: false} as FrameStore;
+    test("gives the settings even when they are the ones that a new image starts with", () => {
+        const store = createStore(false);
 
-    test("gives nothing when the settings are the ones that a new image starts with", () => {
-        expect(createStore(false).toUnappliedConfig(frame)).toBeUndefined();
+        expect(store.toUnappliedConfig()).toEqual(expect.objectContaining({thickness: store.thickness}));
     });
 
     test("gives the settings when the overlay is off and a setting changed, and nothing when it is on", () => {
         const store = createStore(false);
         store.setThickness(3);
-        expect(store.toUnappliedConfig(frame)?.thickness).toBe(3);
+        expect(store.toUnappliedConfig()?.thickness).toBe(3);
 
         store.setEnabled(true);
-        expect(store.toUnappliedConfig(frame)).toBeUndefined();
+        expect(store.toUnappliedConfig()).toBeUndefined();
     });
 });
 
@@ -125,5 +125,16 @@ describe("VectorOverlayConfigStore settings that a workspace leaves out", () => 
 
         expect({pixelAveraging: store.pixelAveraging, thickness: store.thickness, isVisible: store.isVisible, lengthMax: store.lengthMax, angularSource: store.angularSource}).toEqual(before);
         expect([store.intensityMin, store.intensityMax]).toEqual([undefined, undefined]);
+    });
+});
+
+describe("VectorOverlayConfigStore intensity range", () => {
+    test("takes a cleared input, which gives NaN, as automatic, so that a workspace can save the range", () => {
+        const store = createStore(false);
+
+        store.setIntensityRange(NaN, 2);
+        expect([store.intensityMin, store.intensityMax]).toEqual([undefined, 2]);
+        store.setIntensityRange(1, NaN);
+        expect([store.intensityMin, store.intensityMax]).toEqual([1, undefined]);
     });
 });

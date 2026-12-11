@@ -366,17 +366,126 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         overlay.applyConfig({global: {system: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.Degrees, formatY: NumberFormatType.Degrees}});
         expect(overlay.numbers.hasCustomFormat).toBe(false);
 
-        // Formats kept in an explicit system stay. Formats kept in the automatic system were made for
-        // the image in front, so they follow the system again when that image is not back.
-        overlay.applyConfig({global: {system: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.HMS, formatY: NumberFormatType.DMS}});
-        expect(overlay.dropFormatsOfSavedFrontImage()).toBe(false);
-        expect(overlay.numbers.hasCustomFormat).toBe(true);
+        // In AUTO, the formats are kept with the system that AUTO showed. Without that system, they follow the system of this session.
+        mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
+        overlay.global.setDefaultSystem(SystemType.Galactic);
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.HMS, formatY: NumberFormatType.DMS}});
+        expect([overlay.global.explicitSystem, overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([SystemType.FK5, true, NumberFormatType.HMS]);
+        overlay.global.setDefaultSystem(SystemType.Galactic);
         overlay.applyConfig({global: {system: SystemType.Auto}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.HMS, formatY: NumberFormatType.DMS}});
-        expect(overlay.numbers.hasCustomFormat).toBe(true);
-        expect(overlay.dropFormatsOfSavedFrontImage()).toBe(true);
-        expect([overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([false, NumberFormatType.Degrees]);
-        expect(overlay.dropFormatsOfSavedFrontImage()).toBe(false);
+        expect([overlay.global.explicitSystem, overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([SystemType.Galactic, false, NumberFormatType.Degrees]);
         runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.WCS_OVERLAY_WCS_TYPE));
+    });
+
+    test("saves the system that AUTO shows, with its equinox and epoch, only when an open image has world coordinates", () => {
+        const overlay = createOverlay();
+        overlay.global.setDefaultSystem(SystemType.FK4);
+        overlay.global.setDefaultEquinox("1950.0");
+        overlay.global.setDefaultEpoch("B1950.0");
+        mockAppStore.frames = [{isValidWcs: true}];
+        expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
+
+        // The overlay keeps the system of an earlier image when only a PV image is open.
+        overlay.global.setValidWcs(true);
+        mockAppStore.frames = [{isValidWcs: false}];
+        expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
+
+        mockAppStore.frames = [{isValidWcs: false}, {isValidWcs: true}];
+        const global = overlay.toConfig().global;
+        expect(global).toMatchObject({defaultSystem: SystemType.FK4, defaultEquinox: "1950.0", defaultEpoch: "B1950.0"});
+        const validateWidget = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/layout-carta-widget", definitions: WORKSPACE_SCHEMA.definitions});
+        expect(validateWidget({type: "component", id: "image-view", widgetSettings: {wcsOverlay: overlay.toConfig()}})).toBe(true);
+
+        // A system of the header that the overlay cannot select, and values that AST would not take, are left out.
+        overlay.global.setDefaultSystem("SUPERGALACTIC" as SystemType);
+        expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
+        overlay.global.setDefaultSystem(SystemType.FK5);
+        overlay.global.setDefaultEquinox("2000.0, System=GALACTIC");
+        expect(overlay.toConfig().global).toEqual(expect.not.objectContaining({defaultEquinox: expect.anything()}));
+    });
+
+    test("shows the system that AUTO showed in the workspace, whichever image was loaded last, and sets it on the WCS of each image", () => {
+        const frame = {isValidWcs: true, updateWcsSystem: rs.fn()};
+        mockAppStore.frames = [frame];
+        const overlay = createOverlay();
+        overlay.global.setValidWcs(true);
+        overlay.numbers.setValidWcs(true);
+        overlay.global.setDefaultSystem(SystemType.ICRS);
+        overlay.global.setDefaultEquinox("2000.0");
+        overlay.global.setDefaultEpoch("2000.0");
+
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK4, defaultEquinox: "B1950.0", defaultEpoch: "B1950.0"}});
+
+        expect([overlay.global.explicitSystem, overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual([SystemType.FK4, "B1950.0", "B1950.0"]);
+        expect(frame.updateWcsSystem).toHaveBeenLastCalledWith(overlay.numbers.formatStringX, overlay.numbers.formatStringY, SystemType.FK4);
+
+        // Saving the same system again does not set the WCS of the images again.
+        frame.updateWcsSystem.mockClear();
+        expect(overlay.applySavedDefaults({defaultSystem: SystemType.FK4, defaultEquinox: "B1950.0", defaultEpoch: "B1950.0"})).toBe(true);
+        expect(frame.updateWcsSystem).not.toHaveBeenCalled();
+    });
+
+    test("takes the equinox and the epoch of the saved system when the workspace saved none or one that is not valid", () => {
+        mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
+        const overlay = createOverlay();
+        overlay.global.setValidWcs(true);
+        overlay.global.setDefaultSystem(SystemType.FK4);
+        overlay.global.setDefaultEquinox("1950.0");
+        overlay.global.setDefaultEpoch("1950.0");
+
+        // Another system does not take the equinox of FK4.
+        overlay.applySavedDefaults({defaultSystem: SystemType.FK5, defaultEquinox: "J2000, Epoch=0"});
+        expect([overlay.global.explicitSystem, overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual([SystemType.FK5, "J2000.0", "J2000.0"]);
+        overlay.applySavedDefaults({defaultSystem: SystemType.FK4, defaultEquinox: "0"});
+        expect([overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual(["B1950.0", "B1950.0"]);
+
+        // The same system keeps the equinox of the image.
+        overlay.global.setDefaultEquinox("1975.0");
+        overlay.applySavedDefaults({defaultSystem: SystemType.FK4});
+        expect(overlay.global.defaultEquinox).toBe("1975.0");
+    });
+
+    test("shows the saved system when an image without world coordinates was opened last", () => {
+        mockAppStore.frames = [
+            {isValidWcs: true, updateWcsSystem: rs.fn()},
+            {isValidWcs: false, updateWcsSystem: rs.fn()}
+        ];
+        const overlay = createOverlay();
+        overlay.global.setDefaultSystem(SystemType.ICRS);
+
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5, defaultEquinox: "2000.0"}});
+
+        expect([overlay.global.isValidWcs, overlay.numbers.isValidWcs, overlay.global.explicitSystem]).toEqual([true, true, SystemType.FK5]);
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.HMS);
+    });
+
+    test("does not keep formats saved in image coordinates when the images are matched and AUTO is shown instead", () => {
+        mockAppStore.frames = [
+            {isValidWcs: true, spatialReference: null, updateWcsSystem: rs.fn()},
+            {isValidWcs: true, spatialReference: {}, updateWcsSystem: rs.fn()}
+        ];
+        const overlay = createOverlay();
+        overlay.global.setValidWcs(true);
+        overlay.numbers.setValidWcs(true);
+
+        overlay.applyConfig({global: {system: SystemType.Image, defaultSystem: SystemType.FK5}, numbers: {hasCustomFormat: false, formatX: NumberFormatType.Degrees, formatY: NumberFormatType.Degrees}});
+
+        expect([overlay.global.system, overlay.numbers.hasCustomFormat, overlay.numbers.formatTypeX]).toEqual([SystemType.Auto, false, NumberFormatType.HMS]);
+    });
+
+    test("keeps the system of the images when no open image has world coordinates or the workspace saved no valid system", () => {
+        const overlay = createOverlay();
+        overlay.global.setDefaultSystem(SystemType.ICRS);
+
+        // Only a PV image is open. The overlay still has the system of an earlier image.
+        overlay.global.setValidWcs(true);
+        mockAppStore.frames = [{isValidWcs: false, updateWcsSystem: rs.fn()}];
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}});
+        expect(overlay.global.defaultSystem).toBe(SystemType.ICRS);
+
+        mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.Image}});
+        expect(overlay.global.explicitSystem).toBe(SystemType.ICRS);
     });
 
     test("leaves the custom texts and their switches alone, because a workspace saves them", () => {
@@ -424,6 +533,106 @@ describe("the custom texts of the WCS overlay in a workspace", () => {
         overlay.applyTextConfig(undefined);
 
         expect(overlay.toConfig()).toEqual(CUSTOM_OVERLAY);
+    });
+});
+
+describe("the settings of the WCS overlay that follow the preferences when an image opens", () => {
+    beforeEach(() => {
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}} as any);
+        runInAction(() => {
+            PREFERENCE_KEYS.forEach(key => PreferenceStore.Instance.preferences.delete(key));
+            PreferenceStore.Instance.sessionPreferences.clear();
+        });
+        setPreference(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, true);
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 15);
+    });
+
+    afterEach(() => {
+        runInAction(() => PreferenceStore.Instance.sessionPreferences.clear());
+        rs.restoreAllMocks();
+    });
+
+    test("take the preferences when no workspace restored the overlay", () => {
+        const overlay = createOverlay();
+        overlay.grid.setVisible(false);
+        overlay.colorbar.setWidth(30);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(true);
+        expect(overlay.colorbar.width).toBe(15);
+    });
+
+    test("keep what a workspace restored", () => {
+        const overlay = createOverlay();
+        overlay.applyConfig(CUSTOM_OVERLAY);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.toConfig()).toEqual(CUSTOM_OVERLAY);
+    });
+
+    test("keep a value that the user set after the restore", () => {
+        const overlay = createOverlay();
+        overlay.applyConfig(CUSTOM_OVERLAY);
+        overlay.grid.setVisible(true);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(true);
+        expect(overlay.colorbar.width).toBe(30);
+    });
+
+    test("take a preference that the user changed after the restore, and leave the others", () => {
+        const overlay = createOverlay();
+        overlay.applyConfig(CUSTOM_OVERLAY);
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 20);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.colorbar.width).toBe(20);
+        expect(overlay.grid.isVisible).toBe(false);
+        // The setting follows the preference from then on, also when the preference changes back.
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 15);
+        overlay.followPreferencesForNewImage();
+        expect(overlay.colorbar.width).toBe(15);
+    });
+
+    test("take the user's preferences when the user drops the preferences of the workspace", () => {
+        runInAction(() => PreferenceStore.Instance.sessionPreferences.set(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, false));
+        const overlay = createOverlay();
+        overlay.applyConfig(CUSTOM_OVERLAY);
+        runInAction(() => PreferenceStore.Instance.sessionPreferences.clear());
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(true);
+        expect(overlay.colorbar.width).toBe(30);
+    });
+
+    test("keep the labels that the toolbar button hid, and show them again as the preference says", () => {
+        setPreference(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, false);
+        const overlay = createOverlay();
+        overlay.labels.setVisible(true);
+        overlay.toggleLabels();
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.isLabelsHidden).toBe(true);
+        overlay.toggleLabels();
+        expect(overlay.labels.isVisible).toBe(false);
+        expect(overlay.numbers.isVisible).toBe(true);
+    });
+
+    test("take the preferences again after the restored settings are forgotten", () => {
+        const overlay = createOverlay();
+        overlay.applyConfig(CUSTOM_OVERLAY);
+
+        overlay.forgetRestoredSettings();
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(true);
+        expect(overlay.colorbar.width).toBe(15);
     });
 });
 

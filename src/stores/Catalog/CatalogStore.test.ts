@@ -348,7 +348,7 @@ describe("Catalog plot workspace binding", () => {
     /** An active image showing one catalog, which is what a plot can be bound to. */
     function showCatalog(catalogFileId: number) {
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], followDisplayPreferences: rs.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], applyConfig: rs.fn()}, overlaySettings: {applyConfig: rs.fn(() => [])}} as any);
         [catalogFileId].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 7));
         catalogStore.catalogProfileStores.set(catalogFileId, CreateEmptyProfileStore());
     }
@@ -484,7 +484,7 @@ describe("Catalog plot workspace binding", () => {
     test("saves and restores the plot store the tab shows after switching from catalog A to catalog B", () => {
         // Catalog A (fileId 1, workspaceId 10) and Catalog B (fileId 2, workspaceId 20)
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], followDisplayPreferences: rs.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], applyConfig: rs.fn()}, overlaySettings: {applyConfig: rs.fn(() => [])}} as any);
         [1, 2].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 7));
         catalogStore.catalogProfileStores.set(1, CreateEmptyProfileStore());
         catalogStore.catalogProfileStores.set(2, CreateEmptyProfileStore());
@@ -618,7 +618,7 @@ describe("Catalog table widget selection", () => {
         catalogStore.catalogProfileStores.set(1, CreateEmptyProfileStore());
         // Catalog 1 is on the active image, which is what a widget can show.
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], followDisplayPreferences: rs.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], applyConfig: rs.fn()}, overlaySettings: {applyConfig: rs.fn(() => [])}} as any);
         catalogStore.catalogImageIds.set(1, 7);
         catalogStore.catalogGLData.set(1, {x: new Float32Array(0), y: new Float32Array(0)});
 
@@ -1288,11 +1288,11 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
         expect(catalogStore.getCatalogDisplayStore(1)?.hasPlottedImageOverlay).toBe(false);
     });
 
-    test("requests the selection identity columns and every row needed to find it", () => {
+    test("requests the columns of the selection fingerprint and every row up to the last selected one", () => {
         const profileStore = openFileCatalog(200);
         profileStore.setDisplayedColumns(["RA"]);
 
-        catalogStore.restoreCatalogFromWorkspace(1, {selection: {columns: ["FLUX"], rowHashes: ["selected-row"], searchRows: 125}});
+        catalogStore.restoreCatalogFromWorkspace(1, {selection: {rowRanges: [[124, 124]], columns: ["FLUX"], contentHash: "0123456789abcdef"}});
 
         expect(sendCatalogFilter.mock.calls[0][0].columnIndices).toEqual([0, 2]);
         expect(sendCatalogFilter.mock.calls[0][0].subsetStartIndex).toBe(0);

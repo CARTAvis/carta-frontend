@@ -6,7 +6,7 @@ import {type Persisted, type WorkspaceLayoutConfigurable} from "models";
 import {AppStore} from "stores";
 
 /** The default widths of the columns of the image list, in pixels. */
-const DEFAULT_COLUMN_WIDTHS = [132, 97, 140, 75, 95];
+export const DEFAULT_LAYER_LIST_COLUMN_WIDTHS: readonly number[] = [132, 97, 140, 75, 95];
 
 /** What the layout copy of a workspace keeps of an Image List widget. A regular layout keeps nothing of it. */
 export interface LayerListWidgetConfig {
@@ -24,7 +24,7 @@ export class LayerListWidgetStore implements WorkspaceLayoutConfigurable<LayerLi
     widgetId: string = "";
     @observable settingsTabId: TabId = LayerListSettingsTabs.MATCHING;
     @observable selectedFrameIndex: number = -1;
-    @observable columnWidths: number[] = [...DEFAULT_COLUMN_WIDTHS];
+    @observable columnWidths: number[] = [...DEFAULT_LAYER_LIST_COLUMN_WIDTHS];
 
     @action setColumnWidth = (index: number, width: number) => {
         if (Number.isInteger(index) && index >= 0 && index < this.columnWidths.length && width > 0) {
@@ -48,7 +48,7 @@ export class LayerListWidgetStore implements WorkspaceLayoutConfigurable<LayerLi
         const index = config?.restFrequencyImageIndex;
         this.selectedFrameIndex = typeof index === "number" && Number.isInteger(index) && index >= 0 ? index : -1;
         const widths = config?.columnWidths;
-        if (Array.isArray(widths) && widths.length === DEFAULT_COLUMN_WIDTHS.length && widths.every(width => typeof width === "number" && Number.isFinite(width) && width > 0)) {
+        if (Array.isArray(widths) && widths.length === DEFAULT_LAYER_LIST_COLUMN_WIDTHS.length && widths.every(width => typeof width === "number" && Number.isFinite(width) && width > 0)) {
             this.columnWidths = [...widths];
         }
         if (typeof config?.widgetId === "string" && config.widgetId) {

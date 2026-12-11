@@ -378,6 +378,11 @@ export class CatalogStore {
         this.pendingFileIds.delete(fileId);
     }
 
+    /** Releases the file IDs of the catalogs being opened, for requests that will get no answer. */
+    @action forgetPendingOpens(): void {
+        this.pendingFileIds.clear();
+    }
+
     /** Whether a catalog is being opened: its file ID is held, but it is not in the session yet. */
     @computed get isOpeningCatalog(): boolean {
         return this.pendingFileIds.size > 0;
@@ -714,11 +719,14 @@ export class CatalogStore {
             this.clearImageCoordsData(catalogFileId);
         }
 
-        const selectionColumnIndices = selection?.columns.map(columnName => profileStore.catalogControlHeader.get(columnName)?.columnIndex).filter((columnIndex): columnIndex is number => columnIndex !== undefined) ?? [];
+        // The columns that the fingerprint of the selection is taken over, which the table may not show.
+        const selectionColumnIndices = (selection?.columns ?? []).map(columnName => profileStore.catalogControlHeader.get(columnName)?.columnIndex).filter((columnIndex): columnIndex is number => columnIndex !== undefined);
         const rowLimit = profileStore.rows.rowLimit;
         let minRows = 0;
         if (selection) {
-            minRows = Math.max(minRows, Math.min(profileStore.catalogInfo.dataSize, selection.searchRows ?? rowLimit));
+            // Load the rows up to the last selected row, so that the selection can be restored.
+            const selectedRows = selection.rowRanges.reduce((most, range) => (Number.isInteger(range?.[1]) ? Math.max(most, range[1] + 1) : most), 0);
+            minRows = Math.max(minRows, Math.min(profileStore.catalogInfo.dataSize, selectedRows));
         }
         if (typeof loadedRows === "number" && Number.isFinite(loadedRows)) {
             // The rows it was scrolled or plotted to, which its plots were drawn from, not only the

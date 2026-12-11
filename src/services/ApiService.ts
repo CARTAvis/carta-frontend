@@ -5,7 +5,7 @@ import tinycolor from "tinycolor2";
 
 import {AppToaster} from "components/Shared";
 import {ConvertToGB, FrameScaling, LegacyASTColor, PreferenceKeys} from "enums";
-import {LayoutConfig, type Snippet, type Workspace, WorkspaceConfig, type WorkspaceListItem} from "models";
+import {LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, UserDataWriteError, type Workspace, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
 import {AppStore} from "stores";
 import {sanitizeScalingParameter} from "utilities/scaling/scaling";
 
@@ -20,6 +20,12 @@ export interface RuntimeConfig {
     apiAddress?: string;
     tokenRefreshAddress?: string;
     logoutAddress?: string;
+    /**
+     * Whether the server stores preferences, layouts, snippets and workspaces, and whether it accepts changes to them. The
+     * backend and the controller always report it with `apiAddress`. A config written by hand for an earlier version may
+     * have `apiAddress` without it. Such a server stores user data and accepts changes, as before this field existed.
+     */
+    database?: "none" | "readOnly" | "readWrite";
 }
 
 export class ApiService {
@@ -33,6 +39,20 @@ export class ApiService {
     }
 
     public static runtimeConfig: RuntimeConfig = {};
+
+    /**
+     * Whether user data goes to the server. Otherwise the frontend keeps it in the browser's local storage. A missing
+     * `database` counts as readWrite when there is an `apiAddress`. An unknown `database` counts as none.
+     */
+    public static get isUserDataOnServer(): boolean {
+        const database = ApiService.runtimeConfig.database;
+        return !!ApiService.runtimeConfig.apiAddress && (database === undefined || database === "readOnly" || database === "readWrite");
+    }
+
+    /** Whether the server stores user data but does not accept changes to it. The browser's local storage always accepts them. */
+    public static get isUserDataReadOnly(): boolean {
+        return ApiService.isUserDataOnServer && ApiService.runtimeConfig.database === "readOnly";
+    }
 
     public static setRuntimeConfig(data: any) {
         console.log("Setting runtime config");
@@ -180,7 +200,7 @@ export class ApiService {
 
     public getPreferences = async () => {
         let preferences;
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/preferences`;
                 const response = await this.axiosInstance.get(url);
@@ -352,7 +372,7 @@ export class ApiService {
             return false;
         }
 
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/preferences`;
                 const response = await this.axiosInstance.put(url, preferences);
@@ -373,7 +393,7 @@ export class ApiService {
     };
 
     public clearPreferences = async (keys: string[]) => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/preferences`;
                 const response = await this.axiosInstance.delete(url, {data: {keys}});
@@ -399,7 +419,7 @@ export class ApiService {
 
     public getLayouts = async () => {
         let savedLayouts: {[name: string]: any};
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/layouts`;
                 const response = await this.axiosInstance.get(url);
@@ -444,14 +464,14 @@ export class ApiService {
             console.error("Layout validation failed:", LayoutConfig.layoutValidator.errors);
             return false;
         }
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/layout`;
                 const response = await this.axiosInstance.put(url, {layoutName, layout});
                 return response?.data?.success;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new UserDataWriteError(ApiService.writeFailure(err, "layout", "save"));
             }
         } else {
             try {
@@ -461,13 +481,13 @@ export class ApiService {
                 return true;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new UserDataWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
             }
         }
     };
 
     public clearLayout = async (layoutName: string) => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/layout`;
                 const response = await this.axiosInstance.delete(url, {data: {layoutName}});
@@ -491,7 +511,7 @@ export class ApiService {
 
     public getSnippets = async () => {
         let savedSnippets: {[name: string]: Snippet};
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/snippets`;
                 const response = await this.axiosInstance.get(url);
@@ -535,14 +555,14 @@ export class ApiService {
             console.error("Snippet validation failed:", ApiService.snippetValidator.errors);
             return false;
         }
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/snippet`;
                 const response = await this.axiosInstance.put(url, {snippetName, snippet});
                 return response?.data?.success;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new UserDataWriteError(ApiService.writeFailure(err, "snippet", "save"));
             }
         } else {
             try {
@@ -552,13 +572,13 @@ export class ApiService {
                 return true;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new UserDataWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
             }
         }
     };
 
     public clearSnippet = async (snippetName: string) => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/snippet`;
                 const response = await this.axiosInstance.delete(url, {data: {snippetName}});
@@ -581,7 +601,7 @@ export class ApiService {
     };
 
     public getWorkspaceList = async () => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/list/workspaces`;
                 const response = await this.axiosInstance.get<{workspaces: WorkspaceListItem[]; success: boolean}>(url);
@@ -604,6 +624,10 @@ export class ApiService {
                         const workspace = storedWorkspace ? WorkspaceConfig.upgradeForRuntime(storedWorkspace) : undefined;
                         if (workspace && ApiService.workspaceValidator(workspace)) {
                             validWorkspaces.push({name: workspaceName, date: workspace.date ?? Date.now() / 1000});
+                        } else if (newerWorkspaceVersion(storedWorkspace) !== undefined) {
+                            // List a workspace that a newer version of CARTA saved, so that opening it says why it cannot be read.
+                            const date = storedWorkspace.date;
+                            validWorkspaces.push({name: workspaceName, date: typeof date === "number" && isFinite(date) ? date : Date.now() / 1000});
                         } else {
                             console.error(`Workspace ${workspaceName} validation failed:`, ApiService.workspaceValidator.errors);
                         }
@@ -619,39 +643,37 @@ export class ApiService {
         }
     };
 
+    /**
+     * Reads a workspace and upgrades it to the form that a restore reads. Returns undefined when the
+     * workspace cannot be read or is not valid.
+     *
+     * @throws A `NewerWorkspaceError` when the workspace is not valid and a newer version of CARTA
+     * saved it.
+     */
     public getWorkspace = async (name: string, isKey = false): Promise<Workspace | undefined> => {
-        if (ApiService.runtimeConfig.apiAddress) {
-            try {
+        let stored: Workspace | undefined;
+        try {
+            if (ApiService.isUserDataOnServer) {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace/${isKey ? "key/" : ""}${name}`;
                 const response = await this.axiosInstance.get<{workspace: Workspace; success: boolean}>(url);
-                if (response?.data?.success) {
-                    const workspace = WorkspaceConfig.upgradeForRuntime(response.data.workspace);
-                    const isValid = ApiService.workspaceValidator(workspace);
-                    if (!isValid) {
-                        console.error("Workspace validation failed:", ApiService.workspaceValidator.errors);
-                        return undefined;
-                    }
-                    return workspace;
-                }
-            } catch (err) {
-                console.error(err);
+                stored = response?.data?.success ? response.data.workspace : undefined;
+            } else if (!isKey) {
+                stored = JSON.parse(localStorage.getItem("savedWorkspaces") ?? "{}")?.[name] || undefined;
             }
-        } else if (!isKey) {
-            try {
-                const existingWorkspaces = JSON.parse(localStorage.getItem("savedWorkspaces") ?? "{}");
-                const storedWorkspace = existingWorkspaces?.[name];
-                if (storedWorkspace) {
-                    const workspace = WorkspaceConfig.upgradeForRuntime(storedWorkspace);
-                    const isValid = ApiService.workspaceValidator(workspace);
-                    if (isValid) {
-                        return workspace;
-                    } else {
-                        console.error("Workspace validation failed:", ApiService.workspaceValidator.errors);
-                    }
-                }
-            } catch (err) {
-                console.error(err);
+            if (!stored) {
+                return undefined;
             }
+            const workspace = WorkspaceConfig.upgradeForRuntime(stored);
+            if (ApiService.workspaceValidator(workspace)) {
+                return workspace;
+            }
+            console.error("Workspace validation failed:", ApiService.workspaceValidator.errors);
+        } catch (err) {
+            console.error(err);
+        }
+        const newerVersion = newerWorkspaceVersion(stored);
+        if (newerVersion !== undefined) {
+            throw new NewerWorkspaceError(newerVersion);
         }
         return undefined;
     };
@@ -662,7 +684,7 @@ export class ApiService {
      */
     public getStoredWorkspace = async (name: string): Promise<Workspace | undefined> => {
         try {
-            if (ApiService.runtimeConfig.apiAddress) {
+            if (ApiService.isUserDataOnServer) {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace/${name}`;
                 const response = await this.axiosInstance.get<{workspace: Workspace; success: boolean}>(url);
                 return response?.data?.success ? response.data.workspace : undefined;
@@ -680,17 +702,18 @@ export class ApiService {
             console.error("Workspace validation failed:", ApiService.workspaceValidator.errors);
             return undefined;
         }
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
+            const body = {workspaceName, workspace};
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace`;
-                const res = await this.axiosInstance.put(url, {workspaceName, workspace});
+                const res = await this.axiosInstance.put(url, body);
                 if (res.data?.workspace?.id) {
                     workspace.id = res.data?.workspace?.id;
                 }
                 return {...workspace, editable: res.data?.workspace?.editable, name: workspaceName};
             } catch (err) {
                 console.error(err);
-                return undefined;
+                throw new WorkspaceWriteError(ApiService.writeFailure(err, "workspace", "save", new Blob([JSON.stringify(body)]).size));
             }
         } else {
             try {
@@ -700,13 +723,38 @@ export class ApiService {
                 return workspace;
             } catch (err) {
                 console.error(err);
-                return undefined;
+                throw new WorkspaceWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
             }
         }
     };
 
+    /**
+     * Returns why the server refused to save or delete a workspace, layout or snippet, for the user.
+     *
+     * @param size - the size of the request, in bytes. A save that is too large says it.
+     */
+    private static writeFailure(err: unknown, item: "workspace" | "layout" | "snippet", action: "save" | "delete", size?: number): string {
+        // Read the response of an axios error. A request that got no response has none.
+        const response = (err as {response?: {status: number; data?: {message?: unknown}}} | undefined)?.response;
+        if (!response) {
+            return "The server could not be reached.";
+        }
+        const status = response.status;
+        if (status === 413) {
+            const megabytes = size === undefined ? "" : ` (${(size / 1024 / 1024).toFixed(1)} MB)`;
+            return `The ${item} is too large for the server${megabytes}.`;
+        }
+        // A server that does not accept changes refuses them with a status of 400 and no message. The
+        // callers do not send changes to it, so this only explains a write that is sent anyway.
+        const message = response.data?.message;
+        if (status === 400 && ApiService.isUserDataReadOnly && !message) {
+            return `The server is in read-only mode, so it cannot ${action} ${item}s.`;
+        }
+        return typeof message === "string" && message ? `The server refused it: ${message}` : `The server refused it (HTTP ${status}).`;
+    }
+
     public getSharedWorkspaceKey = async (workspaceId: string): Promise<string | undefined> => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/share/workspace/${workspaceId}`;
                 const response = await this.axiosInstance.post(url);
@@ -721,14 +769,14 @@ export class ApiService {
     };
 
     public clearWorkspace = async (workspaceName: string) => {
-        if (ApiService.runtimeConfig.apiAddress) {
+        if (ApiService.isUserDataOnServer) {
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace`;
                 const response = await this.axiosInstance.delete(url, {data: {workspaceName}});
                 return response?.data?.success;
             } catch (err) {
                 console.error(err);
-                return false;
+                throw new WorkspaceWriteError(ApiService.writeFailure(err, "workspace", "delete"));
             }
         } else {
             try {

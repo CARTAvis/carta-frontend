@@ -1,5 +1,6 @@
 import {type Mock, rs} from "@rstest/core";
 
+import * as ArrayUtilities from "utilities/array/array" with {rstest: "importActual"};
 import * as CosmologyUtilities from "utilities/cosmology/cosmology" with {rstest: "importActual"};
 
 const {MOCK_UTILITIES, MOCK_APP_STORE} = rs.hoisted(() => ({
@@ -30,6 +31,7 @@ rs.mock("stores", () => ({
 }));
 rs.mock("utilities", () => ({
     ...CosmologyUtilities,
+    ...ArrayUtilities,
     ...MOCK_UTILITIES
 }));
 
@@ -115,6 +117,26 @@ describe("SpectralLineQueryWidgetStore in a workspace", () => {
         MOCK_APP_STORE.widgetsStore.getSpectralWidgetStoreByID.mockReset();
     });
 
+    test("leaves out the height of the result table while the separator is where it starts, and keeps a restored height at least the smallest one", () => {
+        expect(store.toWorkspaceConfig()).not.toHaveProperty("resultTableHeight");
+
+        const config = store.toWorkspaceConfig();
+        store.applyWorkspaceConfig({...config, resultTableHeight: 2});
+        expect(store.resultTableHeight).toBe(SpectralLineQueryWidgetStore.RESULT_TABLE_HEIGHT_MIN);
+
+        // The same height again makes the widget take it again, after the user moved the separator.
+        store.resultTableHeight = 40;
+        store.applyWorkspaceConfig({...config, resultTableHeight: 2});
+        expect([store.resultTableHeight, store.resultTableRestoreCount]).toEqual([SpectralLineQueryWidgetStore.RESULT_TABLE_HEIGHT_MIN, 2]);
+
+        // A height that is not valid, or none, gives the height that the table starts with.
+        store.applyWorkspaceConfig({...config, resultTableHeight: Number.NaN});
+        expect(store.resultTableHeight).toBeUndefined();
+        store.resultTableHeight = 40;
+        store.applyWorkspaceConfig(config);
+        expect(store.resultTableHeight).toBeUndefined();
+    });
+
     test("saves the query settings and the spectral profiler by its widget ID, and applies them again", () => {
         MOCK_APP_STORE.widgetsStore.spectralProfilerList = ["spectral-profiler-1"] as never;
         MOCK_APP_STORE.widgetsStore.getSpectralWidgetStoreByID.mockImplementation(((id: string) => (id === "spectral-profiler-1" ? {widgetId: "profiler-a"} : undefined)) as never);
@@ -125,6 +147,7 @@ describe("SpectralLineQueryWidgetStore in a workspace", () => {
         store.setIntensityLimitValue(-3);
         store.setRedshiftType(RedshiftType.Z);
         store.setRedshiftInput(0.1);
+        store.resultTableHeight = 35.5;
 
         const config = store.toWorkspaceConfig();
 
@@ -138,12 +161,14 @@ describe("SpectralLineQueryWidgetStore in a workspace", () => {
             redshiftType: RedshiftType.Z,
             redshift: 0.1,
             spectralProfilerId: "profiler-a",
-            headerTableColumnWidths: [150, 70, 300]
+            headerTableColumnWidths: [150, 70, 300],
+            resultTableHeight: 35.5
         });
 
         const restored = new SpectralLineQueryWidgetStore();
         expect(restored.applyWorkspaceConfig(JSON.parse(JSON.stringify(config)))).toEqual([]);
         expect(restored.toWorkspaceConfig()).toEqual(config);
+        expect(restored.resultTableRestoreCount).toBe(1);
         expect(restored.selectedSpectralProfilerID).toBe("spectral-profiler-1");
         restored.dispose();
     });
@@ -227,7 +252,7 @@ describe("SpectralLineQueryWidgetStore in a workspace", () => {
                 },
                 filtered: true,
                 sort: {columnName: SpectralLineHeaders.Species, sortingType: CARTA.SortingType.Descending},
-                selectedRows: [2]
+                selectedRowRanges: [[2, 2]]
             });
 
             // The form shows other settings than the query of the result. The restore queries with the saved query.
