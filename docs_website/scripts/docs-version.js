@@ -26,6 +26,10 @@ if (version === "next") {
     console.error('Error: "next" is reserved for the development version.');
     process.exit(1);
 }
+if (version === "public" || version === "." || version === ".." || path.basename(version) !== version) {
+    console.error(`Error: Invalid docs version "${version}".`);
+    process.exit(1);
+}
 
 const versionsFile = path.join(DOCS_WEBSITE_DIR, "versions.json");
 const versions = JSON.parse(fs.readFileSync(versionsFile, "utf8"));
