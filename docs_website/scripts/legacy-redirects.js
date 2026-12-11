@@ -1,15 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const legacyRoutesFile = new URL("./legacy-routes.txt", import.meta.url);
-const legacySymbolKinds = ["class", "interface", "enum", "function"];
-const apiSymbolDirectories = ["classes", "interfaces", "enumerations"];
-
 function redirectPage(base, destination, siteOrigin = "") {
-    const [route, fragment] = destination.split("#");
-    const url = `${base.replace(/\/?$/, "/")}${route}`;
+    const url = `${base.replace(/\/?$/, "/")}${destination}`;
     const canonical = siteOrigin ? new URL(url, siteOrigin).href : url;
-    const hash = fragment ? `#${fragment}` : "";
 
     // GitHub Pages serves static files, so keep a refresh for clients without JavaScript.
     return `<!doctype html>
@@ -18,152 +12,72 @@ function redirectPage(base, destination, siteOrigin = "") {
 <meta charset="utf-8">
 <title>Documentation moved</title>
 <link rel="canonical" href="${canonical}">
-<script>location.replace(${JSON.stringify(url)} + location.search + (${JSON.stringify(hash)} || location.hash));</script>
-<noscript><meta http-equiv="refresh" content="0; url=${url}${hash}"></noscript>
+<script>location.replace(${JSON.stringify(url)} + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=${url}"></noscript>
 </head>
-<body><a href="${url}${hash}">Continue to the documentation</a></body>
+<body><a href="${url}">Continue to the documentation</a></body>
 </html>
 `;
 }
 
-function collectModuleAnchors(markdown) {
-    const anchors = new Map();
-    const counts = new Map();
-    const used = new Set();
-    let fence = null;
+export function writeLegacyRedirects(outDir, base, siteOrigin = "") {
+    const redirects = new Map();
 
-    for (const line of markdown.split(/\r?\n/)) {
-        const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
-        if (fenceMatch) {
-            const marker = fenceMatch[1];
-            if (!fence) {
-                fence = marker;
-            } else if (marker[0] === fence[0] && marker.length >= fence.length) {
-                fence = null;
+    // Default version category pages (e.g. docs/category/code-snippet-tutorial -> docs/code-snippet-tutorial/).
+    const defaultDocsDir = path.join(outDir, "docs");
+    if (fs.existsSync(defaultDocsDir)) {
+        for (const entry of fs.readdirSync(defaultDocsDir, {withFileTypes: true})) {
+            if (entry.isDirectory() && fs.existsSync(path.join(defaultDocsDir, entry.name, "index.html"))) {
+                redirects.set(`docs/category/${entry.name}`, `docs/${entry.name}/`);
             }
+        }
+    }
+
+    // Non-default version docs/category/api roots (e.g. docs/5.1.0/..., api/5.1.0 -> 5.1.0/api/).
+    for (const entry of fs.readdirSync(outDir, {withFileTypes: true})) {
+        const version = entry.name;
+        if (!entry.isDirectory() || !/^(?:next|\d+\.\d+\.\d+(?:[-+].+)?)$/.test(version)) {
             continue;
         }
-        if (fence) {
-            continue;
-        }
 
-        const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
-        if (!headingMatch) {
-            continue;
-        }
-
-        const level = headingMatch[1].length;
-        const headingText = headingMatch[2]
-            .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-            .replace(/`([^`]*)`/g, "$1")
-            .replace(/\\([\\`*_{}[\]()#+\-.!])/g, "$1")
-            .trim();
-
-        const baseSlug = headingText
-            .toLowerCase()
-            .replace(/[^\p{L}\p{N}_ -]/gu, "")
-            .replace(/ /g, "-");
-
-        let id = baseSlug;
-        let count = counts.get(baseSlug) ?? 0;
-        while (used.has(id)) {
-            count += 1;
-            id = `${baseSlug}-${count}`;
-        }
-        counts.set(baseSlug, count);
-        used.add(id);
-
-        if (level === 3) {
-            const symbolMatch = headingText.match(/^([\w$]+)(?:\(\))?$/);
-            if (symbolMatch) {
-                const key = symbolMatch[1].toLowerCase();
-                if (!anchors.has(key)) {
-                    anchors.set(key, id);
+        const versionDocsDir = path.join(outDir, version, "docs");
+        if (fs.existsSync(versionDocsDir)) {
+            redirects.set(`docs/${version}`, `${version}/docs/`);
+            for (const file of fs.readdirSync(versionDocsDir, {recursive: true})) {
+                if (!file.endsWith(".html") || file === "index.html") {
+                    continue;
+                }
+                const rel = file.split(path.sep).join("/");
+                if (rel.endsWith("/index.html")) {
+                    const dir = rel.slice(0, -"/index.html".length);
+                    redirects.set(`docs/${version}/category/${dir}`, `${version}/docs/${dir}/`);
+                    redirects.set(`docs/${version}/${dir}`, `${version}/docs/${dir}/`);
+                } else {
+                    const subpath = rel.slice(0, -".html".length);
+                    redirects.set(`docs/${version}/${subpath}`, `${version}/docs/${subpath}`);
                 }
             }
         }
-    }
-    return anchors;
-}
 
-export function writeLegacyRedirects(outDir, base, siteOrigin = "") {
-    const routes = new Map();
-    for (const file of fs.readdirSync(outDir, {recursive: true})) {
-        if (file.endsWith(".html")) {
-            const route = file
-                .split(path.sep)
-                .join("/")
-                .replace(/(^|\/)index\.html$/, "$1")
-                .replace(/\.html$/, "");
-            routes.set(route.replace(/\/$/, "").toLowerCase(), route);
+        if (fs.existsSync(path.join(outDir, version, "api", "index.html"))) {
+            redirects.set(`api/${version}`, `${version}/api/`);
         }
     }
-    const findRoute = route => routes.get(route.toLowerCase());
 
-    const headings = new Map();
-    function findSymbol(moduleRoute, symbol) {
-        const resolvedModule = findRoute(moduleRoute);
-        for (const directory of apiSymbolDirectories) {
-            const route = findRoute(`${resolvedModule.replace(/\/$/, "")}/${directory}/${symbol}`);
-            if (route) {
-                return route;
-            }
-        }
-
-        // Functions and other inline exports now share the module's overview page.
-        if (!headings.has(resolvedModule)) {
-            const markdown = fs.readFileSync(path.join(outDir, resolvedModule, "index.md"), "utf8");
-            headings.set(resolvedModule, collectModuleAnchors(markdown));
-        }
-        const anchor = headings.get(resolvedModule).get(symbol.toLowerCase());
-        return anchor ? `${resolvedModule}#${anchor}` : resolvedModule;
-    }
-
-    function findDestination(legacyRoute) {
-        const [section, ...parts] = legacyRoute.split("/");
-        let root = section;
-        if (/^(?:next|\d+\.\d+\.\d+(?:[-+].+)?)$/.test(parts[0] ?? "")) {
-            const version = parts.shift();
-            const versionedRoot = `${version}/${section}`;
-            if (findRoute(versionedRoot)) {
-                root = versionedRoot;
-            }
-        }
-        if (section === "docs" && parts[0] === "category") {
-            parts.shift();
-        }
-
-        if (section === "api" && legacySymbolKinds.includes(parts.at(-2))) {
-            const moduleRoute = [root, ...parts.slice(0, -2)].join("/");
-            if (findRoute(moduleRoute)) {
-                return findSymbol(moduleRoute, parts.at(-1));
-            }
-        }
-        return findRoute([root, ...parts].join("/")) ?? findRoute(root);
-    }
-
-    const aliases = new Map();
-    const legacyRoutes = fs.readFileSync(legacyRoutesFile, "utf8").split(/\r?\n/);
-    for (const route of legacyRoutes) {
-        if (!route || route.startsWith("#") || findRoute(route)?.replace(/\/$/, "") === route) {
-            continue;
-        }
-        const destination = findDestination(route);
-        if (!destination) {
-            throw new Error(`[legacy-redirects] Unresolved legacy route: ${route}`);
-        }
-        const file = path.join(outDir, route);
+    const writtenDirs = [];
+    for (const [legacyRoute, destination] of redirects) {
+        const file = path.join(outDir, legacyRoute);
         const html = redirectPage(base, destination, siteOrigin);
         fs.mkdirSync(path.dirname(file), {recursive: true});
         fs.writeFileSync(`${file}.html`, html, {flag: "wx"});
-        aliases.set(file, html);
+        writtenDirs.push([file, html]);
     }
 
-    // Version roots can be requested as either files or directories on static hosts.
-    for (const [file, html] of aliases) {
+    // Version and category roots can be requested with a trailing slash on static hosts.
+    for (const [file, html] of writtenDirs) {
         if (fs.statSync(file, {throwIfNoEntry: false})?.isDirectory()) {
             fs.writeFileSync(path.join(file, "index.html"), html, {flag: "wx"});
         }
     }
-    console.log(`[legacy-redirects] Wrote ${aliases.size} legacy docs and API redirects.`);
+    console.log(`[legacy-redirects] Wrote ${redirects.size} legacy docs redirects.`);
 }

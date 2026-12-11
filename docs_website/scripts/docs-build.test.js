@@ -18,67 +18,40 @@ function readPage(route) {
     return fs.readFileSync(file, "utf8");
 }
 
-test("legacy tutorial and API links redirect to the corresponding pages", () => {
+test("legacy docs and version root links redirect to the corresponding pages", () => {
     const examples = [
         ["docs/category/code-snippet-tutorial", "docs/code-snippet-tutorial/"],
+        ["docs/category/contributing", "docs/contributing/"],
+        ["docs/5.1.0/", "5.1.0/docs/"],
+        ["docs/5.1.0/category/code-snippet-tutorial", "5.1.0/docs/code-snippet-tutorial/"],
         ["docs/5.1.0/code-snippet-tutorial/quick-start", "5.1.0/docs/code-snippet-tutorial/quick-start"],
+        ["docs/next/", "next/docs/"],
         ["docs/next/contributing/developer-tips", "next/docs/contributing/developer-tips"],
-        ["api/5.1.0/", "5.1.0/api/"],
-        ["api/next/stores/class/AppStore", "next/api/stores/classes/AppStore"],
-        ["api/stores/class/AppStore", "api/stores/classes/AppStore"],
-        ["api/utilities/function/add2D", "api/utilities/#add2d"],
-        ["api/utilities/function/histogram", "api/utilities/#histogram-1"],
-        ["api/5.1.0/utilities/function/histogram", "5.1.0/api/utilities/#histogram-1"],
-        ["api/next/utilities/function/histogram", "next/api/utilities/#histogram-2"]
+        ["api/5.1.0", "5.1.0/api/"],
+        ["api/next", "next/api/"]
     ];
     for (const [legacy, destination] of examples) {
-        assert.equal(readPage(legacy).match(refresh)?.[1], `/carta-frontend/${destination}`);
+        const redirect = readPage(legacy).match(refresh)?.[1];
+        assert.equal(redirect, `/carta-frontend/${destination}`);
+        const target = new URL(redirect, site).href;
+        assert.ok(target.startsWith(site), `Redirect leaves the documentation site: ${legacy}`);
+        const targetHtml = readPage(target.slice(site.length));
+        assert.doesNotMatch(targetHtml, refresh, `Unexpected redirect chain for ${legacy}`);
     }
 
-    const redirectHtml = readPage("api/stores/class/AppStore");
-    assert.match(redirectHtml, /<link rel="canonical" href="https:\/\/cartavis\.org\/carta-frontend\/api\/stores\/classes\/AppStore">/);
+    const redirectHtml = readPage("docs/category/code-snippet-tutorial");
+    assert.match(redirectHtml, /<link rel="canonical" href="https:\/\/cartavis\.org\/carta-frontend\/docs\/code-snippet-tutorial\/">/);
     const script = redirectHtml.match(/<script>(.*?)<\/script>/)[1];
     let replaced;
     const location = {
         search: "?from=bookmark",
-        hash: "#openfile",
+        hash: "#quick-start",
         replace(url) {
             replaced = url;
         }
     };
     runInNewContext(script, {location});
-    assert.equal(replaced, "/carta-frontend/api/stores/classes/AppStore?from=bookmark#openfile");
-});
-
-test("every published legacy URL resolves to a built page", () => {
-    const routes = fs.readFileSync(new URL("./legacy-routes.txt", import.meta.url), "utf8").split(/\r?\n/);
-    const bundleCache = new Map();
-    for (const route of routes) {
-        if (!route || route.startsWith("#")) {
-            continue;
-        }
-        const redirect = readPage(route).match(refresh)?.[1];
-        if (redirect) {
-            const target = new URL(redirect, site).href;
-            assert.ok(target.startsWith(site), `Redirect leaves the documentation site: ${route}`);
-            const [targetRoute, fragment] = target.slice(site.length).split("#");
-            const targetHtml = readPage(targetRoute);
-            assert.doesNotMatch(targetHtml, refresh, `Unexpected redirect chain for ${route}`);
-            if (fragment) {
-                const escapedFragment = fragment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                const preload = targetHtml.match(/<link rel="preload" href="\/carta-frontend\/(static\/js\/async\/route-[^"]+\.js)" as="script">/);
-                if (preload) {
-                    const chunkPath = preload[1];
-                    if (!bundleCache.has(chunkPath)) {
-                        bundleCache.set(chunkPath, fs.readFileSync(path.join(buildDir, chunkPath), "utf8"));
-                    }
-                    assert.match(bundleCache.get(chunkPath), new RegExp(`\\.h3,\\{id:"${escapedFragment}"`), `Missing API anchor #${fragment} for ${route}`);
-                } else {
-                    assert.match(targetHtml, new RegExp(`id="${escapedFragment}"`), `Missing anchor #${fragment} for ${route}`);
-                }
-            }
-        }
-    }
+    assert.equal(replaced, "/carta-frontend/docs/code-snippet-tutorial/?from=bookmark#quick-start");
 });
 
 test("the sitemap lists absolute URLs on the deployed documentation site", () => {
