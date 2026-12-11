@@ -22,7 +22,8 @@ export interface RuntimeConfig {
     logoutAddress?: string;
     /**
      * Whether the server stores preferences, layouts, snippets and workspaces, and whether it accepts changes to them. The
-     * backend and the controller always report it with `apiAddress`.
+     * backend and the controller always report it with `apiAddress`. A config written by hand for an earlier version may
+     * have `apiAddress` without it. Such a server stores user data and accepts changes, as before this field existed.
      */
     database?: "none" | "readOnly" | "readWrite";
 }
@@ -39,15 +40,18 @@ export class ApiService {
 
     public static runtimeConfig: RuntimeConfig = {};
 
-    /** Whether user data goes to the server. Otherwise the frontend keeps it in the browser's local storage. A missing or unknown `database` counts as none. */
+    /**
+     * Whether user data goes to the server. Otherwise the frontend keeps it in the browser's local storage. A missing
+     * `database` counts as readWrite when there is an `apiAddress`. An unknown `database` counts as none.
+     */
     public static get isUserDataOnServer(): boolean {
         const database = ApiService.runtimeConfig.database;
-        return !!ApiService.runtimeConfig.apiAddress && (database === "readOnly" || database === "readWrite");
+        return !!ApiService.runtimeConfig.apiAddress && (database === undefined || database === "readOnly" || database === "readWrite");
     }
 
     /** Whether the server stores user data but does not accept changes to it. The browser's local storage always accepts them. */
     public static get isUserDataReadOnly(): boolean {
-        return ApiService.isUserDataOnServer && ApiService.runtimeConfig.database !== "readWrite";
+        return ApiService.isUserDataOnServer && ApiService.runtimeConfig.database === "readOnly";
     }
 
     public static setRuntimeConfig(data: any) {

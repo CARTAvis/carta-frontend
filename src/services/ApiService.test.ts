@@ -60,7 +60,8 @@ describe("ApiService.isUserDataOnServer and isUserDataReadOnly", () => {
 
     test.each([
         [{}, false, false],
-        [{apiAddress: "/api"}, false, false],
+        // A config written by hand for an earlier version has no database. Its server stores user data, as before.
+        [{apiAddress: "/api"}, true, false],
         [{apiAddress: "/api", database: "none"}, false, false],
         [{apiAddress: "/api", database: "readOnly"}, true, true],
         [{apiAddress: "/api", database: "readWrite"}, true, false],
