@@ -137,7 +137,8 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: CARTAvis/carta-python
-          ref: dev
+          # The workspace stack changes the viewer grid API. Change this back to dev before the stack is merged.
+          ref: zhenkai/3035_workspace_09
           path: carta-python
 
       - name: Copy carta-python checkout into build container
