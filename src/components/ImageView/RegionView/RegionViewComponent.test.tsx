@@ -30,6 +30,9 @@ rs.mock("stores", () => ({
     }
 }));
 
+import {CARTA} from "carta-protobuf";
+import {runInAction} from "mobx";
+
 import {RegionMode} from "enums";
 
 import {RegionComponents, RegionViewComponent} from "./RegionViewComponent";
@@ -75,13 +78,61 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
             current: {
                 getPosition: () => ({x: 0, y: 0}),
                 scaleX: () => 1,
-                scaleY: () => 1
+                scaleY: () => 1,
+                scale: rs.fn(),
+                position: rs.fn()
             }
         };
     });
 
     afterEach(() => {
         component.componentWillUnmount();
+        rs.useRealTimers();
+    });
+
+    test("starts annulus annotation creation at the clicked position", () => {
+        const center = {x: 42, y: 73};
+        rs.spyOn(component as any, "getCursorPosImageSpace").mockReturnValue(center);
+        const region = {beginCreating: rs.fn()};
+        const addAnnAnnulusRegion = rs.fn(() => region);
+        const frame = (component as any).frame;
+        frame.regionSet.newRegionType = CARTA.RegionType.ANNANNULUS;
+        frame.regionSet.addAnnAnnulusRegion = addAnnAnnulusRegion;
+        (component as any).regionCreationStart({offsetX: 100, offsetY: 100});
+        expect(addAnnAnnulusRegion).toHaveBeenCalledWith(center, 0, 0, 0, 0, true);
+        expect(region.beginCreating).toHaveBeenCalled();
+    });
+
+    test.each([CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS])("creates annulus %s radii using independent axis zoom", regionType => {
+        rs.useFakeTimers();
+        const frame = (component as any).frame;
+        runInAction(() => {
+            frame.effectiveZoomLevel = {x: 2, y: 4};
+            frame.regionSet.mode = RegionMode.CREATING;
+            frame.regionSet.newRegionType = regionType;
+        });
+        expect((component as any).stageRef.current.scale).toHaveBeenCalledWith({x: 2, y: 4});
+        frame.regionSet.selectSingleRegion = rs.fn();
+        frame.regionSet.setMode = rs.fn();
+        const region = {
+            regionType,
+            controlPoints: [
+                {x: 0, y: 0},
+                {x: 0, y: 0},
+                {x: 0, y: 0}
+            ],
+            size: {x: 0, y: 0},
+            isValid: true,
+            setSize: rs.fn(function (size) {
+                this.size = size;
+            }),
+            endCreating: rs.fn()
+        };
+        component.creatingRegion = region as any;
+        (component as any).regionCreationEnd();
+        expect(region.setSize).toHaveBeenCalledWith({x: 1.25, y: 2.5});
+        expect(region.endCreating).toHaveBeenCalled();
+        rs.runOnlyPendingTimers();
     });
 
     test("shift+drag box selection suppresses subsequent stage click to prevent clearSelection", () => {

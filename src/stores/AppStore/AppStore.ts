@@ -76,7 +76,18 @@ import {
     TimeSeriesStore,
     WidgetsStore
 } from "stores";
-import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, getWorkspaceAnnotationStyles, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
+import {
+    type CompassAnnotationStore,
+    CURSOR_REGION_ID,
+    type FrameInfo,
+    FrameStore,
+    getWorkspaceAnnotationStyles,
+    isWorkspaceRegion,
+    type PointAnnotationStore,
+    type RegionStore,
+    type RulerAnnotationStore,
+    type TextAnnotationStore
+} from "stores/Frame";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {
     CatalogAxisEligibility,
@@ -1436,6 +1447,9 @@ export class AppStore {
                 this.fileBrowserStore.setImportingRegions(false);
                 this.fileBrowserStore.resetLoadingStates();
                 this.fileBrowserStore.hideFileBrowser();
+                if (ack.message) {
+                    AppToaster.show(WarningToast(ack.message));
+                }
             }
         } catch (err) {
             console.error(err);
@@ -1520,8 +1534,11 @@ export class AppStore {
         }
 
         try {
-            yield this.backendService.exportRegion(directory, file, fileType, coordType, frame.frameInfo.fileId, regionStyles, shouldOverwrite);
+            const ack: CARTA.ExportRegionAck.$Properties = yield this.backendService.exportRegion(directory, file, fileType, coordType, frame.frameInfo.fileId, regionStyles, shouldOverwrite);
             AppToaster.show(SuccessToast("saved", `Exported regions for ${frame.filename} using ${coordType === CARTA.CoordinateType.WORLD ? "world" : "pixel"} coordinates`));
+            if (ack?.message) {
+                AppToaster.show(WarningToast(ack.message));
+            }
             this.fileBrowserStore.hideFileBrowser();
         } catch (err) {
             throw err;
@@ -3070,8 +3087,7 @@ export class AppStore {
                 };
                 workspaceFile.regionsSet.regions = [];
                 for (const region of frame.regionSet.regions) {
-                    // Skip cursor region
-                    if (region.regionId === CURSOR_REGION_ID) {
+                    if (!isWorkspaceRegion(region)) {
                         continue;
                     }
                     workspaceFile.regionsSet.regions.push({

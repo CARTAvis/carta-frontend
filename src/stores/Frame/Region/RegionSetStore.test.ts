@@ -1,4 +1,5 @@
 import {type MockInstance, rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import type {Point2D} from "models";
 
@@ -111,6 +112,31 @@ describe("RegionSetStore multi-selection behavior", () => {
 
     afterEach(() => {
         consoleLogSpy.mockRestore();
+    });
+
+    test("matching and unmatching mirrored images preserves annulus geometry", () => {
+        const transformPoint = rs.mocked(AST.transformPoint);
+        transformPoint.mockImplementation((_mapping, x, y) => ({x: 40 - x, y}));
+        try {
+            const source = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
+            const annulus = source.addAnnulusRegion({x: 20, y: 20}, 7, 3, 3.5, 1.5, true);
+            annulus.setRotation(30, true);
+            annulus.setRegionId(1);
+            const target = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
+            target.migrateRegionsFromExistingSet(source, {} as any, true);
+            const migrated = target.regions.find(region => region.regionType === CARTA.RegionType.ANNULUS)!;
+            expect(migrated.rotation % 180).toBeCloseTo(150);
+            expect(migrated.size.x).toBeCloseTo(3);
+            expect(migrated.size.y).toBeCloseTo(7);
+            expect(migrated.innerSize.x).toBeCloseTo(1.5);
+            expect(migrated.innerSize.y).toBeCloseTo(3.5);
+
+            const restored = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
+            restored.migrateRegionsFromExistingSet(target, {} as any);
+            expect(restored.regions.find(region => region.regionType === CARTA.RegionType.ANNULUS)!.rotation % 180).toBeCloseTo(30);
+        } finally {
+            transformPoint.mockReset();
+        }
     });
 
     test("selectSingleRegion replaces the selected id set and focus", () => {
@@ -374,5 +400,58 @@ describe("RegionSetStore multi-selection behavior", () => {
 
         expect(first.isLocked).toBe(true);
         expect(second.isLocked).toBe(false);
+    });
+
+    test("addAnnulusRegion creates an annulus region with outer and inner radii", () => {
+        const {regionSet} = MakeRegionSet();
+        const annulus = regionSet.addAnnulusRegion({x: 50, y: 50}, 20, 10, 10, 5, true);
+        expect(annulus.regionType).toBe(CARTA.RegionType.ANNULUS);
+        expect(annulus.center).toEqual({x: 50, y: 50});
+        expect(annulus.size).toEqual({x: 10, y: 20});
+        expect(annulus.innerSize).toEqual({x: 5, y: 10});
+    });
+
+    test.each([
+        ["addAnnulusRegion", [20, 10, 0, 5], "Annulus axes must be positive numbers"],
+        ["addAnnulusRegion", [20, -10, 10, 5], "Annulus axes must be positive numbers"],
+        ["addAnnulusRegion", [20, 10, NaN, 5], "Annulus axes must be positive numbers"],
+        ["addAnnulusRegion", [20, 10, 20, 10], "Annulus inner axes must be smaller than its outer axes"],
+        ["addAnnulusRegion", [20, 10, 10, 8], "Annulus inner axes must have the same ratio as its outer axes"],
+        ["addAnnAnnulusRegion", [20, 10, 25, 12.5], "Annulus inner axes must be smaller than its outer axes"]
+    ] as const)("%s refuses invalid axes %j with an error and adds no region", (method, [outerMajor, outerMinor, innerMajor, innerMinor], message) => {
+        const {regionSet} = MakeRegionSet();
+        const regionCount = regionSet.regions.length;
+
+        expect(() => regionSet[method]({x: 50, y: 50}, outerMajor, outerMinor, innerMajor, innerMinor)).toThrow(message);
+        expect(regionSet.regions.length).toBe(regionCount);
+    });
+
+    // A workspace restores each region through addExistingRegion with its saved control points.
+    test.each([CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS])("addExistingRegion restores type %d with its inner axes, rotation and style", regionType => {
+        const {regionSet} = MakeRegionSet();
+        const points = [
+            {x: 45, y: 45},
+            {x: 12, y: 20},
+            {x: 6, y: 10}
+        ];
+
+        const region = regionSet.addExistingRegion(points, 35, regionType, 7, "saved annulus", "#ff00ff", 3, [4], false);
+
+        expect(region.regionType).toBe(regionType);
+        expect(region.regionId).toBe(7);
+        expect(region.controlPoints).toEqual(points);
+        expect(region.center).toEqual(points[0]);
+        expect(region.size).toEqual(points[1]);
+        expect(region.innerSize).toEqual(points[2]);
+        expect(region.rotation).toBe(35);
+        expect(region).toMatchObject({name: "saved annulus", color: "#ff00ff", lineWidth: 3, dashLength: 4});
+    });
+
+    test.each(["addAnnulusRegion", "addAnnAnnulusRegion"] as const)("%s starts a temporary region with zero axes for drawing", method => {
+        const {regionSet} = MakeRegionSet();
+
+        const draft = regionSet[method]({x: 50, y: 50}, 0, 0, 0, 0, true);
+        expect(regionSet.regions).toContain(draft);
+        expect(draft.size).toEqual({x: 0, y: 0});
     });
 });

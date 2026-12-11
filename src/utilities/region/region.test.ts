@@ -33,6 +33,7 @@ import {
     getPasteShiftDelta,
     getRegionSelectionPoints,
     getRegionSelectionSegments,
+    getTransformedAnnulusProperties,
     getTransformedRegionProperties,
     offsetPointsToAvoidCollision,
     PASTE_OFFSET
@@ -67,6 +68,93 @@ beforeEach(() => {
 });
 
 describe("region transform utilities", () => {
+    test.each([
+        {x: 3, y: 7},
+        {x: 7, y: 3},
+        {x: 5, y: 5}
+    ])("annulus mappings preserve directed PA for axes %j", size => {
+        for (const regionType of [CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS]) {
+            for (const rotation of [0, 30, 90, 120, 210, 270, 300]) {
+                const region = MakeRegion({regionType, center: {x: 20, y: 20}, size, innerSize: {x: size.x / 2, y: size.y / 2}, rotation});
+                MockedTransformPoint.mockImplementation((_mapping, point) => ({...point}));
+                expect(getTransformedRegionProperties(region, {} as any).rotation).toBeCloseTo(rotation);
+                MockedTransformPoint.mockImplementation((_mapping, point) => ({x: 40 - point.x, y: point.y}));
+                const reflected = getTransformedRegionProperties(region, {} as any);
+                expect(reflected.rotation).toBeCloseTo((360 - rotation) % 360);
+            }
+        }
+    });
+
+    test("annulus properties preserve reflected axes and their shared inner ratio", () => {
+        MockedTransformPoint.mockImplementation((_mapping, point) => ({x: 40 - point.x, y: point.y}));
+        const result = getTransformedRegionProperties(MakeRegion({regionType: CARTA.RegionType.ANNULUS, center: {x: 20, y: 20}, size: {x: 3, y: 7}, innerSize: {x: 1.5, y: 3.5}, rotation: 30}), {} as any);
+        expect(result.controlPoints[0]).toEqual({x: 20, y: 20});
+        expect(result.controlPoints[1].x).toBeCloseTo(3);
+        expect(result.controlPoints[1].y).toBeCloseTo(7);
+        expect(result.controlPoints[2].x).toBeCloseTo(1.5);
+        expect(result.controlPoints[2].y).toBeCloseTo(3.5);
+        expect(result.rotation % 180).toBeCloseTo(150);
+    });
+
+    test("annulus mappings retain a very thin ellipse and reject a collapsed mapping", () => {
+        const region = MakeRegion({regionType: CARTA.RegionType.ANNULUS, size: {x: 1e-9, y: 7}, innerSize: {x: 5e-10, y: 3.5}});
+        const mapping = {} as any;
+        MockedTransformPoint.mockImplementation((_mapping, point) => ({...point}));
+        const result = getTransformedAnnulusProperties(region, mapping);
+        expect(result.controlPoints[1]).toEqual(region.size);
+        expect(result.controlPoints[2]).toEqual(region.innerSize);
+
+        MockedTransformPoint.mockImplementation((_mapping, point) => ({x: point.x, y: 0}));
+        expect(getTransformedAnnulusProperties(region, mapping)).toBeNull();
+    });
+
+    test("annulus mappings reject negative outer and inner sizes", () => {
+        const region = MakeRegion({regionType: CARTA.RegionType.ANNULUS, center: {x: 20, y: 20}, size: {x: -6, y: -4}, innerSize: {x: -3, y: -2}});
+        MockedTransformPoint.mockImplementation((_mapping, point) => ({...point}));
+        expect(getTransformedAnnulusProperties(region, {} as any)).toBeNull();
+    });
+
+    // Sheared and reflected linear maps: the mapped outer and inner ellipses must pass through the mapped edge points.
+    test.each([
+        ["shear with unequal scales", [2, 0.6, -0.3, 0.5]],
+        ["reflection with unequal scales", [-1.5, 0.4, 0.2, 0.8]]
+    ])("annulus mappings keep every mapped edge point on the result for a %s", (_name, [a, b, c, d]) => {
+        const map = (point: {x: number; y: number}) => ({x: 5 + a * point.x + b * point.y, y: -3 + c * point.x + d * point.y});
+        const pointOnEllipse = (center, size, rotation: number, t: number) => {
+            const radians = (rotation * Math.PI) / 180;
+            const first = {x: -Math.sin(radians), y: Math.cos(radians)};
+            const second = {x: Math.cos(radians), y: Math.sin(radians)};
+            return {
+                x: center.x + size.x * Math.cos(t) * first.x + size.y * Math.sin(t) * second.x,
+                y: center.y + size.x * Math.cos(t) * first.y + size.y * Math.sin(t) * second.y
+            };
+        };
+        const ellipseLevel = (point, center, size, rotation: number) => {
+            const radians = (rotation * Math.PI) / 180;
+            const delta = {x: point.x - center.x, y: point.y - center.y};
+            const alongFirst = -Math.sin(radians) * delta.x + Math.cos(radians) * delta.y;
+            const alongSecond = Math.cos(radians) * delta.x + Math.sin(radians) * delta.y;
+            return (alongFirst / size.x) ** 2 + (alongSecond / size.y) ** 2;
+        };
+        MockedTransformPoint.mockImplementation((_mapping, point) => map(point));
+
+        for (const regionType of [CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS]) {
+            for (const rotation of [0, 35, 120, 250]) {
+                const region = MakeRegion({regionType, center: {x: 20, y: 30}, size: {x: 3, y: 7}, innerSize: {x: 1.2, y: 2.8}, rotation});
+                const result = getTransformedAnnulusProperties(region, {} as any);
+                const [center, outer, inner] = result.controlPoints;
+                expect(center).toEqual(map(region.center));
+                expect(inner.x / outer.x).toBeCloseTo(0.4, 10);
+                expect(inner.y / outer.y).toBeCloseTo(0.4, 10);
+                for (let step = 0; step < 12; step++) {
+                    const t = (step * Math.PI) / 6;
+                    expect(ellipseLevel(map(pointOnEllipse(region.center, region.size, rotation, t)), center, outer, result.rotation)).toBeCloseTo(1, 8);
+                    expect(ellipseLevel(map(pointOnEllipse(region.center, region.innerSize, rotation, t)), center, inner, result.rotation)).toBeCloseTo(1, 8);
+                }
+            }
+        }
+    });
+
     test("treats ANNCOMPASS as a center-plus-size region when transforming", () => {
         const result = getTransformedRegionProperties(
             {

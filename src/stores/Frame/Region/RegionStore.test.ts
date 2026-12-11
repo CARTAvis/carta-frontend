@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 import type {Point2D} from "models";
 
@@ -28,11 +29,28 @@ rs.mock("models", () => ({
     isValidWcsPoint: rs.fn(() => true)
 }));
 
-import {MIN_EDITED_REGION_DIMENSION, SIMPLE_SHAPE_RIGHT_POINT_INDEX, SIMPLE_SHAPE_ROTATION_POINT_INDEX, SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX, SIMPLE_SHAPE_TOP_POINT_INDEX, SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX} from "utilities";
+import {
+    MIN_EDITED_REGION_DIMENSION,
+    SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX,
+    SIMPLE_SHAPE_RIGHT_POINT_INDEX,
+    SIMPLE_SHAPE_ROTATION_POINT_INDEX,
+    SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX,
+    SIMPLE_SHAPE_TOP_POINT_INDEX,
+    SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX
+} from "utilities";
 
 import {CompassAnnotationStore, getWorkspaceAnnotationStyles} from "../AnnotationStore";
 
-import {CURSOR_REGION_ID, RegionStore} from "./RegionStore";
+import {CURSOR_REGION_ID, isWorkspaceRegion, RegionStore} from "./RegionStore";
+
+test("all default region options can be persisted by the preference schema", () => {
+    const validate = new Ajv({strictTypes: false}).compile(require("carta-schemas/preferences_schema_2.json"));
+    for (const regionType of RegionStore.AVAILABLE_REGION_TYPES.keys()) {
+        expect(validate({version: 2, regionType})).toBe(true);
+    }
+    expect(RegionStore.AVAILABLE_REGION_TYPES.has(CARTA.RegionType.ANNULUS)).toBe(true);
+    expect(validate({version: 2, regionType: CARTA.RegionType.ANNANNULUS})).toBe(false);
+});
 
 const BACKEND_SERVICE = {
     setCursor: rs.fn(),
@@ -56,6 +74,62 @@ const MakeRegion = (regionType: CARTA.RegionType, controlPoints: Array<{x: numbe
     region.beginEditing();
     return region;
 };
+
+test.each([
+    {x: 5, y: 10},
+    {x: 10, y: 5}
+])("annulus rotation handle supports either major axis: %j", size => {
+    const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [{x: 10, y: 10}, size, {x: size.x / 2, y: size.y / 2}]);
+    annulus.selectPoint(SIMPLE_SHAPE_ROTATION_POINT_INDEX);
+    expect(annulus.hasSelectedRotationPoint).toBe(true);
+    annulus.setRotation(210);
+    expect(annulus.rotation).toBe(210);
+    expect(annulus.size).toEqual(size);
+    annulus.setSize({x: size.y, y: size.x});
+    expect(annulus.rotation).toBe(210);
+    expect(annulus.hasSelectedRotationPoint).toBe(true);
+});
+
+test("annulus annotation uses annulus editing and remains an annotation", () => {
+    const center = {x: 42, y: 73};
+    const annulus = MakeRegion(CARTA.RegionType.ANNANNULUS, [center, {x: 0, y: 0}, {x: 0, y: 0}]);
+    expect(RegionStore.AVAILABLE_ANNOTATION_TYPES.get(CARTA.RegionType.ANNANNULUS)).toBe("Annulus");
+    expect(RegionStore.AVAILABLE_REGION_TYPES.has(CARTA.RegionType.ANNANNULUS)).toBe(false);
+    expect(annulus.isAnnotation).toBe(true);
+    expect(annulus.isClosedRegion).toBe(false);
+    annulus.setSize({x: 10, y: 20});
+    annulus.setInnerSize({x: 5, y: 10});
+    expect(annulus.isValid).toBe(true);
+    expect(annulus.center).toEqual(center);
+    expect(annulus.innerSize).toEqual({x: 5, y: 10});
+    annulus.selectPoint(SIMPLE_SHAPE_ROTATION_POINT_INDEX);
+    expect(annulus.hasSelectedRotationPoint).toBe(true);
+    annulus.setRotation(210);
+    expect(annulus.rotation).toBe(210);
+    expect(RegionStore.regionIconString(annulus.regionType)).toBe("annulus");
+    expect(RegionStore.regionTypeString(annulus.regionType)).toBe("Annulus - Ann");
+});
+
+test("sizing a click-created annulus preserves its initial center", () => {
+    const center = {x: 42, y: 73};
+    const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [center, {x: 0, y: 0}, {x: 0, y: 0}]);
+    expect(annulus.isValid).toBe(false);
+    annulus.setSize({x: 10, y: 20});
+    expect(annulus.innerSize).toEqual({x: 5, y: 10});
+    expect(annulus.isValid).toBe(true);
+    expect(annulus.center).toEqual(center);
+    expect(annulus.controlPoints[0]).toEqual(center);
+});
+
+test("imported annulus retains its orientation on rectangular pixels", () => {
+    const axes = [
+        {x: 10, y: 10},
+        {x: 3, y: 6},
+        {x: 1, y: 2}
+    ];
+    expect(MakeRegion(CARTA.RegionType.ANNULUS, axes, {frame: {hasSquarePixels: false}, rotation: 270}).rotation).toBe(270);
+    expect(MakeRegion(CARTA.RegionType.ELLIPSE, axes.slice(0, 2), {frame: {hasSquarePixels: false}, rotation: 270}).rotation).toBe(0);
+});
 
 describe("RegionStore selection and keyboard-edit helpers", () => {
     beforeEach(() => {
@@ -323,6 +397,257 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
 
         compass.moveSelectedPoint(-100, 0);
         expect(compass.length).toBe(MIN_EDITED_REGION_DIMENSION);
+    });
+
+    test("rectangular-pixel annuli reject the hidden rotator and retain the inner handle", () => {
+        const annulus = MakeRegion(
+            CARTA.RegionType.ANNULUS,
+            [
+                {x: 0, y: 0},
+                {x: 10, y: 20},
+                {x: 5, y: 10}
+            ],
+            {frame: {hasSquarePixels: false}}
+        );
+        annulus.selectPoint(8);
+        expect(annulus.selectedPointIndex).toBe(-1);
+        annulus.selectPoint(9);
+        expect(annulus.hasSelectedPoint).toBe(true);
+        expect(annulus.selectablePointCount).toBe(9);
+        expect(annulus.selectablePointIndices).toHaveLength(9);
+        expect(annulus.selectablePointIndices).not.toContain(8);
+        for (let i = 0; i < 10; i++) {
+            annulus.selectNextPoint();
+            expect(annulus.hasSelectedPoint).toBe(true);
+            expect(annulus.selectedPointIndex).not.toBe(8);
+        }
+    });
+
+    test("annulus region inner radius and outer radius keyboard movement", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+
+        expect(annulus.size).toEqual({x: 10, y: 20});
+        expect(annulus.innerSize).toEqual({x: 5, y: 10});
+
+        // Test inner radius handle (index 9) movement
+        annulus.selectPoint(9);
+        annulus.moveSelectedPoint(0, 2); // localDelta.y = 2
+        expect(annulus.innerSize.x).toBe(7);
+        expect(annulus.innerSize.y).toBe(14);
+
+        // Test outer radius corner/side movement
+        annulus.selectPoint(SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX);
+        annulus.moveSelectedPoint(-2, 2);
+        expect(annulus.size.x).toBeGreaterThan(10);
+        expect(annulus.innerSize.x).toBeGreaterThan(0);
+    });
+
+    test("annulus inner axes preserve the outer ellipse shape", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+
+        // Changing the inner x axis keeps the outer ellipse's aspect ratio.
+        annulus.setInnerSize({x: 6, y: 10});
+        expect(annulus.innerSize.x).toBe(6);
+        expect(annulus.innerSize.y).toBe(12);
+
+        // Changing the inner y axis also preserves the shape ratio.
+        annulus.setInnerSize({x: 6, y: 16});
+        expect(annulus.innerSize.y).toBe(16);
+        expect(annulus.innerSize.x).toBe(8);
+    });
+
+    test("annulus geometry uses one inner scale and clamps an explicitly edited axis", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+        annulus.setAnnulusGeometry({x: 2, y: 3}, {x: 20, y: 40}, 0.25);
+        expect(annulus.center).toEqual({x: 2, y: 3});
+        expect(annulus.innerSize).toEqual({x: 5, y: 10});
+        annulus.setInnerSize({x: 100, y: 10}, false, "x");
+        expect(annulus.innerSize.x).toBeCloseTo(19.98);
+        expect(annulus.innerSize.y).toBeCloseTo(39.96);
+        annulus.setInnerSize({x: -100, y: 10}, false, "x");
+        expect(annulus.innerSize.x).toBe(MIN_EDITED_REGION_DIMENSION);
+        expect(annulus.innerSize.y).toBe(MIN_EDITED_REGION_DIMENSION * 2);
+    });
+
+    test("annulus region is invalid when inner axes are not contained by outer axes", () => {
+        const validAnnulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+        expect(validAnnulus.isValid).toBe(true);
+
+        const invalidMajorAxis = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 10, y: 10}
+        ]);
+        expect(invalidMajorAxis.isValid).toBe(false);
+
+        const invalidMinorAxis = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 20}
+        ]);
+        expect(invalidMinorAxis.isValid).toBe(false);
+    });
+
+    test("annulus region is invalid when inner and outer ellipses have different shapes", () => {
+        const mismatchedAnnulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 5}
+        ]);
+        expect(mismatchedAnnulus.isValid).toBe(false);
+    });
+
+    test("ignores perpendicular keyboard movement on the annulus inner-radius handle without updating backend", () => {
+        const annulus = new RegionStore(
+            BACKEND_SERVICE as any,
+            1,
+            MakeFrame(),
+            [
+                {x: 0, y: 0},
+                {x: 10, y: 20},
+                {x: 5, y: 10}
+            ],
+            CARTA.RegionType.ANNULUS,
+            1,
+            0
+        );
+        annulus.selectPoint(SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX);
+        annulus.moveSelectedPoint(2, 0);
+
+        expect(annulus.innerSize).toEqual({x: 5, y: 10});
+        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
+    });
+
+    test("falls back to half-size inner ratio when existing inner size is zero", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 0, y: 10},
+            {x: 0, y: 0}
+        ]);
+        annulus.setSize({x: 10, y: 20});
+
+        expect(annulus.innerSize).toEqual({x: 5, y: 10});
+    });
+
+    test("setControlPoints keeps a scripted annulus valid by fitting its inner axes to the outer ellipse", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+
+        // A different shape keeps the inner semi-major axis and takes the outer shape
+        annulus.setControlPoints([
+            {x: 1, y: 2},
+            {x: 10, y: 20},
+            {x: 5, y: 5}
+        ]);
+        expect(annulus.center).toEqual({x: 1, y: 2});
+        expect(annulus.innerSize).toEqual({x: 2.5, y: 5});
+        expect(annulus.isValid).toBe(true);
+
+        // Inner axes as large as the outer axes are clamped inside them
+        annulus.setControlPoints([
+            {x: 1, y: 2},
+            {x: 10, y: 20},
+            {x: 10, y: 20}
+        ]);
+        expect(annulus.innerSize.x).toBeCloseTo(9.99);
+        expect(annulus.innerSize.y).toBeCloseTo(19.98);
+        expect(annulus.isValid).toBe(true);
+    });
+
+    test("setControlPoints leaves a valid or zero-size annulus as given", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+        annulus.setControlPoints([
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 3, y: 6}
+        ]);
+        expect(annulus.innerSize).toEqual({x: 3, y: 6});
+
+        // A region being drawn starts with zero axes
+        annulus.setControlPoints([
+            {x: 0, y: 0},
+            {x: 0, y: 0},
+            {x: 0, y: 0}
+        ]);
+        expect(annulus.size).toEqual({x: 0, y: 0});
+        expect(annulus.innerSize).toEqual({x: 0, y: 0});
+    });
+
+    test("setControlPoint keeps the annulus inner ratio when the outer size changes, and fits a new inner size", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+
+        annulus.setControlPoint(1, {x: 20, y: 30});
+        expect(annulus.size).toEqual({x: 20, y: 30});
+        expect(annulus.innerSize).toEqual({x: 10, y: 15});
+        expect(annulus.isValid).toBe(true);
+
+        annulus.setControlPoint(2, {x: 10, y: 5});
+        expect(annulus.innerSize.x).toBeCloseTo(20 / 6);
+        expect(annulus.innerSize.y).toBe(5);
+        expect(annulus.isValid).toBe(true);
+
+        annulus.setControlPoint(0, {x: 3, y: 4});
+        expect(annulus.center).toEqual({x: 3, y: 4});
+        expect(annulus.innerSize.x).toBeCloseTo(20 / 6);
+        expect(annulus.innerSize.y).toBe(5);
+    });
+
+    test.each([90, 180, 270])("ignores the rounding residue of a perpendicular key on the annulus inner-radius handle at P.A. %i", rotation => {
+        const annulus = new RegionStore(
+            BACKEND_SERVICE as any,
+            1,
+            MakeFrame(),
+            [
+                {x: 0, y: 0},
+                {x: 0.4, y: 0.8},
+                {x: 0.2, y: 0.4}
+            ],
+            CARTA.RegionType.ANNULUS,
+            1,
+            rotation
+        );
+        annulus.selectPoint(SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX);
+        // The key that runs along the inner axis at this angle rotates to a residue of about 1e-16, not to 0
+        const perpendicularKey = rotation === 180 ? {x: 1, y: 0} : {x: 0, y: 1};
+        annulus.moveSelectedPoint(perpendicularKey.x, perpendicularKey.y);
+
+        expect(annulus.innerSize).toEqual({x: 0.2, y: 0.4});
+        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
+    });
+});
+
+describe("isWorkspaceRegion", () => {
+    test("saves only regions with a backend ID, leaving out the cursor and refused regions", () => {
+        expect(isWorkspaceRegion({regionId: 3})).toBe(true);
+        expect(isWorkspaceRegion({regionId: CURSOR_REGION_ID})).toBe(false);
+        expect(isWorkspaceRegion({regionId: -1})).toBe(false);
     });
 });
 

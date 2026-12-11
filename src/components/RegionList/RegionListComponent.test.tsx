@@ -1,0 +1,179 @@
+import * as React from "react";
+import {rs} from "@rstest/core";
+import {act, render, screen} from "@testing-library/react";
+import {CARTA} from "carta-protobuf";
+import {observable, runInAction} from "mobx";
+
+import {AppStore} from "stores";
+
+import {RegionListComponent} from "./RegionListComponent";
+
+rs.mock("react-window", () => ({
+    List: ({rowComponent: Row}) => <Row index={0} style={{}} />
+}));
+rs.mock("components/Shared", () => ({ResizeDetector: ({children}) => children, getRegionIconOpacity: () => 1}));
+rs.mock("icons/CustomIcons", () => ({CustomIcon: () => null}));
+rs.mock("stores", () => ({AppStore: {Instance: {fileBrowserStore: {isLoadingDialogOpen: false}}}}));
+rs.mock("stores/Frame", () => ({CURSOR_REGION_ID: 0, RegionStore: {regionTypeString: () => "Annulus"}, WCS_PRECISION: 10}));
+rs.mock("utilities", () => ({
+    ...rs.requireActual("utilities/units/units"),
+    clamp: rs.requireActual("utilities/math/math").clamp,
+    length2D: rs.requireActual("utilities/math2d/math2d").length2D,
+    getFormattedWCSPoint: () => ({x: "12:34:56", y: "+10:20:30"})
+}));
+
+test.each([CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS])("shows and tracks the inner axes on the visible annulus row for type %s", async regionType => {
+    const annulus = observable({
+        regionId: 1,
+        regionType,
+        center: {x: 100, y: 200},
+        size: {x: 24.6, y: 40.2},
+        innerSize: {x: 12.3, y: 20.1},
+        rotation: 0,
+        nameString: "Test annulus"
+    });
+    const temporary = {...annulus, regionId: -1, isTemporary: true};
+    const frame = {
+        isValidWcs: false,
+        regionSet: {regions: [temporary, annulus], selectedRegionIds: new Set(), visibleEditableRegionsList: [annulus]}
+    };
+    Object.assign(AppStore.Instance, {activeFrame: frame});
+
+    const widgetRef = React.createRef<RegionListComponent>();
+    await act(async () => {
+        render(<RegionListComponent id="region-list" docked={false} ref={widgetRef} />);
+    });
+    await act(async () => {
+        runInAction(() => {
+            widgetRef.current.width = 700;
+            widgetRef.current.height = 180;
+        });
+    });
+    expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("24.6 / 12.340.2 / 20.1");
+
+    act(() => {
+        runInAction(() => {
+            annulus.innerSize = {x: 6.15, y: 10.05};
+        });
+    });
+    expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("24.6 / 6.240.2 / 10.1");
+});
+
+test("switches the center between world and pixel coordinates on a WCS image", async () => {
+    const overlaySettings = observable({isImgCoordinates: false, global: {}, numbers: {}});
+    const region = {regionId: 1, regionType: CARTA.RegionType.POINT, center: {x: 100, y: 200}, size: {x: 0, y: 0}, rotation: 0};
+    const regionSet = {regions: [region], selectedRegionIds: new Set(), visibleEditableRegionsList: [region]};
+    Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, regionSet}, overlaySettings});
+    await act(async () => {
+        render(<RegionListComponent id="region-list" docked={false} />);
+    });
+
+    expect(screen.getByText("Center")).toBeInTheDocument();
+    expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("12:34:56+10:20:30");
+
+    act(() =>
+        runInAction(() => {
+            overlaySettings.isImgCoordinates = true;
+        })
+    );
+    expect(screen.getByText("Pixel Center")).toBeInTheDocument();
+    expect(screen.getByText("(100.0, 200.0)")).toBeInTheDocument();
+
+    act(() =>
+        runInAction(() => {
+            overlaySettings.isImgCoordinates = false;
+        })
+    );
+    expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("12:34:56+10:20:30");
+});
+
+test("updates the pixel center in IMG mode when a visible region moves", async () => {
+    const overlaySettings = observable({isImgCoordinates: true, global: {}, numbers: {}});
+    const region = observable({regionId: 1, regionType: CARTA.RegionType.POINT, center: {x: 100, y: 200}, size: {x: 0, y: 0}, rotation: 0});
+    const regionSet = {regions: [region], selectedRegionIds: new Set(), visibleEditableRegionsList: [region]};
+    Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, regionSet}, overlaySettings});
+    await act(async () => {
+        render(<RegionListComponent id="region-list" docked={false} />);
+    });
+
+    expect(screen.getByText("(100.0, 200.0)")).toBeInTheDocument();
+
+    act(() => {
+        runInAction(() => {
+            region.center = {x: 150, y: 250};
+        });
+    });
+    expect(screen.getByText("(150.0, 250.0)")).toBeInTheDocument();
+});
+
+async function renderWideRegionList() {
+    const widgetRef = React.createRef<RegionListComponent>();
+    await act(async () => {
+        render(<RegionListComponent id="region-list" docked={false} ref={widgetRef} />);
+    });
+    await act(async () => {
+        runInAction(() => {
+            widgetRef.current.width = 700;
+            widgetRef.current.height = 180;
+        });
+    });
+}
+
+test("shows the world annulus axes with four decimals so outer and inner fit in the Size column", async () => {
+    const overlaySettings = observable({isImgCoordinates: false, global: {}, numbers: {}});
+    const annulus = {
+        regionId: 1,
+        regionType: CARTA.RegionType.ANNULUS,
+        center: {x: 100, y: 200},
+        size: {x: 28.88, y: 41.26},
+        innerSize: {x: 14.44, y: 20.63},
+        wcsSize: {x: 11.553008596, y: 16.5042979943},
+        wcsInnerSize: {x: 5.776504298, y: 8.25214899715},
+        rotation: 0
+    };
+    const regionSet = {regions: [annulus], selectedRegionIds: new Set(), visibleEditableRegionsList: [annulus]};
+    Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, regionSet}, overlaySettings});
+    await renderWideRegionList();
+
+    expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent('11.5530" / 5.7765"16.5043" / 8.2521"');
+});
+
+const ANNULUS_FOR_SIZE_TEST = {
+    regionType: CARTA.RegionType.ANNULUS,
+    size: {x: 10, y: 20},
+    innerSize: {x: 5, y: 10},
+    wcsSize: {x: 4, y: 8},
+    wcsInnerSize: {x: 2, y: 4}
+};
+test.each([
+    ["rectangle", {regionType: CARTA.RegionType.RECTANGLE, size: {x: 10, y: 20}, wcsSize: {x: 4, y: 8}}, '4.0000000000"8.0000000000"', "(10.0, 20.0)"],
+    ["annulus", ANNULUS_FOR_SIZE_TEST, '4.0000" / 2.0000"8.0000" / 4.0000"', "10.0 / 5.020.0 / 10.0"],
+    ["ruler", {regionType: CARTA.RegionType.ANNRULER, size: {x: 3, y: 4}, wcsSize: {x: 6, y: 8}}, '10.0000000000"', "5.0"]
+])("switches the %s Size column between world and pixel sizes with the image coordinate setting", async (_name, shape, worldSize, pixelSize) => {
+    const overlaySettings = observable({isImgCoordinates: false, global: {}, numbers: {}});
+    const region = {regionId: 1, center: {x: 100, y: 200}, rotation: 0, ...shape};
+    const regionSet = {regions: [region], selectedRegionIds: new Set(), visibleEditableRegionsList: [region]};
+    Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, regionSet}, overlaySettings});
+    await renderWideRegionList();
+    const row = () => screen.getByTestId("region-list-table-row-1");
+
+    expect(screen.getByText("Size")).toBeInTheDocument();
+    expect(row()).toHaveTextContent(worldSize);
+
+    act(() =>
+        runInAction(() => {
+            overlaySettings.isImgCoordinates = true;
+        })
+    );
+    expect(screen.getByText("Size (px)")).toBeInTheDocument();
+    expect(row()).toHaveTextContent(pixelSize);
+    expect(row()).not.toHaveTextContent('"');
+
+    act(() =>
+        runInAction(() => {
+            overlaySettings.isImgCoordinates = false;
+        })
+    );
+    expect(screen.getByText("Size")).toBeInTheDocument();
+    expect(row()).toHaveTextContent(worldSize);
+});

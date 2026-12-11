@@ -104,13 +104,15 @@ rs.mock("stores", () => ({
     SnippetStore: {Instance: MockMakeStore()},
     SpatialProfileStore: rs.fn(),
     SpectralProfileStore: rs.fn(),
-    TimeSeriesStore: {Instance: MockMakeStore()},
+    TimeSeriesStore: {Instance: MockMakeStore({isMember: rs.fn(() => false)})},
     WidgetsStore: {Instance: MockMakeStore({removeRegionFromRegionWidgets: rs.fn(), updateRenderConfigSettingsVisibility: rs.fn()})}
 }));
 
 import {CARTA} from "carta-protobuf";
 
+import {AppToaster, SuccessToast, WarningToast} from "components/Shared";
 import {ImageType} from "enums";
+import {BackendService} from "services";
 import {CURSOR_REGION_ID} from "stores/Frame";
 
 import {AppStore} from "./AppStore";
@@ -355,6 +357,40 @@ describe("AppStore region copy-paste", () => {
         expect(pastedRegions[1].setLocked).toHaveBeenCalledWith(false);
     });
 
+    test("copies an annulus with its inner axes and pastes it with only the center moved", () => {
+        const controlPoints = [
+            {x: 10, y: 10},
+            {x: 3, y: 6},
+            {x: 1.5, y: 3}
+        ];
+        const annulus = MakeRegion(4, false, {center: {x: 10, y: 10}, controlPoints, regionType: CARTA.RegionType.ANNULUS, rotation: 35});
+        const pasted: any[] = [];
+        const regionSet = {
+            addExistingRegion: rs.fn((points, rotation, regionType, regionId) => {
+                const region = MakeRegion(regionId, false, {controlPoints: points, regionType, rotation, setLocked: rs.fn()});
+                pasted.push(region);
+                return region;
+            }),
+            focusedRegion: annulus,
+            getTempRegionId: rs.fn(() => -1),
+            regions: [annulus],
+            selectedRegionIds: new Set([annulus.regionId]),
+            selectedRegionsList: [annulus],
+            setSelectionByIds: rs.fn()
+        };
+        setActiveFrame(regionSet);
+
+        expect(appStore.copySelectedRegion()).toBe(true);
+        expect(appStore.regionClipboard?.regions[0].controlPoints).toEqual(controlPoints);
+        expect(appStore.regionClipboard?.regions[0].controlPoints).not.toBe(controlPoints);
+
+        expect(appStore.pasteRegion()).toBe(true);
+        expect(pasted).toHaveLength(1);
+        expect(pasted[0].regionType).toBe(CARTA.RegionType.ANNULUS);
+        expect(pasted[0].rotation).toBe(35);
+        expect(pasted[0].controlPoints).toEqual([{x: 30, y: -10}, controlPoints[1], controlPoints[2]]);
+    });
+
     test("pastes mixed line and point regions using their single-region paste directions", () => {
         const pastedRegions: any[] = [];
         let nextRegionId = -1;
@@ -418,5 +454,113 @@ describe("AppStore region copy-paste", () => {
         ]);
         expect(pastedRegions[1].controlPoints).toEqual([{x: 70, y: 30}]);
         expect(regionSet.setSelectionByIds).toHaveBeenCalledWith([-1, -2], -1);
+    });
+});
+
+describe("AppStore.importRegion", () => {
+    const appStore = AppStore.Instance;
+
+    test("shows a warning toast when import succeeds with ack.message", async () => {
+        const regionSet = {addExistingRegion: rs.fn()};
+        const frame = {
+            frameInfo: {fileId: 1},
+            regionSet,
+            secondarySpatialImages: []
+        };
+        Object.defineProperty(appStore, "imageViewConfigStore", {
+            configurable: true,
+            value: {frames: [frame], visibleFrames: []}
+        });
+        Object.defineProperty(appStore, "widgetsStore", {
+            configurable: true,
+            value: {updateRenderConfigSettingsVisibility: rs.fn()}
+        });
+        Object.defineProperty(appStore, "fileBrowserStore", {
+            configurable: true,
+            value: {
+                setHasReceivedImportRegionAck: rs.fn(),
+                setImportingRegions: rs.fn(),
+                resetLoadingStates: rs.fn(),
+                hideFileBrowser: rs.fn(),
+                updateLoadingState: rs.fn()
+            }
+        });
+        (BackendService.Instance as any).importRegion = rs.fn().mockResolvedValue({
+            success: true,
+            message: "Skipped unsupported region.",
+            regions: {
+                "1": {
+                    controlPoints: [
+                        {x: 5, y: 5},
+                        {x: 3, y: 3},
+                        {x: 1, y: 1}
+                    ],
+                    regionType: CARTA.RegionType.ANNULUS,
+                    rotation: 0
+                }
+            },
+            regionStyles: {}
+        });
+        rs.mocked(AppToaster.show).mockClear();
+        rs.mocked(WarningToast).mockClear();
+
+        await appStore.importRegion("", "test.reg", CARTA.FileType.DS9_REG, frame as any);
+
+        expect(regionSet.addExistingRegion).toHaveBeenCalledTimes(1);
+        expect(WarningToast).toHaveBeenCalledWith("Skipped unsupported region.");
+        expect(AppToaster.show).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("AppStore.exportRegions", () => {
+    const appStore = AppStore.Instance;
+
+    const setupExportMocks = (exportResponse: any) => {
+        const frame = {
+            filename: "test.fits",
+            frameInfo: {fileId: 1},
+            regionSet: {
+                regions: [
+                    {regionId: 0},
+                    {
+                        regionId: 1,
+                        regionType: CARTA.RegionType.ANNULUS,
+                        name: "annulus-1",
+                        color: "#fff",
+                        lineWidth: 1,
+                        dashLength: 0
+                    }
+                ]
+            }
+        };
+        Object.defineProperty(appStore, "fileBrowserStore", {
+            configurable: true,
+            value: {hideFileBrowser: rs.fn()}
+        });
+        (BackendService.Instance as any).exportRegion = rs.fn().mockResolvedValue(exportResponse);
+        rs.mocked(AppToaster.show).mockClear();
+        rs.mocked(SuccessToast).mockClear();
+        rs.mocked(WarningToast).mockClear();
+        return frame;
+    };
+
+    test("shows success and warning toasts when export succeeds with ack.message", async () => {
+        const frame = setupExportMocks({success: true, message: "CRTF only supports circular annuli."});
+
+        await (appStore.exportRegions("", "test.crtf", CARTA.CoordinateType.WORLD, CARTA.FileType.CRTF, [1], false, frame as any) as any);
+
+        expect(SuccessToast).toHaveBeenCalledTimes(1);
+        expect(WarningToast).toHaveBeenCalledWith("CRTF only supports circular annuli.");
+        expect(AppToaster.show).toHaveBeenCalledTimes(2);
+    });
+
+    test("completes without warning when export resolves with undefined", async () => {
+        const frame = setupExportMocks(undefined);
+
+        await (appStore.exportRegions("", "test.crtf", CARTA.CoordinateType.WORLD, CARTA.FileType.CRTF, [1], false, frame as any) as any);
+
+        expect(SuccessToast).toHaveBeenCalledTimes(1);
+        expect(WarningToast).not.toHaveBeenCalled();
+        expect(AppToaster.show).toHaveBeenCalledTimes(1);
     });
 });
