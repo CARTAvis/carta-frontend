@@ -166,6 +166,18 @@ describe("AppStore requests that make moment and PV images", () => {
         expect(momentImage.setSpatialReference).toHaveBeenCalledTimes(matchCount);
     });
 
+    test("record the query of a HiPS image and return it, also when it has the file ID 0", async () => {
+        const hipsImage = {frameInfo: {fileId: 0}} as unknown as FrameStore & {generation?: unknown};
+        rs.spyOn(appStore, "addFrame").mockReturnValue(true);
+        rs.spyOn(appStore, "getFrame").mockImplementation((fileId: number) => (fileId === 0 ? hipsImage : undefined));
+        rs.spyOn(appStore.backendService, "requestRemoteFile").mockResolvedValue({success: true, openFileAck: {fileId: 0}} as CARTA.RemoteFileResponse.$Properties);
+
+        const result = await appStore.loadRemoteFile({hips: "CDS/P/DSS2/red", width: 100, height: 80});
+
+        expect(result).toBe(hipsImage);
+        expect(hipsImage.generation).toEqual({request: {type: "hips", query: {hips: "CDS/P/DSS2/red", width: 100, height: 80}}});
+    });
+
     test("save the folder of an opened image as the last used folder, and not the folder of a generated image", () => {
         const saveFolder = rs.spyOn(appStore.fileBrowserStore, "saveStartingDirectory").mockImplementation(() => {});
         const ack = (fileId: number, name: string) => ({fileId, fileInfo: {name}, fileInfoExtended: {width: 10, height: 10, dimensions: 2, depth: 1, stokes: 1}});

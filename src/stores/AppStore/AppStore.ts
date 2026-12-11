@@ -971,7 +971,9 @@ export class AppStore {
             if (ack.openFileAck && !this.addFrame(ack.openFileAck, "", false, "", true, true, false)) {
                 AppToaster.show({icon: "warning-sign", message: "HiPS data query failed: Load file failed.", intent: "danger", timeout: 3000});
             }
-            const hipsImage = ack.openFileAck?.fileId ? this.getFrame(ack.openFileAck.fileId) : undefined;
+            // The file ID 0 is a valid ID: it is the first image of the session.
+            const fileId = ack.openFileAck?.fileId;
+            const hipsImage = fileId !== undefined && fileId !== null ? this.getFrame(fileId) : undefined;
             if (hipsImage) {
                 const query = {...remoteRequest};
                 delete query.fileId;
@@ -983,7 +985,8 @@ export class AppStore {
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.stokesAnalysisWidgets);
             // Ensure loading finishes before next file is added
             yield this.delay(10);
-            return ack.openFileAck?.fileId && this.getFrame(ack.openFileAck.fileId);
+            // Look the image up again, in case it was closed in the meantime.
+            return hipsImage ? (this.getFrame(hipsImage.frameInfo.fileId) ?? undefined) : undefined;
         } catch (err) {
             this.alertLoadError(`HiPS data query failed: ${err}`, isRestoring);
             throw err;

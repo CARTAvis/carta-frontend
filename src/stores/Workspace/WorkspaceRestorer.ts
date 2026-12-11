@@ -1492,7 +1492,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         let frame: FrameStore | undefined;
         let reason: string | undefined;
         try {
-            frame = (yield* awaitedFlow<FrameStore | undefined | 0>(this.appStore.loadRemoteFile(query))) || undefined;
+            frame = yield* awaitedFlow<FrameStore | undefined>(this.appStore.loadRemoteFile(query));
         } catch (err) {
             console.error(err);
             reason = reasonOf(err);
