@@ -231,6 +231,24 @@ describe("WorkspaceSnapshotter", () => {
         expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
     });
 
+    test("saves the workspace ID 0, which an image restored from a workspace of version 1 keeps, in the widgets and the Beam tab", () => {
+        const frame = createFrame(0);
+        createSession({frames: [frame], activeFrame: frame});
+        const {workspace} = new WorkspaceSnapshotter().capture();
+        const ajv = new Ajv().addSchema(WORKSPACE_SCHEMA, "workspace");
+        const widget = {
+            type: "pv-generator",
+            imageId: 0,
+            regions: [{imageId: 0, regionId: 1}],
+            imageIds: [0],
+            channelRangeImageId: 0,
+            preview: {request: {imageId: 0, regionId: 1, width: 3, reverse: false, previewRegionId: -1, xyRebin: 1, zRebin: 1}}
+        };
+
+        expect(ajv.validate({$ref: "workspace#/definitions/plot-widget-config"}, widget)).toBe(true);
+        expect(ajv.validate("workspace", {...JSON.parse(JSON.stringify(workspace)), beamSettingsImageId: 0})).toBe(true);
+    });
+
     test("captures the center of offset coordinates that are turned off", () => {
         const frame = createFrame(0, {isOffsetCoord: false, offsetCenter: {x: 5, y: 6}, skyRefIs: 0});
         createSession({frames: [frame], activeFrame: frame});
