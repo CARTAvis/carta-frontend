@@ -10,29 +10,18 @@
 import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import {assertValidVersion, getDocsWebsiteDir, readVersions, writeVersions} from "./version-utils.js";
 
-const DOCS_WEBSITE_DIR = path.resolve(import.meta.dirname, "..");
-const REPO_ROOT = path.resolve(DOCS_WEBSITE_DIR, "..");
+const DOCS_WEBSITE_DIR = getDocsWebsiteDir(path.resolve(import.meta.dirname, ".."));
+const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 
 const args = process.argv.slice(2);
 const allowUntagged = args.includes("--allow-untagged");
 const version = args.find(a => !a.startsWith("-"));
 
-if (!version) {
-    console.error("Usage: node scripts/docs-version.js <version> [--allow-untagged]");
-    process.exit(1);
-}
-if (version === "next") {
-    console.error('Error: "next" is reserved for the development version.');
-    process.exit(1);
-}
-if (version === "public" || version === "." || version === ".." || path.basename(version) !== version) {
-    console.error(`Error: Invalid docs version "${version}".`);
-    process.exit(1);
-}
+assertValidVersion(version, "Usage: node scripts/docs-version.js <version> [--allow-untagged]", 'Error: "next" is reserved for the development version.');
 
-const versionsFile = path.join(DOCS_WEBSITE_DIR, "versions.json");
-const versions = JSON.parse(fs.readFileSync(versionsFile, "utf8"));
+const versions = readVersions(DOCS_WEBSITE_DIR);
 if (versions.includes(version)) {
     console.error(`Error: Version "${version}" already exists in versions.json.`);
     process.exit(1);
@@ -67,7 +56,7 @@ try {
     fs.copyFileSync(path.join(nextRoot, "index.mdx"), path.join(targetRoot, "index.mdx"));
     fs.copyFileSync(path.join(nextRoot, "_nav.json"), path.join(targetRoot, "_nav.json"));
 
-    const genArgs = [path.join(DOCS_WEBSITE_DIR, "scripts", "generate-api.js"), "--version", version];
+    const genArgs = [path.join(import.meta.dirname, "generate-api.js"), "--version", version];
     if (hasTag) {
         genArgs.push("--git-ref", tagName);
     } else {
@@ -75,12 +64,7 @@ try {
     }
     execFileSync(process.execPath, genArgs, {stdio: "inherit"});
 
-    const updatedVersions = [version, ...versions];
-    fs.writeFileSync(versionsFile, JSON.stringify(updatedVersions, null, 2) + "\n", "utf8");
-    const prettierBin = path.join(DOCS_WEBSITE_DIR, "node_modules", ".bin", "prettier");
-    if (fs.existsSync(prettierBin)) {
-        execFileSync(prettierBin, ["--write", versionsFile], {stdio: "ignore"});
-    }
+    writeVersions(DOCS_WEBSITE_DIR, [version, ...versions]);
     console.log(`[versioning] Created docs/${version}/ and updated versions.json`);
 } catch (err) {
     fs.rmSync(targetRoot, {recursive: true, force: true});

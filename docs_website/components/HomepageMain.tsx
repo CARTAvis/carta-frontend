@@ -1,5 +1,3 @@
-import React from "react";
-
 export function HomepageMain() {
     return (
         <section className="carta-home-main">

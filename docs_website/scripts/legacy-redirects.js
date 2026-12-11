@@ -20,7 +20,7 @@ function redirectPage(base, destination, siteOrigin = "") {
 `;
 }
 
-export function writeLegacyRedirects(outDir, base, siteOrigin = "") {
+export function writeLegacyRedirects(outDir, base, {siteOrigin = "", nonDefaultVersions = []} = {}) {
     const redirects = new Map();
 
     // Default version category pages (e.g. docs/category/code-snippet-tutorial -> docs/code-snippet-tutorial/).
@@ -34,12 +34,7 @@ export function writeLegacyRedirects(outDir, base, siteOrigin = "") {
     }
 
     // Non-default version docs/category/api roots (e.g. docs/5.1.0/..., api/5.1.0 -> 5.1.0/api/).
-    for (const entry of fs.readdirSync(outDir, {withFileTypes: true})) {
-        const version = entry.name;
-        if (!entry.isDirectory() || !/^(?:next|\d+\.\d+\.\d+(?:[-+].+)?)$/.test(version)) {
-            continue;
-        }
-
+    for (const version of nonDefaultVersions) {
         const versionDocsDir = path.join(outDir, version, "docs");
         if (fs.existsSync(versionDocsDir)) {
             redirects.set(`docs/${version}`, `${version}/docs/`);
