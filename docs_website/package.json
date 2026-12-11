@@ -2,121 +2,35 @@
     "name": "carta-frontend-docs",
     "version": "0.0.2",
     "private": true,
+    "type": "module",
     "scripts": {
-        "docusaurus": "docusaurus",
-        "start": "docusaurus start",
-        "build": "docusaurus build",
-        "swizzle": "docusaurus swizzle",
-        "deploy": "docusaurus deploy",
-        "clear": "docusaurus clear",
-        "serve": "docusaurus serve",
+        "predev": "node scripts/generate-api.js --all --if-missing",
+        "dev": "rspress dev",
+        "prebuild": "node scripts/generate-api.js --all --if-missing",
+        "build": "rspress build",
+        "test:build": "node --test scripts/docs-build.test.js",
+        "preview": "rspress preview",
+        "generate-api": "node scripts/generate-api.js",
+        "generate-all-api": "node scripts/generate-api.js --all",
         "versioning": "node scripts/docs-version.js",
         "unversioning": "node scripts/docs-unversion.js",
-        "write-translations": "docusaurus write-translations",
-        "write-heading-ids": "docusaurus write-heading-ids",
-        "reformat": "npx prettier --write ./api ./docs ./src sidebars.js ./versioned_docs",
-        "checkformat": "npx prettier --check ./api ./docs ./src sidebars.js ./versioned_docs",
-        "fix-eslint": "eslint --fix ./src"
-    },
-    "eslintConfig": {
-        "plugins": [
-            "simple-import-sort"
-        ],
-        "rules": {
-            "no-unused-expressions": "off",
-            "@typescript-eslint/no-unused-expressions": "error",
-            "import/no-webpack-loader-syntax": "off",
-            "no-unused-vars": "off",
-            "@typescript-eslint/no-unused-vars": [
-                "error",
-                {
-                    "args": "none"
-                }
-            ],
-            "object-curly-spacing": "off",
-            "jsx-a11y/alt-text": "off",
-            "simple-import-sort/imports": "error",
-            "simple-import-sort/exports": "error",
-            "import/newline-after-import": "error",
-            "import/no-duplicates": "error",
-            "tsdoc/syntax": "error"
-        },
-        "overrides": [
-            {
-                "files": [
-                    "*.js",
-                    "*.jsx",
-                    "*.ts",
-                    "*.tsx"
-                ],
-                "rules": {
-                    "simple-import-sort/imports": [
-                        "error",
-                        {
-                            "groups": [
-                                [
-                                    "^react",
-                                    "^@?\\w"
-                                ],
-                                [
-                                    "^(components|icons|models|services|stores|utilities)(/.*|$)"
-                                ],
-                                [
-                                    "^\\u0000"
-                                ],
-                                [
-                                    "^\\.\\.(?!/?$)",
-                                    "^\\.\\./?$"
-                                ],
-                                [
-                                    "^\\./(?=.*/)(?!/?$)",
-                                    "^\\.(?!/?$)",
-                                    "^\\./?$"
-                                ],
-                                [
-                                    "^.+\\.?(css)$"
-                                ]
-                            ]
-                        }
-                    ]
-                }
-            }
-        ]
+        "reformat": "prettier --write rspress.config.ts versions.json ./components ./scripts ./theme ./docs",
+        "checkformat": "prettier --check rspress.config.ts versions.json ./components ./scripts ./theme ./docs"
     },
     "dependencies": {
-        "@docusaurus/core": "^3.10.1",
-        "@docusaurus/preset-classic": "^3.10.2",
-        "@loveluthien/docusaurus-plugin-typedoc-api": "^4.6.4",
-        "@mdx-js/react": "^3.1.1",
-        "clsx": "^2.1.1",
-        "docusaurus-lunr-search": "^3.6.0",
-        "prism-react-renderer": "^2.4.1",
+        "@rspress/core": "^2.0.0",
         "react": "^19.3.0",
         "react-dom": "^19.3.0"
     },
     "devDependencies": {
-        "eslint-plugin-simple-import-sort": "^13.0.0",
-        "prettier": "^3.10.2"
-    },
-    "overrides": {
-        "postcss-selector-parser": "^7.1.6",
-        "serialize-javascript": "^7.0.5",
-        "tinypool": "^2.2.0",
-        "uuid": "^11.1.1"
-    },
-    "browserslist": {
-        "production": [
-            ">0.5%",
-            "not dead",
-            "not op_mini all"
-        ],
-        "development": [
-            "last 1 chrome version",
-            "last 1 firefox version",
-            "last 1 safari version"
-        ]
+        "@types/node": "^26.0.0",
+        "@types/react": "^19.0.0",
+        "prettier": "^3.10.2",
+        "typedoc": "^0.28.20",
+        "typedoc-plugin-markdown": "^4.0.0",
+        "typescript": "^6.0.3"
     },
     "engines": {
-        "node": ">=18.0"
+        "node": "^24.15.0 || >=26.0.0"
     }
 }

@@ -1,0 +1,141 @@
+/* Light theme matching CARTA frontend (BlueprintJS light palette) */
+html:not(.rp-dark) {
+    --rp-c-brand: #2d72d2;
+    --rp-c-brand-light: #4c90f0;
+    --rp-c-brand-lighter: #8abbff;
+    --rp-c-brand-dark: #215db0;
+    --rp-c-brand-darker: #184a90;
+    --rp-c-brand-tint: rgba(45, 114, 210, 0.14);
+    --rp-c-link: #215db0;
+
+    --rp-c-bg: #ffffff;
+    --rp-c-bg-soft: #f6f7f9;
+    --rp-c-bg-mute: #edeff2;
+    --rp-c-bg-alt: #f6f7f9;
+
+    --rp-c-text-0: #111418;
+    --rp-c-text-1: #1c2127;
+    --rp-c-text-2: #5f6b7c;
+    --rp-c-text-3: rgba(95, 107, 124, 0.6);
+    --rp-c-text-4: #abb3bf;
+    --rp-c-divider: rgba(17, 20, 24, 0.15);
+    --rp-c-divider-light: rgba(17, 20, 24, 0.1);
+
+    --rp-c-text-code: #215db0;
+    --rp-c-text-code-bg: #edeff2;
+    --rp-c-text-code-border: rgba(17, 20, 24, 0.1);
+    --rp-code-title-bg: #edeff2;
+    --rp-code-block-bg: #f6f7f9;
+    --rp-code-block-color: #1c2127;
+
+    --rp-home-hero-secondary-color: #8abbff;
+    --rp-home-hero-title-color: transparent;
+    --rp-home-hero-title-bg: linear-gradient(90deg, #184a90, #2d72d2);
+    --rp-home-background-bg:
+        linear-gradient(to bottom, transparent 22%, var(--rp-c-bg) 82%),
+        linear-gradient(120deg, color-mix(in srgb, #dce0e5 45%, var(--rp-c-bg)), color-mix(in srgb, #8abbff 22%, var(--rp-c-bg)) 50%, color-mix(in srgb, #edeff2 55%, var(--rp-c-bg)));
+    --rp-home-feature-bg: linear-gradient(135deg, #ffffff, #f6f7f9);
+}
+
+/* Dark theme matching CARTA frontend (BlueprintJS dark + #252a31 app background) */
+html.rp-dark {
+    --rp-c-brand: #4c90f0;
+    --rp-c-brand-light: #8abbff;
+    --rp-c-brand-lighter: #b3d4ff;
+    --rp-c-brand-dark: #2d72d2;
+    --rp-c-brand-darker: #215db0;
+    --rp-c-brand-tint: rgba(76, 144, 240, 0.18);
+    --rp-c-link: #8abbff;
+
+    --rp-c-bg: #252a31;
+    --rp-c-bg-soft: #2f343c;
+    --rp-c-bg-mute: #383e47;
+    --rp-c-bg-alt: #1c2127;
+
+    --rp-c-text-0: #ffffff;
+    --rp-c-text-1: #f6f7f9;
+    --rp-c-text-2: #abb3bf;
+    --rp-c-text-3: rgba(171, 179, 191, 0.6);
+    --rp-c-text-4: #5f6b7c;
+    --rp-c-divider: rgba(255, 255, 255, 0.2);
+    --rp-c-divider-light: rgba(255, 255, 255, 0.1);
+
+    --rp-c-text-code: #8abbff;
+    --rp-c-text-code-bg: rgba(17, 20, 24, 0.35);
+    --rp-c-text-code-border: rgba(255, 255, 255, 0.1);
+    --rp-code-title-bg: #2f343c;
+    --rp-code-block-bg: #1c2127;
+    --rp-code-block-color: #f6f7f9;
+
+    --rp-home-hero-secondary-color: #4c90f0;
+    --rp-home-hero-title-color: transparent;
+    --rp-home-hero-title-bg: linear-gradient(90deg, #8abbff, #4c90f0);
+    --rp-home-hero-button-bg: linear-gradient(90deg, #2d72d2, #215db0);
+    --rp-home-background-bg:
+        linear-gradient(to bottom, transparent 22%, var(--rp-c-bg) 82%),
+        linear-gradient(120deg, color-mix(in srgb, #2f343c 65%, var(--rp-c-bg)), color-mix(in srgb, #215db0 28%, var(--rp-c-bg)) 50%, color-mix(in srgb, #1c2127 65%, var(--rp-c-bg)));
+    --rp-home-feature-bg: linear-gradient(135deg, #2f343c, #252a31);
+}
+
+#__rspress_root:has(.rp-home-hero) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+}
+
+#__rspress_root:has(.rp-home-hero) .rp-home-background {
+    height: 100%;
+}
+
+#__rspress_root:has(.rp-home-hero) .rp-home-feature:empty {
+    display: none;
+}
+
+#__rspress_root:has(.rp-home-hero) .rp-home-hero {
+    margin: 2rem auto 1rem;
+    padding: 12px 40px;
+}
+
+#__rspress_root:has(.rp-home-hero) .rp-home-hero__container {
+    gap: 16px;
+}
+
+#__rspress_root:has(.rp-home-hero) .rp-home-hero__title {
+    font-size: 3rem;
+}
+
+.carta-home-main {
+    max-width: 700px;
+    margin: 1rem auto 1.5rem;
+    padding: 0 1.5rem;
+    line-height: 1.6;
+}
+
+.carta-home-main h2 {
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.carta-home-main ul {
+    padding-left: 1.25rem;
+    list-style: disc;
+}
+
+.carta-home-main li {
+    margin: 0.25rem 0;
+}
+
+.carta-home-main a {
+    color: var(--rp-c-link);
+    text-decoration: underline;
+}
+
+#__rspress_root:has(.rp-home-hero) .rp-home-footer {
+    margin-top: auto;
+    padding: 1.25rem 1.5rem;
+}

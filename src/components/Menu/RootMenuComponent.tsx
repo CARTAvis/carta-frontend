@@ -194,7 +194,7 @@ export class RootMenuComponent extends React.Component {
                 {snippetEntries}
                 {snippetEntries.length > 0 && <MenuDivider />}
                 <MenuItem text="Create New Snippet" icon="add" onClick={() => appStore.dialogStore.showDialog(DialogId.Snippet, {newSnippet: true})} />
-                <MenuItem text="Online Tutorial" icon={"manual"} onClick={() => this.handleDocumentationClicked("https://cartavis.org/carta-frontend/docs/category/code-snippet-tutorial")} />
+                <MenuItem text="Online Tutorial" icon={"manual"} onClick={() => this.handleDocumentationClicked("https://cartavis.org/carta-frontend/docs/code-snippet-tutorial/")} />
             </Menu>
         );
     }

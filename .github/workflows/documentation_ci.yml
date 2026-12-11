@@ -27,7 +27,7 @@ jobs:
       - name: Check formatting
         run: |
           PRETTIER_VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/prettier"].version')
-          npx --yes "prettier@$PRETTIER_VERSION" --check ./api ./docs ./src sidebars.js ./versioned_docs
+          npx --yes "prettier@$PRETTIER_VERSION" --check rspress.config.ts versions.json ./components ./scripts ./theme ./docs
 
   test-doc:
     name: Test deployment of the documentation website
@@ -39,6 +39,8 @@ jobs:
         working-directory: ./docs_website
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -47,5 +49,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+      - name: Generate API docs
+        run: npm run generate-all-api
       - name: Test build website
         run: npm run build
+      - name: Check built documentation
+        run: npm run test:build
