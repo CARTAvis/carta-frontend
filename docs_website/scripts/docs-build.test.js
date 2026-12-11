@@ -5,11 +5,14 @@ import os from "node:os";
 import path from "node:path";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {getApiNotFoundHref} from "../components/notFoundHref.js";
+import {getApiNotFoundHref} from "../theme/notFoundHref.js";
 
 const buildDir = path.resolve(import.meta.dirname, "../doc_build");
 const site = "https://cartavis.org/carta-frontend/";
 const refresh = /<meta http-equiv="refresh" content="0; url=([^"]+)">/;
+const versions = JSON.parse(fs.readFileSync(new URL("../versions.json", import.meta.url), "utf8"));
+const defaultVersion = versions[0];
+const nonDefaultVersions = [...versions.slice(1), "next"];
 
 function readPage(route) {
     const pathname = path.join(buildDir, route);
@@ -19,18 +22,29 @@ function readPage(route) {
     return fs.readFileSync(file, "utf8");
 }
 
+function createVersionFixture(t, prefix, initialVersions) {
+    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    t.after(() => fs.rmSync(fixture, {recursive: true, force: true}));
+    fs.mkdirSync(path.join(fixture, "docs/next"), {recursive: true});
+    fs.writeFileSync(path.join(fixture, "versions.json"), JSON.stringify(initialVersions));
+    return fixture;
+}
+
 test("legacy docs and version root links redirect to the corresponding pages", () => {
     const examples = [
         ["docs/category/code-snippet-tutorial", "docs/code-snippet-tutorial/"],
-        ["docs/category/contributing", "docs/contributing/"],
-        ["docs/5.1.0/", "5.1.0/docs/"],
-        ["docs/5.1.0/category/code-snippet-tutorial", "5.1.0/docs/code-snippet-tutorial/"],
-        ["docs/5.1.0/code-snippet-tutorial/quick-start", "5.1.0/docs/code-snippet-tutorial/quick-start"],
-        ["docs/next/", "next/docs/"],
-        ["docs/next/contributing/developer-tips", "next/docs/contributing/developer-tips"],
-        ["api/5.1.0", "5.1.0/api/"],
-        ["api/next", "next/api/"]
+        ["docs/category/contributing", "docs/contributing/"]
     ];
+    for (const version of nonDefaultVersions) {
+        examples.push(
+            [`docs/${version}/`, `${version}/docs/`],
+            [`docs/${version}/category/code-snippet-tutorial`, `${version}/docs/code-snippet-tutorial/`],
+            [`docs/${version}/code-snippet-tutorial/quick-start`, `${version}/docs/code-snippet-tutorial/quick-start`],
+            [`docs/${version}/contributing/developer-tips`, `${version}/docs/contributing/developer-tips`],
+            [`api/${version}`, `${version}/api/`]
+        );
+    }
+
     for (const [legacy, destination] of examples) {
         const redirect = readPage(legacy).match(refresh)?.[1];
         assert.equal(redirect, `/carta-frontend/${destination}`);
@@ -65,24 +79,22 @@ test("the sitemap lists absolute URLs on the deployed documentation site", () =>
 });
 
 test("unversioning only deletes registered release directories", t => {
-    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "carta-docs-unversion-"));
-    t.after(() => fs.rmSync(fixture, {recursive: true, force: true}));
-    fs.writeFileSync(path.join(fixture, "package.json"), '{"type":"module"}');
-    const script = path.join(fixture, "scripts/docs-unversion.js");
-    fs.mkdirSync(path.dirname(script));
-    fs.copyFileSync(new URL("./docs-unversion.js", import.meta.url), script);
+    const fixture = createVersionFixture(t, "carta-docs-unversion-", [defaultVersion, "5.1.0-beta.1"]);
+    const script = path.resolve(import.meta.dirname, "docs-unversion.js");
     const versionsFile = path.join(fixture, "versions.json");
-    const versions = ["6.0.0", "5.1.0-beta.1"];
-    fs.writeFileSync(versionsFile, JSON.stringify(versions));
 
-    const unversion = version => spawnSync(process.execPath, [script, version], {encoding: "utf8"});
+    const unversion = version =>
+        spawnSync(process.execPath, [script, version], {
+            encoding: "utf8",
+            env: {...process.env, CARTA_DOCS_DIR: fixture}
+        });
     for (const version of ["next", "public", "4.0.0"]) {
         const asset = path.join(fixture, "docs", version, "asset.txt");
         fs.mkdirSync(path.dirname(asset), {recursive: true});
         fs.writeFileSync(asset, "keep");
         assert.notEqual(unversion(version).status, 0, `Rejected version: ${version}`);
         assert.ok(fs.existsSync(asset), `Shared or unregistered directory was removed: ${version}`);
-        assert.deepEqual(JSON.parse(fs.readFileSync(versionsFile, "utf8")), versions);
+        assert.deepEqual(JSON.parse(fs.readFileSync(versionsFile, "utf8")), [defaultVersion, "5.1.0-beta.1"]);
     }
 
     const releaseDir = path.join(fixture, "docs", "5.1.0-beta.1");
@@ -90,43 +102,39 @@ test("unversioning only deletes registered release directories", t => {
     const result = unversion("5.1.0-beta.1");
     assert.equal(result.status, 0, result.stderr);
     assert.ok(!fs.existsSync(releaseDir));
-    assert.deepEqual(JSON.parse(fs.readFileSync(versionsFile, "utf8")), ["6.0.0"]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(versionsFile, "utf8")), [defaultVersion]);
 });
 
 test("versioning rejects reserved or path-traversal version names", t => {
-    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "carta-docs-version-"));
-    t.after(() => fs.rmSync(fixture, {recursive: true, force: true}));
-    fs.writeFileSync(path.join(fixture, "package.json"), '{"type":"module"}');
-    const script = path.join(fixture, "scripts/docs-version.js");
-    fs.mkdirSync(path.dirname(script));
-    fs.copyFileSync(new URL("./docs-version.js", import.meta.url), script);
-    fs.mkdirSync(path.join(fixture, "docs/next"), {recursive: true});
+    const fixture = createVersionFixture(t, "carta-docs-version-", [defaultVersion]);
+    const script = path.resolve(import.meta.dirname, "docs-version.js");
     const versionsFile = path.join(fixture, "versions.json");
-    const versions = ["6.0.0"];
-    fs.writeFileSync(versionsFile, JSON.stringify(versions));
 
     for (const version of ["next", "public", ".", "..", "../escape"]) {
-        const result = spawnSync(process.execPath, [script, version, "--allow-untagged"], {encoding: "utf8"});
+        const result = spawnSync(process.execPath, [script, version, "--allow-untagged"], {
+            encoding: "utf8",
+            env: {...process.env, CARTA_DOCS_DIR: fixture}
+        });
         assert.notEqual(result.status, 0, `Rejected version: ${version}`);
-        assert.deepEqual(JSON.parse(fs.readFileSync(versionsFile, "utf8")), versions);
+        assert.deepEqual(JSON.parse(fs.readFileSync(versionsFile, "utf8")), [defaultVersion]);
         assert.ok(!fs.existsSync(path.join(fixture, "docs", "public")));
         assert.ok(!fs.existsSync(path.join(fixture, "escape")));
     }
 });
 
 test("API 404 Take me home target resolves to the active version API Overview", () => {
-    const versions = ["6.0.0", "5.1.0", "next"];
-    const baseOpts = {defaultVersion: "6.0.0", versions, lang: "", defaultLang: ""};
+    const allVersions = [...versions, "next"];
+    const baseOpts = {defaultVersion, versions: allVersions, lang: "", defaultLang: ""};
 
-    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/api/stores/classes/Missing", version: "6.0.0"}), "/api/");
-    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/6.0.0/api/stores/classes/Missing", version: "6.0.0"}), "/api/");
-    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/5.1.0/api/stores/classes/Missing", version: "5.1.0"}), "/5.1.0/api/");
-    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/next/api/stores/classes/Missing", version: "next"}), "/next/api/");
-    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/api/5.1.0/stores/class/AppStore", version: "5.1.0"}), "/5.1.0/api/");
-    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/api/next/stores/class/AppStore", version: "next"}), "/next/api/");
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/api/stores/classes/Missing", version: defaultVersion}), "/api/");
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: `/${defaultVersion}/api/stores/classes/Missing`, version: defaultVersion}), "/api/");
+    for (const version of nonDefaultVersions) {
+        assert.equal(getApiNotFoundHref({...baseOpts, pathname: `/${version}/api/stores/classes/Missing`, version}), `/${version}/api/`);
+        assert.equal(getApiNotFoundHref({...baseOpts, pathname: `/api/${version}/stores/class/AppStore`, version}), `/${version}/api/`);
+    }
 
-    for (const pathname of ["/docs/nonexistent", "/docs/api/something", "/5.1.0/docs/nonexistent", "/404"]) {
-        assert.equal(getApiNotFoundHref({...baseOpts, pathname, version: "6.0.0"}), null);
+    for (const pathname of ["/docs/nonexistent", "/docs/api/something", `/${nonDefaultVersions[0]}/docs/nonexistent`, "/404"]) {
+        assert.equal(getApiNotFoundHref({...baseOpts, pathname, version: defaultVersion}), null);
     }
 
     const cssDir = path.join(buildDir, "static/css");

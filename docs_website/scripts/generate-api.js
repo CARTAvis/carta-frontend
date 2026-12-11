@@ -15,9 +15,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {Application, TSConfigReader, TypeDocReader} from "typedoc";
+import {getDocsWebsiteDir, readVersions} from "./version-utils.js";
 
-const DOCS_WEBSITE_DIR = path.resolve(import.meta.dirname, "..");
-const REPO_ROOT = path.resolve(DOCS_WEBSITE_DIR, "..");
+const DOCS_WEBSITE_DIR = getDocsWebsiteDir(path.resolve(import.meta.dirname, ".."));
+const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 
 const ENTRY_POINTS = [
     {path: "src/components/index.ts", slug: "components", label: "Components"},
@@ -30,19 +31,10 @@ const ENTRY_POINTS = [
     {path: "src/utilities/index.ts", slug: "utilities", label: "Utilities"}
 ];
 
-const ENTRY_LABEL_MAP = new Map([
-    ["components", "Components"],
-    ["components/Dialogs", "Components - Dialogs"],
-    ["components/Shared", "Components - Shared"],
-    ["enums", "Enums"],
-    ["models", "Models"],
-    ["services", "Services"],
-    ["stores", "Stores"],
-    ["utilities", "Utilities"]
-]);
+const ENTRY_LABEL_MAP = new Map(ENTRY_POINTS.map(ep => [ep.slug, ep.label]));
 
 function parseArgs(argv) {
-    const args = {version: "next", gitRef: null, fromJson: null, all: false, ifMissing: false};
+    const args = {version: "next", gitRef: null, all: false, ifMissing: false};
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         if (arg === "--all") {
@@ -53,8 +45,6 @@ function parseArgs(argv) {
             args.version = argv[++i];
         } else if (arg === "--git-ref" && argv[i + 1]) {
             args.gitRef = argv[++i];
-        } else if (arg === "--from-json" && argv[i + 1]) {
-            args.fromJson = path.resolve(DOCS_WEBSITE_DIR, argv[++i]);
         }
     }
     return args;
@@ -80,6 +70,24 @@ function extractGitRef(gitRef) {
     return tmpDir;
 }
 
+function normalizeNavPath(filePath) {
+    const parts = filePath
+        .replace(/\\/g, "/")
+        .replace(/\.(md|mdx)$/i, "")
+        .split("/");
+    return {
+        parts,
+        dirRel: parts.slice(0, -1).join("/"),
+        fileName: parts[parts.length - 1]
+    };
+}
+
+function pushUnique(arr, entry) {
+    if (!arr.some(e => typeof e === "object" && e.name === entry.name)) {
+        arr.push(entry);
+    }
+}
+
 /**
  * Normalizes a navigation path from typedoc-plugin-markdown into a relative
  * segment name inside `dirRel` and tracks nested entries per directory.
@@ -100,71 +108,52 @@ function buildMetaFiles(apiDir, navItems) {
         return dirMetaMap.get(dirRel);
     }
 
+    const targetArr = dirRel => (dirRel === "" ? topMeta : ensureDir(dirRel));
+
     function addNavItem(item, parentDirRel = "") {
         if (item.path) {
-            const posixPath = item.path.replace(/\\/g, "/");
-            const noExt = posixPath.replace(/\.(md|mdx)$/i, "");
-            const parts = noExt.split("/");
-            const isIndex = parts[parts.length - 1] === "index";
-            const ownDirRel = parts.slice(0, -1).join("/");
-            const fileName = parts[parts.length - 1];
-
-            if (item.children && item.children.length > 0 && isIndex) {
-                const parentParts = ownDirRel.split("/");
-                const dirName = parentParts[parentParts.length - 1];
-                const grandParent = parentParts.slice(0, -1).join("/");
+            const {parts, dirRel: ownDirRel, fileName} = normalizeNavPath(item.path);
+            if (item.children?.length > 0 && fileName === "index") {
+                const dirName = parts[parts.length - 2];
+                const grandParent = parts.slice(0, -2).join("/");
                 const label = ENTRY_LABEL_MAP.get(ownDirRel) ?? item.title;
-                const parentArr = grandParent === "" ? topMeta : ensureDir(grandParent);
-                if (!parentArr.some(e => typeof e === "object" && e.name === dirName)) {
-                    parentArr.push({
-                        type: "dir",
-                        name: dirName,
-                        label,
-                        collapsible: true,
-                        collapsed: true
-                    });
-                }
-                const ownArr = ensureDir(ownDirRel);
-                ownArr.push({type: "file", name: "index", label: "Overview"});
+                pushUnique(targetArr(grandParent), {
+                    type: "dir",
+                    name: dirName,
+                    label,
+                    collapsible: true,
+                    collapsed: true
+                });
+                ensureDir(ownDirRel).push({type: "file", name: "index", label: "Overview"});
                 for (const child of item.children) {
                     addNavItem(child, ownDirRel);
                 }
             } else {
-                const arr = ownDirRel === "" ? topMeta : ensureDir(ownDirRel);
-                if (!arr.some(e => typeof e === "object" && e.name === fileName)) {
-                    arr.push({
-                        type: "file",
-                        name: fileName,
-                        label: item.title
-                    });
-                }
+                pushUnique(targetArr(ownDirRel), {
+                    type: "file",
+                    name: fileName,
+                    label: item.title
+                });
             }
             return;
         }
 
-        if (item.children && item.children.length > 0) {
+        if (item.children?.length > 0) {
             // Group header without its own page (e.g. "Classes", "Interfaces", "Enumerations")
             // Check if all children live under a shared folder like `stores/classes/...`
             const firstChildPath = findFirstPath(item);
             if (firstChildPath) {
-                const childParts = firstChildPath
-                    .replace(/\\/g, "/")
-                    .replace(/\.(md|mdx)$/i, "")
-                    .split("/");
-                const childDir = childParts.slice(0, -1).join("/");
-                if (childDir && childDir !== parentDirRel && childDir.startsWith(parentDirRel ? parentDirRel + "/" : "")) {
+                const {dirRel: childDir} = normalizeNavPath(firstChildPath);
+                if (childDir && childDir !== parentDirRel && childDir.startsWith(parentDirRel ? `${parentDirRel}/` : "")) {
                     const relSub = parentDirRel ? childDir.slice(parentDirRel.length + 1) : childDir;
                     if (!relSub.includes("/")) {
-                        const parentArr = parentDirRel === "" ? topMeta : ensureDir(parentDirRel);
-                        if (!parentArr.some(e => typeof e === "object" && e.name === relSub)) {
-                            parentArr.push({
-                                type: "dir",
-                                name: relSub,
-                                label: item.title,
-                                collapsible: true,
-                                collapsed: true
-                            });
-                        }
+                        pushUnique(targetArr(parentDirRel), {
+                            type: "dir",
+                            name: relSub,
+                            label: item.title,
+                            collapsible: true,
+                            collapsed: true
+                        });
                         for (const child of item.children) {
                             addNavItem(child, childDir);
                         }
@@ -172,8 +161,7 @@ function buildMetaFiles(apiDir, navItems) {
                     }
                 }
             }
-            const targetArr = parentDirRel === "" ? topMeta : ensureDir(parentDirRel);
-            targetArr.push({type: "section-header", label: item.title});
+            targetArr(parentDirRel).push({type: "section-header", label: item.title});
             for (const child of item.children) {
                 addNavItem(child, parentDirRel);
             }
@@ -209,18 +197,10 @@ function writeOverviewAndChangelog(apiDir, projectRoot) {
     const has = slug => fs.existsSync(path.join(apiDir, slug, "index.md"));
     const lines = ["# API Overview", "", "## Table of Contents", ""];
 
-    if (has("components")) {
-        lines.push("- [Components](./components/index.md)");
-        if (has("components/Dialogs")) {
-            lines.push("  - [Components - Dialogs](./components/Dialogs/index.md)");
-        }
-        if (has("components/Shared")) {
-            lines.push("  - [Components - Shared](./components/Shared/index.md)");
-        }
-    }
     for (const ep of ENTRY_POINTS) {
-        if (!ep.slug.startsWith("components") && has(ep.slug)) {
-            lines.push(`- [${ep.label}](./${ep.slug}/index.md)`);
+        if (has(ep.slug)) {
+            const indent = "  ".repeat(ep.slug.split("/").length - 1);
+            lines.push(`${indent}- [${ep.label}](./${ep.slug}/index.md)`);
         }
     }
 
@@ -234,14 +214,14 @@ function writeOverviewAndChangelog(apiDir, projectRoot) {
     fs.writeFileSync(path.join(apiDir, "index.md"), lines.join("\n") + "\n", "utf8");
 }
 
-async function generateVersion({version, gitRef = null, fromJson = null, ifMissing = false}) {
+async function generateVersion({version, gitRef = null, ifMissing = false}) {
     const outDir = path.join(DOCS_WEBSITE_DIR, "docs", version, "api");
     if (ifMissing && fs.existsSync(path.join(outDir, "index.md"))) {
         return;
     }
 
     const startMs = Date.now();
-    const navJsonPath = path.join(os.tmpdir(), `rspress-typedoc-nav-${version}.json`);
+    const navJsonPath = path.join(os.tmpdir(), `rspress-typedoc-nav-${version}-${process.pid}.json`);
 
     let tempSrcDir = null;
     const projectRoot = gitRef ? (tempSrcDir = extractGitRef(gitRef)) : REPO_ROOT;
@@ -278,13 +258,7 @@ async function generateVersion({version, gitRef = null, fromJson = null, ifMissi
 
         const app = await Application.bootstrapWithPlugins(typedocConfig, [new TSConfigReader(), new TypeDocReader()]);
 
-        let project;
-        if (fromJson) {
-            const json = JSON.parse(fs.readFileSync(fromJson, "utf8"));
-            project = app.deserializer.reviveProject(json, "carta-frontend");
-        } else {
-            project = await app.convert();
-        }
+        const project = await app.convert();
 
         if (!project) {
             throw new Error(`TypeDoc returned no project for version ${version}`);
@@ -314,8 +288,7 @@ async function generateVersion({version, gitRef = null, fromJson = null, ifMissi
 async function main() {
     const args = parseArgs(process.argv.slice(2));
     if (args.all) {
-        const versionsPath = path.join(DOCS_WEBSITE_DIR, "versions.json");
-        const versions = JSON.parse(fs.readFileSync(versionsPath, "utf8"));
+        const versions = readVersions(DOCS_WEBSITE_DIR);
         await generateVersion({version: "next", ifMissing: args.ifMissing});
         for (const v of versions) {
             await generateVersion({version: v, gitRef: `v${v}`, ifMissing: args.ifMissing});

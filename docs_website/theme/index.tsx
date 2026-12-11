@@ -1,7 +1,7 @@
 import {useI18n, useLocation, usePageData} from "@rspress/core/runtime";
 import {Layout as BasicLayout, Link, NotFoundLayout as OriginalNotFoundLayout} from "@rspress/core/theme-original";
 import {HomepageMain} from "../components/HomepageMain";
-import {getApiNotFoundHref} from "../components/notFoundHref.js";
+import {getApiNotFoundHref} from "./notFoundHref.js";
 
 export function NotFoundLayout() {
     const {siteData, page} = usePageData();

@@ -7,28 +7,16 @@
  *         npm run unversioning -- <version>
  */
 
-import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import {assertValidVersion, getDocsWebsiteDir, readVersions, writeVersions} from "./version-utils.js";
 
-const DOCS_WEBSITE_DIR = path.resolve(import.meta.dirname, "..");
+const DOCS_WEBSITE_DIR = getDocsWebsiteDir(path.resolve(import.meta.dirname, ".."));
 
 const version = process.argv[2];
-if (!version) {
-    console.error("Usage: node scripts/docs-unversion.js <version>");
-    process.exit(1);
-}
-if (version === "next") {
-    console.error('Error: Cannot remove the "next" development version.');
-    process.exit(1);
-}
-if (version === "public" || version === "." || version === ".." || path.basename(version) !== version) {
-    console.error(`Error: Invalid docs version "${version}".`);
-    process.exit(1);
-}
+assertValidVersion(version, "Usage: node scripts/docs-unversion.js <version>", 'Error: Cannot remove the "next" development version.');
 
-const versionsFile = path.join(DOCS_WEBSITE_DIR, "versions.json");
-const versions = JSON.parse(fs.readFileSync(versionsFile, "utf8"));
+const versions = readVersions(DOCS_WEBSITE_DIR);
 if (!versions.includes(version)) {
     console.error(`Error: Version "${version}" not found in versions.json.`);
     process.exit(1);
@@ -42,12 +30,10 @@ if (fs.existsSync(versionDir)) {
     console.warn(`[unversioning] Not found: ${path.relative(DOCS_WEBSITE_DIR, versionDir)}`);
 }
 
-const filtered = versions.filter(v => v !== version);
-fs.writeFileSync(versionsFile, JSON.stringify(filtered, null, 2) + "\n", "utf8");
-const prettierBin = path.join(DOCS_WEBSITE_DIR, "node_modules", ".bin", "prettier");
-if (fs.existsSync(prettierBin)) {
-    execFileSync(prettierBin, ["--write", versionsFile], {stdio: "ignore"});
-}
+writeVersions(
+    DOCS_WEBSITE_DIR,
+    versions.filter(v => v !== version)
+);
 console.log(`[unversioning] Removed "${version}" from versions.json`);
 
 console.log("[unversioning] Done.");
