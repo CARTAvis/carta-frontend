@@ -1707,6 +1707,8 @@ export class AppStore {
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
+        // A workspace restore matches the images as they were saved, as in addFrame.
+        const isRestoring = this.isLoadingWorkspace;
         this.startFileLoading();
         // clear previously generated moment images under this frame if keep is false
         if (!message.keep) {
@@ -1750,7 +1752,7 @@ export class AppStore {
                         newMomentImage.generation = {request, moment: moments?.[index]};
                         momentImages.push(newMomentImage);
                         frame.addMomentImage(newMomentImage);
-                        if (frame === this.spatialReference && this.shouldMatchMoment) {
+                        if (frame === this.spatialReference && this.shouldMatchMoment && !isRestoring) {
                             newMomentImage.setSpatialReference(this.spatialReference);
                         }
                     } else {
@@ -2009,7 +2011,7 @@ export class AppStore {
                             newModelFrame.generation = request && {request, fittingImage: "model"};
                             fittingImages.push(newModelFrame);
                             frame?.addFittingModelImage(newModelFrame);
-                            if (this.spatialReference && frame === this.spatialReference) {
+                            if (this.spatialReference && frame === this.spatialReference && !isRestoring) {
                                 newModelFrame.setSpatialReference(this.spatialReference);
                             }
                         }
@@ -2025,7 +2027,7 @@ export class AppStore {
                             newResidualFrame.generation = request && {request, fittingImage: "residual"};
                             fittingImages.push(newResidualFrame);
                             frame?.addFittingResidualImage(newResidualFrame);
-                            if (this.spatialReference && frame === this.spatialReference) {
+                            if (this.spatialReference && frame === this.spatialReference && !isRestoring) {
                                 newResidualFrame.setSpatialReference(this.spatialReference);
                             }
                         }

@@ -1444,9 +1444,11 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
 
         frame.setChannels(fileInfo.channel ?? 0, fileInfo.stokes ?? 0, false);
 
-        // Set the references before any image is matched against them.
+        // Set the references before any image is matched against them. Skip the color blending
+        // check: it is async, so the reference would change only after the images that wait for it
+        // are matched. No color blending is restored yet.
         if (this.workspace.references?.spatial === fileInfo.id) {
-            this.appStore.setSpatialReference(frame);
+            this.appStore.setSpatialReference(frame, false);
         }
         if (this.workspace.references?.spectral === fileInfo.id) {
             this.appStore.setSpectralReference(frame);
@@ -2158,11 +2160,6 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 continue;
             }
             this.adoptImage(image, frame);
-            // When the source image is the spatial reference, the session matches a moment image to it
-            // by itself. Turn the match off for an image that was saved unmatched.
-            if (frame.spatialReference && image.references?.spatial === undefined) {
-                this.appStore.setSpatialMatchingEnabled(frame, false);
-            }
             adopted.push(image);
         }
         // Close the images that the workspace does not show.

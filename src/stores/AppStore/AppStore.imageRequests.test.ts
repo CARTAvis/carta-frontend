@@ -142,6 +142,30 @@ describe("AppStore requests that make moment and PV images", () => {
         expect(addFrame.mock.calls.map(call => call[1])).toEqual(["", ""]);
     });
 
+    test.each([
+        [false, 1],
+        [true, 0]
+    ])("match a moment image to the spatial reference that it was made from, unless a workspace restore runs (restoring: %s)", async (isLoadingWorkspace, matchCount) => {
+        const momentImage = {frameInfo: {fileId: 8}, setSpatialReference: rs.fn()};
+        rs.spyOn(appStore, "addFrame").mockReturnValue(true);
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([frame, momentImage] as unknown as FrameStore[]);
+        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, openFileAcks: [{fileId: 8}]} as CARTA.MomentResponse.$Properties);
+        // A class instance, so that MobX keeps it as it is instead of making an observable copy of it.
+        const source = Object.assign(new (class {})(), frame, {addMomentImage: rs.fn()}) as unknown as FrameStore;
+        appStore.spatialReference = source;
+        appStore.isLoadingWorkspace = isLoadingWorkspace;
+        appStore.shouldMatchMoment = true;
+
+        try {
+            await appStore.requestMoment(momentMessage, source, {shouldThrow: false});
+        } finally {
+            appStore.spatialReference = undefined as never;
+            appStore.isLoadingWorkspace = false;
+        }
+
+        expect(momentImage.setSpatialReference).toHaveBeenCalledTimes(matchCount);
+    });
+
     test("save the folder of an opened image as the last used folder, and not the folder of a generated image", () => {
         const saveFolder = rs.spyOn(appStore.fileBrowserStore, "saveStartingDirectory").mockImplementation(() => {});
         const ack = (fileId: number, name: string) => ({fileId, fileInfo: {name}, fileInfoExtended: {width: 10, height: 10, dimensions: 2, depth: 1, stokes: 1}});

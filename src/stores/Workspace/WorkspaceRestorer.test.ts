@@ -245,8 +245,15 @@ function createSession() {
             }
         }),
         frameMap: frames,
-        setSpatialReference: rs.fn((frame: unknown) => {
+        // Like the real setter, wait for the color blending check when a reference is already set.
+        setSpatialReference: rs.fn((frame: unknown, shouldShowColorBlendingAlert = true) => {
+            if (shouldShowColorBlendingAlert && appStore.spatialReference) {
+                return Promise.resolve().then(() => {
+                    appStore.spatialReference = frame as never;
+                });
+            }
             appStore.spatialReference = frame as never;
+            return Promise.resolve();
         }),
         setSpectralReference: rs.fn((frame: unknown) => {
             appStore.spectralReference = frame as never;
@@ -3333,6 +3340,8 @@ describe("WorkspaceRestorer", () => {
 
         test("matches an image to a reference made again by a request once it is made", async () => {
             const {appStore, requestMoment} = createGeneratingSession();
+            // The session already has a spatial reference, such as the first image that it opened.
+            appStore.spatialReference = {} as never;
 
             await restore(
                 createWorkspace({
