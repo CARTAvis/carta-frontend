@@ -3730,6 +3730,23 @@ describe("WorkspaceRestorer", () => {
             expect(dependents).toEqual(["the catalog sources.vot", "the PV image of image.fits", "the spatial matching of second.fits", "its place in 1 color-blended image"]);
         });
 
+        test("does not make a color-blended image without its base layer, the spatial reference, and lists it with that image", async () => {
+            const {appStore} = createSession();
+            failToOpen(appStore, 1);
+            let dependents: string[] = [];
+            appStore.onRecovery = recovery => {
+                dependents = recovery.items[0].dependents;
+                recovery.skipAll();
+            };
+            const second = {id: 2, source: {type: "file" as const, filename: "second.fits"}};
+
+            const problems = await restore(createWorkspace({files: [IMAGE, second], references: {spatial: 1}, colorBlendingImages: [{imageListIndex: 2, selectedFrameId: [2], alpha: [1, 1]}]}));
+
+            expect(dependents).toContain("its place in 1 color-blended image");
+            expect(appStore.imageViewConfigStore.createColorBlending).not.toHaveBeenCalled();
+            expect(problems).toContain("Could not restore the color-blended image 2 in the Image List: its base layer image.fits was not restored");
+        });
+
         test("shows the step that started last, and does not remove the step of another wait when its own ends", () => {
             const {appStore} = createSession();
             type Steps = {startStep: () => {show: (step: WorkspaceLoadingStep) => void; end: () => void}};

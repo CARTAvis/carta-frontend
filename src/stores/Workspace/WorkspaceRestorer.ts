@@ -1429,7 +1429,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 }
             }
         }
-        const blendings = (this.workspace.colorBlendingImages ?? []).filter(blending => blending.selectedFrameId?.some(id => ids.has(id))).length;
+        // The spatial reference is the base layer of every color-blended image.
+        const spatialReferenceId = this.workspace.references?.spatial;
+        const isBaseLayer = spatialReferenceId !== undefined && ids.has(spatialReferenceId);
+        const blendings = (this.workspace.colorBlendingImages ?? []).filter(blending => isBaseLayer || blending.selectedFrameId?.some(id => ids.has(id))).length;
         if (blendings) {
             dependents.push(`its place in ${countOf(blendings, "color-blended image")}`);
         }
@@ -2592,6 +2595,23 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             return isPlaced;
         });
         colorBlendingImages.sort((a, b) => a.imageListIndex - b.imageListIndex);
+        // The base layer of a color-blended image is the spatial reference. Without the saved one,
+        // another image would take its place, so the color-blended images are not made.
+        const baseLayerId = this.workspace.references?.spatial;
+        const baseLayer = baseLayerId === undefined ? undefined : this.frameOf(baseLayerId);
+        if (baseLayerId !== undefined && (!baseLayer || this.appStore.spatialReference !== baseLayer)) {
+            const baseInfo = this.images.get(baseLayerId);
+            const baseName = baseInfo ? this.nameOf(baseInfo) : `image ${baseLayerId}`;
+            const reason = baseLayer ? `its base layer ${baseName} is not the spatial reference` : `its base layer ${baseName} was not restored`;
+            for (const {imageListIndex} of colorBlendingImages) {
+                this.report(WorkspaceItemKind.Image, `the color-blended image ${imageListIndex}`, `Could not restore the color-blended image ${imageListIndex} in the Image List: ${reason}`, WorkspaceIssueOutcome.Failed, {
+                    label: `The color-blended image ${imageListIndex} in the Image List`,
+                    reason,
+                    ...(baseLayer ? {} : {causeImageId: baseLayerId})
+                });
+            }
+            return;
+        }
         for (const {name, imageListIndex, selectedFrameId, alpha, titleCustomText} of colorBlendingImages) {
             const colorBlending = this.appStore.imageViewConfigStore.createColorBlending();
             if (colorBlending) {
