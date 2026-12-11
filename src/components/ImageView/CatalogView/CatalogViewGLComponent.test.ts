@@ -40,7 +40,7 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
     let displayStore: CatalogDisplayStore;
     let mockProfileStore: {
         get1DPlotData: ReturnType<typeof rs.fn>;
-        getOriginIndices: ReturnType<typeof rs.fn>;
+        rows: {getOriginIndices: ReturnType<typeof rs.fn>};
         setSelectedPointIndices: ReturnType<typeof rs.fn>;
         selectedPointIndices: number[];
     };
@@ -72,7 +72,7 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
             get1DPlotData: rs.fn((column: string) => ({
                 wcsData: column === "MinorAxis" ? minorData : majorData
             })),
-            getOriginIndices: rs.fn((indices: number[]) => indices),
+            rows: {getOriginIndices: rs.fn((indices: number[]) => indices)},
             setSelectedPointIndices: rs.fn(),
             selectedPointIndices: []
         };

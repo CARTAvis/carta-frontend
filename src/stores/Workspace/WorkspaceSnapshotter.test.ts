@@ -39,10 +39,8 @@ function createCatalog() {
         isFileBasedCatalog: true,
         catalogCoordinateSystem: {system: CatalogSystemType.FK5},
         catalogHeader,
-        catalogData,
-        catalogOriginalData: catalogData,
+        rows: {data: catalogData, originalData: catalogData, getSortedIndices: rs.fn((indices: number[]) => indices)},
         selectedPointIndices: [] as number[],
-        getSortedIndices: rs.fn((indices: number[]) => indices),
         toTableConfig: rs.fn(() => ({displayedColumns: ["Name"], maxRows: 3}))
     };
 }
