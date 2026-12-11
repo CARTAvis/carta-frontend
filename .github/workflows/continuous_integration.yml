@@ -15,12 +15,12 @@ jobs:
   format-check:
     runs-on: [self-hosted, Docker]
     outputs:
-      os: ${{ steps.runner.outputs.os }}
+      runner-name: ${{ steps.runner.outputs.runner-name }}
     steps:
-      - name: Record runner OS
+      - name: Record runner name
         id: runner
         shell: bash
-        run: printf 'os=%s\n' "$RUNNER_OS" >> "$GITHUB_OUTPUT"
+        run: printf 'runner-name=%s\n' "$RUNNER_NAME" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v6
       # Runs the prettier version in package-lock.json.
@@ -50,8 +50,8 @@ jobs:
     outputs:
       node-v24: ${{ steps.result.outputs.node-v24 }}
       node-v26: ${{ steps.result.outputs.node-v26 }}
-      os-v24: ${{ steps.result.outputs.os-v24 }}
-      os-v26: ${{ steps.result.outputs.os-v26 }}
+      runner-name-v24: ${{ steps.result.outputs.runner-name-v24 }}
+      runner-name-v26: ${{ steps.result.outputs.runner-name-v26 }}
       carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
       carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
     runs-on: [self-hosted, Docker]
@@ -214,7 +214,7 @@ jobs:
         shell: bash
         run: |
           printf 'node-v%s=%s\n' "$NODE_VERSION" "${{ job.status }}" >> "$GITHUB_OUTPUT"
-          printf 'os-v%s=%s\n' "$NODE_VERSION" "$RUNNER_OS" >> "$GITHUB_OUTPUT"
+          printf 'runner-name-v%s=%s\n' "$NODE_VERSION" "$RUNNER_NAME" >> "$GITHUB_OUTPUT"
 
   summary:
     name: Summarize CI results
@@ -225,12 +225,11 @@ jobs:
       - name: Write job summary
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
-          | Check | Result | Runner OS |
+          | Check | Result | Runner name |
           | --- | --- | --- |
-          | Formatting | ${{ needs.format-check.result }} | ${{ needs.format-check.outputs.os || 'unavailable' }} |
-          | Node.js 24 | ${{ needs.node.outputs.node-v24 || 'unavailable' }} | ${{ needs.node.outputs.os-v24 || 'unavailable' }} |
-          | Node.js 26 | ${{ needs.node.outputs.node-v26 || 'unavailable' }} | ${{ needs.node.outputs.os-v26 || 'unavailable' }} |
-          | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || 'unavailable' }} | ${{ needs.node.outputs.os-v24 || 'unavailable' }} |
-          | carta-python (Node.js 26) | ${{ needs.node.outputs.carta-python-v26 || 'unavailable' }} | ${{ needs.node.outputs.os-v26 || 'unavailable' }} |
+          | Formatting | ${{ needs.format-check.result }} | ${{ needs.format-check.outputs.runner-name || 'unavailable' }} |
+          | Node.js 24 | ${{ needs.node.outputs.node-v24 || 'unavailable' }} | ${{ needs.node.outputs.runner-name-v24 || 'unavailable' }} |
+          | Node.js 26 | ${{ needs.node.outputs.node-v26 || 'unavailable' }} | ${{ needs.node.outputs.runner-name-v26 || 'unavailable' }} |
+          | carta-python (Node.js 24) | ${{ needs.node.outputs.carta-python-v24 || 'unavailable' }} | ${{ needs.node.outputs.runner-name-v24 || 'unavailable' }} |
+          | carta-python (Node.js 26) | ${{ needs.node.outputs.carta-python-v26 || 'unavailable' }} | ${{ needs.node.outputs.runner-name-v26 || 'unavailable' }} |
           EOF
-          
