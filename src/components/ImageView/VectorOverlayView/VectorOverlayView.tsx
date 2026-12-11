@@ -178,8 +178,9 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
 
         this.gl.uniform1i(shaderUniforms.DataTexture, 0);
         this.gl.uniform1f(shaderUniforms.CanvasSpaceLineWidth, appStore.pixelRatio * frame.vectorOverlayConfig.thickness);
-        const baseScale = baseFrame.spatialTransform?.scale ?? 1.0;
-        this.gl.uniform1f(shaderUniforms.FeatherWidth, appStore.pixelRatio / baseScale);
+        // The shader builds the vertex offsets in canvas pixels, and the frame's spatial scale cancels out,
+        // so the feather width is in canvas pixels too, whatever the frame's scale.
+        this.gl.uniform1f(shaderUniforms.FeatherWidth, appStore.pixelRatio);
         if (isFinite(frame.vectorOverlayConfig.rotationOffset)) {
             this.gl.uniform1f(shaderUniforms.RotationOffset, (frame.vectorOverlayConfig.rotationOffset * Math.PI) / 180.0);
         } else {
