@@ -19,7 +19,25 @@ import {
     VelocityConvention,
     WCSMatchingType
 } from "enums";
-import {CARTA_INFO, CompressionQuality, CursorPosition, Event, getEventList, PresetLayout, RegionCreationMode, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
+import {
+    CARTA_INFO,
+    CompressionQuality,
+    CursorPosition,
+    Event,
+    EXTRA_STATISTICS_GROUPS,
+    EXTRA_STATISTICS_TYPES,
+    getEventList,
+    PresetLayout,
+    RegionCreationMode,
+    STATISTICS_NAME_MAP,
+    type StatsDisplayType,
+    Theme,
+    TileCache,
+    WCSMatching,
+    WCSType,
+    Zoom,
+    ZoomPoint
+} from "models";
 import {ApiService} from "services";
 import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
 
@@ -155,6 +173,10 @@ const DEFAULTS = {
     STATS_PANEL: {
         statsPanelEnabled: false,
         statsPanelMode: 0
+    },
+    STATISTICS: {
+        // The saved preference lists only the selected extra statistics. The standard ones are always shown.
+        statistics: [] as CARTA.StatsType[]
     },
     TELEMETRY: {
         telemetryConsentShown: false,
@@ -675,6 +697,34 @@ export class PreferenceStore {
         return this.preferences.get(PreferenceKeys.STATS_PANEL_MODE) ?? DEFAULTS.STATS_PANEL.statsPanelMode;
     }
 
+    /** The selected extra statistics, in the order of EXTRA_STATISTICS_TYPES. A group is selected when any of its types is saved. */
+    @computed get extraStatistics(): CARTA.StatsType[] {
+        const statistics = this.preferences.get(PreferenceKeys.STATISTICS);
+        if (!Array.isArray(statistics)) {
+            return DEFAULTS.STATISTICS.statistics;
+        }
+        const selectedGroups = EXTRA_STATISTICS_GROUPS.filter(group => group.types.some(type => statistics.includes(type)));
+        return EXTRA_STATISTICS_TYPES.filter(type => selectedGroups.some(group => group.types.includes(type)));
+    }
+
+    /** The standard statistics followed by the selected extra statistics */
+    @computed get statistics(): StatsDisplayType[] {
+        const selected = new Set<StatsDisplayType>(this.extraStatistics);
+        return Array.from(STATISTICS_NAME_MAP.keys()).filter(type => !EXTRA_STATISTICS_TYPES.includes(type as CARTA.StatsType) || selected.has(type));
+    }
+
+    isExtraStatisticsGroupSelected = (types: CARTA.StatsType[]): boolean => {
+        return types.every(type => this.extraStatistics.includes(type));
+    };
+
+    @action toggleExtraStatisticsGroup = (types: CARTA.StatsType[]) => {
+        const isSelected = this.isExtraStatisticsGroupSelected(types);
+        this.setPreference(
+            PreferenceKeys.STATISTICS,
+            EXTRA_STATISTICS_TYPES.filter(type => (types.includes(type) ? !isSelected : this.extraStatistics.includes(type)))
+        );
+    };
+
     // getters for telemetry
     @computed get hasTelemetryConsentShown(): boolean {
         return this.preferences.get(PreferenceKeys.TELEMETRY_CONSENT_SHOWN) ?? DEFAULTS.TELEMETRY.telemetryConsentShown;
@@ -990,6 +1040,10 @@ export class PreferenceStore {
      */
     @action resetCatalogSettings = () => {
         this.clearPreferences([PreferenceKeys.CATALOG_DISPLAYED_COLUMN_SIZE, PreferenceKeys.CATALOG_TABLE_SEPARATOR_POSITION, PreferenceKeys.CATALOG_AUTO_SELECT_IMAGE_OVERLAY_COLUMNS]);
+    };
+
+    @action resetStatisticsSettings = () => {
+        this.clearPreferences([PreferenceKeys.STATISTICS]);
     };
 
     /**

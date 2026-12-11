@@ -5,10 +5,19 @@
         height: 100%;
     }
 
+    .#{$ns}-tabs > .#{$ns}-tab-list {
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
+
     .#{$ns}-tab-panel {
         height: 100%;
         overflow: auto;
         width: 100%;
+
+        .scroll-shadow-cover {
+            overscroll-behavior-y: contain;
+        }
     }
 
     .#{$ns}-form-group {
@@ -43,11 +52,18 @@
             display: flex;
             flex-wrap: wrap;
             box-sizing: content-box;
-            .log-event-checkbox {
-                width: 265px;
-                margin-bottom: 0;
-            }
         }
+    }
+
+    .log-event-checkbox,
+    .statistics-checkbox {
+        width: 265px;
+        margin-bottom: 0;
+    }
+
+    .statistics-panel > .#{$ns}-label {
+        min-width: 0;
+        text-align: left;
     }
 
     .wcs-matching {
