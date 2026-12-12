@@ -1,5 +1,4 @@
 import {rs} from "@rstest/core";
-import {runInAction} from "mobx";
 
 rs.hoisted(() => {
     if (!globalThis.WebGL2RenderingContext) {
@@ -58,39 +57,6 @@ function createMockGL() {
     } as unknown as WebGL2RenderingContext;
 }
 
-function createUniforms() {
-    return {
-        DataTexture: {name: "uDataTexture"},
-        RangeScale: {name: "uRangeScale"},
-        RangeOffset: {name: "uRangeOffset"},
-        RotationOffset: {name: "uRotationOffset"},
-        RotationAngle: {name: "uRotationAngle"},
-        ScaleAdjustment: {name: "uScaleAdjustment"},
-        ZoomLevel: {name: "uZoomLevel"},
-        PixelRatio: {name: "uPixelRatio"},
-        CanvasSpaceLineWidth: {name: "uCanvasSpaceLineWidth"},
-        FeatherWidth: {name: "uFeatherWidth"},
-        LengthMin: {name: "uLengthMin"},
-        LengthMax: {name: "uLengthMax"},
-        IntensityMin: {name: "uIntensityMin"},
-        IntensityMax: {name: "uIntensityMax"},
-        IntensityPlot: {name: "uIntensityPlot"},
-        CmapEnabled: {name: "uCmapEnabled"},
-        CmapTexture: {name: "uCmapTexture"},
-        NumCmaps: {name: "uNumCmaps"},
-        CmapIndex: {name: "uCmapIndex"},
-        CmapInverted: {name: "uCmapInverted"},
-        Bias: {name: "uBias"},
-        Contrast: {name: "uContrast"},
-        LineColor: {name: "uLineColor"},
-        ControlMapEnabled: {name: "uControlMapEnabled"},
-        ControlMapSize: {name: "uControlMapSize"},
-        ControlMapTexture: {name: "uControlMapTexture"},
-        ControlMapMin: {name: "uControlMapMin"},
-        ControlMapMax: {name: "uControlMapMax"}
-    };
-}
-
 function createMockFrame(color: {r: number; g: number; b: number; a?: number}, spatialScale?: number): FrameStore {
     const view = {xMin: 0, xMax: 100, yMin: 0, yMax: 100};
     return {
@@ -123,87 +89,47 @@ function createMockFrame(color: {r: number; g: number; b: number; a?: number}, s
     } as unknown as FrameStore;
 }
 
-describe("VectorOverlayWebGLService", () => {
-    let previousStaticInstance: unknown;
+describe("vector overlay rendering", () => {
+    let gl: WebGL2RenderingContext;
+    let previousInstance: VectorOverlayWebGLService;
 
     beforeEach(() => {
-        previousStaticInstance = (VectorOverlayWebGLService as any).staticInstance;
-        (VectorOverlayWebGLService as any).staticInstance = undefined;
+        gl = createMockGL();
+        previousInstance = VectorOverlayWebGLService["staticInstance"];
+        Reflect.deleteProperty(VectorOverlayWebGLService, "staticInstance");
+        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(type => (type === "webgl2" ? gl : null));
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio: 2} as AppStore);
     });
 
     afterEach(() => {
-        (VectorOverlayWebGLService as any).staticInstance = previousStaticInstance;
+        VectorOverlayWebGLService["staticInstance"] = previousInstance;
         rs.restoreAllMocks();
     });
 
+    function renderOverlay(frame: FrameStore) {
+        const component = new VectorOverlayViewComponent({docked: false, frame, row: 0, column: 0});
+        component.componentDidMount();
+        component["renderFrameVectorOverlay"](frame, frame);
+    }
+
     test("uses shader antialiasing and premultiplied alpha blending", () => {
-        const gl = createMockGL();
-        const getContext = rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((type: string) => (type === "webgl2" ? gl : null)) as any);
-
-        const service = VectorOverlayWebGLService.Instance;
-
-        expect(service.gl).toBe(gl);
-        expect(getContext).toHaveBeenCalledWith("webgl2", {antialias: false});
+        expect(VectorOverlayWebGLService.Instance.gl).toBe(gl);
+        expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalledWith("webgl2", {antialias: false});
         expect(gl.enable).toHaveBeenCalledWith(WebGL2RenderingContext.BLEND);
         expect(gl.blendFunc).toHaveBeenCalledWith(WebGL2RenderingContext.ONE, WebGL2RenderingContext.ONE_MINUS_SRC_ALPHA);
     });
-});
-
-describe("VectorOverlayViewComponent uniforms", () => {
-    let previousShaderUniforms: unknown;
-
-    beforeEach(() => {
-        previousShaderUniforms = (VectorOverlayWebGLService.Instance as any).shaderUniforms;
-    });
-
-    afterEach(() => {
-        (VectorOverlayWebGLService.Instance as any).shaderUniforms = previousShaderUniforms;
-        rs.restoreAllMocks();
-    });
 
     test("preserves zero and fractional color alpha and defaults missing alpha to 1", () => {
-        const gl = createMockGL();
-        const uniforms = createUniforms();
-        (VectorOverlayWebGLService.Instance as any).shaderUniforms = uniforms;
-        const frame = createMockFrame({r: 200, g: 118, b: 25, a: 0});
-        const component = new VectorOverlayViewComponent({docked: false, frame, row: 0, column: 0});
-        (component as any).vectorOverlayWebGLService = VectorOverlayWebGLService.Instance;
-        (component as any).gl = gl;
-
-        (component as any).renderFrameVectorOverlay(frame, frame);
-        expect(gl.uniform4f).toHaveBeenLastCalledWith(uniforms.LineColor, 200 / 255, 118 / 255, 25 / 255, 0);
-
-        frame.vectorOverlayConfig.color = {r: 200, g: 118, b: 25, a: 0.5};
-        (component as any).renderFrameVectorOverlay(frame, frame);
-        expect(gl.uniform4f).toHaveBeenLastCalledWith(uniforms.LineColor, 200 / 255, 118 / 255, 25 / 255, 0.5);
-
-        frame.vectorOverlayConfig.color = {r: 200, g: 118, b: 25} as any;
-        (component as any).renderFrameVectorOverlay(frame, frame);
-        expect(gl.uniform4f).toHaveBeenLastCalledWith(uniforms.LineColor, 200 / 255, 118 / 255, 25 / 255, 1);
+        for (const a of [0, 0.5, undefined]) {
+            const color = {r: 200, g: 118, b: 25, a};
+            renderOverlay(createMockFrame(color));
+            expect(gl.uniform4f).toHaveBeenLastCalledWith({name: "uLineColor"}, 200 / 255, 118 / 255, 25 / 255, a ?? 1);
+        }
     });
 
-    test("passes pixelRatio as FeatherWidth regardless of spatialTransform scale", () => {
-        const gl = createMockGL();
-        const uniforms = createUniforms();
-        (VectorOverlayWebGLService.Instance as any).shaderUniforms = uniforms;
-        const previousImageRatio = AppStore.Instance.imageRatio;
-
-        try {
-            runInAction(() => {
-                AppStore.Instance.imageRatio = 2;
-            });
-            const frame = createMockFrame({r: 255, g: 255, b: 255, a: 1}, 0.1);
-            const component = new VectorOverlayViewComponent({docked: false, frame, row: 0, column: 0});
-            (component as any).vectorOverlayWebGLService = VectorOverlayWebGLService.Instance;
-            (component as any).gl = gl;
-
-            (component as any).renderFrameVectorOverlay(frame, frame);
-            expect(gl.uniform1f).toHaveBeenCalledWith(uniforms.FeatherWidth, AppStore.Instance.pixelRatio);
-            expect(gl.uniform1f).toHaveBeenCalledWith(uniforms.ScaleAdjustment, 0.1);
-        } finally {
-            runInAction(() => {
-                AppStore.Instance.imageRatio = previousImageRatio;
-            });
-        }
+    test("keeps the feather width in screen pixels for spatially matched frames", () => {
+        renderOverlay(createMockFrame({r: 255, g: 255, b: 255, a: 1}, 0.1));
+        expect(gl.uniform1f).toHaveBeenCalledWith({name: "uFeatherWidth"}, 2);
+        expect(gl.uniform1f).toHaveBeenCalledWith({name: "uScaleAdjustment"}, 0.1);
     });
 });
