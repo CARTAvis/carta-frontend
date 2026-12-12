@@ -68,7 +68,8 @@ export function getAstOverlayStyle(style: string, frame: FrameStore, settings: O
     return style;
 }
 
-export function plotAstOverlay(plot: (style: string) => void, style: string): void {
-    plot(style);
-    if (/No grid curves can be drawn for axis/.test(AST.getLastErrorMessage())) plot(style.replace(/Gap\(\d\)=[^,]+, ?/g, "").replace("Grid=1", "Grid=0"));
+export function plotAstOverlay<T>(plot: (style: string) => T, style: string): T {
+    const result = plot(style);
+    if (/No grid curves can be drawn for axis/.test(AST.getLastErrorMessage())) return plot(style.replace(/Gap\(\d\)=[^,]+, ?/g, "").replace("Grid=1", "Grid=0"));
+    return result;
 }

@@ -14,6 +14,7 @@ import {SVG_NS} from "./svgExport";
  * all Canvas 2D calls as SVG elements.
  */
 export function renderAstOverlayToSvg(overlayStore: OverlayStore, image: ImageViewItem, overlaySettings: OverlaySettings, pixelRatio: number, isUnscaled = false): SVGGElement | null {
+    const originalGridContext = (AST as any).gridContext;
     try {
         const frame = image.type === ImageType.COLOR_BLENDING ? image.store.baseFrame : image.store;
         if (!frame) {
@@ -51,7 +52,6 @@ export function renderAstOverlayToSvg(overlayStore: OverlayStore, image: ImageVi
 
         // Create a temporary hidden canvas for AST.setCanvas (it extracts the 2D context)
         // Then monkey-patch Module.gridContext with our SVG context
-        const originalGridContext = (AST as any).gridContext;
         const tempCanvas = document.createElement("canvas");
         tempCanvas.width = viewWidth;
         tempCanvas.height = viewHeight;
@@ -103,7 +103,7 @@ export function renderAstOverlayToSvg(overlayStore: OverlayStore, image: ImageVi
         try {
             tempWcsInfo = AST.copy(wcsInfo);
             if (!tempWcsInfo) {
-                return null;
+                throw new Error("Could not copy the coordinate system for export.");
             }
 
             configureAstOverlayWcs(tempWcsInfo, frame, overlaySettings, effectiveAspectRatio);
@@ -124,18 +124,14 @@ export function renderAstOverlayToSvg(overlayStore: OverlayStore, image: ImageVi
                     padding.bottom * pixelRatio,
                     style
                 );
-            plotAstOverlay(plot, getAstOverlayStyle(overlayStore.styleString(frame), frame, overlaySettings, image.store));
-        } catch (e) {
-            console.error("Error during AST SVG plot:", e);
+            const status = plotAstOverlay(plot, getAstOverlayStyle(overlayStore.styleString(frame), frame, overlaySettings, image.store));
+            if (status) throw new Error(AST.getLastErrorMessage() || "Could not draw the coordinate grid.");
         } finally {
             // Clean up AST objects even if an exception occurred
             if (tempWcsInfo) {
                 AST.deleteObject(tempWcsInfo);
             }
             AST.clearLastErrorMessage();
-
-            // Restore original context
-            (AST as any).gridContext = originalGridContext;
         }
 
         // Extract SVG content from svgcanvas and wrap in a group
@@ -149,8 +145,7 @@ export function renderAstOverlayToSvg(overlayStore: OverlayStore, image: ImageVi
         }
 
         return group;
-    } catch (e) {
-        console.error("Critical error in renderAstOverlayToSvg:", e);
-        return null;
+    } finally {
+        (AST as any).gridContext = originalGridContext;
     }
 }

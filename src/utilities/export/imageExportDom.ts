@@ -24,3 +24,13 @@ export function findElementInAllDocuments(id: string): HTMLElement | null {
     }
     return null;
 }
+
+/** CSS overflow clips to the padding box, inside the label's highlight border. */
+export function getChannelMapLabelBounds(label: HTMLElement, pixelRatio: number) {
+    return {
+        x: (label.offsetLeft + label.clientLeft) * pixelRatio,
+        y: (label.offsetTop + label.clientTop) * pixelRatio,
+        width: label.clientWidth * pixelRatio,
+        height: label.clientHeight * pixelRatio
+    };
+}

@@ -10,7 +10,7 @@ import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {toFixed} from "utilities";
 import {getColorbarStagePosition} from "utilities/colorbarLayout";
-import {findElementInAllDocuments} from "utilities/export/imageExportDom";
+import {findElementInAllDocuments, getChannelMapLabelBounds} from "utilities/export/imageExportDom";
 
 import {ChannelMapViewComponent} from "./ChannelMapView/ChannelMapViewComponent";
 import {ImagePanelComponent} from "./ImagePanel/ImagePanelComponent";
@@ -26,7 +26,7 @@ export function getImageViewCanvas(backgroundColor: string = "rgba(255, 255, 255
     imageViewCanvas.height = appStore.fullViewHeight * appStore.pixelRatio;
     const ctx = imageViewCanvas.getContext("2d");
     if (!ctx) {
-        return imageViewCanvas;
+        return null;
     }
     ctx.fillStyle = backgroundColor;
     ctx.fillRect(0, 0, imageViewCanvas.width, imageViewCanvas.height);
@@ -135,6 +135,11 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
 
     if (channelMapLabelArray?.length) {
         for (const channelMapLabel of channelMapLabelArray) {
+            const {x, y, width, height} = getChannelMapLabelBounds(channelMapLabel, appStore.pixelRatio);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y, width, height);
+            ctx.clip();
             const style = getComputedStyle(channelMapLabel);
             const offsetLeft = (channelMapLabel.offsetLeft + parseFloat(style.paddingLeft)) * appStore.pixelRatio;
             const offsetTop = (channelMapLabel.offsetTop + parseFloat(style.paddingTop)) * appStore.pixelRatio;
@@ -159,6 +164,7 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
                     line++;
                 }
             }
+            ctx.restore();
         }
     }
 

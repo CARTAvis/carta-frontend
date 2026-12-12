@@ -12,7 +12,7 @@ import {getNextRegionOpacity} from "utilities";
 import "./HotkeyWrapper.scss";
 
 const DEFAULT_EXPORT_IMAGE_RATIO = 1;
-const ExportImageAtDefaultResolution = () => AppStore.Instance.exportImage(DEFAULT_EXPORT_IMAGE_RATIO);
+const ExportImageAtDefaultResolution = () => AppStore.Instance.exportImage(DEFAULT_EXPORT_IMAGE_RATIO).catch(console.error);
 
 @observer
 export class HotkeyService extends React.Component<{}> {

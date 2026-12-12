@@ -20,11 +20,11 @@ export const ExportImageMenuComponent = observer(() => {
             </RadioGroup>
             {/* An export closes the menu, as a menu item would. Choosing a resolution keeps it open. */}
             <ButtonGroup fill={true} vertical={true}>
-                <Button text="PNG" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportImage(imageRatio)} />
+                <Button text="PNG" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportImage(imageRatio).catch(console.error)} />
                 {vectorGraphicFormat === VectorGraphicFormat.SVG ? (
-                    <Button text="SVG" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportSvgImage(imageRatio)} />
+                    <Button text="SVG" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportSvgImage(imageRatio).catch(console.error)} />
                 ) : (
-                    <Button text="PDF" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportPdfImage(imageRatio)} />
+                    <Button text="PDF" className={Classes.POPOVER_DISMISS} disabled={appStore.isExportingImage} onClick={() => appStore.exportPdfImage(imageRatio).catch(console.error)} />
                 )}
             </ButtonGroup>
         </React.Fragment>
