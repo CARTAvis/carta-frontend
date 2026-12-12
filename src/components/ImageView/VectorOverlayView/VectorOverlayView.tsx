@@ -178,7 +178,8 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
 
         this.gl.uniform1i(shaderUniforms.DataTexture, 0);
         this.gl.uniform1f(shaderUniforms.CanvasSpaceLineWidth, appStore.pixelRatio * frame.vectorOverlayConfig.thickness);
-        this.gl.uniform1f(shaderUniforms.FeatherWidth, appStore.pixelRatio);
+        // A whole-pixel sampling interval keeps subpixel coverage stable as an axis-aligned vector crosses device pixels.
+        this.gl.uniform1f(shaderUniforms.FeatherWidth, Math.max(1, Math.round(appStore.pixelRatio)));
         if (isFinite(frame.vectorOverlayConfig.rotationOffset)) {
             this.gl.uniform1f(shaderUniforms.RotationOffset, (frame.vectorOverlayConfig.rotationOffset * Math.PI) / 180.0);
         } else {
