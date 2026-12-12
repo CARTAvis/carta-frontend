@@ -3814,10 +3814,10 @@ export class AppStore {
     exportImage = (imageRatio: number) =>
         this.runImageExport(imageRatio, "PNG", async (frame, backgroundColor) => {
             const canvas = getImageViewCanvas(backgroundColor);
-            if (!canvas) return;
+            if (!canvas) throw new Error("Could not create the PNG canvas.");
             const filename = this.getExportFilename("png");
             const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/png"));
-            if (!blob) return;
+            if (!blob) throw new Error("Could not encode the PNG. Try a lower resolution.");
             downloadBlob(blob, filename);
         });
 
@@ -3874,35 +3874,30 @@ export class AppStore {
         });
     }
 
-    // Waits for image data to be ready. This consists of three steps:
-    // 1. Wait 500 ms to allow other commands that may request new data to execute
-    // 2. Use a MobX "when" to wait until no tiles or contours are required
-    // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
-    waitForImageData = async () => {
-        await this.delay(500);
-        return new Promise<void>(resolve => {
-            when(
-                () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        if (frame.contourProgress >= 0 && frame.contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
-                },
-                () => {
-                    this.setIsCanvasUpdated(false);
-                    this.setCanvasUpdated();
-                    when(
-                        () => this.isCanvasUpdated,
-                        async () => resolve()
-                    );
-                }
-            );
+    private isExportDataReady = () => {
+        if (this.tileService.remainingTiles > 0) return false;
+        if (this.channelMapStore.isChannelMapEnabled) return true;
+
+        // Matched overlays can come from frames on another page.
+        return this.imageViewConfigStore.visibleImages.every(image => {
+            const blend = image?.type === ImageType.COLOR_BLENDING ? image.store : undefined;
+            const frame = image?.type === ImageType.COLOR_BLENDING ? image.store?.baseFrame : image?.store;
+            if (!frame) return true;
+            if (blend?.isContourVisible !== false && this.contourFrames.get(frame)?.some(source => source.contourProgress >= 0 && source.contourProgress < 1)) return false;
+            if (blend?.isVectorOverlayVisible !== false && this.vectorOverlayFrames.get(frame)?.some(source => !source.vectorOverlayStore.isComplete)) return false;
+            return true;
         });
+    };
+
+    waitForImageData = async () => {
+        // Allow pending commands to request data, then wait for the last canvas redraw.
+        await this.delay(500);
+        do {
+            await when(this.isExportDataReady);
+            this.setIsCanvasUpdated(false);
+            this.setCanvasUpdated();
+            await when(() => this.isCanvasUpdated);
+        } while (!this.isExportDataReady());
     };
 
     setCanvasUpdated = () => {

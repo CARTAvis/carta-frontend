@@ -14,7 +14,7 @@ import {type BeamPlotProps, renderBeamToSvg} from "./beamSvgExport";
 import {buildCatalogSvg, type CatalogMappedArrays} from "./catalogLayerSvgExport";
 import {renderColorbarToSvg} from "./colorbarSvgExport";
 import {renderContoursToSvg} from "./contourSvgExport";
-import {findElementInAllDocuments} from "./imageExportDom";
+import {findElementInAllDocuments, getChannelMapLabelBounds} from "./imageExportDom";
 import {createImageToCanvasMapper, createOverlayPointTransform, getDestinationFrameView} from "./imageViewSvgGeometry";
 import {renderRegionsToSvg} from "./regionSvgExport";
 import {sampleSvgColormapColor} from "./svgColor";
@@ -636,7 +636,15 @@ function buildBeamsSvg(frame: FrameStore, padding: Padding, pixelRatio: number):
 function buildChannelMapLabelsSvg(channelMapLabelArray: NodeListOf<HTMLSpanElement>, pixelRatio: number): SVGGElement {
     const group = svgGroupFromLayer("channel-map-labels");
 
-    for (const channelMapLabel of channelMapLabelArray) {
+    const defs = createSvgElement("defs", {});
+    group.appendChild(defs);
+    for (const [index, channelMapLabel] of channelMapLabelArray.entries()) {
+        const id = `channel-label-clip-${index}`;
+        const clip = createSvgElement("clipPath", {id});
+        clip.appendChild(createSvgElement("rect", getChannelMapLabelBounds(channelMapLabel, pixelRatio)));
+        defs.appendChild(clip);
+        const label = createSvgElement("g", {"clip-path": `url(#${id})`});
+        group.appendChild(label);
         const style = getComputedStyle(channelMapLabel);
         const offsetLeft = (channelMapLabel.offsetLeft + parseFloat(style.paddingLeft)) * pixelRatio;
         const offsetTop = (channelMapLabel.offsetTop + parseFloat(style.paddingTop)) * pixelRatio;
@@ -661,7 +669,7 @@ function buildChannelMapLabelsSvg(channelMapLabelArray: NodeListOf<HTMLSpanEleme
                     "font-size": fontSize,
                     "dominant-baseline": "text-after-edge"
                 });
-                group.appendChild(textEl);
+                label.appendChild(textEl);
                 line++;
             }
         }

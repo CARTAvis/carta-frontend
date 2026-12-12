@@ -1,5 +1,5 @@
 import {rs} from "@rstest/core";
-import {runInAction} from "mobx";
+import {observable, runInAction} from "mobx";
 
 import * as imageView from "components/ImageView/ImageViewComponent";
 import {AppToaster} from "components/Shared";
@@ -63,6 +63,52 @@ describe("AppStore image export lifecycle", () => {
         expect(revoke).not.toHaveBeenCalled();
         rs.advanceTimersByTime(1000);
         expect(revoke).toHaveBeenCalledWith("blob:test");
+        expect(store.isExportingImage).toBe(false);
+    });
+
+    test.each(["vector", "contour"])("waits for a matched %s source outside the current page", async layer => {
+        rs.mocked(store.waitForImageData).mockRestore();
+        rs.useFakeTimers();
+        const source = observable({
+            vectorOverlayConfig: {isEnabled: true, isVisible: true},
+            contourConfig: {isEnabled: true, isVisible: true},
+            vectorOverlayStore: {isComplete: layer !== "vector"},
+            contourProgress: layer === "contour" ? 0.5 : 1
+        });
+        rs.spyOn(store as any, "spatialGroup").mockReturnValue([
+            source,
+            {
+                vectorOverlayConfig: {isEnabled: true, isVisible: false},
+                contourConfig: {isEnabled: true, isVisible: false},
+                vectorOverlayStore: {isComplete: false},
+                contourProgress: 0
+            }
+        ]);
+        store.imageViewConfigStore.addFrame(store.activeFrame!);
+        try {
+            const ready = rs.fn();
+            const pending = store.waitForImageData().then(ready);
+            await rs.advanceTimersByTimeAsync(2000);
+            expect(ready).not.toHaveBeenCalled();
+            runInAction(() => {
+                source.vectorOverlayStore.isComplete = true;
+                source.contourProgress = 1;
+            });
+            await rs.advanceTimersByTimeAsync(2000);
+            await pending;
+            expect(ready).toHaveBeenCalledOnce();
+        } finally {
+            store.imageViewConfigStore.removeFrame(store.activeFrame!.id);
+        }
+    });
+
+    test.each(["canvas", "blob"])("reports a missing PNG %s and restores screen resolution", async missing => {
+        const canvas = document.createElement("canvas");
+        rs.spyOn(canvas, "toBlob").mockImplementation(callback => callback(null));
+        rs.spyOn(imageView, "getImageViewCanvas").mockReturnValue(missing === "canvas" ? null : canvas);
+        await expect(store.exportImage(4)).rejects.toThrow(/PNG/);
+        expect(AppToaster.show).toHaveBeenCalledOnce();
+        expect(store.imageRatio).toBe(1);
         expect(store.isExportingImage).toBe(false);
     });
 

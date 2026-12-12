@@ -134,12 +134,12 @@ export class VectorOverlayStore {
             if (intensityTile?.imageData) {
                 intensityData = new Float32Array(intensityTile.imageData.buffer.slice(intensityTile.imageData.byteOffset, intensityTile.imageData.byteOffset + intensityTile.imageData.byteLength));
             } else {
-                intensityData = new Float32Array(tileWidth * tileHeight * 4);
+                intensityData = new Float32Array(tileWidth * tileHeight);
             }
             if (angleTile?.imageData?.length) {
                 angleData = new Float32Array(angleTile.imageData.buffer.slice(angleTile.imageData.byteOffset, angleTile.imageData.byteOffset + angleTile.imageData.byteLength));
             } else {
-                angleData = new Float32Array(tileWidth * tileHeight * 4);
+                angleData = new Float32Array(tileWidth * tileHeight);
             }
 
             let vertexData = new Float32Array(tileWidth * tileHeight * 4);

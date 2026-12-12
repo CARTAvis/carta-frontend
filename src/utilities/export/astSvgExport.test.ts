@@ -71,8 +71,28 @@ describe("AST export coordinate parity", () => {
         expect(AST.set).not.toHaveBeenCalled();
     });
 
+    const store = {viewWidth: 200, viewHeight: 120, padding: {left: 5, right: 10, top: 7, bottom: 13}, styleString: () => "Grid=1"};
+    const render = () => renderAstOverlayToSvg(store as never, {type: ImageType.FRAME, store: frame}, settings, 1);
+
+    test("propagates a failed grid plot after restoring the canvas and releasing the WCS", () => {
+        const original = (AST as any).gridContext;
+        rs.mocked(AST.plot).mockImplementationOnce(() => {
+            throw new Error("grid failed");
+        });
+        expect(render).toThrow("grid failed");
+        expect(AST.deleteObject).toHaveBeenCalledWith(1);
+        expect((AST as any).gridContext).toBe(original);
+    });
+
+    test("rejects a native AST error unless the border-only retry succeeds", () => {
+        rs.mocked(AST.getLastErrorMessage).mockReturnValue("No grid curves can be drawn for axis 1");
+        rs.mocked(AST.plot).mockReturnValueOnce(1).mockReturnValueOnce(0);
+        expect(render()).not.toBeNull();
+        rs.mocked(AST.plot).mockReturnValueOnce(1).mockReturnValueOnce(1);
+        expect(render).toThrow(/No grid curves/);
+    });
+
     test("plots channel-map outer overlays in unscaled viewport coordinates", () => {
-        const store = {viewWidth: 200, viewHeight: 120, padding: {left: 5, right: 10, top: 7, bottom: 13}, styleString: () => "Grid=0"};
         const image = {type: ImageType.FRAME, store: frame};
         expect(renderAstOverlayToSvg(store as never, image as never, settings, 2, true)).not.toBeNull();
         expect(AST.plot).toHaveBeenCalledWith(1, 10, 380, 26, 226, 400, 240, 10, 20, 14, 26, expect.any(String));

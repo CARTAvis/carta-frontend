@@ -46,3 +46,13 @@ test("retains dense source planes and rebuilds interleaved export points on dema
         service.mockRestore();
     }
 });
+
+test("a dense intensity-only tile keeps at most two floats per pixel", () => {
+    const store = new VectorOverlayStore({} as never);
+    const values = new Float32Array([1, 2, 3, 4]);
+    store.addData([{width: 2, height: 2, imageData: new Uint8Array(values.buffer)}], [], 1);
+    const tile = store.tiles[0];
+    const bytes = (tile.vertexData?.byteLength ?? 0) + (tile.sourceIntensityData?.byteLength ?? 0) + (tile.sourceAngleData?.byteLength ?? 0);
+    expect(bytes).toBeLessThanOrEqual(2 * values.byteLength);
+    expect(store.getExportVertexData(tile)).toEqual(new Float32Array([0, 0, 1, 0, 1, 0, 2, 0, 0, 1, 3, 0, 1, 1, 4, 0]));
+});
