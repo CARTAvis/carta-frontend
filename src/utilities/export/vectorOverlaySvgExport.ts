@@ -4,17 +4,7 @@ import {createSvgElement, svgGroupFromLayer} from "./svgExport";
  * Converts vector overlay data to SVG line elements.
  * Each vector has position (x, y), intensity, and angle.
  */
-export function renderVectorOverlayToSvg(
-    positions: ArrayLike<number> | null,
-    numVectors: number,
-    lengthScale: number,
-    lineWidth: number,
-    color: string | string[],
-    offsetX: number,
-    offsetY: number,
-    isIntensityPlot = false,
-    featherWidth = 0
-): SVGGElement {
+export function renderVectorOverlayToSvg(positions: ArrayLike<number> | null, numVectors: number, lengthScale: number, lineWidth: number, color: string | string[], offsetX: number, offsetY: number, isIntensityPlot = false): SVGGElement {
     const group = svgGroupFromLayer("vector-overlay");
     if (offsetX !== 0 || offsetY !== 0) {
         group.setAttribute("transform", `translate(${offsetX},${offsetY})`);
@@ -44,8 +34,8 @@ export function renderVectorOverlayToSvg(
         const stroke = Array.isArray(color) ? (color[i] ?? color[color.length - 1] ?? "#ffffff") : color;
 
         if (isIntensityPlot) {
-            // WebGL includes the feather width in the outer square geometry.
-            const pointSize = length + featherWidth;
+            // The shader's edge coverage adds up to the block's own area, so the block is drawn at its set size.
+            const pointSize = length;
             const halfPointSize = pointSize / 2;
             group.appendChild(
                 createSvgElement("rect", {
@@ -68,8 +58,8 @@ export function renderVectorOverlayToSvg(
             x2: (x + dx).toFixed(2),
             y2: (y + dy).toFixed(2),
             stroke,
-            // Match the WebGL quad's outer geometry, which includes feathering.
-            "stroke-width": lineWidth + featherWidth,
+            // The shader's edge coverage adds up to the line's own width and length, so draw it at those.
+            "stroke-width": lineWidth,
             fill: "none"
         });
         group.appendChild(line);
