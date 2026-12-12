@@ -105,7 +105,8 @@ export class VectorOverlayWebGLService {
     }
 
     private constructor() {
-        this.gl = initWebGL2();
+        // The fragment shader computes coverage. Multisampling the enclosing quad would attenuate its edge pixels twice.
+        this.gl = initWebGL2({antialias: false});
         if (!this.gl) {
             return;
         }
