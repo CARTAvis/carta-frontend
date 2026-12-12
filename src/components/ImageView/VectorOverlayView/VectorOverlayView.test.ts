@@ -136,13 +136,14 @@ describe("VectorOverlayWebGLService", () => {
         rs.restoreAllMocks();
     });
 
-    test("enables premultiplied alpha blending when initializing WebGL2", () => {
+    test("uses shader antialiasing and premultiplied alpha blending", () => {
         const gl = createMockGL();
-        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((type: string) => (type === "webgl2" ? gl : null)) as any);
+        const getContext = rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((type: string) => (type === "webgl2" ? gl : null)) as any);
 
         const service = VectorOverlayWebGLService.Instance;
 
         expect(service.gl).toBe(gl);
+        expect(getContext).toHaveBeenCalledWith("webgl2", {antialias: false});
         expect(gl.enable).toHaveBeenCalledWith(WebGL2RenderingContext.BLEND);
         expect(gl.blendFunc).toHaveBeenCalledWith(WebGL2RenderingContext.ONE, WebGL2RenderingContext.ONE_MINUS_SRC_ALPHA);
     });
