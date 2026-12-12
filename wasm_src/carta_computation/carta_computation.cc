@@ -38,30 +38,38 @@ const int VertexDataElements = 8;
 extern "C" {
 
 void decodeArray(char* dst, size_t dstCapacity, int decimationFactor) {
-    constexpr size_t blockSize = 4 * sizeof(int32_t);
-
-    // Undo the byte shuffle in each full block. The remaining coordinates are already in order.
-    for (size_t offset = 0; offset + blockSize <= dstCapacity; offset += blockSize) {
-        char block[blockSize];
-        for (size_t byte = 0; byte < sizeof(int32_t); ++byte) {
-            for (size_t value = 0; value < 4; ++value) {
-                block[value * sizeof(int32_t) + byte] = dst[offset + byte * 4 + value];
-            }
-        }
-        memcpy(dst + offset, block, blockSize);
-    }
-
+    constexpr size_t valuesPerBlock = 4;
+    constexpr size_t blockSize = valuesPerBlock * sizeof(int32_t);
     const double scale = 1.0 / decimationFactor;
     int64_t x = 0;
     int64_t y = 0;
-    for (size_t offset = 0; offset + 2 * sizeof(int32_t) <= dstCapacity; offset += 2 * sizeof(int32_t)) {
-        int32_t deltas[2];
-        memcpy(deltas, dst + offset, sizeof(deltas));
-        // Accumulate on the integer grid so a loop returns to the exact starting point.
+
+    // Accumulate on the integer grid so a loop returns to the exact starting point.
+    const auto decodePair = [&](const int32_t* deltas, char* output) {
         x += deltas[0];
         y += deltas[1];
         const float coordinates[] = {static_cast<float>(x * scale), static_cast<float>(y * scale)};
-        memcpy(dst + offset, coordinates, sizeof(coordinates));
+        memcpy(output, coordinates, sizeof(coordinates));
+    };
+
+    size_t offset = 0;
+    for (; offset + blockSize <= dstCapacity; offset += blockSize) {
+        int32_t deltas[valuesPerBlock];
+        auto* bytes = reinterpret_cast<char*>(deltas);
+        for (size_t byte = 0; byte < sizeof(int32_t); ++byte) {
+            for (size_t value = 0; value < valuesPerBlock; ++value) {
+                bytes[value * sizeof(int32_t) + byte] = dst[offset + byte * valuesPerBlock + value];
+            }
+        }
+        decodePair(deltas, dst + offset);
+        decodePair(deltas + 2, dst + offset + 2 * sizeof(float));
+    }
+
+    // An odd vertex count leaves one unshuffled XY pair.
+    if (offset + 2 * sizeof(int32_t) <= dstCapacity) {
+        int32_t deltas[2];
+        memcpy(deltas, dst + offset, sizeof(deltas));
+        decodePair(deltas, dst + offset);
     }
 }
 
