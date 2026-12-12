@@ -291,7 +291,8 @@ describe("getPanelSvg", () => {
             [104, 40, 90],
             [50, -4, 0],
             [50, 84, 0],
-            [-1.4, 40, 0],
+            [-0.95, 40, 0],
+            [-1.1, 40, 0],
             [NaN, 40, 0]
         ];
         frame.vectorOverlayStore.tiles = [{numVertices: centers.length, vertexData: Float32Array.from(centers.flatMap(([x, y, angle]) => [x, y, 0.5, angle]))}];
@@ -303,37 +304,37 @@ describe("getPanelSvg", () => {
         expect(lines?.[3]).toHaveAttribute("y1", "-9.00");
     });
 
-    test("retains intensity squares intersecting the viewport by their feathered extent", () => {
+    test("retains intensity squares intersecting the viewport by their set size", () => {
         frame.vectorOverlayConfig.intensitySource = VectorOverlaySource.None;
         frame.vectorOverlayConfig.angularSource = VectorOverlaySource.None;
         const centers = [
-            [-5.4, 40],
-            [105.4, 40],
-            [50, -5.4],
-            [50, 85.4],
-            [-6, 40],
-            [106, 40],
-            [50, -6],
-            [50, 86]
+            [-4.95, 40],
+            [104.95, 40],
+            [50, -4.95],
+            [50, 84.95],
+            [-5.1, 40],
+            [105.1, 40],
+            [50, -5.1],
+            [50, 85.1]
         ];
         frame.vectorOverlayStore.tiles = [{numVertices: centers.length, vertexData: Float32Array.from(centers.flatMap(([x, y]) => [x, y, 0.5, 0]))}];
         const squares = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelectorAll("#vector-overlay rect");
         expect(squares).toHaveLength(4);
-        squares?.forEach(square => expect(square).toHaveAttribute("width", "11.00"));
+        squares?.forEach(square => expect(square).toHaveAttribute("width", "10.00"));
     });
 
-    test.each([0.5, 2])("keeps the vector feather width in canvas pixels for a frame with spatial scale %s", scale => {
+    test.each([0.5, 2])("draws vectors at their set size for a frame with spatial scale %s", scale => {
         frame.spatialTransform = {scale, rotation: 0, translation: {x: 0, y: 0}, origin: {x: 0, y: 0}};
         frame.vectorOverlayConfig.intensitySource = VectorOverlaySource.None;
         frame.vectorOverlayStore.tiles = [{numVertices: 1, vertexData: new Float32Array([50, 40, 0.5, 0])}];
         const line = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#vector-overlay line");
-        // Thickness 2 plus a feather of one canvas pixel, as the shader draws it.
-        expect(line).toHaveAttribute("stroke-width", "3");
+        // Thickness 2, as the shader's edge coverage adds up to it.
+        expect(line).toHaveAttribute("stroke-width", "2");
 
         frame.vectorOverlayConfig.angularSource = VectorOverlaySource.None;
         const square = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#vector-overlay rect");
-        // Length 10 plus the same feather.
-        expect(square).toHaveAttribute("width", "11.00");
+        // Length 10, with no feather.
+        expect(square).toHaveAttribute("width", "10.00");
     });
 
     test("omits wholly offscreen dense vector tiles from the SVG", () => {

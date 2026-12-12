@@ -217,8 +217,6 @@ function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: 
         const transformPoint = createOverlayPointTransform(vectorFrame, frame);
         const style = createVectorStyleResolver(vectorFrame, frame, pixelRatio);
         const lineWidth = pixelRatio * vectorFrame.vectorOverlayConfig.thickness;
-        // As on the screen, the feather width is in canvas pixels, whatever the frame's spatial scale.
-        const featherWidth = pixelRatio;
         const isIntensityPlot = vectorFrame.vectorOverlayConfig.angularSource === VectorOverlaySource.None;
         const centerScratch = {x: 0, y: 0};
         vectorFrame.vectorOverlayStore.tiles.forEach(tile => {
@@ -241,10 +239,10 @@ function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: 
                 const canvasCenter = toCanvasPoint(transformedCenter);
                 const angle = style.getAngle(rawAngleDegrees);
                 if (!isFinite(canvasCenter.x) || !isFinite(canvasCenter.y) || !isFinite(angle)) continue;
-                // Retain edge-crossing geometry, including stroke/feather width.
+                // Retain edge-crossing geometry, including the stroke width.
                 // Allow for rounding when SVG coordinates are serialized.
-                const halfWidth = (isIntensityPlot ? (lineLength + featherWidth) / 2 : (Math.abs(Math.cos(angle)) * lineLength) / 2 + (lineWidth + featherWidth) / 2) + 0.01;
-                const halfHeight = (isIntensityPlot ? (lineLength + featherWidth) / 2 : (Math.abs(Math.sin(angle)) * lineLength) / 2 + (lineWidth + featherWidth) / 2) + 0.01;
+                const halfWidth = (isIntensityPlot ? lineLength / 2 : (Math.abs(Math.cos(angle)) * lineLength) / 2 + lineWidth / 2) + 0.01;
+                const halfHeight = (isIntensityPlot ? lineLength / 2 : (Math.abs(Math.sin(angle)) * lineLength) / 2 + lineWidth / 2) + 0.01;
                 if (canvasCenter.x + halfWidth < 0 || canvasCenter.x - halfWidth > layerWidth || canvasCenter.y + halfHeight < 0 || canvasCenter.y - halfHeight > layerHeight) continue;
                 exportPositions.push(canvasCenter.x, canvasCenter.y, lineLength, angle);
                 strokeColors.push(style.getColor(intensity));
@@ -252,7 +250,7 @@ function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: 
         });
 
         if (exportPositions.length) {
-            const vectorSvg = renderVectorOverlayToSvg(exportPositions, exportPositions.length / 4, 1, lineWidth, strokeColors, padding.left * pixelRatio, padding.top * pixelRatio, isIntensityPlot, featherWidth);
+            const vectorSvg = renderVectorOverlayToSvg(exportPositions, exportPositions.length / 4, 1, lineWidth, strokeColors, padding.left * pixelRatio, padding.top * pixelRatio, isIntensityPlot);
             group.appendChild(vectorSvg);
         }
     }
