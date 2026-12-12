@@ -98,7 +98,6 @@ describe("vector overlay rendering", () => {
         previousInstance = VectorOverlayWebGLService["staticInstance"];
         Reflect.deleteProperty(VectorOverlayWebGLService, "staticInstance");
         rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(type => (type === "webgl2" ? gl : null));
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio: 2} as AppStore);
     });
 
     afterEach(() => {
@@ -106,7 +105,8 @@ describe("vector overlay rendering", () => {
         rs.restoreAllMocks();
     });
 
-    function renderOverlay(frame: FrameStore) {
+    function renderOverlay(frame: FrameStore, pixelRatio = 1) {
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio} as AppStore);
         const component = new VectorOverlayViewComponent({docked: false, frame, row: 0, column: 0});
         component.componentDidMount();
         component["renderFrameVectorOverlay"](frame, frame);
@@ -127,9 +127,14 @@ describe("vector overlay rendering", () => {
         }
     });
 
-    test("keeps the feather width in screen pixels for spatially matched frames", () => {
-        renderOverlay(createMockFrame({r: 255, g: 255, b: 255, a: 1}, 0.1));
-        expect(gl.uniform1f).toHaveBeenCalledWith({name: "uFeatherWidth"}, 2);
+    test.each([
+        [0.75, 1],
+        [1.5, 2],
+        [2, 2]
+    ])("samples whole device pixels at ratio %s for spatially matched frames", (pixelRatio, featherWidth) => {
+        renderOverlay(createMockFrame({r: 255, g: 255, b: 255, a: 1}, 0.1), pixelRatio);
+        expect(gl.uniform1f).toHaveBeenCalledWith({name: "uFeatherWidth"}, featherWidth);
+        expect(gl.uniform1f).toHaveBeenCalledWith({name: "uCanvasSpaceLineWidth"}, 2 * pixelRatio);
         expect(gl.uniform1f).toHaveBeenCalledWith({name: "uScaleAdjustment"}, 0.1);
     });
 });
