@@ -97,7 +97,7 @@ export class FileListTableComponent extends React.Component<FileListTableCompone
         return FileListTableComponent.toNumber(a) - FileListTableComponent.toNumber(b);
     }
 
-    private static readonly DeclaredSizeTooltip = "Uncompressed size from metadata";
+    private static readonly DeclaredSizeTooltip = "Uncompressed size of all arrays";
 
     private static getFileSizeDisplay(sizeInBytes: number, isSizeDeclared?: boolean): string {
         const prefix = isSizeDeclared ? "~" : "";
