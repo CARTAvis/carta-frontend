@@ -38,19 +38,20 @@ function isWholePixel(position: number): boolean {
 /**
  * Returns the colorbar rectangle as the screen draws it. A border of 1 px or
  * less on whole pixels covers two pixels at half strength, so the screen moves
- * the rectangle by half a pixel (`ColorbarComponent`). Positions are in export
- * pixels, which are device pixels at the export ratio.
+ * the rectangle by half a pixel (`ColorbarComponent`). It moves the bar away from
+ * the image, except for a top bar, whose position the screen mirrors, so the bar
+ * moves up. Positions are in export pixels, which are device pixels at the export ratio.
  */
-export function getColorbarRect(bar: ColorbarSvgOptions["bar"], isVertical: boolean, borderWidth: number): {x: number; y: number; width: number; height: number} {
+export function getColorbarRect(bar: ColorbarSvgOptions["bar"], position: ColorbarSvgOptions["position"], borderWidth: number): {x: number; y: number; width: number; height: number} {
     if (borderWidth > 1) {
         return {x: bar.x, y: bar.y, width: bar.width, height: bar.height};
     }
-    if (isVertical) {
+    if (position === "right") {
         const heightShift = isWholePixel(bar.height) ? 0 : isWholePixel(bar.y) ? 0.5 : -0.5;
         return {x: bar.x + 0.5, y: bar.y - (isWholePixel(bar.y) ? 0.5 : 0), width: bar.width, height: bar.height + heightShift};
     }
     const widthShift = isWholePixel(bar.width) ? 0 : isWholePixel(bar.x) ? 0.5 : -0.5;
-    return {x: bar.x + (isWholePixel(bar.x) ? 0.5 : 0), y: bar.y + 0.5, width: bar.width + widthShift, height: bar.height};
+    return {x: bar.x + (isWholePixel(bar.x) ? 0.5 : 0), y: bar.y + (position === "top" ? -0.5 : 0.5), width: bar.width + widthShift, height: bar.height};
 }
 
 /** Renders the colorbar to SVG with gradient, ticks, labels, and title. */
@@ -63,7 +64,7 @@ export function renderColorbarToSvg({colorscaleArray, position, bar, ticks, numb
     // colorscaleArray is [offset, "rgb(...)", offset, "rgb(...)", ...]
     const isVertical = position === "right";
     // The screen shifts the bar by the border width even when the border is hidden.
-    const rect = getColorbarRect(bar, isVertical, border.width);
+    const rect = getColorbarRect(bar, position, border.width);
     const gradientId = "colorbar-gradient";
     const gradient = createSvgElement(
         "linearGradient",

@@ -332,14 +332,29 @@ describe("renderColorbarToSvg", () => {
     });
 
     test.each([
+        ["bottom", "30.5"],
+        ["top", "29.5"]
+    ])("moves a %s bar with a 1 px border by half a pixel, as the screen does", (position, y) => {
+        const options = createOptions();
+        options.position = position as "bottom" | "top";
+        options.bar = {...options.bar, x: 20, y: 30, width: 80, height: 10};
+        options.border = {...options.border, visible: true, width: 1};
+
+        const rects = renderColorbarToSvg(options).querySelectorAll("rect");
+        rects.forEach(rect => expect(rect).toHaveAttribute("y", y));
+    });
+
+    test.each([
         ["right", {x: 100, y: 10, width: 8, height: 80}, 1, {x: 100.5, y: 9.5, width: 8, height: 80}],
         ["right", {x: 100, y: 10.5, width: 8, height: 80.5}, 1, {x: 100.5, y: 10.5, width: 8, height: 80}],
         ["right", {x: 100, y: 10, width: 8, height: 80.5}, 1, {x: 100.5, y: 9.5, width: 8, height: 81}],
         ["bottom", {x: 20, y: 30, width: 80, height: 10}, 1, {x: 20.5, y: 30.5, width: 80, height: 10}],
         ["bottom", {x: 20.5, y: 30, width: 80.5, height: 10}, 0.5, {x: 20.5, y: 30.5, width: 80, height: 10}],
+        // The screen mirrors a top bar's position, so the half-pixel shift is upward.
+        ["top", {x: 20.5, y: 30, width: 80.5, height: 10}, 1, {x: 20.5, y: 29.5, width: 80, height: 10}],
         ["right", {x: 100, y: 10, width: 8, height: 80}, 2, {x: 100, y: 10, width: 8, height: 80}]
     ])("places a %s bar on the pixels the screen uses (%o, border %s)", (position, bar, borderWidth, expected) => {
-        expect(getColorbarRect(bar, position === "right", borderWidth)).toEqual(expected);
+        expect(getColorbarRect(bar, position as "right" | "top" | "bottom", borderWidth)).toEqual(expected);
     });
 });
 
