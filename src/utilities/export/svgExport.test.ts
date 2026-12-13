@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-import {alignSvgTextBaselines, placeTextOnKonvaBaseline} from "./svgExport";
+import {alignSvgTextBaselines, placeTextOnKonvaBaseline, preserveSvgTextSpaces} from "./svgExport";
 
 describe("alignSvgTextBaselines", () => {
     const fonts: string[] = [];
@@ -81,5 +81,18 @@ describe("placeTextOnKonvaBaseline", () => {
         expect(text).toHaveAttribute("y", "28");
         expect([...text.querySelectorAll("tspan")].map(span => span.getAttribute("y"))).toEqual(["28", "58"]);
         expect(text).not.toHaveAttribute("dominant-baseline");
+    });
+});
+
+describe("preserveSvgTextSpaces", () => {
+    test("marks each text to keep its spaces, as the canvas draws them", () => {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.innerHTML = "<text> ”quoted”</text><g><text>a  b</text></g>";
+        preserveSvgTextSpaces(svg);
+
+        const texts = svg.querySelectorAll("text");
+        expect(texts).toHaveLength(2);
+        texts.forEach(text => expect(text.getAttributeNS("http://www.w3.org/XML/1998/namespace", "space")).toBe("preserve"));
+        expect(new XMLSerializer().serializeToString(svg)).toContain('<text xml:space="preserve"> ”quoted”</text>');
     });
 });

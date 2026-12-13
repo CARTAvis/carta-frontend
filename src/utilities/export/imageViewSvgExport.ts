@@ -18,7 +18,7 @@ import {findElementInAllDocuments, getChannelMapLabelBounds} from "./imageExport
 import {createImageToCanvasMapper, createOverlayPointTransform, getDestinationFrameView} from "./imageViewSvgGeometry";
 import {renderRegionsToSvg} from "./regionSvgExport";
 import {sampleSvgColormapColor} from "./svgColor";
-import {alignSvgTextBaselines, buildSvgDocument, createSvgElement, createSvgText, embedRasterAsSvgImage, namespaceSvgIds, svgGroupFromLayer} from "./svgExport";
+import {alignSvgTextBaselines, buildSvgDocument, createSvgElement, createSvgText, embedRasterAsSvgImage, namespaceSvgIds, preserveSvgTextSpaces, svgGroupFromLayer} from "./svgExport";
 import {renderVectorOverlayToSvg} from "./vectorOverlaySvgExport";
 
 export function getImageViewSvg(backgroundColor: string = "rgba(255, 255, 255, 0)", isPdfExport = false): SVGSVGElement | null {
@@ -50,6 +50,7 @@ export function getImageViewSvg(backgroundColor: string = "rgba(255, 255, 255, 0
         }
     });
     alignSvgTextBaselines(svgDoc);
+    preserveSvgTextSpaces(svgDoc);
 
     return svgDoc;
 }
