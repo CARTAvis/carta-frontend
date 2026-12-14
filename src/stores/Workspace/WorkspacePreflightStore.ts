@@ -178,8 +178,9 @@ export class WorkspacePreflightStore {
         workspace: Workspace,
         readonly canSave: boolean
     ) {
-        makeObservable(this);
+        // Assign the workspace first. A field without a value is not made observable.
         this.workspace = workspace;
+        makeObservable(this);
         for (const database of this.databases) {
             const mirrorSiteStore = MirrorSiteStore.Instance;
             const saved = workspace.catalogMirrors?.[database];

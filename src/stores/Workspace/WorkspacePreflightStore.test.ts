@@ -1,5 +1,5 @@
 import {rs} from "@rstest/core";
-import {runInAction} from "mobx";
+import {autorun, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 import {CatalogDatabase, CatalogSystemType, PreferenceKeys, RadiusUnits} from "enums";
@@ -245,6 +245,24 @@ describe("WorkspacePreflightStore", () => {
         expect(store.hasSavedChanges).toBe(true);
         expect(store.changeDescriptions).toEqual([]);
         expect(store.statusOf(store.images[0].files[0])).toBe("found");
+    });
+
+    test("checks the files at the saved locations after a save, while the dialog shows them", async () => {
+        const written = createWorkspace({files: [{id: 1, source: {type: "file", directory: "mnt/x/band6", filename: "cube.fits"}}], catalogs: []});
+        const {backendService} = mockFiles(MOVED, {state: "written", workspace: written});
+        const store = new WorkspacePreflightStore("copied", createWorkspace({files: [{id: 1, source: {type: "file", directory: "data/alice/band6", filename: "cube.fits"}}], catalogs: []}), true);
+        // The dialog observes the rows, so the computed values are cached between reads.
+        const shown: string[][] = [];
+        const stop = autorun(() => shown.push(store.files.map(file => `${file.directory} ${store.statusOf(file)}`)));
+        await store.check();
+        store.setLocation(store.images[0].files[0], {directory: "mnt/x/band6", filename: "cube.fits"});
+        await store.check();
+
+        await store.saveChanges();
+        stop();
+
+        expect(backendService.getFileInfo).toHaveBeenLastCalledWith("mnt/x/band6", "cube.fits", "");
+        expect(shown.at(-1)).toEqual(["mnt/x/band6 found"]);
     });
 
     test("keeps the new locations that a write skipped, and checks the files again", async () => {
