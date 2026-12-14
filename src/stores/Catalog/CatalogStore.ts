@@ -168,14 +168,16 @@ export class CatalogStore {
         }
         const filters = profileStore.getTableFilters();
         const overlayAxes = {xColumnName: displayStore.xAxis, yColumnName: displayStore.yAxis};
-        // Rows held here have every column already. A hidden column does not filter the rows, as
-        // for a file catalog. So filter the rows again when the shown columns change the filters.
         const request = profileStore.rows.fetchColumns(filters, overlayAxes, profileStore.columnIndices);
         if (!request) {
-            if (!isEqual(filters.configs, profileStore.rows.activeQuery.filters.configs)) {
+            // Rows held here have every column already. A hidden column does not filter the rows,
+            // as for a file catalog. So filter the rows again when the shown columns change the
+            // applied filters. A filter that the user has not applied yet stays out.
+            const applied = profileStore.getAppliedFilters();
+            if (!isEqual(applied.configs, profileStore.rows.activeQuery.filters.configs)) {
                 this.clearSelectedRows(profileStore, displayStore);
                 this.removeImageOverlay(catalogFileId);
-                profileStore.rows.applyFilters(filters, overlayAxes, profileStore.columnIndices);
+                profileStore.rows.applyFilters(applied, overlayAxes, profileStore.columnIndices);
             }
             return;
         }

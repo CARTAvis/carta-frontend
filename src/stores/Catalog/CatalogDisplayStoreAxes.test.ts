@@ -30,6 +30,7 @@ type MockProfileStore = {
     };
     columnIndices: number[];
     getTableFilters: Mock;
+    getAppliedFilters: Mock;
     catalogHeader: Array<{columnIndex: number; dataType: CARTA.ColumnType; name: string; units?: string}>;
     displayedNumericColumnNames: string[];
     isNumericColumn: (columnName: string) => boolean;
@@ -75,6 +76,7 @@ function createMockProfileStore(system: CatalogSystemType, columns: MockColumn[]
         rows: {data: catalogData, canLoadMore: false, isLoading: false, isStreaming: false, mode: CatalogUpdateMode.TableUpdate, fetchColumns: rs.fn(), activeQuery: {filters: {texts: new Map(), configs: []}}},
         columnIndices: [],
         getTableFilters: rs.fn(() => ({texts: new Map(), configs: []})),
+        getAppliedFilters: rs.fn(() => ({texts: new Map(), configs: []})),
         catalogHeader,
         get displayedNumericColumnNames(): string[] {
             return Array.from(catalogControlHeader)

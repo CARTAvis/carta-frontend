@@ -377,9 +377,21 @@ export abstract class AbstractCatalogProfileStore {
         return {texts, configs: this.getUserFilters()};
     }
 
-    public getUserFilters(): CARTA.FilterConfig[] {
+    /**
+     * Returns the rows the shown columns filter, as filter configs.
+     *
+     * @param texts - the filter of each column. The filters typed in the table by default.
+     */
+    /** Returns the filters that the rows were asked for with, on the columns shown now. Text still being edited is left out. */
+    public getAppliedFilters(): CatalogRowFilters {
+        const {texts} = this.rows.activeQuery.filters;
+        return {texts, configs: this.getUserFilters(texts)};
+    }
+
+    public getUserFilters(texts?: ReadonlyMap<string, string>): CARTA.FilterConfig[] {
         const userFilters: CARTA.FilterConfig[] = [];
-        this.catalogControlHeader.forEach((value, key) => {
+        this.catalogControlHeader.forEach((header, key) => {
+            const value = texts ? {...header, filter: texts.get(key)} : header;
             if (value.filter !== undefined && value.display && value.dataIndex !== undefined) {
                 const filter = new CARTA.FilterConfig();
                 const dataType = this.catalogHeader[value.dataIndex].dataType;

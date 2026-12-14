@@ -1632,6 +1632,95 @@ describe("CatalogStore request lifecycle", () => {
         expect(sendFilter).not.toHaveBeenCalled();
     });
 
+    describe("an online catalog when the table shows or hides a column", () => {
+        // Five rows. F1 >= 3 keeps rows 0, 2 and 4. F2 >= 3 keeps rows 1, 2 and 4.
+        const columns = ["RA", "DEC", "F1", "F2"];
+        const values: Record<string, number[]> = {RA: [0, 1, 2, 3, 4], DEC: [0, 1, 2, 3, 4], F1: [5, 1, 5, 1, 4], F2: [1, 5, 5, 1, 4]};
+
+        function openOnlineCatalog() {
+            const header = columns.map((name, index) => new CARTA.CatalogHeader({columnIndex: index, dataType: CARTA.ColumnType.Double, name}));
+            const data = new Map<number, ProcessedColumnData>(columns.map((name, index) => [index, {dataType: CARTA.ColumnType.Double, data: values[name]}]));
+            const profileStore = new CatalogOnlineQueryProfileStore({dataSize: 5, directory: "", fileId: catalogFileId, fileInfo: new CARTA.CatalogFileInfo({name: "simbad"})}, header, data, CatalogType.SIMBAD);
+            catalogStore.catalogProfileStores.set(catalogFileId, profileStore);
+            catalogStore.getOrCreateCatalogDisplayStore(catalogFileId);
+            columns.forEach(name => profileStore.setHeaderDisplay(true, name));
+            const removeOverlay = rs.spyOn(catalogStore, "removeImageOverlay");
+            return {profileStore, removeOverlay};
+        }
+
+        function apply(profileStore: CatalogOnlineQueryProfileStore, filters: Record<string, string>) {
+            Object.entries(filters).forEach(([name, filter]) => profileStore.setColumnFilter(filter, name));
+            catalogStore.requestFilteredRows(catalogFileId);
+        }
+
+        function toggle(profileStore: CatalogOnlineQueryProfileStore, name: string, isShown: boolean) {
+            profileStore.setHeaderDisplay(isShown, name);
+            catalogStore.requestColumns(catalogFileId);
+        }
+
+        test("drops the applied filter of a hidden column, clears the selection and the overlay, and uses the filter again when the column is shown", () => {
+            const {profileStore, removeOverlay} = openOnlineCatalog();
+            apply(profileStore, {F1: ">= 3", F2: ">= 3"});
+            expect(profileStore.rows.matchingRowCount).toBe(2);
+            profileStore.setSelectedPointIndices([1], false);
+            removeOverlay.mockClear();
+            const shouldUpdateBefore = profileStore.shouldUpdateTableView;
+
+            toggle(profileStore, "F1", false);
+
+            expect(profileStore.rows.matchingRowCount).toBe(3);
+            expect(profileStore.selectedPointIndices).toEqual([]);
+            expect(removeOverlay).toHaveBeenCalledWith(catalogFileId);
+            // Showing or hiding a column does not change whether Apply filter can be clicked.
+            expect(profileStore.shouldUpdateTableView).toBe(shouldUpdateBefore);
+
+            toggle(profileStore, "F1", true);
+
+            expect(profileStore.rows.matchingRowCount).toBe(2);
+            expect(profileStore.rows.activeQuery.filters.texts).toEqual(
+                new Map([
+                    ["F1", ">= 3"],
+                    ["F2", ">= 3"]
+                ])
+            );
+        });
+
+        test("keeps the rows, the selection, the overlay and a filter being edited when a column is shown or hidden", () => {
+            const {profileStore, removeOverlay} = openOnlineCatalog();
+            apply(profileStore, {F2: ">= 3"});
+            expect(profileStore.rows.matchingRowCount).toBe(3);
+            profileStore.setSelectedPointIndices([1], false);
+            removeOverlay.mockClear();
+            // The user types a filter of F1, and does not apply it.
+            profileStore.setColumnFilter(">= 3", "F1");
+
+            toggle(profileStore, "DEC", false);
+            toggle(profileStore, "DEC", true);
+
+            expect(profileStore.rows.matchingRowCount).toBe(3);
+            expect(profileStore.selectedPointIndices).toEqual([1]);
+            expect(removeOverlay).not.toHaveBeenCalled();
+            expect(profileStore.catalogControlHeader.get("F1")?.filter).toBe(">= 3");
+            expect(profileStore.shouldUpdateTableView).toBe(true);
+            expect(profileStore.rows.activeQuery.filters.texts).toEqual(new Map([["F2", ">= 3"]]));
+        });
+
+        test("keeps everything when a column without a filter is hidden", () => {
+            const {profileStore, removeOverlay} = openOnlineCatalog();
+            apply(profileStore, {F1: ">= 3", F2: ">= 3"});
+            profileStore.setSelectedPointIndices([0], false);
+            removeOverlay.mockClear();
+            const shouldUpdateBefore = profileStore.shouldUpdateTableView;
+
+            toggle(profileStore, "DEC", false);
+
+            expect(profileStore.rows.matchingRowCount).toBe(2);
+            expect(profileStore.selectedPointIndices).toEqual([0]);
+            expect(removeOverlay).not.toHaveBeenCalled();
+            expect(profileStore.shouldUpdateTableView).toBe(shouldUpdateBefore);
+        });
+    });
+
     test("ignores a superseded stream and accepts the latest response", () => {
         const profileStore = openCatalog();
         sendFilter.mockReturnValueOnce(11).mockReturnValueOnce(12);
