@@ -268,12 +268,15 @@ export class WorkspaceSnapshotter {
         if (!this.appStore.frames.includes(source)) {
             return {reason: "sourceClosed"};
         }
-        // Use the region of the image that the source is shown with. When the source is matched to
-        // another image, the region belongs to that image.
-        const regionOwner = source.spatialReference ?? source;
         // The image that the shape of the region is in. It is saved before the request, so that a
         // restore can make the region on it again.
         const shapeOwner = "regionShapeOwner" in request ? request.regionShapeOwner : undefined;
+        // Use the region of the image that the source is shown with. When the source is matched to
+        // another image, the region belongs to that image. A request over the whole image has no
+        // region, so it does not need that image. Then a moment image can be the spatial reference
+        // of its own source.
+        const hasRegion = request.regionId > RegionId.CURSOR || !!shapeOwner;
+        const regionOwner = hasRegion ? (source.spatialReference ?? source) : source;
         for (const image of [source, regionOwner, ...(shapeOwner ? [shapeOwner] : [])]) {
             if (image.frameInfo.generated && !this.savedGeneratedImages.has(image)) {
                 return {reason: image === source ? "sourceNotSaved" : "referenceNotSaved", isWaiting: !!image.generation};

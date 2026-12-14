@@ -804,6 +804,33 @@ describe("WorkspaceSnapshotter", () => {
             expect(validate.errors).toBeNull();
         });
 
+        test("saves a request over the whole image when its own image is the spatial reference of the source", () => {
+            const {appStore, frame} = createSession();
+            const momentImage = createMomentImage(3, momentRequestOf(frame, RegionId.IMAGE), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM);
+            appStore.frames.push(momentImage as never);
+            frame.spatialReference = momentImage as never;
+            appStore.spatialReference = momentImage as never;
+
+            const {workspace, issues} = new WorkspaceSnapshotter().capture();
+
+            expect(issues).toEqual([]);
+            expect(workspace.generatedImages?.[0].request).toMatchObject({sourceImageId: 1, regionId: RegionId.IMAGE});
+            expect(workspace.generatedImages?.[0].images.map(image => image.id)).toEqual([2]);
+        });
+
+        test("reports a request over a region of its own image, when that image is the spatial reference of the source", () => {
+            const {appStore, frame} = createSession();
+            const momentImage = createMomentImage(3, momentRequestOf(frame), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM);
+            appStore.frames.push(momentImage as never);
+            frame.spatialReference = momentImage as never;
+            momentImage.regionSet = {regions: [{regionId: 5, regionType: CARTA.RegionType.RECTANGLE, controlPoints: [], rotation: 0, isTemporary: false}], focusedRegion: undefined} as never;
+
+            const {workspace, issues} = new WorkspaceSnapshotter().capture();
+
+            expect(issues.map(issue => issue.message)).toEqual([expect.stringContaining("Could not save the moment images of image0.fits")]);
+            expect(workspace.generatedImages ?? []).toEqual([]);
+        });
+
         test("saves only the moments whose images are still shown", () => {
             const {appStore, frame} = createSession();
             appStore.frames.push(createMomentImage(3, momentRequestOf(frame, RegionId.IMAGE), CARTA.Moment.MAX_OF_THE_SPECTRUM) as never);
@@ -910,7 +937,8 @@ describe("WorkspaceSnapshotter", () => {
             const fittedModel = createFrame(6, {frameInfo: {fileId: 6, directory: "", hdu: "", fileInfo: {name: "model.fits"}, generated: true}});
             WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 6);
             (frame as any).spatialReference = fittedModel;
-            appStore.frames.push(fittedModel as never, createMomentImage(7, momentRequestOf(frame, RegionId.IMAGE), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM) as never);
+            // The request is over a region, which belongs to the image that the source is matched to.
+            appStore.frames.push(fittedModel as never, createMomentImage(7, momentRequestOf(frame), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM) as never);
 
             const {issues} = new WorkspaceSnapshotter().capture();
 
