@@ -5,8 +5,10 @@ import {CARTA} from "carta-protobuf";
 import {CatalogDatabase, CatalogSystemType, ImageType, PreferenceKeys, RegionId, WorkspaceItemKind} from "enums";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, WorkspaceIdRegistry, WorkspaceSnapshotter} from "stores";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
+import {closedSchema} from "utilities/schema/closedSchema";
 
-const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
+// Closed, so that a field the schema does not declare fails the test.
+const WORKSPACE_SCHEMA = closedSchema(require("carta-schemas/workspace_schema_2.json"));
 
 /** What the snapshotter reads off an image it is capturing. */
 function createFrame(fileId: number, overrides: Record<string, any> = {}) {

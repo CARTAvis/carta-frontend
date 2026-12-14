@@ -10,10 +10,12 @@ import {FloatingObjzIndexManager} from "models/zindex/zindex";
 import {AppStore} from "stores/AppStore/AppStore";
 import {CatalogStore} from "stores/Catalog/CatalogStore";
 import {LayoutStore} from "stores/LayoutStore/LayoutStore";
+import {closedSchema} from "utilities/schema/closedSchema";
 
 import {WidgetConfig, WidgetsStore} from "./WidgetsStore";
 
-const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
+// Closed, so that a field the schema does not declare fails the test.
+const WORKSPACE_SCHEMA = closedSchema(require("carta-schemas/workspace_schema_2.json"));
 
 describe("WidgetsStore PV preview test ids", () => {
     const originalSelectTab = Actions.selectTab;
