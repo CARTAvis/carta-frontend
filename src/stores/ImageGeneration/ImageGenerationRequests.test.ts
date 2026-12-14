@@ -1,3 +1,5 @@
+import {type Mock} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 
 import {RegionId} from "enums";
@@ -75,6 +77,136 @@ describe("momentProblemOf", () => {
         const frame = frameOf({isSpectralAxisNonlinear: true});
         expect(momentProblemOf(frame, [CARTA.Moment.MAX_OF_THE_SPECTRUM])).toBeUndefined();
         expect(momentProblemOf(frame, [CARTA.Moment.MAX_OF_THE_SPECTRUM, CARTA.Moment.INTENSITY_WEIGHTED_COORD])).toBe(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
+    });
+});
+
+describe("pvProblemOf for an image that is matched to another image", () => {
+    /** A fake spatial transform: the pixel p of the image is the pixel offset + scale * p of the spatial reference. */
+    interface FakeTransform {
+        offset: number;
+        scale: number;
+    }
+
+    beforeEach(() => {
+        // The forward transform goes from the pixels of the image to the pixels of its spatial reference.
+        (AST.transformPoint as Mock).mockImplementation((ast: FakeTransform, x: number, y: number, isForward: boolean) =>
+            isForward ? {x: ast.offset + ast.scale * x, y: ast.offset + ast.scale * y} : {x: (x - ast.offset) / ast.scale, y: (y - ast.offset) / ast.scale}
+        );
+    });
+
+    afterEach(() => {
+        (AST.transformPoint as Mock).mockReset();
+        (AST.transformPoint as Mock).mockReturnValue({x: 0, y: 0});
+    });
+
+    /** Returns an image of 1000 x 1000 pixels with the line, which is the spatial reference. */
+    function referenceOf(line: TestRegion["controlPoints"]): FrameStore {
+        const lineRegion = {regionType: CARTA.RegionType.LINE, controlPoints: line};
+        return {frameInfo: {fileId: 1, fileInfoExtended: {width: 1000, height: 1000}}, getRegion: (regionId: number) => (regionId === LINE_REGION ? lineRegion : undefined)} as unknown as FrameStore;
+    }
+
+    /** Returns a cube of 100 x 100 pixels that is matched to `reference`, and reads its regions. */
+    function matchedOf(reference: FrameStore, transform: FakeTransform): FrameStore {
+        return {
+            numChannels: 10,
+            isSpectralAxisNonlinear: false,
+            frameInfo: {fileId: 2, fileInfoExtended: {width: 100, height: 100}},
+            spatialReference: reference,
+            spatialTransformAST: transform,
+            getRegion: (regionId: number) => reference.getRegion(regionId)
+        } as unknown as FrameStore;
+    }
+
+    // The cube covers the pixels 200 to 400 of the reference. Its pixels are twice as large.
+    const coarse = {offset: 200, scale: 2};
+    // The cube covers the pixels 20 to 70 of the reference. Its pixels are half as large.
+    const fine = {offset: 20, scale: 0.5};
+
+    test("allows a line that crosses the cube, although it is beyond the size of the cube in the pixels of the reference", () => {
+        const reference = referenceOf([
+            {x: 250, y: 250},
+            {x: 350, y: 350}
+        ]);
+        expect(pvProblemOf(matchedOf(reference, coarse), LINE_REGION)).toBeUndefined();
+    });
+
+    test("rejects a line that misses the cube, although it is within the size of the cube in the pixels of the reference", () => {
+        const reference = referenceOf([
+            {x: 20, y: 20},
+            {x: 80, y: 80}
+        ]);
+        expect(pvProblemOf(matchedOf(reference, coarse), LINE_REGION)).toBe("The line does not cross the image");
+    });
+
+    test("checks whether a line is in one pixel in the pixels of the cube", () => {
+        // In one pixel of the reference, and in two pixels of the finer cube.
+        const short = [
+            {x: 30.1, y: 30.1},
+            {x: 30.3, y: 30.2}
+        ];
+        expect(pvProblemOf(matchedOf(referenceOf(short), fine), LINE_REGION)).toBeUndefined();
+        // In two pixels of the reference, and in one pixel of the coarser cube.
+        const shortOnCube = [
+            {x: 300, y: 300},
+            {x: 300.8, y: 300}
+        ];
+        expect(pvProblemOf(matchedOf(referenceOf(shortOnCube), coarse), LINE_REGION)).toBe("The line starts and ends in the same pixel");
+    });
+
+    test("converts a saved shape from the pixels of the image that it belonged to", () => {
+        const reference = referenceOf([]);
+        const cube = matchedOf(reference, coarse);
+        const shape = {
+            regionType: CARTA.RegionType.LINE,
+            controlPoints: [
+                {x: 250, y: 250},
+                {x: 350, y: 350}
+            ]
+        };
+        // A restore passes the shape and the image that it belonged to. By default that is the spatial reference.
+        expect(pvProblemOf(cube, LINE_REGION, undefined, shape)).toBeUndefined();
+        expect(pvProblemOf(cube, LINE_REGION, undefined, shape, reference)).toBeUndefined();
+        // The shape belonged to another image that is matched to the same reference.
+        const other = matchedOf(reference, {offset: 100, scale: 4});
+        const onOther = {
+            regionType: CARTA.RegionType.LINE,
+            controlPoints: [
+                {x: 37.5, y: 37.5},
+                {x: 62.5, y: 62.5}
+            ]
+        };
+        expect(pvProblemOf(cube, LINE_REGION, undefined, onOther, other)).toBeUndefined();
+        // The shape belonged to the cube.
+        const onCube = {
+            regionType: CARTA.RegionType.LINE,
+            controlPoints: [
+                {x: 150, y: 150},
+                {x: 190, y: 190}
+            ]
+        };
+        expect(pvProblemOf(cube, LINE_REGION, undefined, onCube, cube)).toBe("The line does not cross the image");
+    });
+
+    test("leaves the line to the backend when its points cannot be converted", () => {
+        const cube = matchedOf(
+            referenceOf([
+                {x: 5000, y: 5000},
+                {x: 6000, y: 6000}
+            ]),
+            coarse
+        );
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: NaN, y: NaN}));
+        expect(pvProblemOf(cube, LINE_REGION)).toBeUndefined();
+        // An image that shares no spatial reference with the cube.
+        const unrelated = referenceOf([]);
+        const shape = {
+            regionType: CARTA.RegionType.LINE,
+            controlPoints: [
+                {x: 5000, y: 5000},
+                {x: 6000, y: 6000}
+            ]
+        };
+        expect(pvProblemOf(matchedOf(referenceOf([]), coarse), LINE_REGION, undefined, shape, unrelated)).toBeUndefined();
     });
 });
 

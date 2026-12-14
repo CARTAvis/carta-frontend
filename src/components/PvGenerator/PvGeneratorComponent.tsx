@@ -7,9 +7,9 @@ import {observer} from "mobx-react";
 import {TaskProgressDialogComponent} from "components/Dialogs";
 import {SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
 import {HelpType, PVAxis, RegionId, type SpectralSystem} from "enums";
-import {NONLINEAR_SPECTRAL_AXIS_MESSAGE} from "models";
+import {NONLINEAR_SPECTRAL_AXIS_MESSAGE, type Point2D} from "models";
 import {AppStore, type DefaultWidgetConfig, PreferenceStore, type WidgetProps} from "stores";
-import {isLineInOnePixel, isLineOnImage} from "stores/ImageGeneration/ImageGenerationRequests";
+import {isLineInOnePixel, isLineOnImage, pointsInImage} from "stores/ImageGeneration/ImageGenerationRequests";
 import {PvGeneratorWidgetStore} from "stores/Widgets";
 
 import "./PvGeneratorComponent.scss";
@@ -39,12 +39,23 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
         return this.cachedWidgetStore;
     }
 
+    /**
+     * The points of the line in the pixels of the image. The region of a matched image belongs to its
+     * spatial reference. Undefined when there is no line, or its points cannot be converted.
+     */
+    @computed private get linePoints(): Point2D[] | undefined {
+        const frame = this.widgetStore.effectiveFrame;
+        const region = this.widgetStore.effectiveRegion;
+        return frame && region ? pointsInImage(region.controlPoints, frame.spatialReference ?? frame, frame) : undefined;
+    }
+
     @computed get isLineIntersectedWithImage(): boolean {
-        return isLineOnImage(this.widgetStore.effectiveRegion, this.widgetStore.effectiveFrame);
+        // The backend checks a line whose points cannot be converted.
+        return this.linePoints ? isLineOnImage({controlPoints: this.linePoints}, this.widgetStore.effectiveFrame) : !!this.widgetStore.effectiveRegion;
     }
 
     @computed get isLineInOnePixel(): boolean {
-        return isLineInOnePixel(this.widgetStore.effectiveRegion);
+        return this.linePoints ? isLineInOnePixel({controlPoints: this.linePoints}) : false;
     }
 
     @computed get estimatedCubeSize(): number | undefined {

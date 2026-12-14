@@ -1836,7 +1836,7 @@ export class AppStore {
             return undefined;
         }
         const spectralRange = message.spectralRange ? {min: message.spectralRange.min ?? 0, max: message.spectralRange.max ?? 0} : undefined;
-        const problem = pvProblemOf(frame, message.regionId ?? RegionIdType.NONE, spectralRange, options.regionShape);
+        const problem = pvProblemOf(frame, message.regionId ?? RegionIdType.NONE, spectralRange, options.regionShape, options.regionShapeOwner);
         if (problem) {
             throw new Error(problem);
         }

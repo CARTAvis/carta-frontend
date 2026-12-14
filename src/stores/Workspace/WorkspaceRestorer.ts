@@ -1976,7 +1976,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         } else {
             const message = pvMessageOf(request, source, regionId, true);
             const spectralRange = message?.spectralRange;
-            const problem = message && pvProblemOf(source, regionId, spectralRange ? {min: spectralRange.min ?? 0, max: spectralRange.max ?? 0} : undefined, regionShape?.shape);
+            const problem = message && pvProblemOf(source, regionId, spectralRange ? {min: spectralRange.min ?? 0, max: spectralRange.max ?? 0} : undefined, regionShape?.shape, regionShape?.owner);
             if (problem) {
                 this.reportProblem(subject, problem, details);
                 return [];

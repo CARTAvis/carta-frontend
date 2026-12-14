@@ -4,6 +4,7 @@ import {comparer, reaction} from "mobx";
 import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
 import {BackendService} from "services";
 import {type FrameStore, type RegionStore} from "stores/Frame";
+import {transformPoint} from "utilities/wcs/wcs";
 
 /**
  * The settings of a moment request, as a workspace saves them. The image and the region are not
@@ -89,14 +90,45 @@ export function momentProblemOf(source: FrameStore, moments: CARTA.Moment[] | nu
 }
 
 /**
+ * Returns the points of a region of `owner` in the pixels of `source`. A region of a matched image
+ * belongs to its spatial reference, so the points are in the pixels of that image. Each point is
+ * converted on its own, as the compass of a matched image is.
+ *
+ * @returns nothing when the points cannot be converted: `owner` and `source` have different spatial
+ * references, or a point has no position in `source`.
+ */
+export function pointsInImage(points: Point2D[], owner: FrameStore, source: FrameStore): Point2D[] | undefined {
+    if (owner === source) {
+        return points;
+    }
+    if ((owner.spatialReference ?? owner) !== (source.spatialReference ?? source)) {
+        return undefined;
+    }
+    if ((owner.spatialReference && !owner.spatialTransformAST) || (source.spatialReference && !source.spatialTransformAST)) {
+        return undefined;
+    }
+    const converted = points.map(point => {
+        // The forward transform goes from the pixels of an image to the pixels of its spatial reference.
+        const inReference = owner.spatialReference ? transformPoint(owner.spatialTransformAST!, point, true) : point;
+        return source.spatialReference ? transformPoint(source.spatialTransformAST!, inReference, false) : inReference;
+    });
+    return converted.every(point => isNumber(point?.x) && isNumber(point?.y)) ? converted : undefined;
+}
+
+/**
  * Returns why a PV image of `source` along the region `regionId` cannot be made, or nothing when it
  * can. The GUI, the scripting API and the workspace restore use the same rules.
+ *
+ * The line is checked in the pixels of `source`. When its points cannot be converted to them, the
+ * line is not checked here, and the backend checks it.
  *
  * @param channelRange - the first and last channel, as channel indices. Leave it out to use all
  *                       channels.
  * @param regionShape - the shape of the cut, when the session does not know the region.
+ * @param regionShapeOwner - the image whose pixels `regionShape` is in. The spatial reference of
+ *                           `source` by default, or `source` when it has none.
  */
-export function pvProblemOf(source: FrameStore, regionId: number, channelRange?: {min: number; max: number}, regionShape?: Pick<RegionStore, "regionType" | "controlPoints">): string | undefined {
+export function pvProblemOf(source: FrameStore, regionId: number, channelRange?: {min: number; max: number}, regionShape?: Pick<RegionStore, "regionType" | "controlPoints">, regionShapeOwner?: FrameStore): string | undefined {
     if (source.isSpectralAxisNonlinear) {
         return NONLINEAR_SPECTRAL_AXIS_MESSAGE;
     }
@@ -110,11 +142,16 @@ export function pvProblemOf(source: FrameStore, regionId: number, channelRange?:
     if (region.regionType !== CARTA.RegionType.LINE && region.regionType !== CARTA.RegionType.POLYLINE) {
         return `Region ${regionId} is not a line or polyline`;
     }
-    if (!isLineOnImage(region, source)) {
-        return "The line does not cross the image";
-    }
-    if (isLineInOnePixel(region)) {
-        return "The line starts and ends in the same pixel";
+    // A region that the session knows belongs to the spatial reference, as `getRegion` reads it.
+    const owner = (regionShape && regionShapeOwner) || source.spatialReference || source;
+    const controlPoints = pointsInImage(region.controlPoints, owner, source);
+    if (controlPoints) {
+        if (!isLineOnImage({controlPoints}, source)) {
+            return "The line does not cross the image";
+        }
+        if (isLineInOnePixel({controlPoints})) {
+            return "The line starts and ends in the same pixel";
+        }
     }
     if (channelRange && channelRange.min >= channelRange.max) {
         return "The channel range has fewer than two channels";
