@@ -602,9 +602,9 @@ export class AppStore {
         return this.backendService?.serverHasFeature(CARTA.ServerFeatureFlags.READ_ONLY) ?? false;
     }
 
-    /** Whether the server stores workspaces but does not accept changes to them. */
+    /** Whether the server stores workspaces but does not accept changes to them. See `ApiService.isWorkspaceStorageReadOnly`. */
     get isWorkspaceStorageReadOnly(): boolean {
-        return ApiService.isUserDataReadOnly;
+        return ApiService.isWorkspaceStorageReadOnly;
     }
 
     // Frame actions

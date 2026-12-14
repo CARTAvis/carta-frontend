@@ -21,9 +21,9 @@ export interface RuntimeConfig {
     tokenRefreshAddress?: string;
     logoutAddress?: string;
     /**
-     * Whether the server stores preferences, layouts, snippets and workspaces, and whether it accepts changes to them. The
-     * backend and the controller always report it with `apiAddress`. A config written by hand for an earlier version may
-     * have `apiAddress` without it. Such a server stores user data and accepts changes, as before this field existed.
+     * Whether the server stores preferences, layouts, snippets and workspaces, and whether it accepts changes to them.
+     * A backend or a controller made before this field reports `apiAddress` without it. Such a server stores user data,
+     * as before this field existed. It accepts changes to workspaces unless the backend is in read-only mode.
      */
     database?: "none" | "readOnly" | "readWrite";
 }
@@ -52,6 +52,17 @@ export class ApiService {
     /** Whether the server stores user data but does not accept changes to it. The browser's local storage always accepts them. */
     public static get isUserDataReadOnly(): boolean {
         return ApiService.isUserDataOnServer && ApiService.runtimeConfig.database === "readOnly";
+    }
+
+    /**
+     * Whether the server stores workspaces but does not accept changes to them. Without `database` in the runtime
+     * config, the backend's read-only mode decides, as before the field existed. With it, only "readOnly" stops changes.
+     */
+    public static get isWorkspaceStorageReadOnly(): boolean {
+        if (ApiService.runtimeConfig.database === undefined) {
+            return ApiService.isUserDataOnServer && (AppStore.Instance?.isReadOnly ?? false);
+        }
+        return ApiService.isUserDataReadOnly;
     }
 
     public static setRuntimeConfig(data: any) {
@@ -753,7 +764,8 @@ export class ApiService {
         // A server that does not accept changes refuses them with a status of 400 and no message. The
         // callers do not send changes to it, so this only explains a write that is sent anyway.
         const message = response.data?.message;
-        if (status === 400 && ApiService.isUserDataReadOnly && !message) {
+        const isReadOnly = item === "workspace" ? ApiService.isWorkspaceStorageReadOnly : ApiService.isUserDataReadOnly;
+        if (status === 400 && isReadOnly && !message) {
             return `The server is in read-only mode, so it cannot ${action} ${item}s.`;
         }
         return typeof message === "string" && message ? `The server refused it: ${message}` : `The server refused it (HTTP ${status}).`;

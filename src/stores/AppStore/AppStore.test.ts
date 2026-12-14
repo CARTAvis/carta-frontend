@@ -6,7 +6,7 @@ import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItemKind} from "enums";
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
-import {ApiService} from "services";
+import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
@@ -572,6 +572,46 @@ describe("AppStore.saveWorkspace", () => {
             expect(appStore.workspaceSaveBlocker).toBeUndefined();
             await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(true);
             expect(put).toHaveBeenCalledTimes(1);
+        });
+
+        test.each([
+            // A backend or a controller made before the database field reports only apiAddress. The backend flag decides.
+            [{apiAddress: "http://localhost/api"}, true, true],
+            [{apiAddress: "http://localhost/api"}, false, false],
+            // With the database field, only "readOnly" stops changes. The backend flag is only about the files that the backend writes.
+            [{apiAddress: "http://localhost/api", database: "readWrite"}, true, false],
+            [{apiAddress: "http://localhost/api", database: "readOnly"}, false, true],
+            // Workspaces in the browser's local storage do not depend on the backend.
+            [{apiAddress: "http://localhost/api", database: "none"}, true, false],
+            [{}, true, false]
+        ] as [RuntimeConfig, boolean, boolean][])("for the runtime config %p and a backend that is read-only: %p, workspace storage is read-only: %p", (runtimeConfig, isBackendReadOnly, isStorageReadOnly) => {
+            ApiService.runtimeConfig = runtimeConfig;
+            runInAction(() => (appStore.backendService.serverFeatureFlags = isBackendReadOnly ? CARTA.ServerFeatureFlags.READ_ONLY : CARTA.ServerFeatureFlags.SERVER_FEATURE_NONE));
+
+            expect(appStore.isWorkspaceStorageReadOnly).toBe(isStorageReadOnly);
+            expect(appStore.workspaceSaveBlocker === "Cannot save workspace in read-only mode.").toBe(isStorageReadOnly);
+        });
+
+        test("does not save or delete workspaces when the runtime config has no database and the backend is read-only", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+            runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
+            const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockResolvedValue({data: {success: true}});
+            const remove = rs.spyOn((appStore.apiService as any).axiosInstance, "delete").mockResolvedValue({data: {success: true}});
+
+            await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
+            await appStore.deleteWorkspaces(["test-workspace"]);
+
+            expect(put).not.toHaveBeenCalled();
+            expect(remove).not.toHaveBeenCalled();
+        });
+
+        test("says that the server is read-only when a server without the database field refuses a save with 400 and the backend is read-only", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+            runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
+            rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server is in read-only mode, so it cannot save workspaces.");
         });
 
         test("says that the server is read-only when it refuses a save with 400 and no message", async () => {
