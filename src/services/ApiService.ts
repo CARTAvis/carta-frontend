@@ -22,8 +22,9 @@ export interface RuntimeConfig {
     logoutAddress?: string;
     /**
      * Whether the server stores preferences, layouts, snippets and workspaces, and whether it accepts changes to them.
-     * A backend or a controller made before this field reports `apiAddress` without it. Such a server stores user data,
-     * as before this field existed. It accepts changes to workspaces unless the backend is in read-only mode.
+     * A backend or a controller made before this field, or a config written by hand, has `apiAddress` without it. The
+     * frontend then sends changes, and the server decides. A server that refuses them with a status of 400 while the
+     * backend is in read-only mode is reported as read-only.
      */
     database?: "none" | "readOnly" | "readWrite";
 }
@@ -55,10 +56,10 @@ export class ApiService {
     }
 
     /**
-     * Whether the server stores workspaces but does not accept changes to them. Without `database` in the runtime
-     * config, the backend's read-only mode decides, as before the field existed. With it, only "readOnly" stops changes.
+     * Whether a refused change to a workspace is explained by read-only mode: the server says it does not accept
+     * changes, or it does not say and the backend is in read-only mode.
      */
-    public static get isWorkspaceStorageReadOnly(): boolean {
+    private static get isWorkspaceRefusalReadOnly(): boolean {
         if (ApiService.runtimeConfig.database === undefined) {
             return ApiService.isUserDataOnServer && (AppStore.Instance?.isReadOnly ?? false);
         }
@@ -761,10 +762,9 @@ export class ApiService {
             const megabytes = size === undefined ? "" : ` (${(size / 1024 / 1024).toFixed(1)} MB)`;
             return `The ${item} is too large for the server${megabytes}.`;
         }
-        // A server that does not accept changes refuses them with a status of 400 and no message. The
-        // callers do not send changes to it, so this only explains a write that is sent anyway.
+        // A server that does not accept changes refuses them with a status of 400 and no message.
         const message = response.data?.message;
-        const isReadOnly = item === "workspace" ? ApiService.isWorkspaceStorageReadOnly : ApiService.isUserDataReadOnly;
+        const isReadOnly = item === "workspace" ? ApiService.isWorkspaceRefusalReadOnly : ApiService.isUserDataReadOnly;
         if (status === 400 && isReadOnly && !message) {
             return `The server is in read-only mode, so it cannot ${action} ${item}s.`;
         }

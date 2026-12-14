@@ -575,8 +575,8 @@ describe("AppStore.saveWorkspace", () => {
         });
 
         test.each([
-            // A backend or a controller made before the database field reports only apiAddress. The backend flag decides.
-            [{apiAddress: "http://localhost/api"}, true, true],
+            // A server without the database field gets the changes, and decides. The backend flag does not stop them.
+            [{apiAddress: "http://localhost/api"}, true, false],
             [{apiAddress: "http://localhost/api"}, false, false],
             // With the database field, only "readOnly" stops changes. The backend flag is only about the files that the backend writes.
             [{apiAddress: "http://localhost/api", database: "readWrite"}, true, false],
@@ -592,17 +592,57 @@ describe("AppStore.saveWorkspace", () => {
             expect(appStore.workspaceSaveBlocker === "Cannot save workspace in read-only mode.").toBe(isStorageReadOnly);
         });
 
-        test("does not save or delete workspaces when the runtime config has no database and the backend is read-only", async () => {
+        describe("on a server without the database field and a read-only backend", () => {
+            // A controller that does not report the database field may store workspaces for a read-only backend.
+            beforeEach(() => {
+                ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+                runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
+            });
+
+            test("saves and deletes workspaces, when the server accepts them", async () => {
+                const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockResolvedValue({data: {success: true, workspace: {id: "w1", editable: true}}});
+                const remove = rs.spyOn((appStore.apiService as any).axiosInstance, "delete").mockResolvedValue({data: {success: true}});
+
+                expect(appStore.workspaceSaveBlocker).toBeUndefined();
+                await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(true);
+                await appStore.deleteWorkspaces(["test-workspace"]);
+
+                expect(put).toHaveBeenCalledTimes(1);
+                expect(remove).toHaveBeenCalledTimes(1);
+                expect(appStore.activeWorkspace?.name).toBe("test-workspace");
+                expect(appStore.alertStore.isAlertVisible).toBe(false);
+            });
+
+            test("says that the server is read-only when it refuses a delete with 400", async () => {
+                rs.spyOn((appStore.apiService as any).axiosInstance, "delete").mockRejectedValue(httpError(400));
+
+                await appStore.deleteWorkspaces(["test-workspace"]);
+
+                expect(appStore.alertStore.alertText).toBe("Deleting workspace test-workspace failed! The server is in read-only mode, so it cannot delete workspaces.");
+            });
+
+            test("says that the server is read-only when it refuses to write back new locations with 400", async () => {
+                const from = {type: "file" as const, filename: "a.fits"};
+                const stored = {...new WorkspaceSnapshotter().capture().workspace, files: [{id: 1, source: from}]} as Workspace;
+                rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue(stored);
+                rs.spyOn(WorkspaceConfig, "upgradeForRuntime").mockImplementation(workspace => workspace);
+                const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400));
+                const changes = {images: new Map([[1, {from, to: {...from, directory: "/new"}}]]), catalogs: new Map()};
+
+                await expect(appStore.writeWorkspaceSourceChanges("test-workspace", changes)).resolves.toEqual({
+                    state: "failed",
+                    reason: "The server is in read-only mode, so it cannot save workspaces."
+                });
+                expect(put).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        test("does not blame read-only mode for a 400 from a server without the database field, when the backend is not read-only", async () => {
             ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
-            runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
-            const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockResolvedValue({data: {success: true}});
-            const remove = rs.spyOn((appStore.apiService as any).axiosInstance, "delete").mockResolvedValue({data: {success: true}});
+            rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400));
+            const {workspace} = new WorkspaceSnapshotter().capture();
 
-            await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
-            await appStore.deleteWorkspaces(["test-workspace"]);
-
-            expect(put).not.toHaveBeenCalled();
-            expect(remove).not.toHaveBeenCalled();
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server refused it (HTTP 400).");
         });
 
         test("says that the server is read-only when a server without the database field refuses a save with 400 and the backend is read-only", async () => {
