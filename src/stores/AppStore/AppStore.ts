@@ -207,6 +207,12 @@ export type WorkspaceSourceWriteResult =
     | {state: "failed"; reason?: string};
 
 /** Returns the number of sources and mirrors that the changes hold. */
+/**
+ * How the write of the new locations of a restore report stands. "partial" means that the write
+ * skipped some of them, because the stored workspace changed after the restore read it.
+ */
+export type WorkspaceWriteBackState = "none" | "writing" | "written" | "partial" | "outdated";
+
 export function countSourceChanges(changes: WorkspaceSourceChanges): number {
     return changes.images.size + changes.catalogs.size + (changes.mirrors?.size ?? 0);
 }
@@ -496,7 +502,9 @@ export class AppStore {
     /** The items of a restore stage that failed, while the restore waits for the user to choose what to do with them. */
     @observable.ref workspaceRecovery: WorkspaceRecoveryStore | undefined = undefined;
     /** The state of writing the new locations of the last report to the stored workspace. */
-    @observable workspaceWriteBack: "none" | "writing" | "written" | "outdated" = "none";
+    @observable workspaceWriteBack: WorkspaceWriteBackState = "none";
+    /** The new locations that the last write-back of the report skipped. Set when `workspaceWriteBack` is "partial". */
+    @observable.ref workspaceWriteBackSkipped: WorkspaceSourceChanges | undefined = undefined;
 
     @action restartTaskProgress = () => {
         this.taskProgress = 0;
@@ -3187,6 +3195,7 @@ export class AppStore {
 
     @action private showWorkspaceRestoreReport = (report: WorkspaceRestoreReport) => {
         this.workspaceWriteBack = "none";
+        this.workspaceWriteBackSkipped = undefined;
         this.workspaceRestoreReport = report;
     };
 
@@ -3194,8 +3203,9 @@ export class AppStore {
         this.workspaceRecovery = recovery;
     };
 
-    @action private setWorkspaceWriteBack = (state: "none" | "writing" | "written" | "outdated") => {
+    @action private setWorkspaceWriteBack = (state: WorkspaceWriteBackState, skipped?: WorkspaceSourceChanges) => {
         this.workspaceWriteBack = state;
+        this.workspaceWriteBackSkipped = skipped;
     };
 
     /**
@@ -3212,14 +3222,18 @@ export class AppStore {
         }
         // Change the state only while the report that started the write is still shown. A later
         // restore may show its own report before this write ends.
-        const setState = (state: "none" | "writing" | "written" | "outdated") => {
+        const setState = (state: WorkspaceWriteBackState, skipped?: WorkspaceSourceChanges) => {
             if (this.workspaceRestoreReport === report) {
-                this.setWorkspaceWriteBack(state);
+                this.setWorkspaceWriteBack(state, skipped);
             }
         };
         setState("writing");
         const result: WorkspaceSourceWriteResult = yield this.writeWorkspaceSourceChanges(storedName, report.repointed);
-        setState(result.state === "written" ? "written" : result.state === "failed" ? "none" : "outdated");
+        if (result.state === "written") {
+            setState(result.skipped ? "partial" : "written", result.skipped);
+        } else {
+            setState(result.state === "failed" ? "none" : "outdated");
+        }
         showSourceWriteToast(result, report.name, "opened");
         return result.state === "written";
     }

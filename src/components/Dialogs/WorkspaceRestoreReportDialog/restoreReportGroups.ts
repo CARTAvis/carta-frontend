@@ -1,5 +1,8 @@
 import {WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
 import {type WorkspaceIssue} from "models";
+import {describeCatalogSource, describeImageSource, type WorkspaceCatalogFileSource, type WorkspaceFileImageSource} from "models/Workspace";
+import {type WorkspaceWriteBackState} from "stores/AppStore/AppStore";
+import {type WorkspaceRepointedSources, type WorkspaceSourceChanges} from "stores/Workspace/WorkspaceRestorer";
 
 /** Widgets that no longer show what they showed in the workspace, for the same reason. */
 export interface WidgetGroup {
@@ -214,4 +217,45 @@ export function splitFileNames(text: string, subject: string, label?: string): T
         parts.push({text: text.slice(last), isFile: false});
     }
     return parts;
+}
+
+/** A file that the restore opened from a new location, as the report lists it. */
+export interface RepointedItem {
+    /** The name of the source that the workspace saved. */
+    from: string;
+    to: WorkspaceFileImageSource | WorkspaceCatalogFileSource;
+    /** Whether a write saved the new location in the workspace. Undefined before a write. */
+    isSaved?: boolean;
+}
+
+/** Lists the new locations of a restore, images first. After a write that skipped some, marks those as not saved. */
+export function listRepointed(repointed: WorkspaceRepointedSources, writeBack: WorkspaceWriteBackState, skipped: WorkspaceSourceChanges | undefined): RepointedItem[] {
+    const isWritten = writeBack === "written" || writeBack === "partial";
+    const isSaved = (ids: ReadonlyMap<number, unknown> | undefined, id: number) => (isWritten ? !ids?.has(id) : undefined);
+    return [
+        ...[...repointed.images].map(([id, {from, to}]) => ({from: describeImageSource(from), to, isSaved: isSaved(skipped?.images, id)})),
+        ...[...repointed.catalogs].map(([id, {from, to}]) => ({from: describeCatalogSource(from), to, isSaved: isSaved(skipped?.catalogs, id)}))
+    ];
+}
+
+/**
+ * Returns the text of the write-back button of the report, and the sentence under it.
+ *
+ * @param count - the number of new locations.
+ * @param skippedCount - the number of new locations that the write skipped.
+ * @param canWrite - whether the stored workspace can be changed.
+ */
+export function describeWriteBack(writeBack: WorkspaceWriteBackState, count: number, skippedCount: number, canWrite: boolean): {button: string; text: string} {
+    const button = writeBack === "written" ? "Saved in workspace" : writeBack === "partial" ? `${skippedCount} not saved` : writeBack === "outdated" ? "Not saved" : "Save in workspace";
+    if (!canWrite) {
+        return {button, text: "This workspace cannot be changed, so it keeps the old locations."};
+    }
+    if (writeBack === "written") {
+        return {button, text: "The stored workspace now names the new files."};
+    }
+    if (writeBack === "partial") {
+        const verb = skippedCount === 1 ? "was" : "were";
+        return {button, text: `The stored workspace now names ${count - skippedCount} of the ${count} new files. ${skippedCount} ${verb} not saved, because the workspace was saved again after this restore.`};
+    }
+    return {button, text: "The stored workspace still names the old files."};
 }

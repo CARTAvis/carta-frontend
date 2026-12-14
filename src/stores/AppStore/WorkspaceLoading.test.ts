@@ -365,6 +365,31 @@ describe("AppStore workspace restore report", () => {
             expect(appStore.workspaceWriteBack).toBe("written");
         });
 
+        test("keeps saying which new locations a write skipped, after the toast is gone", async () => {
+            const two = {...stored, files: [stored.files![0], {id: 2, source: {type: "file" as const, directory: "/old", filename: "b.fits"}}]} as Workspace;
+            rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(two);
+            // Another save moved image 2 after the restore read the workspace.
+            const savedAgain = {...two, files: [two.files![0], {id: 2, source: {type: "file" as const, directory: "/other", filename: "b.fits"}}]} as Workspace;
+            rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue(savedAgain);
+            const setWorkspace = rs.spyOn(appStore.apiService, "setWorkspace").mockImplementation(async (_name, written) => written);
+            rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+            rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* (this: WorkspaceRestorer) {
+                this.repointed.images = new Map([...repointed.images, [2, {from: two.files![1].source, to: {type: "file" as const, directory: "/new", filename: "b.fits"}}]]);
+                return [];
+            });
+
+            await appStore.loadWorkspace("cubes");
+            await expect(appStore.writeBackRepointedLocations()).resolves.toBe(true);
+
+            expect(setWorkspace).toHaveBeenCalledTimes(1);
+            expect(appStore.workspaceWriteBack).toBe("partial");
+            expect([...(appStore.workspaceWriteBackSkipped?.images.keys() ?? [])]).toEqual([2]);
+            // A later report starts without the skipped locations of this one.
+            await appStore.loadWorkspace("cubes");
+            expect(appStore.workspaceWriteBack).toBe("none");
+            expect(appStore.workspaceWriteBackSkipped).toBeUndefined();
+        });
+
         test("does not offer to write a workspace that was opened through a shared link", async () => {
             rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
             const setWorkspace = rs.spyOn(appStore.apiService, "setWorkspace");
