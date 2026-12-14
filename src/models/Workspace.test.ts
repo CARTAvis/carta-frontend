@@ -253,11 +253,12 @@ describe("workspace schema 2", () => {
         expect(validate(workspace)).toBe(true);
     });
 
-    test("accepts the plots that a catalog plot tab keeps for its other catalogs, and rejects a field that a plot does not declare", () => {
+    test("accepts the plots that a catalog plot tab keeps for its other catalogs, and a field that a plot does not declare", () => {
         const plotTab = {type: "catalog-plot", catalogId: 1, xColumnName: "RA", otherPlots: {"2": {xColumnName: "FLUX", yColumnName: "SIZE", isLogScaleY: false}}};
         const withPlotTab = (tab: object) => createWorkspace({catalogs: [catalog, {...catalog, id: 2}], catalogWidgets: {"catalog-plot-0": tab}});
 
         expect(validate(withPlotTab(plotTab))).toBe(true);
+        expect(validate(withPlotTab({...plotTab, otherPlots: {"2": {catalogId: 2}}}))).toBe(true);
         expect(validateDeclared(withPlotTab({...plotTab, otherPlots: {"2": {catalogId: 2}}}))).toBe(false);
     });
 
@@ -268,6 +269,7 @@ describe("workspace schema 2", () => {
         expect(validate(withView({view}))).toBe(true);
         expect(validate(withView({view: {center: view.center, zoomLevel: 2}}))).toBe(false);
         // The size of the viewer does not declare the fields of the size of the image view.
+        expect(validate(withView({view: {...view, viewSize: {...view.viewSize, fullWidth: 800}}}))).toBe(true);
         expect(validateDeclared(withView({view: {...view, viewSize: {...view.viewSize, fullWidth: 800}}}))).toBe(false);
     });
 
@@ -335,6 +337,7 @@ describe("workspace schema 2", () => {
 
         const runtimeWorkspace = WorkspaceConfig.upgradeForRuntime(storedWorkspace);
 
+        expect(validate(storedWorkspace)).toBe(true);
         expect(validateDeclared(storedWorkspace)).toBe(false);
         expect(validateDeclared(runtimeWorkspace)).toBe(true);
         expect(runtimeWorkspace.catalogWidgets).toEqual({"catalog-plot-0": plot});

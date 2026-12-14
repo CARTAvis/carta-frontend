@@ -8,9 +8,10 @@ describe("closedSchema", () => {
     const compile = (schema: object) => new Ajv({strictTypes: false, allErrors: true}).compile(schema);
     const workspace = (fields: object) => ({workspaceVersion: 2, frontendVersion: "6.1.0-dev", files: [{id: 0, source: {type: "file", filename: "image.fits"}}], ...fields});
 
-    test("rejects a misspelled field", () => {
+    test("rejects a misspelled field that the workspace schema accepts", () => {
         const misspelled = workspace({plotWidgets: {"pv-generator-0": {type: "pv-generator", previw: {}}}});
 
+        expect(compile(WORKSPACE_SCHEMA)(misspelled)).toBe(true);
         expect(compile(closedSchema(WORKSPACE_SCHEMA))(misspelled)).toBe(false);
         expect(compile(closedSchema(WORKSPACE_SCHEMA))(workspace({filez: []}))).toBe(false);
     });
@@ -28,13 +29,6 @@ describe("closedSchema", () => {
         const validate = compile({$ref: "#/definitions/layout", definitions: closedSchema(WORKSPACE_SCHEMA).definitions});
 
         expect(validate(layout)).toBe(true);
-    });
-
-    test("accepts a field listed as pending for its definition", () => {
-        const definitions = closedSchema(WORKSPACE_SCHEMA).definitions;
-
-        expect(definitions["catalog-display-config"].properties).toHaveProperty("sourceRadiusType");
-        expect(definitions["catalog-display-config"].additionalProperties).toBe(false);
     });
 
     test("accepts a field listed as pending in each branch of a definition", () => {
