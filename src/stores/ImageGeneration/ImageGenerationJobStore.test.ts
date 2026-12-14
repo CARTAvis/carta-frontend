@@ -176,6 +176,28 @@ describe("ImageGenerationJobStore", () => {
             );
         });
 
+        test("keep no image of the session after they end, only the file IDs", async () => {
+            const {store, frame, moments, pv, madeImage} = createSession();
+            const momentJobId = store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]});
+            await settle();
+            const made = madeImage(11, CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM);
+            moments.resolve([made]);
+            const pvJobId = store.startPv(1, {regionId: LINE_REGION});
+            await settle();
+            store.cancelJob(pvJobId);
+            pv.reject(new ImageRequestCancelledError());
+            await settle();
+
+            const jobs = (store as unknown as {jobs: Map<number, object>}).jobs;
+            for (const job of jobs.values()) {
+                const held = Object.values(job).flatMap(value => (Array.isArray(value) ? value : [value]));
+                expect(held).not.toContain(frame);
+                expect(held).not.toContain(made);
+            }
+            expect(store.getJob(momentJobId)).toEqual(expect.objectContaining({fileId: 1, status: "done", images: [{fileId: 11, moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM}], isImageBusy: false}));
+            expect(store.getJob(pvJobId)).toEqual(expect.objectContaining({fileId: 1, status: "cancelled", images: [], isImageBusy: false}));
+        });
+
         test("need the pixel range of a mask, and make no job without it", () => {
             const {store, appStore} = createSession();
             expect(() => store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], mask: CARTA.MomentMask.Include})).toThrow("Give the pixel range of the mask");

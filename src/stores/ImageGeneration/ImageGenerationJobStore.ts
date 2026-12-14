@@ -149,7 +149,8 @@ function reasonOf(err: unknown): string {
 
 class ImageGenerationJob {
     @observable status: ImageGenerationJobStatus = "running";
-    @observable images: FrameStore[] = [];
+    /** The file IDs of the images that the job made, and their moments. */
+    @observable.ref images: ImageGenerationJobState["images"] = [];
     @observable error: string | undefined = undefined;
     /** Ends the wait for the region data. It is set only while the job waits for the data. */
     stopWaiting: (() => void) | undefined = undefined;
@@ -159,7 +160,14 @@ class ImageGenerationJob {
      */
     isRequesting = false;
     /** Whether the image is still busy with the job. It becomes false when the request state is cleared. */
-    isImageBusy = true;
+    private isBusy = true;
+    /** The file ID of the image that the job makes images of. */
+    readonly fileId: number;
+    /**
+     * The image that the job makes images of. It is dropped when the job has ended and the image is
+     * no longer busy with it, so that a job does not keep a closed image.
+     */
+    private source: FrameStore | undefined;
     /** Resolves when the job ends. */
     readonly ended: Promise<void>;
     private resolveEnded: () => void = () => {};
@@ -167,11 +175,34 @@ class ImageGenerationJob {
     constructor(
         readonly id: number,
         readonly kind: ImageGenerationJobKind,
-        readonly frame: FrameStore,
+        frame: FrameStore,
         readonly request: MomentJobRequest | PvJobRequest
     ) {
+        this.fileId = frame.frameInfo.fileId;
+        this.source = frame;
         makeObservable(this);
         this.ended = new Promise(resolve => (this.resolveEnded = resolve));
+    }
+
+    /** The image of the job, until the job has ended and the image is no longer busy with it. */
+    get frame(): FrameStore | undefined {
+        return this.source;
+    }
+
+    get isImageBusy(): boolean {
+        return this.isBusy;
+    }
+
+    /** Marks the image as no longer busy with the job. Clear the request state of the image first. */
+    setImageIdle() {
+        this.isBusy = false;
+        this.dropSourceWhenDone();
+    }
+
+    private dropSourceWhenDone() {
+        if (this.status !== "running" && !this.isBusy) {
+            this.source = undefined;
+        }
     }
 
     @computed get isRunning(): boolean {
@@ -185,7 +216,7 @@ class ImageGenerationJob {
         if (this.status !== "running" || !this.isRequesting) {
             return 0;
         }
-        return (this.kind === "moment" ? this.frame.requestingMomentsProgress : this.frame.requestingPVProgress) ?? 0;
+        return (this.kind === "moment" ? this.source?.requestingMomentsProgress : this.source?.requestingPVProgress) ?? 0;
     }
 
     /** Ends a running job. Does nothing when the job has already ended. */
@@ -194,18 +225,19 @@ class ImageGenerationJob {
             return;
         }
         this.status = status;
-        this.images = images;
+        this.images = images.map(image => (this.kind === "moment" ? {fileId: image.frameInfo.fileId, moment: image.generation?.moment} : {fileId: image.frameInfo.fileId}));
         this.error = error;
         this.resolveEnded();
+        this.dropSourceWhenDone();
     }
 
     /** Clears the request state of the image, so that the progress dialog of the GUI closes. */
     resetFrameRequestState() {
         if (this.kind === "moment") {
-            this.frame.resetMomentRequestState();
+            this.source?.resetMomentRequestState();
         } else {
-            this.frame.resetPvRequestState();
-            this.frame.setIsRequestPVCancelling(false);
+            this.source?.resetPvRequestState();
+            this.source?.setIsRequestPVCancelling(false);
         }
     }
 
@@ -213,10 +245,10 @@ class ImageGenerationJob {
         return {
             id: this.id,
             kind: this.kind,
-            fileId: this.frame.frameInfo.fileId,
+            fileId: this.fileId,
             status: this.status,
             progress: this.progress,
-            images: this.images.map(image => (this.kind === "moment" ? {fileId: image.frameInfo.fileId, moment: image.generation?.moment} : {fileId: image.frameInfo.fileId})),
+            images: this.images.map(image => ({...image})),
             error: this.error,
             isImageBusy: this.isImageBusy,
             request: copyOf(this.request)
@@ -229,7 +261,7 @@ class ImageGenerationJob {
  *
  * A job starts at once and runs in the background. A script then reads its status and progress,
  * waits for it, or cancels it. This way a script does not need to guess how long a large cube
- * takes. The jobs are kept until the session ends.
+ * takes. The jobs are kept until the session ends. An ended job keeps only the file IDs of its images.
  */
 export class ImageGenerationJobStore {
     private nextId = 1;
@@ -422,7 +454,7 @@ export class ImageGenerationJobStore {
         job.end(status, [], error);
         job.stopWaiting?.();
         if (job.isRequesting) {
-            const fileId = job.frame.frameInfo.fileId;
+            const fileId = job.fileId;
             if (job.kind === "moment") {
                 this.appStore.cancelRequestingMoment(fileId);
             } else {
@@ -446,7 +478,8 @@ export class ImageGenerationJobStore {
      * @param shouldWaitForRegionData - whether the backend must keep the data of the region first.
      */
     private async run(job: ImageGenerationJob, regionId: number, shouldWaitForRegionData: boolean, request: () => Promise<FrameStore[]>) {
-        const frame = job.frame;
+        // Keep the image while the job runs. The job drops it when it ends.
+        const frame = job.frame!;
         const disposeWatch = reaction(
             () => ({
                 isOpen: this.appStore.frames.includes(frame),
@@ -460,8 +493,8 @@ export class ImageGenerationJobStore {
                     this.stop(job, "failed", reason);
                     if (isRequestPending) {
                         job.isRequesting = false;
-                        job.isImageBusy = false;
                         job.resetFrameRequestState();
+                        job.setImageIdle();
                         this.appStore.endFileLoading();
                         disposeWatch();
                     }
@@ -504,7 +537,7 @@ export class ImageGenerationJobStore {
             // of a request that ends after the job is stopped. Such a request has nothing to report.
             const onRequestEnd = () => {
                 job.isRequesting = false;
-                job.isImageBusy = false;
+                job.setImageIdle();
                 disposeWatch();
             };
             requested.then(onRequestEnd, onRequestEnd);
@@ -519,7 +552,7 @@ export class ImageGenerationJobStore {
         } finally {
             if (!hasSentRequest) {
                 job.resetFrameRequestState();
-                job.isImageBusy = false;
+                job.setImageIdle();
                 disposeWatch();
             }
         }
