@@ -1612,6 +1612,26 @@ describe("CatalogStore request lifecycle", () => {
         expect(profileStore.rows.activeQuery).toMatchObject({sortColumn: "FLUX", sortingType: CARTA.SortingType.Descending});
     });
 
+    test("filters an online catalog again when a filtered column is hidden, as the restore does", () => {
+        const data = new Map<number, ProcessedColumnData>(names.map((name, index) => [index, {dataType: CARTA.ColumnType.Double, data: name === "FLUX" ? [0, 5] : [index, index + 1]}]));
+        const profileStore = new CatalogOnlineQueryProfileStore({dataSize: 2, directory: "", fileId: catalogFileId, fileInfo: new CARTA.CatalogFileInfo({name: "simbad"})}, catalogHeader, data, CatalogType.SIMBAD);
+        catalogStore.catalogProfileStores.set(catalogFileId, profileStore);
+        catalogStore.getOrCreateCatalogDisplayStore(catalogFileId);
+        profileStore.setHeaderDisplay(true, "FLUX");
+        profileStore.setColumnFilter("> 1", "FLUX");
+        // The table asks for the filtered rows when the user applies the filter.
+        profileStore.updateTableStatus(true);
+        catalogStore.requestFilteredRows(catalogFileId);
+        expect(profileStore.rows.matchingRowCount).toBe(1);
+
+        profileStore.setHeaderDisplay(false, "FLUX");
+        catalogStore.requestColumns(catalogFileId);
+
+        expect(profileStore.rows.activeQuery.filters.configs).toEqual(profileStore.getUserFilters());
+        expect(profileStore.rows.matchingRowCount).toBe(2);
+        expect(sendFilter).not.toHaveBeenCalled();
+    });
+
     test("ignores a superseded stream and accepts the latest response", () => {
         const profileStore = openCatalog();
         sendFilter.mockReturnValueOnce(11).mockReturnValueOnce(12);

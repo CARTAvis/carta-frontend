@@ -26,6 +26,7 @@ type MockProfileStore = {
         isStreaming: boolean;
         mode: CatalogUpdateMode;
         fetchColumns: Mock;
+        activeQuery: {filters: {texts: Map<string, string>; configs: unknown[]}};
     };
     columnIndices: number[];
     getTableFilters: Mock;
@@ -71,9 +72,9 @@ function createMockProfileStore(system: CatalogSystemType, columns: MockColumn[]
         catalogControlHeader,
         catalogCoordinateSystem: {system},
         // Every row held, as an online catalog holds them, so no columns are asked for.
-        rows: {data: catalogData, canLoadMore: false, isLoading: false, isStreaming: false, mode: CatalogUpdateMode.TableUpdate, fetchColumns: rs.fn()},
+        rows: {data: catalogData, canLoadMore: false, isLoading: false, isStreaming: false, mode: CatalogUpdateMode.TableUpdate, fetchColumns: rs.fn(), activeQuery: {filters: {texts: new Map(), configs: []}}},
         columnIndices: [],
-        getTableFilters: rs.fn(),
+        getTableFilters: rs.fn(() => ({texts: new Map(), configs: []})),
         catalogHeader,
         get displayedNumericColumnNames(): string[] {
             return Array.from(catalogControlHeader)

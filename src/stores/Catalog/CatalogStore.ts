@@ -1,5 +1,6 @@
 import * as AST from "ast_wrapper";
 import type {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
 import {CatalogOverlay, CatalogPlotType, CatalogSystemType, WorkspaceItemKind} from "enums";
@@ -165,9 +166,17 @@ export class CatalogStore {
         if (!profileStore || !displayStore) {
             return;
         }
-        // Rows held here have every column already.
-        const request = profileStore.rows.fetchColumns(profileStore.getTableFilters(), {xColumnName: displayStore.xAxis, yColumnName: displayStore.yAxis}, profileStore.columnIndices);
+        const filters = profileStore.getTableFilters();
+        const overlayAxes = {xColumnName: displayStore.xAxis, yColumnName: displayStore.yAxis};
+        // Rows held here have every column already. A hidden column does not filter the rows, as
+        // for a file catalog. So filter the rows again when the shown columns change the filters.
+        const request = profileStore.rows.fetchColumns(filters, overlayAxes, profileStore.columnIndices);
         if (!request) {
+            if (!isEqual(filters.configs, profileStore.rows.activeQuery.filters.configs)) {
+                this.clearSelectedRows(profileStore, displayStore);
+                this.removeImageOverlay(catalogFileId);
+                profileStore.rows.applyFilters(filters, overlayAxes, profileStore.columnIndices);
+            }
             return;
         }
         this.clearSelectedRows(profileStore, displayStore);
