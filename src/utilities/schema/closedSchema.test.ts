@@ -37,6 +37,14 @@ describe("closedSchema", () => {
         expect(definitions["catalog-display-config"].additionalProperties).toBe(false);
     });
 
+    test("accepts a field listed as pending in each branch of a definition", () => {
+        const validate = compile({$ref: "#/definitions/generation-request", definitions: closedSchema(WORKSPACE_SCHEMA).definitions});
+        const moment = {type: "moment", sourceImageId: 0, regionId: -1, moments: [0], channelRange: {min: 0, max: 1}, mask: 0, pixelRange: {min: 0, max: 1}};
+
+        expect(validate({...moment, plane: {channel: 1, stokes: 2}})).toBe(true);
+        expect(validate({...moment, planes: {channel: 1, stokes: 2}})).toBe(false);
+    });
+
     test("leaves the schema it is given unchanged", () => {
         const before = JSON.stringify(WORKSPACE_SCHEMA);
         closedSchema(WORKSPACE_SCHEMA);

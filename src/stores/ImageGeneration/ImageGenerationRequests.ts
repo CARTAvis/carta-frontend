@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import {comparer, reaction} from "mobx";
 
-import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
+import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceImagePlane, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
 import {BackendService} from "services";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {transformPoint} from "utilities/wcs/wcs";
@@ -310,6 +310,12 @@ export interface ImageRequestOptions {
     regionShape?: WorkspaceRegionShape;
     /** The image that the region of `regionShape` belongs to, in whose pixels the shape is. */
     regionShapeOwner?: FrameStore;
+    /**
+     * The plane that the made images record. When it is left out, the images record the plane that
+     * the source shows when the request is sent. A workspace restore passes the saved plane, or null
+     * when the saved request has none.
+     */
+    plane?: WorkspaceImagePlane | null;
 }
 
 /** The error of a request that makes images, when the request is cancelled. */
@@ -324,6 +330,17 @@ export class ImageRequestCancelledError extends Error {
  * Returns the shape of a region of an image, to record with an image made over the region. Returns
  * nothing for an ID that is not a region of its own, such as the whole image or the field of view.
  */
+/**
+ * Returns the plane that images made by a request record: the given plane, none for null, or the
+ * plane that the source shows now when it is left out.
+ */
+export function requestPlaneOf(frame: FrameStore | null | undefined, plane?: WorkspaceImagePlane | null): WorkspaceImagePlane | undefined {
+    if (plane !== undefined) {
+        return plane ?? undefined;
+    }
+    return frame ? {channel: frame.requiredChannel, stokes: frame.requiredStokes} : undefined;
+}
+
 export function regionShapeOf(frame: FrameStore | null | undefined, regionId: number): WorkspaceRegionShape | undefined {
     const region = regionId > 0 ? frame?.getRegion(regionId) : undefined;
     return region ? {regionType: region.regionType, controlPoints: region.controlPoints.map(({x, y}) => ({x, y})), rotation: region.rotation} : undefined;

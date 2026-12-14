@@ -52,6 +52,7 @@ import {
     type WorkspaceHipsQuery,
     type WorkspaceHipsRequest,
     type WorkspaceIdReader,
+    type WorkspaceImagePlane,
     type WorkspaceImageSource,
     type WorkspaceIssue,
     type WorkspacePlotWidgetConfig,
@@ -1930,9 +1931,12 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 source.resetMomentRequestState();
                 const waiting = {isSkipped: false};
                 const made = (
-                    this.appStore.requestMoment(message, source, {isStillWanted: () => !waiting.isSkipped && this.isCurrent, regionShape: regionShape?.shape, regionShapeOwner: regionShape?.owner}) as unknown as Promise<
-                        FrameStore[] | undefined
-                    >
+                    this.appStore.requestMoment(message, source, {
+                        isStillWanted: () => !waiting.isSkipped && this.isCurrent,
+                        regionShape: regionShape?.shape,
+                        regionShapeOwner: regionShape?.owner,
+                        plane: WorkspaceRestorer.savedPlaneOf(request)
+                    }) as unknown as Promise<FrameStore[] | undefined>
                 ).then(frames => frames ?? []);
                 try {
                     outcome = yield* awaited(
@@ -1957,7 +1961,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 fittingStore.setIsFitting(true);
                 fittingStore.setIsCancelling(false);
                 const waiting = {isSkipped: false};
-                const made = (this.appStore.requestFitting(message, () => !waiting.isSkipped && this.isCurrent) as unknown as Promise<FrameStore[] | undefined>).then(frames => frames ?? []);
+                const made = (this.appStore.requestFitting(message, () => !waiting.isSkipped && this.isCurrent, WorkspaceRestorer.savedPlaneOf(request)) as unknown as Promise<FrameStore[] | undefined>).then(frames => frames ?? []);
                 try {
                     outcome = yield* awaited(
                         this.waitForRequest(
@@ -1985,9 +1989,12 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 source.resetPvRequestState();
                 const waiting = {isSkipped: false};
                 const made = (
-                    this.appStore.requestPV(message, source, true, {isStillWanted: () => !waiting.isSkipped && this.isCurrent, regionShape: regionShape?.shape, regionShapeOwner: regionShape?.owner}) as unknown as Promise<
-                        FrameStore | undefined
-                    >
+                    this.appStore.requestPV(message, source, true, {
+                        isStillWanted: () => !waiting.isSkipped && this.isCurrent,
+                        regionShape: regionShape?.shape,
+                        regionShapeOwner: regionShape?.owner,
+                        plane: WorkspaceRestorer.savedPlaneOf(request)
+                    }) as unknown as Promise<FrameStore | undefined>
                 ).then(frame => (frame ? [frame] : []));
                 try {
                     outcome = yield* awaited(
@@ -2069,6 +2076,20 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * Returns the request that a saved image fitting makes, or nothing when this version cannot make
      * it. The request makes only the model and residual images that the workspace saves.
      */
+    /**
+     * Returns the plane that a saved request records, for the images that a restore makes again to
+     * record in turn. Returns null when the request has none or its plane is not valid, so that the
+     * images do not record the plane that the source shows during the restore.
+     */
+    static savedPlaneOf(request: {plane?: unknown}): WorkspaceImagePlane | null {
+        const plane = request.plane as Partial<WorkspaceImagePlane> | undefined;
+        // The Stokes index of a computed polarization is not one of the Stokes of the image, so any integer is kept.
+        if (plane && Number.isInteger(plane.channel) && plane.channel! >= 0 && Number.isInteger(plane.stokes)) {
+            return {channel: plane.channel!, stokes: plane.stokes!};
+        }
+        return null;
+    }
+
     private static fittingMessageOf(request: WorkspaceFittingRequest, source: FrameStore, regionId: number, images: WorkspaceGeneratedFile[]): CARTA.FittingRequest.$Properties | undefined {
         const {components, fixedParams, fov} = request;
         const isNumber = (value: unknown): value is number => typeof value === "number" && isFinite(value);

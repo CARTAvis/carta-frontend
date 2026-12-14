@@ -34,6 +34,7 @@ import {
     type TileCoordinate,
     Transform2D,
     type WCSPoint2D,
+    type WorkspaceImagePlane,
     type WorkspaceRegionShape,
     ZoomPoint
 } from "models";
@@ -130,8 +131,20 @@ export type ImageGenerationRequest =
           regionShape?: WorkspaceRegionShape;
           /** The image that the region belonged to then, in whose pixels `regionShape` is. */
           regionShapeOwner?: FrameStore;
+          /** The plane of the source when the request was sent. Left out for a restored request that has none. */
+          plane?: WorkspaceImagePlane;
       }
-    | {type: "pv"; source: FrameStore; regionId: number; width: number; channelRange?: {min: number; max: number}; reverse: boolean; regionShape?: WorkspaceRegionShape; regionShapeOwner?: FrameStore}
+    | {
+          type: "pv";
+          source: FrameStore;
+          regionId: number;
+          width: number;
+          channelRange?: {min: number; max: number};
+          reverse: boolean;
+          regionShape?: WorkspaceRegionShape;
+          regionShapeOwner?: FrameStore;
+          plane?: WorkspaceImagePlane;
+      }
     | {type: "hips"; query: CARTA.RemoteFileRequest.$Properties}
     | {
           type: "fitting";
@@ -148,6 +161,7 @@ export type ImageGenerationRequest =
           regionShape?: WorkspaceRegionShape;
           /** The image that the region belonged to then, in whose pixels `regionShape` is. */
           regionShapeOwner?: FrameStore;
+          plane?: WorkspaceImagePlane;
       };
 
 /**

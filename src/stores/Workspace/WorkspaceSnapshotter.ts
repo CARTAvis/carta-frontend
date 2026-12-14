@@ -16,6 +16,7 @@ import {
     type WorkspaceFile,
     type WorkspaceFittingRequest,
     type WorkspaceGenerationRequest,
+    type WorkspaceImagePlane,
     type WorkspaceImageSource,
     type WorkspaceIssue,
     type WorkspaceRegionShape,
@@ -640,11 +641,12 @@ export class WorkspaceSnapshotter {
                 width: request.width,
                 channelRange: request.channelRange && {...request.channelRange},
                 reverse: request.reverse,
-                ...this.regionShapeFieldOf(request)
+                ...this.regionShapeFieldOf(request),
+                ...WorkspaceSnapshotter.planeFieldOf(request)
             };
         }
         if (request.type === "fitting") {
-            return {...WorkspaceSnapshotter.workspaceFittingRequestOf(request, sourceImageId), ...this.regionShapeFieldOf(request)};
+            return {...WorkspaceSnapshotter.workspaceFittingRequestOf(request, sourceImageId), ...this.regionShapeFieldOf(request), ...WorkspaceSnapshotter.planeFieldOf(request)};
         }
         // Save only the moments whose images are still shown. The other images were closed.
         const moments = frames.map(frame => frame.generation?.moment);
@@ -656,8 +658,14 @@ export class WorkspaceSnapshotter {
             channelRange: {...request.channelRange},
             mask: request.mask,
             pixelRange: {...request.pixelRange},
-            ...this.regionShapeFieldOf(request)
+            ...this.regionShapeFieldOf(request),
+            ...WorkspaceSnapshotter.planeFieldOf(request)
         };
+    }
+
+    /** Returns the plane of a request as the workspace saves it, or no field when the request has none. */
+    private static planeFieldOf(request: {plane?: WorkspaceImagePlane}): {plane?: WorkspaceImagePlane} {
+        return request.plane ? {plane: {channel: request.plane.channel, stokes: request.plane.stokes}} : {};
     }
 
     /**

@@ -14,7 +14,9 @@ export const PENDING_SCHEMA_FIELDS: Record<string, string[]> = {
     "layout/animator": ["timeLabelFormat", "timeZoneMode", "ianaTimeZone", "timeScale", "isoTimePrecision", "numericTimePrecision", "relativeTimeReference", "relativeReferenceMjdUtc", "relativeTimeUnit"],
     "layout/histogram": ["meanRmsVisible"],
     "layout/spectral-profiler": ["xAxisRestFrameEnabled", "restFrameRedshift", "restFrameShiftMode", "restFrameVelocityConvention", "yAxisRestFrameEnabled"],
-    "workspace/catalog-display-config": ["sourceRadiusType"]
+    "workspace/catalog-display-config": ["sourceRadiusType"],
+    // The plane of a moment, PV or fitting request (CARTAvis/carta-frontend#3150).
+    "workspace/generation-request": ["plane"]
 };
 
 /**

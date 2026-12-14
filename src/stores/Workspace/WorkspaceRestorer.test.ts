@@ -2744,7 +2744,9 @@ describe("WorkspaceRestorer", () => {
             const restorer = await restored(workspace);
 
             expect(requestMoment).toHaveBeenCalledWith(expect.objectContaining({fileId: 1, regionId: 105, moments: momentRequest.moments, spectralRange: {min: 2, max: 8}, keep: false}), appStore.frames[0], {
-                isStillWanted: expect.any(Function)
+                isStillWanted: expect.any(Function),
+                // The saved request has no plane, so the images record none.
+                plane: null
             });
             // The backend is asked for a statistic of the region, and answers it, before the
             // moments are asked for.
@@ -2813,7 +2815,8 @@ describe("WorkspaceRestorer", () => {
                         offset: 0.1,
                         solver: CARTA.FittingSolverType.Qr
                     },
-                    expect.any(Function)
+                    expect.any(Function),
+                    null
                 );
                 const residual = appStore.frames.find(frame => frame.frameInfo.fileId === restorer.fileIdOf(2)) as any;
                 expect(residual.generation.fittingImage).toBe("residual");
@@ -2866,7 +2869,7 @@ describe("WorkspaceRestorer", () => {
                 );
 
                 expect(backendService.setRegion).toHaveBeenCalledWith(1, -1, fittedOver);
-                expect(requestFitting).toHaveBeenCalledWith(expect.objectContaining({regionId: 500}), expect.any(Function));
+                expect(requestFitting).toHaveBeenCalledWith(expect.objectContaining({regionId: 500}), expect.any(Function), null);
                 expect(backendService.removeRegion).toHaveBeenCalledWith(500);
                 expect((appStore.frames.find(frame => frame.frameInfo.fileId === 300) as any).generation.request).toEqual(expect.objectContaining({regionId: 105, regionShape: fittedOver}));
             });
@@ -2916,6 +2919,54 @@ describe("WorkspaceRestorer", () => {
             expect(backend.setStatsRequirements.mock.calls[0][0]).toEqual(expect.objectContaining({fileId: 1, regionId: 500}));
             expect(requestMoment).toHaveBeenCalledWith(expect.objectContaining({regionId: 500}), expect.anything(), expect.anything());
             expect(backendService.removeRegion).toHaveBeenCalledWith(500);
+        });
+
+        describe("the plane that a request recorded", () => {
+            test("is passed on to a moment request and an image fitting, so that the images made again record the saved plane", async () => {
+                const {requestMoment, requestFitting} = createGeneratingSession();
+                const plane = {channel: 2, stokes: 1};
+                const fitting = {
+                    type: "fitting" as const,
+                    sourceImageId: 1,
+                    regionId: -1,
+                    components: [{center: {x: 1, y: 2}, amp: 1, fwhm: {x: 3, y: 3}, pa: 0}],
+                    fixedParams: [false, false, false, false, false, false, false],
+                    offset: 0,
+                    solver: CARTA.FittingSolverType.Cholesky,
+                    plane: {channel: 3, stokes: 2}
+                };
+
+                const problems = await restore(
+                    createWorkspace({
+                        generatedImages: [
+                            {request: {...momentRequest, regionId: RegionId.IMAGE, plane}, images: [{id: 2, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]},
+                            {request: fitting, images: [{id: 3, fittingImage: "model"}]}
+                        ]
+                    })
+                );
+
+                expect(problems).toEqual([]);
+                expect(requestMoment.mock.calls[0][2]).toEqual(expect.objectContaining({plane}));
+                expect(requestFitting.mock.calls[0][2]).toEqual({channel: 3, stokes: 2});
+            });
+
+            test.each([
+                [
+                    {channel: 2, stokes: 1},
+                    {channel: 2, stokes: 1}
+                ],
+                [
+                    {channel: 0, stokes: -1},
+                    {channel: 0, stokes: -1}
+                ],
+                [undefined, null],
+                [{channel: -1, stokes: 0}, null],
+                [{channel: 1.5, stokes: 0}, null],
+                [{channel: "1", stokes: 0}, null],
+                [{channel: 1}, null]
+            ])("is read from %p as %p", (plane, expected) => {
+                expect(WorkspaceRestorer.savedPlaneOf({plane})).toEqual(expected);
+            });
         });
 
         describe("a PV image", () => {

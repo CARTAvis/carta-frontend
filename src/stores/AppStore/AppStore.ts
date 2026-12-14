@@ -36,6 +36,7 @@ import {
     type Workspace,
     WorkspaceConfig,
     type WorkspaceFile,
+    type WorkspaceImagePlane,
     type WorkspaceIssue,
     WorkspaceWriteError
 } from "models";
@@ -68,7 +69,7 @@ import {
 } from "stores";
 import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type ImageGenerationRequest, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
-import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -1732,8 +1733,9 @@ export class AppStore {
         if (problem) {
             throw new Error(problem);
         }
-        // Take the shape of the region now. The user can change the region while the backend works.
+        // Take the shape of the region and the plane now. The user can change them while the backend works.
         const regionShape = options.regionShape ?? regionShapeOf(frame, message.regionId ?? RegionIdType.CURSOR);
+        const plane = requestPlaneOf(frame, options.plane);
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -1769,7 +1771,8 @@ export class AppStore {
                     mask: message.mask ?? CARTA.MomentMask.None,
                     pixelRange: {min: message.pixelRange?.min ?? 0, max: message.pixelRange?.max ?? 0},
                     regionShape,
-                    regionShapeOwner: regionShape ? (options.regionShapeOwner ?? frame.spatialReference ?? frame) : undefined
+                    regionShapeOwner: regionShape ? (options.regionShapeOwner ?? frame.spatialReference ?? frame) : undefined,
+                    plane
                 };
                 const moments = momentsMade(message.moments ?? [], ack.openFileAcks.length);
                 for (const [index, openFileAck] of ack.openFileAcks.entries()) {
@@ -1843,8 +1846,9 @@ export class AppStore {
         if (problem) {
             throw new Error(problem);
         }
-        // Take the shape of the cut now. The user can change the cut while the backend works.
+        // Take the shape of the cut and the plane now. The user can change them while the backend works.
         const regionShape = options.regionShape ?? regionShapeOf(frame, message.regionId ?? RegionIdType.NONE);
+        const plane = requestPlaneOf(frame, options.plane);
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -1882,7 +1886,8 @@ export class AppStore {
                                 channelRange: spectralRange ? {min: spectralRange.min ?? 0, max: spectralRange.max ?? 0} : undefined,
                                 reverse: !!message.reverse,
                                 regionShape,
-                                regionShapeOwner: regionShape ? (options.regionShapeOwner ?? frame.spatialReference ?? frame) : undefined
+                                regionShapeOwner: regionShape ? (options.regionShapeOwner ?? frame.spatialReference ?? frame) : undefined,
+                                plane
                             }
                         };
                         pvImage = newPVImage;
@@ -1970,12 +1975,13 @@ export class AppStore {
      *
      * @param isStillWanted - called when the fit is done. When it returns false, the model and
      *                        residual images are closed on the backend, and the result is not shown.
+     * @param requestPlane - the plane that the images record, as `ImageRequestOptions.plane`.
      * @returns the model and residual images added to the session.
      * @throws The error of the backend, or why the fit did not succeed, during a workspace restore
      *         only. The restore lists it in its report, so no toast shows it.
      */
     @flow.bound
-    *requestFitting(message: CARTA.FittingRequest.$Properties, isStillWanted: () => boolean = () => true) {
+    *requestFitting(message: CARTA.FittingRequest.$Properties, isStillWanted: () => boolean = () => true, requestPlane?: WorkspaceImagePlane | null) {
         if (!message) {
             return [];
         }
@@ -1993,8 +1999,9 @@ export class AppStore {
         }
         frame?.resetFitting();
         this.restartTaskProgress();
-        // Take the shape of the region now. The user can change the region while the backend works.
+        // Take the shape of the region and the plane now. The user can change them while the backend works.
         const regionShape = regionShapeOf(frame, message.regionId ?? 0);
+        const plane = requestPlaneOf(frame, requestPlane);
 
         const fittingImages: FrameStore[] = [];
         let failure: unknown;
@@ -2017,7 +2024,8 @@ export class AppStore {
                           offset: message.offset ?? 0,
                           solver: message.solver ?? CARTA.FittingSolverType.Cholesky,
                           regionShape,
-                          regionShapeOwner: regionShape ? (frame.spatialReference ?? frame) : undefined
+                          regionShapeOwner: regionShape ? (frame.spatialReference ?? frame) : undefined,
+                          plane
                       }
                     : undefined;
                 this.imageFittingStore.setResultString(

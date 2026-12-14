@@ -806,6 +806,23 @@ describe("WorkspaceSnapshotter", () => {
             expect(validate.errors).toBeNull();
         });
 
+        test.each([
+            ["moment", (source: unknown) => momentRequestOf(source)],
+            ["pv", (source: unknown) => ({type: "pv", source, regionId: 5, width: 3, reverse: false})],
+            ["fitting", (source: unknown) => ({type: "fitting", source, regionId: -1, initialValues: [{center: {x: 1, y: 2}, amp: 1, fwhm: {x: 3, y: 3}, pa: 0}], fixedParams: [], offset: 0, solver: CARTA.FittingSolverType.Cholesky})]
+        ])("saves the plane that a %s request recorded, and none for a request that recorded none", (_type, requestOf) => {
+            const {appStore, frame} = createSession();
+            frame.regionSet = {regions: [{regionId: 5, regionType: CARTA.RegionType.LINE, controlPoints: [], rotation: 0, isTemporary: false}], focusedRegion: undefined} as never;
+            appStore.frames.push(createMomentImage(3, {...requestOf(frame), plane: {channel: 2, stokes: 1}}, CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM) as never);
+            appStore.frames.push(createMomentImage(4, requestOf(frame), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM) as never);
+
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            expect(workspace.generatedImages?.map(generated => (generated.request as {plane?: unknown}).plane)).toEqual([{channel: 2, stokes: 1}, undefined]);
+            expect(workspace.generatedImages?.[1].request).not.toHaveProperty("plane");
+            expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
+        });
+
         test("saves a request over the whole image when its own image is the spatial reference of the source", () => {
             const {appStore, frame} = createSession();
             const momentImage = createMomentImage(3, momentRequestOf(frame, RegionId.IMAGE), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM);

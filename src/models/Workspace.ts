@@ -429,6 +429,16 @@ export interface WorkspaceRegionShape {
     imageId?: number;
 }
 
+/**
+ * The channel and the Stokes that the source image showed when a request was sent, as the indices
+ * that the frontend sends to the backend. The backend does not take the plane from the request yet
+ * (CARTAvis/carta-frontend#3150), so this is the plane that the request was meant for.
+ */
+export interface WorkspaceImagePlane {
+    channel: number;
+    stokes: number;
+}
+
 /** A request for moment images. The request names its image and region by their workspace IDs. */
 export interface WorkspaceMomentRequest {
     type: "moment";
@@ -445,6 +455,8 @@ export interface WorkspaceMomentRequest {
     pixelRange: {min: number; max: number};
     /** The shape of the region when the moments were made. Left out for the whole image. */
     regionShape?: WorkspaceRegionShape;
+    /** The plane of the source image when the moments were requested. Left out by earlier versions. */
+    plane?: WorkspaceImagePlane;
 }
 
 /** A request for a PV image. The request names its image and cut by their workspace IDs. */
@@ -461,6 +473,8 @@ export interface WorkspacePvRequest {
     reverse: boolean;
     /** The shape of the line or polyline when the PV image was made. */
     regionShape?: WorkspaceRegionShape;
+    /** The plane of the source image when the PV image was requested. Left out by earlier versions. */
+    plane?: WorkspaceImagePlane;
 }
 
 /** A HiPS query. It does not depend on any other data in the session. */
@@ -503,6 +517,8 @@ export interface WorkspaceFittingRequest {
     solver: CARTA.FittingSolverType;
     /** The shape of the region when it was fitted. Left out for the field of view and the whole image. */
     regionShape?: WorkspaceRegionShape;
+    /** The plane of the source image when the fit was requested. Left out by earlier versions. */
+    plane?: WorkspaceImagePlane;
 }
 
 export type WorkspaceGenerationRequest = WorkspaceMomentRequest | WorkspacePvRequest | WorkspaceHipsRequest | WorkspaceFittingRequest;

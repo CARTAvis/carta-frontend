@@ -20,7 +20,8 @@ function referencedDefinitions(nodes: unknown): string[] {
  *
  * An object that is part of an `allOf`, and each definition it refers to, stays open. Closing it
  * would reject the fields that the other parts of the `allOf` declare. The fields that
- * `PENDING_SCHEMA_FIELDS` lists for a definition are accepted.
+ * `PENDING_SCHEMA_FIELDS` lists for a definition are accepted, also in each branch of its
+ * `oneOf` or `anyOf`.
  *
  * @param schemaName - the name of the schema in `PENDING_SCHEMA_FIELDS`, such as `workspace`
  */
@@ -30,9 +31,16 @@ export function closedSchema<T extends object>(schema: T, schemaName: string = "
 
     for (const [definitionId, fields] of Object.entries(PENDING_SCHEMA_FIELDS)) {
         const [name, definitionName] = definitionId.split("/");
-        const properties = definitions[definitionName]?.properties;
-        if (name === schemaName && isNode(properties)) {
-            fields.forEach(field => (properties[field] = {}));
+        const definition = definitions[definitionName];
+        if (name !== schemaName || !definition) {
+            continue;
+        }
+        const branches = [definition, ...[definition.oneOf, definition.anyOf].flatMap(list => (Array.isArray(list) ? list.filter(isNode) : []))];
+        for (const branch of branches) {
+            const properties = branch.properties;
+            if (isNode(properties)) {
+                fields.forEach(field => (properties[field] = {}));
+            }
         }
     }
 
