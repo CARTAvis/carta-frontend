@@ -572,9 +572,10 @@ export class WorkspacePreflightStore {
                     }
                 }
                 for (const [database, mirror] of this.mirrors) {
-                    if (!skipped?.mirrors?.has(database)) {
-                        this.mirrors.set(database, {...mirror, saved: mirror.chosen});
-                    }
+                    // A skipped choice stays to be saved. It then starts from the mirror that the
+                    // workspace has now, as a skipped image starts from its stored source.
+                    const saved = skipped?.mirrors?.has(database) ? result.workspace.catalogMirrors?.[database] : mirror.chosen;
+                    this.mirrors.set(database, {...mirror, saved});
                 }
                 this.hasSavedChanges = true;
             }

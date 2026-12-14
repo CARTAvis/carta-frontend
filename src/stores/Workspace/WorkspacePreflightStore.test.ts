@@ -272,4 +272,26 @@ describe("WorkspacePreflightStore", () => {
         expect(backendService.getFileInfo.mock.calls.length).toBe(checks + 2);
         expect(toast).toHaveBeenCalledWith(expect.objectContaining({intent: "warning", message: expect.stringContaining("1 of the new locations was not saved")}));
     });
+
+    test("compares a mirror that a write skipped with the mirror that the workspace now has, so that it can be saved again", async () => {
+        const [first, second] = MirrorSiteStore.Instance.getMirrorSites(CatalogDatabase.SIMBAD);
+        const third = "https://third.example/simbad";
+        rs.spyOn(CatalogApiService.Instance, "benchmarkMirror").mockImplementation(async (_database, mirror) => (mirror === second ? 400 : null));
+        // Another save chose a third mirror after the dialog read the workspace, so the write skipped the mirror.
+        const written = createWorkspace({files: [], catalogMirrors: {[CatalogDatabase.SIMBAD]: third}});
+        const skipped = {images: new Map(), catalogs: new Map(), mirrors: new Map([[CatalogDatabase.SIMBAD, {from: first, to: second}]])};
+        const {writeWorkspaceSourceChanges} = mockFiles([], {state: "written", workspace: written, skipped});
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        const store = new WorkspacePreflightStore("copied", createWorkspace({files: [], catalogMirrors: {[CatalogDatabase.SIMBAD]: first}}), true);
+        await store.testMirrors();
+        await store.testMirror(CatalogDatabase.SIMBAD, second);
+
+        await store.saveChanges();
+
+        // The user's choice is still to be saved, and starts from the mirror that is stored now.
+        expect(store.mirrors.get(CatalogDatabase.SIMBAD)).toMatchObject({saved: third, chosen: second});
+        expect(store.changes.mirrors).toEqual(new Map([[CatalogDatabase.SIMBAD, {from: third, to: second}]]));
+        await store.saveChanges();
+        expect(writeWorkspaceSourceChanges).toHaveBeenLastCalledWith("copied", expect.objectContaining({mirrors: new Map([[CatalogDatabase.SIMBAD, {from: third, to: second}]])}));
+    });
 });
