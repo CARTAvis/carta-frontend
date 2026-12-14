@@ -244,10 +244,28 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * another file. Returns undefined when nothing can be changed.
      */
     public static withRepointedSources(workspace: Workspace, repointed: WorkspaceSourceChanges): Workspace | undefined {
+        return WorkspaceRestorer.applyRepointedSources(workspace, repointed).workspace;
+    }
+
+    /**
+     * Does what {@link withRepointedSources} does, and also returns the changes that it skipped,
+     * because the stored workspace no longer has the value that they start from.
+     */
+    public static applyRepointedSources(workspace: Workspace, repointed: WorkspaceSourceChanges): {workspace: Workspace | undefined; skipped: WorkspaceSourceChanges} {
         let changes = 0;
+        const skipped: Required<WorkspaceSourceChanges> = {images: new Map(), catalogs: new Map(), mirrors: new Map()};
+        const fileIds = new Set(workspace.files?.map(fileInfo => fileInfo.id));
+        const catalogIds = new Set(workspace.catalogs?.map(catalogInfo => catalogInfo.id));
+        // A change of an item that the workspace no longer has is skipped too.
+        repointed.images.forEach((repoint, id) => !fileIds.has(id) && skipped.images.set(id, repoint));
+        repointed.catalogs.forEach((repoint, id) => !catalogIds.has(id) && skipped.catalogs.set(id, repoint));
         const files = workspace.files?.map(fileInfo => {
             const repoint = repointed.images.get(fileInfo.id);
-            if (!repoint || !isEqual(fileInfo.source, repoint.from)) {
+            if (!repoint) {
+                return fileInfo;
+            }
+            if (!isEqual(fileInfo.source, repoint.from)) {
+                skipped.images.set(fileInfo.id, repoint);
                 return fileInfo;
             }
             changes++;
@@ -262,7 +280,11 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         });
         const catalogs = workspace.catalogs?.map(catalogInfo => {
             const repoint = repointed.catalogs.get(catalogInfo.id);
-            if (!repoint || !isEqual(catalogInfo.source, repoint.from)) {
+            if (!repoint) {
+                return catalogInfo;
+            }
+            if (!isEqual(catalogInfo.source, repoint.from)) {
+                skipped.catalogs.set(catalogInfo.id, repoint);
                 return catalogInfo;
             }
             changes++;
@@ -273,9 +295,11 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             if (catalogMirrors?.[database] === from && from !== to) {
                 changes++;
                 catalogMirrors = {...catalogMirrors, [database]: to};
+            } else if (catalogMirrors?.[database] !== from) {
+                skipped.mirrors.set(database, {from, to});
             }
         }
-        return changes ? {...workspace, ...(files && {files}), ...(catalogs && {catalogs}), ...(catalogMirrors && {catalogMirrors})} : undefined;
+        return {workspace: changes ? {...workspace, ...(files && {files}), ...(catalogs && {catalogs}), ...(catalogMirrors && {catalogMirrors})} : undefined, skipped};
     }
 
     /** One entry per item that could not be brought back as saved. */

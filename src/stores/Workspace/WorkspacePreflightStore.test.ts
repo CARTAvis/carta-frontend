@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
+import {AppToaster} from "components/Shared";
 import {CatalogDatabase, CatalogSystemType, PreferenceKeys, RadiusUnits} from "enums";
 import {type Workspace, type WorkspaceCatalogQuerySource} from "models";
 import {describeNewerWorkspace, WORKSPACE_VERSION} from "models/Workspace";
@@ -244,5 +245,31 @@ describe("WorkspacePreflightStore", () => {
         expect(store.hasSavedChanges).toBe(true);
         expect(store.changeDescriptions).toEqual([]);
         expect(store.statusOf(store.images[0].files[0])).toBe("found");
+    });
+
+    test("keeps the new locations that a write skipped, and checks the files again", async () => {
+        const files = [
+            {id: 1, source: {type: "file" as const, directory: "data/alice/band6", filename: "cube.fits"}},
+            {id: 3, source: {type: "file" as const, directory: "data/alice/pol", filename: "q.fits"}}
+        ];
+        // Another save changed the source of image 3, so the write skipped it.
+        const written = createWorkspace({files: [{id: 1, source: {type: "file", directory: "mnt/x/band6", filename: "cube.fits"}}, files[1]], catalogs: []});
+        const skipped = {images: new Map([[3, {from: files[1].source, to: {type: "file" as const, directory: "mnt/x/pol", filename: "q.fits"}}]]), catalogs: new Map()};
+        const {backendService} = mockFiles(MOVED, {state: "written", workspace: written, skipped});
+        const toast = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        const store = new WorkspacePreflightStore("copied", createWorkspace({files, catalogs: []}), true);
+        await store.check();
+        store.setLocation(store.images[0].files[0], {directory: "mnt/x/band6", filename: "cube.fits"});
+        store.setLocation(store.images[1].files[0], {directory: "mnt/x/pol", filename: "q.fits"});
+        await store.check();
+        const checks = backendService.getFileInfo.mock.calls.length;
+
+        await store.saveChanges();
+
+        expect(store.changeDescriptions).toEqual(["q.fits → mnt/x/pol"]);
+        expect(store.statusOf(store.images[0].files[0])).toBe("found");
+        expect(store.statusOf(store.images[1].files[0])).toBe("moved");
+        expect(backendService.getFileInfo.mock.calls.length).toBe(checks + 2);
+        expect(toast).toHaveBeenCalledWith(expect.objectContaining({intent: "warning", message: expect.stringContaining("1 of the new locations was not saved")}));
     });
 });

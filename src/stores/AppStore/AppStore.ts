@@ -193,14 +193,23 @@ export interface WorkspaceLoadingStep {
 
 /** The result of writing new locations and mirrors to a stored workspace. */
 export type WorkspaceSourceWriteResult =
-    /** The workspace is written. `workspace` is the stored workspace after the write. */
-    | {state: "written"; workspace: Workspace}
+    /**
+     * The workspace is written. `workspace` is the stored workspace after the write. `skipped` holds
+     * the changes that were not written, because the stored workspace no longer has the values that
+     * they start from. It is undefined when every change was written.
+     */
+    | {state: "written"; workspace: Workspace; skipped?: WorkspaceSourceChanges}
     /** The workspace was saved by an earlier version, and is not changed. */
     | {state: "earlier-version"}
     /** The stored workspace no longer has the sources that the changes start from. */
     | {state: "outdated"}
     /** The workspace could not be read or written. `reason` says why the storage refused the write, when it did. */
     | {state: "failed"; reason?: string};
+
+/** Returns the number of sources and mirrors that the changes hold. */
+export function countSourceChanges(changes: WorkspaceSourceChanges): number {
+    return changes.images.size + changes.catalogs.size + (changes.mirrors?.size ?? 0);
+}
 
 /**
  * Tells the user how writing new locations to a workspace ended.
@@ -209,9 +218,16 @@ export type WorkspaceSourceWriteResult =
  */
 export function showSourceWriteToast(result: WorkspaceSourceWriteResult, name: string, since: "opened" | "read"): void {
     switch (result.state) {
-        case "written":
-            AppToaster.show({icon: "saved", message: `Saved the new locations in workspace "${name}"`, intent: "success", timeout: 3000});
+        case "written": {
+            const skipped = result.skipped ? countSourceChanges(result.skipped) : 0;
+            if (skipped) {
+                const message = `Workspace "${name}" was saved again after it was ${since}, so ${skipped} of the new locations ${skipped === 1 ? "was" : "were"} not saved in it. The others were saved`;
+                AppToaster.show({icon: "warning-sign", message, intent: "warning", timeout: 6000});
+            } else {
+                AppToaster.show({icon: "saved", message: `Saved the new locations in workspace "${name}"`, intent: "success", timeout: 3000});
+            }
             break;
+        }
         case "earlier-version":
             AppToaster.show({icon: "warning-sign", message: `Workspace "${name}" was saved by an earlier version. Save the workspace to keep the new locations in it`, intent: "warning", timeout: 5000});
             break;
@@ -3232,7 +3248,7 @@ export class AppStore {
             if (!_.isEqual(asJson(WorkspaceConfig.upgradeForRuntime(stored)), asJson(stored))) {
                 return {state: "earlier-version"};
             }
-            const patched = WorkspaceRestorer.withRepointedSources(stored, changes);
+            const {workspace: patched, skipped} = WorkspaceRestorer.applyRepointedSources(stored, changes);
             if (!patched) {
                 return {state: "outdated"};
             }
@@ -3244,7 +3260,7 @@ export class AppStore {
             if (this.activeWorkspace?.name === storedName) {
                 runInAction(() => (this.activeWorkspace = workspace));
             }
-            return {state: "written", workspace};
+            return {state: "written", workspace, ...(countSourceChanges(skipped) > 0 && {skipped})};
         } catch (err) {
             console.error(err);
             if (err instanceof WorkspaceWriteError) {

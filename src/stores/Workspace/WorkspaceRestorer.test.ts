@@ -3848,6 +3848,34 @@ describe("WorkspaceRestorer", () => {
             expect(patched?.files).toEqual([stored.files![0], {id: 2, source: to}]);
         });
 
+        test("returns the changes that it skips, because the stored workspace no longer has their starting values", () => {
+            const stored = createWorkspace({
+                files: [
+                    {id: 1, source: {type: "file", filename: "another.fits"}},
+                    {id: 2, source: {type: "file", filename: "image.fits"}}
+                ],
+                catalogs: [CATALOG],
+                catalogMirrors: {[CatalogDatabase.SIMBAD]: "https://other.example"}
+            });
+            const to = {type: "file" as const, directory: "/new", filename: "image.fits"};
+            const changes = {
+                images: new Map([
+                    [1, {from: {type: "file" as const, filename: "image.fits"}, to}],
+                    [2, {from: {type: "file" as const, filename: "image.fits"}, to}],
+                    [9, {from: {type: "file" as const, filename: "image.fits"}, to}]
+                ]),
+                catalogs: new Map([[1, {from: {...CATALOG.source, filename: "moved.vot"}, to: {type: "file" as const, directory: "/new", filename: "other.vot"}}]]),
+                mirrors: new Map([[CatalogDatabase.SIMBAD, {from: "https://old.example", to: "https://new.example"}]])
+            };
+
+            const {workspace, skipped} = WorkspaceRestorer.applyRepointedSources(stored, changes);
+
+            expect(workspace?.files).toEqual([stored.files![0], {id: 2, source: to}]);
+            expect([...skipped.images.keys()]).toEqual([9, 1]);
+            expect([...skipped.catalogs.keys()]).toEqual([1]);
+            expect([...(skipped.mirrors?.keys() ?? [])]).toEqual([CatalogDatabase.SIMBAD]);
+        });
+
         test("reports an image or a VizieR catalog that cannot be opened as it is saved, without Recovery", async () => {
             const {appStore} = createSession();
             const vizier: WorkspaceCatalogQuerySource = {...source, type: "vizier"};

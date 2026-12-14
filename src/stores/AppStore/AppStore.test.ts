@@ -4,6 +4,8 @@ import {observable, reaction, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItemKind} from "enums";
+import {type Workspace, WorkspaceConfig} from "models";
+import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
@@ -531,6 +533,33 @@ describe("AppStore.saveWorkspace", () => {
             expect(put).not.toHaveBeenCalled();
             expect(remove).not.toHaveBeenCalled();
             expect(get).not.toHaveBeenCalled();
+        });
+
+        test("writes back the new locations that still apply, and returns the ones that it skipped", async () => {
+            const stored = {
+                workspaceVersion: WORKSPACE_VERSION,
+                files: [
+                    {id: 1, source: {type: "file", filename: "a.fits"}},
+                    {id: 2, source: {type: "file", filename: "saved-again.fits"}}
+                ]
+            } as unknown as Workspace;
+            rs.spyOn(WorkspaceConfig, "upgradeForRuntime").mockImplementation(workspace => workspace);
+            rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue(stored);
+            const set = rs.spyOn(appStore.apiService, "setWorkspace").mockImplementation(async (_name, workspace) => workspace);
+            const to = {type: "file" as const, directory: "/new", filename: "a.fits"};
+            const changes = {
+                images: new Map([
+                    [1, {from: {type: "file" as const, filename: "a.fits"}, to}],
+                    [2, {from: {type: "file" as const, filename: "b.fits"}, to: {...to, filename: "b.fits"}}]
+                ]),
+                catalogs: new Map()
+            };
+
+            const result = await appStore.writeWorkspaceSourceChanges("test-workspace", changes);
+
+            expect(set).toHaveBeenCalledWith("test-workspace", expect.objectContaining({files: [{id: 1, source: to}, stored.files![1]]}));
+            expect(result.state).toBe("written");
+            expect(result.state === "written" && [...(result.skipped?.images.keys() ?? [])]).toEqual([2]);
         });
 
         test("saves workspaces to a server that accepts changes when the backend does not write files", async () => {

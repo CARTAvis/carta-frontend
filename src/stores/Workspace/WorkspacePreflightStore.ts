@@ -553,28 +553,37 @@ export class WorkspacePreflightStore {
         locations.forEach(({file, location}) => this.setLocation(file, location));
     };
 
-    /** Writes the new locations and mirrors to the stored workspace. */
+    /**
+     * Writes the new locations and mirrors to the stored workspace. Keeps the changes that the write
+     * skipped, and checks the files again.
+     */
     saveChanges = async (): Promise<WorkspaceSourceWriteResult> => {
         runInAction(() => (this.isSaving = true));
         const result = await AppStore.Instance.writeWorkspaceSourceChanges(this.name, this.changes);
         runInAction(() => {
             this.isSaving = false;
             if (result.state === "written") {
+                const skipped = result.skipped;
                 this.workspace = result.workspace;
-                this.moves.clear();
-                for (const [database, mirror] of this.mirrors) {
-                    this.mirrors.set(database, {...mirror, saved: mirror.chosen});
+                for (const file of this.files) {
+                    const isSkipped = (file.kind === "image" ? skipped?.images : skipped?.catalogs)?.has(file.itemId);
+                    if (!isSkipped) {
+                        this.moves.delete(file.key);
+                    }
                 }
-                for (const [key, status] of this.statuses) {
-                    if (status === "moved") {
-                        this.statuses.set(key, "found");
+                for (const [database, mirror] of this.mirrors) {
+                    if (!skipped?.mirrors?.has(database)) {
+                        this.mirrors.set(database, {...mirror, saved: mirror.chosen});
                     }
                 }
                 this.hasSavedChanges = true;
             }
         });
-        if (result.state !== "written") {
+        if (result.state !== "written" || result.skipped) {
             showSourceWriteToast(result, this.name, "read");
+        }
+        if (result.state === "written") {
+            await this.check();
         }
         return result;
     };
