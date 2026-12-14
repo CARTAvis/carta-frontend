@@ -46,7 +46,7 @@ export const ShareWorkspaceDialogComponent = observer(() => {
         setIsGeneratingLink(true);
 
         try {
-            if (activeWorkspace.name && shouldSaveBeforeShare && !appStore.isReadOnly) {
+            if (activeWorkspace.name && shouldSaveBeforeShare && !appStore.isWorkspaceStorageReadOnly) {
                 await appStore.saveWorkspace(activeWorkspace.name);
             }
             const shareKey = await appStore.apiService.getSharedWorkspaceKey(activeWorkspace.id);
@@ -74,9 +74,9 @@ export const ShareWorkspaceDialogComponent = observer(() => {
         );
         footer = <InputGroup fill={true} intent={Intent.SUCCESS} readOnly={true} defaultValue={link} rightElement={copyButton} />;
     } else {
-        const isReadOnly = appStore.isReadOnly || !activeWorkspace?.editable || !activeWorkspace.name;
+        const isReadOnly = appStore.isWorkspaceStorageReadOnly || !activeWorkspace?.editable || !activeWorkspace.name;
         const saveCheckbox = <Checkbox label="Save workspace before sharing" disabled={isReadOnly} checked={shouldSaveBeforeShare && !isReadOnly} onChange={() => setSaveBeforeShare(!shouldSaveBeforeShare)} />;
-        const readOnlyTooltip = appStore.isReadOnly ? (
+        const readOnlyTooltip = appStore.isWorkspaceStorageReadOnly ? (
             "Not allowed in read-only mode"
         ) : (
             <span>

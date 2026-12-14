@@ -1,0 +1,73 @@
+import {rs} from "@rstest/core";
+import {act, fireEvent, render, screen} from "@testing-library/react";
+import {observable, runInAction} from "mobx";
+
+import {DialogId} from "enums";
+
+const MOCK_APP_STORE = observable(
+    {
+        dialogStore: {dialogVisible: new Map([[DialogId.ShareWorkspace, true]]), hideDialog: rs.fn()},
+        apiService: {getSharedWorkspaceKey: rs.fn((_id: string) => Promise.resolve("key"))},
+        activeWorkspace: {id: "w1", name: "survey", editable: true},
+        // The controller reports that it does not accept changes to workspaces. The backend writes files.
+        isWorkspaceStorageReadOnly: true,
+        isReadOnly: false,
+        saveWorkspace: rs.fn((_name: string) => Promise.resolve(true)),
+        isDarkTheme: false
+    },
+    {saveWorkspace: false, apiService: false, activeWorkspace: observable.ref}
+);
+
+rs.mock("stores", () => ({
+    // Read the store through a getter. The mock is made before this file's constants exist.
+    AppStore: {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        get Instance() {
+            return MOCK_APP_STORE;
+        }
+    }
+}));
+rs.mock("../../Shared", () => ({AppToaster: {show: rs.fn()}, copyToClipboardWithToast: rs.fn(), WarningToast: rs.fn()}));
+
+import {ShareWorkspaceDialogComponent} from "./ShareWorkspaceDialogComponent";
+
+describe("ShareWorkspaceDialogComponent", () => {
+    beforeEach(() => {
+        rs.clearAllMocks();
+        runInAction(() => {
+            MOCK_APP_STORE.isWorkspaceStorageReadOnly = true;
+            MOCK_APP_STORE.isReadOnly = false;
+        });
+    });
+
+    test("does not save before sharing when the server does not accept changes to workspaces, although the backend writes files", async () => {
+        render(<ShareWorkspaceDialogComponent />);
+        const checkbox = screen.getByLabelText("Save workspace before sharing") as HTMLInputElement;
+        expect(checkbox.disabled).toBe(true);
+        fireEvent.click(checkbox);
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Generate link"));
+        });
+
+        expect(MOCK_APP_STORE.saveWorkspace).not.toHaveBeenCalled();
+        expect(MOCK_APP_STORE.apiService.getSharedWorkspaceKey).toHaveBeenCalledWith("w1");
+    });
+
+    test("saves before sharing when the server accepts changes to workspaces, although the backend does not write files", async () => {
+        runInAction(() => {
+            MOCK_APP_STORE.isWorkspaceStorageReadOnly = false;
+            MOCK_APP_STORE.isReadOnly = true;
+        });
+        render(<ShareWorkspaceDialogComponent />);
+        const checkbox = screen.getByLabelText("Save workspace before sharing") as HTMLInputElement;
+        expect(checkbox.disabled).toBe(false);
+        fireEvent.click(checkbox);
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Generate link"));
+        });
+
+        expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledWith("survey");
+    });
+});
