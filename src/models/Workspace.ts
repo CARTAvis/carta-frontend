@@ -964,6 +964,8 @@ export interface WorkspacePvPreviewRequest {
     previewRegionId: number;
     xyRebin: number;
     zRebin: number;
+    /** The plane of the cube when the preview was requested. Left out by earlier versions. */
+    plane?: WorkspaceImagePlane;
 }
 
 /** What the Log widget shows: the lowest level of the entries that it shows, and the tags that it hides. */

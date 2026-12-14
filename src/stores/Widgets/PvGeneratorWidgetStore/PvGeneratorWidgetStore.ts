@@ -9,6 +9,7 @@ import {
     type WorkspaceConfigurableWidget,
     type WorkspaceIdReader,
     type WorkspaceIdWriter,
+    type WorkspaceImagePlane,
     type WorkspaceLayoutConfigurable,
     type WorkspacePvGeneratorWidgetConfig,
     type WorkspacePvPreview,
@@ -17,7 +18,7 @@ import {
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, restoreWorkspaceZoom, scaleFrameZoom} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {PV_DEFAULT_WIDTH, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {PV_DEFAULT_WIDTH, pvProblemOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {getFieldOfViewScale, isValidImageViewSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {length2D, toFixed} from "utilities";
 
@@ -34,6 +35,8 @@ interface PvRequestSettings {
     previewRegionId: number;
     xyRebin: number;
     zRebin: number;
+    /** The plane of the cube when the request was sent. Left out for a restored request that has none. */
+    plane?: WorkspaceImagePlane;
 }
 
 /** The settings that a PV generator widget saves in the layout copy of a workspace. A regular layout saves no settings for it. */
@@ -227,7 +230,8 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                 reverse: this.isReverse,
                 previewRegionId: this.effectivePreviewRegionId,
                 xyRebin: this.xyRebin,
-                zRebin: this.zRebin
+                zRebin: this.zRebin,
+                plane: requestPlaneOf(frame)
             };
             return this.sendRequest(frame, settings, isPreview, pvGeneratorId, channelIndexMax - channelIndexMin + 1);
         }
@@ -259,6 +263,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             return "the region that the PV preview showed was not restored, so the preview was not made again";
         }
         const channels = saved.channels;
+        const plane = saved.plane as Partial<WorkspaceImagePlane> | undefined;
         const hasChannels = Array.isArray(channels) && channels.length === 2 && channels.every(channel => isInteger(channel) && channel >= 0) && channels[0] <= channels[1];
         return {
             fileId,
@@ -268,7 +273,9 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             reverse: saved.reverse === true,
             previewRegionId,
             xyRebin: isPositiveInteger(saved.xyRebin, MAX_WORKSPACE_REBIN) ? saved.xyRebin : 1,
-            zRebin: isPositiveInteger(saved.zRebin, MAX_WORKSPACE_REBIN) ? saved.zRebin : 1
+            zRebin: isPositiveInteger(saved.zRebin, MAX_WORKSPACE_REBIN) ? saved.zRebin : 1,
+            // Keep the saved plane, so that the next save keeps it too. Do not take the plane that the cube shows now.
+            ...(plane && isInteger(plane.channel) && plane.channel >= 0 && isInteger(plane.stokes) ? {plane: {channel: plane.channel, stokes: plane.stokes}} : {})
         };
     }
 
@@ -500,7 +507,8 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                           reverse: request.reverse,
                           previewRegionId: request.previewRegionId,
                           xyRebin: request.xyRebin,
-                          zRebin: request.zRebin
+                          zRebin: request.zRebin,
+                          ...(request.plane ? {plane: {channel: request.plane.channel, stokes: request.plane.stokes}} : {})
                       }
                   }
                 : {}),

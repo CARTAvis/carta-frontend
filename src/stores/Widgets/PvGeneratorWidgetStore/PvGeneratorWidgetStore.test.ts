@@ -1,9 +1,12 @@
 import {rs} from "@rstest/core";
+import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
+import {WORKSPACE_VERSION} from "models/Workspace";
 import {FloatingObjzIndexManager} from "models/zindex/zindex";
+import {closedSchema} from "utilities/schema/closedSchema";
 
 import {TelemetryService} from "../../../services";
 import {AppStore, PreferenceStore, PV_DEFAULT_WIDTH} from "../..";
@@ -207,7 +210,9 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             getRegion: rs.fn((regionId: number) => (regionId === 1 ? region : undefined)),
             regionSet: {focusedRegion: undefined, regions: [region]},
             resetPvRequestState: rs.fn(),
-            setIsRequestingPV: rs.fn()
+            setIsRequestingPV: rs.fn(),
+            requiredChannel: 0,
+            requiredStokes: 0
         };
         const panel = {type: "pv-preview", parentId: "pv-generator-0", defaultX: 10, defaultY: 20, defaultWidth: 300, defaultHeight: 200, setDefaultPosition: rs.fn(), setDefaultSize: rs.fn()};
         const previewFrame = {renderConfig: {toConfig: rs.fn(() => ({colorMap: "viridis"})), applyConfig: rs.fn()}};
@@ -415,7 +420,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         store.setXYRebin(2);
 
         const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig({imageIdOf: (fileId: number) => (fileId === 3 ? 1 : undefined)})));
-        expect(config.preview.request).toEqual({imageId: 1, regionId: 1, width: 3, channels: [0, 9], reverse: false, previewRegionId: -1, xyRebin: 1, zRebin: 1});
+        expect(config.preview.request).toEqual({imageId: 1, regionId: 1, width: 3, channels: [0, 9], reverse: false, previewRegionId: -1, xyRebin: 1, zRebin: 1, plane: {channel: 0, stokes: 0}});
         // The size of the shown preview, though the rebinning of the widget now reads less.
         expect([config.preview.cubeSize, store.estimatedCubeSize]).toEqual([0.04, 0.01]);
 
@@ -432,6 +437,45 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         restored.applyWorkspaceConfig(config, {...reader, fileIdOf: () => undefined} as never);
         expect(await restored.restoreWorkspaceResult(config)).toEqual(["the image or the line region that the PV preview was made from was not restored, so the preview was not made again"]);
         expect(appStore.requestPreviewPV).not.toHaveBeenCalled();
+    });
+
+    test("saves the plane that the cube showed when the preview was asked for, and keeps the saved plane after a restore", async () => {
+        const {store, appStore} = createSession(1);
+        const cube = appStore.activeFrame as unknown as {requiredChannel: number; requiredStokes: number};
+        Object.assign(cube, {requiredChannel: 4, requiredStokes: 1});
+        await store.requestPV(true, "pv-generator-0");
+        // The cube shows another plane by the time the workspace is saved.
+        Object.assign(cube, {requiredChannel: 0, requiredStokes: 0});
+        const ids = {imageIdOf: (fileId: number) => (fileId === 3 ? 1 : undefined)};
+
+        const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig(ids)));
+        expect(config.preview.request.plane).toEqual({channel: 4, stokes: 1});
+        const validate = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/plot-widget-config", definitions: closedSchema(require("carta-schemas/workspace_schema_2.json")).definitions});
+        expect(validate({type: "pv-generator", ...config})).toBe(true);
+        // The schema itself, as the frontend checks a workspace before it sends it, with no field
+        // counted as pending. A schema that rejects the plane would make the whole save fail.
+        const validateWorkspace = new Ajv({strictTypes: false, allErrors: true}).compile(require("carta-schemas/workspace_schema_2.json"));
+        const workspace = {workspaceVersion: WORKSPACE_VERSION, frontendVersion: "6.1.0", files: [{id: 1, source: {type: "file", filename: "cube.fits"}}], plotWidgets: {"pv-generator-0": {type: "pv-generator", ...config}}};
+        expect(validateWorkspace(workspace), JSON.stringify(validateWorkspace.errors)).toBe(true);
+
+        const restored = new PvGeneratorWidgetStore();
+        appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-0", restored);
+        const reader = {fileIdOf: (imageId: number) => (imageId === 1 ? 3 : undefined), regionIdOf: (_imageId: number | undefined, regionId: number) => regionId, wasActiveImageRestored: () => true};
+        restored.applyWorkspaceConfig(config, reader as never);
+        await restored.restoreWorkspaceResult(config);
+        restored.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
+        expect(JSON.parse(JSON.stringify(restored.toWorkspaceConfig(ids))).preview.request.plane).toEqual({channel: 4, stokes: 1});
+
+        // A saved request without a plane, or with a plane that is not valid, is made again without one.
+        for (const plane of [undefined, {channel: -1, stokes: 0}]) {
+            const other = new PvGeneratorWidgetStore();
+            appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-0", other);
+            const saved = {...config, preview: {...config.preview, request: {...config.preview.request, plane}}};
+            other.applyWorkspaceConfig(saved, reader as never);
+            await other.restoreWorkspaceResult(saved);
+            other.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
+            expect(JSON.parse(JSON.stringify(other.toWorkspaceConfig(ids))).preview.request).not.toHaveProperty("plane");
+        }
     });
 
     test("does not make again a preview larger than the cube size limit of the preferences, says how to make it, and closes a docked viewer of the preview", async () => {

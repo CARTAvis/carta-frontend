@@ -15,7 +15,8 @@ export const PENDING_SCHEMA_FIELDS: Record<string, string[]> = {
     "layout/histogram": ["meanRmsVisible"],
     "layout/spectral-profiler": ["xAxisRestFrameEnabled", "restFrameRedshift", "restFrameShiftMode", "restFrameVelocityConvention", "yAxisRestFrameEnabled"],
     // The plane of a moment, PV or fitting request (CARTAvis/carta-frontend#3150).
-    "workspace/generation-request": ["plane"]
+    "workspace/generation-request": ["plane"],
+    "workspace/plot-widget-config/preview/request": ["plane"]
 };
 
 /**

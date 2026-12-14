@@ -30,8 +30,13 @@ export function closedSchema<T extends object>(schema: T, schemaName: string = "
     const definitions = (isNode(copy.definitions) ? copy.definitions : {}) as Record<string, SchemaNode>;
 
     for (const [definitionId, fields] of Object.entries(PENDING_SCHEMA_FIELDS)) {
-        const [name, definitionName] = definitionId.split("/");
-        const definition = definitions[definitionName];
+        // An ID can go on to an object inside the definition, by its property names, such as
+        // `workspace/plot-widget-config/preview/request`.
+        const [name, definitionName, ...path] = definitionId.split("/");
+        const definition = path.reduce<SchemaNode | undefined>((node, key) => {
+            const child = isNode(node?.properties) ? node.properties[key] : undefined;
+            return isNode(child) ? child : undefined;
+        }, definitions[definitionName]);
         if (name !== schemaName || !definition) {
             continue;
         }
