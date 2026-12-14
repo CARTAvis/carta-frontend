@@ -654,7 +654,7 @@ export class ApiService {
         let stored: Workspace | undefined;
         try {
             if (ApiService.isUserDataOnServer) {
-                const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace/${isKey ? "key/" : ""}${name}`;
+                const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace/${isKey ? "key/" : ""}${encodeURIComponent(name)}`;
                 const response = await this.axiosInstance.get<{workspace: Workspace; success: boolean}>(url);
                 stored = response?.data?.success ? response.data.workspace : undefined;
             } else if (!isKey) {
@@ -681,13 +681,19 @@ export class ApiService {
     /**
      * Returns a workspace as it is stored, not upgraded to the form that a restore reads. When a
      * caller changes it and writes it back, the write changes only what the caller changed.
+     * Returns undefined when the server answers with a workspace of another name.
      */
     public getStoredWorkspace = async (name: string): Promise<Workspace | undefined> => {
         try {
             if (ApiService.isUserDataOnServer) {
-                const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace/${name}`;
+                const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace/${encodeURIComponent(name)}`;
                 const response = await this.axiosInstance.get<{workspace: Workspace; success: boolean}>(url);
-                return response?.data?.success ? response.data.workspace : undefined;
+                const workspace = response?.data?.success ? response.data.workspace : undefined;
+                if (workspace?.name !== undefined && workspace.name !== name) {
+                    console.error(`Asked for workspace "${name}" but the server returned "${workspace.name}"`);
+                    return undefined;
+                }
+                return workspace;
             }
             return JSON.parse(localStorage.getItem("savedWorkspaces") ?? "{}")?.[name] ?? undefined;
         } catch (err) {

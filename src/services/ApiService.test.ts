@@ -116,3 +116,35 @@ describe("ApiService saves of layouts and snippets that the server refuses", () 
         await expect(save()).rejects.toThrow(`The ${item} is too large for the server.`);
     });
 });
+
+describe("ApiService reads of a workspace from the server", () => {
+    const apiService = AppStore.Instance.apiService;
+
+    beforeEach(() => {
+        ApiService.runtimeConfig = {apiAddress: "/api", database: "readWrite"};
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+    });
+
+    afterEach(() => {
+        ApiService.runtimeConfig = {};
+        rs.restoreAllMocks();
+    });
+
+    test("encode the name and the key in the path", async () => {
+        const get = rs.spyOn((apiService as any).axiosInstance, "get").mockResolvedValue({data: {success: false}});
+
+        await apiService.getWorkspace("survey#2");
+        await apiService.getWorkspace("a/b?c", true);
+        await apiService.getStoredWorkspace("survey#2");
+
+        expect(get.mock.calls.map(call => call[0])).toEqual(["/api/database/workspace/survey%232", "/api/database/workspace/key/a%2Fb%3Fc", "/api/database/workspace/survey%232"]);
+    });
+
+    test("refuse a stored workspace that the server returns under another name", async () => {
+        const workspace = {workspaceVersion: WORKSPACE_VERSION, name: "survey"};
+        rs.spyOn((apiService as any).axiosInstance, "get").mockResolvedValue({data: {success: true, workspace}});
+
+        await expect(apiService.getStoredWorkspace("survey#2")).resolves.toBeUndefined();
+        await expect(apiService.getStoredWorkspace("survey")).resolves.toEqual(workspace);
+    });
+});
