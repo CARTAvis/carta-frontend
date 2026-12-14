@@ -488,3 +488,29 @@ describe("CatalogDisplayStore plotted source predicate", () => {
         expect(clearDataTexture).toHaveBeenCalledWith(fileId, CatalogTextureType.Size);
     });
 });
+
+describe("CatalogDisplayStore reset of the overlay maps", () => {
+    test("puts back the color map and the source sizes that a new catalog starts with", () => {
+        const fresh = new CatalogDisplayStore(0);
+        const displayStore = new CatalogDisplayStore(1);
+        displayStore.setColorMap("jet");
+        displayStore.setSizeArea(true);
+        displayStore.setSizeMin(30);
+        displayStore.setSizeMax(300);
+        displayStore.setSizeMinorArea(true);
+        displayStore.setMinorSizeMin(40);
+        displayStore.setMinorSizeMax(400);
+
+        displayStore.resetMaps();
+
+        expect(displayStore.colorMap).toBe(fresh.colorMap);
+        expect(displayStore.colorMap).toBe("viridis");
+        expect(displayStore.sizeMin).toEqual(fresh.sizeMin);
+        expect(displayStore.sizeMax).toEqual(fresh.sizeMax);
+        expect(displayStore.sizeMinorMin).toEqual(fresh.sizeMinorMin);
+        expect(displayStore.sizeMinorMax).toEqual(fresh.sizeMinorMax);
+
+        fresh.dispose();
+        displayStore.dispose();
+    });
+});
