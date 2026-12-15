@@ -983,9 +983,9 @@ describe("getPanelSvg", () => {
         const ids = [...(panelSvg?.children ?? [])].map(child => child.id).filter(Boolean);
 
         // The screen draws, bottom to top: raster, coordinate grid, beam,
-        // catalog, contours, vectors, colorbar and regions. The PNG export
+        // contours, vectors, catalog, colorbar and regions. The PNG export
         // composites the same order.
-        expect(ids).toEqual(["ast-overlay", "beams", "catalog-overlay", "contours", "vector-overlays", "colorbar"]);
+        expect(ids).toEqual(["ast-overlay", "beams", "contours", "vector-overlays", "catalog-overlay", "colorbar"]);
     });
 
     test("renders contours in front of the beam", () => {

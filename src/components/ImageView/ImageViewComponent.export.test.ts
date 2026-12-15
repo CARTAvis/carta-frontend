@@ -72,7 +72,7 @@ describe("PNG panel export", () => {
         const drawn = rs.mocked(canvas!.getContext("2d")!.drawImage).mock.calls.map(([source]) => source);
 
         // Bottom to top, as on the screen and in the SVG and PDF exports.
-        expect(drawn).toEqual([raster, overlay, beam, catalog, contour, vector, colorbar]);
+        expect(drawn).toEqual([raster, overlay, beam, contour, vector, catalog, colorbar]);
     });
 
     test("retains the raster requirement for ordinary image panels", () => {

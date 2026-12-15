@@ -91,7 +91,7 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
     }
 
     // Stack the layers as the screen does, and as the SVG and PDF exports do:
-    // raster, coordinate grid, beam, catalog, contours, vectors, colorbar,
+    // raster, coordinate grid, beam, contours, vectors, catalog, colorbar,
     // channel map labels and regions.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const overlayCanvas of overlayCanvasArray) {
@@ -108,16 +108,16 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
         ctx.drawImage(beamProfileCanvas, offsetLeft, offsetTop);
     }
 
-    if (catalogCanvas) {
-        ctx.drawImage(catalogCanvas, padding.left * appStore.pixelRatio, padding.top * appStore.pixelRatio);
-    }
-
     if (contourCanvas) {
         ctx.drawImage(contourCanvas, padding.left * appStore.pixelRatio, padding.top * appStore.pixelRatio);
     }
 
     if (vectorOverlayCanvas) {
         ctx.drawImage(vectorOverlayCanvas, padding.left * appStore.pixelRatio, padding.top * appStore.pixelRatio);
+    }
+
+    if (catalogCanvas) {
+        ctx.drawImage(catalogCanvas, padding.left * appStore.pixelRatio, padding.top * appStore.pixelRatio);
     }
 
     if (colorbarCanvas && !isColorBlending) {
