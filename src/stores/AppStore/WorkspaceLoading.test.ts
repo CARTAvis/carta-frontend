@@ -2,9 +2,9 @@ import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
-import {WorkspaceIssueOutcome, WorkspaceItemKind} from "enums";
+import {BrowserMode, WorkspaceIssueOutcome, WorkspaceItemKind} from "enums";
 import {type Workspace, type WorkspaceIssue} from "models";
-import {AppStore, WorkspaceRestorer} from "stores";
+import {AppStore, WorkspaceRecoveryStore, WorkspaceRestorer} from "stores";
 
 function deferred<T>() {
     let resolve!: (value: T) => void;
@@ -214,6 +214,30 @@ describe("AppStore.cancelLoadingWorkspace", () => {
         expect(appStore.isLoadingWorkspace).toBe(false);
     });
 
+    test("ends the wait for the user's choices, and removes them from the dialog", async () => {
+        let notifyStarted!: () => void;
+        const started = new Promise<void>(resolve => (notifyStarted = resolve));
+        const recovery = new WorkspaceRecoveryStore("Opening images", [{kind: WorkspaceItemKind.Image, subject: "cube.fits", message: "Could not open the image cube.fits", repointKind: "image", canRetry: false, dependents: []}]);
+        rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(workspace);
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+            appStore.setWorkspaceRecovery(recovery);
+            notifyStarted();
+            yield recovery.decided;
+            return [];
+        });
+        rs.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(rs.fn());
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+
+        const load = appStore.loadWorkspace("cubes");
+        await started;
+        expect(appStore.workspaceRecovery).toBe(recovery);
+        appStore.cancelLoadingWorkspace();
+
+        expect(appStore.workspaceRecovery).toBeUndefined();
+        await expect(recovery.decided).resolves.toEqual([{action: "skip"}]);
+        await expect(load).resolves.toBe(false);
+    });
+
     test("does nothing when no workspace is loading", () => {
         const clearSession = rs.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(rs.fn());
 
@@ -249,7 +273,7 @@ describe("AppStore workspace restore report", () => {
 
         await expect(appStore.loadWorkspace("cubes")).resolves.toBe(true);
 
-        expect(appStore.workspaceRestoreReport).toEqual({name: "cubes", issues});
+        expect(appStore.workspaceRestoreReport).toMatchObject({name: "cubes", issues});
         expect(toaster).not.toHaveBeenCalled();
 
         appStore.closeWorkspaceRestoreReport();
@@ -269,6 +293,138 @@ describe("AppStore workspace restore report", () => {
         restoreIssues = [];
         await expect(appStore.loadWorkspace("cubes")).resolves.toBe(true);
         expect(appStore.workspaceRestoreReport).toBeUndefined();
+    });
+
+    describe("new file locations", () => {
+        const stored = {...workspace, files: [{id: 1, source: {type: "file" as const, directory: "/old", filename: "cube.fits"}, channel: 2}]} as Workspace;
+        const repointed = {images: new Map([[1, {from: stored.files![0].source, to: {type: "file" as const, directory: "/new", filename: "cube.fits"}}]]), catalogs: new Map()};
+
+        function restoreWithNewLocations() {
+            rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* (this: WorkspaceRestorer) {
+                this.repointed.images = repointed.images;
+                return [];
+            });
+        }
+
+        test("shows the report when only new locations were chosen, and writes them to the workspace once", async () => {
+            rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
+            rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue(stored);
+            const setWorkspace = rs.spyOn(appStore.apiService, "setWorkspace").mockImplementation(async (_name, written) => written);
+            rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+            restoreWithNewLocations();
+
+            await appStore.loadWorkspace("cubes");
+            expect(appStore.workspaceRestoreReport).toMatchObject({name: "cubes", issues: [], storedName: "cubes"});
+            expect(appStore.workspaceWriteBack).toBe("none");
+
+            await expect(appStore.writeBackRepointedLocations()).resolves.toBe(true);
+            await expect(appStore.writeBackRepointedLocations()).resolves.toBe(false);
+
+            expect(setWorkspace).toHaveBeenCalledTimes(1);
+            expect(setWorkspace).toHaveBeenCalledWith("cubes", {...stored, files: [{id: 1, source: {type: "file", directory: "/new", filename: "cube.fits"}, channel: 2}]});
+            expect(appStore.workspaceWriteBack).toBe("written");
+        });
+
+        test("does not offer to write a workspace that was opened through a shared link", async () => {
+            rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
+            const setWorkspace = rs.spyOn(appStore.apiService, "setWorkspace");
+            restoreWithNewLocations();
+
+            await appStore.loadWorkspace("shared-key", true);
+
+            expect(appStore.workspaceRestoreReport?.storedName).toBeUndefined();
+            await expect(appStore.writeBackRepointedLocations()).resolves.toBe(false);
+            expect(setWorkspace).not.toHaveBeenCalled();
+        });
+
+        test("does not write a workspace that was saved again with other files since it was opened", async () => {
+            rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
+            rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue({...stored, files: [{id: 1, source: {type: "file", filename: "other.fits"}}]} as Workspace);
+            const setWorkspace = rs.spyOn(appStore.apiService, "setWorkspace");
+            rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+            restoreWithNewLocations();
+
+            await appStore.loadWorkspace("cubes");
+            await expect(appStore.writeBackRepointedLocations()).resolves.toBe(false);
+
+            expect(setWorkspace).not.toHaveBeenCalled();
+            expect(appStore.workspaceWriteBack).toBe("outdated");
+        });
+
+        test("writes back the workspace as it is stored, and not one that an earlier version saved", async () => {
+            // A workspace saved by an earlier version names its files without a source.
+            const older = {workspaceVersion: 1, frontendVersion: 0, files: [{id: 1, directory: "/old", filename: "cube.fits"}]} as unknown as Workspace;
+            rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
+            rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue(older);
+            const setWorkspace = rs.spyOn(appStore.apiService, "setWorkspace");
+            const toaster = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+            restoreWithNewLocations();
+
+            await appStore.loadWorkspace("cubes");
+            await expect(appStore.writeBackRepointedLocations()).resolves.toBe(false);
+
+            expect(setWorkspace).not.toHaveBeenCalled();
+            expect(appStore.workspaceWriteBack).toBe("outdated");
+            expect(toaster).toHaveBeenCalledWith(expect.objectContaining({message: 'Workspace "cubes" was saved by an earlier version. Save the workspace to keep the new locations in it'}));
+        });
+
+        test("does not change the report of a later restore when an earlier write ends", async () => {
+            const stored$ = deferred<Workspace | undefined>();
+            rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
+            rs.spyOn(appStore.apiService, "getStoredWorkspace").mockReturnValue(stored$.promise);
+            rs.spyOn(appStore.apiService, "setWorkspace").mockImplementation(async (_name, written) => written);
+            rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+            restoreWithNewLocations();
+
+            await appStore.loadWorkspace("cubes");
+            const writing = appStore.writeBackRepointedLocations();
+            await appStore.loadWorkspace("cubes");
+            const laterReport = appStore.workspaceRestoreReport;
+            stored$.resolve(stored);
+            await writing;
+
+            expect(appStore.workspaceRestoreReport).toBe(laterReport);
+            expect(appStore.workspaceWriteBack).toBe("none");
+        });
+
+        test("ends a file pick that is still open when the restore is cancelled", async () => {
+            let notifyStarted!: () => void;
+            const started = new Promise<void>(resolve => (notifyStarted = resolve));
+            rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
+            const pick = deferred<void>();
+            rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+                notifyStarted();
+                yield pick.promise;
+                return [];
+            });
+            rs.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(rs.fn());
+            rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+            const resolvePick = rs.fn();
+
+            const load = appStore.loadWorkspace("cubes");
+            await started;
+            // The user is choosing a file for the restore.
+            runInAction(() => (appStore.fileBrowserStore.filePick = {mode: BrowserMode.File, resolve: resolvePick}));
+            appStore.cancelLoadingWorkspace();
+            pick.resolve();
+            await load;
+
+            expect(resolvePick).toHaveBeenCalledWith(undefined);
+            expect(appStore.fileBrowserStore.filePick).toBeUndefined();
+        });
+
+        test("lets the user try again when the workspace could not be written", async () => {
+            rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
+            rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined);
+            const toaster = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+            restoreWithNewLocations();
+
+            await appStore.loadWorkspace("cubes");
+            await expect(appStore.writeBackRepointedLocations()).resolves.toBe(false);
+
+            expect(appStore.workspaceWriteBack).toBe("none");
+            expect(toaster).toHaveBeenCalledWith(expect.objectContaining({message: 'Could not save the new locations in workspace "cubes"', intent: "danger"}));
+        });
     });
 });
 
