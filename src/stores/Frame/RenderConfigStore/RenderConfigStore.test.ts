@@ -7,7 +7,6 @@ rs.mock("components/Shared", () => ({
 import {FrameScaling} from "enums";
 import {type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {undeclaredFields} from "utilities/schema/pendingSchemaFields";
 
 import {RenderConfigStore} from "./RenderConfigStore";
 
@@ -138,7 +137,9 @@ describe("RenderConfigStore workspace round trip", () => {
     test("writes only fields the workspace schema declares", () => {
         const renderConfig = createRenderConfig();
 
-        expect(undeclaredFields("workspace/render-config", WORKSPACE_SCHEMA.definitions["render-config"].properties, renderConfig.toConfig())).toEqual([]);
+        const declared = WORKSPACE_SCHEMA.definitions["render-config"].properties;
+
+        expect(Object.keys(renderConfig.toConfig()).filter(key => !(key in declared))).toEqual([]);
     });
 
     test("returns the applied config", () => {
