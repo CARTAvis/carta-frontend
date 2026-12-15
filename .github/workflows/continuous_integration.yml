@@ -137,8 +137,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: CARTAvis/carta-python
-          # This layer does not have the viewer grid API of CARTAvis/carta-python#366 yet. A later layer of the stack changes this back to dev.
-          ref: a3db0c514b294f503b958943b8707cfc0e8babd1
+          ref: dev
           path: carta-python
 
       - name: Copy carta-python checkout into build container
