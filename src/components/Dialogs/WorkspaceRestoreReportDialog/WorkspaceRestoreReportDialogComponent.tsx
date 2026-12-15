@@ -1,14 +1,14 @@
 import * as React from "react";
-import {AnchorButton, Classes, Dialog, H5, Icon, type IconName, Intent, Tag, Tooltip} from "@blueprintjs/core";
+import {AnchorButton, Callout, Classes, Dialog, H5, Icon, type IconName, Intent, Tag, Tooltip} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 
 import {WorkspaceIssueOutcome} from "enums";
-import {describeCatalogSource, describeImageSource, type WorkspaceIssue} from "models";
+import {describeNewerWorkspace, type WorkspaceIssue} from "models";
 import {AppStore} from "stores";
 
 import {FileName, FileNameText, ItemIcon} from "./FileNameText";
-import {describeIssue, describeWidgetGroup, groupRestoreReport, type WidgetGroup} from "./restoreReportGroups";
+import {describeIssue, describeWidgetGroup, describeWriteBack, groupRestoreReport, listRepointed, type WidgetGroup} from "./restoreReportGroups";
 
 import "./WorkspaceRestoreReportDialogComponent.scss";
 
@@ -100,20 +100,20 @@ export const WorkspaceRestoreReportDialogComponent = observer(() => {
     const titleOfWidget = (widgetId: string) => appStore.widgetsStore.titleOfWidget(widgetId);
     const hasConsequences = groups.leftOut.some(item => item.leftOut.length > 0 || item.widgets.length > 0 || item.changed.length > 0);
     // The file that the workspace saved, and the file that the user chose for it.
-    const repointed = [
-        ...[...(report?.repointed?.images.values() ?? [])].map(({from, to}) => ({from: describeImageSource(from), to})),
-        ...[...(report?.repointed?.catalogs.values() ?? [])].map(({from, to}) => ({from: describeCatalogSource(from), to}))
-    ];
+    const writeBack = appStore.workspaceWriteBack;
+    const skipped = appStore.workspaceWriteBackSkipped;
+    const repointed = report?.repointed ? listRepointed(report.repointed, writeBack, skipped) : [];
     const leftOutCount = issues.filter(issue => issue.outcome).length;
     // Count the items that the section lists. A widget listed under its cause is not counted again.
     const changedCount = groups.changed.reduce((count, item) => count + ("widgets" in item ? item.widgets.widgetIds.length : 1), 0);
-    const writeBack = appStore.workspaceWriteBack;
+    const canWriteBack = report?.storedName !== undefined && !appStore.isWorkspaceStorageReadOnly;
+    const writeBackText = describeWriteBack(writeBack, repointed.length, repointed.filter(item => item.isSaved === false).length, canWriteBack);
 
     return (
         <Dialog
             portalClassName="dialog-portal"
             className={classNames("workspace-restore-report-dialog", {[Classes.DARK]: appStore.isDarkTheme})}
-            icon={issues.length ? "warning-sign" : "info-sign"}
+            icon={issues.length || report?.newerVersion !== undefined ? "warning-sign" : "info-sign"}
             title={
                 <>
                     Workspace restore report
@@ -125,6 +125,11 @@ export const WorkspaceRestoreReportDialogComponent = observer(() => {
             canOutsideClickClose={false}
         >
             <div className={Classes.DIALOG_BODY}>
+                {report?.newerVersion !== undefined && (
+                    <Callout className="report-newer-version" intent={Intent.WARNING} icon="outdated" data-testid="workspace-restore-report-newer-version">
+                        {describeNewerWorkspace(report.newerVersion)}
+                    </Callout>
+                )}
                 {/* Sum up the sections only when there are two or more. One section says it by its title. */}
                 {[leftOutCount, changedCount, repointed.length].filter(count => count > 0).length > 1 && (
                     <div className="report-summary" data-testid="workspace-restore-report-summary">
@@ -200,35 +205,43 @@ export const WorkspaceRestoreReportDialogComponent = observer(() => {
                     <section data-testid="workspace-restore-report-repointed">
                         <div className="report-section-header">
                             <SectionTitle icon="folder-shared-open">Opened from new locations</SectionTitle>
-                            {report?.storedName !== undefined && (
-                                <Tooltip content={writeBack === "outdated" ? "The stored workspace changed after this restore, so it was not changed" : "Change only the locations of these files in the stored workspace"}>
+                            {canWriteBack && (
+                                <Tooltip
+                                    content={
+                                        writeBack === "outdated"
+                                            ? "The stored workspace changed after this restore, so it was not changed"
+                                            : writeBack === "partial"
+                                              ? "The stored workspace changed after this restore. Open it again to check the files that were not saved"
+                                              : "Change only the locations of these files in the stored workspace"
+                                    }
+                                >
                                     <AnchorButton
                                         size="small"
-                                        icon={writeBack === "written" ? "tick" : "floppy-disk"}
+                                        icon={writeBack === "written" ? "tick" : writeBack === "partial" ? "warning-sign" : "floppy-disk"}
+                                        intent={writeBack === "partial" ? Intent.WARNING : Intent.NONE}
                                         loading={writeBack === "writing"}
                                         disabled={writeBack !== "none"}
                                         onClick={appStore.writeBackRepointedLocations}
                                         data-testid="workspace-restore-report-write-back-button"
                                     >
-                                        {writeBack === "written" ? "Saved in workspace" : writeBack === "outdated" ? "Not saved" : "Save in workspace"}
+                                        {writeBackText.button}
                                     </AnchorButton>
                                 </Tooltip>
                             )}
                         </div>
-                        <p>
-                            {report?.storedName === undefined
-                                ? "This workspace cannot be changed, so it keeps the old locations."
-                                : writeBack === "written"
-                                  ? "The stored workspace now names the new files."
-                                  : "The stored workspace still names the old files."}
-                        </p>
+                        <p data-testid="workspace-restore-report-write-back-text">{writeBackText.text}</p>
                         <ul role="list">
-                            {repointed.map(({from, to}, index) => (
+                            {repointed.map(({from, to, isSaved}, index) => (
                                 <li key={index} className="repointed-item">
                                     <div>
                                         <FileName text={from} />
                                         <Icon icon="arrow-right" size={12} className="repointed-arrow" />
                                         <FileName text={to.filename} />
+                                        {isSaved === false && (
+                                            <Tag minimal intent={Intent.WARNING} className="repointed-not-saved" data-testid="workspace-restore-report-not-saved">
+                                                Not saved
+                                            </Tag>
+                                        )}
                                     </div>
                                     {/* The file browser names a folder from the top-level folder, so the path has no leading slash. */}
                                     <div className="repointed-folder">

@@ -1,7 +1,18 @@
 import {action, computed, makeObservable, observable, runInAction} from "mobx";
 
 import {CatalogDatabase} from "enums";
-import {describeCatalogSource, describeImageSource, getLelFileNames, type Workspace, type WorkspaceCatalog, type WorkspaceCatalogSource, type WorkspaceFile, type WorkspaceImageSource} from "models";
+import {
+    describeCatalogSource,
+    describeImageSource,
+    describeNewerWorkspace,
+    getLelFileNames,
+    newerWorkspaceVersion,
+    type Workspace,
+    type WorkspaceCatalog,
+    type WorkspaceCatalogSource,
+    type WorkspaceFile,
+    type WorkspaceImageSource
+} from "models";
 import {CatalogApiService} from "services";
 import {AppStore, MirrorSiteStore, PreferenceStore, showSourceWriteToast, type WorkspaceSourceWriteResult} from "stores";
 import {type WorkspaceLeftOutItems, WorkspaceRestorer, type WorkspaceSourceChanges} from "stores/Workspace/WorkspaceRestorer";
@@ -167,8 +178,9 @@ export class WorkspacePreflightStore {
         workspace: Workspace,
         readonly canSave: boolean
     ) {
-        makeObservable(this);
+        // Assign the workspace first. A field without a value is not made observable.
         this.workspace = workspace;
+        makeObservable(this);
         for (const database of this.databases) {
             const mirrorSiteStore = MirrorSiteStore.Instance;
             const saved = workspace.catalogMirrors?.[database];
@@ -234,19 +246,22 @@ export class WorkspacePreflightStore {
     }
 
     /**
-     * Returns a warning for each PV preview that is larger than the PV preview cube size limit of
-     * the preferences. The restore does not make such a preview. The user can raise the limit before
-     * opening the workspace.
+     * Returns the warnings to show before the workspace opens. The first one says when a newer
+     * version of CARTA saved the workspace. Then there is one for each PV preview that is larger than
+     * the PV preview cube size limit of the preferences. The restore does not make such a preview.
+     * The user can raise the limit before opening the workspace.
      */
     @computed get warnings(): string[] {
         const limit = PreferenceStore.Instance.pvPreviewCubeSizeLimit;
-        return Object.values(this.workspace.plotWidgets ?? {}).flatMap(config => {
+        const newerVersion = newerWorkspaceVersion(this.workspace);
+        const pvWarnings = Object.values(this.workspace.plotWidgets ?? {}).flatMap(config => {
             const cubeSize = config?.type === "pv-generator" ? config.preview?.cubeSize : undefined;
             if (typeof cubeSize !== "number" || !Number.isFinite(cubeSize) || cubeSize <= limit) {
                 return [];
             }
             return [`A PV preview needs about ${cubeSize} GB, more than the PV preview cube size limit of ${limit} GB. Raise the limit in Preferences > Performance to show the preview.`];
         });
+        return newerVersion === undefined ? pvWarnings : [describeNewerWorkspace(newerVersion), ...pvWarnings];
     }
 
     /** The settings that the workspace restores, besides its images, catalogs and regions. */
@@ -539,28 +554,38 @@ export class WorkspacePreflightStore {
         locations.forEach(({file, location}) => this.setLocation(file, location));
     };
 
-    /** Writes the new locations and mirrors to the stored workspace. */
+    /**
+     * Writes the new locations and mirrors to the stored workspace. Keeps the changes that the write
+     * skipped, and checks the files again.
+     */
     saveChanges = async (): Promise<WorkspaceSourceWriteResult> => {
         runInAction(() => (this.isSaving = true));
         const result = await AppStore.Instance.writeWorkspaceSourceChanges(this.name, this.changes);
         runInAction(() => {
             this.isSaving = false;
             if (result.state === "written") {
+                const skipped = result.skipped;
                 this.workspace = result.workspace;
-                this.moves.clear();
-                for (const [database, mirror] of this.mirrors) {
-                    this.mirrors.set(database, {...mirror, saved: mirror.chosen});
-                }
-                for (const [key, status] of this.statuses) {
-                    if (status === "moved") {
-                        this.statuses.set(key, "found");
+                for (const file of this.files) {
+                    const isSkipped = (file.kind === "image" ? skipped?.images : skipped?.catalogs)?.has(file.itemId);
+                    if (!isSkipped) {
+                        this.moves.delete(file.key);
                     }
+                }
+                for (const [database, mirror] of this.mirrors) {
+                    // A skipped choice stays to be saved. It then starts from the mirror that the
+                    // workspace has now, as a skipped image starts from its stored source.
+                    const saved = skipped?.mirrors?.has(database) ? result.workspace.catalogMirrors?.[database] : mirror.chosen;
+                    this.mirrors.set(database, {...mirror, saved});
                 }
                 this.hasSavedChanges = true;
             }
         });
-        if (result.state !== "written") {
+        if (result.state !== "written" || result.skipped) {
             showSourceWriteToast(result, this.name, "read");
+        }
+        if (result.state === "written") {
+            await this.check();
         }
         return result;
     };

@@ -86,6 +86,9 @@ interface ColumnRangeCache {
     dataState: string;
 }
 
+// A new catalog, a reset and a workspace without a color map all use this color map.
+const DEFAULT_COLOR_MAP = ColorMap.Viridis;
+
 const CATALOG_OVERLAY_SHAPE_VALUES: readonly CatalogOverlayShape[] = [
     CatalogOverlayShape.BOX_LINED,
     CatalogOverlayShape.CIRCLE_FILLED,
@@ -160,7 +163,7 @@ function normalizeSizeAxis(axis: WorkspaceCatalogSizeAxisConfig | undefined) {
 function normalizeColorAxis(axis: WorkspaceCatalogColorAxisConfig | undefined) {
     return {
         ...normalizeAxis(axis),
-        colorMap: enumValueOrDefault(axis?.colorMap, Object.values(ColorMap), ColorMap.Viridis),
+        colorMap: enumValueOrDefault(axis?.colorMap, Object.values(ColorMap), DEFAULT_COLOR_MAP),
         inverted: axis?.inverted === true
     };
 }
@@ -340,7 +343,7 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
     @observable colorMapColumn: string = CatalogOverlay.NONE;
     @observable colorColumnMax: ClipBound = {default: undefined, clipd: undefined, isExplicit: false};
     @observable colorColumnMin: ClipBound = {default: undefined, clipd: undefined, isExplicit: false};
-    @observable colorMap: string = ColorMap.Viridis;
+    @observable colorMap: string = DEFAULT_COLOR_MAP;
     @observable colorScalingType: FrameScaling = FrameScaling.LINEAR;
     @observable private colorScalingParameters = createScalingParameters();
     @observable isInvertedColorMap: boolean = false;
@@ -625,8 +628,6 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
         this.isSizeAreaMode = false;
         this.sizeScalingType = FrameScaling.LINEAR;
         this.sizeScalingParameters = createScalingParameters();
-        this.sizeMin = {area: 50, diameter: 5};
-        this.sizeMax = {area: 200, diameter: 20};
         this.sizeColumnMin = {default: undefined, clipd: undefined, isExplicit: false};
         this.sizeColumnMax = {default: undefined, clipd: undefined, isExplicit: false};
         this.sizeAxisTabId = CatalogSettingsTabs.SIZE_MAJOR;
@@ -637,17 +638,16 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
         this.isSizeMinorAreaMode = false;
         this.sizeMinorScalingType = FrameScaling.LINEAR;
         this.sizeMinorScalingParameters = createScalingParameters();
-        this.sizeMinorMin = {area: 50, diameter: 5};
-        this.sizeMinorMax = {area: 200, diameter: 20};
         this.sizeMinorColumnMin = {default: undefined, clipd: undefined, isExplicit: false};
         this.sizeMinorColumnMax = {default: undefined, clipd: undefined, isExplicit: false};
         this.isSizeMinorColumnMinLocked = false;
         this.isSizeMinorColumnMaxLocked = false;
+        this.resetSizeValues();
         // color
         this.colorMapColumn = CatalogOverlay.NONE;
         this.colorColumnMax = {default: undefined, clipd: undefined, isExplicit: false};
         this.colorColumnMin = {default: undefined, clipd: undefined, isExplicit: false};
-        this.colorMap = ColorMap.Jet;
+        this.colorMap = DEFAULT_COLOR_MAP;
         this.colorScalingType = FrameScaling.LINEAR;
         this.colorScalingParameters = createScalingParameters();
         this.isInvertedColorMap = false;
@@ -2025,6 +2025,24 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
         catalogShape: this.catalogShape,
         thickness: this.thickness
     });
+
+    /** Returns the settings that {@link applyLayoutStyle} can change, to be put back with {@link restoreDrawnStyle}. */
+    public drawnStyle = () => ({
+        catalogColor: this.catalogColor,
+        highlightColor: this.highlightColor,
+        catalogSize: this.catalogSize,
+        catalogShape: this.catalogShape,
+        thickness: this.thickness,
+        sizeAxisTabId: this.sizeAxisTabId
+    });
+
+    /**
+     * Puts back the settings that {@link drawnStyle} returned. The values are set as they are,
+     * without the checks of the setters. For example, a drawn size of 200 pixels is kept.
+     */
+    @action restoreDrawnStyle = (style: ReturnType<CatalogDisplayStore["drawnStyle"]>) => {
+        Object.assign(this, style);
+    };
 
     /**
      * Applies how the sources are drawn, as a regular layout keeps it. Only the settings that the

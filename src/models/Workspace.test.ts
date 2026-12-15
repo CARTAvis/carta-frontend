@@ -1,6 +1,8 @@
 import Ajv from "ajv";
 
-import {describeCatalogSource, describeImageSource, getLelFileNames, type Workspace, WORKSPACE_VERSION, type WorkspaceCatalogQuerySource, WorkspaceConfig} from "./Workspace";
+import {closedSchema} from "utilities/schema/closedSchema";
+
+import {describeCatalogSource, describeImageSource, getLelFileNames, newerWorkspaceVersion, type Workspace, WORKSPACE_VERSION, type WorkspaceCatalogQuerySource, WorkspaceConfig} from "./Workspace";
 
 const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
 
@@ -120,6 +122,8 @@ describe("WorkspaceConfig.upgradeForRuntime catalog table config", () => {
 
 describe("workspace schema 2", () => {
     const validate = new Ajv({strictTypes: false, allErrors: true}).compile<Workspace>(WORKSPACE_SCHEMA);
+    // Rejects the fields that the schema does not declare, as a check of what this frontend writes.
+    const validateDeclared = new Ajv({strictTypes: false, allErrors: true}).compile<Workspace>(closedSchema(WORKSPACE_SCHEMA));
 
     const catalog = {
         id: 1,
@@ -133,7 +137,13 @@ describe("workspace schema 2", () => {
             columnSettings: {Fmag: {filter: "> 2", width: 180}},
             sorting: {columnName: "Fmag", sortingType: 2}
         },
-        selection: {columns: ["RA", "DEC", "Fmag"], rowHashes: ["1234567890abcdef"], searchRows: 25, isShowingSelectedData: true},
+        selection: {
+            rowRanges: [
+                [0, 2],
+                [7, 7]
+            ],
+            isShowingSelectedData: true
+        },
         displayConfig: {
             color: "#112233",
             size: 10,
@@ -226,7 +236,7 @@ describe("workspace schema 2", () => {
                 "spectral-line-query-0": {
                     type: "spectral-line-query",
                     headerTableColumnWidths: [150, 70, 250],
-                    result: {frequencyRange: [230000, 231000], rowCount: 3, columns: {Species: {display: true, filter: "CO", width: 80}}, filtered: true, sort: {columnName: "Species", sortingType: 1}, selectedRows: [2]}
+                    result: {frequencyRange: [230000, 231000], rowCount: 3, columns: {Species: {display: true, filter: "CO", width: 80}}, filtered: true, sort: {columnName: "Species", sortingType: 1}, selectedRowRanges: [[2, 2]]}
                 },
                 "render-config-0": {type: "render-config", biasContrastOpen: true},
                 "pv-generator-0": {
@@ -241,6 +251,61 @@ describe("workspace schema 2", () => {
         });
 
         expect(validate(workspace)).toBe(true);
+    });
+
+    test("accepts the plots that a catalog plot tab keeps for its other catalogs, and a field that a plot does not declare", () => {
+        const plotTab = {type: "catalog-plot", catalogId: 1, xColumnName: "RA", otherPlots: {"2": {xColumnName: "FLUX", yColumnName: "SIZE", isLogScaleY: false}}};
+        const withPlotTab = (tab: object) => createWorkspace({catalogs: [catalog, {...catalog, id: 2}], catalogWidgets: {"catalog-plot-0": tab}});
+
+        expect(validate(withPlotTab(plotTab))).toBe(true);
+        expect(validate(withPlotTab({...plotTab, otherPlots: {"2": {catalogId: 2}}}))).toBe(true);
+        expect(validateDeclared(withPlotTab({...plotTab, otherPlots: {"2": {catalogId: 2}}}))).toBe(false);
+    });
+
+    test("accepts the zoom, the center and the view size of a PV preview, and rejects a view without its size", () => {
+        const view = {center: {x: 40, y: 7}, zoomLevel: 2, axisZoomLevel: {x: 2, y: 3}, zoomAxis: "y", viewSize: {width: 400, height: 200, devicePixelRatio: 2}};
+        const withView = (preview: object) => createWorkspace({plotWidgets: {"pv-generator-0": {type: "pv-generator", preview}}});
+
+        expect(validate(withView({view}))).toBe(true);
+        expect(validate(withView({view: {center: view.center, zoomLevel: 2}}))).toBe(false);
+        // The size of the viewer does not declare the fields of the size of the image view.
+        expect(validate(withView({view: {...view, viewSize: {...view.viewSize, fullWidth: 800}}}))).toBe(true);
+        expect(validateDeclared(withView({view: {...view, viewSize: {...view.viewSize, fullWidth: 800}}}))).toBe(false);
+    });
+
+    test("accepts the number of decimal places of a ruler", () => {
+        const ruler = {
+            id: 1,
+            points: [
+                {x: 0, y: 0},
+                {x: 10, y: 10}
+            ],
+            rotation: 0,
+            type: 14,
+            annotationStyles: {fontSize: 13, decimals: 2}
+        };
+
+        expect(validate(createWorkspace({files: [{id: 0, source: {type: "file", filename: "image.fits"}, regionsSet: {regions: [ruler]}}]}))).toBe(true);
+    });
+
+    test("accepts the zoom of each axis, the zoom axis and the time series membership of an image, and rejects other types", () => {
+        const image = {id: 1, source: {type: "file", filename: "pv.fits"}, axisZoomLevel: {x: 2, y: 0.5}, zoomAxis: "x", timeSeriesMember: true};
+        const generated = {request: {type: "pv", sourceImageId: 1, regionId: 3, width: 1, reverse: false}, images: [{id: 2, axisZoomLevel: {x: 1, y: 3}, zoomAxis: "both"}]};
+
+        expect(validate(createWorkspace({files: [image], generatedImages: [generated]}))).toBe(true);
+        expect(validate(createWorkspace({files: [{...image, zoomAxis: "z"}]}))).toBe(false);
+        expect(validate(createWorkspace({files: [{...image, axisZoomLevel: {x: 2}}]}))).toBe(false);
+        // The frontend uses the zoom level of the viewport instead of a zoom that is not above 0.
+        expect(validate(createWorkspace({files: [{...image, axisZoomLevel: {x: -1, y: 0}}]}))).toBe(true);
+        expect(validate(createWorkspace({files: [{...image, axisZoomLevel: {x: "2", y: 1}}]}))).toBe(false);
+        expect(validate(createWorkspace({files: [{...image, timeSeriesMember: "yes"}]}))).toBe(false);
+    });
+
+    test("accepts the name of a color-blended image, and rejects a name that is not text", () => {
+        const blend = {name: "Color Blending 2", imageListIndex: 1, selectedFrameId: [0], alpha: [1, 1]};
+
+        expect(validate(createWorkspace({colorBlendingImages: [blend]}))).toBe(true);
+        expect(validate(createWorkspace({colorBlendingImages: [{...blend, name: 2}]}))).toBe(false);
     });
 
     test("rejects an image with no source", () => {
@@ -272,11 +337,24 @@ describe("workspace schema 2", () => {
 
         const runtimeWorkspace = WorkspaceConfig.upgradeForRuntime(storedWorkspace);
 
-        expect(validate(storedWorkspace)).toBe(false);
-        expect(validate(runtimeWorkspace)).toBe(true);
+        expect(validate(storedWorkspace)).toBe(true);
+        expect(validateDeclared(storedWorkspace)).toBe(false);
+        expect(validateDeclared(runtimeWorkspace)).toBe(true);
         expect(runtimeWorkspace.catalogWidgets).toEqual({"catalog-plot-0": plot});
         // The stored workspace is left as it was.
         expect(storedWorkspace.catalogWidgets?.["catalog-plot-0"]).toHaveProperty("fittingRange");
+    });
+});
+
+describe("newerWorkspaceVersion", () => {
+    test("returns the version of a workspace that a newer version of CARTA saved", () => {
+        expect(newerWorkspaceVersion({workspaceVersion: WORKSPACE_VERSION + 1})).toBe(WORKSPACE_VERSION + 1);
+    });
+
+    test("returns undefined for a workspace of this version or an older one, or without a version number", () => {
+        for (const workspace of [{workspaceVersion: WORKSPACE_VERSION}, {workspaceVersion: 0}, {workspaceVersion: "3"}, {workspaceVersion: Infinity}, {}, undefined, null]) {
+            expect(newerWorkspaceVersion(workspace)).toBeUndefined();
+        }
     });
 });
 

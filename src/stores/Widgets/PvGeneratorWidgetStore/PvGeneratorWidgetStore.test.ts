@@ -1,23 +1,38 @@
 import {rs} from "@rstest/core";
+import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
+import {AppToaster} from "components/Shared";
+import {WORKSPACE_VERSION} from "models/Workspace";
 import {FloatingObjzIndexManager} from "models/zindex/zindex";
+import {closedSchema} from "utilities/schema/closedSchema";
 
 import {TelemetryService} from "../../../services";
-import {AppStore, PreferenceStore} from "../..";
+import {AppStore, PreferenceStore, PV_DEFAULT_WIDTH} from "../..";
 import {ACTIVE_FILE_ID} from "../RegionWidgetStore/RegionWidgetStore";
 
 import {PvGeneratorWidgetStore} from "./PvGeneratorWidgetStore";
 
 describe("PvGeneratorWidgetStore on a nonlinear spectral axis", () => {
     const createStore = (isSpectralAxisNonlinear: boolean) => {
-        const region = {regionId: 1, regionType: CARTA.RegionType.LINE, size: {x: 3, y: 4}, isTemporary: false, nameString: "line"};
+        const region = {
+            regionId: 1,
+            regionType: CARTA.RegionType.LINE,
+            size: {x: 3, y: 4},
+            controlPoints: [
+                {x: 1, y: 1},
+                {x: 4, y: 5}
+            ],
+            isTemporary: false,
+            nameString: "line"
+        };
         const frame = {
             isSpectralAxisNonlinear,
+            numChannels: 11,
             channelValueBounds: {min: 0, max: 10},
             findChannelIndexByValue: rs.fn((value: number) => value),
-            frameInfo: {fileId: 3},
+            frameInfo: {fileId: 3, fileInfoExtended: {width: 10, height: 10}},
             getRegion: rs.fn(() => region),
             regionSet: {focusedRegion: undefined, regions: [region]},
             resetPvRequestState: rs.fn(),
@@ -28,7 +43,7 @@ describe("PvGeneratorWidgetStore on a nonlinear spectral axis", () => {
         rs.spyOn(TelemetryService.Instance, "addTelemetryEntry").mockResolvedValue(undefined);
         const store = new PvGeneratorWidgetStore();
         store.setRegionId(ACTIVE_FILE_ID, region.regionId);
-        return {store, appStore};
+        return {store, appStore, frame};
     };
 
     afterEach(() => {
@@ -43,10 +58,41 @@ describe("PvGeneratorWidgetStore on a nonlinear spectral axis", () => {
         expect(appStore.requestPreviewPV).not.toHaveBeenCalled();
     });
 
+    test("starts with the width that the scripting API also uses", () => {
+        const {store} = createStore(false);
+        expect(store.width).toBe(PV_DEFAULT_WIDTH);
+    });
+
     test("still requests a PV image for a linear spectral axis", () => {
         const {store, appStore} = createStore(false);
         store.requestPV();
         expect(appStore.requestPV).toHaveBeenCalledTimes(1);
+    });
+
+    test("requests neither a PV image nor a preview of an image with one channel", () => {
+        const {store, appStore, frame} = createStore(false);
+        frame.numChannels = 1;
+        store.requestPV();
+        store.requestPV(true, "pv-generator-0");
+        expect(appStore.requestPV).not.toHaveBeenCalled();
+        expect(appStore.requestPreviewPV).not.toHaveBeenCalled();
+        expect(frame.setIsRequestingPV).not.toHaveBeenCalled();
+    });
+
+    test("shows an error and no progress dialog for a line that does not cross the image", () => {
+        const {store, appStore, frame} = createStore(false);
+        const region = frame.getRegion();
+        region.controlPoints = [
+            {x: 12, y: 12},
+            {x: 20, y: 20}
+        ];
+        const toast = rs.spyOn(AppToaster, "show").mockImplementation(() => Promise.resolve());
+
+        store.requestPV();
+
+        expect(appStore.requestPV).not.toHaveBeenCalled();
+        expect(frame.setIsRequestingPV).not.toHaveBeenCalled();
+        expect(toast).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -164,7 +210,9 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             getRegion: rs.fn((regionId: number) => (regionId === 1 ? region : undefined)),
             regionSet: {focusedRegion: undefined, regions: [region]},
             resetPvRequestState: rs.fn(),
-            setIsRequestingPV: rs.fn()
+            setIsRequestingPV: rs.fn(),
+            requiredChannel: 0,
+            requiredStokes: 0
         };
         const panel = {type: "pv-preview", parentId: "pv-generator-0", defaultX: 10, defaultY: 20, defaultWidth: 300, defaultHeight: 200, setDefaultPosition: rs.fn(), setDefaultSize: rs.fn()};
         const previewFrame = {renderConfig: {toConfig: rs.fn(() => ({colorMap: "viridis"})), applyConfig: rs.fn()}};
@@ -226,6 +274,142 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         expect(panel.setDefaultSize).toHaveBeenCalledWith(300, 200);
     });
 
+    test("saves the zoom and the center of a shown preview, and puts them back scaled by the size of its viewer", async () => {
+        const {store, appStore} = createSession(1);
+        Object.assign(appStore, {devicePixelRatio: 1});
+        const previewFrame = {
+            renderConfig: {toConfig: rs.fn(() => ({})), applyConfig: rs.fn()},
+            frameInfo: {fileInfoExtended: {width: 50, height: 20}},
+            center: {x: 40, y: 7},
+            zoomLevel: 2,
+            isAxisZoomable: true,
+            isStretchedToView: true,
+            effectiveZoomLevel: {x: 2, y: 3},
+            zoomAxis: "y",
+            renderWidth: 400,
+            renderHeight: 200,
+            // The store keeps the preview as an observable copy, so the zoom is set on the copy.
+            setAxisZoom: rs.fn(function (this: {effectiveZoomLevel: {x: number; y: number}}, x: number, y: number) {
+                this.effectiveZoomLevel = {x, y};
+            }),
+            setZoomAxis: rs.fn(),
+            setCenter: rs.fn()
+        };
+        store.setPreviewFrame(previewFrame as never);
+
+        const config = store.toWorkspaceConfig({imageIdOf: () => 1});
+        expect(config.preview?.view).toEqual({center: {x: 40, y: 7}, zoomLevel: 2, axisZoomLevel: {x: 2, y: 3}, zoomAxis: "y", viewSize: {width: 400, height: 200, devicePixelRatio: 1}});
+
+        // The viewer is twice as tall now. A preview is stretched to its viewer, so only the heights count.
+        Object.assign(previewFrame, {renderWidth: 300, renderHeight: 400, effectiveZoomLevel: {x: 1, y: 1}});
+        appStore.requestPreviewPV.mockImplementation(async (_message: unknown, _frame: unknown, id: string) => {
+            appStore.widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
+        });
+        store.setPreviewFrame(null);
+        expect(await store.restoreWorkspaceResult(config)).toEqual([]);
+
+        expect(previewFrame.setAxisZoom).toHaveBeenLastCalledWith(4, 6);
+        expect(previewFrame.setZoomAxis).toHaveBeenCalledWith("y");
+        expect(previewFrame.setCenter).toHaveBeenCalledWith(40, 7);
+    });
+
+    describe("the saved view of a restored preview", () => {
+        // A preview of 50 by 20 pixels, shown in a viewer of 400 by 200 pixels at a zoom of 2 by 3.
+        const restoreView = async () => {
+            const session = createSession(1);
+            Object.assign(session.appStore, {devicePixelRatio: 1});
+            const previewFrame = {
+                renderConfig: {toConfig: rs.fn(() => ({})), applyConfig: rs.fn()},
+                frameInfo: {fileInfoExtended: {width: 50, height: 20}},
+                center: {x: 40, y: 7},
+                zoomLevel: 2,
+                isAxisZoomable: true,
+                isStretchedToView: true,
+                effectiveZoomLevel: {x: 2, y: 3},
+                zoomAxis: "y",
+                renderWidth: 400,
+                renderHeight: 200,
+                setAxisZoom: rs.fn(function (this: {effectiveZoomLevel: {x: number; y: number}}, x: number, y: number) {
+                    this.effectiveZoomLevel = {x, y};
+                }),
+                setZoomAxis: rs.fn(),
+                setCenter: rs.fn(),
+                fitZoom: rs.fn()
+            };
+            const {store, appStore} = session;
+            store.setPreviewFrame(previewFrame as never);
+            const config = store.toWorkspaceConfig({imageIdOf: () => 1});
+            appStore.requestPreviewPV.mockImplementation(async (_message: unknown, _frame: unknown, id: string) => {
+                appStore.widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
+            });
+            store.setPreviewFrame(null);
+            expect(await store.restoreWorkspaceResult(config)).toEqual([]);
+            // The store keeps the preview as an observable copy. A resize changes the copy.
+            const shown = store.previewFrame as unknown as typeof previewFrame;
+            const resize = (width: number, height: number) => {
+                Object.assign(shown, {renderWidth: width, renderHeight: height});
+                store.onResizePreviewWidget(width, height);
+            };
+            previewFrame.setAxisZoom.mockClear();
+            return {store, shown, previewFrame, resize};
+        };
+
+        beforeEach(() => {
+            rs.useFakeTimers();
+        });
+
+        afterEach(() => {
+            rs.useRealTimers();
+        });
+
+        test("puts the saved view back on each resize, instead of the fitted zoom, until the viewer keeps one size", async () => {
+            const {previewFrame, resize} = await restoreView();
+
+            // The viewer is twice as tall. A preview is stretched to its viewer, so only the heights count.
+            resize(300, 400);
+            expect(previewFrame.setAxisZoom).toHaveBeenLastCalledWith(4, 6);
+            expect(previewFrame.fitZoom).not.toHaveBeenCalled();
+
+            rs.advanceTimersByTime(1000);
+            resize(300, 300);
+            expect(previewFrame.fitZoom).toHaveBeenCalledTimes(1);
+        });
+
+        test("drops the saved view when a preview of another size replaces it, such as one from a moved cut", async () => {
+            const {shown, previewFrame, resize} = await restoreView();
+
+            shown.frameInfo.fileInfoExtended.width = 60;
+            resize(300, 400);
+
+            expect(previewFrame.setAxisZoom).not.toHaveBeenCalled();
+            expect(previewFrame.fitZoom).toHaveBeenCalledTimes(1);
+        });
+
+        test("keeps the saved view waiting while the tab is in the background", async () => {
+            const hidden = rs.spyOn(document, "hidden", "get").mockReturnValue(true);
+            const {previewFrame, resize} = await restoreView();
+
+            rs.advanceTimersByTime(5000);
+            hidden.mockReturnValue(false);
+            document.dispatchEvent(new Event("visibilitychange"));
+            // The tab reports the size of the viewer once it is shown.
+            resize(300, 400);
+            expect(previewFrame.setAxisZoom).toHaveBeenLastCalledWith(4, 6);
+
+            rs.advanceTimersByTime(1000);
+            resize(300, 300);
+            expect(previewFrame.fitZoom).toHaveBeenCalledTimes(1);
+            hidden.mockRestore();
+        });
+    });
+
+    test("does not save the zoom of a preview whose viewer is not shown", () => {
+        const {store} = createSession(1);
+        store.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
+
+        expect(store.toWorkspaceConfig({imageIdOf: () => 1}).preview?.view).toBeUndefined();
+    });
+
     test("saves the request that made the preview, and makes the preview again with it, though the widget shows other settings", async () => {
         const {store, appStore} = createSession(1);
         await store.requestPV(true, "pv-generator-0");
@@ -236,7 +420,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         store.setXYRebin(2);
 
         const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig({imageIdOf: (fileId: number) => (fileId === 3 ? 1 : undefined)})));
-        expect(config.preview.request).toEqual({imageId: 1, regionId: 1, width: 3, channels: [0, 9], reverse: false, previewRegionId: -1, xyRebin: 1, zRebin: 1});
+        expect(config.preview.request).toEqual({imageId: 1, regionId: 1, width: 3, channels: [0, 9], reverse: false, previewRegionId: -1, xyRebin: 1, zRebin: 1, plane: {channel: 0, stokes: 0}});
         // The size of the shown preview, though the rebinning of the widget now reads less.
         expect([config.preview.cubeSize, store.estimatedCubeSize]).toEqual([0.04, 0.01]);
 
@@ -253,6 +437,45 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         restored.applyWorkspaceConfig(config, {...reader, fileIdOf: () => undefined} as never);
         expect(await restored.restoreWorkspaceResult(config)).toEqual(["the image or the line region that the PV preview was made from was not restored, so the preview was not made again"]);
         expect(appStore.requestPreviewPV).not.toHaveBeenCalled();
+    });
+
+    test("saves the plane that the cube showed when the preview was asked for, and keeps the saved plane after a restore", async () => {
+        const {store, appStore} = createSession(1);
+        const cube = appStore.activeFrame as unknown as {requiredChannel: number; requiredStokes: number};
+        Object.assign(cube, {requiredChannel: 4, requiredStokes: 1});
+        await store.requestPV(true, "pv-generator-0");
+        // The cube shows another plane by the time the workspace is saved.
+        Object.assign(cube, {requiredChannel: 0, requiredStokes: 0});
+        const ids = {imageIdOf: (fileId: number) => (fileId === 3 ? 1 : undefined)};
+
+        const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig(ids)));
+        expect(config.preview.request.plane).toEqual({channel: 4, stokes: 1});
+        const validate = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/plot-widget-config", definitions: closedSchema(require("carta-schemas/workspace_schema_2.json")).definitions});
+        expect(validate({type: "pv-generator", ...config})).toBe(true);
+        // The schema itself, as the frontend checks a workspace before it sends it, with no field
+        // counted as pending. A schema that rejects the plane would make the whole save fail.
+        const validateWorkspace = new Ajv({strictTypes: false, allErrors: true}).compile(require("carta-schemas/workspace_schema_2.json"));
+        const workspace = {workspaceVersion: WORKSPACE_VERSION, frontendVersion: "6.1.0", files: [{id: 1, source: {type: "file", filename: "cube.fits"}}], plotWidgets: {"pv-generator-0": {type: "pv-generator", ...config}}};
+        expect(validateWorkspace(workspace), JSON.stringify(validateWorkspace.errors)).toBe(true);
+
+        const restored = new PvGeneratorWidgetStore();
+        appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-0", restored);
+        const reader = {fileIdOf: (imageId: number) => (imageId === 1 ? 3 : undefined), regionIdOf: (_imageId: number | undefined, regionId: number) => regionId, wasActiveImageRestored: () => true};
+        restored.applyWorkspaceConfig(config, reader as never);
+        await restored.restoreWorkspaceResult(config);
+        restored.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
+        expect(JSON.parse(JSON.stringify(restored.toWorkspaceConfig(ids))).preview.request.plane).toEqual({channel: 4, stokes: 1});
+
+        // A saved request without a plane, or with a plane that is not valid, is made again without one.
+        for (const plane of [undefined, {channel: -1, stokes: 0}]) {
+            const other = new PvGeneratorWidgetStore();
+            appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-0", other);
+            const saved = {...config, preview: {...config.preview, request: {...config.preview.request, plane}}};
+            other.applyWorkspaceConfig(saved, reader as never);
+            await other.restoreWorkspaceResult(saved);
+            other.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
+            expect(JSON.parse(JSON.stringify(other.toWorkspaceConfig(ids))).preview.request).not.toHaveProperty("plane");
+        }
     });
 
     test("does not make again a preview larger than the cube size limit of the preferences, says how to make it, and closes a docked viewer of the preview", async () => {

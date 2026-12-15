@@ -17,6 +17,7 @@ import {AngularSizeUnit, CatalogDisplayMode, CatalogOverlay, CatalogOverlayShape
 import {WORKSPACE_VERSION, type WorkspaceCatalogConfig} from "models/Workspace";
 import {CatalogDisplayStore, CatalogProfileStore, CatalogStore, CatalogWidgetStore, WorkspaceIdRegistry} from "stores";
 import {type ProcessedColumnData} from "utilities";
+import {closedSchema} from "utilities/schema/closedSchema";
 
 /** Column data every catalog in these tests carries, so that mapped columns resolve to a range. */
 const COLUMNS: ReadonlyArray<{name: string; values: number[]}> = [
@@ -174,7 +175,7 @@ describe("CatalogDisplayStore display config", () => {
         store.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
         store.setCatalogDisplayMode(finalMode);
 
-        const validate = new Ajv({strictTypes: false, allErrors: true}).compile(require("carta-schemas/workspace_schema_2.json"));
+        const validate = new Ajv({strictTypes: false, allErrors: true}).compile(closedSchema(require("carta-schemas/workspace_schema_2.json")));
         const workspace = {
             workspaceVersion: WORKSPACE_VERSION,
             frontendVersion: "6.1.0-dev",
@@ -208,7 +209,7 @@ describe("CatalogDisplayStore display config", () => {
 
         const validate = new Ajv({strictTypes: false, allErrors: true}).compile({
             $ref: "#/definitions/catalog-display-config",
-            definitions: require("carta-schemas/workspace_schema_2.json").definitions
+            definitions: closedSchema(require("carta-schemas/workspace_schema_2.json")).definitions
         });
         expect(validate(store.toConfig())).toBe(true);
         expect(validate(JSON.parse(JSON.stringify(store.toConfig())))).toBe(true);
@@ -821,6 +822,20 @@ describe("CatalogDisplayStore display config", () => {
         expect(restored.settingsTabFor(7)).toBe(CatalogSettingsTabs.COLOR);
         expect(restored.headerTableColumnWidths).toEqual([150, 75, 65, 180, 230]);
         expect(restored.toLayoutSettings(7)).toEqual(widget.toLayoutSettings(7));
+    });
+
+    test("keeps no section for a catalog when the layout names the default section", () => {
+        WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
+        WorkspaceIdRegistry.Instance.adopt(WorkspaceItemKind.Catalog, 7, 70);
+        const widget = new CatalogWidgetStore();
+
+        widget.applyLayoutSettings({tableSeparatorPosition: "60%", settingsTabId: CatalogSettingsTabs.SIZE}, 7);
+
+        expect(widget.settingsTabFor(7)).toBe(CatalogSettingsTabs.SIZE);
+        expect(widget.workspaceSettingsTabs()).toEqual({});
+        widget.applyLayoutSettings({tableSeparatorPosition: "60%", settingsTabId: CatalogSettingsTabs.COLOR}, 7);
+        expect(widget.workspaceSettingsTabs()).toEqual({"70": CatalogSettingsTabs.COLOR});
+        WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
     });
 
     test("keeps header table widths out of the catalog's display config", () => {

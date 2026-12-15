@@ -93,10 +93,17 @@ export class InMemoryRowSource implements CatalogRowSource {
         if (!this.sortedIndexMap.length || !dataRows.length) {
             return dataRows;
         }
+        // Find each row's place in one pass, instead of searching the map for each row.
+        const places = new Map<number, number>();
+        this.sortedIndexMap.forEach((dataRow, place) => {
+            if (!places.has(dataRow)) {
+                places.set(dataRow, place);
+            }
+        });
         const indices = new Array<number>(dataRows.length);
         dataRows.forEach((i, index) => {
-            const j = this.sortedIndexMap.indexOf(i);
-            if (j > -1) {
+            const j = places.get(i);
+            if (j !== undefined) {
                 indices[index] = j;
             }
         });

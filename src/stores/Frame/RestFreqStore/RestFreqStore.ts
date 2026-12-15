@@ -14,8 +14,9 @@ export class RestFreqStore {
         return Freq.convertUnitToHz(this.customRestFreq);
     }
 
+    /** Whether the rest frequency is not a positive number. */
     @computed get isInvalidInput(): boolean {
-        return !isFinite(this.customRestFreq.value);
+        return !isFinite(this.customRestFreq.value) || this.customRestFreq.value <= 0;
     }
 
     @computed get isResetDisabled(): boolean {

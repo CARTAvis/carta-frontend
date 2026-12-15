@@ -13,7 +13,10 @@
 export const PENDING_SCHEMA_FIELDS: Record<string, string[]> = {
     "layout/animator": ["timeLabelFormat", "timeZoneMode", "ianaTimeZone", "timeScale", "isoTimePrecision", "numericTimePrecision", "relativeTimeReference", "relativeReferenceMjdUtc", "relativeTimeUnit"],
     "layout/histogram": ["meanRmsVisible"],
-    "layout/spectral-profiler": ["xAxisRestFrameEnabled", "restFrameRedshift", "restFrameShiftMode", "restFrameVelocityConvention", "yAxisRestFrameEnabled"]
+    "layout/spectral-profiler": ["xAxisRestFrameEnabled", "restFrameRedshift", "restFrameShiftMode", "restFrameVelocityConvention", "yAxisRestFrameEnabled"],
+    // The plane of a moment, PV or fitting request (CARTAvis/carta-frontend#3150).
+    "workspace/generation-request": ["plane"],
+    "workspace/plot-widget-config/preview/request": ["plane"]
 };
 
 /**

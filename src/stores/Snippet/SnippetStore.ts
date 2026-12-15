@@ -1,7 +1,7 @@
 import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
-import {Snippet} from "models";
+import {Snippet, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore} from "stores";
 
@@ -137,8 +137,10 @@ export class SnippetStore {
     };
 
     @flow.bound *saveSnippet(name: string, snippet: Snippet, isSilent: boolean = false) {
+        const previousSnippet = this.snippets.get(name);
         this.snippets.set(name, snippet);
 
+        let reason: string | undefined;
         try {
             const success = yield ApiService.Instance.setSnippet(name, snippet);
             if (success) {
@@ -147,15 +149,20 @@ export class SnippetStore {
                     AppToaster.show(SuccessToast("console", `Snippet ${name} saved successfully.`, SnippetStore.TOASTER_TIMEOUT));
                 }
                 return true;
-            } else {
-                AlertStore.Instance.showAlert(`Saving snippet ${name} failed!`);
-                return false;
             }
         } catch (err) {
-            AlertStore.Instance.showAlert(`Saving snippet ${name} failed!`);
             console.error(err);
-            return false;
+            reason = err instanceof UserDataWriteError ? err.message : undefined;
         }
+
+        // Put back the snippet that was saved under the name before
+        if (previousSnippet) {
+            this.snippets.set(name, previousSnippet);
+        } else {
+            this.snippets.delete(name);
+        }
+        AlertStore.Instance.showAlert(reason ? `Saving snippet ${name} failed! ${reason}` : `Saving snippet ${name} failed!`);
+        return false;
     }
 
     @flow.bound *deleteSnippet(name: string, isSilent: boolean = false) {

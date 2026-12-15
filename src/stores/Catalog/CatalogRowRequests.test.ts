@@ -339,14 +339,21 @@ describe("file catalog rows on restore", () => {
         expect(CatalogStore.Instance.convertToImageCoordinate).toHaveBeenCalledTimes(1);
     });
 
-    test("with a selection, asks for its identity columns and every row it may be among", async () => {
+    test("with a selection, asks for every row up to the last selected one", async () => {
         const profileStore = openConfiguredCatalog();
 
-        const outcome = CatalogStore.Instance.restoreCatalogFromWorkspace(CATALOG_FILE_ID, {selection: {columns: ["MAG"], rowHashes: [], searchRows: 120}});
+        const outcome = CatalogStore.Instance.restoreCatalogFromWorkspace(CATALOG_FILE_ID, {
+            selection: {
+                rowRanges: [
+                    [5, 9],
+                    [100, 119]
+                ]
+            }
+        });
         respond(190);
 
         await expect(outcome).resolves.toMatchObject({didStart: true});
-        expect(sent.map(request => request.payload)).toEqual([{...configured, columnIndices: [0, 1, 2, 3], subsetDataSize: 120}]);
+        expect(sent.map(request => request.payload)).toEqual([{...configured, subsetDataSize: 120}]);
         expect(tableOf(profileStore)).toMatchObject({visibleRows: 120, loadedRows: 120, filteredRows: 190, isLoading: false, isStreaming: false});
     });
 

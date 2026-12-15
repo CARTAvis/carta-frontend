@@ -154,6 +154,25 @@ export class CatalogOnlineQueryConfigStore {
         CatalogOnlineQueryStore.Instance.resetResultSize();
     };
 
+    /**
+     * Sets the fields back to the defaults, as for a workspace that saved none. The center and the
+     * radius come from the image in front. Without an image in front, the center is empty.
+     */
+    @action resetWorkspaceConfig = (): void => {
+        this.centerPixelCoord = {x: undefined, y: undefined};
+        this.setCatalogDB(CatalogDatabase.SIMBAD);
+        this.setCoordsType(CatalogSystemType.ICRS);
+        this.setCoordsFormat(NumberFormatType.Degrees);
+        this.radiusUnits = RadiusUnits.DEGREES;
+        this.resetSearchRadius();
+        this.setFrameCenter();
+        this.setMaxObjects(CatalogOnlineQueryConfigStore.OBJECT_SIZE);
+        this.setObjectName("");
+        this.setVizierKeyWords("");
+        this.resetVizier();
+        CatalogOnlineQueryStore.Instance.resetResultSize();
+    };
+
     public setFrameCenter() {
         const frame = this.activeFrame;
         if (frame?.center) {
@@ -214,8 +233,12 @@ export class CatalogOnlineQueryConfigStore {
         this.centerPixelCoord.y = center.y.toString();
     }
 
+    /** Sets the maximum number of objects. A cleared input gives NaN, which keeps the number as it is. */
     @action setMaxObjects(size: number) {
-        this.maxObject = size;
+        if (!Number.isFinite(size)) {
+            return;
+        }
+        this.maxObject = Math.min(Math.max(Math.round(size), CatalogOnlineQueryConfigStore.MIN_OBJECTS), CatalogOnlineQueryConfigStore.MAX_OBJECTS);
     }
 
     @action resetMaxObjects() {

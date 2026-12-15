@@ -9,6 +9,7 @@ import {SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "compone
 import {HelpType, PVAxis, RegionId, type SpectralSystem} from "enums";
 import {NONLINEAR_SPECTRAL_AXIS_MESSAGE, type Point2D} from "models";
 import {AppStore, type DefaultWidgetConfig, PreferenceStore, type WidgetProps} from "stores";
+import {isLineInOnePixel, isLineOnImage, pointsInImage} from "stores/ImageGeneration/ImageGenerationRequests";
 import {PvGeneratorWidgetStore} from "stores/Widgets";
 
 import "./PvGeneratorComponent.scss";
@@ -38,46 +39,23 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
         return this.cachedWidgetStore;
     }
 
+    /**
+     * The points of the line in the pixels of the image. The region of a matched image belongs to its
+     * spatial reference. Undefined when there is no line, or its points cannot be converted.
+     */
+    @computed private get linePoints(): Point2D[] | undefined {
+        const frame = this.widgetStore.effectiveFrame;
+        const region = this.widgetStore.effectiveRegion;
+        return frame && region ? pointsInImage(region.controlPoints, frame.spatialReference ?? frame, frame) : undefined;
+    }
+
     @computed get isLineIntersectedWithImage(): boolean {
-        if (this.widgetStore.effectiveRegion && this.widgetStore.effectiveFrame?.frameInfo?.fileInfoExtended) {
-            const startPoint = this.widgetStore.effectiveRegion.controlPoints[0];
-            const endPoint = this.widgetStore.effectiveRegion.controlPoints[1];
-            const width = this.widgetStore.effectiveFrame.frameInfo.fileInfoExtended.width;
-            const height = this.widgetStore.effectiveFrame.frameInfo.fileInfoExtended.height;
-            const imageCorners: Point2D[] = [
-                {x: -0.5, y: -0.5},
-                {x: width - 0.5, y: -0.5},
-                {x: -0.5, y: height - 0.5},
-                {x: width - 0.5, y: height - 0.5}
-            ];
-
-            // check if image corners are on the same side of the line region. from https://stackoverflow.com/a/1560510
-            let sideValue = 0;
-            for (const corner of imageCorners) {
-                sideValue = sideValue + Math.sign((endPoint.x - startPoint.x) * (corner.y - startPoint.y) - (endPoint.y - startPoint.y) * (corner.x - startPoint.x));
-            }
-
-            if (sideValue <= 2 && sideValue >= -2) {
-                // check if start/end points are outside image
-                if ((startPoint.x < -0.5 && endPoint.x < -0.5) || (startPoint.y < -0.5 && endPoint.y < -0.5) || (startPoint.x > width - 0.5 && endPoint.x > width - 0.5) || (startPoint.y > height - 0.5 && endPoint.y > height - 0.5)) {
-                    return false;
-                }
-
-                return true;
-            }
-        }
-        return false;
+        // The backend checks a line whose points cannot be converted.
+        return this.linePoints ? isLineOnImage({controlPoints: this.linePoints}, this.widgetStore.effectiveFrame) : !!this.widgetStore.effectiveRegion;
     }
 
     @computed get isLineInOnePixel(): boolean {
-        if (this.widgetStore.effectiveRegion) {
-            const startPoint = this.widgetStore.effectiveRegion.controlPoints[0];
-            const endPoint = this.widgetStore.effectiveRegion.controlPoints[1];
-            if (Math.round(startPoint.x) === Math.round(endPoint.x) && Math.round(startPoint.y) === Math.round(endPoint.y)) {
-                return true;
-            }
-        }
-        return false;
+        return this.linePoints ? isLineInOnePixel({controlPoints: this.linePoints}) : false;
     }
 
     @computed get estimatedCubeSize(): number | undefined {
@@ -346,6 +324,7 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                 </FormGroup>
                 <FormGroup inline={true} label={"Keep previous PV image(s)"}>
                     <Switch
+                        checked={this.widgetStore.shouldKeep}
                         onChange={event => {
                             const e = event.target as HTMLInputElement;
                             this.widgetStore.setKeep(e.checked);
@@ -354,7 +333,7 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                 </FormGroup>
 
                 <FormGroup className="label-info-group" inline={true} label="Preview region">
-                    <HTMLSelect options={this.widgetStore.previewRegionOptions} onChange={this.handlePreviewRegionChanged} />
+                    <HTMLSelect value={this.widgetStore.effectivePreviewRegionId} options={this.widgetStore.previewRegionOptions} onChange={this.handlePreviewRegionChanged} />
                 </FormGroup>
 
                 <FormGroup className="label-info-group" inline={true} label="Preview rebin" labelInfo={`(px)`}>

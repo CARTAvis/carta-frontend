@@ -177,6 +177,17 @@ describe("FrameStore", () => {
         rs.clearAllMocks();
     });
 
+    test("sets the WCS overlay settings that have a preference to the preferences when it is created", () => {
+        const overlay = AppStore.Instance.overlaySettings;
+        const isGridVisible = PreferenceStore.Instance.isAstGridVisible;
+        overlay.forgetRestoredSettings();
+        overlay.grid.setVisible(!isGridVisible);
+
+        new FrameStore(STOKES_CUBEFRAME_INFO);
+
+        expect(overlay.grid.isVisible).toBe(isGridVisible);
+    });
+
     describe("offset coordinates", () => {
         test("rebuilds the offset frameset with the selected sky reference mode", () => {
             const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
@@ -862,6 +873,16 @@ describe("FrameStore", () => {
             expect(frame.restFrameRadialVelocity).toBeCloseTo(299792.458, 3);
         });
 
+        test("shows a typed relativistic radial velocity as it was typed", () => {
+            const frame = new FrameStore(pvFrameInfo) as Record<string, any>;
+            frame["spectralType"] = SpectralType.FREQ;
+            frame.setRestFrameShiftMode(RestFrameShiftMode.RADIAL_VELOCITY);
+            frame.setRestFrameVelocityConvention(VelocityConvention.RELATIVISTIC);
+            frame.setRestFrameShift(-500);
+
+            expect(frame.restFrameRadialVelocity).toBe(-500);
+        });
+
         test("disables rest-frame conversion for channel coordinates", () => {
             const frame = new FrameStore(pvFrameInfo) as Record<string, any>;
             frame["spectralType"] = SpectralType.FREQ;
@@ -1201,6 +1222,46 @@ describe("FrameStore.getRegionProperties", () => {
         expect(properties).toHaveLength(1);
         expect(properties[0]).toMatch(/^ellipse\[\[/);
         expect(getProperties("unused", false)).toHaveLength(1);
+    });
+});
+
+describe("FrameStore cursor info", () => {
+    const {global: overlay, numbers} = AppStore.Instance.overlaySettings;
+    let previousSystem: SystemType;
+
+    beforeEach(async () => {
+        previousSystem = overlay.system;
+        rs.spyOn(AST, "transformPoint").mockImplementation((_frame: unknown, x: number, y: number) => ({x, y}));
+        rs.spyOn(AST, "normalizeCoordinates").mockImplementation((_frame: unknown, x: number, y: number) => ({x, y}));
+        // Name each coordinate after the system that formats it.
+        rs.spyOn(AST, "getFormattedCoordinates").mockImplementation((_frame: unknown, x: number, y: number, format: string) => {
+            const system = /System=(\w+)/.exec(format)?.[1];
+            return {x: `${system} ${x}`, y: `${system} ${y}`};
+        });
+        overlay.setValidWcs(true);
+        numbers.setValidWcs(true);
+        await overlay.setSystem(SystemType.ICRS);
+    });
+
+    afterEach(async () => {
+        rs.restoreAllMocks();
+        numbers.setValidWcs(false);
+        await overlay.setSystem(previousSystem);
+        overlay.setValidWcs(false);
+    });
+
+    test("shows the cursor in the new system without a cursor move", async () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        runInAction(() => {
+            frame.isValidWcs = true;
+            frame.cursorInfo = frame.getCursorInfo({x: 10, y: 20});
+        });
+        expect(frame.cursorInfo?.infoWCS).toMatchObject({x: "ICRS 10", y: "ICRS 20"});
+
+        await overlay.setSystem(SystemType.Galactic);
+
+        expect(frame.cursorInfo?.infoWCS).toMatchObject({x: "GALACTIC 10", y: "GALACTIC 20"});
+        expect(frame.cursorInfo?.posImageSpace).toEqual({x: 10, y: 20});
     });
 });
 

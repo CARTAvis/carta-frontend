@@ -4,6 +4,9 @@ import {observable, reaction, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItemKind} from "enums";
+import {type Workspace, WorkspaceConfig} from "models";
+import {WORKSPACE_VERSION} from "models/Workspace";
+import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
@@ -498,6 +501,214 @@ describe("AppStore.saveWorkspace", () => {
         appStore.alertStore.dismissAlert();
     });
 
+    describe("when the server refuses to save or delete a workspace", () => {
+        const httpError = (status: number, data: unknown = "") => Object.assign(new Error(`Request failed with status code ${status}`), {isAxiosError: true, response: {status, data}});
+        let flags: number;
+
+        beforeEach(() => {
+            flags = appStore.backendService.serverFeatureFlags;
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api", database: "readWrite"};
+        });
+
+        afterEach(() => {
+            rs.restoreAllMocks();
+            ApiService.runtimeConfig = {};
+            appStore.alertStore.dismissAlert();
+            runInAction(() => (appStore.backendService.serverFeatureFlags = flags));
+        });
+
+        test("refuses to save, delete or write back workspaces when the server does not accept changes", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api", database: "readOnly"};
+            const axiosInstance = (appStore.apiService as any).axiosInstance;
+            const get = rs.spyOn(axiosInstance, "get").mockResolvedValue({data: {success: false}});
+            const put = rs.spyOn(axiosInstance, "put").mockResolvedValue({data: {success: false}});
+            const remove = rs.spyOn(axiosInstance, "delete").mockResolvedValue({data: {success: false}});
+
+            expect(appStore.isWorkspaceStorageReadOnly).toBe(true);
+            expect(appStore.workspaceSaveBlocker).toBe("Cannot save workspace in read-only mode.");
+            await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
+            await appStore.deleteWorkspaces(["test-workspace"]);
+            await expect(appStore.writeWorkspaceSourceChanges("test-workspace", {images: new Map(), catalogs: new Map()})).resolves.toEqual({state: "failed", reason: "The server is in read-only mode, so it cannot save workspaces."});
+
+            expect(put).not.toHaveBeenCalled();
+            expect(remove).not.toHaveBeenCalled();
+            expect(get).not.toHaveBeenCalled();
+        });
+
+        test("writes back the new locations that still apply, and returns the ones that it skipped", async () => {
+            const stored = {
+                workspaceVersion: WORKSPACE_VERSION,
+                files: [
+                    {id: 1, source: {type: "file", filename: "a.fits"}},
+                    {id: 2, source: {type: "file", filename: "saved-again.fits"}}
+                ]
+            } as unknown as Workspace;
+            rs.spyOn(WorkspaceConfig, "upgradeForRuntime").mockImplementation(workspace => workspace);
+            rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue(stored);
+            const set = rs.spyOn(appStore.apiService, "setWorkspace").mockImplementation(async (_name, workspace) => workspace);
+            const to = {type: "file" as const, directory: "/new", filename: "a.fits"};
+            const changes = {
+                images: new Map([
+                    [1, {from: {type: "file" as const, filename: "a.fits"}, to}],
+                    [2, {from: {type: "file" as const, filename: "b.fits"}, to: {...to, filename: "b.fits"}}]
+                ]),
+                catalogs: new Map()
+            };
+
+            const result = await appStore.writeWorkspaceSourceChanges("test-workspace", changes);
+
+            expect(set).toHaveBeenCalledWith("test-workspace", expect.objectContaining({files: [{id: 1, source: to}, stored.files![1]]}));
+            expect(result.state).toBe("written");
+            expect(result.state === "written" && [...(result.skipped?.images.keys() ?? [])]).toEqual([2]);
+        });
+
+        test("saves workspaces to a server that accepts changes when the backend does not write files", async () => {
+            // A controller keeps the workspaces, and the backend that it starts may be in read-only mode.
+            runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY | CARTA.ServerFeatureFlags.SCRIPTING));
+            const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockResolvedValue({data: {success: true}});
+
+            expect(appStore.isReadOnly).toBe(true);
+            expect(appStore.isWorkspaceStorageReadOnly).toBe(false);
+            expect(appStore.workspaceSaveBlocker).toBeUndefined();
+            await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(true);
+            expect(put).toHaveBeenCalledTimes(1);
+        });
+
+        test.each([
+            // A server without the database field gets the changes, and decides. The backend flag does not stop them.
+            [{apiAddress: "http://localhost/api"}, true, false],
+            [{apiAddress: "http://localhost/api"}, false, false],
+            // With the database field, only "readOnly" stops changes. The backend flag is only about the files that the backend writes.
+            [{apiAddress: "http://localhost/api", database: "readWrite"}, true, false],
+            [{apiAddress: "http://localhost/api", database: "readOnly"}, false, true],
+            // Workspaces in the browser's local storage do not depend on the backend.
+            [{apiAddress: "http://localhost/api", database: "none"}, true, false],
+            [{}, true, false]
+        ] as [RuntimeConfig, boolean, boolean][])("for the runtime config %p and a backend that is read-only: %p, workspace storage is read-only: %p", (runtimeConfig, isBackendReadOnly, isStorageReadOnly) => {
+            ApiService.runtimeConfig = runtimeConfig;
+            runInAction(() => (appStore.backendService.serverFeatureFlags = isBackendReadOnly ? CARTA.ServerFeatureFlags.READ_ONLY : CARTA.ServerFeatureFlags.SERVER_FEATURE_NONE));
+
+            expect(appStore.isWorkspaceStorageReadOnly).toBe(isStorageReadOnly);
+            expect(appStore.workspaceSaveBlocker === "Cannot save workspace in read-only mode.").toBe(isStorageReadOnly);
+        });
+
+        describe("on a server without the database field and a read-only backend", () => {
+            // A controller that does not report the database field may store workspaces for a read-only backend.
+            beforeEach(() => {
+                ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+                runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
+            });
+
+            test("saves and deletes workspaces, when the server accepts them", async () => {
+                const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockResolvedValue({data: {success: true, workspace: {id: "w1", editable: true}}});
+                const remove = rs.spyOn((appStore.apiService as any).axiosInstance, "delete").mockResolvedValue({data: {success: true}});
+
+                expect(appStore.workspaceSaveBlocker).toBeUndefined();
+                await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(true);
+                await appStore.deleteWorkspaces(["test-workspace"]);
+
+                expect(put).toHaveBeenCalledTimes(1);
+                expect(remove).toHaveBeenCalledTimes(1);
+                expect(appStore.activeWorkspace?.name).toBe("test-workspace");
+                expect(appStore.alertStore.isAlertVisible).toBe(false);
+            });
+
+            test("says that the server is read-only when it refuses a delete with 400", async () => {
+                rs.spyOn((appStore.apiService as any).axiosInstance, "delete").mockRejectedValue(httpError(400));
+
+                await appStore.deleteWorkspaces(["test-workspace"]);
+
+                expect(appStore.alertStore.alertText).toBe("Deleting workspace test-workspace failed! The server is in read-only mode, so it cannot delete workspaces.");
+            });
+
+            test("says that the server is read-only when it refuses to write back new locations with 400", async () => {
+                const from = {type: "file" as const, filename: "a.fits"};
+                const stored = {...new WorkspaceSnapshotter().capture().workspace, files: [{id: 1, source: from}]} as Workspace;
+                rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue(stored);
+                rs.spyOn(WorkspaceConfig, "upgradeForRuntime").mockImplementation(workspace => workspace);
+                const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400));
+                const changes = {images: new Map([[1, {from, to: {...from, directory: "/new"}}]]), catalogs: new Map()};
+
+                await expect(appStore.writeWorkspaceSourceChanges("test-workspace", changes)).resolves.toEqual({
+                    state: "failed",
+                    reason: "The server is in read-only mode, so it cannot save workspaces."
+                });
+                expect(put).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        test("does not blame read-only mode for a 400 from a server without the database field, when the backend is not read-only", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+            rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server refused it (HTTP 400).");
+        });
+
+        test("says that the server is read-only when a server without the database field refuses a save with 400 and the backend is read-only", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+            runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
+            rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server is in read-only mode, so it cannot save workspaces.");
+        });
+
+        test("says that the server is read-only when it refuses a save with 400 and no message", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api", database: "readOnly"};
+            rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server is in read-only mode, so it cannot save workspaces.");
+        });
+
+        test("passes on the message of a 400 from a read-only server, instead of blaming read-only mode", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api", database: "readOnly"};
+            rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(400, {status: "error", message: "Invalid workspace update"}));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server refused it: Invalid workspace update");
+        });
+
+        test("says that a workspace is too large for the server, and how large it is", async () => {
+            rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(413));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow(/^The workspace is too large for the server \(\d+\.\d MB\)\.$/);
+        });
+
+        test("passes on the message of the server", async () => {
+            rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(403, {status: "error", message: "Too many workspaces"}));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server refused it: Too many workspaces");
+        });
+    });
+
+    test.each([
+        ["no runtime config", {}],
+        ["a server without a database", {apiAddress: "http://localhost/api", database: "none" as const}]
+    ])("keeps workspaces in the browser storage in read-only mode, with %s", async (_, runtimeConfig) => {
+        const {workspace} = new WorkspaceSnapshotter().capture();
+        const flags = appStore.backendService.serverFeatureFlags;
+        const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put");
+        ApiService.runtimeConfig = runtimeConfig;
+        localStorage.setItem("savedWorkspaces", JSON.stringify({stored: workspace}));
+        runInAction(() => (appStore.backendService.serverFeatureFlags = CARTA.ServerFeatureFlags.READ_ONLY));
+        try {
+            expect(appStore.isWorkspaceStorageReadOnly).toBe(false);
+            await expect(appStore.apiService.setWorkspace("new", workspace)).resolves.toBeDefined();
+            await expect(appStore.apiService.clearWorkspace("stored")).resolves.toBe(true);
+            expect(Object.keys(JSON.parse(localStorage.getItem("savedWorkspaces") ?? "{}"))).toEqual(["new"]);
+            expect(put).not.toHaveBeenCalled();
+        } finally {
+            put.mockRestore();
+            ApiService.runtimeConfig = {};
+            localStorage.removeItem("savedWorkspaces");
+            runInAction(() => (appStore.backendService.serverFeatureFlags = flags));
+        }
+    });
+
     test("refuses to save while a workspace is still being restored", async () => {
         // A restore opens its images and catalogs one after another, so part of it may already be
         // in the session while the rest is still on its way.
@@ -560,6 +771,21 @@ describe("AppStore.saveWorkspace", () => {
         appStore.alertStore.dismissAlert();
     });
 
+    test("opens an image with the AIPS beam support of a workspace restore in place of the preference, only while a workspace loads", async () => {
+        const loadFile = rs.spyOn(appStore.backendService, "loadFile").mockRejectedValue(new Error("unreadable image"));
+        const hasPreference = appStore.preferenceStore.hasAipsBeamSupport;
+        appStore.preferenceStore.hasAipsBeamSupportForRestore = !hasPreference;
+
+        runInAction(() => (appStore.isLoadingWorkspace = true));
+        await expect(appStore.loadFile("", "image.fits", "", false)).rejects.toThrow("unreadable image");
+        runInAction(() => (appStore.isLoadingWorkspace = false));
+        await expect(appStore.loadFile("", "image.fits", "", false)).rejects.toThrow("unreadable image");
+        appStore.preferenceStore.hasAipsBeamSupportForRestore = undefined;
+        appStore.alertStore.dismissAlert();
+
+        expect(loadFile.mock.calls.map(call => call[5])).toEqual([!hasPreference, hasPreference]);
+    });
+
     test("tells the Workspace dialog that an image is still being opened, and tells it again when the image is no longer on its way", async () => {
         let failOpening!: (error: Error) => void;
         rs.spyOn(appStore.backendService, "loadFile").mockReturnValue(new Promise((_resolve, reject) => (failOpening = reject)) as any);
@@ -579,6 +805,132 @@ describe("AppStore.saveWorkspace", () => {
         dispose();
 
         expect(blockers).toStrictEqual([undefined, expect.stringContaining("still loading"), undefined]);
+    });
+
+    test.each([
+        ["a moment image", {isRequestingMoments: true, isRequestingPV: false}, false],
+        ["a PV image", {isRequestingMoments: false, isRequestingPV: true}, false],
+        ["a fitting", {isRequestingMoments: false, isRequestingPV: false}, true]
+    ])("refuses to save while %s is still being made from the GUI, after another load has cleared the shared loading flag", async (_, frame, isFitting) => {
+        // An object with the prototype of a frame counts as an image of the image list.
+        const job = Object.assign(Object.create(FrameStore.prototype), frame);
+        appStore.imageViewConfigStore.addFrame(job);
+        runInAction(() => (appStore.imageFittingStore.isFitting = isFitting));
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+
+        await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
+
+        expect(saveSpy).not.toHaveBeenCalled();
+        expect(appStore.alertStore.alertText).toBe("Cannot save workspace while a moment or PV image is still being made or an image fitting is still running. Please wait for it to finish.");
+        appStore.alertStore.dismissAlert();
+        runInAction(() => (appStore.imageFittingStore.isFitting = false));
+        appStore.imageViewConfigStore.removeAllImages();
+    });
+
+    test("refuses to save while an animation is playing, and saves again when it stops", async () => {
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+        runInAction(() => (appStore.animatorStore.isAnimationActive = true));
+        try {
+            await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
+
+            expect(saveSpy).not.toHaveBeenCalled();
+            expect(appStore.alertStore.alertText).toBe("Cannot save workspace while an animation is playing. Please stop it first.");
+            appStore.alertStore.dismissAlert();
+        } finally {
+            runInAction(() => (appStore.animatorStore.isAnimationActive = false));
+            saveSpy.mockRestore();
+        }
+        expect(appStore.workspaceSaveBlocker).toBeUndefined();
+    });
+
+    test("asks to turn off the channel map mode first, because its Stop button is disabled there", () => {
+        runInAction(() => {
+            appStore.animatorStore.isAnimationActive = true;
+            appStore.channelMapStore.isChannelMapEnabled = true;
+        });
+        try {
+            expect(appStore.workspaceSaveBlocker).toBe("Cannot save workspace while an animation is playing. Please turn off the channel map mode and stop the animation first.");
+        } finally {
+            runInAction(() => {
+                appStore.animatorStore.isAnimationActive = false;
+                appStore.channelMapStore.isChannelMapEnabled = false;
+            });
+        }
+    });
+
+    test("names the animation before a workspace that is still loading", () => {
+        runInAction(() => {
+            appStore.animatorStore.isAnimationActive = true;
+            appStore.isLoadingWorkspace = true;
+        });
+        try {
+            expect(appStore.workspaceSaveBlocker).toBe("Cannot save workspace while an animation is playing. Please stop it first.");
+        } finally {
+            runInAction(() => {
+                appStore.animatorStore.isAnimationActive = false;
+                appStore.isLoadingWorkspace = false;
+            });
+        }
+    });
+
+    test("names the image that is still being made, while the shared loading flag is also set", () => {
+        const job = Object.assign(Object.create(FrameStore.prototype), {isRequestingMoments: false, isRequestingPV: true});
+        appStore.imageViewConfigStore.addFrame(job);
+        appStore.startFileLoading();
+
+        expect(appStore.workspaceSaveBlocker).toBe("Cannot save workspace while a moment or PV image is still being made or an image fitting is still running. Please wait for it to finish.");
+        appStore.endFileLoading();
+        appStore.imageViewConfigStore.removeAllImages();
+    });
+
+    test("resets the PV and moment requests of every image when the session resumes, so that a request of an image that is not active does not refuse saves", () => {
+        const image = (isActive: boolean) =>
+            Object.assign(Object.create(FrameStore.prototype), {
+                isRequestingMoments: true,
+                isRequestingPV: true,
+                isActive,
+                resetPvRequestState: rs.fn(),
+                setIsRequestPVCancelling: rs.fn(),
+                resetMomentRequestState: rs.fn()
+            });
+        const images = [image(true), image(false)];
+        images.forEach(frame => appStore.imageViewConfigStore.addFrame(frame));
+
+        (appStore as any).onSessionResumed();
+
+        images.forEach(frame => {
+            expect(frame.resetPvRequestState).toHaveBeenCalledTimes(1);
+            expect(frame.resetMomentRequestState).toHaveBeenCalledTimes(1);
+        });
+        appStore.imageViewConfigStore.removeAllImages();
+    });
+
+    test("forgets the images and catalogs that were being opened when the connection dropped, so that they do not refuse saves after the session resumes", () => {
+        rs.spyOn(appStore.backendService, "loadFile").mockReturnValue(new Promise(() => {}) as never);
+        rs.spyOn(appStore.backendService, "loadCatalogFile").mockReturnValue(new Promise(() => {}) as never);
+        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: 0}});
+        appStore.imageViewConfigStore.addFrame(frame);
+        // The answers never come: the backend service drops the requests when it reconnects.
+        appStore.loadFile("folder", "image.fits", "", false).catch(() => {});
+        appStore.appendCatalog("folder", "catalog.xml", 50, 0).catch(() => {});
+        expect(appStore.workspaceSaveBlocker).toBeDefined();
+
+        (appStore as any).onSessionResumed();
+
+        expect(appStore.workspaceSaveBlocker).toBeUndefined();
+        appStore.imageViewConfigStore.removeAllImages();
+    });
+
+    test("refuses to save while a script job still makes images, after another load has cleared the shared loading flag", async () => {
+        // A job that waits for the region data has not started to load a file yet.
+        rs.spyOn(appStore.imageGenerationJobs, "hasRunningJobs").mockReturnValue(true);
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue(undefined as any);
+
+        await expect(appStore.saveWorkspace("test-workspace")).resolves.toBe(false);
+
+        expect(saveSpy).not.toHaveBeenCalled();
+        expect(appStore.alertStore.alertText).toBe("Cannot save workspace while a moment or PV image is still being made or an image fitting is still running. Please wait for it to finish.");
+        appStore.alertStore.dismissAlert();
     });
 
     test("refuses to save while an online catalog query is still running", async () => {
@@ -744,6 +1096,73 @@ describe("AppStore channel histogram of an image that no view shows", () => {
         expect(frame.channel).toBe(2);
     });
 
+    describe("when the tiles of a channel arrive after the image was set to another channel", () => {
+        // The image shows channel 3 and is set to channel 32. The histogram waits for the tiles of its channel.
+        const arrive = (histogram: CARTA.RegionHistogramData, channel: number, stokes = 0) => {
+            const frame = {...makeFrame(), channel: 3, stokes: 0, requiredChannel: 32, requiredStokes: 0};
+            rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+            appStore.handleRegionHistogramStream(histogram);
+            appStore.updateHistogram(7, stokes, channel);
+            return frame;
+        };
+        const histogramAt = (channel: number, stokes: number) => ({...histogramOf(channel), stokes}) as unknown as CARTA.RegionHistogramData;
+
+        test.each([
+            ["a channel", 0, 0],
+            ["a Stokes", 32, 1],
+            ["the shown channel with the Stokes it is set to", 3, 1]
+        ])("skips the histogram of %s that the image has left, and keeps its channel", (_name, channel, stokes) => {
+            const frame = arrive(histogramAt(channel, stokes), channel, stokes);
+            expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+            expect(frame.renderConfig.setHistChannel).not.toHaveBeenCalled();
+            expect([frame.channel, frame.stokes]).toEqual([3, 0]);
+        });
+
+        test("drops a skipped histogram, so that it is not applied when the image returns to its channel", () => {
+            const frame = arrive(histogramOf(0), 0);
+            Object.assign(frame, {channel: 0, requiredChannel: 0});
+            appStore.updateHistogram(7, 0, 0);
+            expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+        });
+
+        test("applies the histogram of the channel that the image shows, such as a channel passed while dragging the slider", () => {
+            expect(arrive(histogramOf(3), 3).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
+        });
+
+        test("applies the histogram of the channel that the image is set to", () => {
+            const frame = arrive(histogramOf(32), 32);
+            expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
+            expect(frame.channel).toBe(32);
+        });
+
+        test("applies the histogram of a computed polarization that the image is set to", () => {
+            const frame = {...makeFrame(), channel: 3, stokes: 0, requiredChannel: 32, requiredStokes: 17, polarizations: [17]};
+            rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+            appStore.handleRegionHistogramStream(histogramAt(32, 17));
+            appStore.updateHistogram(7, 17, 32);
+            expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
+        });
+
+        test("applies every histogram during an animation, so that a matched image follows the active image", () => {
+            runInAction(() => (appStore.animatorStore.isAnimationActive = true));
+            try {
+                expect(appStore.animatorStore.isServerAnimationActive).toBe(true);
+                expect(arrive(histogramOf(40), 40).channel).toBe(40);
+            } finally {
+                runInAction(() => (appStore.animatorStore.isAnimationActive = false));
+            }
+        });
+
+        test("applies every histogram in the channel map", () => {
+            runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
+            try {
+                expect(arrive(histogramOf(40), 40).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
+            } finally {
+                runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
+            }
+        });
+    });
+
     test("applies a waiting histogram when the Contour dialog is set to the image", () => {
         const frame = makeFrame();
         // The image is not known yet when its histogram arrives, so the histogram waits.
@@ -790,6 +1209,88 @@ describe("AppStore.removeAllFrames", () => {
         // Closing the preview makes the first image of the image view active. This test has no such image.
         expect(appStore.previewFrames.size).toBe(0);
         expect(appStore.activeImage).toBeNull();
+        rs.restoreAllMocks();
+    });
+
+    test("forgets the image under the mouse, so that Cursor Info shows the next active image and not a closed one", () => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        const closed = {frameInfo: {fileId: 3}} as FrameStore;
+        runInAction(() => (appStore.hoveredFrame = closed));
+
+        appStore.removeAllFrames();
+
+        expect(appStore.hoveredFrame).toBeNull();
+        rs.restoreAllMocks();
+    });
+
+    test("keeps the image under the mouse when the backend does not close the images", () => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(false);
+        const open = {frameInfo: {fileId: 3}} as FrameStore;
+        runInAction(() => (appStore.hoveredFrame = open));
+
+        appStore.removeAllFrames();
+
+        expect(appStore.hoveredFrame?.frameInfo.fileId).toBe(3);
+        runInAction(() => (appStore.hoveredFrame = null));
+        rs.restoreAllMocks();
+    });
+});
+
+describe("AppStore closing one image", () => {
+    const frameOf = (fileId: number) =>
+        Object.assign(Object.create(FrameStore.prototype), {
+            frameInfo: {fileId, fileInfoExtended: {depth: 1}},
+            secondarySpatialImages: [],
+            secondarySpectralImages: [],
+            clearSpatialReference: rs.fn(),
+            clearSpectralReference: rs.fn(),
+            clearContours: rs.fn()
+        }) as FrameStore;
+
+    const closeWith = (closed: FrameStore, hovered: FrameStore, isClosedByBackend: boolean) => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(isClosedByBackend);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const imageList = (appStore.imageViewConfigStore as any).imageList;
+        runInAction(() => {
+            new Set([closed, hovered]).forEach(frame => imageList.push({type: ImageType.FRAME, store: frame}));
+            appStore.hoveredFrame = hovered;
+        });
+        (appStore as any).removeFrame(closed);
+        const hoveredFileId = appStore.hoveredFrame?.frameInfo.fileId;
+        runInAction(() => {
+            appStore.hoveredFrame = null;
+            imageList.replace(imageList.filter((image: {store: FrameStore}) => image.store !== closed && image.store !== hovered));
+        });
+        rs.restoreAllMocks();
+        return hoveredFileId;
+    };
+
+    test("forgets the image under the mouse when that image closes", () => {
+        const frame = frameOf(4);
+        expect(closeWith(frame, frame, true)).toBeUndefined();
+    });
+
+    test("keeps the image under the mouse when another image closes, or when the backend does not close the image", () => {
+        expect(closeWith(frameOf(4), frameOf(5), true)).toBe(5);
+        const frame = frameOf(4);
+        expect(closeWith(frame, frame, false)).toBe(4);
+    });
+
+    test("forgets a PV preview under the mouse when the preview closes", () => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closePvPreview").mockReturnValue(true);
+        const preview = {dispose: rs.fn()} as unknown as FrameStore;
+        runInAction(() => {
+            appStore.previewFrames.set(6, preview as never);
+            appStore.hoveredFrame = appStore.previewFrames.get(6) as never;
+        });
+
+        appStore.removePreviewFrame(6);
+
+        expect(appStore.hoveredFrame).toBeNull();
         rs.restoreAllMocks();
     });
 });

@@ -1,8 +1,10 @@
 import {rs} from "@rstest/core";
-import {runInAction} from "mobx";
+import {autorun, runInAction} from "mobx";
 
+import {AppToaster} from "components/Shared";
 import {CatalogDatabase, CatalogSystemType, PreferenceKeys, RadiusUnits} from "enums";
 import {type Workspace, type WorkspaceCatalogQuerySource} from "models";
+import {describeNewerWorkspace, WORKSPACE_VERSION} from "models/Workspace";
 import {CatalogApiService} from "services";
 import {AppStore, MirrorSiteStore, PreferenceStore, type WorkspaceSourceWriteResult} from "stores";
 
@@ -66,6 +68,19 @@ describe("WorkspacePreflightStore", () => {
         const store = new WorkspacePreflightStore("copied", createWorkspace({plotWidgets: {"pv-generator-0": pvGenerator(2.5), "pv-generator-1": pvGenerator(0.5), "pv-generator-2": pvGenerator()} as never}), true);
 
         expect(store.warnings).toEqual(["A PV preview needs about 2.5 GB, more than the PV preview cube size limit of 1 GB. Raise the limit in Preferences > Performance to show the preview."]);
+        runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT));
+    });
+
+    test("warns first that a newer version of CARTA saved the workspace", () => {
+        mockFiles([]);
+        runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT, 1));
+        const pvGenerator = {type: "pv-generator", width: 3, reverse: false, keep: false, xyRebin: 1, zRebin: 1, previewRegionId: -1, preview: {cubeSize: 2.5}};
+
+        const store = new WorkspacePreflightStore("copied", createWorkspace({workspaceVersion: WORKSPACE_VERSION + 1, plotWidgets: {"pv-generator-0": pvGenerator} as never}), true);
+
+        expect(store.warnings).toHaveLength(2);
+        expect(store.warnings[0]).toBe(describeNewerWorkspace(WORKSPACE_VERSION + 1));
+        expect(new WorkspacePreflightStore("copied", createWorkspace(), true).warnings).toEqual([]);
         runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT));
     });
 
@@ -230,5 +245,71 @@ describe("WorkspacePreflightStore", () => {
         expect(store.hasSavedChanges).toBe(true);
         expect(store.changeDescriptions).toEqual([]);
         expect(store.statusOf(store.images[0].files[0])).toBe("found");
+    });
+
+    test("checks the files at the saved locations after a save, while the dialog shows them", async () => {
+        const written = createWorkspace({files: [{id: 1, source: {type: "file", directory: "mnt/x/band6", filename: "cube.fits"}}], catalogs: []});
+        const {backendService} = mockFiles(MOVED, {state: "written", workspace: written});
+        const store = new WorkspacePreflightStore("copied", createWorkspace({files: [{id: 1, source: {type: "file", directory: "data/alice/band6", filename: "cube.fits"}}], catalogs: []}), true);
+        // The dialog observes the rows, so the computed values are cached between reads.
+        const shown: string[][] = [];
+        const stop = autorun(() => shown.push(store.files.map(file => `${file.directory} ${store.statusOf(file)}`)));
+        await store.check();
+        store.setLocation(store.images[0].files[0], {directory: "mnt/x/band6", filename: "cube.fits"});
+        await store.check();
+
+        await store.saveChanges();
+        stop();
+
+        expect(backendService.getFileInfo).toHaveBeenLastCalledWith("mnt/x/band6", "cube.fits", "");
+        expect(shown.at(-1)).toEqual(["mnt/x/band6 found"]);
+    });
+
+    test("keeps the new locations that a write skipped, and checks the files again", async () => {
+        const files = [
+            {id: 1, source: {type: "file" as const, directory: "data/alice/band6", filename: "cube.fits"}},
+            {id: 3, source: {type: "file" as const, directory: "data/alice/pol", filename: "q.fits"}}
+        ];
+        // Another save changed the source of image 3, so the write skipped it.
+        const written = createWorkspace({files: [{id: 1, source: {type: "file", directory: "mnt/x/band6", filename: "cube.fits"}}, files[1]], catalogs: []});
+        const skipped = {images: new Map([[3, {from: files[1].source, to: {type: "file" as const, directory: "mnt/x/pol", filename: "q.fits"}}]]), catalogs: new Map()};
+        const {backendService} = mockFiles(MOVED, {state: "written", workspace: written, skipped});
+        const toast = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        const store = new WorkspacePreflightStore("copied", createWorkspace({files, catalogs: []}), true);
+        await store.check();
+        store.setLocation(store.images[0].files[0], {directory: "mnt/x/band6", filename: "cube.fits"});
+        store.setLocation(store.images[1].files[0], {directory: "mnt/x/pol", filename: "q.fits"});
+        await store.check();
+        const checks = backendService.getFileInfo.mock.calls.length;
+
+        await store.saveChanges();
+
+        expect(store.changeDescriptions).toEqual(["q.fits → mnt/x/pol"]);
+        expect(store.statusOf(store.images[0].files[0])).toBe("found");
+        expect(store.statusOf(store.images[1].files[0])).toBe("moved");
+        expect(backendService.getFileInfo.mock.calls.length).toBe(checks + 2);
+        expect(toast).toHaveBeenCalledWith(expect.objectContaining({intent: "warning", message: expect.stringContaining("1 of the new locations was not saved")}));
+    });
+
+    test("compares a mirror that a write skipped with the mirror that the workspace now has, so that it can be saved again", async () => {
+        const [first, second] = MirrorSiteStore.Instance.getMirrorSites(CatalogDatabase.SIMBAD);
+        const third = "https://third.example/simbad";
+        rs.spyOn(CatalogApiService.Instance, "benchmarkMirror").mockImplementation(async (_database, mirror) => (mirror === second ? 400 : null));
+        // Another save chose a third mirror after the dialog read the workspace, so the write skipped the mirror.
+        const written = createWorkspace({files: [], catalogMirrors: {[CatalogDatabase.SIMBAD]: third}});
+        const skipped = {images: new Map(), catalogs: new Map(), mirrors: new Map([[CatalogDatabase.SIMBAD, {from: first, to: second}]])};
+        const {writeWorkspaceSourceChanges} = mockFiles([], {state: "written", workspace: written, skipped});
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        const store = new WorkspacePreflightStore("copied", createWorkspace({files: [], catalogMirrors: {[CatalogDatabase.SIMBAD]: first}}), true);
+        await store.testMirrors();
+        await store.testMirror(CatalogDatabase.SIMBAD, second);
+
+        await store.saveChanges();
+
+        // The user's choice is still to be saved, and starts from the mirror that is stored now.
+        expect(store.mirrors.get(CatalogDatabase.SIMBAD)).toMatchObject({saved: third, chosen: second});
+        expect(store.changes.mirrors).toEqual(new Map([[CatalogDatabase.SIMBAD, {from: third, to: second}]]));
+        await store.saveChanges();
+        expect(writeWorkspaceSourceChanges).toHaveBeenLastCalledWith("copied", expect.objectContaining({mirrors: new Map([[CatalogDatabase.SIMBAD, {from: third, to: second}]])}));
     });
 });

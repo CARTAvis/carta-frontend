@@ -23,6 +23,10 @@
         margin-top: 20px;
     }
 
+    .report-newer-version {
+        margin-bottom: 16px;
+    }
+
     // Count the items of each section in one line at the top.
     .report-summary {
         display: flex;
@@ -65,6 +69,10 @@
         .repointed-arrow {
             margin: 0 6px;
             vertical-align: middle;
+        }
+
+        .repointed-not-saved {
+            margin-left: 6px;
         }
 
         .repointed-folder {

@@ -1,7 +1,7 @@
 import {WorkspaceIssueEffect, WorkspaceIssueOutcome, WorkspaceItemKind} from "enums";
 import {type WorkspaceIssue} from "models";
 
-import {describeIssue, describeWidgetGroup, groupRestoreReport, splitFileNames} from "./restoreReportGroups";
+import {describeIssue, describeWidgetGroup, describeWriteBack, groupRestoreReport, listRepointed, splitFileNames} from "./restoreReportGroups";
 
 const SKIPPED_IMAGE: WorkspaceIssue = {
     kind: WorkspaceItemKind.Image,
@@ -201,5 +201,39 @@ describe("finding the file names in a report line", () => {
         expect(files("The HiPS image of https://alasky.cds.unistra.fr/DSS/DSS2.", "the HiPS image of https://alasky.cds.unistra.fr/DSS/DSS2")).toEqual(["https://alasky.cds.unistra.fr/DSS/DSS2"]);
         expect(files("The image v1.2 of cube", "v1.2")).toEqual([]);
         expect(files("The catalog from the SIMBAD query", "from the SIMBAD query")).toEqual([]);
+    });
+});
+
+describe("the new locations of a restore report", () => {
+    const repointed = {
+        images: new Map([
+            [1, {from: {type: "file" as const, directory: "old", filename: "a.fits"}, to: {type: "file" as const, directory: "new", filename: "a.fits"}}],
+            [2, {from: {type: "file" as const, directory: "old", filename: "b.fits"}, to: {type: "file" as const, directory: "new", filename: "b.fits"}}]
+        ]),
+        catalogs: new Map([[3, {from: {type: "file" as const, directory: "old", filename: "c.vot"}, to: {type: "file" as const, directory: "new", filename: "c.vot"}}]])
+    };
+
+    test("marks the new locations that a write skipped as not saved", () => {
+        const skipped = {images: new Map([[2, repointed.images.get(2)!]]), catalogs: new Map()};
+
+        expect(listRepointed(repointed, "partial", skipped).map(item => [item.from, item.to.filename, item.isSaved])).toEqual([
+            ["a.fits", "a.fits", true],
+            ["b.fits", "b.fits", false],
+            ["c.vot", "c.vot", true]
+        ]);
+        expect(listRepointed(repointed, "written", undefined).every(item => item.isSaved)).toBe(true);
+        expect(listRepointed(repointed, "none", undefined).every(item => item.isSaved === undefined)).toBe(true);
+    });
+
+    test("says how many new locations a write saved and how many it did not save", () => {
+        expect(describeWriteBack("partial", 3, 1, true)).toEqual({
+            button: "1 not saved",
+            text: "The stored workspace now names 2 of the 3 new files. 1 was not saved, because the workspace was saved again after this restore."
+        });
+        expect(describeWriteBack("partial", 3, 2, true).text).toBe("The stored workspace now names 1 of the 3 new files. 2 were not saved, because the workspace was saved again after this restore.");
+        expect(describeWriteBack("written", 3, 0, true)).toEqual({button: "Saved in workspace", text: "The stored workspace now names the new files."});
+        expect(describeWriteBack("outdated", 3, 0, true)).toEqual({button: "Not saved", text: "The stored workspace still names the old files."});
+        expect(describeWriteBack("none", 3, 0, true)).toEqual({button: "Save in workspace", text: "The stored workspace still names the old files."});
+        expect(describeWriteBack("none", 3, 0, false).text).toBe("This workspace cannot be changed, so it keeps the old locations.");
     });
 });

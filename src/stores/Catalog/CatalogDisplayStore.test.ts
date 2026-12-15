@@ -13,7 +13,7 @@ import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
-import {AngularSizeUnit, CatalogDisplayMode, CatalogOverlay, CatalogOverlayShape, CatalogSizeUnits, CatalogTextureType, PreferenceKeys} from "enums";
+import {AngularSizeUnit, CatalogDisplayMode, CatalogOverlay, CatalogOverlayShape, CatalogSettingsTabs, CatalogSizeUnits, CatalogTextureType, PreferenceKeys} from "enums";
 import {CatalogWebGLService} from "services";
 import {CatalogDisplayStore, type CatalogProfileStore, CatalogStore, PreferenceStore} from "stores";
 
@@ -311,6 +311,22 @@ describe("CatalogDisplayStore data-derived range cache", () => {
     });
 });
 
+describe("CatalogDisplayStore drawn style", () => {
+    test("puts back the style that a layout changed, with a drawn size outside the range of a layout and the minor size tab", () => {
+        const displayStore = new CatalogDisplayStore(0);
+        displayStore.setCatalogShape(CatalogOverlayShape.ELLIPSE_LINED);
+        displayStore.setSizeAxisTab(CatalogSettingsTabs.SIZE_MINOR);
+        runInAction(() => (displayStore.catalogSize = 200));
+        const style = displayStore.drawnStyle();
+
+        displayStore.applyLayoutStyle({catalogColor: "#ff0000", catalogSize: 10, catalogShape: CatalogOverlayShape.CIRCLE_LINED, thickness: 4});
+        displayStore.restoreDrawnStyle(style);
+
+        expect(displayStore.drawnStyle()).toEqual(style);
+        expect([displayStore.catalogSize, displayStore.sizeAxisTabId]).toEqual([200, CatalogSettingsTabs.SIZE_MINOR]);
+    });
+});
+
 describe("CatalogDisplayStore plotted source predicate", () => {
     const fileId = 246811;
     const catalogStore = CatalogStore.Instance;
@@ -470,5 +486,31 @@ describe("CatalogDisplayStore plotted source predicate", () => {
         displayStore.setSizeMap("MajorAxis");
         displayStore.setSizeMap(CatalogOverlay.NONE);
         expect(clearDataTexture).toHaveBeenCalledWith(fileId, CatalogTextureType.Size);
+    });
+});
+
+describe("CatalogDisplayStore reset of the overlay maps", () => {
+    test("puts back the color map and the source sizes that a new catalog starts with", () => {
+        const fresh = new CatalogDisplayStore(0);
+        const displayStore = new CatalogDisplayStore(1);
+        displayStore.setColorMap("jet");
+        displayStore.setSizeArea(true);
+        displayStore.setSizeMin(30);
+        displayStore.setSizeMax(300);
+        displayStore.setSizeMinorArea(true);
+        displayStore.setMinorSizeMin(40);
+        displayStore.setMinorSizeMax(400);
+
+        displayStore.resetMaps();
+
+        expect(displayStore.colorMap).toBe(fresh.colorMap);
+        expect(displayStore.colorMap).toBe("viridis");
+        expect(displayStore.sizeMin).toEqual(fresh.sizeMin);
+        expect(displayStore.sizeMax).toEqual(fresh.sizeMax);
+        expect(displayStore.sizeMinorMin).toEqual(fresh.sizeMinorMin);
+        expect(displayStore.sizeMinorMax).toEqual(fresh.sizeMinorMax);
+
+        fresh.dispose();
+        displayStore.dispose();
     });
 });

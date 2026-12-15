@@ -526,6 +526,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                         stepSize={1}
                         minorStepSize={1}
                         majorStepSize={1}
+                        intOnly={true}
                         onValueChange={appStore.animatorStore.setFrameRate}
                         disabled={!hasAnimationControls || appStore.animatorStore.isAnimationActive || appStore.channelMapStore.isChannelMapEnabled}
                         data-testid="animator-control-input"
@@ -538,6 +539,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                         stepSize={1}
                         minorStepSize={1}
                         majorStepSize={1}
+                        intOnly={true}
                         onValueChange={appStore.animatorStore.setStep}
                         disabled={!hasAnimationControls || appStore.animatorStore.isAnimationActive || appStore.channelMapStore.isChannelMapEnabled}
                         data-testid="animator-control-input"

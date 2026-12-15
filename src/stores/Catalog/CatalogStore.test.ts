@@ -348,7 +348,7 @@ describe("Catalog plot workspace binding", () => {
     /** An active image showing one catalog, which is what a plot can be bound to. */
     function showCatalog(catalogFileId: number) {
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], followDisplayPreferences: rs.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], applyConfig: rs.fn()}, overlaySettings: {applyConfig: rs.fn(() => [])}} as any);
         [catalogFileId].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 7));
         catalogStore.catalogProfileStores.set(catalogFileId, CreateEmptyProfileStore());
     }
@@ -484,7 +484,7 @@ describe("Catalog plot workspace binding", () => {
     test("saves and restores the plot store the tab shows after switching from catalog A to catalog B", () => {
         // Catalog A (fileId 1, workspaceId 10) and Catalog B (fileId 2, workspaceId 20)
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], followDisplayPreferences: rs.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], applyConfig: rs.fn()}, overlaySettings: {applyConfig: rs.fn(() => [])}} as any);
         [1, 2].forEach(catalogFileId => catalogStore.catalogImageIds.set(catalogFileId, 7));
         catalogStore.catalogProfileStores.set(1, CreateEmptyProfileStore());
         catalogStore.catalogProfileStores.set(2, CreateEmptyProfileStore());
@@ -618,7 +618,7 @@ describe("Catalog table widget selection", () => {
         catalogStore.catalogProfileStores.set(1, CreateEmptyProfileStore());
         // Catalog 1 is on the active image, which is what a widget can show.
         const frame = {frameInfo: {fileId: 7}, spatialSiblings: []};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], followDisplayPreferences: rs.fn()}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, imageViewConfigStore: {visibleFrames: [frame], applyConfig: rs.fn()}, overlaySettings: {applyConfig: rs.fn(() => [])}} as any);
         catalogStore.catalogImageIds.set(1, 7);
         catalogStore.catalogGLData.set(1, {x: new Float32Array(0), y: new Float32Array(0)});
 
@@ -1288,11 +1288,11 @@ describe("CatalogStore.restoreCatalogFromWorkspace", () => {
         expect(catalogStore.getCatalogDisplayStore(1)?.hasPlottedImageOverlay).toBe(false);
     });
 
-    test("requests the selection identity columns and every row needed to find it", () => {
+    test("requests the columns of the selection fingerprint and every row up to the last selected one", () => {
         const profileStore = openFileCatalog(200);
         profileStore.setDisplayedColumns(["RA"]);
 
-        catalogStore.restoreCatalogFromWorkspace(1, {selection: {columns: ["FLUX"], rowHashes: ["selected-row"], searchRows: 125}});
+        catalogStore.restoreCatalogFromWorkspace(1, {selection: {rowRanges: [[124, 124]], columns: ["FLUX"], contentHash: "0123456789abcdef"}});
 
         expect(sendCatalogFilter.mock.calls[0][0].columnIndices).toEqual([0, 2]);
         expect(sendCatalogFilter.mock.calls[0][0].subsetStartIndex).toBe(0);
@@ -1610,6 +1610,115 @@ describe("CatalogStore request lifecycle", () => {
 
         expect(sendFilter).not.toHaveBeenCalled();
         expect(profileStore.rows.activeQuery).toMatchObject({sortColumn: "FLUX", sortingType: CARTA.SortingType.Descending});
+    });
+
+    test("filters an online catalog again when a filtered column is hidden, as the restore does", () => {
+        const data = new Map<number, ProcessedColumnData>(names.map((name, index) => [index, {dataType: CARTA.ColumnType.Double, data: name === "FLUX" ? [0, 5] : [index, index + 1]}]));
+        const profileStore = new CatalogOnlineQueryProfileStore({dataSize: 2, directory: "", fileId: catalogFileId, fileInfo: new CARTA.CatalogFileInfo({name: "simbad"})}, catalogHeader, data, CatalogType.SIMBAD);
+        catalogStore.catalogProfileStores.set(catalogFileId, profileStore);
+        catalogStore.getOrCreateCatalogDisplayStore(catalogFileId);
+        profileStore.setHeaderDisplay(true, "FLUX");
+        profileStore.setColumnFilter("> 1", "FLUX");
+        // The table asks for the filtered rows when the user applies the filter.
+        profileStore.updateTableStatus(true);
+        catalogStore.requestFilteredRows(catalogFileId);
+        expect(profileStore.rows.matchingRowCount).toBe(1);
+
+        profileStore.setHeaderDisplay(false, "FLUX");
+        catalogStore.requestColumns(catalogFileId);
+
+        expect(profileStore.rows.activeQuery.filters.configs).toEqual(profileStore.getUserFilters());
+        expect(profileStore.rows.matchingRowCount).toBe(2);
+        expect(sendFilter).not.toHaveBeenCalled();
+    });
+
+    describe("an online catalog when the table shows or hides a column", () => {
+        // Five rows. F1 >= 3 keeps rows 0, 2 and 4. F2 >= 3 keeps rows 1, 2 and 4.
+        const columns = ["RA", "DEC", "F1", "F2"];
+        const values: Record<string, number[]> = {RA: [0, 1, 2, 3, 4], DEC: [0, 1, 2, 3, 4], F1: [5, 1, 5, 1, 4], F2: [1, 5, 5, 1, 4]};
+
+        function openOnlineCatalog() {
+            const header = columns.map((name, index) => new CARTA.CatalogHeader({columnIndex: index, dataType: CARTA.ColumnType.Double, name}));
+            const data = new Map<number, ProcessedColumnData>(columns.map((name, index) => [index, {dataType: CARTA.ColumnType.Double, data: values[name]}]));
+            const profileStore = new CatalogOnlineQueryProfileStore({dataSize: 5, directory: "", fileId: catalogFileId, fileInfo: new CARTA.CatalogFileInfo({name: "simbad"})}, header, data, CatalogType.SIMBAD);
+            catalogStore.catalogProfileStores.set(catalogFileId, profileStore);
+            catalogStore.getOrCreateCatalogDisplayStore(catalogFileId);
+            columns.forEach(name => profileStore.setHeaderDisplay(true, name));
+            const removeOverlay = rs.spyOn(catalogStore, "removeImageOverlay");
+            return {profileStore, removeOverlay};
+        }
+
+        function apply(profileStore: CatalogOnlineQueryProfileStore, filters: Record<string, string>) {
+            Object.entries(filters).forEach(([name, filter]) => profileStore.setColumnFilter(filter, name));
+            catalogStore.requestFilteredRows(catalogFileId);
+        }
+
+        function toggle(profileStore: CatalogOnlineQueryProfileStore, name: string, isShown: boolean) {
+            profileStore.setHeaderDisplay(isShown, name);
+            catalogStore.requestColumns(catalogFileId);
+        }
+
+        test("drops the applied filter of a hidden column, clears the selection and the overlay, and uses the filter again when the column is shown", () => {
+            const {profileStore, removeOverlay} = openOnlineCatalog();
+            apply(profileStore, {F1: ">= 3", F2: ">= 3"});
+            expect(profileStore.rows.matchingRowCount).toBe(2);
+            profileStore.setSelectedPointIndices([1], false);
+            removeOverlay.mockClear();
+            const shouldUpdateBefore = profileStore.shouldUpdateTableView;
+
+            toggle(profileStore, "F1", false);
+
+            expect(profileStore.rows.matchingRowCount).toBe(3);
+            expect(profileStore.selectedPointIndices).toEqual([]);
+            expect(removeOverlay).toHaveBeenCalledWith(catalogFileId);
+            // Showing or hiding a column does not change whether Apply filter can be clicked.
+            expect(profileStore.shouldUpdateTableView).toBe(shouldUpdateBefore);
+
+            toggle(profileStore, "F1", true);
+
+            expect(profileStore.rows.matchingRowCount).toBe(2);
+            expect(profileStore.rows.activeQuery.filters.texts).toEqual(
+                new Map([
+                    ["F1", ">= 3"],
+                    ["F2", ">= 3"]
+                ])
+            );
+        });
+
+        test("keeps the rows, the selection, the overlay and a filter being edited when a column is shown or hidden", () => {
+            const {profileStore, removeOverlay} = openOnlineCatalog();
+            apply(profileStore, {F2: ">= 3"});
+            expect(profileStore.rows.matchingRowCount).toBe(3);
+            profileStore.setSelectedPointIndices([1], false);
+            removeOverlay.mockClear();
+            // The user types a filter of F1, and does not apply it.
+            profileStore.setColumnFilter(">= 3", "F1");
+
+            toggle(profileStore, "DEC", false);
+            toggle(profileStore, "DEC", true);
+
+            expect(profileStore.rows.matchingRowCount).toBe(3);
+            expect(profileStore.selectedPointIndices).toEqual([1]);
+            expect(removeOverlay).not.toHaveBeenCalled();
+            expect(profileStore.catalogControlHeader.get("F1")?.filter).toBe(">= 3");
+            expect(profileStore.shouldUpdateTableView).toBe(true);
+            expect(profileStore.rows.activeQuery.filters.texts).toEqual(new Map([["F2", ">= 3"]]));
+        });
+
+        test("keeps everything when a column without a filter is hidden", () => {
+            const {profileStore, removeOverlay} = openOnlineCatalog();
+            apply(profileStore, {F1: ">= 3", F2: ">= 3"});
+            profileStore.setSelectedPointIndices([0], false);
+            removeOverlay.mockClear();
+            const shouldUpdateBefore = profileStore.shouldUpdateTableView;
+
+            toggle(profileStore, "DEC", false);
+
+            expect(profileStore.rows.matchingRowCount).toBe(2);
+            expect(profileStore.selectedPointIndices).toEqual([0]);
+            expect(removeOverlay).not.toHaveBeenCalled();
+            expect(profileStore.shouldUpdateTableView).toBe(shouldUpdateBefore);
+        });
     });
 
     test("ignores a superseded stream and accepts the latest response", () => {
