@@ -54,6 +54,26 @@ describe("AppStore image export lifecycle", () => {
         expect(layer.batchDraw).toHaveBeenCalledTimes(1);
     });
 
+    test.each([
+        ["transparent", "rgba(19, 124, 189, 0)", true],
+        ["opaque", "#137CBD", false]
+    ])("an auto background with a %s NaN colour", async (_name, nanColorHex, isTransparent) => {
+        const preferences = store.preferenceStore.preferences;
+        const saved = ["exportBackgroundColor", "nanColorHex"].map(key => [key, preferences.get(key)] as const);
+        runInAction(() => {
+            preferences.set("exportBackgroundColor", "auto");
+            preferences.set("nanColorHex", nanColorHex);
+        });
+        try {
+            const getCanvas = rs.spyOn(imageView, "getImageViewCanvas").mockReturnValue(null);
+            await expect(store.exportImage(1)).rejects.toThrow();
+            const themeColor = store.isDarkTheme ? "rgba(0, 0, 0, 1)" : "#FFFFFF";
+            expect(getCanvas).toHaveBeenCalledWith(isTransparent ? "rgba(255, 255, 255, 0)" : themeColor);
+        } finally {
+            runInAction(() => saved.forEach(([key, value]) => (value === undefined ? preferences.delete(key) : preferences.set(key, value))));
+        }
+    });
+
     test("keeps PNG export active through encoding and delays blob URL cleanup", async () => {
         let encode: BlobCallback | undefined;
         const canvas = document.createElement("canvas");

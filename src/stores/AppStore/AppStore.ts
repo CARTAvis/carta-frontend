@@ -8,6 +8,7 @@ import Long from "long";
 import {action, autorun, computed, flow, makeObservable, observable, ObservableMap, reaction, runInAction, when} from "mobx";
 import * as Path from "path-browserify";
 import * as Semver from "semver";
+import tinycolor from "tinycolor2";
 
 import {getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
@@ -4156,7 +4157,7 @@ export class AppStore {
         try {
             this.setImageRatio(imageRatio);
             await this.waitForImageData();
-            if (this.activeFrame) await exportFrame(this.activeFrame, GetExportBackgroundColor(this.preferenceStore.exportBackgroundColor, this.isDarkTheme));
+            if (this.activeFrame) await exportFrame(this.activeFrame, GetExportBackgroundColor(this.preferenceStore.exportBackgroundColor, this.isDarkTheme, tinycolor(this.preferenceStore.nanColorHex).getAlpha() === 0));
         } catch (error) {
             // Tell the user, and still reject for the scripting interface.
             AppToaster.show(ErrorToast(`Failed to export the image as ${formatName}: ${error instanceof Error ? error.message : error}`));

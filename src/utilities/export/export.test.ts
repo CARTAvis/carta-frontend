@@ -1,10 +1,6 @@
-import {Classes} from "@blueprintjs/core";
-import {type Mock, rs} from "@rstest/core";
-import html2canvas from "html2canvas-pro";
+import {ExportBackgroundColor} from "enums";
 
-import {exportScreenshot, exportTsvFile, getExportFileName} from "./export";
-
-rs.mock("html2canvas-pro", () => rs.fn());
+import {exportTsvFile, GetExportBackgroundColor, getExportFileName} from "./export";
 
 describe("export file names", () => {
     beforeEach(() => {
@@ -41,78 +37,22 @@ describe("export file names", () => {
     });
 });
 
-describe("exportScreenshot", () => {
-    const captured = document.createElement("canvas");
-    captured.width = 1024;
-    captured.height = 512;
+describe("export background colour", () => {
+    const transparent = "rgba(255, 255, 255, 0)";
 
-    beforeEach(() => {
-        document.body.innerHTML = '<div class="App"><div class="image-view-div"></div></div>';
-        (html2canvas as unknown as Mock).mockResolvedValue(captured);
-        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({drawImage: rs.fn()} as never);
-        rs.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/jpeg;base64,");
+    test("auto follows the theme", () => {
+        expect(GetExportBackgroundColor(ExportBackgroundColor.AUTO, true)).toBe("rgba(0, 0, 0, 1)");
+        expect(GetExportBackgroundColor(ExportBackgroundColor.AUTO, false)).toBe("#FFFFFF");
     });
 
-    afterEach(() => {
-        rs.restoreAllMocks();
-        (html2canvas as unknown as Mock).mockReset();
+    test("auto is transparent when NaN pixels are, so they stay transparent", () => {
+        expect(GetExportBackgroundColor(ExportBackgroundColor.AUTO, true, true)).toBe(transparent);
+        expect(GetExportBackgroundColor(ExportBackgroundColor.AUTO, false, true)).toBe(transparent);
     });
 
-    test("captures only the image viewer by default", async () => {
-        await exportScreenshot();
-
-        expect(html2canvas).toHaveBeenCalledWith(document.querySelector(".image-view-div"), expect.objectContaining({ignoreElements: undefined}));
-    });
-
-    test("captures the whole app without its overlays, such as dialogs, toasts and popovers", async () => {
-        await exportScreenshot(false);
-
-        const [element, options] = (html2canvas as unknown as Mock).mock.calls[0];
-        expect(element).toBe(document.querySelector(".App"));
-        const ignores = (className: string) => {
-            const node = document.createElement("div");
-            node.classList.add(className);
-            return options.ignoreElements(node);
-        };
-        expect([Classes.PORTAL, Classes.OVERLAY, Classes.TOAST_CONTAINER, Classes.POPOVER].map(ignores)).toEqual([true, true, true, true]);
-        expect(ignores("floating-widget")).toBe(false);
-    });
-
-    test("keeps in a screenshot of the whole app the dialogs that a workspace keeps open, and leaves out the other dialogs", async () => {
-        document.body.innerHTML = `<div class="App">
-            <div class="draggable-dialog" data-dialog-id="contour-dialog"><div id="contour-overlay" class="${Classes.OVERLAY}"><div id="contour-popover" class="${Classes.POPOVER}"></div></div></div>
-            <div class="draggable-dialog" data-dialog-id="workspace-dialog"></div>
-            <div class="draggable-dialog" data-dialog-id="preference-dialog"></div>
-        </div>`;
-        await exportScreenshot(false);
-
-        const [, options] = (html2canvas as unknown as Mock).mock.calls[0];
-        const ignores = (selector: string) => options.ignoreElements(document.querySelector(selector));
-        expect(ignores('[data-dialog-id="contour-dialog"]')).toBe(false);
-        expect(ignores("#contour-overlay")).toBe(false);
-        expect(ignores("#contour-popover")).toBe(true);
-        expect(ignores('[data-dialog-id="workspace-dialog"]')).toBe(true);
-        expect(ignores('[data-dialog-id="preference-dialog"]')).toBe(false);
-    });
-
-    test("draws the page at the width of the screenshot, and not larger than the pixel ratio of the screen", async () => {
-        const app = document.querySelector(".App") as HTMLElement;
-        rs.spyOn(app, "clientWidth", "get").mockReturnValue(3840);
-        const pixelRatio = window.devicePixelRatio;
-        window.devicePixelRatio = 2;
-        await exportScreenshot(false, 1024);
-        expect((html2canvas as unknown as Mock).mock.calls[0][1].scale).toBeCloseTo(1024 / 3840);
-
-        rs.spyOn(app, "clientWidth", "get").mockReturnValue(400);
-        await exportScreenshot(false, 1024);
-        expect((html2canvas as unknown as Mock).mock.calls[1][1].scale).toBe(2);
-        window.devicePixelRatio = pixelRatio;
-    });
-
-    test("scales the screenshot to the width asked for, keeping its aspect ratio", async () => {
-        const thumbnail = await exportScreenshot(false, 512);
-
-        expect(thumbnail).toBe("data:image/jpeg;base64,");
-        expect((HTMLCanvasElement.prototype.toDataURL as Mock).mock.instances[0]).toMatchObject({width: 512, height: 256});
+    test("a chosen colour holds whatever the NaN colour is", () => {
+        expect(GetExportBackgroundColor(ExportBackgroundColor.BLACK, false, true)).toBe("rgba(0, 0, 0, 1)");
+        expect(GetExportBackgroundColor(ExportBackgroundColor.WHITE, true, true)).toBe("#FFFFFF");
+        expect(GetExportBackgroundColor(ExportBackgroundColor.TRANSPARENT, true, false)).toBe(transparent);
     });
 });

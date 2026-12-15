@@ -4,9 +4,15 @@ import moment from "moment";
 
 import {ExportBackgroundColor} from "enums";
 
-export const GetExportBackgroundColor = (backgroundColor: ExportBackgroundColor, isDarkTheme: boolean): string => {
+/**
+ * Returns the CSS colour behind an exported image. Auto follows the theme,
+ * unless NaN pixels are transparent: then the background shows through them,
+ * so it is transparent too.
+ */
+export const GetExportBackgroundColor = (backgroundColor: ExportBackgroundColor, isDarkTheme: boolean, isNanTransparent = false): string => {
     switch (backgroundColor) {
         case ExportBackgroundColor.AUTO:
+            if (isNanTransparent) return "rgba(255, 255, 255, 0)";
             return isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
         case ExportBackgroundColor.WHITE:
             return Colors.WHITE;
