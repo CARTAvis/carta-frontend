@@ -42,6 +42,18 @@ describe("AppStore image export lifecycle", () => {
         jest.restoreAllMocks();
     });
 
+    test("redraws a layer whose pixel ratio changes, as resizing its canvas clears it", () => {
+        const canvas = {pixelRatio: 2, setPixelRatio: rs.fn()};
+        const layer = {getCanvas: () => canvas, batchDraw: rs.fn()};
+        store.updateLayerPixelRatio({current: layer});
+        expect(canvas.setPixelRatio).toHaveBeenCalledWith(store.pixelRatio);
+        expect(layer.batchDraw).toHaveBeenCalledTimes(1);
+
+        canvas.pixelRatio = store.pixelRatio;
+        store.updateLayerPixelRatio({current: layer});
+        expect(layer.batchDraw).toHaveBeenCalledTimes(1);
+    });
+
     test("keeps PNG export active through encoding and delays blob URL cleanup", async () => {
         let encode: BlobCallback | undefined;
         const canvas = document.createElement("canvas");

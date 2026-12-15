@@ -4197,9 +4197,13 @@ export class AppStore {
     exportPdfImage = (imageRatio: number = 1) => this.exportVectorImage(imageRatio, VectorGraphicFormat.PDF);
 
     updateLayerPixelRatio = layerRef => {
-        const canvas = layerRef?.current?.getCanvas();
+        const layer = layerRef?.current;
+        const canvas = layer?.getCanvas();
         if (canvas && canvas.pixelRatio !== this.pixelRatio) {
+            // Resizing the canvas clears it. Redraw the layer, as its shapes may
+            // not change, such as when an export returns to the screen resolution.
             canvas.setPixelRatio(this.pixelRatio);
+            layer.batchDraw();
         }
     };
 
