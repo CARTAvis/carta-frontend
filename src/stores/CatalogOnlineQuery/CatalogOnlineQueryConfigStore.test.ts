@@ -1,5 +1,7 @@
 import {rs} from "@rstest/core";
 
+import {RadiusUnits} from "enums";
+
 import {CatalogOnlineQueryConfigStore, type VizierItem} from "./CatalogOnlineQueryConfigStore";
 
 rs.mock("ast_wrapper", () => ({}));
@@ -12,6 +14,7 @@ rs.mock("stores", () => ({
     }
 }));
 rs.mock("utilities", () => ({
+    ...rs.requireActual<object>("utilities/catalog/radius"),
     ASTSettingsString: rs.fn(),
     clamp: rs.fn(),
     getPixelValueFromWCS: rs.fn(),
@@ -40,5 +43,28 @@ describe("CatalogOnlineQueryConfigStore VizieR selection", () => {
         store.updateVizierSelectedTable({...table});
 
         expect(store.vizierSelectedTableName).toEqual([table]);
+    });
+});
+
+describe("CatalogOnlineQueryConfigStore search radius", () => {
+    test.each([
+        [RadiusUnits.DEGREES, 90],
+        [RadiusUnits.ARCMINUTES, 5400],
+        [RadiusUnits.ARCSECONDS, 324000]
+    ])("limits a radius in %s to 90 degrees", (units, maxRadius) => {
+        const store = new CatalogOnlineQueryConfigStore();
+        store.setRadiusUnits(units);
+
+        expect(store.maxRadius).toBe(maxRadius);
+    });
+
+    test("resets the radius to its default in the units shown", () => {
+        const store = new CatalogOnlineQueryConfigStore();
+        const radiusInDegree = store.searchRadiusInDegree;
+        store.setRadiusUnits(RadiusUnits.ARCMINUTES);
+
+        store.resetSearchRadius();
+
+        expect(store.searchRadius).toBe(radiusInDegree * 60);
     });
 });

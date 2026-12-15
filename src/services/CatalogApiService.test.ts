@@ -6,6 +6,8 @@ import {type WorkspaceCatalogQuerySource} from "models";
 import {AppStore, CatalogOnlineQueryConfigStore, CatalogOnlineQueryProfileStore, CatalogStore, MirrorSiteStore} from "stores";
 import {CatalogApiProcessing} from "utilities";
 
+import type * as Radius from "../utilities/catalog/radius";
+
 import {CatalogApiService} from "./CatalogApiService";
 
 rs.mock("components/Shared", () => ({
@@ -26,7 +28,7 @@ rs.mock("stores", () => ({
         }
     }
 }));
-rs.mock("utilities", () => ({CatalogApiProcessing: {}}));
+rs.mock("utilities", () => ({CatalogApiProcessing: {}, convertRadius: rs.requireActual<typeof Radius>("../utilities/catalog/radius").convertRadius}));
 rs.mock("./TelemetryService", () => ({TelemetryService: {Instance: {addTelemetryEntry: rs.fn()}}}));
 
 interface TestableCatalogApiService {
