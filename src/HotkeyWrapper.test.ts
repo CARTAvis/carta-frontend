@@ -1,5 +1,6 @@
 import React from "react";
 import {HotkeysProvider} from "@blueprintjs/core";
+import {rs} from "@rstest/core";
 import {cleanup, render} from "@testing-library/react";
 
 import {AppStore} from "stores";
@@ -78,13 +79,13 @@ describe("HotkeysRegistrar", () => {
     });
     afterEach(() => {
         cleanup();
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         if (originalTarget === undefined) delete process.env.PUBLIC_REACT_APP_TARGET;
         else process.env.PUBLIC_REACT_APP_TARGET = originalTarget;
     });
 
     test("handles macOS dead-key events for Alt+E", () => {
-        const exportImage = jest.spyOn(AppStore.Instance, "exportImage").mockImplementation(() => undefined);
+        const exportImage = rs.spyOn(AppStore.Instance, "exportImage").mockResolvedValue(undefined);
         render(React.createElement(HotkeysProvider, null, React.createElement(HotkeysRegistrar)));
 
         document.dispatchEvent(new KeyboardEvent("keydown", {altKey: true, bubbles: true, cancelable: true, code: "KeyE", key: "Dead"}));
@@ -94,14 +95,14 @@ describe("HotkeysRegistrar", () => {
 
     test.each(["linux", "darwin"])("does not register the Alt+E fallback for the %s target", target => {
         process.env.PUBLIC_REACT_APP_TARGET = target;
-        const exportImage = jest.spyOn(AppStore.Instance, "exportImage").mockImplementation(() => undefined);
+        const exportImage = rs.spyOn(AppStore.Instance, "exportImage").mockResolvedValue(undefined);
         render(React.createElement(HotkeysProvider, null, React.createElement(HotkeysRegistrar)));
         document.dispatchEvent(new KeyboardEvent("keydown", {altKey: true, bubbles: true, code: "KeyE", key: "Dead"}));
         expect(exportImage).not.toHaveBeenCalled();
     });
 
     test.each(["", "true", "plaintext-only"])("preserves Alt+E when typing inside contenteditable=%s", value => {
-        const exportImage = jest.spyOn(AppStore.Instance, "exportImage").mockImplementation(() => undefined);
+        const exportImage = rs.spyOn(AppStore.Instance, "exportImage").mockResolvedValue(undefined);
         const {container} = render(React.createElement(HotkeysProvider, null, React.createElement(HotkeysRegistrar)));
         const editable = document.createElement("div");
         editable.setAttribute("contenteditable", value);

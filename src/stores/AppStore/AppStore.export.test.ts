@@ -9,13 +9,13 @@ import * as svgExport from "utilities/export/imageViewSvgExport";
 import * as svgDownload from "utilities/export/svgExport";
 
 // Export tests exercise store actions without starting unrelated application reactions.
-jest.mock("mobx", () => ({...jest.requireActual("mobx"), autorun: jest.fn(() => jest.fn()), reaction: jest.fn(() => jest.fn())}));
+rs.mock("mobx", () => ({...rs.requireActual("mobx"), autorun: rs.fn(() => rs.fn()), reaction: rs.fn(() => rs.fn())}));
 
 describe("AppStore image export lifecycle", () => {
     const store = AppStore.Instance;
     const originalRevoke = URL.revokeObjectURL;
     beforeAll(() => {
-        if (!URL.revokeObjectURL) URL.revokeObjectURL = jest.fn();
+        if (!URL.revokeObjectURL) URL.revokeObjectURL = rs.fn();
     });
     afterAll(() => {
         if (!originalRevoke) delete (URL as any).revokeObjectURL;
@@ -33,13 +33,13 @@ describe("AppStore image export lifecycle", () => {
         rs.spyOn(AppToaster, "show").mockReturnValue("toast");
     });
     afterEach(() => {
-        jest.useRealTimers();
+        rs.useRealTimers();
         runInAction(() => {
             store.activeImage = oldImage;
         });
         store.setIsExportingImage(false);
         store.setImageRatio(1);
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     test("redraws a layer whose pixel ratio changes, as resizing its canvas clears it", () => {
@@ -77,14 +77,14 @@ describe("AppStore image export lifecycle", () => {
     test("keeps PNG export active through encoding and delays blob URL cleanup", async () => {
         let encode: BlobCallback | undefined;
         const canvas = document.createElement("canvas");
-        jest.spyOn(canvas, "toBlob").mockImplementation(callback => {
+        rs.spyOn(canvas, "toBlob").mockImplementation(callback => {
             encode = callback;
         });
-        jest.spyOn(imageView, "getImageViewCanvas").mockReturnValue(canvas);
-        const create = jest.spyOn(URL, "createObjectURL").mockReturnValue("blob:test");
-        const revoke = jest.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
-        const click = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-        jest.useFakeTimers();
+        rs.spyOn(imageView, "getImageViewCanvas").mockReturnValue(canvas);
+        const create = rs.spyOn(URL, "createObjectURL").mockReturnValue("blob:test");
+        const revoke = rs.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+        const click = rs.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+        rs.useFakeTimers();
         const exportResult = store.exportImage(1);
         await Promise.resolve();
         expect(store.isExportingImage).toBe(true);
@@ -93,7 +93,7 @@ describe("AppStore image export lifecycle", () => {
         expect(create).toHaveBeenCalledTimes(1);
         expect(click).toHaveBeenCalledTimes(1);
         expect(revoke).not.toHaveBeenCalled();
-        jest.advanceTimersByTime(1000);
+        rs.advanceTimersByTime(1000);
         expect(revoke).toHaveBeenCalledWith("blob:test");
         expect(store.isExportingImage).toBe(false);
     });
@@ -145,7 +145,7 @@ describe("AppStore image export lifecycle", () => {
     });
 
     test("resets export state after a rendering failure", async () => {
-        jest.spyOn(imageView, "getImageViewCanvas").mockImplementation(() => {
+        rs.spyOn(imageView, "getImageViewCanvas").mockImplementation(() => {
             throw new Error("render failed");
         });
         await expect(store.exportImage(1)).rejects.toThrow("render failed");
@@ -167,8 +167,8 @@ describe("AppStore image export lifecycle", () => {
 
     test("runs SVG export through the same lifecycle", async () => {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        jest.spyOn(svgExport, "getImageViewSvg").mockReturnValue(svg);
-        const download = jest.spyOn(svgDownload, "downloadSvg").mockImplementation(() => {});
+        rs.spyOn(svgExport, "getImageViewSvg").mockReturnValue(svg);
+        const download = rs.spyOn(svgDownload, "downloadSvg").mockImplementation(() => {});
         await store.exportSvgImage(1);
         expect(download).toHaveBeenCalledWith(svg, "test.svg");
         expect(store.isExportingImage).toBe(false);
@@ -203,13 +203,13 @@ describe("AppStore image export lifecycle", () => {
 
     test("ignores overlapping exports without changing the pending request's resolution or state", async () => {
         let release!: () => void;
-        jest.mocked(store.waitForImageData).mockImplementation(
+        rs.mocked(store.waitForImageData).mockImplementation(
             () =>
                 new Promise(resolve => {
                     release = resolve;
                 })
         );
-        const render = jest.spyOn(svgExport, "getImageViewSvg").mockReturnValue(null);
+        const render = rs.spyOn(svgExport, "getImageViewSvg").mockReturnValue(null);
         const first = store.exportSvgImage(4);
         await store.exportImage(1);
         await store.exportPdfImage(2);
@@ -220,7 +220,7 @@ describe("AppStore image export lifecycle", () => {
         await first;
         expect(render).toHaveBeenCalledTimes(1);
         expect(store.isExportingImage).toBe(false);
-        jest.mocked(store.waitForImageData).mockResolvedValue();
+        rs.mocked(store.waitForImageData).mockResolvedValue();
         await store.exportSvgImage(1);
         expect(render).toHaveBeenCalledTimes(2);
     });

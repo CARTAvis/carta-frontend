@@ -96,13 +96,13 @@ export function buildCatalogSvg(frame: FrameStore, padding: Padding, pixelRatio:
         const catalog = AppStore.Instance.catalogStore.catalogGLData.get(fileId);
         const catalogWidgetStore = AppStore.Instance.catalogStore.getCatalogDisplayStore(fileId);
         const count = AppStore.Instance.catalogStore.catalogCounts.get(fileId) ?? 0;
-        const sourceFrame = AppStore.Instance.getFrame(AppStore.Instance.catalogStore.getFrameIdByCatalogId(fileId));
+        const sourceFrame = AppStore.Instance.catalogStore.frameOf(fileId);
         if (!catalog || !catalogWidgetStore?.isSourceSizeDefined || !count || !sourceFrame) {
             return;
         }
 
         const profile = AppStore.Instance.catalogStore.catalogProfileStores?.get(fileId);
-        const selectedIndices = profile?.selectedPointIndices.length ? new Set(profile.getSortedIndices(profile.selectedPointIndices)) : undefined;
+        const selectedIndices = profile?.selectedPointIndices.length ? new Set(profile.rows.getSortedIndices(profile.selectedPointIndices)) : undefined;
         if (catalogWidgetStore.isShowingSelectedData && !selectedIndices?.size) return;
         const transformPoint = createOverlayPointTransform(sourceFrame, frame, true);
         const resolveStyle = createCatalogStyleResolver(catalogWidgetStore, frame, pixelRatio, mappedArrays);

@@ -1,15 +1,17 @@
+import {rs} from "@rstest/core";
+
 import {VectorOverlayWebGLService} from "services";
 
 import {VectorOverlayStore} from "./VectorOverlayStore";
 
-jest.mock("services", () => ({
+rs.mock("services", () => ({
     TILE_SIZE: 256,
     VectorOverlayWebGLService: Object.defineProperty({}, "Instance", {configurable: true, get: () => ({gl: null})})
 }));
-jest.mock("utilities", () => ({equalIfBothFinite: jest.requireActual("utilities/math/math").equalIfBothFinite, createTextureFromArray: jest.fn()}));
+rs.mock("utilities", () => ({equalIfBothFinite: rs.requireActual("utilities/math/math").equalIfBothFinite, createTextureFromArray: rs.fn()}));
 
 test("retains only the valid vector vertices in sparse tile buffers", () => {
-    const service = jest.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: null} as never);
+    const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: null} as never);
     try {
         const store = new VectorOverlayStore({} as never);
         const values = new Float32Array([1, NaN, NaN, 4]);
@@ -28,7 +30,7 @@ test("retains only the valid vector vertices in sparse tile buffers", () => {
 });
 
 test("retains dense source planes and rebuilds interleaved export points on demand", () => {
-    const service = jest.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: null} as never);
+    const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: null} as never);
     try {
         const store = new VectorOverlayStore({} as never);
         const intensity = new Float32Array([1, 2, 3, 4]);

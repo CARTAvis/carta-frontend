@@ -56,6 +56,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
         gapY
     };
     const lastRow = getChannelMapCell(channelMapStore.channelArray.length - 1, channelMapLayout).row;
+    const shouldShowBeamForAllChannels = frame.shouldShowBeamForAllChannels;
 
     const onMouseEnter = () => {
         setImageToolbarVisible(true);
@@ -94,7 +95,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
 
     const overlayComponents = channelMapStore.channelArray.map((channel, index) => {
         const {column, row, left, top} = getChannelMapCell(index, channelMapLayout);
-        const isCornerOverlay = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
+        const isBottomLeftChannel = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
 
         return (
             channel < frame?.frameInfo.fileInfoExtended.depth && (

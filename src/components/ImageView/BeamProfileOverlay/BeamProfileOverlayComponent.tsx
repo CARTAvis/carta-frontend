@@ -50,7 +50,12 @@ export class BeamProfileOverlayComponent extends React.Component<BeamProfileOver
         const axisColor = beamSettings.type === BeamType.Solid ? Colors.WHITE : color;
         const type = beamSettings.type;
         const strokeWidth = beamSettings.width;
-        const geometry = getBeamGeometry(frame, {imageRatio: AppStore.Instance.imageRatio, devicePixelRatio, padding: this.props.padding, basePosition});
+        const beamProperties = frame.getBeamProperties({channel: frame === this.props.frame ? this.props.channel : undefined});
+        if (!beamProperties?.overlayBeamSettings.isVisible) {
+            return null;
+        }
+
+        const geometry = getBeamGeometry(frame, {imageRatio: AppStore.Instance.imageRatio, devicePixelRatio, padding: this.props.padding, basePosition}, beamProperties);
         return geometry ? {id, ...geometry, type, color, axisColor, strokeWidth} : null;
     };
 

@@ -1,4 +1,6 @@
-jest.mock("utilities", () => ({GL2: {}}));
+import {rs} from "@rstest/core";
+
+rs.mock("utilities", () => ({GL2: {}}));
 
 import {ControlMap} from "./ControlMap";
 

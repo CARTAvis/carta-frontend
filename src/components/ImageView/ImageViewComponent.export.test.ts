@@ -1,3 +1,5 @@
+import {rs} from "@rstest/core";
+
 import {AppStore} from "stores";
 
 import {getPanelCanvas} from "./ImageViewComponent";
@@ -27,10 +29,10 @@ describe("PNG panel export", () => {
         contour = addCanvas("contour-canvas");
         vector = addCanvas("vector-overlay-canvas");
         overlay = addCanvas("overlay-canvas");
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio: 2, channelMapStore: {isChannelMapEnabled: false}} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio: 2, channelMapStore: {isChannelMapEnabled: false}} as any);
     });
 
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => rs.restoreAllMocks());
 
     test.each([true, false])("composites color-blending layers with raster visibility %s", isRasterVisible => {
         if (!isRasterVisible) raster.remove();

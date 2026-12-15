@@ -15,9 +15,7 @@ import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Sha
 import {
     AnimationMode,
     BrowserMode,
-    CatalogOverlay,
     CatalogType,
-    CatalogUpdateMode,
     ConnectionStatus,
     DialogId,
     ImageType,
@@ -28,7 +26,8 @@ import {
     SystemType,
     TelemetryAction,
     VectorGraphicFormat,
-    WCSMatchingType
+    WCSMatchingType,
+    WorkspaceItemKind
 } from "enums";
 import * as Enums from "enums";
 import {
@@ -99,6 +98,7 @@ import {
     exportScreenshot,
     getColorForTheme,
     GetExportBackgroundColor,
+    getExportFileName,
     getPasteRegionOffset,
     GetRequiredTiles,
     mapToObject,
@@ -4144,7 +4144,7 @@ export class AppStore {
 
     private getExportFilename = (extension: ExportFormat): string => {
         const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-        return `${joinedNames}-image`.substring(0, 200) + `-${getTimestamp()}.${extension}`;
+        return `${getExportFileName(joinedNames, "image")}.${extension}`;
     };
 
     private canExportActiveImage = (): boolean => {

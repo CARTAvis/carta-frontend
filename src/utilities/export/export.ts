@@ -1,8 +1,8 @@
-import {Colors} from "@blueprintjs/core";
-import html2canvas from "html2canvas";
+import {Classes, Colors} from "@blueprintjs/core";
+import html2canvas from "html2canvas-pro";
 import moment from "moment";
 
-import {ExportBackgroundColor} from "enums";
+import {ExportBackgroundColor, WORKSPACE_DIALOGS} from "enums";
 
 /**
  * Returns the CSS colour behind an exported image. Auto follows the theme,
