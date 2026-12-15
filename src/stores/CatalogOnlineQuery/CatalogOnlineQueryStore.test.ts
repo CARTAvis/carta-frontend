@@ -7,7 +7,7 @@ import {CatalogApiService} from "services";
 import {CatalogOnlineQueryConfigStore} from "./CatalogOnlineQueryConfigStore";
 import {CatalogOnlineQueryStore} from "./CatalogOnlineQueryStore";
 
-rs.mock("services", () => ({CatalogApiService: {captureQuery: rs.fn(), Instance: {loadSimbadCatalog: rs.fn(), loadVizierCatalogs: rs.fn()}}}));
+rs.mock("services", () => ({CatalogApiService: {captureQuery: rs.fn(), showQueryError: rs.fn(), Instance: {loadSimbadCatalog: rs.fn(), loadVizierCatalogs: rs.fn()}}}));
 rs.mock("./CatalogOnlineQueryConfigStore", () => ({CatalogOnlineQueryConfigStore: {Instance: {catalogDB: "SIMBAD", selectedVizierSource: []}}}));
 
 describe("CatalogOnlineQueryStore source-driven loading", () => {
@@ -28,6 +28,18 @@ describe("CatalogOnlineQueryStore source-driven loading", () => {
 
         expect(CatalogApiService.Instance.loadSimbadCatalog).toHaveBeenCalledWith(source);
         expect(store.resultSize).toBe(3);
+        expect(store.isQuerying).toBe(false);
+    });
+
+    test("shows the error of a query that failed, and no result", async () => {
+        const error = new Error("Request to mirror simbad.example failed");
+        rs.mocked(CatalogApiService.Instance.loadSimbadCatalog).mockRejectedValue(error);
+        const store = new CatalogOnlineQueryStore();
+
+        await store.queryCatalogs();
+
+        expect(CatalogApiService.showQueryError).toHaveBeenCalledWith(error);
+        expect(store.resultSize).toBe(0);
         expect(store.isQuerying).toBe(false);
     });
 
