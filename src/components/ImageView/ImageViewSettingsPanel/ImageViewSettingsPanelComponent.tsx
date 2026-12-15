@@ -5,12 +5,39 @@ import {action, autorun, type IReactionDisposer, makeObservable, observable, rea
 import {observer} from "mobx-react";
 
 import {AutoColorPickerComponent, CoordinateComponent, CoordNumericInput, fontSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
-import {BeamOverlayMode, BeamType, CoordinateMode, HelpType, ImagePanelMode, ImageViewSettingsPanelTabs, InputType, LabelType, NumberFormatType, PreferenceKeys, RestFrameShiftMode, SystemType, VelocityConvention} from "enums";
+import {
+    BeamOverlayMode,
+    BeamType,
+    CoordinateMode,
+    DistanceUnit,
+    HelpType,
+    ImagePanelMode,
+    ImageViewSettingsPanelTabs,
+    InputType,
+    LabelType,
+    NumberFormatType,
+    OverlayCorner,
+    PreferenceKeys,
+    RestFrameShiftMode,
+    ScaleBarLengthMode,
+    type ScaleBarUnit,
+    SystemType,
+    VelocityConvention
+} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {ColorbarStore, type FrameStore} from "stores/Frame";
-import {NUMBER_FORMAT_LABEL, restFrameShiftValidationMessage, SWATCH_COLORS, toFixed} from "utilities";
+import {ANGULAR_SCALE_BAR_UNITS, formatScaleBarLabel, NUMBER_FORMAT_LABEL, PHYSICAL_SCALE_BAR_UNITS, restFrameShiftValidationMessage, SWATCH_COLORS, toFixed} from "utilities";
+
+import {getScaleBarGeometry} from "../ScaleBarOverlay/ScaleBarOverlayComponent";
 
 import "./ImageViewSettingsPanelComponent.scss";
+
+const CORNER_OPTIONS = [
+    {label: "Bottom right", value: OverlayCorner.BottomRight},
+    {label: "Bottom left", value: OverlayCorner.BottomLeft},
+    {label: "Top right", value: OverlayCorner.TopRight},
+    {label: "Top left", value: OverlayCorner.TopLeft}
+];
 
 @observer
 export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps> {
@@ -18,6 +45,140 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
     @observable panAndZoomCoord: CoordinateMode = CoordinateMode.World;
     @observable private restFrameShiftInputIntent: Intent = Intent.NONE;
     private readonly disposers: IReactionDisposer[] = [];
+
+    private renderScaleBarSettings(frame: FrameStore): React.JSX.Element {
+        const appStore = AppStore.Instance;
+        const settings = frame.overlayScaleBarSettings;
+        const isDisabled = !settings.isVisible;
+        const isFixed = settings.lengthMode === ScaleBarLengthMode.Fixed;
+        const geometry = getScaleBarGeometry(frame, 10);
+        let lengthHelperText: string | undefined;
+        if (settings.isDistanceMissing) {
+            lengthHelperText = "Set the distance to use a physical length.";
+        } else if (geometry && !geometry.isFitting) {
+            lengthHelperText = "The scale bar is longer than the panel at the current zoom, so it is hidden.";
+        } else if (geometry && !isFixed) {
+            lengthHelperText = `Now ${formatScaleBarLabel(geometry.length.length, geometry.length.unit)}.`;
+        }
+        const unitOptions = [...ANGULAR_SCALE_BAR_UNITS, ...PHYSICAL_SCALE_BAR_UNITS].map(unit => ({label: unit, value: unit}));
+
+        return (
+            <React.Fragment>
+                <FormGroup inline={true} label="Visible">
+                    <Switch checked={settings.isVisible} onChange={ev => settings.setVisible(ev.currentTarget.checked)} data-testid="image-view-settings-scale-bar-visible" />
+                </FormGroup>
+                {appStore.channelMapStore.isChannelMapEnabled && (
+                    <FormGroup inline={true} label="Placement" disabled={isDisabled}>
+                        <HTMLSelect
+                            disabled={isDisabled}
+                            options={[
+                                {label: "Bottom-left panel only", value: BeamOverlayMode.BottomLeft},
+                                {label: "All panels", value: BeamOverlayMode.AllPanels}
+                            ]}
+                            value={settings.channelMapMode}
+                            onChange={(event: React.ChangeEvent<HTMLSelectElement>) => settings.setChannelMapMode(event.currentTarget.value as BeamOverlayMode)}
+                        />
+                    </FormGroup>
+                )}
+                <FormGroup inline={true} label="Length" disabled={isDisabled} helperText={lengthHelperText}>
+                    <HTMLSelect
+                        disabled={isDisabled}
+                        options={[
+                            {label: "Automatic", value: ScaleBarLengthMode.Auto},
+                            {label: "Fixed", value: ScaleBarLengthMode.Fixed}
+                        ]}
+                        value={settings.lengthMode}
+                        onChange={(event: React.ChangeEvent<HTMLSelectElement>) => settings.setLengthMode(event.currentTarget.value as ScaleBarLengthMode)}
+                        data-testid="image-view-settings-scale-bar-length-mode"
+                    />
+                </FormGroup>
+                {isFixed && (
+                    <FormGroup inline={true} label="Fixed length" disabled={isDisabled}>
+                        <SafeNumericInput placeholder="Length" min={0} value={settings.length} disabled={isDisabled} onValueChange={(value: number) => settings.setLength(value)} data-testid="image-view-settings-scale-bar-length" />
+                    </FormGroup>
+                )}
+                <FormGroup inline={true} label="Unit" labelInfo={isFixed ? undefined : "(kind)"} disabled={isDisabled}>
+                    <HTMLSelect
+                        disabled={isDisabled}
+                        options={unitOptions}
+                        value={settings.unit}
+                        onChange={(event: React.ChangeEvent<HTMLSelectElement>) => settings.setUnit(event.currentTarget.value as ScaleBarUnit)}
+                        data-testid="image-view-settings-scale-bar-unit"
+                    />
+                </FormGroup>
+                {settings.isPhysicalUnit && (
+                    <FormGroup inline={true} label="Distance" disabled={isDisabled}>
+                        <div className="scale-bar-distance">
+                            <SafeNumericInput
+                                placeholder="Distance"
+                                min={0}
+                                value={settings.distance}
+                                disabled={isDisabled}
+                                onValueChange={(value: number) => settings.setDistance(value)}
+                                data-testid="image-view-settings-scale-bar-distance"
+                            />
+                            <HTMLSelect
+                                disabled={isDisabled}
+                                options={Object.values(DistanceUnit).map(unit => ({label: unit, value: unit}))}
+                                value={settings.distanceUnit}
+                                onChange={(event: React.ChangeEvent<HTMLSelectElement>) => settings.setDistanceUnit(event.currentTarget.value as DistanceUnit)}
+                            />
+                        </div>
+                    </FormGroup>
+                )}
+                <FormGroup inline={true} label="Label" disabled={isDisabled}>
+                    <Switch checked={settings.isLabelVisible} disabled={isDisabled} onChange={ev => settings.setLabelVisible(ev.currentTarget.checked)} />
+                </FormGroup>
+                <FormGroup inline={true} label="Custom label" disabled={isDisabled || !settings.isLabelVisible}>
+                    <InputGroup
+                        disabled={isDisabled || !settings.isLabelVisible}
+                        placeholder={geometry ? settings.getLabel({...geometry.length}) : "Length with its unit"}
+                        value={settings.customLabel}
+                        onChange={ev => settings.setCustomLabel(ev.currentTarget.value)}
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Corner" disabled={isDisabled}>
+                    <HTMLSelect disabled={isDisabled} options={CORNER_OPTIONS} value={settings.corner} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => settings.setCorner(event.currentTarget.value as OverlayCorner)} />
+                </FormGroup>
+                <FormGroup inline={true} label="Offset (X)" labelInfo="(px)" disabled={isDisabled}>
+                    <SafeNumericInput
+                        placeholder="Offset (X)"
+                        min={0}
+                        max={frame.renderWidth}
+                        value={settings.shiftX}
+                        stepSize={5}
+                        minorStepSize={1}
+                        majorStepSize={10}
+                        disabled={isDisabled}
+                        onValueChange={(value: number) => settings.setShiftX(value)}
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Offset (Y)" labelInfo="(px)" disabled={isDisabled}>
+                    <SafeNumericInput
+                        placeholder="Offset (Y)"
+                        min={0}
+                        max={frame.renderHeight}
+                        value={settings.shiftY}
+                        stepSize={5}
+                        minorStepSize={1}
+                        majorStepSize={10}
+                        disabled={isDisabled}
+                        onValueChange={(value: number) => settings.setShiftY(value)}
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Color" disabled={isDisabled}>
+                    <AutoColorPickerComponent color={settings.color} presetColors={SWATCH_COLORS} setColor={settings.setColor} disableAlpha={true} disabled={isDisabled} />
+                </FormGroup>
+                <FormGroup inline={true} label="Width" labelInfo="(px)" disabled={isDisabled}>
+                    <SafeNumericInput placeholder="Width" min={0.5} max={10} value={settings.width} stepSize={0.5} minorStepSize={0.1} majorStepSize={1} disabled={isDisabled} onValueChange={(value: number) => settings.setWidth(value)} />
+                </FormGroup>
+                <FormGroup inline={true} label="Font size" labelInfo="(px)" disabled={isDisabled}>
+                    <SafeNumericInput placeholder="Font size" min={6} max={40} value={settings.fontSize} stepSize={1} disabled={isDisabled} onValueChange={(value: number) => settings.setFontSize(value)} />
+                </FormGroup>
+                <p className={Classes.TEXT_MUTED}>The length uses the pixel scale at the reference pixel of the image.</p>
+            </React.Fragment>
+        );
+    }
 
     @action private setSelectedTab = (tab: TabId) => {
         this.selectedTab = tab;
@@ -750,6 +911,14 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     <FormGroup inline={true} label="Width" labelInfo="(px)">
                         <SafeNumericInput placeholder="Width" min={0.5} max={10} value={beamSettings.width} stepSize={0.5} minorStepSize={0.1} majorStepSize={1} onValueChange={(value: number) => beamSettings.setWidth(value)} />
                     </FormGroup>
+                    <FormGroup inline={true} label="Corner">
+                        <HTMLSelect
+                            options={CORNER_OPTIONS}
+                            value={beamSettings.corner}
+                            onChange={(event: React.ChangeEvent<HTMLSelectElement>) => beamSettings.setCorner(event.currentTarget.value as OverlayCorner)}
+                            data-testid="image-view-settings-beam-corner"
+                        />
+                    </FormGroup>
                     <FormGroup inline={true} label="Position (X)" labelInfo="(px)">
                         <SafeNumericInput
                             placeholder="Position (X)"
@@ -774,6 +943,23 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                             onValueChange={(value: number) => beamSettings.setShiftY(value)}
                         />
                     </FormGroup>
+                </div>
+            ) : null;
+
+        const scaleBar = overlaySettings.scaleBar;
+        const scaleBarFrame = scaleBar.selectedFrame;
+        const scaleBarSettings = scaleBar.settingsForDisplay;
+        const scaleBarPanel =
+            scaleBar.isSelectedFrameValid && scaleBarSettings && scaleBarFrame ? (
+                <div className="panel-container">
+                    <FormGroup inline={true} label="Image">
+                        <HTMLSelect options={appStore.frameNames} value={scaleBar.selectedFileId} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => scaleBar.setSelectedFrame(parseInt(event.currentTarget.value))} />
+                    </FormGroup>
+                    {scaleBarFrame.hasScaleBarSupport ? (
+                        this.renderScaleBarSettings(scaleBarFrame)
+                    ) : (
+                        <p className={Classes.TEXT_MUTED}>A scale bar needs an image with celestial coordinates on both displayed axes. This image has none, or it is a position-velocity, UV or swapped-axes image.</p>
+                    )}
                 </div>
             ) : null;
 
@@ -876,6 +1062,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     <Tab id={ImageViewSettingsPanelTabs.LABELS} title={ImageViewSettingsPanelTabs.LABELS} panel={<ScrollShadow>{labelsPanel}</ScrollShadow>} />
                     <Tab id={ImageViewSettingsPanelTabs.COLORBAR} title={ImageViewSettingsPanelTabs.COLORBAR} panel={<ScrollShadow>{colorbarPanel}</ScrollShadow>} />
                     <Tab id={ImageViewSettingsPanelTabs.BEAM} title={ImageViewSettingsPanelTabs.BEAM} panel={<ScrollShadow>{beamPanel}</ScrollShadow>} disabled={appStore.frameNum <= 0} />
+                    <Tab id={ImageViewSettingsPanelTabs.SCALE_BAR} title={ImageViewSettingsPanelTabs.SCALE_BAR} panel={<ScrollShadow>{scaleBarPanel}</ScrollShadow>} disabled={appStore.frameNum <= 0} />
                     <Tab id={ImageViewSettingsPanelTabs.CONVERSION} title={ImageViewSettingsPanelTabs.CONVERSION} panel={<ScrollShadow>{spectralPanel}</ScrollShadow>} disabled={!isPVImage} />
                 </Tabs>
             </div>

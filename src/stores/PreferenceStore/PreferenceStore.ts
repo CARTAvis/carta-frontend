@@ -11,6 +11,7 @@ import {
     FileFilterMode,
     FrameScaling,
     ImagePanelMode,
+    OverlayCorner,
     PasteOffsetUnit,
     PreferenceKeys,
     RestFrameShiftMode,
@@ -103,6 +104,11 @@ const DEFAULTS = {
         beamColor: "auto-gray",
         beamType: BeamType.Open,
         beamWidth: 1,
+        scaleBarVisible: false,
+        scaleBarColor: "auto-gray",
+        scaleBarWidth: 2,
+        scaleBarFontSize: 12,
+        scaleBarCorner: OverlayCorner.BottomRight,
         cursorInfoVisible: CursorInfoVisibility.ActiveImage
     },
     LAYOUT: {
@@ -491,6 +497,26 @@ export class PreferenceStore {
 
     @computed get beamWidth(): number {
         return this.preferences.get(PreferenceKeys.WCS_OVERLAY_BEAM_WIDTH) ?? DEFAULTS.WCS_OVERLAY.beamWidth;
+    }
+
+    @computed get isScaleBarVisible(): boolean {
+        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_VISIBLE) ?? DEFAULTS.WCS_OVERLAY.scaleBarVisible;
+    }
+
+    @computed get scaleBarColor(): string {
+        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_COLOR) ?? DEFAULTS.WCS_OVERLAY.scaleBarColor;
+    }
+
+    @computed get scaleBarWidth(): number {
+        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_WIDTH) ?? DEFAULTS.WCS_OVERLAY.scaleBarWidth;
+    }
+
+    @computed get scaleBarFontSize(): number {
+        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE) ?? DEFAULTS.WCS_OVERLAY.scaleBarFontSize;
+    }
+
+    @computed get scaleBarCorner(): OverlayCorner {
+        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER) ?? DEFAULTS.WCS_OVERLAY.scaleBarCorner;
     }
 
     @computed get cursorInfoVisible(): string {
@@ -898,6 +924,11 @@ export class PreferenceStore {
             PreferenceKeys.WCS_OVERLAY_BEAM_TYPE,
             PreferenceKeys.WCS_OVERLAY_BEAM_VISIBLE,
             PreferenceKeys.WCS_OVERLAY_BEAM_WIDTH,
+            PreferenceKeys.WCS_OVERLAY_SCALE_BAR_VISIBLE,
+            PreferenceKeys.WCS_OVERLAY_SCALE_BAR_COLOR,
+            PreferenceKeys.WCS_OVERLAY_SCALE_BAR_WIDTH,
+            PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE,
+            PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER,
             PreferenceKeys.WCS_OVERLAY_WCS_TYPE,
             PreferenceKeys.WCS_OVERLAY_CURSOR_INFO
         ]);

@@ -4,6 +4,7 @@ export * from "./ContourStore/ContourConfigStore";
 export * from "./ContourStore/ContourStore";
 export * from "./FrameStore";
 export * from "./OverlayBeamStore/OverlayBeamStore";
+export * from "./OverlayScaleBarStore/OverlayScaleBarStore";
 export * from "./Region/RegionSetStore";
 export * from "./Region/RegionStore";
 export * from "./RenderConfigStore/RenderConfigStore";

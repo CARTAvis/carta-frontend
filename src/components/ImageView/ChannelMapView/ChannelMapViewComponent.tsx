@@ -13,6 +13,7 @@ import {CursorOverlayComponent} from "../CursorOverlay/CursorOverlayComponent";
 import {OverlayComponent} from "../Overlay/OverlayComponent";
 import {RasterViewComponent} from "../RasterView/RasterViewComponent";
 import {RegionViewComponent} from "../RegionView/RegionViewComponent";
+import {ScaleBarOverlayComponent} from "../ScaleBarOverlay/ScaleBarOverlayComponent";
 import {ToolbarComponent} from "../Toolbar/ToolbarComponent";
 
 import {ChannelMapLabelComponent} from "./ChannelMapLabelComponent";
@@ -89,6 +90,8 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
         const left = outerPadding.left + (innerRenderWidth + gapX) * column;
         const top = outerPadding.top + (innerRenderHeight + gapY) * row;
         const isBottomLeftChannel = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
+        const isBeamShown = shouldShowBeamForAllChannels || frame.overlayBeamSettings.channelMapMode === BeamOverlayMode.AllPanels || isBottomLeftChannel;
+        const isScaleBarShown = frame.overlayScaleBarSettings.channelMapMode === BeamOverlayMode.AllPanels || isBottomLeftChannel;
 
         return (
             channel < frame?.frameInfo.fileInfoExtended.depth && (
@@ -126,10 +129,10 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
                         onClickToCenter={cursorInfo => onClickToCenter(frame, cursorInfo)}
                         dragPanningEnabled={appStore.preferenceStore.isDragPanning}
                         docked={props.isDocked}
+                        overlays={{padding: 10, isBeamShown, isScaleBarShown, channel}}
                     />
-                    {(shouldShowBeamForAllChannels || frame.overlayBeamSettings.channelMapMode === BeamOverlayMode.AllPanels || isBottomLeftChannel) && (
-                        <BeamProfileOverlayComponent frame={frame} channel={channel} top={top} left={left} docked={props.isDocked} padding={10} />
-                    )}
+                    {isBeamShown && <BeamProfileOverlayComponent frame={frame} channel={channel} top={top} left={left} docked={props.isDocked} padding={10} />}
+                    {isScaleBarShown && <ScaleBarOverlayComponent frame={frame} top={top} left={left} docked={props.isDocked} padding={10} />}
                 </div>
             )
         );

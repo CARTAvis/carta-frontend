@@ -15,6 +15,10 @@ import {type FrameStore, type RegionStore} from "stores/Frame";
 import {add2D, average2D, getRectFromPoints, length2D, pointDistanceSquared, type Rect2D, subtract2D, transformPoint} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
+import {getBeamPlotProps} from "../BeamProfileOverlay/BeamProfileOverlayComponent";
+import {getCornerPlacement, isPointInBox, type ScreenBox} from "../overlayPlacement";
+import {getScaleBarLayout} from "../ScaleBarOverlay/ScaleBarOverlayComponent";
+
 import {CompassAnnotation, RulerAnnotation} from "./CompassAndRulerAnnotationComponent";
 import {CursorRegionComponent} from "./CursorRegionComponent";
 import {LineSegmentRegionComponent} from "./LineSegmentRegionComponent";
@@ -34,6 +38,17 @@ export interface RegionViewComponentProps {
     left: number;
     top: number;
     onClickToCenter: (cursorInfo: CursorInfo) => void;
+    /** The beam and scale bar drawn in this panel, which can be dragged. Undefined if none can be dragged. */
+    overlays?: DraggableOverlays;
+}
+
+export interface DraggableOverlays {
+    /** The space between the overlays and the edges of the panel, in pixels. */
+    padding: number;
+    isBeamShown: boolean;
+    isScaleBarShown: boolean;
+    /** The channel of the beam in this panel. */
+    channel?: number;
 }
 
 const LINE_HEIGHT = 15;
@@ -47,6 +62,19 @@ interface RegionSelectionBox {
     end: Point2D;
 }
 
+/** The distance from an overlay within which a press starts a drag, in screen pixels. */
+const OVERLAY_HIT_MARGIN = 3;
+
+type OverlayTarget = "beam" | "scaleBar";
+
+interface OverlayDragState {
+    target: OverlayTarget;
+    /** The pointer position at the press, in client coordinates. */
+    start: Point2D;
+    startBox: ScreenBox;
+    hasMoved: boolean;
+}
+
 interface MiddleClickPanState {
     dragNode: Konva.Node;
     start: Point2D;
@@ -58,6 +86,8 @@ type SuppressedClickButton = number | "all";
 @observer
 export class RegionViewComponent extends React.Component<RegionViewComponentProps> {
     @observable creatingRegion: RegionStore | null = null;
+    @observable private overlayDrag: OverlayDragState | null = null;
+    @observable private isPointerOverOverlay = false;
     @observable currentCursorPos: Point2D = {x: 0, y: 0};
     @observable private regionSelectionBox: RegionSelectionBox | null = null;
     @observable private frame: FrameStore;
@@ -149,6 +179,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
     }
 
     componentWillUnmount() {
+        this.removeOverlayDragListeners();
         this.restoreRegionSelectionDragNode();
         this.restoreMiddleClickPan();
         this.disposers.forEach(disposer => disposer());
@@ -451,6 +482,10 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
     };
 
     handleDragStart = (konvaEvent: Konva.KonvaEventObject<DragEvent>) => {
+        if (this.overlayDrag) {
+            konvaEvent.target.stopDrag();
+            return;
+        }
         if (this.regionSelectionBox) {
             return;
         }
@@ -474,7 +509,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
     };
 
     handleDragMove = (konvaEvent: Konva.KonvaEventObject<DragEvent>) => {
-        if (this.regionSelectionBox) {
+        if (this.regionSelectionBox || this.overlayDrag) {
             return;
         }
 
@@ -758,6 +793,89 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         return false;
     };
 
+    /** Returns whether the pointer is on a region or an annotation, which have ids. */
+    private isOnRegion = (konvaEvent: Konva.KonvaEventObject<MouseEvent>): boolean => {
+        return !!konvaEvent.target?.id?.();
+    };
+
+    /** Returns the beam or scale bar at a point of the canvas, with its box. The scale bar is on top. */
+    private getOverlayAt = (point: Point2D): {target: OverlayTarget; box: ScreenBox} | undefined => {
+        const overlays = this.props.overlays;
+        if (!overlays || !this.frame) {
+            return undefined;
+        }
+        if (overlays.isScaleBarShown) {
+            const box = getScaleBarLayout(this.frame, overlays.padding)?.box;
+            if (box && isPointInBox(point, box, OVERLAY_HIT_MARGIN)) {
+                return {target: "scaleBar", box};
+            }
+        }
+        if (overlays.isBeamShown) {
+            const box = getBeamPlotProps(this.frame, overlays.padding, overlays.channel)?.box;
+            if (box && isPointInBox(point, box, OVERLAY_HIT_MARGIN)) {
+                return {target: "beam", box};
+            }
+        }
+        return undefined;
+    };
+
+    /** Starts to drag the beam or the scale bar if a left press without Shift is on one of them. */
+    @action private startOverlayDrag = (konvaEvent: Konva.KonvaEventObject<MouseEvent>): boolean => {
+        const mouseEvent = konvaEvent.evt;
+        if (mouseEvent.button !== 0 || mouseEvent.shiftKey || this.isOnRegion(konvaEvent)) {
+            return false;
+        }
+        // The overlays are fixed on the screen, so use the position on the canvas, not on the moved stage
+        const overlay = this.getOverlayAt({x: mouseEvent.offsetX, y: mouseEvent.offsetY});
+        if (!overlay) {
+            return false;
+        }
+        this.overlayDrag = {target: overlay.target, start: {x: mouseEvent.clientX, y: mouseEvent.clientY}, startBox: overlay.box, hasMoved: false};
+        // Listen on the window, so that the drag ends when the button is released outside the panel
+        window.addEventListener("mousemove", this.handleOverlayDragMove);
+        window.addEventListener("mouseup", this.handleOverlayDragEnd);
+        return true;
+    };
+
+    @action private handleOverlayDragMove = (mouseEvent: MouseEvent) => {
+        const drag = this.overlayDrag;
+        const overlays = this.props.overlays;
+        if (!drag || !overlays || !this.frame) {
+            return;
+        }
+        const shift = {x: mouseEvent.clientX - drag.start.x, y: mouseEvent.clientY - drag.start.y};
+        if (!drag.hasMoved && shift.x * shift.x + shift.y * shift.y < POINTER_DRAG_THRESHOLD * POINTER_DRAG_THRESHOLD) {
+            return;
+        }
+        drag.hasMoved = true;
+        const box = {...drag.startBox, left: drag.startBox.left + shift.x, top: drag.startBox.top + shift.y};
+        const panel = {width: this.frame.renderWidth, height: this.frame.renderHeight};
+        // The beam pads its corner by the padding times the device pixel ratio
+        const padding = drag.target === "beam" ? overlays.padding * devicePixelRatio : overlays.padding;
+        const placement = getCornerPlacement(box, panel, padding);
+        const settings = drag.target === "beam" ? this.frame.overlayBeamSettings : this.frame.overlayScaleBarSettings;
+        settings.setCorner(placement.corner);
+        settings.setShiftX(placement.shiftX);
+        settings.setShiftY(placement.shiftY);
+    };
+
+    @action private handleOverlayDragEnd = (mouseEvent: MouseEvent) => {
+        this.removeOverlayDragListeners();
+        // The button can be released away from the last move
+        this.handleOverlayDragMove(mouseEvent);
+        // A drag that ends on the stage is followed by a click, which should not center the image or select a region
+        const container = this.stageRef.current?.container();
+        if (this.overlayDrag?.hasMoved && container?.contains(mouseEvent.target as Node)) {
+            this.suppressNextClick(0);
+        }
+        this.overlayDrag = null;
+    };
+
+    private removeOverlayDragListeners = () => {
+        window.removeEventListener("mousemove", this.handleOverlayDragMove);
+        window.removeEventListener("mouseup", this.handleOverlayDragEnd);
+    };
+
     @action private handleStageMouseDown = (konvaEvent: Konva.KonvaEventObject<MouseEvent>) => {
         // The suppression flag is only valid for the click that immediately follows a box selection, so a new gesture always invalidates it.
         this.shouldSuppressNextRegionClickSelection = false;
@@ -780,6 +898,10 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                     started: false
                 };
             }
+            return;
+        }
+
+        if (this.startOverlayDrag(konvaEvent)) {
             return;
         }
 
@@ -910,6 +1032,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                     break;
             }
         } else {
+            this.isPointerOverOverlay = !mouseEvent.shiftKey && !this.isOnRegion(konvaEvent) && !!this.getOverlayAt({x: mouseEvent.offsetX, y: mouseEvent.offsetY});
             if (!AppStore.Instance.isCursorFrozen) {
                 this.updateCursorPos(mouseEvent.offsetX, mouseEvent.offsetY);
                 if (this.frame !== AppStore.Instance.hoveredFrame) {
@@ -1019,7 +1142,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             cursor = "not-allowed";
         } else if (regionSet.mode === RegionMode.CREATING) {
             cursor = "crosshair";
-        } else if (regionSet.focusedRegion && regionSet.focusedRegion.isEditing) {
+        } else if ((regionSet.focusedRegion && regionSet.focusedRegion.isEditing) || this.overlayDrag || this.isPointerOverOverlay) {
             cursor = "move";
         } else if (regionSet.focusedRegion === regionSet.regions[0] || !regionSet.focusedRegion) {
             cursor = "default";
@@ -1039,7 +1162,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                     onDblClick={this.handleStageDoubleClick}
                     onMouseDown={this.handleStageMouseDown}
                     onMouseUp={this.handleStageMouseUp}
-                    draggable={regionSet.mode !== RegionMode.CREATING && this.props.dragPanningEnabled && !this.regionSelectionBox}
+                    draggable={regionSet.mode !== RegionMode.CREATING && this.props.dragPanningEnabled && !this.regionSelectionBox && !this.overlayDrag}
                     onDragStart={this.handleDragStart}
                     onDragMove={this.handleDragMove}
                     onDragEnd={this.handleDragEnd}

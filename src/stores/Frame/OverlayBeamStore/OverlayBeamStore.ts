@@ -1,6 +1,6 @@
 import {action, makeObservable, observable} from "mobx";
 
-import {BeamOverlayMode, type BeamType} from "enums";
+import {BeamOverlayMode, type BeamType, OverlayCorner} from "enums";
 import {PreferenceStore} from "stores";
 
 export class OverlayBeamStore {
@@ -8,6 +8,8 @@ export class OverlayBeamStore {
     @observable color: string;
     @observable type: BeamType;
     @observable width: number;
+    @observable corner: OverlayCorner = OverlayCorner.BottomLeft;
+    /** The shift from the corner toward the center of the panel, in screen pixels. */
     @observable shiftX: number = 0;
     @observable shiftY: number = 0;
     @observable channelMapMode: BeamOverlayMode = BeamOverlayMode.BottomLeft;
@@ -35,6 +37,10 @@ export class OverlayBeamStore {
 
     @action setWidth = (width: number) => {
         this.width = width;
+    };
+
+    @action setCorner = (corner: OverlayCorner) => {
+        this.corner = corner;
     };
 
     @action setShiftX = (shift: number) => {
