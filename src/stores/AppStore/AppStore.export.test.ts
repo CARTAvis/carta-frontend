@@ -1,10 +1,11 @@
 import {rs} from "@rstest/core";
-import {observable, runInAction} from "mobx";
+import {observable, reaction, runInAction} from "mobx";
 
 import * as imageView from "components/ImageView/ImageViewComponent";
 import {AppToaster} from "components/Shared";
 import {ImageType} from "enums/imageView";
 import {AppStore} from "stores";
+import {VectorOverlayStore} from "stores/Frame";
 import * as svgExport from "utilities/export/imageViewSvgExport";
 import * as svgDownload from "utilities/export/svgExport";
 
@@ -132,6 +133,69 @@ describe("AppStore image export lifecycle", () => {
         } finally {
             store.imageViewConfigStore.removeFrame(store.activeFrame!.id);
         }
+    });
+
+    describe("with a vector overlay that is still streaming", () => {
+        let source: {vectorOverlayConfig: object; contourConfig: object; vectorOverlayStore: VectorOverlayStore; contourProgress: number};
+        const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(new Float32Array([1, 2, 3, 4]).buffer)};
+        beforeEach(() => {
+            rs.mocked(store.waitForImageData).mockRestore();
+            // The wait watches the progress, so use MobX's own reaction here.
+            rs.mocked(reaction).mockImplementation(rs.requireActual<{reaction: typeof reaction}>("mobx").reaction);
+            rs.useFakeTimers();
+            source = {
+                vectorOverlayConfig: {isEnabled: true, isVisible: true},
+                contourConfig: {isEnabled: false, isVisible: false},
+                vectorOverlayStore: new VectorOverlayStore({} as never),
+                contourProgress: -1
+            };
+            source.vectorOverlayStore.setData([tile], [tile], 0.5);
+            rs.spyOn(store as any, "spatialGroup").mockReturnValue([source]);
+            store.imageViewConfigStore.addFrame(store.activeFrame!);
+        });
+        afterEach(() => {
+            store.imageViewConfigStore.removeFrame(store.activeFrame!.id);
+            rs.mocked(reaction).mockImplementation(rs.fn(() => rs.fn()) as never);
+        });
+
+        test("waits for the overlay to complete", async () => {
+            const ready = rs.fn();
+            const pending = store.waitForImageData().then(ready);
+            await rs.advanceTimersByTimeAsync(2000);
+            expect(ready).not.toHaveBeenCalled();
+            source.vectorOverlayStore.addData([tile], [tile], 1);
+            await rs.advanceTimersByTimeAsync(2000);
+            await pending;
+            expect(ready).toHaveBeenCalledOnce();
+        });
+
+        test("keeps waiting while more of the overlay arrives", async () => {
+            const ready = rs.fn();
+            const pending = store.waitForImageData().then(ready);
+            for (const progress of [0.6, 0.7, 0.8]) {
+                await rs.advanceTimersByTimeAsync(20000);
+                source.vectorOverlayStore.addData([tile], [tile], progress);
+            }
+            await rs.advanceTimersByTimeAsync(20000);
+            expect(ready).not.toHaveBeenCalled();
+            source.vectorOverlayStore.addData([tile], [tile], 1);
+            await rs.advanceTimersByTimeAsync(2000);
+            await pending;
+            expect(ready).toHaveBeenCalledOnce();
+        });
+
+        test("fails the export when the rest of the overlay never arrives", async () => {
+            rs.spyOn(svgExport, "getImageViewSvg").mockReturnValue(null);
+            const result = store.exportSvgImage(2).catch((error: Error) => error);
+            await rs.advanceTimersByTimeAsync(31000);
+            const error = await result;
+            expect(error).toBeInstanceOf(Error);
+            expect((error as Error).message).toMatch(/no image data arrived for 30 s/);
+            expect(svgExport.getImageViewSvg).not.toHaveBeenCalled();
+            expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({intent: "danger", message: expect.stringMatching(/^Failed to export the image as SVG: no image data arrived/)}));
+            expect(store.isExportingImage).toBe(false);
+            expect(store.imageRatio).toBe(1);
+        });
     });
 
     test.each(["canvas", "blob"])("reports a missing PNG %s and restores screen resolution", async missing => {

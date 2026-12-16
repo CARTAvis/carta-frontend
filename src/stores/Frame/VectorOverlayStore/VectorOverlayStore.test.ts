@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import {reaction} from "mobx";
 
 import {VectorOverlayWebGLService} from "services";
 
@@ -55,4 +56,26 @@ test("a dense intensity-only tile keeps at most two floats per pixel", () => {
     const bytes = (tile.vertexData?.byteLength ?? 0) + (tile.sourceIntensityData?.byteLength ?? 0) + (tile.sourceAngleData?.byteLength ?? 0);
     expect(bytes).toBeLessThanOrEqual(2 * values.byteLength);
     expect(store.getExportVertexData(tile)).toEqual(new Float32Array([0, 0, 1, 0, 1, 0, 2, 0, 0, 1, 3, 0, 1, 1, 4, 0]));
+});
+
+test("tells observers when a streamed overlay completes", async () => {
+    const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: null} as never);
+    try {
+        const store = new VectorOverlayStore({} as never);
+        expect(store.isComplete).toBe(false);
+        const values = new Float32Array([1, 2, 3, 4]);
+        const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
+        store.setData([tile], [tile], 0.5);
+        const completed = rs.fn();
+        const dispose = reaction(() => store.isComplete, completed);
+        try {
+            store.addData([tile], [tile], 1);
+            expect(completed).toHaveBeenCalledWith(true, false, expect.anything());
+            expect(store.isComplete).toBe(true);
+        } finally {
+            dispose();
+        }
+    } finally {
+        service.mockRestore();
+    }
 });

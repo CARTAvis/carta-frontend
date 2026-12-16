@@ -137,6 +137,8 @@ interface ChannelUpdate {
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const EXPORT_IMAGE_DELAY = 500;
+/** How long an export waits for image data that stops arriving, such as when the backend fails or stops partway. */
+const EXPORT_DATA_STALL_TIMEOUT = 30000;
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -4237,26 +4239,63 @@ export class AppStore {
         });
     }
 
+    /** The contour and vector overlay sources that the visible images draw. Matched overlays can come from frames on another page. */
+    private get exportOverlaySources(): {contours: FrameStore[]; vectors: FrameStore[]} {
+        const contours: FrameStore[] = [];
+        const vectors: FrameStore[] = [];
+        this.imageViewConfigStore.visibleImages.forEach(image => {
+            const blend = image?.type === ImageType.COLOR_BLENDING ? image.store : undefined;
+            const frame = image?.type === ImageType.COLOR_BLENDING ? image.store?.baseFrame : image?.store;
+            if (!frame) return;
+            if (blend?.isContourVisible !== false) contours.push(...(this.contourFrames.get(frame) ?? []));
+            if (blend?.isVectorOverlayVisible !== false) vectors.push(...(this.vectorOverlayFrames.get(frame) ?? []));
+        });
+        return {contours, vectors};
+    }
+
     private isExportDataReady = () => {
         if (this.tileService.remainingTiles > 0) return false;
         if (this.channelMapStore.isChannelMapEnabled) return true;
+        const {contours, vectors} = this.exportOverlaySources;
+        return !contours.some(source => source.contourProgress >= 0 && source.contourProgress < 1) && !vectors.some(source => !source.vectorOverlayStore.isComplete);
+    };
 
-        // Matched overlays can come from frames on another page.
-        return this.imageViewConfigStore.visibleImages.every(image => {
-            const blend = image?.type === ImageType.COLOR_BLENDING ? image.store : undefined;
-            const frame = image?.type === ImageType.COLOR_BLENDING ? image.store?.baseFrame : image?.store;
-            if (!frame) return true;
-            if (blend?.isContourVisible !== false && this.contourFrames.get(frame)?.some(source => source.contourProgress >= 0 && source.contourProgress < 1)) return false;
-            if (blend?.isVectorOverlayVisible !== false && this.vectorOverlayFrames.get(frame)?.some(source => !source.vectorOverlayStore.isComplete)) return false;
-            return true;
+    /** Changes whenever more image data arrives for the export. */
+    private exportDataProgress = (): string => {
+        const {contours, vectors} = this.exportOverlaySources;
+        return [this.tileService.remainingTiles, ...contours.map(source => source.contourProgress), ...vectors.map(source => source.vectorOverlayStore.progress)].join();
+    };
+
+    /** Waits until the export data is ready. Rejects when no more data arrives for EXPORT_DATA_STALL_TIMEOUT. */
+    private waitForExportData = async () => {
+        const ready = when(this.isExportDataReady);
+        // A stall cancels the wait, which rejects it; the stall error is the one to report.
+        ready.catch(() => {});
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let rejectStall: (error: Error) => void = () => {};
+        const stalled = new Promise<never>((_, reject) => {
+            rejectStall = reject;
         });
+        const restartTimer = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => rejectStall(new Error(`no image data arrived for ${EXPORT_DATA_STALL_TIMEOUT / 1000} s. The contours, vector overlay or tiles may not have loaded.`)), EXPORT_DATA_STALL_TIMEOUT);
+        };
+        restartTimer();
+        const disposeProgress = reaction(this.exportDataProgress, restartTimer);
+        try {
+            await Promise.race([ready, stalled]);
+        } finally {
+            clearTimeout(timer);
+            disposeProgress();
+            ready.cancel();
+        }
     };
 
     waitForImageData = async () => {
         // Allow pending commands to request data, then wait for the last canvas redraw.
         await this.delay(500);
         do {
-            await when(this.isExportDataReady);
+            await this.waitForExportData();
             this.setIsCanvasUpdated(false);
             this.setCanvasUpdated();
             await when(() => this.isCanvasUpdated);

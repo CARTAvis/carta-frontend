@@ -26,7 +26,8 @@ function getVectorTileOffset(mip: number, tileX: number, tileY: number) {
 }
 
 export class VectorOverlayStore {
-    @observable progress: number;
+    // Initialized, so that the field exists for makeObservable: the export waits on isComplete.
+    @observable progress: number = -1;
     @observable tiles: VectorOverlayTile[] = [];
     @observable intensityMin: number | undefined = undefined;
     @observable intensityMax: number | undefined = undefined;
