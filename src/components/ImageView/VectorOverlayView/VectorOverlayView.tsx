@@ -178,8 +178,8 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
 
         this.gl.uniform1i(shaderUniforms.DataTexture, 0);
         this.gl.uniform1f(shaderUniforms.CanvasSpaceLineWidth, appStore.pixelRatio * frame.vectorOverlayConfig.thickness);
-        const baseScale = baseFrame.spatialTransform?.scale ?? 1.0;
-        this.gl.uniform1f(shaderUniforms.FeatherWidth, appStore.pixelRatio / baseScale);
+        // A whole-pixel sampling interval keeps subpixel coverage stable as an axis-aligned vector crosses device pixels.
+        this.gl.uniform1f(shaderUniforms.FeatherWidth, Math.max(1, Math.round(appStore.pixelRatio)));
         if (isFinite(frame.vectorOverlayConfig.rotationOffset)) {
             this.gl.uniform1f(shaderUniforms.RotationOffset, (frame.vectorOverlayConfig.rotationOffset * Math.PI) / 180.0);
         } else {
@@ -218,7 +218,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
         } else {
             const color = frame.vectorOverlayConfig.color;
             if (color) {
-                this.gl.uniform4f(shaderUniforms.LineColor, color.r / 255.0, color.g / 255.0, color.b / 255.0, color.a || 1.0);
+                this.gl.uniform4f(shaderUniforms.LineColor, color.r / 255.0, color.g / 255.0, color.b / 255.0, color.a ?? 1.0);
             } else {
                 this.gl.uniform4f(shaderUniforms.LineColor, 1, 1, 1, 1);
             }
