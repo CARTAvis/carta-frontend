@@ -162,13 +162,6 @@ const CANVAS_BASELINES: Record<string, CanvasTextBaseline> = {
 };
 
 /**
- * Moves each text to the alphabetic baseline, at the place where the canvas
- * draws it. A browser places an SVG baseline such as `text-before-edge` from
- * the font ascent, and a canvas places `top` from the em box: for 15 px
- * sans-serif they differ by 2 px. svg2pdf supports only the alphabetic
- * baseline exactly, so the PDF gains from this too.
- */
-/**
  * Keeps the spaces of each text as the canvas draws them. AST splits a title at each "%",
  * so a piece can start with a space, which SVG drops by default. Chrome reads `xml:space`
  * only on the text element itself, not from an ancestor. svg2pdf reads it too.
@@ -177,6 +170,13 @@ export function preserveSvgTextSpaces(root: SVGElement): void {
     root.querySelectorAll("text").forEach(text => text.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:space", "preserve"));
 }
 
+/**
+ * Moves each text to the alphabetic baseline, at the place where the canvas
+ * draws it. A browser places an SVG baseline such as `text-before-edge` from
+ * the font ascent, and a canvas places `top` from the em box: for 15 px
+ * sans-serif they differ by 2 px. svg2pdf supports only the alphabetic
+ * baseline exactly, so the PDF gains from this too.
+ */
 export function alignSvgTextBaselines(root: SVGElement): void {
     const context = document.createElement("canvas").getContext("2d");
     if (!context) return;
