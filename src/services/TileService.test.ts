@@ -337,7 +337,7 @@ describe("TileService channel map request queue", () => {
         expect(service.backendService.setChannels).toHaveBeenCalledTimes(1);
         expect(GetChannelMapState(service)).toBeUndefined();
         expect(service.fileStateMap.get(1)).toMatchObject({isSelectionPending: true});
-});
+    });
 
     test("streams both requested channels and reuses evicted texture slots", () => {
         const service = CreateService();
