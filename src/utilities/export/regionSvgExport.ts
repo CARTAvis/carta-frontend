@@ -1,3 +1,4 @@
+import {Colors} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {Text} from "konva/lib/shapes/Text";
@@ -14,6 +15,11 @@ import {getTextAnnotationProps} from "utilities/region/textAnnotation";
 
 import {createSvgElement, createSvgText, placeTextOnKonvaBaseline, SVG_NS, svgGroupFromLayer} from "./svgExport";
 import {createCircleMarker, createCrossMarker, createDiamondMarker, createRectMarker} from "./svgMarkerPrimitives";
+
+/** The opacity of the region layer while the region set is locked, as RegionViewComponent draws it. */
+const LOCKED_REGION_SET_OPACITY = 0.7;
+/** The color of a polygon that intersects itself, as LineSegmentRegionComponent draws it. */
+const INVALID_POLYGON_COLOR = Colors.ROSE4;
 
 const SPATIAL_APPROXIMATION_REGION_TYPES = new Set<CARTA.RegionType>([
     CARTA.RegionType.LINE,
@@ -173,7 +179,9 @@ function renderPolygonRegion(points: Point2D[], region: RegionStore, isClosed: b
     const pointsStr = points.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ");
     return createSvgElement(isClosed ? "polygon" : "polyline", {
         points: pointsStr,
-        ...getStrokeAttrs(region, pixelRatio)
+        ...getStrokeAttrs(region, pixelRatio),
+        // The screen warns of a polygon that intersects itself with another color.
+        ...(region.isSimplePolygon === false ? {stroke: INVALID_POLYGON_COLOR} : {})
     });
 }
 
@@ -512,6 +520,10 @@ export function renderRegionsToSvg(regions: RegionStore[], frameView: FrameView,
 
     if (offsetX !== 0 || offsetY !== 0) {
         group.setAttribute("transform", `translate(${offsetX},${offsetY})`);
+    }
+    // The screen fades the whole region layer while the region set is locked.
+    if (options.frame?.regionSet?.isLocked) {
+        group.setAttribute("opacity", `${LOCKED_REGION_SET_OPACITY}`);
     }
 
     for (const region of regions) {

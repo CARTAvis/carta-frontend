@@ -1,3 +1,4 @@
+import {Colors} from "@blueprintjs/core";
 import {rs} from "@rstest/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
@@ -130,6 +131,40 @@ describe("renderRegionsToSvg", () => {
         const group = renderRegionsToSvg([point, text, vector] as any, FRAME_VIEW, 1000, 1000, 0, 0);
         expect(group.children).toHaveLength(3);
         [...group.children].forEach(element => expect(element).toHaveAttribute("opacity", String(opacity)));
+    });
+
+    it.each([
+        [true, "0.7"],
+        [false, null]
+    ])("fades all regions as the screen does when the region set is locked: %s", (isLocked, opacity) => {
+        const line = {
+            ...baseRegion(CARTA.RegionType.LINE, [
+                {x: 10, y: 10},
+                {x: 60, y: 60}
+            ]),
+            visualOpacity: 1,
+            getRegionApproximation: () => [
+                {x: 10, y: 10},
+                {x: 60, y: 60}
+            ]
+        };
+        const group = renderRegionsToSvg([line] as any, FRAME_VIEW, 1000, 1000, 0, 0, {pixelRatio: 1, frame: {regionSet: {isLocked}} as any});
+        expect(group.getAttribute("opacity")).toBe(opacity);
+        expect(group.children).toHaveLength(1);
+    });
+
+    it.each([
+        [true, "#00ffff"],
+        [false, Colors.ROSE4]
+    ])("draws a polygon in the warning color of the screen when it intersects itself: simple %s", (isSimplePolygon, stroke) => {
+        const points = [
+            {x: 10, y: 10},
+            {x: 60, y: 60},
+            {x: 60, y: 10},
+            {x: 10, y: 60}
+        ];
+        const polygon = {...baseRegion(CARTA.RegionType.POLYGON, points), visualOpacity: 1, isSimplePolygon, getRegionApproximation: () => points};
+        expect(renderRegion(polygon).querySelector("polygon")).toHaveAttribute("stroke", stroke);
     });
 
     it("skips hidden matched-frame geometry and text while preserving visible regions", () => {
