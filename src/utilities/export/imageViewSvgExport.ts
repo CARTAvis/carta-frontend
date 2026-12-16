@@ -172,7 +172,7 @@ function buildContoursSvg(frame: FrameStore, padding: Padding, pixelRatio: numbe
                       }
                     : undefined;
             const contourSvg = renderContoursToSvg(
-                contourStore.exportChunks,
+                contourStore.getExportChunks(),
                 getContourStrokeColor(contourFrame, level, minLevel, maxLevel),
                 lineWidth,
                 getContourDashLength(frame, contourFrame, contourFrame.contourConfig.dashMode, level, pixelRatio),

@@ -34,11 +34,14 @@ export class VectorOverlayStore {
 
     private readonly gl: WebGL2RenderingContext | null;
     private readonly frame: FrameStore;
+    /** Whether an export can read the vertices back from the float textures, so that they need no copy on the CPU. */
+    private readonly canReadTextures: boolean;
 
     constructor(frame: FrameStore) {
         makeObservable(this);
         this.gl = VectorOverlayWebGLService.Instance.gl;
         this.frame = frame;
+        this.canReadTextures = Boolean(this.gl?.getExtension("EXT_color_buffer_float"));
     }
 
     @computed get isComplete() {
@@ -47,6 +50,7 @@ export class VectorOverlayStore {
 
     getExportVertexData = (tile: VectorOverlayTile): Float32Array => {
         if (tile.vertexData) return tile.vertexData;
+        if (!tile.sourceIntensityData && tile.texture) return this.readTextureVertexData(tile.texture, tile.numVertices);
         const {sourceIntensityData, sourceAngleData, sourceWidth, sourceHeight, sourceMip = 1, sourceX = 0, sourceY = 0} = tile;
         if (!sourceIntensityData || !sourceAngleData || sourceWidth === undefined || sourceHeight === undefined) return new Float32Array();
 
@@ -68,6 +72,30 @@ export class VectorOverlayStore {
         }
         return vertexData;
     };
+
+    /** Reads the interleaved vertices of a tile back from its texture, laid out as createTextureFromArray lays them out. */
+    private readTextureVertexData(texture: WebGLTexture, numVertices: number): Float32Array {
+        const gl = this.gl;
+        if (!gl || !numVertices) return new Float32Array();
+        const width = Math.ceil(Math.sqrt(numVertices));
+        const height = Math.ceil(numVertices / width);
+        const vertexData = new Float32Array(width * height * 4);
+        const previousFramebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+        const framebuffer = gl.createFramebuffer();
+        try {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+                console.warn("Could not read the vector overlay back from the GPU for the export.");
+                return new Float32Array();
+            }
+            gl.readPixels(0, 0, width, height, gl.RGBA, gl.FLOAT, vertexData);
+        } finally {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, previousFramebuffer);
+            gl.deleteFramebuffer(framebuffer);
+        }
+        return vertexData.subarray(0, numVertices * 4);
+    }
 
     @action clearData = () => {
         if (this.gl && this.tiles) {
@@ -166,11 +194,16 @@ export class VectorOverlayStore {
             // Resize vertex data before creating a texture
             if (numVertices * 4 < vertexData.length) vertexData = vertexData.slice(0, numVertices * 4);
             const texture = this.gl ? createTextureFromArray(this.gl, vertexData, WebGLRenderingContext.TEXTURE0, 4) : null;
-            // Dense tiles cost half as much to retain as the interleaved export vertices.
-            const isRetainingSource = numVertices * 4 > intensityData.length + angleData.length;
             if (!this.tiles) {
                 this.tiles = [];
             }
+            // An export reads the vertices back from the texture. Without that, keep a copy here.
+            if (texture && this.canReadTextures) {
+                this.tiles.push({texture, numVertices});
+                continue;
+            }
+            // Dense tiles cost half as much to retain as the interleaved export vertices.
+            const isRetainingSource = numVertices * 4 > intensityData.length + angleData.length;
             this.tiles.push({
                 texture,
                 numVertices,

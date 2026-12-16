@@ -86,7 +86,7 @@ describe("getPanelSvg", () => {
                 thickness: 2,
                 dashMode: ContourDashMode.Dashed
             },
-            contourStores: new Map([[1, {exportChunks: [{vertices: new Float32Array([10, 10, 20, 20]), indexOffsets: new Int32Array([0])}]}]]),
+            contourStores: new Map([[1, {getExportChunks: () => [{vertices: new Float32Array([10, 10, 20, 20]), indexOffsets: new Int32Array([0])}]}]]),
             vectorOverlayConfig: {
                 isVisible: true,
                 thickness: 2,
@@ -437,8 +437,8 @@ describe("getPanelSvg", () => {
             ...frame,
             getControlMap,
             contourStores: new Map([
-                [1, {exportChunks: [chunk]}],
-                [2, {exportChunks: [chunk]}]
+                [1, {getExportChunks: () => [chunk]}],
+                [2, {getExportChunks: () => [chunk]}]
             ])
         };
         mockAppStore.contourFrames.set(frame, [sourceFrame]);
