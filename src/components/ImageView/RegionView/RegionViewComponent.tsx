@@ -1113,6 +1113,8 @@ export class RegionComponents extends React.Component<RegionComponentsProps> {
 
         if (!AppStore.Instance.fileBrowserStore.isLoadingDialogOpen && regions?.length) {
             const regionSet = this.props.frame?.regionSet;
+            // An export draws no control points, as the SVG and PDF do not.
+            const isExporting = AppStore.Instance.isExportingImage;
             return regions.map(r => {
                 const isFocused = r === regionSet.focusedRegion;
                 const commonProps = {
@@ -1122,7 +1124,7 @@ export class RegionComponents extends React.Component<RegionComponentsProps> {
                     layerHeight: this.props.height,
                     stageRef: this.props.stageRef,
                     stageScale: this.props.stageScale,
-                    selected: regionSet.selectedRegionIds.has(r.regionId),
+                    selected: !isExporting && regionSet.selectedRegionIds.has(r.regionId),
                     isFocused,
                     onSelect: this.handleSelect,
                     onDoubleClick: this.handleRegionDoubleClicked

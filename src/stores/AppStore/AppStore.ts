@@ -8,10 +8,27 @@ import Long from "long";
 import {action, autorun, computed, flow, makeObservable, observable, ObservableMap, reaction, runInAction, when} from "mobx";
 import * as Path from "path-browserify";
 import * as Semver from "semver";
+import tinycolor from "tinycolor2";
 
 import {getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
-import {AnimationMode, BrowserMode, CatalogType, ConnectionStatus, DialogId, ImageType, ImageViewLayer, PreferenceKeys, RegionId as RegionIdType, SpectralType, SystemType, TelemetryAction, WCSMatchingType, WorkspaceItemKind} from "enums";
+import {
+    AnimationMode,
+    BrowserMode,
+    CatalogType,
+    ConnectionStatus,
+    DialogId,
+    ImageType,
+    ImageViewLayer,
+    PreferenceKeys,
+    RegionId as RegionIdType,
+    SpectralType,
+    SystemType,
+    TelemetryAction,
+    VectorGraphicFormat,
+    WCSMatchingType,
+    WorkspaceItemKind
+} from "enums";
 import * as Enums from "enums";
 import {
     CARTA_INFO,
@@ -80,6 +97,7 @@ import {
     Distinct,
     exportScreenshot,
     getColorForTheme,
+    GetExportBackgroundColor,
     getExportFileName,
     getPasteRegionOffset,
     GetRequiredTiles,
@@ -92,12 +110,15 @@ import {
     scriptingMapToObject
 } from "utilities";
 import * as Utils from "utilities";
+import {downloadBlob, downloadSvg} from "utilities/export/svgExport";
 
 import GitCommit from "../../static/gitInfo";
 
 interface FrameOption extends OptionProps {
     hasZAxis: boolean;
 }
+
+type ExportFormat = "png" | VectorGraphicFormat;
 
 interface ViewUpdate {
     tiles: TileCoordinate[];
@@ -116,6 +137,8 @@ interface ChannelUpdate {
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const EXPORT_IMAGE_DELAY = 500;
+/** How long an export waits for image data that stops arriving, such as when the backend fails or stops partway. */
+const EXPORT_DATA_STALL_TIMEOUT = 30000;
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -4121,40 +4144,69 @@ export class AppStore {
         this.shouldMatchMoment = !this.shouldMatchMoment;
     };
 
-    exportImage = (imageRatio: number) => {
-        if (this.activeFrame) {
-            const index = this.imageViewConfigStore.visibleFrames.indexOf(this.activeFrame);
-            if (index === -1) {
-                return;
-            }
+    private getExportFilename = (extension: ExportFormat): string => {
+        const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
+        return `${getExportFileName(joinedNames, "image")}.${extension}`;
+    };
 
-            this.setIsExportingImage(true);
+    private canExportActiveImage = (): boolean => {
+        return Boolean(this.activeFrame && this.imageViewConfigStore.visibleFrames.includes(this.activeFrame));
+    };
+
+    private runImageExport = async (imageRatio: number, formatName: string, exportFrame: (frame: FrameStore, backgroundColor: string) => void | Promise<void>): Promise<void> => {
+        if (this.isExportingImage || !this.canExportActiveImage()) return;
+        this.setIsExportingImage(true);
+        try {
             this.setImageRatio(imageRatio);
-            this.waitForImageData().then(() => {
-                const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
-                if (this.activeFrame) {
-                    const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
-                    if (composedCanvas) {
-                        composedCanvas.toBlob(blob => {
-                            if (blob) {
-                                const link = document.createElement("a") as HTMLAnchorElement;
-                                const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-                                link.download = `${getExportFileName(joinedNames, "image")}.png`;
-                                link.href = URL.createObjectURL(blob);
-                                link.dispatchEvent(new MouseEvent("click"));
-                            }
-                        }, "image/png");
-                    }
-                }
-                this.setIsExportingImage(false);
-            });
+            await this.waitForImageData();
+            if (this.activeFrame) await exportFrame(this.activeFrame, GetExportBackgroundColor(this.preferenceStore.exportBackgroundColor, this.isDarkTheme, tinycolor(this.preferenceStore.nanColorHex).getAlpha() === 0));
+        } catch (error) {
+            // Tell the user, and still reject for the scripting interface.
+            AppToaster.show(ErrorToast(`Failed to export the image as ${formatName}: ${error instanceof Error ? error.message : error}`));
+            throw error;
+        } finally {
+            this.setIsExportingImage(false);
+            // Return the view to the screen resolution. The layers reset the ratio
+            // only when they redraw, and nothing may redraw after a long encode.
+            this.resetImageRatio();
         }
     };
 
+    exportImage = (imageRatio: number) =>
+        this.runImageExport(imageRatio, "PNG", async (frame, backgroundColor) => {
+            const canvas = getImageViewCanvas(backgroundColor);
+            if (!canvas) throw new Error("Could not create the PNG canvas.");
+            const filename = this.getExportFilename("png");
+            const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/png"));
+            if (!blob) throw new Error("Could not encode the PNG. Try a lower resolution.");
+            downloadBlob(blob, filename);
+        });
+
+    private exportVectorImage = (imageRatio: number, format: VectorGraphicFormat) =>
+        this.runImageExport(imageRatio, format === VectorGraphicFormat.SVG ? "SVG" : "PDF", async (_frame, backgroundColor) => {
+            const {getImageViewSvg} = await import("utilities/export/imageViewSvgExport");
+            const svgDoc = getImageViewSvg(backgroundColor, format === VectorGraphicFormat.PDF);
+            if (!svgDoc) return;
+            const filename = this.getExportFilename(format);
+            if (format === VectorGraphicFormat.SVG) downloadSvg(svgDoc, filename);
+            else {
+                const {downloadPdf} = await import("utilities/export/pdfExport");
+                await downloadPdf(svgDoc, filename);
+            }
+        });
+
+    exportSvgImage = (imageRatio: number = 1) => this.exportVectorImage(imageRatio, VectorGraphicFormat.SVG);
+
+    exportPdfImage = (imageRatio: number = 1) => this.exportVectorImage(imageRatio, VectorGraphicFormat.PDF);
+
     updateLayerPixelRatio = layerRef => {
-        const canvas = layerRef?.current?.getCanvas();
+        const layer = layerRef?.current;
+        const canvas = layer?.getCanvas();
         if (canvas && canvas.pixelRatio !== this.pixelRatio) {
+            // Resizing the canvas clears it. Redraw the layer, as its shapes may
+            // not change, such as when an export returns to the screen resolution.
             canvas.setPixelRatio(this.pixelRatio);
+            layer.batchDraw();
         }
     };
 
@@ -4173,7 +4225,7 @@ export class AppStore {
 
     getImageDataUrl = (backgroundColor: string) => {
         if (this.activeFrame) {
-            const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
+            const composedCanvas = getImageViewCanvas(backgroundColor);
             if (composedCanvas) {
                 return composedCanvas.toDataURL();
             }
@@ -4187,35 +4239,67 @@ export class AppStore {
         });
     }
 
-    // Waits for image data to be ready. This consists of three steps:
-    // 1. Wait 500 ms to allow other commands that may request new data to execute
-    // 2. Use a MobX "when" to wait until no tiles or contours are required
-    // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
-    waitForImageData = async () => {
-        await this.delay(500);
-        return new Promise<void>(resolve => {
-            when(
-                () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        if (frame.contourProgress >= 0 && frame.contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
-                },
-                () => {
-                    this.setIsCanvasUpdated(false);
-                    this.setCanvasUpdated();
-                    when(
-                        () => this.isCanvasUpdated,
-                        async () => resolve()
-                    );
-                }
-            );
+    /** The contour and vector overlay sources that the visible images draw. Matched overlays can come from frames on another page. */
+    private get exportOverlaySources(): {contours: FrameStore[]; vectors: FrameStore[]} {
+        const contours: FrameStore[] = [];
+        const vectors: FrameStore[] = [];
+        this.imageViewConfigStore.visibleImages.forEach(image => {
+            const blend = image?.type === ImageType.COLOR_BLENDING ? image.store : undefined;
+            const frame = image?.type === ImageType.COLOR_BLENDING ? image.store?.baseFrame : image?.store;
+            if (!frame) return;
+            if (blend?.isContourVisible !== false) contours.push(...(this.contourFrames.get(frame) ?? []));
+            if (blend?.isVectorOverlayVisible !== false) vectors.push(...(this.vectorOverlayFrames.get(frame) ?? []));
         });
+        return {contours, vectors};
+    }
+
+    private isExportDataReady = () => {
+        if (this.tileService.remainingTiles > 0) return false;
+        if (this.channelMapStore.isChannelMapEnabled) return true;
+        const {contours, vectors} = this.exportOverlaySources;
+        return !contours.some(source => source.contourProgress >= 0 && source.contourProgress < 1) && !vectors.some(source => !source.vectorOverlayStore.isComplete);
+    };
+
+    /** Changes whenever more image data arrives for the export. */
+    private exportDataProgress = (): string => {
+        const {contours, vectors} = this.exportOverlaySources;
+        return [this.tileService.remainingTiles, ...contours.map(source => source.contourProgress), ...vectors.map(source => source.vectorOverlayStore.progress)].join();
+    };
+
+    /** Waits until the export data is ready. Rejects when no more data arrives for EXPORT_DATA_STALL_TIMEOUT. */
+    private waitForExportData = async () => {
+        const ready = when(this.isExportDataReady);
+        // A stall cancels the wait, which rejects it; the stall error is the one to report.
+        ready.catch(() => {});
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let rejectStall: (error: Error) => void = () => {};
+        const stalled = new Promise<never>((_, reject) => {
+            rejectStall = reject;
+        });
+        const restartTimer = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => rejectStall(new Error(`no image data arrived for ${EXPORT_DATA_STALL_TIMEOUT / 1000} s. The contours, vector overlay or tiles may not have loaded.`)), EXPORT_DATA_STALL_TIMEOUT);
+        };
+        restartTimer();
+        const disposeProgress = reaction(this.exportDataProgress, restartTimer);
+        try {
+            await Promise.race([ready, stalled]);
+        } finally {
+            clearTimeout(timer);
+            disposeProgress();
+            ready.cancel();
+        }
+    };
+
+    waitForImageData = async () => {
+        // Allow pending commands to request data, then wait for the last canvas redraw.
+        await this.delay(500);
+        do {
+            await this.waitForExportData();
+            this.setIsCanvasUpdated(false);
+            this.setCanvasUpdated();
+            await when(() => this.isCanvasUpdated);
+        } while (!this.isExportDataReady());
     };
 
     setCanvasUpdated = () => {

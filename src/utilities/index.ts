@@ -10,6 +10,7 @@ export * from "./catalog/coordinateFormat";
 export * from "./catalog/radius";
 export * from "./catalog/types";
 export * from "./CatalogApiProcessed/CatalogApiProcessed";
+export * from "./channelMap/channelMap";
 export * from "./color/color";
 export * from "./color/constants";
 export * from "./cosmology/cosmology";

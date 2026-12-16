@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import tinycolor from "tinycolor2";
 
-import {FrameScaling, ImagePanelMode, PasteOffsetUnit, PreferenceKeys, RestFrameShiftMode, VelocityConvention} from "enums";
+import {ExportBackgroundColor, FrameScaling, ImagePanelMode, PasteOffsetUnit, PreferenceKeys, RestFrameShiftMode, VelocityConvention} from "enums";
 // Import from the modules, not from "utilities". Its color module imports the stores, which import this module.
 import {COLOR_MAPS_ALL, SUPPORTED_AUTO_COLORS_REGEX} from "utilities/color/constants";
 import {isSupportedFrameScaling} from "utilities/scaling/scaling";
@@ -84,6 +84,7 @@ export const SESSION_PREFERENCES: Partial<Record<PreferenceKeys, SessionPreferen
     [PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_ASINH]: {label: "Render: alpha of asinh scaling", valueOf: p => p.getScalingParameter(FrameScaling.ASINH)},
     [PreferenceKeys.RENDER_CONFIG_SCALING_GAMMA]: {label: "Render: gamma", valueOf: p => p.getScalingParameter(FrameScaling.GAMMA)},
     [PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX]: {label: "Render: NaN color", valueOf: p => p.nanColorHex, isValid: isColor},
+    [PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR]: {label: "Render: export background", valueOf: p => p.exportBackgroundColor, isValid: isOneOf(Object.values(ExportBackgroundColor))},
     [PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST]: {label: "Render: smoothed bias and contrast", valueOf: p => p.shouldUseSmoothedBiasContrast},
 
     [PreferenceKeys.CONTOUR_CONFIG_GENERATOR_TYPE]: {label: "Contour: generator type", valueOf: p => p.contourGeneratorType},

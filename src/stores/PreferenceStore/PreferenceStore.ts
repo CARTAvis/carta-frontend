@@ -9,6 +9,7 @@ import {
     ColorMap,
     ContourGeneratorType,
     CursorInfoVisibility,
+    ExportBackgroundColor,
     FileFilteringType,
     FileFilterMode,
     FrameScaling,
@@ -18,6 +19,7 @@ import {
     RestFrameShiftMode,
     SpectralType,
     TelemetryMode,
+    VectorGraphicFormat,
     VelocityConvention,
     WCSMatchingType
 } from "enums";
@@ -72,7 +74,9 @@ const DEFAULTS = {
         colormapHexStart: "#000000",
         percentile: 99.9,
         nanColorHex: "#137CBD",
-        useSmoothedBiasContrast: true
+        useSmoothedBiasContrast: true,
+        backgroundColor: ExportBackgroundColor.AUTO,
+        vectorGraphicFormat: VectorGraphicFormat.PDF
     },
     CONTOUR_CONFIG: {
         contourGeneratorType: ContourGeneratorType.StartStepMultiplier,
@@ -219,7 +223,12 @@ export class PreferenceStore {
         if (!values || typeof values !== "object" || Array.isArray(values)) {
             return {rejectedKeys};
         }
-        for (const [key, saved] of Object.entries(values)) {
+        // A workspace saved before the export background existed made a transparent export with a transparent image background.
+        const savedValues: Record<string, unknown> = {...values};
+        if (!(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR in savedValues) && savedValues[PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND] === true) {
+            savedValues[PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR] = ExportBackgroundColor.TRANSPARENT;
+        }
+        for (const [key, saved] of Object.entries(savedValues)) {
             const preference = SESSION_PREFERENCES[key as PreferenceKeys];
             const value = this.sessionValueOf(key as PreferenceKeys, saved);
             if (!preference || value === undefined) {
@@ -349,6 +358,19 @@ export class PreferenceStore {
 
     @computed get hasTransparentImageBackground(): boolean {
         return this.valueInEffect(PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND) ?? DEFAULTS.GLOBAL.transparentImageBackground;
+    }
+
+    @computed get exportBackgroundColor(): ExportBackgroundColor {
+        const backgroundColor = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR);
+        if (Object.values(ExportBackgroundColor).includes(backgroundColor)) {
+            return backgroundColor;
+        }
+        return this.hasTransparentImageBackground ? ExportBackgroundColor.TRANSPARENT : DEFAULTS.RENDER_CONFIG.backgroundColor;
+    }
+
+    @computed get vectorGraphicFormat(): VectorGraphicFormat {
+        const format = this.preferences.get(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT);
+        return Object.values(VectorGraphicFormat).includes(format) ? format : DEFAULTS.RENDER_CONFIG.vectorGraphicFormat;
     }
 
     @computed get isCodeSnippetsEnabled(): boolean {
@@ -952,7 +974,9 @@ export class PreferenceStore {
             PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_SINH,
             PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_ASINH,
             PreferenceKeys.RENDER_CONFIG_SCALING_GAMMA,
-            PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST
+            PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST,
+            PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR,
+            PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT
         ]);
     };
 

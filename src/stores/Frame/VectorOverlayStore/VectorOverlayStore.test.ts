@@ -1,0 +1,157 @@
+import {rs} from "@rstest/core";
+import {reaction} from "mobx";
+
+import {VectorOverlayWebGLService} from "services";
+import {createTextureFromArray} from "utilities";
+
+import {VectorOverlayStore} from "./VectorOverlayStore";
+
+rs.mock("services", () => ({
+    TILE_SIZE: 256,
+    VectorOverlayWebGLService: Object.defineProperty({}, "Instance", {configurable: true, get: () => ({gl: null})})
+}));
+rs.mock("utilities", () => ({equalIfBothFinite: rs.requireActual("utilities/math/math").equalIfBothFinite, createTextureFromArray: rs.fn()}));
+
+test("retains only the valid vector vertices in sparse tile buffers", () => {
+    const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: null} as never);
+    try {
+        const store = new VectorOverlayStore({} as never);
+        const values = new Float32Array([1, NaN, NaN, 4]);
+        const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
+        store.addData([tile], [], 1);
+        expect(store.tiles).toHaveLength(1);
+        expect(store.tiles[0].numVertices).toBe(2);
+        expect(store.tiles[0].vertexData).toEqual(new Float32Array([0, 0, 1, 0, 1, 1, 4, 0]));
+        expect(store.tiles[0].vertexData!.buffer.byteLength).toBe(2 * 4 * Float32Array.BYTES_PER_ELEMENT);
+        expect(store.getExportVertexData(store.tiles[0])).toBe(store.tiles[0].vertexData);
+        expect(store.intensityMin).toBe(1);
+        expect(store.intensityMax).toBe(4);
+    } finally {
+        service.mockRestore();
+    }
+});
+
+test("retains dense source planes and rebuilds interleaved export points on demand", () => {
+    const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: null} as never);
+    try {
+        const store = new VectorOverlayStore({} as never);
+        const intensity = new Float32Array([1, 2, 3, 4]);
+        const angle = new Float32Array([5, 6, 7, 8]);
+        const tile = {width: 2, height: 2, x: 1, y: 2, mip: 3, imageData: new Uint8Array(intensity.buffer)};
+        const angleTile = {...tile, imageData: new Uint8Array(angle.buffer)};
+        store.addData([tile], [angleTile], 1);
+
+        expect(store.tiles[0].vertexData).toBeUndefined();
+        expect(store.tiles[0].sourceIntensityData).toEqual(intensity);
+        expect(store.getExportVertexData(store.tiles[0])).toEqual(new Float32Array([769, 1537, 1, 5, 772, 1537, 2, 6, 769, 1540, 3, 7, 772, 1540, 4, 8]));
+    } finally {
+        service.mockRestore();
+    }
+});
+
+test("a dense intensity-only tile keeps at most two floats per pixel", () => {
+    const store = new VectorOverlayStore({} as never);
+    const values = new Float32Array([1, 2, 3, 4]);
+    store.addData([{width: 2, height: 2, imageData: new Uint8Array(values.buffer)}], [], 1);
+    const tile = store.tiles[0];
+    const bytes = (tile.vertexData?.byteLength ?? 0) + (tile.sourceIntensityData?.byteLength ?? 0) + (tile.sourceAngleData?.byteLength ?? 0);
+    expect(bytes).toBeLessThanOrEqual(2 * values.byteLength);
+    expect(store.getExportVertexData(tile)).toEqual(new Float32Array([0, 0, 1, 0, 1, 0, 2, 0, 0, 1, 3, 0, 1, 1, 4, 0]));
+});
+
+test("tells observers when a streamed overlay completes", async () => {
+    const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: null} as never);
+    try {
+        const store = new VectorOverlayStore({} as never);
+        expect(store.isComplete).toBe(false);
+        const values = new Float32Array([1, 2, 3, 4]);
+        const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
+        store.setData([tile], [tile], 0.5);
+        const completed = rs.fn();
+        const dispose = reaction(() => store.isComplete, completed);
+        try {
+            store.addData([tile], [tile], 1);
+            expect(completed).toHaveBeenCalledWith(true, false, expect.anything());
+            expect(store.isComplete).toBe(true);
+        } finally {
+            dispose();
+        }
+    } finally {
+        service.mockRestore();
+    }
+});
+
+describe("with float textures that can be read back", () => {
+    // jsdom has no WebGL. addData names the texture unit through it.
+    beforeAll(() => {
+        (globalThis as any).WebGLRenderingContext ??= {TEXTURE0: 33984};
+    });
+    const textures = new Map<object, Float32Array>();
+    function fakeGl(canReadFloat: boolean) {
+        let attached: object | undefined;
+        return {
+            FRAMEBUFFER: 1,
+            FRAMEBUFFER_BINDING: 2,
+            FRAMEBUFFER_COMPLETE: 3,
+            COLOR_ATTACHMENT0: 4,
+            TEXTURE_2D: 5,
+            RGBA: 6,
+            FLOAT: 7,
+            getExtension: rs.fn((name: string) => (canReadFloat && name === "EXT_color_buffer_float" ? {} : null)),
+            getParameter: rs.fn(() => null),
+            createFramebuffer: rs.fn(() => ({})),
+            deleteFramebuffer: rs.fn(),
+            bindFramebuffer: rs.fn(),
+            framebufferTexture2D: rs.fn((_target: number, _attachment: number, _textarget: number, texture: object) => {
+                attached = texture;
+            }),
+            checkFramebufferStatus: rs.fn(() => 3),
+            readPixels: rs.fn((_x: number, _y: number, width: number, height: number, _format: number, _type: number, destination: Float32Array) => destination.set(textures.get(attached!)!.subarray(0, width * height * 4))),
+            deleteTexture: rs.fn()
+        };
+    }
+    beforeEach(() => {
+        textures.clear();
+        // As createTextureFromArray, pad the vertices to a square texture.
+        rs.mocked(createTextureFromArray).mockImplementation((_gl, data) => {
+            const width = Math.ceil(Math.sqrt(data.length / 4));
+            const padded = new Float32Array(width * Math.ceil(data.length / 4 / width) * 4);
+            padded.set(data);
+            // A class instance, as a WebGLTexture is, so that MobX keeps it as it is.
+            const texture = new (class FakeTexture {})();
+            textures.set(texture, padded);
+            return texture;
+        });
+    });
+
+    test("keeps the vertices only on the GPU, and reads them back for an export", () => {
+        const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: fakeGl(true)} as never);
+        try {
+            const store = new VectorOverlayStore({} as never);
+            const intensity = new Float32Array([1, 2, 3, NaN, 5, 6]);
+            const angle = new Float32Array([7, 8, 9, 10, 11, 12]);
+            const tile = {width: 3, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(intensity.buffer)};
+            store.addData([tile], [{...tile, imageData: new Uint8Array(angle.buffer)}], 1);
+
+            const [stored] = store.tiles;
+            expect([stored.vertexData, stored.sourceIntensityData, stored.sourceAngleData]).toEqual([undefined, undefined, undefined]);
+            expect(Array.from(store.getExportVertexData(stored))).toEqual([0, 0, 1, 7, 1, 0, 2, 8, 2, 0, 3, 9, 1, 1, 5, 11, 2, 1, 6, 12]);
+        } finally {
+            service.mockRestore();
+        }
+    });
+
+    test("keeps the vertices on the CPU when float textures cannot be read", () => {
+        const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: fakeGl(false)} as never);
+        try {
+            const store = new VectorOverlayStore({} as never);
+            const values = new Float32Array([1, NaN, NaN, 4]);
+            const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
+            store.addData([tile], [], 1);
+            expect(store.tiles[0].vertexData).toEqual(new Float32Array([0, 0, 1, 0, 1, 1, 4, 0]));
+            expect(store.getExportVertexData(store.tiles[0])).toBe(store.tiles[0].vertexData);
+        } finally {
+            service.mockRestore();
+        }
+    });
+});
