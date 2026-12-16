@@ -20,6 +20,8 @@ import {
     RegionListComponent,
     RenderConfigComponent,
     RenderConfigSettingsPanelComponent,
+    SequentialProfilerComponent,
+    SequentialProfilerSettingsPanelComponent,
     SpatialProfilerComponent,
     SpatialProfilerSettingsPanelComponent,
     SpectralLineQueryComponent,
@@ -101,6 +103,7 @@ const CreateWidgetMap = () =>
             StokesAnalysisComponent.WidgetConfig.type,
             {config: StokesAnalysisComponent.WidgetConfig, settingsConfig: StokesAnalysisSettingsPanelComponent.WidgetConfig, component: StokesAnalysisComponent, createStore: () => new StokesAnalysisWidgetStore()}
         ],
+        [SequentialProfilerComponent.WidgetConfig.type, {config: SequentialProfilerComponent.WidgetConfig, settingsConfig: SequentialProfilerSettingsPanelComponent.WidgetConfig, component: SequentialProfilerComponent}],
         [CatalogOverlayComponent.WidgetConfig.type, {config: CatalogOverlayComponent.WidgetConfig, settingsConfig: CatalogOverlayPlotSettingsPanelComponent.WidgetConfig, component: CatalogOverlayComponent}],
         [CatalogPlotComponent.WidgetConfig.type, {config: CatalogPlotComponent.WidgetConfig, component: CatalogPlotComponent}],
         [SpectralLineQueryComponent.WidgetConfig.type, {config: SpectralLineQueryComponent.WidgetConfig, component: SpectralLineQueryComponent, createStore: () => new SpectralLineQueryWidgetStore()}],
