@@ -1,4 +1,6 @@
 import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+import {runInAction} from "mobx";
 
 import {ZoomPoint} from "models/Zoom/ZoomPoint" with {rstest: "importActual"};
 

@@ -1,4 +1,6 @@
-jest.mock("utilities", () => ({
+import {rs} from "@rstest/core";
+
+rs.mock("utilities", () => ({
     toFixed: (value: number, decimals: number) => value.toFixed(decimals)
 }));
 

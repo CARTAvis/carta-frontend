@@ -1,4 +1,4 @@
-import {rs} from "@rstest/core";
+import {type Mock, rs} from "@rstest/core";
 
 rs.mock("axios", () => ({
     get: rs.fn(() => Promise.resolve({data: []})),
@@ -461,7 +461,7 @@ describe("AppStore.importRegion", () => {
     const appStore = AppStore.Instance;
 
     test("shows a warning toast when import succeeds with ack.message", async () => {
-        const regionSet = {addExistingRegion: jest.fn()};
+        const regionSet = {addExistingRegion: rs.fn()};
         const frame = {
             frameInfo: {fileId: 1},
             regionSet,
@@ -473,19 +473,19 @@ describe("AppStore.importRegion", () => {
         });
         Object.defineProperty(appStore, "widgetsStore", {
             configurable: true,
-            value: {updateRenderConfigSettingsVisibility: jest.fn()}
+            value: {updateRenderConfigSettingsVisibility: rs.fn()}
         });
         Object.defineProperty(appStore, "fileBrowserStore", {
             configurable: true,
             value: {
-                setHasReceivedImportRegionAck: jest.fn(),
-                setImportingRegions: jest.fn(),
-                resetLoadingStates: jest.fn(),
-                hideFileBrowser: jest.fn(),
-                updateLoadingState: jest.fn()
+                setHasReceivedImportRegionAck: rs.fn(),
+                setImportingRegions: rs.fn(),
+                resetLoadingStates: rs.fn(),
+                hideFileBrowser: rs.fn(),
+                updateLoadingState: rs.fn()
             }
         });
-        (BackendService.Instance as any).importRegion = jest.fn().mockResolvedValue({
+        (BackendService.Instance as any).importRegion = rs.fn().mockResolvedValue({
             success: true,
             message: "Skipped unsupported region.",
             regions: {
@@ -501,8 +501,8 @@ describe("AppStore.importRegion", () => {
             },
             regionStyles: {}
         });
-        (AppToaster.show as jest.Mock).mockClear();
-        (WarningToast as jest.Mock).mockClear();
+        (AppToaster.show as Mock).mockClear();
+        (WarningToast as Mock).mockClear();
 
         await appStore.importRegion("", "test.reg", CARTA.FileType.DS9_REG, frame as any);
 
