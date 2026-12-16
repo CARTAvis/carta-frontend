@@ -1,7 +1,7 @@
 import {rs} from "@rstest/core";
 
 import {ExportBackgroundColor, PreferenceKeys} from "enums";
-import {PreferenceStore} from "stores";
+import {PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 
 rs.mock("services", () => ({
     ApiService: {Instance: {setPreference: rs.fn().mockResolvedValue(true), clearPreferences: rs.fn().mockResolvedValue(true)}}
@@ -139,5 +139,53 @@ describe("exportBackgroundColor preference migration", () => {
         store.preferences.set(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR, ExportBackgroundColor.WHITE);
 
         expect(store.exportBackgroundColor).toBe(ExportBackgroundColor.WHITE);
+    });
+});
+
+describe("export background of a workspace", () => {
+    const store = PreferenceStore.Instance;
+
+    beforeEach(() => {
+        store.clearSessionPreferences();
+        store.preferences.clear();
+        // The user has saved an export background of their own.
+        store.preferences.set(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR, ExportBackgroundColor.AUTO);
+    });
+
+    afterAll(() => {
+        store.clearSessionPreferences();
+        store.preferences.clear();
+    });
+
+    test("applies the workspace's export background for the session only", () => {
+        const {rejectedKeys} = store.applySessionPreferences({exportBackgroundColor: ExportBackgroundColor.WHITE});
+
+        expect(rejectedKeys).toEqual([]);
+        expect(store.exportBackgroundColor).toBe(ExportBackgroundColor.WHITE);
+        expect(store.preferences.get(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR)).toBe(ExportBackgroundColor.AUTO);
+    });
+
+    test("is saved in a workspace", () => {
+        expect(SESSION_PREFERENCE_KEYS).toContain(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR);
+        expect(SESSION_PREFERENCES[PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR]?.valueOf(store)).toBe(ExportBackgroundColor.AUTO);
+    });
+
+    test("exports a workspace saved with only a transparent image background as transparent", () => {
+        store.applySessionPreferences({transparentImageBackground: true});
+
+        expect(store.exportBackgroundColor).toBe(ExportBackgroundColor.TRANSPARENT);
+    });
+
+    test("keeps the workspace's own export background over its transparent image background", () => {
+        store.applySessionPreferences({transparentImageBackground: true, exportBackgroundColor: ExportBackgroundColor.BLACK});
+
+        expect(store.exportBackgroundColor).toBe(ExportBackgroundColor.BLACK);
+    });
+
+    test("leaves out an export background that is not one of the choices", () => {
+        const {rejectedKeys} = store.applySessionPreferences({exportBackgroundColor: "red"});
+
+        expect(rejectedKeys).toEqual([PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR]);
+        expect(store.exportBackgroundColor).toBe(ExportBackgroundColor.AUTO);
     });
 });

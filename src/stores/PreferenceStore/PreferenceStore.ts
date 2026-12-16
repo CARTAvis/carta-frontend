@@ -223,7 +223,12 @@ export class PreferenceStore {
         if (!values || typeof values !== "object" || Array.isArray(values)) {
             return {rejectedKeys};
         }
-        for (const [key, saved] of Object.entries(values)) {
+        // A workspace saved before the export background existed made a transparent export with a transparent image background.
+        const savedValues: Record<string, unknown> = {...values};
+        if (!(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR in savedValues) && savedValues[PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND] === true) {
+            savedValues[PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR] = ExportBackgroundColor.TRANSPARENT;
+        }
+        for (const [key, saved] of Object.entries(savedValues)) {
             const preference = SESSION_PREFERENCES[key as PreferenceKeys];
             const value = this.sessionValueOf(key as PreferenceKeys, saved);
             if (!preference || value === undefined) {
@@ -356,7 +361,7 @@ export class PreferenceStore {
     }
 
     @computed get exportBackgroundColor(): ExportBackgroundColor {
-        const backgroundColor = this.preferences.get(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR);
+        const backgroundColor = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR);
         if (Object.values(ExportBackgroundColor).includes(backgroundColor)) {
             return backgroundColor;
         }
