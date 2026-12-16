@@ -1,7 +1,7 @@
 import React from "react";
 import {HotkeysProvider} from "@blueprintjs/core";
 import {rs} from "@rstest/core";
-import {cleanup, render} from "@testing-library/react";
+import {act, cleanup, render} from "@testing-library/react";
 
 import {AppStore} from "stores";
 
@@ -91,6 +91,33 @@ describe("HotkeysRegistrar", () => {
         document.dispatchEvent(new KeyboardEvent("keydown", {altKey: true, bubbles: true, cancelable: true, code: "KeyE", key: "Dead"}));
 
         expect(exportImage).toHaveBeenCalledWith(1);
+    });
+
+    describe("with a keyboard layout that moves the letter E", () => {
+        // Dvorak types "e" with the physical key D, and "." with the physical key E.
+        const dvorak = new Map([
+            ["KeyD", "e"],
+            ["KeyE", "."]
+        ]);
+        beforeEach(() => {
+            Object.defineProperty(navigator, "keyboard", {configurable: true, value: {getLayoutMap: () => Promise.resolve(dvorak)}});
+        });
+        afterEach(() => {
+            delete (navigator as {keyboard?: unknown}).keyboard;
+        });
+
+        test.each([
+            ["KeyD", true],
+            ["KeyE", false]
+        ])("exports with Alt and the physical key %s: %s", async (code, isExporting) => {
+            const exportImage = rs.spyOn(AppStore.Instance, "exportImage").mockResolvedValue(undefined);
+            render(React.createElement(HotkeysProvider, null, React.createElement(HotkeysRegistrar)));
+            await act(async () => {});
+
+            document.dispatchEvent(new KeyboardEvent("keydown", {altKey: true, bubbles: true, cancelable: true, code, key: "Dead"}));
+
+            expect(exportImage).toHaveBeenCalledTimes(isExporting ? 1 : 0);
+        });
     });
 
     test.each(["linux", "darwin"])("does not register the Alt+E fallback for the %s target", target => {

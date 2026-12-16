@@ -622,10 +622,17 @@ export const HotkeysRegistrar = () => {
 
     // Handle global fallback shortcuts that need physical-key matching.
     React.useEffect(() => {
+        // macOS may report Option+E as a dead key or accent, so match the physical key that types "e"
+        // in the current layout. Browsers without the Keyboard API fall back to its QWERTY position.
+        let exportKeyCode = "KeyE";
+        let isDisposed = false;
+        getLayoutKeyCode("e").then(code => {
+            if (code && !isDisposed) exportKeyCode = code;
+        });
+
         const onKeyDown = (event: KeyboardEvent) => {
             if (isEditableTarget(event.target)) return;
-            // macOS may report Option+E as a dead key or accent, so match its physical key code.
-            if (AppStore.Instance.modifierString.trim() === "alt +" && event.code === "KeyE" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+            if (AppStore.Instance.modifierString.trim() === "alt +" && event.code === exportKeyCode && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
                 event.preventDefault();
                 event.stopPropagation();
                 ExportImageAtDefaultResolution();
@@ -643,11 +650,35 @@ export const HotkeysRegistrar = () => {
         };
 
         document.addEventListener("keydown", onKeyDown, true);
-        return () => document.removeEventListener("keydown", onKeyDown, true);
+        return () => {
+            isDisposed = true;
+            document.removeEventListener("keydown", onKeyDown, true);
+        };
     }, []);
 
     return null;
 };
+
+interface KeyboardLayoutApi {
+    getLayoutMap: () => Promise<ReadonlyMap<string, string>>;
+}
+
+/**
+ * Returns the code of the physical key that types the given character in the current keyboard layout,
+ * or undefined when the browser does not tell, as Firefox and Safari do not.
+ */
+async function getLayoutKeyCode(character: string): Promise<string | undefined> {
+    const keyboard = (navigator as Navigator & {keyboard?: KeyboardLayoutApi}).keyboard;
+    try {
+        const layout = await keyboard?.getLayoutMap?.();
+        for (const [code, key] of layout ?? []) {
+            if (key === character) return code;
+        }
+    } catch {
+        // The Keyboard API may be unavailable, such as in an iframe without permission.
+    }
+    return undefined;
+}
 
 function getForwardedKeyboardEventInit(event: KeyboardEvent): KeyboardEventInit {
     return {
