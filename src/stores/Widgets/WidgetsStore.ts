@@ -28,7 +28,7 @@ import {
     StokesAnalysisComponent
 } from "components";
 import {PopoutEventForwarder} from "components/PopoutEventForwarder";
-import {CatalogPlotType, HelpType, ImagePanelMode, ImageType, WidgetType, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
+import {CatalogPlotType, HelpType, ImagePanelMode, ImageType, PreferenceKeys, WidgetType, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
 import {
     type ConfigurableStore,
     CreateWidgetButton,
@@ -48,7 +48,7 @@ import {
     type WorkspacePlotWidgetConfig
 } from "models";
 import {canPopoutWidget} from "models/Layout/FlexLayoutModelFactory";
-import {AppStore, CatalogStore, HelpStore, LayoutStore} from "stores";
+import {AppStore, CatalogStore, HelpStore, LayoutStore, PreferenceStore} from "stores";
 import {
     ACTIVE_FILE_ID,
     type AnimatorWidgetStore,
@@ -1822,7 +1822,7 @@ export class WidgetsStore {
     // endregion
 
     // region Sequential Profile Widgets
-    createFloatingSequentialProfilerWidget = () => this.createFloatingWidgetFromStore(() => this.addSequentialProfileWidget(), SequentialProfilerComponent.WidgetConfig);
+    createFloatingSequentialProfilerWidget = () => this.createFloatingWidgetOfType(SequentialProfilerComponent.WidgetConfig.type);
 
     @action addSequentialProfileWidget(id: string | null = null, widgetSettings: object | null = null) {
         if (!id) {
