@@ -2763,6 +2763,8 @@ export class AppStore {
         const key = `${fileId}_${stokes}_${channel}`;
         const pendingHistogram = this.pendingChannelHistograms.get(key);
         if (pendingHistogram?.histograms) {
+            this.pendingChannelHistograms.delete(key);
+            const isChannelMapEnabled = this.channelMapStore.isChannelMapEnabled;
             const updatedFrame = this.getFrame(pendingHistogram.fileId ?? -1);
             const channelHist = pendingHistogram.histograms;
             // Skip the histogram of a channel or Stokes that the image has left. Its tiles can arrive
@@ -2773,8 +2775,8 @@ export class AppStore {
             // the images matched to the active image follow it only through their histograms.
             const isCurrent = channel === updatedFrame?.channel && stokes === updatedFrame.stokes;
             const isRequired = channel === updatedFrame?.requiredChannel && stokes === updatedFrame.requiredStokes;
-            const isLeft = !!updatedFrame && !this.channelMapStore.isChannelMapEnabled && !this.animatorStore.isServerAnimationActive && !isCurrent && !isRequired;
-            if (updatedFrame && channelHist && !isLeft && (!this.channelMapStore.isChannelMapEnabled || isRequired)) {
+            const isLeft = !!updatedFrame && !isChannelMapEnabled && !this.animatorStore.isServerAnimationActive && !isCurrent && !isRequired;
+            if (updatedFrame && channelHist && !isLeft && (!isChannelMapEnabled || isRequired)) {
                 const pendingHistogramStokes = pendingHistogram.stokes ?? 0;
                 const stokesIndex = COMPUTED_POLARIZATIONS.has(pendingHistogramStokes) && updatedFrame.polarizations.includes(pendingHistogramStokes) ? updatedFrame.polarizations.indexOf(pendingHistogramStokes) : pendingHistogramStokes;
                 updatedFrame.renderConfig.setStokesIndex(stokesIndex);

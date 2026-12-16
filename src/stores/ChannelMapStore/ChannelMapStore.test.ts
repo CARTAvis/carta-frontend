@@ -2,6 +2,7 @@ import {rs} from "@rstest/core";
 import {observable, runInAction} from "mobx";
 
 import {SpectralType} from "enums/spectral";
+import {AppStore} from "stores";
 import {getTransformedChannelList} from "utilities";
 
 import {ChannelMapStore} from "./ChannelMapStore";

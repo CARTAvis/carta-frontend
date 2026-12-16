@@ -32,6 +32,8 @@ test("resuming a session cancels channel-map tile requests before requesting the
 test("channel-map histograms follow the secondary layer's requested selection", () => {
     const app = AppStore.Instance;
     const frame = {
+        frameInfo: {fileId: 9244},
+        polarizations: [],
         channel: 7,
         stokes: 1,
         requiredChannel: 7,
@@ -1200,10 +1202,11 @@ describe("AppStore channel histogram of an image that no view shows", () => {
             }
         });
 
-        test("applies every histogram in the channel map", () => {
+        test("applies only the histogram requested for the image in the channel map", () => {
             runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
             try {
-                expect(arrive(histogramOf(40), 40).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
+                expect(arrive(histogramOf(40), 40).renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+                expect(arrive(histogramOf(32), 32).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
             } finally {
                 runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
             }
