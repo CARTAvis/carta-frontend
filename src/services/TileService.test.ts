@@ -43,6 +43,7 @@ type TestTileService = {
     getTile: TileService["getTile"];
     getRequiredRequestTiles: Mock;
     handleChannelMapFlowControl: (eventId: number, message: CARTA.ChannelMapFlowControl.$Properties) => void;
+    getNormalViewRemainingTiles: TileService["getNormalViewRemainingTiles"];
     handleStreamSync: (message: CARTA.RasterTileSync.$Properties, requestId?: number) => void;
     handleStreamedTiles: (message: CARTA.RasterTileData.$Properties) => void;
     isAnimationEnabled: boolean;
@@ -528,7 +529,12 @@ describe("TileService channel map request queue", () => {
         service.pendingDecompressions.set("1_0_1", new Map());
         service.pendingDecompressions.set("10_0_1", new Map());
 
+        service.normalViewPendingTiles.set(1, new Set(["4", "6"]));
+        service.normalViewPendingTiles.set(10, new Set(["5"]));
         service.handleFileClosed(1);
+
+        expect(service.getNormalViewRemainingTiles(1)).toBe(0);
+        expect(service.getNormalViewRemainingTiles(10)).toBe(1);
 
         expect(service.pendingRequests.has("1_0_1")).toBe(false);
         expect(service.pendingRequests.get("10_0_1")?.size).toBe(1);

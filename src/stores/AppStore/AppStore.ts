@@ -1698,7 +1698,11 @@ export class AppStore {
     @action requestCubeHistogram = (fileId: number = -1, coordinate?: string) => {
         const frame = this.getFrame(fileId);
         if (frame && frame.renderConfig.cubeHistogramProgress < 1.0 && !frame.renderConfig.isCubeHistogramRequested) {
-            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: RegionIdType.CUBE, histograms: [{coordinate, channel: -2, fixedNumBins: false, numBins: -1, fixedBounds: false, bounds: {min: 0, max: 0}}]});
+            this.backendService.setHistogramRequirements({
+                fileId: frame.frameInfo.fileId,
+                regionId: RegionIdType.CUBE,
+                histograms: [{coordinate, channel: -2, fixedNumBins: false, numBins: -1, fixedBounds: false, bounds: {min: 0, max: 0}}]
+            });
             frame.renderConfig.markCubeHistogramRequested();
             this.restartTaskProgress();
         }
@@ -2713,7 +2717,7 @@ export class AppStore {
             regionHistogramData.regionId === RegionIdType.IMAGE &&
             !regionHistogramData.config?.fixedNumBins &&
             !regionHistogramData.config?.fixedBounds &&
-            (isCurrentChannel || isRequiredChannel || this.animatorStore.isServerAnimationActive)
+            (!frame || isCurrentChannel || isRequiredChannel || this.animatorStore.isServerAnimationActive)
         ) {
             const key = `${regionHistogramData.fileId}_${regionHistogramData.stokes}_${regionHistogramData.channel}`;
             this.pendingChannelHistograms.set(key, regionHistogramData);

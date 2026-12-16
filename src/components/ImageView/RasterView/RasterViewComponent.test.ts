@@ -102,6 +102,7 @@ describe("RasterViewComponent", () => {
             spatialReference: null,
             requiredFrameView: {},
             currentFrameView: {},
+            axisZoomLevel: {x: 1, y: 1},
             isRenderable: true,
             renderWidth: 10,
             renderHeight: 10,
@@ -131,9 +132,9 @@ describe("RasterViewComponent", () => {
             }
         };
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
-            preferenceStore: {
+            imageViewConfigStore: {
                 shouldUseSmoothedBiasContrast: false,
-                nanColorHex: "#000000",
+                nanColor: "#000000",
                 isPixelGridVisible: false,
                 pixelGridColor: "#000000"
             },
