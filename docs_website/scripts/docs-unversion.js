@@ -1,53 +1,39 @@
 #!/usr/bin/env node
 /**
- * Removes a docs/API version, undoing what `npm run versioning <version>` does.
- * Deletes:
- *   - versioned_docs/version-<version>/
- *   - versioned_sidebars/version-<version>-sidebars.json
- *   - the entry from versions.json
+ * Removes a docs/API version, undoing `npm run versioning -- <version>`.
+ * Deletes `docs/<version>/` and removes the entry from `versions.json`.
  *
  * Usage:  node scripts/docs-unversion.js <version>
  *         npm run unversioning -- <version>
  */
 
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
+import {assertValidVersion, getDocsWebsiteDir, readVersions, writeVersions} from "./version-utils.js";
+
+const DOCS_WEBSITE_DIR = getDocsWebsiteDir(path.resolve(import.meta.dirname, ".."));
 
 const version = process.argv[2];
-if (!version) {
-    console.error("Usage: node scripts/docs-unversion.js <version>");
+assertValidVersion(version, "Usage: node scripts/docs-unversion.js <version>", 'Error: Cannot remove the "next" development version.');
+
+const versions = readVersions(DOCS_WEBSITE_DIR);
+if (!versions.includes(version)) {
+    console.error(`Error: Version "${version}" not found in versions.json.`);
     process.exit(1);
 }
 
-const root = path.join(__dirname, "..");
-
-// 1. Remove versioned_docs/version-<version>/
-const versionedDir = path.join(root, "versioned_docs", `version-${version}`);
-if (fs.existsSync(versionedDir)) {
-    fs.rmSync(versionedDir, {recursive: true, force: true});
-    console.log(`[unversioning] Removed ${path.relative(root, versionedDir)}`);
+const versionDir = path.join(DOCS_WEBSITE_DIR, "docs", version);
+if (fs.existsSync(versionDir)) {
+    fs.rmSync(versionDir, {recursive: true, force: true});
+    console.log(`[unversioning] Removed ${path.relative(DOCS_WEBSITE_DIR, versionDir)}`);
 } else {
-    console.warn(`[unversioning] Not found: ${path.relative(root, versionedDir)}`);
+    console.warn(`[unversioning] Not found: ${path.relative(DOCS_WEBSITE_DIR, versionDir)}`);
 }
 
-// 2. Remove versioned_sidebars/version-<version>-sidebars.json
-const sidebarFile = path.join(root, "versioned_sidebars", `version-${version}-sidebars.json`);
-if (fs.existsSync(sidebarFile)) {
-    fs.rmSync(sidebarFile);
-    console.log(`[unversioning] Removed ${path.relative(root, sidebarFile)}`);
-} else {
-    console.warn(`[unversioning] Not found: ${path.relative(root, sidebarFile)}`);
-}
+writeVersions(
+    DOCS_WEBSITE_DIR,
+    versions.filter(v => v !== version)
+);
+console.log(`[unversioning] Removed "${version}" from versions.json`);
 
-// 3. Remove from versions.json
-const versionsFile = path.join(root, "versions.json");
-const versions = JSON.parse(fs.readFileSync(versionsFile, "utf8"));
-const filtered = versions.filter(v => v !== version);
-if (filtered.length === versions.length) {
-    console.warn(`[unversioning] Version "${version}" not found in versions.json`);
-} else {
-    fs.writeFileSync(versionsFile, JSON.stringify(filtered, null, 2) + "\n", "utf8");
-    console.log(`[unversioning] Removed "${version}" from versions.json`);
-}
-
-console.log(`[unversioning] Done.`);
+console.log("[unversioning] Done.");
