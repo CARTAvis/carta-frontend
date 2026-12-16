@@ -1,4 +1,3 @@
-import * as React from "react";
 import {rs} from "@rstest/core";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import {observable, runInAction} from "mobx";
