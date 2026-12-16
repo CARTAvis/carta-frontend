@@ -18,7 +18,7 @@ import {findElementInAllDocuments, getChannelMapLabelBounds} from "./imageExport
 import {createImageToCanvasMapper, createOverlayPointTransform, getDestinationFrameView} from "./imageViewSvgGeometry";
 import {renderRegionsToSvg} from "./regionSvgExport";
 import {sampleSvgColormapColor} from "./svgColor";
-import {alignSvgTextBaselines, buildSvgDocument, createSvgElement, createSvgText, embedRasterAsSvgImage, namespaceSvgIds, preserveSvgTextSpaces, svgGroupFromLayer} from "./svgExport";
+import {alignSvgTextBaselines, buildSvgDocument, createSvgElement, createSvgText, createSvgUse, embedRasterAsSvgImage, namespaceSvgIds, preserveSvgTextSpaces, svgGroupFromLayer} from "./svgExport";
 import {renderVectorOverlayToSvg} from "./vectorOverlaySvgExport";
 
 export function getImageViewSvg(backgroundColor: string = "rgba(255, 255, 255, 0)", isPdfExport = false): SVGSVGElement | null {
@@ -310,7 +310,7 @@ function buildChannelMapAstSvg(frame: FrameStore, image: ImageViewItem, overlayS
         const width = overlayStore.viewWidth * pixelRatio - cropLeft;
         const height = overlayStore.viewHeight * pixelRatio - cropBottom;
         const viewport = createSvgElement("svg", {x, y, width, height, viewBox: `${cropLeft} 0 ${width} ${height}`, overflow: "hidden"});
-        viewport.appendChild(createSvgElement("use", {href: `#${sourceId}`}));
+        viewport.appendChild(createSvgUse(sourceId));
         group.appendChild(viewport);
     });
 
@@ -704,7 +704,7 @@ function buildRegionsSvg(frame: FrameStore, padding: Padding, pixelRatio: number
             if (channel >= frame.frameInfo.fileInfoExtended.depth) return;
             const {left, top} = getChannelMapCell(index, channelMapLayout);
             const viewport = createSvgElement("svg", {x: left * pixelRatio, y: top * pixelRatio, width: channelMapLayout.tileWidth * pixelRatio, height: channelMapLayout.tileHeight * pixelRatio, overflow: "hidden"});
-            viewport.appendChild(createSvgElement("use", {href: `#${source.id}`}));
+            viewport.appendChild(createSvgUse(source.id));
             group.appendChild(viewport);
         });
         return group.querySelector("use") ? group : null;

@@ -11,6 +11,8 @@ import {renderColorbarToSvg} from "utilities/export/colorbarSvgExport";
 
 import {getImageViewSvg, getPanelSvg} from "./imageViewSvgExport";
 
+const XLINK_NS = "http://www.w3.org/1999/xlink";
+
 rs.mock("utilities/export/astSvgExport", () => ({
     renderAstOverlayToSvg: rs.fn(() => null)
 }));
@@ -640,7 +642,9 @@ describe("getPanelSvg", () => {
         expect(coordinateViewports).toHaveLength(4);
         expect(panelSvg?.querySelectorAll("defs > #channel-map-coordinate-source-1")).toHaveLength(1);
         expect(panelSvg?.querySelectorAll("defs")).toHaveLength(1);
-        expect(panelSvg?.querySelectorAll('#channel-map-coordinate-overlays use[href="#channel-map-coordinate-source-1"]')).toHaveLength(4);
+        // SVG 1.1 readers need xlink:href.
+        const coordinateUses = Array.from(panelSvg?.querySelectorAll("#channel-map-coordinate-overlays use") ?? []);
+        expect(coordinateUses.map(use => use.getAttributeNS(XLINK_NS, "href"))).toEqual(Array(4).fill("#channel-map-coordinate-source-1"));
         expect(coordinateViewports?.[0]).toHaveAttribute("x", "0");
         expect(coordinateViewports?.[0]).toHaveAttribute("y", "0");
         expect(coordinateViewports?.[0]).toHaveAttribute("width", "65");
@@ -825,7 +829,7 @@ describe("getPanelSvg", () => {
             expect(viewport).toHaveAttribute("width", "50");
             expect(viewport).toHaveAttribute("height", "40");
             expect(viewport).toHaveAttribute("overflow", "hidden");
-            expect(viewport.querySelector("use")).toHaveAttribute("href", "#channel-map-region-source-1");
+            expect(viewport.querySelector("use")?.getAttributeNS(XLINK_NS, "href")).toBe("#channel-map-region-source-1");
         });
         expect(panel?.querySelector("#ast-clip-0-0 rect")).toHaveAttribute("width", "140");
         expect(panel?.querySelector("#contours, #vector-overlays, #catalog-overlay")).toBeNull();

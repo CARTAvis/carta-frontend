@@ -406,6 +406,43 @@ describe("renderCatalogToSvg", () => {
         expect(inner.ry).toBeCloseTo(6.14, 2);
     });
 
+    describe("an outlined marker with a line wider than half its size", () => {
+        const render = (shape: CatalogOverlayShape, lineWidth: number) =>
+            renderCatalogToSvg(new Map([[11, new Float32Array([10, 20])]]), new Map([[11, shape]]), new Map([[11, 10]]), new Map([[11, "#123456"]]), 0, 0, new Map([[11, [{lineWidth}]]])).firstElementChild!;
+
+        // The shader draws a band from half the size inward by the line width, so the band fills the marker.
+        test.each([
+            CatalogOverlayShape.BOX_LINED,
+            CatalogOverlayShape.CIRCLE_LINED,
+            CatalogOverlayShape.HEXAGON_LINED,
+            CatalogOverlayShape.HEXAGON_LINED_2,
+            CatalogOverlayShape.RHOMB_LINED,
+            CatalogOverlayShape.TRIANGLE_LINED_UP,
+            CatalogOverlayShape.TRIANGLE_LINED_DOWN
+        ])("is drawn solid: shape %s", shape => {
+            const marker = render(shape, 6);
+            const shapeElement = marker.matches("g") ? marker.firstElementChild! : marker;
+            expect(shapeElement).toHaveAttribute("fill", "#123456");
+            expect(shapeElement.getAttribute("stroke") ?? "none").toBe("none");
+        });
+
+        test.each([
+            [CatalogOverlayShape.TRIANGLE_LINED_UP, -1],
+            [CatalogOverlayShape.TRIANGLE_LINED_DOWN, 1]
+        ])("keeps the direction of triangle %s", (shape, direction) => {
+            // Triangles double the thickness, so a thickness above 5 at the default size of 10 gives a line wider than 10.
+            for (const lineWidth of [4, 6, 12]) {
+                const points = render(shape, lineWidth)
+                    .getAttribute("points")!
+                    .split(" ")
+                    .map(point => point.split(",").map(Number));
+                // The apex is the point furthest from the centre line y = 20, on the side of the direction.
+                const apex = points.reduce((furthest, point) => (Math.abs(point[1] - 20) > Math.abs(furthest[1] - 20) ? point : furthest));
+                expect(Math.sign(apex[1] - 20)).toBe(direction);
+            }
+        });
+    });
+
     test("keeps each selected outline adjacent to its source glyph", () => {
         const group = renderCatalogToSvg(
             new Map([[11, new Float32Array([10, 20, 30, 40])]]),

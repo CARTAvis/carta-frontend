@@ -103,6 +103,13 @@ export function createSvgElement(tag: string, attrs: Record<string, string | num
     return el;
 }
 
+/** Creates a `<use>` of the element with the given ID, with the `xlink:href` that SVG 1.1 readers need. */
+export function createSvgUse(id: string): SVGUseElement {
+    const use = document.createElementNS(SVG_NS, "use");
+    use.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", `#${id}`);
+    return use;
+}
+
 export function createSvgText(text: string, x: number, y: number, attrs: Record<string, string | number> = {}): SVGTextElement {
     const el = document.createElementNS(SVG_NS, "text") as SVGTextElement;
     el.setAttribute("x", `${x}`);

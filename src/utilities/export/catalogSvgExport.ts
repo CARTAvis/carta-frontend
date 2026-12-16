@@ -196,13 +196,16 @@ function renderCatalogShape(x: number, y: number, size: number, color: string, s
  *   wide across a side.
  * - Hexagons and triangles measure across a side, from the apothem: the band
  *   is `lineWidth × sin 60°` and `lineWidth / 2` wide, with no feather offset.
- * A mitred stroke on the middle outline covers the same band.
+ * A mitred stroke on the middle outline covers the same band. When the line is
+ * at least half the size wide, the band fills the shape, which is drawn solid.
  */
 function createCatalogShape(x: number, y: number, size: number, color: string, shape: string | CatalogOverlayShape, minorSize: number | undefined, lineWidth: number, featherWidth: number, isImagePixelSize: boolean): SVGElement | null {
     const halfSize = size / 2;
     const shapeName = typeof shape === "number" ? CatalogOverlayShape[shape] : shape;
     // The middle radius of the band, for the shapes with feathered edges.
     const featheredMiddle = Math.max(0, halfSize - 2 * featherWidth - lineWidth / 2);
+    // When the band is as wide as half the size, the shader fills the whole shape.
+    const isSolid = lineWidth >= halfSize;
 
     switch (shapeName) {
         case "CircleFilled":
@@ -210,11 +213,13 @@ function createCatalogShape(x: number, y: number, size: number, color: string, s
             return flipCatalogAxes(createCircleMarker({x, y}, halfSize, color, "none", 0), x, y);
         case "CircleLined":
         case "CIRCLE_LINED":
+            if (isSolid) return flipCatalogAxes(createCircleMarker({x, y}, halfSize, color, "none", 0), x, y);
             return flipCatalogAxes(createCircleMarker({x, y}, featheredMiddle, "none", color, lineWidth), x, y);
         case "BoxFilled":
             return flipCatalogAxes(createRectMarker({x, y}, size, size, color, "none", 0), x, y);
         case "BoxLined":
         case "BOX_LINED": {
+            if (isSolid) return flipCatalogAxes(createRectMarker({x, y}, size, size, color, "none", 0), x, y);
             // The box is the shader's rhomb turned by 45°, and `size` is already its side.
             const side = Math.max(0, size - (4 * featherWidth + lineWidth) * Math.SQRT1_2);
             return flipCatalogAxes(createRectMarker({x, y}, side, side, "none", color, lineWidth * Math.SQRT1_2), x, y);
@@ -239,21 +244,26 @@ function createCatalogShape(x: number, y: number, size: number, color: string, s
             return createTriangle(x, y, halfSize, color, true);
         case "TriangleLined":
         case "TRIANGLE_LINED_UP":
+            if (isSolid) return createTriangle(x, y, halfSize, color, true);
             return createTriangle(x, y, halfSize - lineWidth / 2, color, false, false, lineWidth / 2);
         case "TRIANGLE_LINED_DOWN":
+            if (isSolid) return createTriangle(x, y, halfSize, color, true, true);
             return createTriangle(x, y, halfSize - lineWidth / 2, color, false, true, lineWidth / 2);
         case "HexagonFilled":
             return flipCatalogAxes(createHexagon(x, y, halfSize, color, true), x, y);
         case "HexagonLined":
         case "HEXAGON_LINED":
+            if (isSolid) return flipCatalogAxes(createHexagon(x, y, halfSize, color, true), x, y);
             return flipCatalogAxes(createHexagon(x, y, halfSize - lineWidth / 2, color, false, lineWidth * SIN_60), x, y);
         case "HEXAGON_LINED_2":
             // The second shader variant rotates the hexagon by another quarter turn.
+            if (isSolid) return createHexagon(x, y, halfSize, color, true);
             return createHexagon(x, y, halfSize - lineWidth / 2, color, false, lineWidth * SIN_60);
         case "RhombFilled":
             return flipCatalogAxes(createDiamondMarker({x, y}, halfSize, color, "none", 0), x, y);
         case "RhombLined":
         case "RHOMB_LINED":
+            if (isSolid) return flipCatalogAxes(createDiamondMarker({x, y}, halfSize, color, "none", 0), x, y);
             return flipCatalogAxes(createDiamondMarker({x, y}, featheredMiddle, "none", color, lineWidth * Math.SQRT1_2), x, y);
         case "LineSegment":
         case "LineSegment_FILLED":
