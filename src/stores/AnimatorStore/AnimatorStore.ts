@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AnimationMode, NumericInputType, PlayMode} from "enums";
-import {type FrameView, getNextPlaybackState, type PlaybackDirection, type Point2D} from "models";
+import {getNextPlaybackState, type PlaybackDirection} from "models";
 import {AppStore, PreferenceStore, TimeSeriesStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {clamp, getTransformedChannelList, mapToObject} from "utilities";
