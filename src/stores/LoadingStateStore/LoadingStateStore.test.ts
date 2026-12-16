@@ -73,7 +73,7 @@ describe("LoadingStateStore", () => {
 
     test("notifies waiters when the last visible tile finishes", async () => {
         runInAction(() => pendingTiles.set(2, 1));
-        const onReady = jest.fn();
+        const onReady = rs.fn();
         const dispose = when(
             () => !store.isLoading,
             () => onReady()
