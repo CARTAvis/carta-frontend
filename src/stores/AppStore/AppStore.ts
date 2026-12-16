@@ -11,7 +11,23 @@ import * as Semver from "semver";
 
 import {getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
-import {AnimationMode, BrowserMode, CatalogType, ConnectionStatus, DialogId, ImageType, ImageViewLayer, PreferenceKeys, RegionGroupType, RegionId as RegionIdType, SpectralType, SystemType, TelemetryAction, WCSMatchingType, WorkspaceItemKind} from "enums";
+import {
+    AnimationMode,
+    BrowserMode,
+    CatalogType,
+    ConnectionStatus,
+    DialogId,
+    ImageType,
+    ImageViewLayer,
+    PreferenceKeys,
+    RegionGroupType,
+    RegionId as RegionIdType,
+    SpectralType,
+    SystemType,
+    TelemetryAction,
+    WCSMatchingType,
+    WorkspaceItemKind
+} from "enums";
 import * as Enums from "enums";
 import {
     CARTA_INFO,
