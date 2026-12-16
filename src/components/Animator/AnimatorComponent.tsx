@@ -55,7 +55,6 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
         this.height = height;
     };
 
-
     private throttledChannelChange = throttle((frame: FrameStore, val: number, selectionToken: object, modeVersion: number) => {
         const {activeFrame, channelMapStore} = AppStore.Instance;
         if (channelMapStore.isChannelMapEnabled && channelMapStore.modeVersion === modeVersion && frame === activeFrame && frame.channelSelectionToken === selectionToken) {
@@ -574,7 +573,6 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 ) : (
                     <SafeNumericInput
                         value={appStore.animatorStore.step}
-                        intOnly={true}
                         min={appStore.animatorStore.minStep}
                         max={appStore.animatorStore.maxStep}
                         stepSize={1}
