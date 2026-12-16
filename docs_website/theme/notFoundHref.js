@@ -50,26 +50,56 @@ export function getApiNotFoundHref({pathname, version, defaultVersion, versions 
     return apiRootFor({version: parsed.version ?? version ?? defaultVersion, defaultVersion, lang, defaultLang});
 }
 
+/** Rspress heading ids are lowercase, while old Docusaurus anchors kept the member's case, e.g. `#openFile`. */
+function toAnchorHash(hash) {
+    const raw = (hash ?? "").replace(/^#/, "");
+    if (!raw) {
+        return "";
+    }
+    let decoded = raw;
+    try {
+        decoded = decodeURIComponent(raw);
+    } catch {
+        // Keep a malformed hash as it is.
+    }
+    return `#${decoded.toLowerCase()}`;
+}
+
 /**
- * Maps an old Docusaurus API deep link, such as `/api/stores/class/AppStore` or `/api/5.1.0/stores/class/AppStore`,
- * to the page that replaced it, such as `/api/stores/classes/AppStore` or `/5.1.0/api/stores/classes/AppStore`.
- * Returns null when the path is not an old API deep link.
+ * Maps an old Docusaurus API address to the page that replaced it, keeping the anchor in the new lowercase form:
+ * - a member page, such as `/api/stores/class/AppStore#openFile` -> `/api/stores/classes/AppStore#openfile`, or
+ *   `/api/5.1.0/stores/class/AppStore` -> `/5.1.0/api/stores/classes/AppStore`;
+ * - any other page of a version other than the default, such as `/api/5.1.0/stores` -> `/5.1.0/api/stores/` or
+ *   `/api/next/changelog` -> `/next/api/changelog`.
+ * Returns null when the path is not an old API address.
  */
-export function getLegacyApiHref({pathname, defaultVersion, versions = [], lang, defaultLang, base}) {
+export function getLegacyApiHref({pathname, hash, defaultVersion, versions = [], lang, defaultLang, base}) {
     const parsed = splitApiPath(pathname, versions, base);
     if (!parsed?.mayBeLegacy) {
         return null;
     }
-    const kindIndex = parsed.segments.findIndex(s => Object.hasOwn(LEGACY_KIND_DIRS, s) || LEGACY_ANCHOR_KINDS.has(s));
-    const name = parsed.segments[kindIndex + 1];
-    if (kindIndex < 1 || !name || parsed.segments.length !== kindIndex + 2) {
+    const apiRoot = apiRootFor({version: parsed.version ?? defaultVersion, defaultVersion, lang, defaultLang});
+    const segments = parsed.segments.filter(Boolean);
+    const kindIndex = segments.findIndex(s => Object.hasOwn(LEGACY_KIND_DIRS, s) || LEGACY_ANCHOR_KINDS.has(s));
+
+    if (kindIndex === -1) {
+        // Old `/api/<version>/<page>`: the same page now lives under `/<version>/api/`. The old default version had
+        // no version in its addresses, and its pages kept them, so there is nothing to map.
+        if (!parsed.version || !segments.length) {
+            return null;
+        }
+        const page = segments.join("/");
+        return `${apiRoot}${page === "changelog" ? page : `${page}/`}${toAnchorHash(hash)}`;
+    }
+
+    const name = segments[kindIndex + 1];
+    if (kindIndex < 1 || !name || segments.length !== kindIndex + 2) {
         return null;
     }
-    const kind = parsed.segments[kindIndex];
-    const entry = parsed.segments.slice(0, kindIndex).join("/");
-    const apiRoot = apiRootFor({version: parsed.version ?? defaultVersion, defaultVersion, lang, defaultLang});
+    const kind = segments[kindIndex];
+    const entry = segments.slice(0, kindIndex).join("/");
     if (Object.hasOwn(LEGACY_KIND_DIRS, kind)) {
-        return `${apiRoot}${entry}/${LEGACY_KIND_DIRS[kind]}/${name}`;
+        return `${apiRoot}${entry}/${LEGACY_KIND_DIRS[kind]}/${name}${toAnchorHash(hash)}`;
     }
-    return `${apiRoot}${entry}/#${name.toLowerCase()}`;
+    return `${apiRoot}${entry}/${toAnchorHash(name)}`;
 }

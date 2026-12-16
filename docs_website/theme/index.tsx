@@ -1,4 +1,4 @@
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import {useI18n, useLocation, useNavigate, usePageData} from "@rspress/core/runtime";
 import {Layout as BasicLayout, Link, NotFoundLayout as OriginalNotFoundLayout} from "@rspress/core/theme-original";
 import {HomepageMain} from "../components/HomepageMain";
@@ -11,6 +11,7 @@ export function NotFoundLayout() {
     const t = useI18n();
     const opts = {
         pathname,
+        hash,
         version: page.version,
         defaultVersion: siteData.multiVersion?.default,
         versions: siteData.multiVersion?.versions ?? [],
@@ -21,14 +22,19 @@ export function NotFoundLayout() {
     const apiHref = getApiNotFoundHref(opts);
     const legacyHref = getLegacyApiHref(opts);
 
-    // Old Docusaurus API deep links: send them to the page that replaced them.
+    // 404.html is pre-rendered for one path and served for every missing one, so render for the actual path only
+    // after hydration: React does not correct attributes such as the link's href when the markup differs.
+    const [hydrated, setHydrated] = useState(false);
+    useEffect(() => setHydrated(true), []);
+
+    // Old Docusaurus API addresses: send them to the page that replaced them.
     useEffect(() => {
         if (legacyHref) {
-            navigate(legacyHref.includes("#") || !hash ? legacyHref : `${legacyHref}${hash}`, {replace: true});
+            navigate(legacyHref, {replace: true});
         }
-    }, [legacyHref, hash, navigate]);
+    }, [legacyHref, navigate]);
 
-    if (!apiHref) {
+    if (!hydrated || !apiHref) {
         return <OriginalNotFoundLayout />;
     }
 
@@ -46,7 +52,51 @@ export function NotFoundLayout() {
     );
 }
 
+/**
+ * API pages are not pre-rendered (see `ssg.experimentalExcludeRoutePaths`), so when one is opened with an anchor the
+ * browser looks for the anchor before the page has content. Scroll to it once the content appears.
+ */
+function useScrollToInitialHash() {
+    useEffect(() => {
+        const id = decodeHashId(window.location.hash);
+        if (!id) {
+            return;
+        }
+        const scroll = () => {
+            const target = document.getElementById(id);
+            target?.scrollIntoView();
+            return Boolean(target);
+        };
+        if (scroll()) {
+            return;
+        }
+        const observer = new MutationObserver(() => scroll() && observer.disconnect());
+        observer.observe(document.body, {childList: true, subtree: true});
+        // Stop waiting for an anchor that never appears, or once the reader starts scrolling.
+        const stop = () => observer.disconnect();
+        const timer = window.setTimeout(stop, 10000);
+        window.addEventListener("wheel", stop, {once: true, passive: true});
+        window.addEventListener("touchmove", stop, {once: true, passive: true});
+        return () => {
+            stop();
+            window.clearTimeout(timer);
+            window.removeEventListener("wheel", stop);
+            window.removeEventListener("touchmove", stop);
+        };
+    }, []);
+}
+
+function decodeHashId(hash: string) {
+    const raw = hash.replace(/^#/, "");
+    try {
+        return decodeURIComponent(raw);
+    } catch {
+        return raw;
+    }
+}
+
 export function Layout() {
+    useScrollToInitialHash();
     return <BasicLayout afterHero={<HomepageMain />} NotFoundLayout={NotFoundLayout} />;
 }
 

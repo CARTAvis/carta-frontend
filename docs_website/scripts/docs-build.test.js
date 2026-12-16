@@ -182,6 +182,21 @@ test("Old Docusaurus API deep links map to the pages that replaced them", () => 
         assert.equal(legacy(`/api/${version}/stores/class/AppStore`), `/${version}/api/stores/classes/AppStore`);
     }
 
+    // Old anchors kept the member's case; Rspress heading ids are lowercase.
+    const legacyWithHash = (pathname, hash) => getLegacyApiHref({...baseOpts, pathname, hash});
+    assert.equal(legacyWithHash("/api/stores/class/AppStore", "#openFile"), "/api/stores/classes/AppStore#openfile");
+    assert.equal(legacyWithHash(`/api/${nonDefaultVersions[0]}/stores/class/AppStore`, "#openFile"), `/${nonDefaultVersions[0]}/api/stores/classes/AppStore#openfile`);
+    assert.equal(legacyWithHash("/api/stores/class/AppStore", "#%E2%80%8Bbad%"), "/api/stores/classes/AppStore#%e2%80%8bbad%");
+    assert.equal(legacyWithHash("/api/stores/class/AppStore", ""), "/api/stores/classes/AppStore");
+
+    // Other pages of a version other than the default moved from /api/<version>/ to /<version>/api/.
+    for (const version of nonDefaultVersions) {
+        assert.equal(legacy(`/api/${version}/stores`), `/${version}/api/stores/`);
+        assert.equal(legacy(`/api/${version}/components/Dialogs/`), `/${version}/api/components/Dialogs/`);
+        assert.equal(legacy(`/api/${version}/changelog`), `/${version}/api/changelog`);
+        assert.equal(legacyWithHash(`/api/${version}/changelog`, "#Fixed"), `/${version}/api/changelog#fixed`);
+    }
+
     // New-layout paths, API roots, prototype keys and non-API paths are not old deep links.
     for (const pathname of [
         "/api/stores/classes/Missing",
