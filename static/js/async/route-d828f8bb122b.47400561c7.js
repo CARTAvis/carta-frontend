@@ -1,0 +1,64 @@
+"use strict";(globalThis.rspackChunkcarta_frontend_docs||=[]).push([["0h"],{yKr(e,r,a){a.N(r);var n=a.r("X1"),s=a.r("l");function d(e){let r={a:"a",code:"code",em:"em",h1:"h1",h2:"h2",h3:"h3",li:"li",ol:"ol",p:"p",strong:"strong",ul:"ul",...s.R(),...e.components};return(0,n.jsxs)(n.Fragment,{children:[(0,n.jsxs)(r.h1,{id:"release-guidelines",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#release-guidelines",children:"#"}),"Release guidelines"]}),`
+`,(0,n.jsx)(r.p,{children:"In this document, 123 is a placeholder for the current release number, and 124 for the following release number."}),`
+`,(0,n.jsxs)(r.h2,{id:"beta-releases",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#beta-releases",children:"#"}),"Beta releases"]}),`
+`,(0,n.jsxs)(r.h3,{id:"beta-release",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#beta-release",children:"#"}),"Beta release"]}),`
+`,(0,n.jsxs)(r.ol,{children:[`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update ",(0,n.jsx)(r.code,{children:"CHANGELOG.md"}),". Change the ",(0,n.jsx)(r.code,{children:"Unreleased"})," heading to ",(0,n.jsx)(r.code,{children:"123.0.0-beta.1"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update the user manual URL if necessary."]}),`
+`,(0,n.jsxs)(r.li,{children:["Create a ",(0,n.jsx)(r.code,{children:"release/123.0"})," branch using the ",(0,n.jsx)(r.code,{children:"dev"})," branch."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"release/123.0"})," branch: update the ",(0,n.jsx)(r.code,{children:"package.json"})," version string to ",(0,n.jsx)(r.code,{children:"123.0.0-beta.1"}),". Run ",(0,n.jsx)(r.code,{children:"npm install"})," to update ",(0,n.jsx)(r.code,{children:"package-lock.json"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:["Create a ",(0,n.jsx)(r.code,{children:"v123.0.0-beta.1"})," tag using the release branch."]}),`
+`,(0,n.jsxs)(r.li,{children:["Test the release branch. Make any required fixes in the ",(0,n.jsx)(r.code,{children:"dev"})," branch, and merge them into the release branch. Ideally, bump the version and create a new tag every time changes are merged. If you don't want to bump the version, remember to destroy and recreate the latest tag."]}),`
+`,(0,n.jsx)(r.li,{children:"Create packages from the release branch."}),`
+`]}),`
+`,(0,n.jsxs)(r.h3,{id:"after-beta-release",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#after-beta-release",children:"#"}),"After beta release"]}),`
+`,(0,n.jsxs)(r.ol,{children:[`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update ",(0,n.jsx)(r.code,{children:"CHANGELOG.md"}),". Create a new ",(0,n.jsx)(r.code,{children:"Unreleased"})," section."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update the documentation website (",(0,n.jsx)(r.a,{href:"/next/docs/contributing/documentation-guidelines.html#versioning",children:"guidelines"}),"). Create a new version ",(0,n.jsx)(r.code,{children:"123.0.0-beta.1"}),"."]}),`
+`]}),`
+`,(0,n.jsxs)(r.h3,{id:"additional-beta-release",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#additional-beta-release",children:"#"}),"Additional beta release"]}),`
+`,(0,n.jsxs)(r.p,{children:["This process should be followed if changes have to be made after the beta packages have already been published (or even provided to a limited number of users). If there are significant changes in ",(0,n.jsx)(r.code,{children:"dev"})," that should ",(0,n.jsx)(r.em,{children:"not"})," be included in the beta release, follow the point release procedure instead (but adjust the version strings as required)."]}),`
+`,(0,n.jsxs)(r.ol,{children:[`
+`,(0,n.jsxs)(r.li,{children:["Make the required fixes in ",(0,n.jsx)(r.code,{children:"dev"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update ",(0,n.jsx)(r.code,{children:"CHANGELOG.md"}),". Change the ",(0,n.jsx)(r.code,{children:"Unreleased"})," heading to ",(0,n.jsx)(r.code,{children:"123.0.0-beta.2"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update the user manual URL if necessary."]}),`
+`,(0,n.jsxs)(r.li,{children:["Merge the ",(0,n.jsx)(r.code,{children:"dev"})," branch into the ",(0,n.jsx)(r.code,{children:"release/123.0"})," branch."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"release/123.0"})," branch: update the ",(0,n.jsx)(r.code,{children:"package.json"})," version string to ",(0,n.jsx)(r.code,{children:"123.0.0-beta.2"}),". Run ",(0,n.jsx)(r.code,{children:"npm install"})," to update ",(0,n.jsx)(r.code,{children:"package-lock.json"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:["Create a ",(0,n.jsx)(r.code,{children:"v123.0.0-beta.2"})," tag using the release branch."]}),`
+`,(0,n.jsxs)(r.li,{children:["Test the release branch. Make any required fixes in the ",(0,n.jsx)(r.code,{children:"dev"})," branch, and merge them into the release branch. Ideally, bump the version and create a new tag every time changes are merged. If you don't want to bump the version, remember to destroy and recreate the latest tag."]}),`
+`,(0,n.jsx)(r.li,{children:"Create packages from the release branch."}),`
+`]}),`
+`,(0,n.jsxs)(r.h2,{id:"stable-releases",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#stable-releases",children:"#"}),"Stable releases"]}),`
+`,(0,n.jsxs)(r.h3,{id:"final-release",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#final-release",children:"#"}),"Final release"]}),`
+`,(0,n.jsxs)(r.ol,{children:[`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update ",(0,n.jsx)(r.code,{children:"CHANGELOG.md"}),". Change the ",(0,n.jsx)(r.code,{children:"Unreleased"})," heading to ",(0,n.jsx)(r.code,{children:"123.0.0"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update the ",(0,n.jsx)(r.code,{children:"package.json"})," version string to ",(0,n.jsx)(r.code,{children:"123.0.0"}),". Run ",(0,n.jsx)(r.code,{children:"npm install"})," to update ",(0,n.jsx)(r.code,{children:"package-lock.json"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:["Merge the ",(0,n.jsx)(r.code,{children:"dev"})," branch into the ",(0,n.jsx)(r.code,{children:"release/123.0"})," branch."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"release/123.0"})," branch: update the ",(0,n.jsx)(r.code,{children:"package.json"})," version string to ",(0,n.jsx)(r.code,{children:"123.0.0"}),". Run ",(0,n.jsx)(r.code,{children:"npm install"})," to update ",(0,n.jsx)(r.code,{children:"package-lock.json"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:["Create a ",(0,n.jsx)(r.code,{children:"v123.0.0"})," tag using the release branch."]}),`
+`,(0,n.jsx)(r.li,{children:"Create packages from the release branch."}),`
+`]}),`
+`,(0,n.jsxs)(r.p,{children:[(0,n.jsx)(r.strong,{children:"Note"}),`
+Test the release branch. Make any required fixes in the `,(0,n.jsx)(r.code,{children:"dev"})," branch, and merge them into the release branch. Ideally, bump the version and create a new tag every time changes are merged. If you don't want to bump the version, remember to destroy and recreate the latest tag."]}),`
+`,(0,n.jsxs)(r.h3,{id:"after-final-release",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#after-final-release",children:"#"}),"After final release"]}),`
+`,(0,n.jsxs)(r.ol,{children:[`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"start_dev_cycle"})," branch: update the ",(0,n.jsx)(r.code,{children:"package.json"})," version string to ",(0,n.jsx)(r.code,{children:"124.0.0-dev"}),". Run ",(0,n.jsx)(r.code,{children:"npm install"})," to update ",(0,n.jsx)(r.code,{children:"package-lock.json"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"start_dev_cycle"})," branch: update ",(0,n.jsx)(r.code,{children:"CHANGELOG.md"}),". Create a new ",(0,n.jsx)(r.code,{children:"Unreleased"})," section."]}),`
+`,(0,n.jsxs)(r.li,{children:["Merge the ",(0,n.jsx)(r.code,{children:"start_dev_cycle"})," branch into the ",(0,n.jsx)(r.code,{children:"dev"})," branch."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"release/123.0"})," branch: update the documentation website (",(0,n.jsx)(r.a,{href:"/next/docs/contributing/documentation-guidelines.html#versioning",children:"guidelines"}),"). Create a new version ",(0,n.jsx)(r.code,{children:"123.0.0"}),"."]}),`
+`]}),`
+`,(0,n.jsxs)(r.h3,{id:"point-release",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#point-release",children:"#"}),"Point release"]}),`
+`,(0,n.jsxs)(r.p,{children:["This process should be followed if important bug fixes have to be released after the final release packages have already been published (or even provided to a limited number of users). If there are no changes in ",(0,n.jsx)(r.code,{children:"dev"})," that should not be included in the point release, follow the additional beta release procedure instead (but adjust the version strings as required)."]}),`
+`,(0,n.jsxs)(r.ol,{children:[`
+`,(0,n.jsxs)(r.li,{children:["Make the required fixes in ",(0,n.jsx)(r.code,{children:"dev"}),". Cherry-pick them into the release branch."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update ",(0,n.jsx)(r.code,{children:"CHANGELOG.md"}),". Move the cherry-picked changes from the ",(0,n.jsx)(r.code,{children:"Unreleased"})," section to a new ",(0,n.jsx)(r.code,{children:"123.0.1"})," section ",(0,n.jsx)(r.em,{children:"under"})," ",(0,n.jsx)(r.code,{children:"Unreleased"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"release/123.0"})," branch: update ",(0,n.jsx)(r.code,{children:"CHANGELOG.md"}),". Copy only the ",(0,n.jsx)(r.code,{children:"123.0.1"})," section from the changelog in the ",(0,n.jsx)(r.code,{children:"dev"})," branch."]}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"release/123.0"})," branch: update the ",(0,n.jsx)(r.code,{children:"package.json"})," version string to ",(0,n.jsx)(r.code,{children:"123.0.1"}),". Run ",(0,n.jsx)(r.code,{children:"npm install"})," to update ",(0,n.jsx)(r.code,{children:"package-lock.json"}),"."]}),`
+`,(0,n.jsxs)(r.li,{children:["Create a ",(0,n.jsx)(r.code,{children:"v123.0.1"})," tag using the release branch."]}),`
+`,(0,n.jsxs)(r.li,{children:["Test the release branch. If an issue affects both ",(0,n.jsx)(r.code,{children:"dev"})," and the release branch, fix it in ",(0,n.jsx)(r.code,{children:"dev"})," and cherry-pick the changes into the release branch. If an issue is caused by changes in ",(0,n.jsx)(r.code,{children:"dev"})," which are not included in the point release, make the minimal required changes in the release branch. Ideally, bump the version and create a new tag every time changes are made. If you don't want to bump the version, remember to destroy and recreate the latest tag."]}),`
+`,(0,n.jsx)(r.li,{children:"Create packages from the release branch."}),`
+`]}),`
+`,(0,n.jsxs)(r.h3,{id:"after-point-release",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#after-point-release",children:"#"}),"After point release"]}),`
+`,(0,n.jsxs)(r.ul,{children:[`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.code,{children:"dev"})," branch: update the documentation website (",(0,n.jsx)(r.a,{href:"/next/docs/contributing/documentation-guidelines.html#versioning",children:"guidelines"}),"). Replace version ",(0,n.jsx)(r.code,{children:"123.0.0"})," with ",(0,n.jsx)(r.code,{children:"123.0.1"}),"."]}),`
+`]})]})}function i(e={}){let{wrapper:r}={...s.R(),...e.components};return r?(0,n.jsx)(r,{...e,children:(0,n.jsx)(d,{...e})}):d(e)}i.__RSPRESS_PAGE_META={},i.__RSPRESS_PAGE_META["next%2Fdocs%2Fcontributing%2Frelease-guidelines.md"]={toc:[{id:"beta-releases",text:"Beta releases",depth:2},{id:"beta-release",text:"Beta release",depth:3},{id:"after-beta-release",text:"After beta release",depth:3},{id:"additional-beta-release",text:"Additional beta release",depth:3},{id:"stable-releases",text:"Stable releases",depth:2},{id:"final-release",text:"Final release",depth:3},{id:"after-final-release",text:"After final release",depth:3},{id:"point-release",text:"Point release",depth:3},{id:"after-point-release",text:"After point release",depth:3}],title:"Release guidelines",headingTitle:"Release guidelines",frontmatter:{}},a.d(r,{},{default:i})}}]);

@@ -1,0 +1,211 @@
+> For AI agents: the complete documentation index is available at https://cartavis.org/carta-frontend/llms.txt, the full documentation bundle is available at https://cartavis.org/carta-frontend/llms-full.txt.
+
+# Class: RenderConfigSettingsPanelComponent
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:16
+
+## Extends
+
+- `unknown`\<[`WidgetProps`](https://cartavis.org/carta-frontend/api/stores/classes/WidgetProps.md)>
+
+## Constructors
+
+### Constructor
+
+```ts
+new RenderConfigSettingsPanelComponent(): RenderConfigSettingsPanelComponent;
+```
+
+#### Returns
+
+`RenderConfigSettingsPanelComponent`
+
+#### Inherited from
+
+`React.Component<WidgetProps>.constructor`
+
+## Accessors
+
+### widgetStore
+
+#### Get Signature
+
+```ts
+get widgetStore(): RenderConfigWidgetStore;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:33
+
+##### Returns
+
+[`RenderConfigWidgetStore`](https://cartavis.org/carta-frontend/api/stores/classes/RenderConfigWidgetStore.md)
+
+***
+
+### WidgetConfig
+
+#### Get Signature
+
+```ts
+get static WidgetConfig(): DefaultWidgetConfig;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:17
+
+##### Returns
+
+[`DefaultWidgetConfig`](https://cartavis.org/carta-frontend/api/models/interfaces/DefaultWidgetConfig.md)
+
+## Methods
+
+### handleLogScaleChanged()
+
+```ts
+handleLogScaleChanged(changeEvent): void;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:45
+
+#### Parameters
+
+##### changeEvent
+
+`ChangeEvent`\<`HTMLInputElement`>
+
+#### Returns
+
+`void`
+
+***
+
+### handleMarkerTextChanged()
+
+```ts
+handleMarkerTextChanged(changeEvent): void;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:49
+
+#### Parameters
+
+##### changeEvent
+
+`ChangeEvent`\<`HTMLInputElement`>
+
+#### Returns
+
+`void`
+
+***
+
+### handleMeanRmsChanged()
+
+```ts
+handleMeanRmsChanged(changeEvent): void;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:53
+
+#### Parameters
+
+##### changeEvent
+
+`ChangeEvent`\<`HTMLInputElement`>
+
+#### Returns
+
+`void`
+
+***
+
+### handleXMaxChange()
+
+```ts
+handleXMaxChange(ev): void;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:76
+
+#### Parameters
+
+##### ev
+
+`KeyboardEvent`\<`HTMLInputElement`>
+
+#### Returns
+
+`void`
+
+***
+
+### handleXMinChange()
+
+```ts
+handleXMinChange(ev): void;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:57
+
+#### Parameters
+
+##### ev
+
+`KeyboardEvent`\<`HTMLInputElement`>
+
+#### Returns
+
+`void`
+
+***
+
+### handleYMaxChange()
+
+```ts
+handleYMaxChange(ev): void;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:114
+
+#### Parameters
+
+##### ev
+
+`KeyboardEvent`\<`HTMLInputElement`>
+
+#### Returns
+
+`void`
+
+***
+
+### handleYMinChange()
+
+```ts
+handleYMinChange(ev): void;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:95
+
+#### Parameters
+
+##### ev
+
+`KeyboardEvent`\<`HTMLInputElement`>
+
+#### Returns
+
+`void`
+
+***
+
+### render()
+
+```ts
+render(): any;
+```
+
+Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:133
+
+#### Returns
+
+`any`

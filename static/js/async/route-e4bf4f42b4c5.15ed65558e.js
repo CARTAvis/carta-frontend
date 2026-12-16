@@ -1,0 +1,6 @@
+"use strict";(globalThis.rspackChunkcarta_frontend_docs||=[]).push([["1se"],{fjs(e,t,n){n.N(t);var r=n.r("X1"),s=n.r("l");function o(e){let t={a:"a",h1:"h1",h3:"h3",li:"li",strong:"strong",ul:"ul",...s.R(),...e.components};return(0,r.jsxs)(r.Fragment,{children:[(0,r.jsxs)(t.h1,{id:"documents",children:[(0,r.jsx)(t.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#documents",children:"#"}),"Documents"]}),`
+`,(0,r.jsxs)(t.h3,{id:"table-of-contents",children:[(0,r.jsx)(t.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#table-of-contents",children:"#"}),"Table of Contents"]}),`
+`,(0,r.jsxs)(t.ul,{children:[`
+`,(0,r.jsx)(t.li,{children:(0,r.jsx)(t.a,{href:"/docs/code-snippet-tutorial.html",children:(0,r.jsx)(t.strong,{children:"Code snippet tutorial"})})}),`
+`,(0,r.jsx)(t.li,{children:(0,r.jsx)(t.a,{href:"/docs/contributing.html",children:(0,r.jsx)(t.strong,{children:"Contributing"})})}),`
+`]})]})}function i(e={}){let{wrapper:t}={...s.R(),...e.components};return t?(0,r.jsx)(t,{...e,children:(0,r.jsx)(o,{...e})}):o(e)}i.__RSPRESS_PAGE_META={},i.__RSPRESS_PAGE_META["6.0.0%2Fdocs%2Findex.mdx"]={toc:[{id:"table-of-contents",text:"Table of Contents",depth:3}],title:"Documents",headingTitle:"Documents",frontmatter:{}},n.d(t,{},{default:i})}}]);

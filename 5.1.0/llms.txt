@@ -1,0 +1,355 @@
+# CARTA Frontend Documentation
+
+> Welcome to the CARTA frontend documentation
+
+## Docs
+
+- [Documents](https://cartavis.org/carta-frontend/5.1.0/docs/index.md): Table of Contents Code snippet tutorialContributing
+- [Code snippet tutorial](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/index.md): Tutorials for the code snippet feature in CARTA frontend. Quick startBasicsImage propertiesRegionsMoment imagesPV imagesImage fittingImage blending
+- [Quick start](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/quick-start.md)
+- [Basics](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/basics.md): Code snippets are regular ES6-based JavaScript (JS) code blocks. Lines starting with "//" are treated as comments. You can also comment in multiple lines using C-style comments. To log to the development console, use console.log. Variables can be defined using let (mutable) or const (immutable).
+- [Image properties](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/image-properties.md): Actions for modifying various properties of the image. In the following examples, we assume that an image is loaded as
+- [Regions](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/regions.md): Actions related to regions. In the following examples, we assume that an image is loaded as
+- [Moment images](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/moment-images.md): The process of generating moment images can be done using code snippets. The configuration for the generator is accessible via SpectralProfileWidgetStore. Available moment types (as enum) can be found here. Example code:
+- [PV images](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/pv-images.md): The process of generating PV images can be done using code snippets. The configuration for the generator is accessible via PvGeneratorWidgetStore. Example code:
+- [Image fitting](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/image-fitting.md): The process of fitting images with multiple Gaussians can be done using code snippets. The configuration for the fitting is accessible via ImageFittingStore. Example code:
+- [Image blending](https://cartavis.org/carta-frontend/5.1.0/docs/code-snippet-tutorial/image-blending.md): Actions related to color blended images.
+- [Contributing](https://cartavis.org/carta-frontend/5.1.0/docs/contributing/index.md): Guidelines for contributing to CARTA frontend. Developer tipsGitHub workflowUnit test guidelinesDocumentation guidelinesRelease guidelines
+- [Developer tips](https://cartavis.org/carta-frontend/5.1.0/docs/contributing/developer-tips.md): Useful commands for development.
+- [GitHub workflow](https://cartavis.org/carta-frontend/5.1.0/docs/contributing/github-workflow.md): The workflow for contributing to the codebase.
+- [Unit test guidelines](https://cartavis.org/carta-frontend/5.1.0/docs/contributing/unit-test-guidelines.md): Guidelines for running and writing unit tests.
+- [Documentation guidelines](https://cartavis.org/carta-frontend/5.1.0/docs/contributing/documentation-guidelines.md): Guidelines for building and writing this website.
+- [Release guidelines](https://cartavis.org/carta-frontend/5.1.0/docs/contributing/release-guidelines.md): In this document, 123 is a placeholder for the current release number, and 124 for the following release number.
+
+## API
+
+- [API Overview](https://cartavis.org/carta-frontend/5.1.0/api/index.md)
+- [Changelog](https://cartavis.org/carta-frontend/5.1.0/api/changelog.md): All notable changes to this project will be documented in this file. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+- [components](https://cartavis.org/carta-frontend/5.1.0/api/components/index.md)
+- [Enumeration: FileInfoType](https://cartavis.org/carta-frontend/5.1.0/api/components/enumerations/FileInfoType.md): Defined in: components/FileInfo/FileInfoComponent.tsx:17
+- [Enumeration: HistogramSettingsTabs](https://cartavis.org/carta-frontend/5.1.0/api/components/enumerations/HistogramSettingsTabs.md): Defined in: components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:18
+- [Enumeration: ImageViewLayer](https://cartavis.org/carta-frontend/5.1.0/api/components/enumerations/ImageViewLayer.md): Defined in: components/ImageView/ImageViewComponent.tsx:17
+- [Enumeration: SpatialProfilerSettingsTabs](https://cartavis.org/carta-frontend/5.1.0/api/components/enumerations/SpatialProfilerSettingsTabs.md): Defined in: components/SpatialProfiler/SpatialProfilerSettingsPanelComponent/SpatialProfilerSettingsPanelComponent.tsx:17
+- [Enumeration: SpectralProfilerSettingsTabs](https://cartavis.org/carta-frontend/5.1.0/api/components/enumerations/SpectralProfilerSettingsTabs.md): Defined in: components/SpectralProfiler/SpectralProfilerSettingsPanelComponent/SpectralProfilerSettingsPanelComponent.tsx:18
+- [Enumeration: StokesAnalysisSettingsTabs](https://cartavis.org/carta-frontend/5.1.0/api/components/enumerations/StokesAnalysisSettingsTabs.md): Defined in: components/StokesAnalysis/StokesAnalysisSettingsPanelComponent/StokesAnalysisSettingsPanelComponent.tsx:21
+- [Class: AnimatorComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/AnimatorComponent.md): Defined in: components/Animator/AnimatorComponent.tsx:18
+- [Class: CatalogOverlayComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/CatalogOverlayComponent.md): Defined in: components/CatalogOverlay/CatalogOverlayComponent.tsx:31
+- [Class: CatalogOverlayPlotSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/CatalogOverlayPlotSettingsPanelComponent.md): Defined in: components/CatalogOverlay/CatalogOverlayPlotSettingsPanelComponent/CatalogOverlayPlotSettingsPanelComponent.tsx:40
+- [Class: CatalogPlotComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/CatalogPlotComponent.md): Defined in: components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:21
+- [Class: ChannelMapControlComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/ChannelMapControlComponent.md): Defined in: components/ChannelMapControl/ChannelMapControlComponent.tsx:14
+- [Class: CursorInfoComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/CursorInfoComponent.md): Defined in: components/CursorInfo/CursorInfoComponent.tsx:16
+- [Class: FileInfoComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/FileInfoComponent.md): Defined in: components/FileInfo/FileInfoComponent.tsx:28
+- [Class: FloatingWidgetComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/FloatingWidgetComponent.md): Defined in: components/FloatingWidget/FloatingWidgetComponent.tsx:27
+- [Class: FloatingWidgetManagerComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/FloatingWidgetManagerComponent.md): Defined in: components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:38
+- [Class: HelpDrawerComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/HelpDrawerComponent.md): Defined in: components/HelpDrawer/HelpDrawerComponent.tsx:128
+- [Class: HistogramComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/HistogramComponent.md): Defined in: components/Histogram/HistogramComponent.tsx:22
+- [Class: HistogramSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/HistogramSettingsPanelComponent.md): Defined in: components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:24
+- [Class: ImageViewComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/ImageViewComponent.md): Defined in: components/ImageView/ImageViewComponent.tsx:162
+- [Class: ImageViewSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/ImageViewSettingsPanelComponent.md): Defined in: components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:31
+- [Class: LayerListComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/LayerListComponent.md): Defined in: components/LayerList/LayerListComponent.tsx:17
+- [Class: LayerListSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/LayerListSettingsPanelComponent.md): Defined in: components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:18
+- [Class: LogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/LogComponent.md): Defined in: components/Log/LogComponent.tsx:12
+- [Class: PlaceholderComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/PlaceholderComponent.md): Defined in: components/Placeholder/PlaceholderComponent.tsx:15
+- [Class: PvGeneratorComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/PvGeneratorComponent.md): Defined in: components/PvGenerator/PvGeneratorComponent.tsx:17
+- [Class: PvPreviewComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/PvPreviewComponent.md): Defined in: components/PvGenerator/PvPreviewComponent.tsx:18
+- [Class: RegionListComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/RegionListComponent.md): Defined in: components/RegionList/RegionListComponent.tsx:19
+- [Class: RegionWcsCenter](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/RegionWcsCenter.md): Defined in: components/RegionList/RegionListComponent.tsx:484
+- [Class: RenderConfigComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/RenderConfigComponent.md): Defined in: components/RenderConfig/RenderConfigComponent.tsx:28
+- [Class: RenderConfigSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/RenderConfigSettingsPanelComponent.md): Defined in: components/RenderConfig/RenderConfigSettingsPanelComponent/RenderConfigSettingsPanelComponent.tsx:16
+- [Class: RootMenuComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/RootMenuComponent.md): Defined in: components/Menu/RootMenuComponent.tsx:23
+- [Class: SpatialProfilerComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/SpatialProfilerComponent.md): Defined in: components/SpatialProfiler/SpatialProfilerComponent.tsx:25
+- [Class: SpatialProfilerSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/SpatialProfilerSettingsPanelComponent.md): Defined in: components/SpatialProfiler/SpatialProfilerSettingsPanelComponent/SpatialProfilerSettingsPanelComponent.tsx:24
+- [Class: SpectralLineQueryComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/SpectralLineQueryComponent.md): Defined in: components/SpectralLineQuery/SpectralLineQueryComponent.tsx:26
+- [Class: SpectralProfilerComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/SpectralProfilerComponent.md): Defined in: components/SpectralProfiler/SpectralProfilerComponent.tsx:25
+- [Class: SpectralProfilerSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/SpectralProfilerSettingsPanelComponent.md): Defined in: components/SpectralProfiler/SpectralProfilerSettingsPanelComponent/SpectralProfilerSettingsPanelComponent.tsx:27
+- [Class: SpectralProfilerToolbarComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/SpectralProfilerToolbarComponent.md): Defined in: components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx:274
+- [Class: SplashScreenComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/SplashScreenComponent.md): Defined in: components/SplashScreen/SplashScreenComponent.tsx:13
+- [Class: StatsComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/StatsComponent.md): Defined in: components/Stats/StatsComponent.tsx:18
+- [Class: StokesAnalysisComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/StokesAnalysisComponent.md): Defined in: components/StokesAnalysis/StokesAnalysisComponent.tsx:26
+- [Class: StokesAnalysisSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/StokesAnalysisSettingsPanelComponent.md): Defined in: components/StokesAnalysis/StokesAnalysisSettingsPanelComponent/StokesAnalysisSettingsPanelComponent.tsx:29
+- [Class: ToolbarMenuComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/ToolbarMenuComponent.md): Defined in: components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:18
+- [Class: UIControllerComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/classes/UIControllerComponent.md): Defined in: components/App/UIControllerComponent.tsx:25
+- [components/Dialogs](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/index.md)
+- [Enumeration: WorkspaceDialogMode](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/enumerations/WorkspaceDialogMode.md): Defined in: components/Dialogs/WorkspaceDialog/WorkspaceDialogComponent.tsx:19
+- [Class: AboutDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/AboutDialogComponent.md): Defined in: components/Dialogs/AboutDialog/AboutDialogComponent.tsx:13
+- [Class: CodeSnippetDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/CodeSnippetDialogComponent.md): Defined in: components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:22
+- [Class: ContourDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/ContourDialogComponent.md): Defined in: components/Dialogs/ContourDialog/ContourDialogComponent.tsx:33
+- [Class: DraggableDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/DraggableDialogComponent.md): Defined in: components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:26
+- [Class: ExternalPageDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/ExternalPageDialogComponent.md): Defined in: components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx:13
+- [Class: FileBrowserDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/FileBrowserDialogComponent.md): Defined in: components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:21
+- [Class: FileInfoDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/FileInfoDialogComponent.md): Defined in: components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx:13
+- [Class: FittingDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/FittingDialogComponent.md): Defined in: components/Dialogs/FittingDialog/FittingDialogComponent.tsx:24
+- [Class: ImageSaveComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/ImageSaveComponent.md): Defined in: components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:14
+- [Class: LayoutDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/LayoutDialogComponent.md): Defined in: components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:17
+- [Class: PreferenceDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/PreferenceDialogComponent.md): Defined in: components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:43
+- [Class: RegionDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/RegionDialogComponent.md): Defined in: components/Dialogs/RegionDialog/RegionDialogComponent.tsx:29
+- [Class: RegionSelectComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/RegionSelectComponent.md): Defined in: components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx:14
+- [Class: ResizableDialogComponentProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/ResizableDialogComponentProps.md): Defined in: components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:12
+- [Class: StokesDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/StokesDialogComponent.md): Defined in: components/Dialogs/StokesDialog/StokesDialogComponent.tsx:17
+- [Class: TaskProgressDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/TaskProgressDialogComponent.md): Defined in: components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx:23
+- [Class: TelemetryDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/TelemetryDialogComponent.md): Defined in: components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:13
+- [Class: VectorOverlayDialogComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Dialogs/classes/VectorOverlayDialogComponent.md): Defined in: components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:27
+- [components/Shared](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/index.md)
+- [Enumeration: InputType](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/enumerations/InputType.md): Defined in: components/Shared/CoordNumericInput/CoordNumericInput.tsx:10
+- [Enumeration: InteractionMode](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/enumerations/InteractionMode.md): Defined in: components/Shared/LinePlot/LinePlotComponent.tsx:26
+- [Enumeration: LinePlotSelectingMode](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/enumerations/LinePlotSelectingMode.md): Defined in: components/Shared/LinePlot/LinePlotComponent.tsx:32
+- [Enumeration: LineSettings](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/enumerations/LineSettings.md): Defined in: components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:49
+- [Enumeration: PlotType](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/enumerations/PlotType.md): Defined in: components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx:4
+- [Enumeration: ScatterSettings](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/enumerations/ScatterSettings.md): Defined in: components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:26
+- [Enumeration: SmoothingType](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/enumerations/SmoothingType.md): Defined in: components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx:11
+- [Enumeration: ZoomMode](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/enumerations/ZoomMode.md): Defined in: components/Shared/LinePlot/LinePlotComponent.tsx:19
+- [Class: AutoColorPickerComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/AutoColorPickerComponent.md): Defined in: components/Shared/AutoColorPicker/AutoColorPickerComponent.tsx:27
+- [Class: BiasContrastSelectComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/BiasContrastSelectComponent.md): Defined in: components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:29
+- [Class: ClearableNumericInputComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/ClearableNumericInputComponent.md): Defined in: components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:30
+- [Class: ColorPickerComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/ColorPickerComponent.md): Defined in: components/Shared/ColorPicker/ColorPickerComponent.tsx:21
+- [Class: CoordinateComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/CoordinateComponent.md): Defined in: components/Shared/CoordinateComponent/CoordinateComponent.tsx:17
+- [Class: ExportImageMenuComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/ExportImageMenuComponent.md): Defined in: components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx:8
+- [Class: FilterableTableComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/FilterableTableComponent.md): Defined in: components/Shared/Tables/FilterableTableComponent.tsx:55
+- [Class: FilterableTableComponentProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/FilterableTableComponentProps.md): Defined in: components/Shared/Tables/FilterableTableComponent.tsx:28
+- [Class: Font](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/Font.md): Defined in: components/Shared/FontSelect/FontSelect.tsx:6
+- [Class: LinePlotComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/LinePlotComponent.md): Defined in: components/Shared/LinePlot/LinePlotComponent.tsx:145
+- [Class: LinePlotComponentProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/LinePlotComponentProps.md): Defined in: components/Shared/LinePlot/LinePlotComponent.tsx:72
+- [Class: LinePlotSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/LinePlotSettingsPanelComponent.md): Defined in: components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:59
+- [Class: LinePlotSettingsPanelComponentProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/LinePlotSettingsPanelComponentProps.md): Defined in: components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:11
+- [Class: PlotTypeSelectorComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/PlotTypeSelectorComponent.md): Defined in: components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx:16
+- [Class: PopoverSettingsComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/PopoverSettingsComponent.md): Defined in: components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:14
+- [Class: RegionSelectorComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/RegionSelectorComponent.md): Defined in: components/Shared/RegionSelector/RegionSelectorComponent.tsx:13
+- [Class: SafeNumericInput](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/SafeNumericInput.md): Defined in: components/Shared/SafeNumericInput/SafeNumericInput.tsx:14
+- [Class: ScatterPlotComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/ScatterPlotComponent.md): Defined in: components/Shared/ScatterPlot/ScatterPlotComponent.tsx:85
+- [Class: ScatterPlotComponentProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/ScatterPlotComponentProps.md): Defined in: components/Shared/ScatterPlot/ScatterPlotComponent.tsx:22
+- [Class: ScatterPlotSettingsPanelComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/ScatterPlotSettingsPanelComponent.md): Defined in: components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:36
+- [Class: ScatterPlotSettingsPanelComponentProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/ScatterPlotSettingsPanelComponentProps.md): Defined in: components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:9
+- [Class: SimpleTableComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/SimpleTableComponent.md): Defined in: components/Shared/Tables/SimpleTableComponent.tsx:23
+- [Class: SimpleTableComponentProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/SimpleTableComponentProps.md): Defined in: components/Shared/Tables/SimpleTableComponent.tsx:7
+- [Class: SmoothingSettingsComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/SmoothingSettingsComponent.md): Defined in: components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx:22
+- [Class: SpectralSettingsComponent](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/classes/SpectralSettingsComponent.md): Defined in: components/Shared/SpectralSettings/SpectralSettingsComponent.tsx:9
+- [Interface: ClearableNumericInputProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/interfaces/ClearableNumericInputProps.md): Defined in: components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:10
+- [Interface: LineMarker](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/interfaces/LineMarker.md): Defined in: components/Shared/LinePlot/LinePlotComponent.tsx:39
+- [Interface: LinePlotInsideBoxMarker](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/interfaces/LinePlotInsideBoxMarker.md): Defined in: components/Shared/LinePlot/LinePlotComponent.tsx:55
+- [Interface: LinePlotInsideTextMarker](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/interfaces/LinePlotInsideTextMarker.md): Defined in: components/Shared/LinePlot/LinePlotComponent.tsx:63
+- [Interface: PopoverSettingsComponentProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/interfaces/PopoverSettingsComponentProps.md): Defined in: components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:6
+- [Interface: SafeNumericInputProps](https://cartavis.org/carta-frontend/5.1.0/api/components/Shared/interfaces/SafeNumericInputProps.md): Defined in: components/Shared/SafeNumericInput/SafeNumericInput.tsx:7
+- [models](https://cartavis.org/carta-frontend/5.1.0/api/models/index.md)
+- [Enumeration: AngularSizeUnit](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/AngularSizeUnit.md): Defined in: models/AngularSize/AngularSize.ts:1
+- [Enumeration: CatalogOverlay](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/CatalogOverlay.md): Defined in: models/AbstractCatalogProfile/AbstractCatalogProfile.ts:32
+- [Enumeration: CatalogSystemType](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/CatalogSystemType.md): Defined in: models/AbstractCatalogProfile/AbstractCatalogProfile.ts:22
+- [Enumeration: CatalogType](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/CatalogType.md): Defined in: models/AbstractCatalogProfile/AbstractCatalogProfile.ts:16
+- [Enumeration: ConvertToGB](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/ConvertToGB.md): Defined in: models/DataSize/DataSize.ts:1
+- [Enumeration: CursorInfoVisibility](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/CursorInfoVisibility.md): Defined in: models/Cursor/CursorInfo.ts:3
+- [Enumeration: FileFilterMode](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/FileFilterMode.md): Defined in: models/FileFilterMode/FileFilterMode.ts:3
+- [Enumeration: FrequencyUnit](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/FrequencyUnit.md): Defined in: models/Spectral/SpectralDefinition.ts:68
+- [Enumeration: ImagePanelMode](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/ImagePanelMode.md): Defined in: models/ImagePanelMode/ImagePanelMode.ts:1
+- [Enumeration: ImageType](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/ImageType.md): Defined in: models/ImageType/ImageType.ts:3
+- [Enumeration: IntensityUnitType](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/IntensityUnitType.md): Defined in: models/Spectral/SpectralDefinition.ts:160
+- [Enumeration: POLARIZATIONS](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/POLARIZATIONS.md): Defined in: models/PolarizationDefinition/PolarizationDefinition.ts:48
+- [Enumeration: SpectralColorMap](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/SpectralColorMap.md): Defined in: models/Spectral/SpectralDefinition.ts:22
+- [Enumeration: SpectralSystem](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/SpectralSystem.md): Defined in: models/Spectral/SpectralDefinition.ts:79
+- [Enumeration: SpectralType](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/SpectralType.md): Defined in: models/Spectral/SpectralDefinition.ts:28
+- [Enumeration: SpectralUnit](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/SpectralUnit.md): Defined in: models/Spectral/SpectralDefinition.ts:49
+- [Enumeration: WCSMatchingType](https://cartavis.org/carta-frontend/5.1.0/api/models/enumerations/WCSMatchingType.md): Defined in: models/Wcs/WCSMatchingType.ts:4
+- [Abstract Class: AbstractCatalogProfileStore](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/AbstractCatalogProfileStore.md): Defined in: models/AbstractCatalogProfile/AbstractCatalogProfile.ts:48
+- [Class: AngularSize](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/AngularSize.md): Defined in: models/AngularSize/AngularSize.ts:15
+- [Class: CatalogControlMap](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/CatalogControlMap.md): Defined in: models/ControlMap/CatalogControlMap.ts:8
+- [Class: CompressionQuality](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/CompressionQuality.md): Defined in: models/CompressionQuality/CompressionQuality.ts:1
+- [Class: ControlMap](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/ControlMap.md): Defined in: models/ControlMap/ControlMap.ts:7
+- [Class: CursorPosition](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/CursorPosition.md): Defined in: models/Cursor/CursorPosition.ts:1
+- [Class: Event](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/Event.md): Defined in: models/Event/Event.ts:4
+- [Class: FloatingObjzIndexManager](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/FloatingObjzIndexManager.md): Defined in: models/zindex/zindex.ts:3
+- [Class: Freq](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/Freq.md): Defined in: models/Freq/Freq.ts:3
+- [Class: LayoutConfig](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/LayoutConfig.md): Defined in: models/Layout/LayoutConfig.ts:150
+- [Class: Point2D](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/Point2D.md): Defined in: models/Point2D/Point2D.ts:3
+- [Class: PresetLayout](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/PresetLayout.md): Defined in: models/Layout/PresetLayout.ts:1
+- [Class: RegionCreationMode](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/RegionCreationMode.md): Defined in: models/RegionCreationMode/RegionCreationMode.ts:1
+- [Class: Snippet](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/Snippet.md): Defined in: models/Snippet/Snippet.ts:3
+- [Class: Theme](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/Theme.md): Defined in: models/Theme/Theme.ts:1
+- [Class: TileCache](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/TileCache.md): Defined in: models/Tile/TileCache.ts:1
+- [Class: TileCoordinate](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/TileCoordinate.md): Defined in: models/Tile/TileCoordinate.ts:1
+- [Class: Transform2D](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/Transform2D.md): Defined in: models/Transform2D/Transform2D.ts:6
+- [Class: WCSMatching](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/WCSMatching.md): Defined in: models/Wcs/WCSMatchingType.ts:11
+- [Class: WCSPoint2D](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/WCSPoint2D.md): Defined in: models/Point2D/Point2D.ts:12
+- [Class: WCSType](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/WCSType.md): Defined in: models/Wcs/WCSType.ts:1
+- [Class: Zoom](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/Zoom.md): Defined in: models/Zoom/Zoom.ts:1
+- [Class: ZoomPoint](https://cartavis.org/carta-frontend/5.1.0/api/models/classes/ZoomPoint.md): Defined in: models/Zoom/ZoomPoint.ts:1
+- [Interface: CatalogInfo](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/CatalogInfo.md): Defined in: models/AbstractCatalogProfile/AbstractCatalogProfile.ts:9
+- [Interface: ChannelInfo](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/ChannelInfo.md): Defined in: models/ChannelInfo/ChannelInfo.ts:1
+- [Interface: CursorInfo](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/CursorInfo.md): Defined in: models/Cursor/CursorInfo.ts:10
+- [Interface: FrameView](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/FrameView.md): Defined in: models/FrameView/FrameView.ts:1
+- [Interface: LineOption](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/LineOption.md): Defined in: models/TypeDefinition/TypeDefinition.ts:10
+- [Interface: SpectralInfo](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/SpectralInfo.md): Defined in: models/Spectral/SpectralInfo.ts:1
+- [Interface: SpectralTypeSet](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/SpectralTypeSet.md): Defined in: models/Spectral/SpectralDefinition.ts:1
+- [Interface: Workspace](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/Workspace.md): Defined in: models/Workspace.ts:110
+- [Interface: WorkspaceColorBlending](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/WorkspaceColorBlending.md): Defined in: models/Workspace.ts:80
+- [Interface: WorkspaceContourConfig](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/WorkspaceContourConfig.md): Defined in: models/Workspace.ts:26
+- [Interface: WorkspaceFile](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/WorkspaceFile.md): Defined in: models/Workspace.ts:86
+- [Interface: WorkspaceListItem](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/WorkspaceListItem.md): Defined in: models/Workspace.ts:129
+- [Interface: WorkspaceRegion](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/WorkspaceRegion.md): Defined in: models/Workspace.ts:67
+- [Interface: WorkspaceRenderConfig](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/WorkspaceRenderConfig.md): Defined in: models/Workspace.ts:8
+- [Interface: WorkspaceVectorOverlayConfig](https://cartavis.org/carta-frontend/5.1.0/api/models/interfaces/WorkspaceVectorOverlayConfig.md): Defined in: models/Workspace.ts:40
+- [services](https://cartavis.org/carta-frontend/5.1.0/api/services/index.md)
+- [Enumeration: CatalogDatabase](https://cartavis.org/carta-frontend/5.1.0/api/services/enumerations/CatalogDatabase.md): Defined in: services/CatalogApiService.ts:12
+- [Enumeration: CatalogTextureType](https://cartavis.org/carta-frontend/5.1.0/api/services/enumerations/CatalogTextureType.md): Defined in: services/CatalogWebGLService.ts:7
+- [Enumeration: ConnectionStatus](https://cartavis.org/carta-frontend/5.1.0/api/services/enumerations/ConnectionStatus.md): Defined in: services/BackendService.ts:10
+- [Enumeration: TelemetryAction](https://cartavis.org/carta-frontend/5.1.0/api/services/enumerations/TelemetryAction.md): Defined in: services/TelemetryService.ts:18
+- [Enumeration: TelemetryMode](https://cartavis.org/carta-frontend/5.1.0/api/services/enumerations/TelemetryMode.md): Defined in: services/TelemetryService.ts:12
+- [Class: ApiService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/ApiService.md): Defined in: services/ApiService.ts:19
+- [Class: BackendService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/BackendService.md): Defined in: services/BackendService.ts:48
+- [Class: CatalogApiService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/CatalogApiService.md): Defined in: services/CatalogApiService.ts:17
+- [Class: CatalogWebGLService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/CatalogWebGLService.md): Defined in: services/CatalogWebGLService.ts:58
+- [Class: ContourWebGLService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/ContourWebGLService.md): Defined in: services/ContourWebGLService.ts:30
+- [Class: Deferred<T>](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/Deferred.md): Defined in: services/BackendService.ts:26
+- [Class: ExecutionEntry](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/ExecutionEntry.md): Defined in: services/ScriptingService.ts:7
+- [Class: PreviewWebGLService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/PreviewWebGLService.md): Defined in: services/TileWebGLService.ts:194
+- [Class: ScriptingService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/ScriptingService.md): Defined in: services/ScriptingService.ts:130
+- [Class: SplatalogueService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/SplatalogueService.md): Defined in: services/SplatalogueService.ts:12
+- [Class: TelemetryService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/TelemetryService.md): Defined in: services/TelemetryService.ts:49
+- [Class: TileService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/TileService.md): Defined in: services/TileService.ts:58
+- [Class: TileWebGLService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/TileWebGLService.md): Defined in: services/TileWebGLService.ts:45
+- [Class: VectorOverlayWebGLService](https://cartavis.org/carta-frontend/5.1.0/api/services/classes/VectorOverlayWebGLService.md): Defined in: services/VectorOverlayWebGLService.ts:36
+- [Interface: CompressedTile](https://cartavis.org/carta-frontend/5.1.0/api/services/interfaces/CompressedTile.md): Defined in: services/TileService.ts:20
+- [Interface: RasterTile](https://cartavis.org/carta-frontend/5.1.0/api/services/interfaces/RasterTile.md): Defined in: services/TileService.ts:13
+- [Interface: RuntimeConfig](https://cartavis.org/carta-frontend/5.1.0/api/services/interfaces/RuntimeConfig.md): Defined in: services/ApiService.ts:12
+- [Interface: SpectralLineResponse](https://cartavis.org/carta-frontend/5.1.0/api/services/interfaces/SpectralLineResponse.md): Defined in: services/SplatalogueService.ts:6
+- [Interface: TelemetryMessage](https://cartavis.org/carta-frontend/5.1.0/api/services/interfaces/TelemetryMessage.md): Defined in: services/TelemetryService.ts:32
+- [Interface: TileStreamDetails](https://cartavis.org/carta-frontend/5.1.0/api/services/interfaces/TileStreamDetails.md): Defined in: services/TileService.ts:26
+- [stores](https://cartavis.org/carta-frontend/5.1.0/api/stores/index.md)
+- [Enumeration: AlertType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/AlertType.md): Defined in: stores/AlertStore/AlertStore.ts:8
+- [Enumeration: AnimationMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/AnimationMode.md): Defined in: stores/AnimatorStore/AnimatorStore.ts:9
+- [Enumeration: AstColorsIndex](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/AstColorsIndex.md): Defined in: stores/OverlayStore/OverlayStore.ts:11
+- [Enumeration: BeamType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/BeamType.md): Defined in: stores/OverlayStore/OverlayStore.ts:50
+- [Enumeration: BrowserMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/BrowserMode.md): Defined in: stores/FileBrowserStore/FileBrowserStore.ts:14
+- [Enumeration: CatalogCoordinate](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/CatalogCoordinate.md): Defined in: stores/Catalog/CatalogProfileStore.ts:8
+- [Enumeration: CatalogDisplayMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/CatalogDisplayMode.md): Defined in: stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:48 Display catalog sources with single or mapped sizes (Canvas) or their angular sizes (World)
+- [Enumeration: CatalogOverlayShape](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/CatalogOverlayShape.md): Defined in: stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:17
+- [Enumeration: CatalogPlotType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/CatalogPlotType.md): Defined in: stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:11
+- [Enumeration: CatalogSettingsTabs](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/CatalogSettingsTabs.md): Defined in: stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:34
+- [Enumeration: CatalogSizeUnits](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/CatalogSizeUnits.md): Defined in: stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:55
+- [Enumeration: CatalogUpdateMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/CatalogUpdateMode.md): Defined in: stores/Catalog/CatalogProfileStore.ts:16
+- [Enumeration: ContourDashMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/ContourDashMode.md): Defined in: stores/Frame/ContourStore/ContourConfigStore.ts:16
+- [Enumeration: ContourGeneratorType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/ContourGeneratorType.md): Defined in: stores/Frame/ContourStore/ContourConfigStore.ts:9
+- [Enumeration: CoordinateMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/CoordinateMode.md): Defined in: stores/Frame/FrameStore.ts:111
+- [Enumeration: DialogId](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/DialogId.md): Defined in: stores/DialogStore/DialogStore.ts:9
+- [Enumeration: FileFilteringType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/FileFilteringType.md): Defined in: stores/FileBrowserStore/FileBrowserStore.ts:22
+- [Enumeration: FittingContinuum](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/FittingContinuum.md): Defined in: stores/ProfileFittingStore/ProfileFittingStore.ts:14
+- [Enumeration: FittingFunction](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/FittingFunction.md): Defined in: stores/ProfileFittingStore/ProfileFittingStore.ts:9
+- [Enumeration: Font](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/Font.md): Defined in: stores/Frame/AnnotationStore.ts:20
+- [Enumeration: FontStyle](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/FontStyle.md): Defined in: stores/Frame/AnnotationStore.ts:13
+- [Enumeration: FrameScaling](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/FrameScaling.md): Defined in: stores/Frame/RenderConfigStore/RenderConfigStore.ts:9
+- [Enumeration: HelpType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/HelpType.md): Defined in: stores/HelpStore/HelpStore.ts:4
+- [Enumeration: HipsCoord](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/HipsCoord.md): Defined in: stores/HipsQueryStore/HipsQueryStore.ts:17 Coordinate systems for HiPS data queries.
+- [Enumeration: HipsProjection](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/HipsProjection.md): Defined in: stores/HipsQueryStore/HipsQueryStore.ts:23 Projection types for HiPS data queries.
+- [Enumeration: LabelType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/LabelType.md): Defined in: stores/OverlayStore/OverlayStore.ts:23
+- [Enumeration: LayerListSettingsTabs](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/LayerListSettingsTabs.md): Defined in: stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:7
+- [Enumeration: LayoutDialogMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/LayoutDialogMode.md): Defined in: stores/LayoutStore/LayoutStore.ts:11
+- [Enumeration: MomentSelectingMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/MomentSelectingMode.md): Defined in: stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:14
+- [Enumeration: MultiProfileCategory](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/MultiProfileCategory.md): Defined in: stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:10
+- [Enumeration: NumberFormatType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/NumberFormatType.md): Defined in: stores/OverlayStore/OverlayStore.ts:38
+- [Enumeration: PlayMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/PlayMode.md): Defined in: stores/AnimatorStore/AnimatorStore.ts:15
+- [Enumeration: PreferenceKeys](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/PreferenceKeys.md): Defined in: stores/PreferenceStore/PreferenceStore.ts:30
+- [Enumeration: PVAxis](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/PVAxis.md): Defined in: stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts:13
+- [Enumeration: RadiusUnits](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/RadiusUnits.md): Defined in: stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9
+- [Enumeration: RedshiftType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/RedshiftType.md): Defined in: stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:91
+- [Enumeration: RegionId](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/RegionId.md): Defined in: stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:10
+- [Enumeration: RegionMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/RegionMode.md): Defined in: stores/Frame/Region/RegionSetStore.ts:11
+- [Enumeration: RegionsOpacity](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/RegionsOpacity.md): Defined in: stores/Frame/Region/RegionSetStore.ts:16
+- [Enumeration: RegionsType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/RegionsType.md): Defined in: stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:17
+- [Enumeration: SelectionMode](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/SelectionMode.md): Defined in: stores/FileBrowserStore/FileBrowserStore.ts:28
+- [Enumeration: SpectralLineHeaders](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/SpectralLineHeaders.md): Defined in: stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:22
+- [Enumeration: SpectralLineQueryRangeType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/SpectralLineQueryRangeType.md): Defined in: stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:10
+- [Enumeration: SpectralLineQueryUnit](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/SpectralLineQueryUnit.md): Defined in: stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:15
+- [Enumeration: StokesCoordinate](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/StokesCoordinate.md): Defined in: stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:15
+- [Enumeration: SystemType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/SystemType.md): Defined in: stores/OverlayStore/OverlayStore.ts:28
+- [Enumeration: VectorOverlaySource](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/VectorOverlaySource.md): Defined in: stores/Frame/VectorOverlayStore/VectorOverlayConfigStore.ts:10
+- [Enumeration: WidgetType](https://cartavis.org/carta-frontend/5.1.0/api/stores/enumerations/WidgetType.md): Defined in: stores/Widgets/WidgetsStore.ts:58
+- [Class: AlertStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/AlertStore.md): Defined in: stores/AlertStore/AlertStore.ts:14
+- [Class: AnimatorStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/AnimatorStore.md): Defined in: stores/AnimatorStore/AnimatorStore.ts:22
+- [Class: AppStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/AppStore.md): Defined in: stores/AppStore/AppStore.ts:96
+- [Class: ASTSettingsString](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ASTSettingsString.md): Defined in: stores/OverlayStore/OverlayStore.ts:62
+- [Class: CatalogOnlineQueryConfigStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/CatalogOnlineQueryConfigStore.md): Defined in: stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:17
+- [Class: CatalogOnlineQueryProfileStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/CatalogOnlineQueryProfileStore.md): Defined in: stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:8
+- [Class: CatalogPlotWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/CatalogPlotWidgetStore.md): Defined in: stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:20
+- [Class: CatalogProfileStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/CatalogProfileStore.md): Defined in: stores/Catalog/CatalogProfileStore.ts:24
+- [Class: CatalogStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/CatalogStore.md): Defined in: stores/Catalog/CatalogStore.ts:16
+- [Class: CatalogWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/CatalogWidgetStore.md): Defined in: stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:73
+- [Class: ChannelMapInnerOverlayStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ChannelMapInnerOverlayStore.md): Defined in: stores/OverlayStore/OverlayStore.ts:1336 The overlay configuration for the bottom-left channel of a frame in channel map mode in the image view widget.
+- [Class: ChannelMapOuterOverlayStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ChannelMapOuterOverlayStore.md): Defined in: stores/OverlayStore/OverlayStore.ts:1320 The overlay configuration for the outer part of a frame in channel map mode in the image view widget.
+- [Class: ChannelMapStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ChannelMapStore.md): Defined in: stores/ChannelMapStore/ChannelMapStore.ts:8
+- [Class: ColorbarStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ColorbarStore.md): Defined in: stores/Frame/ColorbarStore/ColorbarStore.ts:9
+- [Class: ColorBlendingStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ColorBlendingStore.md): Defined in: stores/ColorBlendingStore/ColorBlendingStore.ts:20 Configuration of a color blended image.
+- [Class: CompassAnnotationStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/CompassAnnotationStore.md): Defined in: stores/Frame/AnnotationStore.ts:220
+- [Class: ContourConfigStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ContourConfigStore.md): Defined in: stores/Frame/ContourStore/ContourConfigStore.ts:22
+- [Class: ContourStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ContourStore.md): Defined in: stores/Frame/ContourStore/ContourStore.ts:7
+- [Class: DialogStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/DialogStore.md): Defined in: stores/DialogStore/DialogStore.ts:37
+- [Class: DynamicLayoutStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/DynamicLayoutStore.md): Defined in: stores/DynamicLayoutStore/DynamicLayoutStore.ts:8
+- [Class: EmptyWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/EmptyWidgetStore.md): Defined in: stores/Widgets/EmptyWidgetStore.ts:1
+- [Class: FileBrowserStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/FileBrowserStore.md): Defined in: stores/FileBrowserStore/FileBrowserStore.ts:53
+- [Class: FrameStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/FrameStore.md): Defined in: stores/Frame/FrameStore.ts:118
+- [Class: HelpStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/HelpStore.md): Defined in: stores/HelpStore/HelpStore.ts:62
+- [Class: HipsQueryStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/HipsQueryStore.md): Defined in: stores/HipsQueryStore/HipsQueryStore.ts:55 Management of HiPS data queries.
+- [Class: HistogramWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/HistogramWidgetStore.md): Defined in: stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:12
+- [Class: ImageFittingStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ImageFittingStore.md): Defined in: stores/ImageFittingStore/ImageFittingStore.ts:15 Manages the state and logic for multiple Gaussian image fitting.
+- [Class: ImageViewConfigStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ImageViewConfigStore.md): Defined in: stores/ImageViewConfig/ImageViewConfigStore.ts:9 Configuration of the images in the image view widget.
+- [Class: ImageViewOverlayStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ImageViewOverlayStore.md): Defined in: stores/OverlayStore/OverlayStore.ts:1212 The overlay configuration for a frame in the image view widget.
+- [Class: LayerListWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/LayerListWidgetStore.md): Defined in: stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:12
+- [Class: LayoutStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/LayoutStore.md): Defined in: stores/LayoutStore/LayoutStore.ts:16
+- [Class: LogEntry](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/LogEntry.md): Defined in: stores/LogStore/LogStore.ts:4
+- [Class: LogStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/LogStore.md): Defined in: stores/LogStore/LogStore.ts:11
+- [Class: OverlayAxisSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayAxisSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:445
+- [Class: OverlayBeamSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayBeamSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:979
+- [Class: OverlayBeamStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayBeamStore.md): Defined in: stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:5
+- [Class: OverlayBorderSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayBorderSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:325
+- [Class: OverlayColorbarSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayColorbarSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:736
+- [Class: OverlayGlobalSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayGlobalSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:87
+- [Class: OverlayGridSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayGridSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:265
+- [Class: OverlayLabelSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayLabelSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:648
+- [Class: OverlayNumberSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayNumberSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:487
+- [Class: OverlaySettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlaySettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:1009
+- [Class: OverlayTickSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayTickSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:365
+- [Class: OverlayTitleSettings](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/OverlayTitleSettings.md): Defined in: stores/OverlayStore/OverlayStore.ts:202
+- [Class: Padding](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/Padding.md): Defined in: stores/OverlayStore/OverlayStore.ts:55
+- [Class: PointAnnotationStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/PointAnnotationStore.md): Defined in: stores/Frame/AnnotationStore.ts:28
+- [Class: PreferenceStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/PreferenceStore.md): Defined in: stores/PreferenceStore/PreferenceStore.ts:290 The store manages the preference setting
+- [Class: ProfileFittingIndividualStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ProfileFittingIndividualStore.md): Defined in: stores/ProfileFittingStore/ProfileFittingStore.ts:480
+- [Class: ProfileFittingStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ProfileFittingStore.md): Defined in: stores/ProfileFittingStore/ProfileFittingStore.ts:20
+- [Class: ProfileSmoothingStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/ProfileSmoothingStore.md): Defined in: stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:7
+- [Class: PvGeneratorWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/PvGeneratorWidgetStore.md): Defined in: stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts:18
+- [Class: PvPreviewOverlayStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/PvPreviewOverlayStore.md): Defined in: stores/OverlayStore/OverlayStore.ts:1290 The overlay configuration for a PV preview widget.
+- [Class: RegionSetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/RegionSetStore.md): Defined in: stores/Frame/Region/RegionSetStore.ts:22
+- [Class: RegionStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/RegionStore.md): Defined in: stores/Frame/Region/RegionStore.ts:20
+- [Class: RegionWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/RegionWidgetStore.md): Defined in: stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24
+- [Class: RenderConfigStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/RenderConfigStore.md): Defined in: stores/Frame/RenderConfigStore/RenderConfigStore.ts:20
+- [Class: RenderConfigWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/RenderConfigWidgetStore.md): Defined in: stores/Widgets/RenderConfigWidgetStore/RenderConfigWidgetStore.ts:7
+- [Class: RestFreqStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/RestFreqStore.md): Defined in: stores/Frame/RestFreqStore/RestFreqStore.ts:5
+- [Class: RulerAnnotationStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/RulerAnnotationStore.md): Defined in: stores/Frame/AnnotationStore.ts:420
+- [Class: SnippetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/SnippetStore.md): Defined in: stores/Snippet/SnippetStore.ts:10
+- [Class: SpatialProfileStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/SpatialProfileStore.md): Defined in: stores/SpatialProfileStore/SpatialProfileStore.ts:8
+- [Class: SpatialProfileWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/SpatialProfileWidgetStore.md): Defined in: stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:17
+- [Class: SpectralLineQueryWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/SpectralLineQueryWidgetStore.md): Defined in: stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:110
+- [Class: SpectralProfileSelectionStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/SpectralProfileSelectionStore.md): Defined in: stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:48
+- [Class: SpectralProfileStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/SpectralProfileStore.md): Defined in: stores/SpectralProfileStore/SpectralProfileStore.ts:8
+- [Class: SpectralProfileWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/SpectralProfileWidgetStore.md): Defined in: stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:43
+- [Class: StatsWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/StatsWidgetStore.md): Defined in: stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts:8
+- [Class: StokesAnalysisWidgetStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/StokesAnalysisWidgetStore.md): Defined in: stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:40
+- [Class: TextAnnotationStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/TextAnnotationStore.md): Defined in: stores/Frame/AnnotationStore.ts:84
+- [Class: VectorAnnotationStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/VectorAnnotationStore.md): Defined in: stores/Frame/AnnotationStore.ts:175
+- [Class: VectorOverlayConfigStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/VectorOverlayConfigStore.md): Defined in: stores/Frame/VectorOverlayStore/VectorOverlayConfigStore.ts:16
+- [Class: VectorOverlayStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/VectorOverlayStore.md): Defined in: stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:13
+- [Class: WidgetConfig](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/WidgetConfig.md): Defined in: stores/Widgets/WidgetsStore.ts:93
+- [Class: WidgetProps](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/WidgetProps.md): Defined in: stores/Widgets/WidgetsStore.ts:139
+- [Class: WidgetsStore](https://cartavis.org/carta-frontend/5.1.0/api/stores/classes/WidgetsStore.md): Defined in: stores/Widgets/WidgetsStore.ts:145
+- [Interface: BrowserFileList](https://cartavis.org/carta-frontend/5.1.0/api/stores/interfaces/BrowserFileList.md): Defined in: stores/FileBrowserStore/FileBrowserStore.ts:40
+- [Interface: CatalogPlotWidgetStoreProps](https://cartavis.org/carta-frontend/5.1.0/api/stores/interfaces/CatalogPlotWidgetStoreProps.md): Defined in: stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:7
+- [Interface: DefaultWidgetConfig](https://cartavis.org/carta-frontend/5.1.0/api/stores/interfaces/DefaultWidgetConfig.md): Defined in: stores/Widgets/WidgetsStore.ts:76
+- [Interface: FrameInfo](https://cartavis.org/carta-frontend/5.1.0/api/stores/interfaces/FrameInfo.md): Defined in: stores/Frame/FrameStore.ts:96
+- [Interface: HipsSurvey](https://cartavis.org/carta-frontend/5.1.0/api/stores/interfaces/HipsSurvey.md): Defined in: stores/HipsQueryStore/HipsQueryStore.ts:9 A HiPS survey.
+- [Interface: ISelectedFile](https://cartavis.org/carta-frontend/5.1.0/api/stores/interfaces/ISelectedFile.md): Defined in: stores/FileBrowserStore/FileBrowserStore.ts:47
+- [Interface: SpectralLine](https://cartavis.org/carta-frontend/5.1.0/api/stores/interfaces/SpectralLine.md): Defined in: stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:96
+- [Interface: VectorOverlayTile](https://cartavis.org/carta-frontend/5.1.0/api/stores/interfaces/VectorOverlayTile.md): Defined in: stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:8
+- [utilities](https://cartavis.org/carta-frontend/5.1.0/api/utilities/index.md)
+- [Enumeration: ComparisonOperator](https://cartavis.org/carta-frontend/5.1.0/api/utilities/enumerations/ComparisonOperator.md): Defined in: utilities/parsing/parsing.ts:5
+- [Class: CatalogApiProcessing](https://cartavis.org/carta-frontend/5.1.0/api/utilities/classes/CatalogApiProcessing.md): Defined in: utilities/CatalogApiProcessed/CatalogApiProcessed.ts:37
+- [Class: ProtobufProcessing](https://cartavis.org/carta-frontend/5.1.0/api/utilities/classes/ProtobufProcessing.md): Defined in: utilities/Processed/Processed.ts:36
+- [Interface: ProcessedColumnData](https://cartavis.org/carta-frontend/5.1.0/api/utilities/interfaces/ProcessedColumnData.md): Defined in: utilities/Processed/Processed.ts:31
+- [Interface: ProcessedContourData](https://cartavis.org/carta-frontend/5.1.0/api/utilities/interfaces/ProcessedContourData.md): Defined in: utilities/Processed/Processed.ts:16
+- [Interface: ProcessedContourSet](https://cartavis.org/carta-frontend/5.1.0/api/utilities/interfaces/ProcessedContourSet.md): Defined in: utilities/Processed/Processed.ts:25
+- [Interface: ProcessedSpatialProfile](https://cartavis.org/carta-frontend/5.1.0/api/utilities/interfaces/ProcessedSpatialProfile.md): Defined in: utilities/Processed/Processed.ts:7
+- [Interface: ProcessedSpectralProfile](https://cartavis.org/carta-frontend/5.1.0/api/utilities/interfaces/ProcessedSpectralProfile.md): Defined in: utilities/Processed/Processed.ts:11

@@ -1,0 +1,1 @@
+"use strict";(globalThis.rspackChunkcarta_frontend_docs||=[]).push([["06"],{Gs(){}}]);

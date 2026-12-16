@@ -1,0 +1,27 @@
+> For AI agents: the complete documentation index is available at https://cartavis.org/carta-frontend/next/llms.txt, the full documentation bundle is available at https://cartavis.org/carta-frontend/next/llms-full.txt.
+
+# Interface: WorkspaceCatalogColumnConfig
+
+Defined in: [src/models/Workspace.ts:201](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L201)
+
+Per-column table state that is independent of whether the column is displayed.
+
+## Properties
+
+### filter?
+
+```ts
+filter?: string;
+```
+
+Defined in: [src/models/Workspace.ts:202](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L202)
+
+***
+
+### width?
+
+```ts
+width?: number;
+```
+
+Defined in: [src/models/Workspace.ts:203](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L203)

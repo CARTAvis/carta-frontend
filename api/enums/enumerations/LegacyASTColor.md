@@ -1,0 +1,95 @@
+> For AI agents: the complete documentation index is available at https://cartavis.org/carta-frontend/llms.txt, the full documentation bundle is available at https://cartavis.org/carta-frontend/llms-full.txt.
+
+# Enumeration: LegacyASTColor
+
+Defined in: enums/overlay.ts:34
+
+## Enumeration Members
+
+### black
+
+```ts
+black: 0;
+```
+
+Defined in: enums/overlay.ts:35
+
+***
+
+### blue
+
+```ts
+blue: 4;
+```
+
+Defined in: enums/overlay.ts:39
+
+***
+
+### forest
+
+```ts
+forest: 3;
+```
+
+Defined in: enums/overlay.ts:38
+
+***
+
+### gold
+
+```ts
+gold: 7;
+```
+
+Defined in: enums/overlay.ts:42
+
+***
+
+### gray
+
+```ts
+gray: 8;
+```
+
+Defined in: enums/overlay.ts:43
+
+***
+
+### red
+
+```ts
+red: 2;
+```
+
+Defined in: enums/overlay.ts:37
+
+***
+
+### turquoise
+
+```ts
+turquoise: 5;
+```
+
+Defined in: enums/overlay.ts:40
+
+***
+
+### violet
+
+```ts
+violet: 6;
+```
+
+Defined in: enums/overlay.ts:41
+
+***
+
+### white
+
+```ts
+white: 1;
+```
+
+Defined in: enums/overlay.ts:36

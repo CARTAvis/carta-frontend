@@ -1,0 +1,37 @@
+"use strict";(globalThis.rspackChunkcarta_frontend_docs||=[]).push([["qs"],{BG(e,r,n){n.N(r);var s=n.r("X1"),a=n.r("l");function d(e){let r={a:"a",code:"code",h1:"h1",h2:"h2",h3:"h3",h4:"h4",h5:"h5",hr:"hr",li:"li",p:"p",pre:"pre",span:"span",ul:"ul",...a.R(),...e.components};return(0,s.jsxs)(s.Fragment,{children:[(0,s.jsxs)(r.h1,{id:"class-toolbarmenucomponent",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#class-toolbarmenucomponent",children:"#"}),"Class: ToolbarMenuComponent"]}),`
+`,(0,s.jsx)(r.p,{children:"Defined in: components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:18"}),`
+`,(0,s.jsxs)(r.h2,{id:"extends",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#extends",children:"#"}),"Extends"]}),`
+`,(0,s.jsxs)(r.ul,{children:[`
+`,(0,s.jsx)(r.li,{children:(0,s.jsx)(r.code,{children:"unknown"})}),`
+`]}),`
+`,(0,s.jsxs)(r.h2,{id:"constructors",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#constructors",children:"#"}),"Constructors"]}),`
+`,(0,s.jsxs)(r.h3,{id:"constructor",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#constructor",children:"#"}),"Constructor"]}),`
+`,(0,s.jsx)(s.Fragment,{children:(0,s.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,s.jsx)(r.code,{children:(0,s.jsxs)(r.span,{className:"line",children:[(0,s.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"new"}),(0,s.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:" ToolbarMenuComponent"}),(0,s.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(): ToolbarMenuComponent;"})]})})})}),`
+`,(0,s.jsxs)(r.h4,{id:"returns",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns",children:"#"}),"Returns"]}),`
+`,(0,s.jsx)(r.p,{children:(0,s.jsx)(r.code,{children:"ToolbarMenuComponent"})}),`
+`,(0,s.jsxs)(r.h4,{id:"inherited-from",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#inherited-from",children:"#"}),"Inherited from"]}),`
+`,(0,s.jsx)(r.p,{children:(0,s.jsx)(r.code,{children:"React.Component.constructor"})}),`
+`,(0,s.jsxs)(r.h2,{id:"methods",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#methods",children:"#"}),"Methods"]}),`
+`,(0,s.jsxs)(r.h3,{id:"handleregiontypeclicked",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#handleregiontypeclicked",children:"#"}),"handleRegionTypeClicked()"]}),`
+`,(0,s.jsx)(s.Fragment,{children:(0,s.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,s.jsx)(r.code,{children:(0,s.jsxs)(r.span,{className:"line",children:[(0,s.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"handleRegionTypeClicked"}),(0,s.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(type): "}),(0,s.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"void"}),(0,s.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,s.jsx)(r.p,{children:"Defined in: components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:19"}),`
+`,(0,s.jsxs)(r.h4,{id:"parameters",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters",children:"#"}),"Parameters"]}),`
+`,(0,s.jsxs)(r.h5,{id:"type",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#type",children:"#"}),"type"]}),`
+`,(0,s.jsx)(r.p,{children:(0,s.jsx)(r.code,{children:"RegionType"})}),`
+`,(0,s.jsxs)(r.h4,{id:"returns-1",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-1",children:"#"}),"Returns"]}),`
+`,(0,s.jsx)(r.p,{children:(0,s.jsx)(r.code,{children:"void"})}),`
+`,(0,s.jsx)(r.hr,{}),`
+`,(0,s.jsxs)(r.h3,{id:"regiontooltip",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#regiontooltip",children:"#"}),"regionTooltip()"]}),`
+`,(0,s.jsx)(s.Fragment,{children:(0,s.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,s.jsx)(r.code,{children:(0,s.jsxs)(r.span,{className:"line",children:[(0,s.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"regionTooltip"}),(0,s.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(type): any;"})]})})})}),`
+`,(0,s.jsx)(r.p,{children:"Defined in: components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:26"}),`
+`,(0,s.jsxs)(r.h4,{id:"parameters-1",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-1",children:"#"}),"Parameters"]}),`
+`,(0,s.jsxs)(r.h5,{id:"type-1",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#type-1",children:"#"}),"type"]}),`
+`,(0,s.jsx)(r.p,{children:(0,s.jsx)(r.code,{children:"RegionType"})}),`
+`,(0,s.jsxs)(r.h4,{id:"returns-2",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-2",children:"#"}),"Returns"]}),`
+`,(0,s.jsx)(r.p,{children:(0,s.jsx)(r.code,{children:"any"})}),`
+`,(0,s.jsx)(r.hr,{}),`
+`,(0,s.jsxs)(r.h3,{id:"render",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#render",children:"#"}),"render()"]}),`
+`,(0,s.jsx)(s.Fragment,{children:(0,s.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,s.jsx)(r.code,{children:(0,s.jsxs)(r.span,{className:"line",children:[(0,s.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"render"}),(0,s.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(): any;"})]})})})}),`
+`,(0,s.jsx)(r.p,{children:"Defined in: components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:74"}),`
+`,(0,s.jsxs)(r.h4,{id:"returns-3",children:[(0,s.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-3",children:"#"}),"Returns"]}),`
+`,(0,s.jsx)(r.p,{children:(0,s.jsx)(r.code,{children:"any"})})]})}function i(e={}){let{wrapper:r}={...a.R(),...e.components};return r?(0,s.jsx)(r,{...e,children:(0,s.jsx)(d,{...e})}):d(e)}i.__RSPRESS_PAGE_META={},i.__RSPRESS_PAGE_META["6.0.0%2Fapi%2Fcomponents%2Fclasses%2FToolbarMenuComponent.md"]={toc:[{id:"extends",text:"Extends",depth:2},{id:"constructors",text:"Constructors",depth:2},{id:"constructor",text:"Constructor",depth:3},{id:"returns",text:"Returns",depth:4},{id:"inherited-from",text:"Inherited from",depth:4},{id:"methods",text:"Methods",depth:2},{id:"handleregiontypeclicked",text:"handleRegionTypeClicked()",depth:3},{id:"parameters",text:"Parameters",depth:4},{id:"returns-1",text:"Returns",depth:4},{id:"regiontooltip",text:"regionTooltip()",depth:3},{id:"parameters-1",text:"Parameters",depth:4},{id:"returns-2",text:"Returns",depth:4},{id:"render",text:"render()",depth:3},{id:"returns-3",text:"Returns",depth:4}],title:"Class: ToolbarMenuComponent",headingTitle:"Class: ToolbarMenuComponent",frontmatter:{}},n.d(r,{},{default:i})}}]);
