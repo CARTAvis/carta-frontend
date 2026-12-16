@@ -1,5 +1,5 @@
 import {type Mock, rs} from "@rstest/core";
-import {autorun, runInAction} from "mobx";
+import {autorun, observable, runInAction} from "mobx";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
@@ -301,7 +301,7 @@ describe("ChannelMapStore", () => {
         it("requests the correct contour channels when spectral matching changes", () => {
             rs.useFakeTimers();
             const appStore = rs.requireMock("stores").AppStore.Instance;
-            const requestContours = appStore.contourRequestStore.throttledRequestContours as rs.Mock;
+            const requestContours = appStore.contourRequestStore.throttledRequestContours as Mock;
             const frame = store.displayedFrame;
             const contourFrame = observable.object(
                 {

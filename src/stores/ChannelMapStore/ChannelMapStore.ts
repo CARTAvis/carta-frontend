@@ -82,13 +82,7 @@ export class ChannelMapStore {
 
         reaction(
             () => [this.displayedFrame?.requiredChannel, this.totalChannelNum] as const,
-            ([channel]) => {
-                if (channel === undefined) {
-                    this.setStartChannel(0);
-                } else if (!this.channelArray.includes(channel)) {
-                    this.setStartChannel(channel);
-                }
-            }
+            ([channel]) => this.alignStartChannel(channel)
         );
     }
 

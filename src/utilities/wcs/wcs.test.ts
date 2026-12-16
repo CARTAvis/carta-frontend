@@ -273,6 +273,7 @@ describe("isAstBadWCSPoint", () => {
         {description: "no point", point: null, isBad: true}
     ])("returns $isBad for $description", ({point, isBad}) => {
         expect(isAstBadWCSPoint(point)).toBe(isBad);
+    });
 });
 
 describe("transformChannelToFrame", () => {

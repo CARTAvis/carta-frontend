@@ -3235,7 +3235,7 @@ export class FrameStore {
                 if (processedData.progress != null) {
                     if (!contourSet.coordinates) {
                         contourStore.setProgress(contourChannel, processedData.progress);
-                    } else if (!contourStore.isComplete(contourChannel) && processedData.progress > 0) {
+                    } else if (!contourStore.isComplete(contourChannel) && processedData.progress > 0 && processedData.progress >= (contourStore.progress[contourChannel] ?? 0)) {
                         contourStore.addContourData(contourChannel, contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
                     } else {
                         contourStore.setContourData(contourChannel, contourSet.indexOffsets, contourSet.coordinates, processedData.progress);

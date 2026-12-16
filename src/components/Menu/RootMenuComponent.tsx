@@ -418,7 +418,7 @@ export class RootMenuComponent extends React.Component {
                 break;
         }
 
-        const {isLoadingContours, isLoadingVectorOverlay, remainingTiles} = appStore.loadingStateStore;
+        const {contourProgress, isLoadingContours, isLoadingVectorOverlay, remainingTiles} = appStore.loadingStateStore;
         const isLoadingTiles = remainingTiles > 0;
         let loadingTooltipFragment;
         const loadingIndicatorClass = "contour-loading-icon";

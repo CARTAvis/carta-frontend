@@ -2372,7 +2372,8 @@ export class AppStore {
             this.tileService,
             this.channelMapStore,
             () => this.activeFrame,
-            () => this.imageViewConfigStore.visibleFrames
+            () => this.imageViewConfigStore.visibleFrames,
+            frame => this.contourRequestStore.getContourProgress(frame)
         );
         this.contourRequestStore = ContourRequestStore.Instance;
 
