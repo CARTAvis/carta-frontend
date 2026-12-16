@@ -5,7 +5,7 @@ import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
 import {AutoColorPickerComponent, fontSelect, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
-import {HelpType} from "enums";
+import {HelpType, ImageType} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {clamp, getDiscreteSliderTicks, SWATCH_COLORS} from "utilities";
 
@@ -54,6 +54,7 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
         const displayedFrame = channelMapSettings.displayedFrame;
         const numChannels = displayedFrame ? channelMapSettings.totalChannelNum : 10;
         const isIconOnly = this.width < 300;
+        const isColorBlending = channelMapSettings.displayedImage?.type === ImageType.COLOR_BLENDING;
 
         const channelMapControl = (
             <div className="channel-map-control-container">
@@ -104,7 +105,19 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                         disabled={!channelMapSettings.isChannelMapEnabled || channelMapSettings.totalChannelNum <= 1}
                     />
                 </FormGroup>
-                <FormGroup className="channel-map-control-label" inline={true} label="Image" disabled={!channelMapSettings.isChannelMapEnabled}>
+                <FormGroup
+                    className="channel-map-control-label"
+                    inline={true}
+                    label="Image"
+                    disabled={!channelMapSettings.isChannelMapEnabled}
+                    helperText={
+                        isColorBlending && displayedFrame ? (
+                            <span className="channel-map-blend-note" data-testid="channel-map-blend-note">
+                                Channels follow {displayedFrame.filename}. Spectrally matched layers show the matching channel; other layers show their current channel.
+                            </span>
+                        ) : undefined
+                    }
+                >
                     <HTMLSelect
                         value={channelMapSettings.displayedImage ? appStore.imageViewConfigStore.getImageListIndex(channelMapSettings.displayedImage.type, channelMapSettings.displayedImage.store.id) : -1}
                         options={AppStore.Instance.imageViewConfigStore.imageNames.map((name, index) => ({value: index, label: `${index}: ${name}`}))}
