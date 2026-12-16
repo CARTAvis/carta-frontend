@@ -205,6 +205,7 @@ describe("AnimatorStore frame rate and step", () => {
         store.setFrameRate(NaN);
         store.setStep(NaN);
         expect([store.frameRate, store.step]).toEqual([3, 3]);
+    });
 });
 
 describe("AnimatorStore setStep", () => {

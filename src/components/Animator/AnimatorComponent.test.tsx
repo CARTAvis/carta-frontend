@@ -80,16 +80,16 @@ describe("AnimatorComponent", () => {
     });
 
     test.each([false, true])("drops a pending channel change after leaving the map (re-enabled: %s)", isChannelMapEnabled => {
-        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: jest.fn()};
+        const frame = {frameInfo: {fileInfoExtended: {depth: 100}}, setChannel: rs.fn()};
         const appStore = {activeFrame: frame, channelMapStore: {isChannelMapEnabled: true, modeVersion: 0}};
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(10);
         component.onChannelChanged(20);
 
         appStore.channelMapStore.modeVersion += isChannelMapEnabled ? 2 : 1;
         appStore.channelMapStore.isChannelMapEnabled = isChannelMapEnabled;
-        jest.advanceTimersByTime(50);
+        rs.advanceTimersByTime(50);
 
         expect(frame.setChannel.mock.calls).toEqual([[10]]);
         component.componentWillUnmount();
@@ -245,7 +245,7 @@ describe("AnimatorComponent", () => {
         [false, 3, 0, 19, 10],
         [true, 15, 0, 19, 15]
     ])("configures compact channel input bounds and majorStepSize (channelMap=%s, step=%i)", (isChannelMapEnabled, step, expectedMin, expectedMax, expectedMajorStepSize) => {
-        jest.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: {
                 requiredChannel: 2,
                 channelType: "Channel",
@@ -261,7 +261,7 @@ describe("AnimatorComponent", () => {
         const component = new AnimatorComponent({} as any);
         component.onResize(350, 200);
 
-        const {SafeNumericInput: mockSafeNumericInput} = jest.requireMock("components/Shared");
+        const {SafeNumericInput: mockSafeNumericInput} = rs.requireMock("components/Shared");
         const findChannelInput = (node: React.ReactNode): React.ReactElement<{min: number; max: number; stepSize: number; majorStepSize?: number; intOnly?: boolean}> | undefined => {
             if (!React.isValidElement<{children?: React.ReactNode}>(node)) {
                 return undefined;
