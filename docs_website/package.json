@@ -18,7 +18,7 @@
         "checkformat": "prettier --check rspress.config.ts versions.json ./components ./scripts ./theme ./docs"
     },
     "dependencies": {
-        "@rspress/core": "^2.0.0",
+        "@rspress/core": "2.2.0",
         "react": "^19.3.0",
         "react-dom": "^19.3.0"
     },
@@ -26,9 +26,9 @@
         "@types/node": "^26.0.0",
         "@types/react": "^19.0.0",
         "prettier": "^3.10.2",
-        "typedoc": "^0.28.20",
-        "typedoc-plugin-markdown": "^4.0.0",
-        "typescript": "^6.0.3"
+        "typedoc": "~0.28.20",
+        "typedoc-plugin-markdown": "~4.14.1",
+        "typescript": "~6.0.3"
     },
     "engines": {
         "node": "^24.15.0 || >=26.0.0"

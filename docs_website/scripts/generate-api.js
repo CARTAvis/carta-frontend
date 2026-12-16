@@ -5,9 +5,11 @@
  *
  * Usage:
  *   node scripts/generate-api.js                       # generates docs/next/api from working tree
- *   node scripts/generate-api.js --version 6.0.0 --git-ref v6.0.0
+ *   node scripts/generate-api.js --version 6.0.0       # generates docs/6.0.0/api from git tag v6.0.0
+ *   node scripts/generate-api.js --version 6.0.0 --git-ref <ref>
+ *   node scripts/generate-api.js --version 6.0.0 --working-tree   # untagged local testing only
  *   node scripts/generate-api.js --all                 # generates next + every version in versions.json
- *   node scripts/generate-api.js --all --if-missing    # generates only missing api/ directories
+ *   node scripts/generate-api.js --all --if-missing    # generates missing api/ directories, and next when src/ changed
  */
 
 import {execFileSync} from "node:child_process";
@@ -34,7 +36,7 @@ const ENTRY_POINTS = [
 const ENTRY_LABEL_MAP = new Map(ENTRY_POINTS.map(ep => [ep.slug, ep.label]));
 
 function parseArgs(argv) {
-    const args = {version: "next", gitRef: null, all: false, ifMissing: false};
+    const args = {version: "next", gitRef: null, workingTree: false, all: false, ifMissing: false};
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         if (arg === "--all") {
@@ -45,7 +47,16 @@ function parseArgs(argv) {
             args.version = argv[++i];
         } else if (arg === "--git-ref" && argv[i + 1]) {
             args.gitRef = argv[++i];
+        } else if (arg === "--working-tree") {
+            args.workingTree = true;
         }
+    }
+    if (args.gitRef && args.workingTree) {
+        throw new Error("--git-ref and --working-tree cannot be used together");
+    }
+    // A released version documents its tag, not the working tree, unless asked otherwise.
+    if (args.version !== "next" && !args.gitRef && !args.workingTree) {
+        args.gitRef = `v${args.version}`;
     }
     return args;
 }
@@ -55,19 +66,33 @@ function parseArgs(argv) {
  * so TypeDoc can run cleanly against that version without mutating the worktree.
  */
 function extractGitRef(gitRef) {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `carta-api-${gitRef}-`));
-    const tarPath = path.join(tmpDir, "src.tar");
-    const topEntries = new Set(execFileSync("git", ["-C", REPO_ROOT, "ls-tree", "--name-only", gitRef], {encoding: "utf8"}).split(/\r?\n/).filter(Boolean));
-    const wanted = ["src", "tsconfig.json", "declarations.d.ts", "CHANGELOG.md", "package.json"].filter(p => topEntries.has(p));
-    if (!wanted.includes("src") || !wanted.includes("tsconfig.json")) {
-        throw new Error(`Git ref "${gitRef}" is missing required "src" or "tsconfig.json"`);
+    let topEntries;
+    try {
+        topEntries = new Set(
+            execFileSync("git", ["-C", REPO_ROOT, "ls-tree", "--name-only", gitRef], {encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]})
+                .split(/\r?\n/)
+                .filter(Boolean)
+        );
+    } catch {
+        throw new Error(`Git ref "${gitRef}" not found. Fetch the tag (git fetch --tags), pass --git-ref <ref>, or pass --working-tree for local testing.`);
     }
-    execFileSync("git", ["-C", REPO_ROOT, "archive", "--format=tar", "-o", tarPath, gitRef, ...wanted], {
-        stdio: "pipe"
-    });
-    execFileSync("tar", ["-xf", tarPath, "-C", tmpDir], {stdio: "pipe"});
-    fs.rmSync(tarPath, {force: true});
-    return tmpDir;
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `carta-api-${gitRef.replace(/[^\w.-]/g, "_")}-`));
+    const tarPath = path.join(tmpDir, "src.tar");
+    const wanted = ["src", "tsconfig.json", "declarations.d.ts", "CHANGELOG.md", "package.json"].filter(p => topEntries.has(p));
+    try {
+        if (!wanted.includes("src") || !wanted.includes("tsconfig.json")) {
+            throw new Error(`Git ref "${gitRef}" is missing required "src" or "tsconfig.json"`);
+        }
+        execFileSync("git", ["-C", REPO_ROOT, "archive", "--format=tar", "-o", tarPath, gitRef, ...wanted], {
+            stdio: "pipe"
+        });
+        execFileSync("tar", ["-xf", tarPath, "-C", tmpDir], {stdio: "pipe"});
+        fs.rmSync(tarPath, {force: true});
+        return tmpDir;
+    } catch (err) {
+        fs.rmSync(tmpDir, {recursive: true, force: true});
+        throw err;
+    }
 }
 
 function normalizeNavPath(filePath) {
@@ -214,9 +239,47 @@ function writeOverviewAndChangelog(apiDir, projectRoot) {
     fs.writeFileSync(path.join(apiDir, "index.md"), lines.join("\n") + "\n", "utf8");
 }
 
+/** Latest modification time (ms) of any file under the given paths. */
+function latestMtimeMs(paths) {
+    let latest = 0;
+    const visit = p => {
+        let stat;
+        try {
+            stat = fs.statSync(p);
+        } catch {
+            return;
+        }
+        if (stat.isDirectory()) {
+            for (const entry of fs.readdirSync(p)) {
+                visit(path.join(p, entry));
+            }
+        } else {
+            latest = Math.max(latest, stat.mtimeMs);
+        }
+    };
+    paths.forEach(visit);
+    return latest;
+}
+
+/**
+ * With --if-missing, a tagged version is generated only when its api/ is missing, since its source never changes.
+ * `next` follows the working tree, so it is also regenerated when its sources are newer than the generated output.
+ */
+function isUpToDate(outDir, gitRef) {
+    const indexPath = path.join(outDir, "index.md");
+    if (!fs.existsSync(indexPath)) {
+        return false;
+    }
+    if (gitRef) {
+        return true;
+    }
+    const sources = ["src", "tsconfig.json", "declarations.d.ts", "CHANGELOG.md"].map(p => path.join(REPO_ROOT, p));
+    return latestMtimeMs(sources) <= fs.statSync(indexPath).mtimeMs;
+}
+
 async function generateVersion({version, gitRef = null, ifMissing = false}) {
     const outDir = path.join(DOCS_WEBSITE_DIR, "docs", version, "api");
-    if (ifMissing && fs.existsSync(path.join(outDir, "index.md"))) {
+    if (ifMissing && isUpToDate(outDir, gitRef)) {
         return;
     }
 

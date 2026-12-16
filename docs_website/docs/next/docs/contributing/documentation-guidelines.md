@@ -19,7 +19,7 @@ Generate the API reference markdown (if not already present) and start the devel
 npm run dev
 ```
 
-`predev` and `prebuild` automatically generate any missing `docs/<version>/api/` directories via `npm run generate-all-api -- --if-missing`. When you edit files under `docs/<version>/docs/`, the dev server automatically reloads and displays the changes.
+`predev` and `prebuild` automatically run `npm run generate-all-api -- --if-missing`, which generates any missing `docs/<version>/api/` directories and regenerates `docs/next/api/` when files in `src/` have changed since it was last generated. When you edit files under `docs/<version>/docs/`, the dev server automatically reloads and displays the changes.
 
 To create a local production build:
 
@@ -59,7 +59,7 @@ This maintains consistent markdown styling, including indentation, maximum line 
 
 The "API" subpages are generated into `docs/<version>/api/` (gitignored) from TSDoc comments in the codebase by `scripts/generate-api.js` using `typedoc` and `typedoc-plugin-markdown`. Catalogs are created based on the `index.ts` files, and elements need to be exported in the respective `index.ts` file to appear in the API docs. Private and protected elements are not displayed.
 
-Because the development server does not automatically re-parse TSDoc, run the generator manually when you modify TSDoc comments in `src/`:
+Because the development server does not re-parse TSDoc while it is running, restart it or run the generator manually when you modify TSDoc comments in `src/`:
 
 ```bash
 npm run generate-api
@@ -69,6 +69,12 @@ To regenerate API docs for `next` and all released versions listed in `versions.
 
 ```bash
 npm run generate-all-api
+```
+
+To regenerate one released version, pass its version; the generator uses the git tag `v<version>` unless you pass `--git-ref <ref>`:
+
+```bash
+npm run generate-api -- --version 6.0.0
 ```
 
 ### Formatting

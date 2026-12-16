@@ -1,20 +1,32 @@
-import {useI18n, useLocation, usePageData} from "@rspress/core/runtime";
+import {useEffect} from "react";
+import {useI18n, useLocation, useNavigate, usePageData} from "@rspress/core/runtime";
 import {Layout as BasicLayout, Link, NotFoundLayout as OriginalNotFoundLayout} from "@rspress/core/theme-original";
 import {HomepageMain} from "../components/HomepageMain";
-import {getApiNotFoundHref} from "./notFoundHref.js";
+import {getApiNotFoundHref, getLegacyApiHref} from "./notFoundHref.js";
 
 export function NotFoundLayout() {
     const {siteData, page} = usePageData();
-    const {pathname} = useLocation();
+    const {pathname, hash} = useLocation();
+    const navigate = useNavigate();
     const t = useI18n();
-    const apiHref = getApiNotFoundHref({
+    const opts = {
         pathname,
         version: page.version,
         defaultVersion: siteData.multiVersion?.default,
         versions: siteData.multiVersion?.versions ?? [],
         lang: page.lang,
-        defaultLang: siteData.lang
-    });
+        defaultLang: siteData.lang,
+        base: siteData.base
+    };
+    const apiHref = getApiNotFoundHref(opts);
+    const legacyHref = getLegacyApiHref(opts);
+
+    // Old Docusaurus API deep links: send them to the page that replaced them.
+    useEffect(() => {
+        if (legacyHref) {
+            navigate(legacyHref.includes("#") || !hash ? legacyHref : `${legacyHref}${hash}`, {replace: true});
+        }
+    }, [legacyHref, hash, navigate]);
 
     if (!apiHref) {
         return <OriginalNotFoundLayout />;

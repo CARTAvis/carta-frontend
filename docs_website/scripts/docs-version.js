@@ -61,6 +61,7 @@ try {
         genArgs.push("--git-ref", tagName);
     } else {
         console.warn(`[versioning] Warning: Tag "${tagName}" not found; generating API docs from working tree. CI will fail until "${tagName}" is pushed.`);
+        genArgs.push("--working-tree");
     }
     execFileSync(process.execPath, genArgs, {stdio: "inherit"});
 

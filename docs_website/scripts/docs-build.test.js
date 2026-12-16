@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {getApiNotFoundHref} from "../theme/notFoundHref.js";
+import {getApiNotFoundHref, getLegacyApiHref} from "../theme/notFoundHref.js";
 
 const buildDir = path.resolve(import.meta.dirname, "../doc_build");
 const site = "https://cartavis.org/carta-frontend/";
@@ -152,4 +152,61 @@ test("API 404 Take me home target resolves to the active version API Overview", 
         .map(f => fs.readFileSync(path.join(jsDir, f), "utf8"))
         .join("\n");
     assert.ok(js.includes("go to API overview"), "Built JS must include the API 404 NotFoundLayout override");
+});
+
+test("API 404 helpers read the version from the path and ignore the site base", () => {
+    const allVersions = [...versions, "next"];
+    const baseOpts = {defaultVersion, versions: allVersions, lang: "", defaultLang: ""};
+    const other = nonDefaultVersions[0];
+
+    // The 404 route may not know its version; the path does.
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: `/${other}/api/stores/classes/Missing`, version: undefined}), `/${other}/api/`);
+    assert.equal(getApiNotFoundHref({...baseOpts, pathname: "/api/stores/classes/Missing", version: undefined}), "/api/");
+    // A path that still carries the base is handled the same way.
+    assert.equal(getApiNotFoundHref({...baseOpts, base: "/carta-frontend/", pathname: `/carta-frontend/${other}/api/nope`}), `/${other}/api/`);
+    assert.equal(getApiNotFoundHref({...baseOpts, base: "/carta-frontend/", pathname: "/carta-frontend/docs/nope"}), null);
+});
+
+test("Old Docusaurus API deep links map to the pages that replaced them", () => {
+    const allVersions = [...versions, "next"];
+    const baseOpts = {defaultVersion, versions: allVersions, lang: "", defaultLang: ""};
+    const legacy = pathname => getLegacyApiHref({...baseOpts, pathname});
+
+    assert.equal(legacy("/api/stores/class/AppStore"), "/api/stores/classes/AppStore");
+    assert.equal(legacy("/api/stores/interface/AppStoreProps/"), "/api/stores/interfaces/AppStoreProps");
+    assert.equal(legacy("/api/enums/enum/RegionType"), "/api/enums/enumerations/RegionType");
+    assert.equal(legacy("/api/components/Dialogs/class/AboutDialogComponent"), "/api/components/Dialogs/classes/AboutDialogComponent");
+    assert.equal(legacy("/api/utilities/variable/COLOR_MAPS_ALL"), "/api/utilities/#color_maps_all");
+    assert.equal(legacy(`/api/${defaultVersion}/stores/class/AppStore`), "/api/stores/classes/AppStore");
+    for (const version of nonDefaultVersions) {
+        assert.equal(legacy(`/api/${version}/stores/class/AppStore`), `/${version}/api/stores/classes/AppStore`);
+    }
+
+    // New-layout paths, API roots, prototype keys and non-API paths are not old deep links.
+    for (const pathname of [
+        "/api/stores/classes/Missing",
+        `/${nonDefaultVersions[0]}/api/stores/class/AppStore`,
+        "/api/",
+        "/api/stores",
+        "/api/stores/toString/x",
+        "/api/class/AppStore",
+        "/api/stores/class/AppStore/extra",
+        "/docs/stores/class/AppStore"
+    ]) {
+        assert.equal(legacy(pathname), null, pathname);
+    }
+});
+
+test("generate-api builds a released version from its tag unless told otherwise", () => {
+    const script = path.join(import.meta.dirname, "generate-api.js");
+    const run = (...args) => spawnSync(process.execPath, [script, ...args], {encoding: "utf8"});
+
+    const missingTag = run("--version", "0.0.0-no-such-version");
+    assert.notEqual(missingTag.status, 0);
+    assert.match(missingTag.stderr, /Git ref "v0\.0\.0-no-such-version" not found/);
+    assert.ok(!fs.existsSync(path.join(import.meta.dirname, "../docs/0.0.0-no-such-version")));
+
+    const conflicting = run("--version", "0.0.0-no-such-version", "--git-ref", "v1", "--working-tree");
+    assert.notEqual(conflicting.status, 0);
+    assert.match(conflicting.stderr, /cannot be used together/);
 });
