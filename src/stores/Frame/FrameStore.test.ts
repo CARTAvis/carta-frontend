@@ -253,6 +253,23 @@ describe("FrameStore", () => {
         expect(frame.hasCurrentVectorOverlay).toBe(false);
     });
 
+    test("retains overlays for the requested backend channel while the next selection is throttled", () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        frame.setChannel(2);
+        (AppStore.Instance.tileService as any).fileStateMap.set(frame.frameInfo.fileId, {channel: 1, stokes: 0});
+        try {
+            frame.updateFromContourData(CARTA.ContourImageData.create({fileId: 0, channel: 1, stokes: 0, progress: 1, contourSets: [{level: 1}]}));
+            frame.updateFromVectorOverlayData({fileId: 0, channel: 1, progress: 1, intensityTiles: [], angleTiles: []});
+            runInAction(() => (frame.channel = 1));
+            expect(frame.hasCurrentContours).toBe(true);
+            expect(frame.hasCurrentVectorOverlay).toBe(true);
+        } finally {
+            (AppStore.Instance.tileService as any).fileStateMap.delete(frame.frameInfo.fileId);
+            frame.clearContours(false);
+            frame.clearVectorOverlay(false);
+        }
+    });
+
     test("replaces partial overlay data when a stream restarts on the same channel", () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
