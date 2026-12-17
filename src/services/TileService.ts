@@ -186,6 +186,11 @@ export class TileService {
         return this.normalViewPendingTiles.get(fileId)?.size ?? 0;
     }
 
+    matchesRequestedSelection(fileId: number, channel: number, stokes?: number): boolean | undefined {
+        const selection = this.fileStateMap.get(fileId);
+        return selection ? selection.channel === channel && (stokes === undefined || selection.stokes === stokes) : undefined;
+    }
+
     @action setWorkerReady(index: number) {
         if (this.workersReady && index >= 0 && index < this.workersReady.length) {
             this.workersReady[index] = true;

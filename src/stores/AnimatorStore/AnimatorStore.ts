@@ -255,6 +255,11 @@ export class AnimatorStore {
             frame.spectralSiblings.forEach(siblingFrame => {
                 updates.push({frame: siblingFrame, channel: siblingFrame.requiredChannel, stokes: siblingFrame.requiredStokes});
             });
+            // Animation tiles use a lower compression quality than still images.
+            for (const update of updates) {
+                appStore.tileService.clearGPUCache(update.frame.frameInfo.fileId);
+                appStore.tileService.clearCompressedCache(update.frame.frameInfo.fileId);
+            }
             appStore.updateChannels(updates);
         }
     };
@@ -327,7 +332,7 @@ export class AnimatorStore {
 
     private genAnimationFrames = (frame: FrameStore): AnimationFrames | undefined => {
         const startFrame: CARTA.AnimationFrame.$Properties = {
-            channel: frame.channel,
+            channel: frame.requiredChannel,
             stokes: frame.requiredPolarizationIndex
         };
         let firstFrame: CARTA.AnimationFrame.$Properties;
@@ -352,11 +357,11 @@ export class AnimatorStore {
         } else if (this.animationMode === AnimationMode.STOKES) {
             valueKey = "stokes";
             firstFrame = {
-                channel: frame.channel,
+                channel: frame.requiredChannel,
                 stokes: 0
             };
             lastFrame = {
-                channel: frame.channel,
+                channel: frame.requiredChannel,
                 stokes: frame.polarizations.length - 1
             };
             deltaFrame = {

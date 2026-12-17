@@ -10,7 +10,7 @@ const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
         imageViewConfigStore: {imageNum: 5},
         setActiveImageByIndex: rs.fn(),
         backendService: {animationId: -1, startAnimation: rs.fn(), stopAnimation: rs.fn()},
-        tileService: {setAnimationEnabled: rs.fn()},
+        tileService: {setAnimationEnabled: rs.fn(), clearGPUCache: rs.fn(), clearCompressedCache: rs.fn()},
         channelMapStore: {isChannelMapEnabled: false},
         updateChannels: rs.fn()
     },
@@ -80,6 +80,27 @@ test("does not restart tile animation when a stopped request is acknowledged", a
     expect(MOCK_APP_STORE.backendService.animationId).toBe(-1);
     expect(MOCK_APP_STORE.tileService.setAnimationEnabled.mock.calls).toEqual([[false]]);
     expect(MOCK_APP_STORE.backendService.stopAnimation).toHaveBeenCalledTimes(2);
+});
+
+test("stopping server playback clears animation-quality tiles before requesting the still view", () => {
+    const store = new AnimatorStore();
+    MOCK_APP_STORE.activeFrame = MakeAnimationFrame();
+    MOCK_APP_STORE.tileService.clearGPUCache.mockClear();
+    MOCK_APP_STORE.tileService.clearCompressedCache.mockClear();
+    store.isAnimationActive = true;
+    store.stopAnimation();
+    expect(MOCK_APP_STORE.tileService.clearGPUCache).toHaveBeenCalledWith(1);
+    expect(MOCK_APP_STORE.tileService.clearCompressedCache).toHaveBeenCalledWith(1);
+});
+
+test("starts channel and polarization playback from the pending channel", () => {
+    const store = new AnimatorStore();
+    const frame = {...MakeAnimationFrame(), channel: 0, requiredChannel: 2};
+    store.animationMode = AnimationMode.CHANNEL;
+    expect((store as any).genAnimationFrames(frame).startFrame.channel).toBe(2);
+    store.animationMode = AnimationMode.STOKES;
+    const frames = (store as any).genAnimationFrames(frame);
+    expect([frames.startFrame.channel, frames.firstFrame.channel, frames.lastFrame.channel]).toEqual([2, 2, 2]);
 });
 
 test("keeps the acknowledged replacement animation when an older start resolves later", async () => {
