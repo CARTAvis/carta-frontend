@@ -2736,6 +2736,7 @@ export class AppStore {
         // Add histogram to pending histogram list
         if (regionHistogramData.regionId === RegionIdType.IMAGE && !regionHistogramData.config?.fixedNumBins && !regionHistogramData.config?.fixedBounds) {
             const key = `${regionHistogramData.fileId}_${regionHistogramData.stokes}_${regionHistogramData.channel}`;
+            this.pendingChannelHistograms.delete(key);
             this.pendingChannelHistograms.set(key, regionHistogramData);
             // Bound retained responses while keeping recent channels available for quick reversals.
             const filePrefix = `${regionHistogramData.fileId}_`;
