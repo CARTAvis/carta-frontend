@@ -39,7 +39,7 @@ import {
     type WorkspaceIssue,
     WorkspaceWriteError
 } from "models";
-import {ApiService, BackendService, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
+import {ApiService, BackendService, type ContourDataEvent, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
 import {
     AlertStore,
     AnimatorStore,
@@ -47,6 +47,7 @@ import {
     CatalogProfileStore,
     CatalogStore,
     ChannelMapStore,
+    ContourRequestStore,
     DialogStore,
     DynamicLayoutStore,
     FileBrowserStore,
@@ -275,6 +276,7 @@ export class AppStore {
     /** Management of the virtual time-series axis. */
     readonly timeSeriesStore: TimeSeriesStore;
     readonly loadingStateStore: LoadingStateStore;
+    readonly contourRequestStore: ContourRequestStore;
     /** Management of HiPS data queries. */
     readonly hipsQueryStore = HipsQueryStore.Instance;
     /** Configuration of the images in the image view widget. */
@@ -1256,6 +1258,7 @@ export class AppStore {
                 }
             }
 
+            this.contourRequestStore.reset(fileId);
             this.tileService.handleFileClosed(fileId);
             this.telemetryService.addFileCloseEntry(fileId);
 
@@ -1363,6 +1366,7 @@ export class AppStore {
         this.activeWorkspace = undefined;
         // The preferences of a workspace belong to its images. A restore applies its own after this.
         this.preferenceStore.clearSessionPreferences();
+        this.contourRequestStore.reset();
         if (this.backendService.closeFile(-1)) {
             this.readyNormalViews.clear();
             this.pendingChannelHistograms.clear();
@@ -2390,8 +2394,10 @@ export class AppStore {
             this.tileService,
             this.channelMapStore,
             () => this.activeFrame,
-            () => this.imageViewConfigStore.visibleFrames
+            () => this.imageViewConfigStore.visibleFrames,
+            frame => this.contourRequestStore.getContourProgress(frame)
         );
+        this.contourRequestStore = ContourRequestStore.Instance;
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
@@ -2880,10 +2886,10 @@ export class AppStore {
         regionStatsMap.set(regionStatsData.stokes, regionStatsData);
     };
 
-    handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
-        const updatedFrame = this.getFrame(contourImageData.fileId);
-        if (updatedFrame) {
-            updatedFrame.updateFromContourData(contourImageData);
+    handleContourImageStream = ({eventId, contourData}: ContourDataEvent) => {
+        const updatedFrame = this.getFrame(contourData.fileId);
+        if (updatedFrame && this.contourRequestStore.acceptsContourData(eventId, contourData)) {
+            updatedFrame.updateFromContourData(contourData);
         }
     };
 

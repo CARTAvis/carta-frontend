@@ -226,6 +226,16 @@ describe("FrameStore", () => {
                 channelMapStore.setChannelMapEnabled(false);
             }
         });
+
+        test("marks an empty channel contour response complete", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
+            frame.setChannel(2);
+
+            frame.updateFromContourData(CARTA.ContourImageData.create({fileId: 0, channel: 2, stokes: 0, progress: 1}));
+
+            expect(frame.contourStores.get(1)?.progress[2]).toBe(1);
+        });
     });
 
     test("keeps new overlays hidden until the raster shows their channel", () => {
@@ -319,7 +329,7 @@ describe("FrameStore", () => {
         frame.updateFromContourData(contourChunk(0.75));
         frame.updateFromVectorOverlayData(vectorChunk(0.75));
 
-        expect(frame.contourStores.get(1)?.chunkCount).toBe(2);
+        expect(frame.contourStores.get(1)?.chunkCount[0]).toBe(2);
         expect(frame.vectorOverlayStore.tiles).toHaveLength(2);
 
         // The backend did change to channel 1 and back, so the channel 0 stream starts again.
@@ -328,8 +338,8 @@ describe("FrameStore", () => {
         frame.updateFromContourData(contourChunk(0.25));
         frame.updateFromVectorOverlayData(vectorChunk(0.25));
 
-        expect(frame.contourStores.get(1)?.chunkCount).toBe(1);
-        expect(frame.contourStores.get(1)?.progress).toBe(0.25);
+        expect(frame.contourStores.get(1)?.chunkCount[0]).toBe(1);
+        expect(frame.contourStores.get(1)?.progress[0]).toBe(0.25);
         expect(frame.vectorOverlayStore.tiles).toHaveLength(1);
         expect(frame.vectorOverlayStore.progress).toBe(0.25);
     });
