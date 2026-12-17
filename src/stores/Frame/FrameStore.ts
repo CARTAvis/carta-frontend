@@ -3195,7 +3195,7 @@ export class FrameStore {
         const stokes = contourImageData.stokes ?? 0;
         const isAnimating = AnimatorStore.Instance.isServerAnimationStreaming;
         const isChannelMap = AppStore.Instance.channelMapStore?.isChannelMapEnabled;
-        if (!isChannelMap && !isAnimating && (channel !== this.requiredChannel || stokes !== this.requiredStokes)) {
+        if (!isChannelMap && !isAnimating && !(AppStore.Instance.tileService.matchesRequestedSelection(this.frameInfo.fileId, channel, stokes) ?? (channel === this.requiredChannel && stokes === this.requiredStokes))) {
             return;
         }
         // A raster sync advances the displayed selection when the viewport is receiving tiles.
@@ -3254,7 +3254,7 @@ export class FrameStore {
 
     @action updateFromVectorOverlayData(vectorOverlayData: CARTA.VectorOverlayTileData.$Properties) {
         const channel = vectorOverlayData.channel ?? 0;
-        if (!AnimatorStore.Instance.isServerAnimationStreaming && channel !== this.requiredChannel) {
+        if (!AnimatorStore.Instance.isServerAnimationStreaming && !(AppStore.Instance.tileService.matchesRequestedSelection(this.frameInfo.fileId, channel) ?? channel === this.requiredChannel)) {
             return;
         }
         if (vectorOverlayData.progress != null && vectorOverlayData.intensityTiles && vectorOverlayData.angleTiles) {

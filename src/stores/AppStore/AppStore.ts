@@ -1251,6 +1251,12 @@ export class AppStore {
             this.spatialRequirements.delete(fileId);
             this.statsRequirements.delete(fileId);
             this.histogramRequirements.delete(fileId);
+            this.readyNormalViews.delete(fileId);
+            for (const key of this.pendingChannelHistograms.keys()) {
+                if (key.startsWith(`${fileId}_`)) {
+                    this.pendingChannelHistograms.delete(key);
+                }
+            }
 
             this.contourRequestStore.reset(fileId);
             this.tileService.handleFileClosed(fileId);
@@ -1362,6 +1368,8 @@ export class AppStore {
         this.preferenceStore.clearSessionPreferences();
         this.contourRequestStore.reset();
         if (this.backendService.closeFile(-1)) {
+            this.readyNormalViews.clear();
+            this.pendingChannelHistograms.clear();
             // Nothing this session opened is left to name, so give every workspace ID back. A close
             // that did not go through leaves everything loaded, still to be named by a later save.
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);
@@ -2213,6 +2221,7 @@ export class AppStore {
     private statsRequirements: Map<number, Map<number, CARTA.SetStatsRequirements>>;
     private histogramRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>;
     private pendingChannelHistograms: Map<string, CARTA.RegionHistogramData.$Properties>;
+    private readyNormalViews = new Map<number, {channel: number; stokes: number}>();
 
     @action updateChannels = (updates: ChannelUpdate[], shouldRestoreSelection = true) => {
         if (!updates?.length || (!shouldRestoreSelection && this.animatorStore.isAnimationActive)) {
@@ -2239,7 +2248,16 @@ export class AppStore {
         }
     };
 
-    private throttledSetChannels = _.throttle((updates: ChannelUpdate[]) => this.updateChannels(updates, false), AppStore.ImageChannelThrottleTime);
+    private pendingChannelUpdates = new Map<FrameStore, ChannelUpdate>();
+    private flushChannelUpdates = _.throttle(() => {
+        const updates = Array.from(this.pendingChannelUpdates.values());
+        this.pendingChannelUpdates.clear();
+        this.updateChannels(updates, false);
+    }, AppStore.ImageChannelThrottleTime);
+    private throttledSetChannels = (updates: ChannelUpdate[]) => {
+        updates.forEach(update => this.pendingChannelUpdates.set(update.frame, update));
+        this.flushChannelUpdates();
+    };
 
     @action setChannelsByFrame = (frame: FrameStore) => {
         if (frame) {
@@ -2281,6 +2299,9 @@ export class AppStore {
         }
         const isAnimating = this.animatorStore.isServerAnimationActive;
         if (isAnimating && !this.channelMapStore.isChannelMapEnabled) {
+            if (!tiles.length && this.imageViewConfigStore.visibleFrames.includes(frame)) {
+                return;
+            }
             this.backendService.addRequiredTiles(
                 fileId,
                 tiles.map(t => t.encode()),
@@ -2291,6 +2312,7 @@ export class AppStore {
             const bunitVariant = ["km/s", "km s-1", "km s^-1", "km.s-1"];
             const compressionQuality = bunitVariant.includes(frame.headerUnit ?? "") ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
             const isChannelTransition = channel !== frame.channel || stokes !== frame.stokes;
+            this.readyNormalViews.delete(fileId);
             this.tileService.requestTiles(tiles, fileId, channel, stokes, focusPoint, compressionQuality, isChannelTransition, shouldRestoreSelection);
         }
     };
@@ -2697,7 +2719,7 @@ export class AppStore {
         const frame = this.getFrame(regionHistogramData.fileId);
         const isCubeHistogram = regionHistogramData.regionId === RegionIdType.CUBE;
         const isCurrentChannel = !!frame && frame.channel === regionHistogramData.channel && frame.stokes === regionHistogramData.stokes;
-        if (this.channelMapStore.isChannelMapEnabled && !isCubeHistogram && !isCurrentChannel) {
+        if (this.channelMapStore.isChannelMapEnabled && !isCubeHistogram && (!frame || frame.channel !== regionHistogramData.channel)) {
             return;
         }
 
@@ -2718,15 +2740,15 @@ export class AppStore {
         // TODO: update histograms directly if the image is not active!
 
         // Add histogram to pending histogram list
-        const isRequiredChannel = !!frame && frame.requiredChannel === regionHistogramData.channel && frame.requiredStokes === regionHistogramData.stokes;
-        if (
-            regionHistogramData.regionId === RegionIdType.IMAGE &&
-            !regionHistogramData.config?.fixedNumBins &&
-            !regionHistogramData.config?.fixedBounds &&
-            (!frame || isCurrentChannel || isRequiredChannel || this.animatorStore.isServerAnimationActive)
-        ) {
+        if (regionHistogramData.regionId === RegionIdType.IMAGE && !regionHistogramData.config?.fixedNumBins && !regionHistogramData.config?.fixedBounds) {
             const key = `${regionHistogramData.fileId}_${regionHistogramData.stokes}_${regionHistogramData.channel}`;
             this.pendingChannelHistograms.set(key, regionHistogramData);
+            // Bound retained responses while keeping recent channels available for quick reversals.
+            const filePrefix = `${regionHistogramData.fileId}_`;
+            const fileKeys = Array.from(this.pendingChannelHistograms.keys()).filter(candidate => candidate.startsWith(filePrefix));
+            if (fileKeys.length > 16) {
+                this.pendingChannelHistograms.delete(fileKeys[0]);
+            }
             const frame = this.getFrame(regionHistogramData.fileId);
             if (frame) {
                 this.applyHiddenFrameHistogram(frame);
@@ -2742,6 +2764,11 @@ export class AppStore {
 
         if (regionHistogramData.regionId === RegionIdType.IMAGE && isCurrentChannel) {
             this.updateHistogram(regionHistogramData.fileId, regionHistogramData.stokes, regionHistogramData.channel);
+        } else if (frame && regionHistogramData.regionId === RegionIdType.IMAGE) {
+            const ready = this.readyNormalViews.get(regionHistogramData.fileId);
+            if (ready?.channel === regionHistogramData.channel && ready.stokes === regionHistogramData.stokes && frame.requiredChannel === ready.channel && frame.requiredStokes === ready.stokes) {
+                this.updateHistogram(regionHistogramData.fileId, ready.stokes, ready.channel);
+            }
         }
     };
 
@@ -2787,8 +2814,11 @@ export class AppStore {
                 frame.stokes = tileStreamStokes;
             }
         } else if (!this.channelMapStore.isChannelMapEnabled && frame && isRequiredViewReady) {
-            frame.channel = frame.requiredChannel;
-            frame.stokes = frame.requiredStokes;
+            this.readyNormalViews.set(fileId, {channel: frame.requiredChannel, stokes: frame.requiredStokes});
+            if (frame.renderConfig.isUsingCubeHistogram) {
+                frame.channel = frame.requiredChannel;
+                frame.stokes = frame.requiredStokes;
+            }
         }
 
         const stokes = tileStreamDetails.stokes ?? 0;
@@ -2796,8 +2826,6 @@ export class AppStore {
         const shouldUpdateHistogram = this.channelMapStore.isChannelMapEnabled || isAnimationFrame || isRequiredViewReady;
         if (shouldUpdateHistogram) {
             this.updateHistogram(fileId, stokes, channel);
-        } else if (!isRequiredTileStream) {
-            this.pendingChannelHistograms.delete(`${fileId}_${stokes}_${channel}`);
         }
     };
 
@@ -2809,7 +2837,6 @@ export class AppStore {
             return;
         }
 
-        this.pendingChannelHistograms.delete(key);
         const updatedFrame = this.getFrame(pendingHistogram.fileId ?? -1);
         if (!updatedFrame) {
             return;
@@ -2820,6 +2847,8 @@ export class AppStore {
         if (isChannelMapEnabled ? !isCurrent : !this.animatorStore.isServerAnimationActive && !isCurrent && !isRequired) {
             return;
         }
+
+        this.pendingChannelHistograms.delete(key);
 
         const pendingHistogramStokes = pendingHistogram.stokes ?? 0;
         const stokesIndex = COMPUTED_POLARIZATIONS.has(pendingHistogramStokes) && updatedFrame.polarizations.includes(pendingHistogramStokes) ? updatedFrame.polarizations.indexOf(pendingHistogramStokes) : pendingHistogramStokes;
@@ -2837,7 +2866,7 @@ export class AppStore {
             return;
         }
         const frame = this.getFrame(regionStatsData.fileId);
-        if (this.channelMapStore.isChannelMapEnabled && (!frame || frame.channel !== regionStatsData.channel || frame.stokes !== regionStatsData.stokes)) {
+        if (this.channelMapStore.isChannelMapEnabled && (!frame || frame.channel !== regionStatsData.channel)) {
             return;
         }
 

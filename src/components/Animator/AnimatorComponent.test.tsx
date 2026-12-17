@@ -172,6 +172,23 @@ describe("AnimatorComponent", () => {
         component.componentWillUnmount();
     });
 
+    test("first and last preserve the pending channel or polarization", () => {
+        const frame = {frameInfo: {fileInfoExtended: {depth: 100, stokes: 2}}, channel: 4, stokes: 0, requiredChannel: 20, requiredStokes: 1, polarizations: [0, 1], setChannels: rs.fn()};
+        const animatorStore = {animationMode: AnimationMode.CHANNEL};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, animatorStore} as any);
+        const component = new AnimatorComponent({} as any);
+        component.onFirstClicked();
+        expect(frame.setChannels).toHaveBeenLastCalledWith(0, 1, true);
+        component.onLastClicked();
+        expect(frame.setChannels).toHaveBeenLastCalledWith(99, 1, true);
+        animatorStore.animationMode = AnimationMode.STOKES;
+        component.onFirstClicked();
+        expect(frame.setChannels).toHaveBeenLastCalledWith(20, 0, true);
+        component.onLastClicked();
+        expect(frame.setChannels).toHaveBeenLastCalledWith(20, 1, true);
+        component.componentWillUnmount();
+    });
+
     test.each([
         [-1, 99],
         [100, 0]
