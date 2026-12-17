@@ -102,7 +102,7 @@ export class AnimatorStore {
 
     /** Sets the step, as a whole number of channels. */
     @action setStep = (val: number) => {
-        if (Number.isFinite(val)) {
+        if (Number.isInteger(val) && val >= this.minStep && val <= this.maxStep) {
             this.step = Math.round(val);
         }
     };
