@@ -20,7 +20,6 @@ import {
     describeNewerWorkspace,
     type FileId,
     FloatingObjzIndexManager,
-    type FrameView,
     type ImageItem,
     type ImageViewItem,
     momentsMade,
@@ -56,6 +55,7 @@ import {
     ImageFittingStore,
     ImageViewConfigStore,
     LayoutStore,
+    LoadingStateStore,
     type LogEntry,
     LogStore,
     OverlaySettings,
@@ -82,7 +82,6 @@ import {
     getColorForTheme,
     getExportFileName,
     getPasteRegionOffset,
-    GetRequiredTiles,
     mapToObject,
     markAsScriptingMap,
     offsetPointsToAvoidCollision,
@@ -101,11 +100,8 @@ interface FrameOption extends OptionProps {
 
 interface ViewUpdate {
     tiles: TileCoordinate[];
-    fileId: number;
-    channel: number;
-    stokes: number;
+    frame: FrameStore;
     focusPoint: Point2D;
-    headerUnit: string;
 }
 
 interface ChannelUpdate {
@@ -278,6 +274,7 @@ export class AppStore {
     readonly channelMapStore: ChannelMapStore;
     /** Management of the virtual time-series axis. */
     readonly timeSeriesStore: TimeSeriesStore;
+    readonly loadingStateStore: LoadingStateStore;
     /** Management of HiPS data queries. */
     readonly hipsQueryStore = HipsQueryStore.Instance;
     /** Configuration of the images in the image view widget. */
@@ -1252,6 +1249,12 @@ export class AppStore {
             this.spatialRequirements.delete(fileId);
             this.statsRequirements.delete(fileId);
             this.histogramRequirements.delete(fileId);
+            this.readyNormalViews.delete(fileId);
+            for (const key of this.pendingChannelHistograms.keys()) {
+                if (key.startsWith(`${fileId}_`)) {
+                    this.pendingChannelHistograms.delete(key);
+                }
+            }
 
             this.tileService.handleFileClosed(fileId);
             this.telemetryService.addFileCloseEntry(fileId);
@@ -1361,6 +1364,8 @@ export class AppStore {
         // The preferences of a workspace belong to its images. A restore applies its own after this.
         this.preferenceStore.clearSessionPreferences();
         if (this.backendService.closeFile(-1)) {
+            this.readyNormalViews.clear();
+            this.pendingChannelHistograms.clear();
             // Nothing this session opened is left to name, so give every workspace ID back. A close
             // that did not go through leaves everything loaded, still to be named by a later save.
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);
@@ -1701,7 +1706,11 @@ export class AppStore {
     @action requestCubeHistogram = (fileId: number = -1, coordinate?: string) => {
         const frame = this.getFrame(fileId);
         if (frame && frame.renderConfig.cubeHistogramProgress < 1.0 && !frame.renderConfig.isCubeHistogramRequested) {
-            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: -2, histograms: [{coordinate, channel: -2, fixedNumBins: false, numBins: -1, fixedBounds: false, bounds: {min: 0, max: 0}}]});
+            this.backendService.setHistogramRequirements({
+                fileId: frame.frameInfo.fileId,
+                regionId: RegionIdType.CUBE,
+                histograms: [{coordinate, channel: -2, fixedNumBins: false, numBins: -1, fixedBounds: false, bounds: {min: 0, max: 0}}]
+            });
             frame.renderConfig.markCubeHistogramRequested();
             this.restartTaskProgress();
         }
@@ -1711,7 +1720,7 @@ export class AppStore {
         const frame = this.getFrame(fileId);
         if (frame && frame.renderConfig.cubeHistogramProgress < 1.0) {
             frame.renderConfig.updateCubeHistogram(null, 0);
-            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: -2, histograms: []});
+            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: RegionIdType.CUBE, histograms: []});
         }
     };
 
@@ -2208,36 +2217,43 @@ export class AppStore {
     private statsRequirements: Map<number, Map<number, CARTA.SetStatsRequirements>>;
     private histogramRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>;
     private pendingChannelHistograms: Map<string, CARTA.RegionHistogramData.$Properties>;
+    private readyNormalViews = new Map<number, {channel: number; stokes: number}>();
 
-    @action updateChannels = (updates: ChannelUpdate[]) => {
-        if (!updates || !updates.length) {
+    @action updateChannels = (updates: ChannelUpdate[], shouldRestoreSelection = true) => {
+        if (!updates?.length || (!shouldRestoreSelection && this.animatorStore.isAnimationActive)) {
             return;
         }
 
         for (const update of updates) {
             const frame = update.frame;
-            if (!frame) {
-                return;
+            if (!frame || frame.isDisposed || (!shouldRestoreSelection && (update.channel !== frame.requiredChannel || update.stokes !== frame.requiredStokes))) {
+                continue;
             }
 
-            frame.channel = update.channel;
-            frame.stokes = update.stokes;
-
-            if (this.channelMapStore.isChannelMapEnabled) {
-                this.tileService.updateChannelMapActiveChannel(frame.frameInfo.fileId, frame.channel, frame.stokes);
-            } else if (this.imageViewConfigStore.visibleFrames.includes(frame)) {
-                const [tiles, midPointTileCoords] = frame.requiredTiles;
-                // If BUNIT = km/s, adopted compressionQuality is set to 32 regardless the preferences setup
-                const bunitVariant = ["km/s", "km s-1", "km s^-1", "km.s-1"];
-                const compressionQuality = frame.headerUnit && bunitVariant.includes(frame.headerUnit) ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
-                this.tileService.requestTiles(tiles, frame.frameInfo.fileId, frame.channel, frame.stokes, midPointTileCoords, compressionQuality, true);
+            if (this.channelMapStore.isChannelMapEnabled && frame === this.channelMapStore.displayedFrame) {
+                frame.channel = update.channel;
+                frame.stokes = update.stokes;
+            } else if (!this.channelMapStore.isChannelMapEnabled && this.imageViewConfigStore.visibleFrames.includes(frame)) {
+                const [tiles, focusPoint] = frame.requiredTiles;
+                this.updateView(tiles, frame, update.channel, update.stokes, focusPoint, shouldRestoreSelection);
             } else {
+                frame.channel = update.channel;
+                frame.stokes = update.stokes;
                 this.tileService.updateHiddenFileChannels(frame.frameInfo.fileId, frame.channel, frame.stokes);
             }
         }
     };
 
-    private throttledSetChannels = _.throttle(this.updateChannels, AppStore.ImageChannelThrottleTime);
+    private pendingChannelUpdates = new Map<FrameStore, ChannelUpdate>();
+    private flushChannelUpdates = _.throttle(() => {
+        const updates = Array.from(this.pendingChannelUpdates.values());
+        this.pendingChannelUpdates.clear();
+        this.updateChannels(updates, false);
+    }, AppStore.ImageChannelThrottleTime);
+    private throttledSetChannels = (updates: ChannelUpdate[]) => {
+        updates.forEach(update => this.pendingChannelUpdates.set(update.frame, update));
+        this.flushChannelUpdates();
+    };
 
     @action setChannelsByFrame = (frame: FrameStore) => {
         if (frame) {
@@ -2263,19 +2279,25 @@ export class AppStore {
         }
     };
 
-    private updateViews = (updates: ViewUpdate[]) => {
-        for (const update of updates) {
-            this.updateView(update.tiles, update.fileId, update.channel, update.stokes, update.focusPoint, update.headerUnit);
+    @action private updateViews = (updates: ViewUpdate[]) => {
+        const isAnimating = this.animatorStore.isServerAnimationActive;
+        for (const {tiles, frame, focusPoint} of updates) {
+            if (!frame.isDisposed) {
+                this.updateView(tiles, frame, isAnimating ? frame.channel : frame.requiredChannel, isAnimating ? frame.stokes : frame.requiredStokes, focusPoint);
+            }
         }
     };
 
-    private updateView = (tiles: TileCoordinate[], fileId: number, channel: number, stokes: number, focusPoint: Point2D, headerUnit: string) => {
-        // A throttled view update can run after its image is closed. The backend does not answer requests for a closed image, so the tiles would stay pending.
+    private updateView = (tiles: TileCoordinate[], frame: FrameStore, channel: number, stokes: number, focusPoint: Point2D, shouldRestoreSelection = false) => {
+        const fileId = frame.frameInfo.fileId;
         if (!this.getFrame(fileId)) {
             return;
         }
         const isAnimating = this.animatorStore.isServerAnimationActive;
         if (isAnimating && !this.channelMapStore.isChannelMapEnabled) {
+            if (!tiles.length && this.imageViewConfigStore.visibleFrames.includes(frame)) {
+                return;
+            }
             this.backendService.addRequiredTiles(
                 fileId,
                 tiles.map(t => t.encode()),
@@ -2284,8 +2306,10 @@ export class AppStore {
         } else if (!this.channelMapStore.isChannelMapEnabled) {
             // If BUNIT = km/s, adopted compressionQuality is set to 32 regardless the preferences setup
             const bunitVariant = ["km/s", "km s-1", "km s^-1", "km.s-1"];
-            const compressionQuality = bunitVariant.includes(headerUnit) ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
-            this.tileService.requestTiles(tiles, fileId, channel, stokes, focusPoint, compressionQuality);
+            const compressionQuality = bunitVariant.includes(frame.headerUnit ?? "") ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
+            const isChannelTransition = channel !== frame.channel || stokes !== frame.stokes;
+            this.readyNormalViews.delete(fileId);
+            this.tileService.requestTiles(tiles, fileId, channel, stokes, focusPoint, compressionQuality, isChannelTransition, shouldRestoreSelection);
         }
     };
 
@@ -2362,6 +2386,12 @@ export class AppStore {
         this.imageFittingStore = ImageFittingStore.Instance;
         this.channelMapStore = ChannelMapStore.Instance;
         this.timeSeriesStore = TimeSeriesStore.Instance;
+        this.loadingStateStore = new LoadingStateStore(
+            this.tileService,
+            this.channelMapStore,
+            () => this.activeFrame,
+            () => this.imageViewConfigStore.visibleFrames
+        );
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
@@ -2459,7 +2489,6 @@ export class AppStore {
 
         // Throttled functions for use in autoruns
         const throttledSetViews = _.throttle(this.updateViews, AppStore.ImageThrottleTime);
-        const throttledSetChannels = _.throttle(this.updateChannels, AppStore.ImageChannelThrottleTime);
         const throttledSetCursorRotated = _.throttle(this.setCursor, AppStore.CursorThrottleTimeRotated);
         const throttledSetCursor = _.throttle(this.setCursor, AppStore.CursorThrottleTime);
         // Low-bandwidth mode
@@ -2472,30 +2501,15 @@ export class AppStore {
                 // Group all view updates for visible images into one throttled call
                 const viewUpdates: ViewUpdate[] = [];
                 for (const frame of this.imageViewConfigStore.visibleFrames) {
-                    const reqView = frame.requiredFrameView;
-                    const croppedReq: FrameView = {
-                        xMin: Math.max(-0.5, reqView.xMin),
-                        xMax: Math.min(frame.frameInfo.fileInfoExtended.width - 0.5, reqView.xMax),
-                        yMin: Math.max(-0.5, reqView.yMin),
-                        yMax: Math.min(frame.frameInfo.fileInfoExtended.height - 0.5, reqView.yMax),
-                        mip: reqView.mip
-                    };
-
-                    const imageSize: Point2D = {x: frame.frameInfo.fileInfoExtended.width, y: frame.frameInfo.fileInfoExtended.height};
-                    const tiles = GetRequiredTiles(croppedReq, imageSize, {x: 256, y: 256});
-                    const midPointImageCoords = {x: (reqView.xMax + reqView.xMin) / 2.0, y: (reqView.yMin + reqView.yMax) / 2.0};
-                    const tileSizeFullRes = reqView.mip * 256;
-                    const midPointTileCoords = {x: midPointImageCoords.x / tileSizeFullRes - 0.5, y: midPointImageCoords.y / tileSizeFullRes - 0.5};
-                    if (tiles.length) {
-                        viewUpdates.push({tiles, fileId: frame.frameInfo.fileId, channel: frame.channel, stokes: frame.stokes, focusPoint: midPointTileCoords, headerUnit: frame.headerUnit ?? ""});
-                    }
+                    const [tiles, focusPoint] = frame.requiredTiles;
+                    viewUpdates.push({tiles, frame, focusPoint});
                 }
 
                 // Clear tiles of invisible matched images during animation
                 if (this.animatorStore?.isServerAnimationActive) {
                     for (const frame of this.activeFrame.spectralSiblings) {
                         if (!this.imageViewConfigStore.visibleFrames.includes(frame)) {
-                            viewUpdates.push({tiles: [], fileId: frame.frameInfo.fileId, channel: frame.channel, stokes: frame.stokes, focusPoint: {x: 0, y: 0}, headerUnit: frame.headerUnit ?? ""});
+                            viewUpdates.push({tiles: [], frame, focusPoint: {x: 0, y: 0}});
                         }
                     }
                 }
@@ -2530,7 +2544,7 @@ export class AppStore {
             }
 
             if (updates.length) {
-                throttledSetChannels(updates);
+                this.throttledSetChannels(updates);
             }
         });
 
@@ -2605,6 +2619,7 @@ export class AppStore {
             if (this.backendService.connectionStatus === ConnectionStatus.ACTIVE) {
                 setTimeout(this.hideSplashScreen, 500);
             } else {
+                this.tileService.cancelChannelMapRequests();
                 this.showSplashScreen();
             }
         });
@@ -2647,7 +2662,8 @@ export class AppStore {
 
     // region Subscription handlers
     @action handleSpatialProfileStream = (spatialProfileData: CARTA.SpatialProfileData.$Properties) => {
-        if (this.frames.find(frame => frame.frameInfo.fileId === spatialProfileData.fileId)) {
+        const frame = this.getFrame(spatialProfileData.fileId ?? NaN);
+        if (frame && (!this.channelMapStore.isChannelMapEnabled || (frame.channel === spatialProfileData.channel && frame.stokes === spatialProfileData.stokes))) {
             const key = `${spatialProfileData.fileId}-${spatialProfileData.regionId}`;
             let profileStore = this.spatialProfiles.get(key);
             if (!profileStore) {
@@ -2658,7 +2674,7 @@ export class AppStore {
 
             // Update cursor value from profile if it is the cursor data
             if (spatialProfileData.regionId === CURSOR_REGION_ID) {
-                this.getFrame(spatialProfileData.fileId ?? -1)?.setCursorValue({x: spatialProfileData.x ?? 0, y: spatialProfileData.y ?? 0}, spatialProfileData.channel ?? 0, spatialProfileData.value ?? 0);
+                frame.setCursorValue({x: spatialProfileData.x ?? 0, y: spatialProfileData.y ?? 0}, spatialProfileData.channel ?? 0, spatialProfileData.value ?? 0);
             }
         }
     };
@@ -2694,6 +2710,12 @@ export class AppStore {
         if (!regionHistogramData) {
             return;
         }
+        const frame = this.getFrame(regionHistogramData.fileId);
+        const isCubeHistogram = regionHistogramData.regionId === RegionIdType.CUBE;
+        const isCurrentChannel = !!frame && frame.channel === regionHistogramData.channel && frame.stokes === regionHistogramData.stokes;
+        if (this.channelMapStore.isChannelMapEnabled && !isCubeHistogram && (!frame || frame.channel !== regionHistogramData.channel)) {
+            return;
+        }
 
         let frameHistogramMap = this.regionHistograms.get(regionHistogramData.fileId);
         if (!frameHistogramMap) {
@@ -2714,51 +2736,70 @@ export class AppStore {
         // Add histogram to pending histogram list
         if (regionHistogramData.regionId === RegionIdType.IMAGE && !regionHistogramData.config?.fixedNumBins && !regionHistogramData.config?.fixedBounds) {
             const key = `${regionHistogramData.fileId}_${regionHistogramData.stokes}_${regionHistogramData.channel}`;
+            this.pendingChannelHistograms.delete(key);
             this.pendingChannelHistograms.set(key, regionHistogramData);
+            // Bound retained responses while keeping recent channels available for quick reversals.
+            const filePrefix = `${regionHistogramData.fileId}_`;
+            const fileKeys = Array.from(this.pendingChannelHistograms.keys()).filter(candidate => candidate.startsWith(filePrefix));
+            if (fileKeys.length > 16) {
+                this.pendingChannelHistograms.delete(fileKeys[0]);
+            }
             const frame = this.getFrame(regionHistogramData.fileId);
             if (frame) {
                 this.applyHiddenFrameHistogram(frame);
             }
-        } else if (regionHistogramData.regionId === -2) {
+        } else if (isCubeHistogram && frame) {
             // Update cube histogram if it is still required
-            const updatedFrame = this.getFrame(regionHistogramData.fileId);
-            if (updatedFrame) {
-                const cubeHist = regionHistogramData.histograms;
-                if (cubeHist && (updatedFrame.renderConfig.isUsingCubeHistogram || updatedFrame.renderConfig.isUsingCubeHistogramContours)) {
-                    updatedFrame.renderConfig.updateCubeHistogram(cubeHist, regionHistogramData.progress);
-                    this.updateTaskProgress(regionHistogramData.progress);
-                }
+            const cubeHist = regionHistogramData.histograms;
+            if (cubeHist && (frame.renderConfig.isUsingCubeHistogram || frame.renderConfig.isUsingCubeHistogramContours)) {
+                frame.renderConfig.updateCubeHistogram(cubeHist, regionHistogramData.progress);
+                this.updateTaskProgress(regionHistogramData.progress);
             }
         }
 
-        // update the render config widget histogram for channel map view mode
-        if (this.channelMapStore.isChannelMapEnabled && regionHistogramData.regionId === RegionIdType.IMAGE && regionHistogramData.stokes === this.activeFrame?.stokes) {
+        if (regionHistogramData.regionId === RegionIdType.IMAGE && isCurrentChannel) {
             this.updateHistogram(regionHistogramData.fileId, regionHistogramData.stokes, regionHistogramData.channel);
+        } else if (frame && regionHistogramData.regionId === RegionIdType.IMAGE) {
+            const ready = this.readyNormalViews.get(regionHistogramData.fileId);
+            if (ready?.channel === regionHistogramData.channel && ready.stokes === regionHistogramData.stokes && frame.requiredChannel === ready.channel && frame.requiredStokes === ready.stokes) {
+                this.updateHistogram(regionHistogramData.fileId, ready.stokes, ready.channel);
+            }
         }
     };
 
     @action handleTileStream = (tileStreamDetails: TileStreamDetails) => {
-        if (this.animatorStore.isServerAnimationActive && tileStreamDetails?.fileId === this.activeFrameFileId) {
-            const frame = this.getFrame(tileStreamDetails.fileId ?? -1);
+        const {fileId, animationId} = tileStreamDetails;
+        if (fileId === undefined || fileId === null) {
+            return;
+        }
+        const isAnimationFrame = animationId === this.backendService.animationId && this.animatorStore.isServerAnimationStreaming;
+        if (animationId !== 0 && !isAnimationFrame) {
+            return;
+        }
+        const frame = this.getFrame(fileId);
+        const isRequiredTileStream = !!frame && tileStreamDetails.tileCount !== undefined && tileStreamDetails.channel === frame.requiredChannel && tileStreamDetails.stokes === frame.requiredStokes;
+        const isRequiredViewReady = isRequiredTileStream && this.tileService.getNormalViewRemainingTiles(fileId) === 0;
+        if (isAnimationFrame) {
+            if (fileId === this.activeFrameFileId) {
+                // Get stokes from the backend tile stream message
+                const stokes = tileStreamDetails.stokes ?? 0;
 
-            // Get stokes from the backend tile stream message
-            const stokes = tileStreamDetails.stokes ?? 0;
+                // Set stokes index in the animation flow control message
+                const stokesIndex = COMPUTED_POLARIZATIONS.has(stokes) ? frame?.polarizations.indexOf(stokes) : stokes;
 
-            // Set stokes index in the animation flow control message
-            const stokesIndex = COMPUTED_POLARIZATIONS.has(stokes) ? frame?.polarizations.indexOf(stokes) : stokes;
+                // Flow control
+                const flowControlMessage: CARTA.AnimationFlowControl.$Properties = {
+                    fileId: tileStreamDetails.fileId,
+                    animationId,
+                    receivedFrame: {
+                        channel: tileStreamDetails.channel,
+                        stokes: stokesIndex
+                    },
+                    timestamp: Long.fromNumber(Date.now())
+                };
 
-            // Flow control
-            const flowControlMessage: CARTA.AnimationFlowControl.$Properties = {
-                fileId: tileStreamDetails.fileId,
-                animationId: 0,
-                receivedFrame: {
-                    channel: tileStreamDetails.channel,
-                    stokes: stokesIndex
-                },
-                timestamp: Long.fromNumber(Date.now())
-            };
-
-            this.backendService.sendAnimationFlowControl(flowControlMessage);
+                this.backendService.sendAnimationFlowControl(flowControlMessage);
+            }
 
             if (frame) {
                 const tileStreamChannel = tileStreamDetails.channel ?? 0;
@@ -2767,43 +2808,60 @@ export class AppStore {
                 frame.channel = tileStreamChannel;
                 frame.stokes = tileStreamStokes;
             }
+        } else if (!this.channelMapStore.isChannelMapEnabled && frame && isRequiredViewReady) {
+            this.readyNormalViews.set(fileId, {channel: frame.requiredChannel, stokes: frame.requiredStokes});
+            if (frame.renderConfig.isUsingCubeHistogram) {
+                frame.channel = frame.requiredChannel;
+                frame.stokes = frame.requiredStokes;
+            }
         }
 
-        this.updateHistogram(tileStreamDetails.fileId ?? -1, tileStreamDetails.stokes ?? 0, tileStreamDetails.channel ?? 0);
+        const stokes = tileStreamDetails.stokes ?? 0;
+        const channel = tileStreamDetails.channel ?? 0;
+        const shouldUpdateHistogram = this.channelMapStore.isChannelMapEnabled || isAnimationFrame || isRequiredViewReady;
+        if (shouldUpdateHistogram) {
+            this.updateHistogram(fileId, stokes, channel);
+        }
     };
 
     updateHistogram = (fileId: number, stokes: number, channel: number) => {
         // Apply pending channel histogram
         const key = `${fileId}_${stokes}_${channel}`;
         const pendingHistogram = this.pendingChannelHistograms.get(key);
-        if (pendingHistogram?.histograms) {
-            const updatedFrame = this.getFrame(pendingHistogram.fileId ?? -1);
-            const channelHist = pendingHistogram.histograms;
-            // Skip the histogram of a channel or Stokes that the image has left. Its tiles can arrive
-            // late, such as when a workspace restore sets the channel right after it opens the image.
-            // Applying it would set the image back to that channel, and the view would ask for tiles
-            // of that channel, which the backend no longer sends. Apply the histogram of the channel
-            // that the image shows or is set to. During an animation, apply every histogram, because
-            // the images matched to the active image follow it only through their histograms.
-            const isCurrent = channel === updatedFrame?.channel && stokes === updatedFrame.stokes;
-            const isRequired = channel === updatedFrame?.requiredChannel && stokes === updatedFrame.requiredStokes;
-            const isLeft = !!updatedFrame && !this.channelMapStore.isChannelMapEnabled && !this.animatorStore.isServerAnimationActive && !isCurrent && !isRequired;
-            if (updatedFrame && channelHist && !isLeft) {
-                const pendingHistogramStokes = pendingHistogram.stokes ?? 0;
-                const stokesIndex = COMPUTED_POLARIZATIONS.has(pendingHistogramStokes) && updatedFrame.polarizations.includes(pendingHistogramStokes) ? updatedFrame.polarizations.indexOf(pendingHistogramStokes) : pendingHistogramStokes;
-                updatedFrame.renderConfig.setStokesIndex(stokesIndex);
-                updatedFrame.renderConfig.setHistChannel(pendingHistogram.channel ?? 0);
-                updatedFrame.renderConfig.updateChannelHistogram(channelHist);
-                updatedFrame.channel = channel;
-                updatedFrame.stokes = stokes;
-            }
+        if (!pendingHistogram?.histograms) {
+            return;
+        }
 
-            this.pendingChannelHistograms.delete(key);
+        const updatedFrame = this.getFrame(pendingHistogram.fileId ?? -1);
+        if (!updatedFrame) {
+            return;
+        }
+        const isChannelMapEnabled = this.channelMapStore.isChannelMapEnabled;
+        const isCurrent = updatedFrame.channel === channel && updatedFrame.stokes === stokes;
+        const isRequired = updatedFrame.requiredChannel === channel && updatedFrame.requiredStokes === stokes;
+        if (isChannelMapEnabled ? !isCurrent : !this.animatorStore.isServerAnimationActive && !isCurrent && !isRequired) {
+            return;
+        }
+
+        this.pendingChannelHistograms.delete(key);
+
+        const pendingHistogramStokes = pendingHistogram.stokes ?? 0;
+        const stokesIndex = COMPUTED_POLARIZATIONS.has(pendingHistogramStokes) && updatedFrame.polarizations.includes(pendingHistogramStokes) ? updatedFrame.polarizations.indexOf(pendingHistogramStokes) : pendingHistogramStokes;
+        updatedFrame.renderConfig.setStokesIndex(stokesIndex);
+        updatedFrame.renderConfig.setHistChannel(pendingHistogram.channel ?? 0);
+        updatedFrame.renderConfig.updateChannelHistogram(pendingHistogram.histograms);
+        if (!isChannelMapEnabled) {
+            updatedFrame.channel = channel;
+            updatedFrame.stokes = stokes;
         }
     };
 
     @action handleRegionStatsStream = (regionStatsData: CARTA.RegionStatsData) => {
         if (!regionStatsData) {
+            return;
+        }
+        const frame = this.getFrame(regionStatsData.fileId);
+        if (this.channelMapStore.isChannelMapEnabled && (!frame || frame.channel !== regionStatsData.channel)) {
             return;
         }
 
@@ -2942,7 +3000,7 @@ export class AppStore {
     private *resumeSession() {
         // Some things should be reset when the user reconnects
         this.animatorStore.stopAnimation();
-        this.tileService.clearRequestQueue();
+        this.tileService.resetForSessionResume();
 
         // Ignore & remove generated in-memory images
         const inMemoryImages = this.frames.filter(frame => frame?.frameInfo?.generated);
@@ -3052,6 +3110,7 @@ export class AppStore {
         this.initRequirements();
         this.isResumingSession = false;
         this.backendService.hasConnectionDropped = false;
+        this.requestUnreceivedTilesAfterSessionResume();
 
         // The backend service drops the requests that wait for an answer when it reconnects, so an
         // image or a catalog that was being opened then is never opened. Forget it. Otherwise it
@@ -3107,6 +3166,18 @@ export class AppStore {
             }
             fittingStore.resetFittingState();
         }
+    };
+
+    private requestUnreceivedTilesAfterSessionResume = () => {
+        if (this.channelMapStore.isChannelMapEnabled) {
+            this.channelMapStore.requestTilesAfterSessionResume();
+            return;
+        }
+
+        this.imageViewConfigStore.visibleFrames.forEach(frame => {
+            const [tiles, focusPoint] = frame.requiredTiles;
+            this.updateView(tiles, frame, frame.requiredChannel, frame.requiredStokes, focusPoint, true);
+        });
     };
 
     @flow.bound
@@ -4189,22 +4260,14 @@ export class AppStore {
 
     // Waits for image data to be ready. This consists of three steps:
     // 1. Wait 500 ms to allow other commands that may request new data to execute
-    // 2. Use a MobX "when" to wait until no tiles or contours are required
+    // 2. Use a MobX "when" to wait until no image data is required
     // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
     waitForImageData = async () => {
         await this.delay(500);
         return new Promise<void>(resolve => {
             when(
                 () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        if (frame.contourProgress >= 0 && frame.contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
+                    return !this.loadingStateStore.isLoading;
                 },
                 () => {
                     this.setIsCanvasUpdated(false);
