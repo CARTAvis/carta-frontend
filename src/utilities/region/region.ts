@@ -115,7 +115,9 @@ export function getTransformedAnnulusProperties(region: RegionTransformSource, s
     const isFirstMajor = region.size.x > region.size.y;
     const size = isFirstMajor ? {x: major, y: minor} : {x: minor, y: major};
     let rotation = ((Math.atan2(2 * xy, xx - yy) * 90) / Math.PI - (isFirstMajor ? 90 : 0) + 360) % 360;
-    if (difference <= 1e-12 * (xx + yy)) {
+    // A circle, or a ring whose axes differ by about 0.1% or less, has no principal axis to speak of: the small
+    // anisotropy between two matched images, or rounding, would choose it. Keep the direction of the mapped first axis.
+    if (difference <= 1e-3 * (xx + yy)) {
         rotation = ((Math.atan2(-firstAxis.x, firstAxis.y) * 180) / Math.PI + 360) % 360;
     } else {
         // Principal axes have two equivalent directions; retain the transformed first axis's direction.

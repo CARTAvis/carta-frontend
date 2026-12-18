@@ -108,6 +108,31 @@ describe("region transform utilities", () => {
         expect(getTransformedAnnulusProperties(region, mapping)).toBeNull();
     });
 
+    // Two images with slightly different pointings map pixels almost by a rotation. A circle has no principal axis,
+    // so the tiny shear that is left must not choose its P.A.: the circle keeps the direction of its mapped first axis.
+    test("a circular annulus keeps its P.A. under a nearly isotropic mapping", () => {
+        const turn = 2e-5;
+        const shear = 3e-9;
+        const map = (point: {x: number; y: number}) => {
+            const rotated = {x: Math.cos(turn) * point.x - Math.sin(turn) * point.y, y: Math.sin(turn) * point.x + Math.cos(turn) * point.y};
+            return {x: 7 + rotated.x + shear * rotated.y, y: -4 + shear * rotated.x + rotated.y};
+        };
+        MockedTransformPoint.mockImplementation((_mapping, point) => map(point));
+
+        for (const regionType of [CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS]) {
+            for (const rotation of [0, 40, 300]) {
+                const region = MakeRegion({regionType, center: {x: 1000, y: 1000}, size: {x: 20, y: 20}, innerSize: {x: 10, y: 10}, rotation});
+                const result = getTransformedAnnulusProperties(region, {} as any);
+                const expected = rotation + (turn * 180) / Math.PI;
+                const angleError = Math.abs(((((result.rotation - expected) % 360) + 540) % 360) - 180);
+                expect(angleError).toBeLessThan(1e-3);
+                expect(result.controlPoints[1].x).toBeCloseTo(20, 6);
+                expect(result.controlPoints[1].y).toBeCloseTo(20, 6);
+                expect(result.controlPoints[2].x).toBeCloseTo(10, 6);
+            }
+        }
+    });
+
     test("annulus mappings reject negative outer and inner sizes", () => {
         const region = MakeRegion({regionType: CARTA.RegionType.ANNULUS, center: {x: 20, y: 20}, size: {x: -6, y: -4}, innerSize: {x: -3, y: -2}});
         MockedTransformPoint.mockImplementation((_mapping, point) => ({...point}));
