@@ -392,6 +392,50 @@ describe("RegionSetStore multi-selection behavior", () => {
         expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
     });
 
+    // Scripts add regions through addRegionAsync, so it checks annulus axes as addAnnulusRegion does.
+    test.each([
+        [
+            CARTA.RegionType.ANNULUS,
+            [
+                {x: 10, y: 20},
+                {x: 0, y: 5}
+            ],
+            "Annulus axes must be positive numbers"
+        ],
+        [
+            CARTA.RegionType.ANNULUS,
+            [
+                {x: 10, y: 20},
+                {x: 10, y: 20}
+            ],
+            "Annulus inner axes must be smaller than its outer axes"
+        ],
+        [
+            CARTA.RegionType.ANNULUS,
+            [
+                {x: 10, y: 20},
+                {x: 8, y: 10}
+            ],
+            "Annulus inner axes must have the same ratio as its outer axes"
+        ],
+        [
+            CARTA.RegionType.ANNANNULUS,
+            [
+                {x: 10, y: 20},
+                {x: 12.5, y: 25}
+            ],
+            "Annulus inner axes must be smaller than its outer axes"
+        ],
+        [CARTA.RegionType.ANNULUS, [{x: 10, y: 20}], "An annulus needs a center, an outer size and an inner size"]
+    ] as const)("addRegionAsync refuses annulus type %d with sizes %j and adds no region", async (regionType, sizes, message) => {
+        const {regionSet} = MakeRegionSet();
+        const regionCount = regionSet.regions.length;
+
+        await expect(regionSet.addRegionAsync(regionType, [{x: 50, y: 50}, ...sizes])).rejects.toThrow(message);
+        expect(regionSet.regions).toHaveLength(regionCount);
+        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
+    });
+
     test("bulk locking skips hidden regions", () => {
         const {regionSet, first, second} = MakeRegionSet();
         second.setOpacity(RegionOpacity.Invisible);
