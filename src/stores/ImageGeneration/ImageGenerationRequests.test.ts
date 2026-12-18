@@ -77,6 +77,8 @@ describe("momentProblemOf", () => {
         const frame = frameOf({isSpectralAxisNonlinear: true});
         expect(momentProblemOf(frame, [CARTA.Moment.MAX_OF_THE_SPECTRUM])).toBeUndefined();
         expect(momentProblemOf(frame, [CARTA.Moment.MAX_OF_THE_SPECTRUM, CARTA.Moment.INTENSITY_WEIGHTED_COORD])).toBe(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
+        // A script can send anything. The settings are checked later.
+        expect(momentProblemOf(frame, 1 as never)).toBeUndefined();
     });
 });
 

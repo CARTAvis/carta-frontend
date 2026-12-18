@@ -2748,10 +2748,10 @@ describe("WorkspaceRestorer", () => {
                 // The saved request has no plane, so the images record none.
                 plane: null
             });
-            // The backend is asked for a statistic of the region, and answers it, before the
+            // The backend is asked for the statistics of the region, and answers it, before the
             // moments are asked for.
             expect(backend.setStatsRequirements.mock.calls.map(([message]) => message)).toEqual([
-                {fileId: 1, regionId: 105, statsConfigs: [{coordinate: "z", statsTypes: [CARTA.StatsType.NumPixels]}]},
+                {fileId: 1, regionId: 105, statsConfigs: [{coordinate: "z", statsTypes: AppStore.DEFAULT_STATS_TYPES}]},
                 {fileId: 1, regionId: 105, statsConfigs: []}
             ]);
             expect(backend.setStatsRequirements.mock.invocationCallOrder[1]).toBeLessThan(requestMoment.mock.invocationCallOrder[0]);
