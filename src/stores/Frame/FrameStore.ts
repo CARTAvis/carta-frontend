@@ -64,6 +64,7 @@ import {
     getHeaderNumericValue,
     getPixelSizes,
     getPixelValueFromWCS,
+    getRegionGeometryFromPoints,
     getRegionPixelProperties,
     getRegionWcsProperties,
     GetRequiredTiles,
@@ -2758,6 +2759,17 @@ export class FrameStore {
             }
         }
         return propertyString;
+    }
+
+    /**
+     * Returns the center, size and inner size of a region in the pixels of this image. A region of a matched image is
+     * stored in the pixels of its spatial reference, so it is converted first.
+     */
+    public getRegionPixelGeometry(region: RegionStore): {center: Point2D; size: Point2D; innerSize?: Point2D} {
+        if (!this.spatialReference || !this.spatialTransformAST) {
+            return {center: region.center, size: region.size, innerSize: region.innerSize};
+        }
+        return getRegionGeometryFromPoints(this.getRegionFrameProperties(region).controlPoints, region.regionType);
     }
 
     private getRegionFrameProperties(region: RegionStore): {controlPoints: Point2D[]; rotation: number} {

@@ -547,6 +547,9 @@ export class RegionListComponent extends React.Component<WidgetProps> {
             const isSecondarySelected = !isActive && regionSet.selectedRegionIds.has(region.regionId);
             const className = classNames("row", {[Classes.DARK]: isDarkTheme, active: isActive, selected: isSecondarySelected});
 
+            // The regions of a matched image are stored in the pixels of its spatial reference. Show pixels of the
+            // active image, which its axes and cursor use.
+            const pixelGeometry = frame.spatialReference && (!shouldShowWcsCenter || !shouldShowWcsSize) ? frame.getRegionPixelGeometry(region) : region;
             let centerContent: React.ReactNode;
             if (isFinite(region.center.x) && isFinite(region.center.y)) {
                 if (shouldShowWcsCenter) {
@@ -556,7 +559,7 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                         centerContent = <RegionWcsCenter region={region} frame={frame} />;
                     }
                 } else {
-                    centerContent = `(${toFixed(region.center.x, 1)}, ${toFixed(region.center.y, 1)})`;
+                    centerContent = isFinite(pixelGeometry.center.x) && isFinite(pixelGeometry.center.y) ? `(${toFixed(pixelGeometry.center.x, 1)}, ${toFixed(pixelGeometry.center.y, 1)})` : "Invalid";
                 }
             } else {
                 centerContent = "Invalid";
@@ -573,8 +576,8 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                 const isLengthRegion = region.regionType === CARTA.RegionType.LINE || region.regionType === CARTA.RegionType.ANNLINE || region.regionType === CARTA.RegionType.ANNVECTOR || region.regionType === CARTA.RegionType.ANNRULER;
                 if (region.size) {
                     if (isAnnulusRegionType(region.regionType)) {
-                        const outerSize = shouldShowWcsSize ? region.wcsSize : region.size;
-                        const innerSize = shouldShowWcsSize ? region.wcsInnerSize : region.innerSize;
+                        const outerSize = shouldShowWcsSize ? region.wcsSize : pixelGeometry.size;
+                        const innerSize = shouldShowWcsSize ? region.wcsInnerSize : pixelGeometry.innerSize;
                         const formatAxis = (axis: number) => (shouldShowWcsSize ? formattedArcsec(axis, RegionListComponent.AnnulusSizePrecision) : toFixed(axis, 1));
                         sizeContent = (
                             <React.Fragment>
@@ -594,7 +597,8 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                             </React.Fragment>
                         );
                     } else {
-                        sizeContent = isLengthRegion ? toFixed(region.size && length2D(region.size), 1) : `(${toFixed(region.size.x, 1)}, ${toFixed(region.size.y, 1)})`;
+                        const size = pixelGeometry.size;
+                        sizeContent = isLengthRegion ? toFixed(size && length2D(size), 1) : `(${toFixed(size.x, 1)}, ${toFixed(size.y, 1)})`;
                     }
                 }
                 let tooltipContent = "";

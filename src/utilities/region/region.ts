@@ -622,6 +622,53 @@ export function translateRegionPoints(points: Point2D[], regionType: CARTA.Regio
 }
 
 /**
+ * Returns the center, size and inner size that RegionStore reports for a region with these control points. The Region
+ * List uses it for the control points of a region converted to the pixels of a matched image.
+ *
+ * @param points - Region control points in image pixel coordinates.
+ * @param regionType - Type of the region represented by the control points.
+ * @returns The center, the size (bounding box for polygons, absolute displacement for lines) and, for an annulus, the
+ * inner size, in image pixels.
+ */
+export function getRegionGeometryFromPoints(points: Point2D[], regionType: CARTA.RegionType): {center: Point2D; size: Point2D; innerSize?: Point2D} {
+    const center = getRegionCenterFromPoints(points, regionType);
+    switch (regionType) {
+        case CARTA.RegionType.RECTANGLE:
+        case CARTA.RegionType.ANNRECTANGLE:
+        case CARTA.RegionType.ELLIPSE:
+        case CARTA.RegionType.ANNELLIPSE:
+        case CARTA.RegionType.ANNTEXT:
+        case CARTA.RegionType.ANNCOMPASS:
+            return {center, size: points[1] ?? {x: 0, y: 0}};
+        case CARTA.RegionType.ANNULUS:
+        case CARTA.RegionType.ANNANNULUS:
+            return {center, size: points[1] ?? {x: 0, y: 0}, innerSize: points[2] ?? {x: 0, y: 0}};
+        case CARTA.RegionType.POLYGON:
+        case CARTA.RegionType.ANNPOLYGON:
+        case CARTA.RegionType.POLYLINE:
+        case CARTA.RegionType.ANNPOLYLINE: {
+            if (!points.length) {
+                return {center, size: {x: 0, y: 0}};
+            }
+            const bounds = minMax2D(points);
+            return {center, size: subtract2D(bounds.maxPoint, bounds.minPoint)};
+        }
+        case CARTA.RegionType.LINE:
+        case CARTA.RegionType.ANNLINE:
+        case CARTA.RegionType.ANNVECTOR:
+        case CARTA.RegionType.ANNRULER: {
+            if (points.length < 2) {
+                return {center, size: {x: 0, y: 0}};
+            }
+            const delta = subtract2D(points[0], points[1]);
+            return {center, size: {x: Math.abs(delta.x), y: Math.abs(delta.y)}};
+        }
+        default:
+            return {center, size: {x: 0, y: 0}};
+    }
+}
+
+/**
  * Computes a region center from raw control points.
  *
  * Line-like regions use the midpoint between their two endpoints. Polygonal

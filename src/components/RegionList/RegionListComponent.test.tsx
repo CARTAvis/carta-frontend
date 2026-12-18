@@ -105,6 +105,22 @@ test("updates the pixel center in IMG mode when a visible region moves", async (
     expect(screen.getByText("(150.0, 250.0)")).toBeInTheDocument();
 });
 
+// The regions of a matched image are stored in the pixels of its reference image. In pixels, the list shows the
+// pixels of the active image, as its axes and cursor do.
+test("shows the pixel center and size of a matched image in its own pixels", async () => {
+    const overlaySettings = observable({isImgCoordinates: true, global: {}, numbers: {}});
+    const region = {regionId: 1, regionType: CARTA.RegionType.ELLIPSE, center: {x: 100, y: 200}, size: {x: 10, y: 5}, rotation: 0};
+    const regionSet = {regions: [region], selectedRegionIds: new Set(), visibleEditableRegionsList: [region]};
+    const getRegionPixelGeometry = rs.fn(() => ({center: {x: 150, y: 260}, size: {x: 20, y: 10}}));
+    Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, regionSet, spatialReference: {regionSet}, getRegionPixelGeometry}, overlaySettings});
+    await renderWideRegionList();
+
+    expect(getRegionPixelGeometry).toHaveBeenCalledWith(region);
+    expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("(150.0, 260.0)");
+    expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("(20.0, 10.0)");
+    expect(screen.getByTestId("region-list-table-row-1")).not.toHaveTextContent("(100.0, 200.0)");
+});
+
 async function renderWideRegionList() {
     const widgetRef = React.createRef<RegionListComponent>();
     await act(async () => {

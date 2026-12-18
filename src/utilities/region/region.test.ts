@@ -31,6 +31,7 @@ import {
     getNextRegionOpacity,
     getPasteRegionOffset,
     getPasteShiftDelta,
+    getRegionGeometryFromPoints,
     getRegionSelectionPoints,
     getRegionSelectionSegments,
     getTransformedAnnulusProperties,
@@ -204,6 +205,58 @@ describe("region transform utilities", () => {
         });
         expect(MockedTransformPoint).toHaveBeenCalledTimes(1);
         expect(MockedScale2D).toHaveBeenCalledWith({x: 4, y: 6}, 0.5);
+    });
+});
+
+describe("getRegionGeometryFromPoints", () => {
+    // The same center, size and inner size that RegionStore reports, from control points in any image's pixels
+    test.each([
+        [
+            CARTA.RegionType.ELLIPSE,
+            [
+                {x: 10, y: 20},
+                {x: 4, y: 2}
+            ],
+            {center: {x: 10, y: 20}, size: {x: 4, y: 2}}
+        ],
+        [
+            CARTA.RegionType.ANNULUS,
+            [
+                {x: 10, y: 20},
+                {x: 4, y: 2},
+                {x: 2, y: 1}
+            ],
+            {center: {x: 10, y: 20}, size: {x: 4, y: 2}, innerSize: {x: 2, y: 1}}
+        ],
+        [
+            CARTA.RegionType.ANNANNULUS,
+            [
+                {x: 10, y: 20},
+                {x: 4, y: 2},
+                {x: 2, y: 1}
+            ],
+            {center: {x: 10, y: 20}, size: {x: 4, y: 2}, innerSize: {x: 2, y: 1}}
+        ],
+        [
+            CARTA.RegionType.POLYGON,
+            [
+                {x: 0, y: 0},
+                {x: 6, y: 1},
+                {x: 2, y: 8}
+            ],
+            {center: {x: 3, y: 4}, size: {x: 6, y: 8}}
+        ],
+        [
+            CARTA.RegionType.LINE,
+            [
+                {x: 1, y: 9},
+                {x: 5, y: 6}
+            ],
+            {center: {x: 3, y: 7.5}, size: {x: 4, y: 3}}
+        ],
+        [CARTA.RegionType.POINT, [{x: 7, y: 8}], {center: {x: 7, y: 8}, size: {x: 0, y: 0}}]
+    ])("gives the geometry of region type %d", (regionType, points, expected) => {
+        expect(getRegionGeometryFromPoints(points, regionType)).toEqual(expected);
     });
 });
 

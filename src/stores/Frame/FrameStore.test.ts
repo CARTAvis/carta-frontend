@@ -1119,6 +1119,46 @@ describe("FrameStore", () => {
     });
 });
 
+describe("FrameStore.getRegionPixelGeometry", () => {
+    const annulus = {
+        regionType: CARTA.RegionType.ANNULUS,
+        center: {x: 20, y: 30},
+        size: {x: 6, y: 4},
+        innerSize: {x: 3, y: 2},
+        controlPoints: [
+            {x: 20, y: 30},
+            {x: 6, y: 4},
+            {x: 3, y: 2}
+        ],
+        rotation: 0
+    };
+
+    test("returns the region's own geometry on an image that is not matched", () => {
+        const geometry = FrameStore.prototype.getRegionPixelGeometry.call({spatialReference: null, spatialTransformAST: null}, annulus);
+        expect(geometry).toEqual({center: annulus.center, size: annulus.size, innerSize: annulus.innerSize});
+    });
+
+    // A matched image's regions are stored in the pixels of its reference image
+    test("converts the region to the pixels of a matched image", () => {
+        const geometry = FrameStore.prototype.getRegionPixelGeometry.call(
+            {
+                spatialReference: {},
+                spatialTransformAST: {},
+                getRegionFrameProperties: () => ({
+                    controlPoints: [
+                        {x: 70, y: 80},
+                        {x: 12, y: 8},
+                        {x: 6, y: 4}
+                    ],
+                    rotation: 0
+                })
+            },
+            annulus
+        );
+        expect(geometry).toEqual({center: {x: 70, y: 80}, size: {x: 12, y: 8}, innerSize: {x: 6, y: 4}});
+    });
+});
+
 describe("FrameStore.getRegionProperties", () => {
     const ellipse = {
         regionId: 1,
