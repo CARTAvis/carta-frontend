@@ -58,11 +58,13 @@ import {
     formattedFrequency,
     frequencyFromVelocity,
     getAngleInRad,
+    getAnnulusWcsAxisScale,
     getDefaultWcsFormats,
     getFormattedWCSPoint,
     getHeaderNumericValue,
     getPixelSizes,
     getPixelValueFromWCS,
+    getRegionGeometryFromPoints,
     getRegionPixelProperties,
     getRegionWcsProperties,
     GetRequiredTiles,
@@ -2659,6 +2661,14 @@ export class FrameStore {
         return {x: NaN, y: NaN};
     }
 
+    public getAnnulusWcsAxisScale(rotation: number): Point2D {
+        return getAnnulusWcsAxisScale(this.pixelUnitSizeArcsec, rotation);
+    }
+
+    public getAnnulusWcsSizeInArcsec(size: Point2D, rotation: number): Point2D {
+        return multiply2D(size, this.getAnnulusWcsAxisScale(rotation));
+    }
+
     public getImageXValueFromArcsec(arcsecValue: number): number {
         if (isFinite(arcsecValue) && this.pixelUnitSizeArcsec && isFinite(this.pixelUnitSizeArcsec.x)) {
             return arcsecValue / this.pixelUnitSizeArcsec.x;
@@ -2749,6 +2759,17 @@ export class FrameStore {
             }
         }
         return propertyString;
+    }
+
+    /**
+     * Returns the center, size and inner size of a region in the pixels of this image. A region of a matched image is
+     * stored in the pixels of its spatial reference, so it is converted first.
+     */
+    public getRegionPixelGeometry(region: RegionStore): {center: Point2D; size: Point2D; innerSize?: Point2D} {
+        if (!this.spatialReference || !this.spatialTransformAST) {
+            return {center: region.center, size: region.size, innerSize: region.innerSize};
+        }
+        return getRegionGeometryFromPoints(this.getRegionFrameProperties(region).controlPoints, region.regionType);
     }
 
     private getRegionFrameProperties(region: RegionStore): {controlPoints: Point2D[]; rotation: number} {
