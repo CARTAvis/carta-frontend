@@ -1,7 +1,6 @@
 import * as React from "react";
 import {Classes, NumericInput, type NumericInputProps} from "@blueprintjs/core";
 import classNames from "classnames";
-import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
 export interface SafeNumericInputProps extends NumericInputProps {
@@ -10,12 +9,34 @@ export interface SafeNumericInputProps extends NumericInputProps {
     onKeyDown?(ev: React.KeyboardEvent<HTMLInputElement>): void;
 }
 
+interface SafeNumericInputState {
+    valueString: string;
+    prevValue: SafeNumericInputProps["value"];
+    isFocused: boolean;
+}
+
 @observer
-export class SafeNumericInput extends React.Component<SafeNumericInputProps> {
+export class SafeNumericInput extends React.Component<SafeNumericInputProps, SafeNumericInputState> {
     private static minorStepSize = 0.001;
+    private static toValueString = (value: SafeNumericInputProps["value"]): string => value?.toString() ?? "";
     private inputRef = React.createRef<HTMLInputElement>();
-    @observable valueString: string = this.props.value?.toString() ?? "";
-    @observable private isFocused: boolean = false;
+
+    state: SafeNumericInputState = {
+        valueString: SafeNumericInput.toValueString(this.props.value),
+        prevValue: this.props.value,
+        isFocused: false
+    };
+
+    // Sync the text with props.value before rendering, not after. Blueprint's NumericInput clamps its value whenever min or max change,
+    // and reports the clamped value through onValueChange. If the parent changes value and bounds together (e.g. a unit switch),
+    // passing the old text with the new bounds would clamp and save the old number in the new unit.
+    static getDerivedStateFromProps(props: SafeNumericInputProps, state: SafeNumericInputState): Partial<SafeNumericInputState> | null {
+        if (props.value === state.prevValue) {
+            return null;
+        }
+        // Keep the text that the user is typing while the input is focused
+        return {prevValue: props.value, valueString: state.isFocused ? state.valueString : SafeNumericInput.toValueString(props.value)};
+    }
 
     componentDidMount() {
         if (this.props["data-testid"]) {
@@ -36,32 +57,12 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps> {
         }
     }
 
-    constructor(props) {
-        super(props);
-        makeObservable(this);
-    }
-
-    componentDidUpdate(prevProps: SafeNumericInputProps) {
-        // Update valueString when props.value changes and component is not focused
-        if (prevProps.value !== this.props.value && !this.isFocused) {
-            this.setValueString(this.props.value?.toString() ?? "");
-        }
-    }
-
-    @action setFocused(isFocused: boolean) {
-        this.isFocused = isFocused;
-    }
-
     handleOnFocus = () => {
-        this.setFocused(true);
+        this.setState({isFocused: true});
     };
 
     handleOnBlur = () => {
-        this.setFocused(false);
-    };
-
-    @action setValueString = (valueString: string) => {
-        this.valueString = valueString;
+        this.setState({isFocused: false});
     };
 
     safeHandleValueChanged = (valueAsNumber: number, valueAsString: string, inputElement: HTMLInputElement) => {
@@ -80,7 +81,7 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps> {
             (this.props.max === undefined || !isFinite(this.props.max) || this.props.max >= valueAsNumber)
         ) {
             this.props.onValueChange(valueAsNumber, valueAsString, inputElement);
-            this.setValueString(valueAsString);
+            this.setState({valueString: valueAsString});
         }
     };
 
@@ -93,7 +94,7 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps> {
                 asyncControl={true}
                 minorStepSize={this.props.minorStepSize ? this.props.minorStepSize : isIntOnly ? 1 : SafeNumericInput.minorStepSize}
                 onValueChange={this.safeHandleValueChanged}
-                value={onBlur || this.props.onKeyDown ? this.props.value : this.valueString}
+                value={onBlur || this.props.onKeyDown ? this.props.value : this.state.valueString}
                 onBlur={onBlur ?? this.handleOnBlur}
                 onFocus={this.handleOnFocus}
                 inputRef={this.inputRef}
