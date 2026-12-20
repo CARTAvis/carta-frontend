@@ -334,6 +334,23 @@ describe("FrameStore", () => {
         expect(frame.vectorOverlayStore.progress).toBe(0.25);
     });
 
+    test("starts a new vector overlay stream when a tile repeats the current progress", () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        const vectorTile = {width: 1, height: 1, x: 0, y: 0, mip: 1, imageData: new Uint8Array(new Float32Array([1]).buffer)};
+        const vectorChunk = (progress: number) => ({fileId: 0, channel: 0, progress, intensityTiles: [vectorTile], angleTiles: [vectorTile]});
+
+        // The backend stops the stream after its first tile, because the Stokes or the settings changed,
+        // and the first tile of the next stream has the same progress.
+        frame.updateFromVectorOverlayData(vectorChunk(0.25));
+        frame.updateFromVectorOverlayData(vectorChunk(0.25));
+
+        expect(frame.vectorOverlayStore.tiles).toHaveLength(1);
+        expect(frame.vectorOverlayStore.progress).toBe(0.25);
+
+        frame.updateFromVectorOverlayData(vectorChunk(0.5));
+        expect(frame.vectorOverlayStore.tiles).toHaveLength(2);
+    });
+
     test("waits for the animated raster before promoting contours in a visible viewport", () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         const appStore = AppStore.Instance;
