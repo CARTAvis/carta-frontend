@@ -27,6 +27,7 @@ interface TestableVectorOverlayDialogComponent {
     handleColormapSelected: (config: VectorOverlayConfigStore, colormap: string) => void;
     handleColormapDropdownOpenChange: (isOpen: boolean) => void;
     componentWillUnmount: () => void;
+    handleIntensityLimitChanged: (config: VectorOverlayConfigStore, limit: "min" | "max", shown: number, value: number) => void;
 }
 
 function createConfig(colormap: string = "inferno"): VectorOverlayConfigStore {
@@ -173,5 +174,45 @@ describe("VectorOverlayDialogComponent settings that are not applied", () => {
         dialog.applyUnappliedSettings({frame: createFrame(), values: {pixelAveraging: 16}});
         expect(dialog.pixelAveraging).toBe(4);
         dialog.componentWillUnmount();
+    });
+});
+
+describe("VectorOverlayDialogComponent intensity range", () => {
+    function createRangeConfig(): VectorOverlayConfigStore {
+        const config = {
+            intensityMin: undefined as number | undefined,
+            intensityMax: undefined as number | undefined,
+            setIntensityRange: rs.fn((min: number | undefined, max: number | undefined) => {
+                config.intensityMin = min;
+                config.intensityMax = max;
+            })
+        };
+        return config as unknown as VectorOverlayConfigStore;
+    }
+
+    test("leaving an input without editing it keeps the automatic limit automatic", () => {
+        const config = createRangeConfig();
+        const component = createComponent();
+
+        // Leaving an input commits the value it shows, here the automatic range of the data.
+        component.handleIntensityLimitChanged(config, "min", 0.8, 0.8);
+        component.handleIntensityLimitChanged(config, "max", 6.6, 6.6);
+
+        expect(config.setIntensityRange).not.toHaveBeenCalled();
+        expect(config.intensityMin).toBeUndefined();
+        expect(config.intensityMax).toBeUndefined();
+    });
+
+    test("an edited value sets that limit and keeps the other", () => {
+        const config = createRangeConfig();
+        const component = createComponent();
+
+        component.handleIntensityLimitChanged(config, "max", 6.6, 5);
+        expect(config.intensityMin).toBeUndefined();
+        expect(config.intensityMax).toBe(5);
+
+        component.handleIntensityLimitChanged(config, "min", 0.8, 1);
+        expect(config.intensityMin).toBe(1);
+        expect(config.intensityMax).toBe(5);
     });
 });

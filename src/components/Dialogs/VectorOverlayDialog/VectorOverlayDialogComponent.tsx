@@ -220,6 +220,21 @@ export class VectorOverlayDialogComponent extends React.Component {
         }
     }
 
+    /**
+     * Sets one limit of the intensity range. Leaving an input commits the value it shows, which is the
+     * automatic limit when the user set none, so a value equal to the one shown leaves the limit as it is.
+     */
+    private handleIntensityLimitChanged(config: VectorOverlayConfigStore, limit: "min" | "max", shown: number, value: number) {
+        if (value === shown) {
+            return;
+        }
+        if (limit === "min") {
+            config.setIntensityRange(value, config.intensityMax);
+        } else {
+            config.setIntensityRange(config.intensityMin, value);
+        }
+    }
+
     private handleColormapSelected(config: VectorOverlayConfigStore, colormap: string) {
         if (this.colormapPreviewSession && this.colormapPreviewSession.config !== config) {
             this.revertColormapPreview();
@@ -351,7 +366,7 @@ export class VectorOverlayDialogComponent extends React.Component {
                             label="Min"
                             value={intensityMin ?? 0}
                             placeholder="Automatic"
-                            onValueChanged={val => config.setIntensityRange(val, config.intensityMax)}
+                            onValueChanged={val => this.handleIntensityLimitChanged(config, "min", intensityMin ?? 0, val)}
                             onValueCleared={() => config.setIntensityRange(undefined, config.intensityMax)}
                             displayExponential={true}
                         />
@@ -359,7 +374,7 @@ export class VectorOverlayDialogComponent extends React.Component {
                             label="Max"
                             value={intensityMax ?? 1}
                             placeholder="Automatic"
-                            onValueChanged={val => config.setIntensityRange(config.intensityMin, val)}
+                            onValueChanged={val => this.handleIntensityLimitChanged(config, "max", intensityMax ?? 1, val)}
                             onValueCleared={() => config.setIntensityRange(config.intensityMin, undefined)}
                             displayExponential={true}
                         />
