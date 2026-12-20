@@ -27,7 +27,6 @@ interface TestableVectorOverlayDialogComponent {
     handleColormapSelected: (config: VectorOverlayConfigStore, colormap: string) => void;
     handleColormapDropdownOpenChange: (isOpen: boolean) => void;
     componentWillUnmount: () => void;
-    handleIntensityLimitChanged: (config: VectorOverlayConfigStore, limit: "min" | "max", shown: number, value: number) => void;
 }
 
 function createConfig(colormap: string = "inferno"): VectorOverlayConfigStore {
@@ -178,25 +177,45 @@ describe("VectorOverlayDialogComponent settings that are not applied", () => {
 });
 
 describe("VectorOverlayDialogComponent intensity range", () => {
-    function createRangeConfig(): VectorOverlayConfigStore {
+    // The automatic range of the data, as the inputs show it when the user set no limits.
+    const dataRange = {min: 0.8, max: 6.6};
+
+    function renderIntensityInputs() {
         const config = {
             intensityMin: undefined as number | undefined,
             intensityMax: undefined as number | undefined,
+            isFractionalIntensity: false,
             setIntensityRange: rs.fn((min: number | undefined, max: number | undefined) => {
                 config.intensityMin = min;
                 config.intensityMax = max;
             })
         };
-        return config as unknown as VectorOverlayConfigStore;
+        (AppStore.Instance as any).activeFrame = {vectorOverlayConfig: config, vectorOverlayStore: {intensityRange: dataRange}, headerUnit: ""};
+        const element = (Object.create(VectorOverlayDialogComponent.prototype) as any).renderIntensityParameters();
+        (AppStore.Instance as any).activeFrame = null;
+
+        const inputs: Record<string, {value: number; onValueChanged: (val: number) => void}> = {};
+        const visit = (node: any) => {
+            if (!node?.props) {
+                return;
+            }
+            if (node.props.label === "Min" || node.props.label === "Max") {
+                inputs[node.props.label] = node.props;
+            }
+            [node.props.children].flat().forEach(visit);
+        };
+        visit(element);
+        return {config, min: inputs["Min"], max: inputs["Max"]};
     }
 
     test("leaving an input without editing it keeps the automatic limit automatic", () => {
-        const config = createRangeConfig();
-        const component = createComponent();
+        const {config, min, max} = renderIntensityInputs();
+        expect(min.value).toBe(dataRange.min);
+        expect(max.value).toBe(dataRange.max);
 
-        // Leaving an input commits the value it shows, here the automatic range of the data.
-        component.handleIntensityLimitChanged(config, "min", 0.8, 0.8);
-        component.handleIntensityLimitChanged(config, "max", 6.6, 6.6);
+        // Leaving an input commits the value it shows.
+        min.onValueChanged(min.value);
+        max.onValueChanged(max.value);
 
         expect(config.setIntensityRange).not.toHaveBeenCalled();
         expect(config.intensityMin).toBeUndefined();
@@ -204,14 +223,13 @@ describe("VectorOverlayDialogComponent intensity range", () => {
     });
 
     test("an edited value sets that limit and keeps the other", () => {
-        const config = createRangeConfig();
-        const component = createComponent();
+        const {config, min, max} = renderIntensityInputs();
 
-        component.handleIntensityLimitChanged(config, "max", 6.6, 5);
+        max.onValueChanged(5);
         expect(config.intensityMin).toBeUndefined();
         expect(config.intensityMax).toBe(5);
 
-        component.handleIntensityLimitChanged(config, "min", 0.8, 1);
+        min.onValueChanged(1);
         expect(config.intensityMin).toBe(1);
         expect(config.intensityMax).toBe(5);
     });
