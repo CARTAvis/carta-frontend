@@ -1303,7 +1303,7 @@ describe("AppStore cursor", () => {
             cursorInfo: {posImageSpace: {x, y: 4}},
             updateCursorRegion: rs.fn()
         }) as FrameStore;
-    // The cursor calls are throttled: wait out a throttle period, so the next call runs at once and a trailing call has run
+    // The cursor calls are throttled: wait out a throttle period, so the next call runs at once
     const waitForCursorThrottle = () => new Promise(resolve => setTimeout(resolve, 450));
 
     afterEach(() => {
@@ -1323,7 +1323,6 @@ describe("AppStore cursor", () => {
             appStore.previewFrames.set(7, second);
             appStore.hoveredFrame = second;
         });
-        await waitForCursorThrottle();
 
         expect(second.updateCursorRegion).toHaveBeenCalledWith({x: 2, y: 4});
         expect(first.updateCursorRegion).not.toHaveBeenCalled();

@@ -5,7 +5,7 @@ import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import Long from "long";
-import {action, autorun, computed, flow, makeObservable, observable, ObservableMap, reaction, runInAction, when} from "mobx";
+import {action, autorun, computed, flow, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
 import * as Path from "path-browserify";
 import * as Semver from "semver";
 
@@ -3818,8 +3818,9 @@ export class AppStore {
      * @param pos - The cursor position, in the image's pixel coordinates.
      */
     private setCursor = (frame: FrameStore, pos: Point2D) => {
-        // The call is throttled, so the image may have closed since
-        const isOpen = this.frames.includes(frame) || [...this.previewFrames.values()].includes(frame);
+        // The call is throttled, so the image may have closed since.
+        // The leading call runs inside the cursor autorun, which should not follow the image lists.
+        const isOpen = untracked(() => this.frames.includes(frame) || [...this.previewFrames.values()].includes(frame));
         if (isOpen) {
             frame.updateCursorRegion(pos);
         }
