@@ -46,7 +46,7 @@ describe("VectorOverlayStore intensity range", () => {
         expect(store.intensityRange).toEqual({min: 0.5, max: 2});
     });
 
-    test("an angle-only overlay does not fix the range of a later overlay with intensity", () => {
+    test("the range follows new data after angle-only data, and the config keeps no range", () => {
         const {config, store} = createStores();
 
         // Angle-only data has no intensity, so its range is 0 to 0.
