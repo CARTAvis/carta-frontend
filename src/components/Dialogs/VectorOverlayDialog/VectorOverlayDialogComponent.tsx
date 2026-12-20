@@ -341,8 +341,7 @@ export class VectorOverlayDialogComponent extends React.Component {
         }
 
         const config = frame.vectorOverlayConfig;
-        const intensityMin = config.intensityMin !== undefined && isFinite(config.intensityMin) ? config.intensityMin : frame.vectorOverlayStore.intensityMin;
-        const intensityMax = config.intensityMax !== undefined && isFinite(config.intensityMax) ? config.intensityMax : frame.vectorOverlayStore.intensityMax;
+        const {min: intensityMin, max: intensityMax} = frame.vectorOverlayStore.intensityRange;
 
         return (
             <FormGroup label="Intensity" labelInfo={config.isFractionalIntensity ? "(%)" : frame.headerUnit ? `(${frame.headerUnit})` : ""} inline={true}>

@@ -29,6 +29,18 @@ export class VectorOverlayStore {
         return this.progress >= 1.0;
     }
 
+    /**
+     * The intensity range that maps intensities to line lengths. A limit that the user set wins. A limit
+     * that the user left empty follows the streamed data, so it changes when new data arrives.
+     */
+    @computed get intensityRange(): {min: number | undefined; max: number | undefined} {
+        const config = this.frame.vectorOverlayConfig;
+        return {
+            min: Number.isFinite(config.intensityMin) ? config.intensityMin : this.intensityMin,
+            max: Number.isFinite(config.intensityMax) ? config.intensityMax : this.intensityMax
+        };
+    }
+
     @action clearData = () => {
         if (this.gl && this.tiles) {
             for (const tile of this.tiles) {

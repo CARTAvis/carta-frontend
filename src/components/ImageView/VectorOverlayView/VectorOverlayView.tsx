@@ -17,19 +17,6 @@ export interface VectorOverlayViewComponentProps {
     column: number;
 }
 
-/**
- * Returns the intensity range that maps intensities to line lengths. A limit that the user set wins.
- * A limit that the user left empty follows the streamed data, so it changes when new data arrives.
- */
-export function getVectorOverlayIntensityRange(frame: Pick<FrameStore, "vectorOverlayConfig" | "vectorOverlayStore">): {intensityMin: number | undefined; intensityMax: number | undefined} {
-    const config = frame.vectorOverlayConfig;
-    const store = frame.vectorOverlayStore;
-    return {
-        intensityMin: isFinite(config.intensityMin ?? NaN) ? config.intensityMin : store.intensityMin,
-        intensityMax: isFinite(config.intensityMax ?? NaN) ? config.intensityMax : store.intensityMax
-    };
-}
-
 @observer
 export class VectorOverlayViewComponent extends React.Component<VectorOverlayViewComponentProps> {
     private canvas: HTMLCanvasElement;
@@ -199,7 +186,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             this.gl.uniform1f(shaderUniforms.RotationOffset, 0);
         }
 
-        const {intensityMin, intensityMax} = getVectorOverlayIntensityRange(frame);
+        const {min: intensityMin, max: intensityMax} = frame.vectorOverlayStore.intensityRange;
 
         if (frame.vectorOverlayConfig.angularSource === VectorOverlaySource.None) {
             this.gl.uniform1f(shaderUniforms.IntensityMin, intensityMin ?? 0);
@@ -263,7 +250,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             for (const frame of overlayFrames) {
                 const config = frame.vectorOverlayConfig;
                 const {angularSource, intensitySource, thickness, rotationOffset, color, colormapBias, colormapContrast, isColormapEnabled, isColormapInverted, colormap, lengthMin, lengthMax, isVisible} = config;
-                const intensityRange = getVectorOverlayIntensityRange(frame);
+                const intensityRange = frame.vectorOverlayStore.intensityRange;
 
                 frame.vectorOverlayStore.tiles?.forEach(t => {
                     const numVertices = t.numVertices;
