@@ -3,6 +3,8 @@ import {Classes, NumericInput, type NumericInputProps} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 
+import {numericInputStep} from "../numericInputStep";
+
 export interface SafeNumericInputProps extends NumericInputProps {
     intOnly?: boolean;
     onBlur?(ev: React.FocusEvent<HTMLInputElement>): void;
@@ -19,7 +21,6 @@ interface SafeNumericInputState {
 
 @observer
 export class SafeNumericInput extends React.Component<SafeNumericInputProps, SafeNumericInputState> {
-    private static minorStepSize = 0.001;
     private static toValueString = (value: SafeNumericInputProps["value"]): string => value?.toString() ?? "";
     private inputRef = React.createRef<HTMLInputElement>();
 
@@ -100,13 +101,16 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
     render() {
         const {onBlur, intOnly: isIntOnly, ...otherProps} = this.props;
 
+        const value = onBlur || this.props.onKeyDown ? this.props.value : this.state.valueString;
+        const minorStepSize = this.props.minorStepSize || (isIntOnly ? 1 : 0.001);
+
         return (
             <NumericInput
                 {...otherProps}
                 asyncControl={true}
-                minorStepSize={this.props.minorStepSize ? this.props.minorStepSize : isIntOnly ? 1 : SafeNumericInput.minorStepSize}
+                minorStepSize={!isIntOnly && this.props.buttonPosition === "none" ? numericInputStep(value, minorStepSize) : minorStepSize}
                 onValueChange={this.safeHandleValueChanged}
-                value={onBlur || this.props.onKeyDown ? this.props.value : this.state.valueString}
+                value={value}
                 onBlur={onBlur ?? this.handleOnBlur}
                 onFocus={this.handleOnFocus}
                 inputRef={this.inputRef}
