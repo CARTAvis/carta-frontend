@@ -1,5 +1,5 @@
 import {rs} from "@rstest/core";
-import {type Chart} from "chart.js";
+import {Chart, LineElement, ScatterController} from "chart.js";
 
 import {PlotType} from "enums";
 import {type Point2D} from "models";
@@ -221,4 +221,47 @@ test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skippi
 
     expect(topAxisTicks({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"}).autoSkip).toBe(false);
     expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
+});
+
+test.each([PlotType.STEPS, PlotType.LINES])("[unit] %s draws only the isolated sample between gaps", plotType => {
+    // Pixel positions descend with uneven spacing. The two connected samples
+    // are already rendered by Chart.js and must not receive extra marks.
+    const data = [2, 3, NaN, 5, NaN].map((y, i) => ({x: [100, 80, 60, 40, 10][i], y}));
+    const {plugins, data: plot} = new PlotContainerComponent({data, plotType, lineColor: "blue", borderWidth: 2}).render().props;
+    const line = new LineElement({
+        points: data.map(point => ({...point, skip: Number.isNaN(point.y)})),
+        options: plot.datasets[0]
+    });
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    const move = rs.spyOn(ctx, "moveTo");
+    const to = rs.spyOn(ctx, "lineTo");
+    const arc = rs.spyOn(ctx, "arc");
+    const plugin = plugins.find(({id}) => id === "isolatedSamples");
+    plugin?.afterDatasetDraw({ctx, data: plot, chartArea: {left: 0, top: 0, right: 100, bottom: 10}}, {meta: {dataset: line}, index: 0});
+    if (plotType === PlotType.STEPS) {
+        expect(move).toHaveBeenCalledExactlyOnceWith(50, 5);
+        expect(to).toHaveBeenCalledExactlyOnceWith(25, 5);
+        expect(arc).not.toHaveBeenCalled();
+    } else {
+        expect(arc).toHaveBeenCalledExactlyOnceWith(40, 5, expect.any(Number), 0, 2 * Math.PI);
+        expect(move).not.toHaveBeenCalled();
+    }
+});
+
+test("[unit] draws isolated samples in a multicolor line using their individual colors", () => {
+    const data = [5, NaN, 3, NaN, 1].map((y, x) => ({x, y}));
+    const colors = ["red", "black", "green", "black", "blue"];
+    const {plugins, data: plot} = new PlotContainerComponent({data, plotType: PlotType.LINES, multiColorSingleLineColors: colors}).render().props;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    Chart.register(ScatterController);
+    const chart = new Chart(ctx, {type: "scatter", data: plot, options: {responsive: false, animation: false}});
+    try {
+        const fills: string[] = [];
+        rs.spyOn(ctx, "fill").mockImplementation(() => fills.push(String(ctx.fillStyle)));
+        const plugin = plugins.find(({id}) => id === "isolatedSamples");
+        plugin?.afterDatasetDraw(chart, {meta: chart.getDatasetMeta(0), index: 0});
+        expect(fills).toEqual(["#ff0000", "#008000", "#0000ff"]);
+    } finally {
+        chart.destroy();
+    }
 });
