@@ -347,44 +347,22 @@ export class VectorOverlayDialogComponent extends React.Component {
             <FormGroup label="Intensity" labelInfo={config.isFractionalIntensity ? "(%)" : frame.headerUnit ? `(${frame.headerUnit})` : ""} inline={true}>
                 <div className="parameter-container">
                     <div className="parameter-line parameter-intensity">
-                        {intensityMin !== undefined ? (
-                            <ClearableNumericInputComponent
-                                label="Min"
-                                value={intensityMin}
-                                placeholder="Automatic"
-                                onValueChanged={val => config.setIntensityRange(val, config.intensityMax)}
-                                onValueCleared={() => config.setIntensityRange(undefined, config.intensityMax)}
-                                displayExponential={true}
-                            />
-                        ) : (
-                            <ClearableNumericInputComponent
-                                label="Min"
-                                value={0}
-                                placeholder="Automatic"
-                                onValueChanged={val => config.setIntensityRange(val, config.intensityMax)}
-                                onValueCleared={() => config.setIntensityRange(undefined, config.intensityMax)}
-                                displayExponential={true}
-                            />
-                        )}
-                        {intensityMax !== undefined ? (
-                            <ClearableNumericInputComponent
-                                label="Max"
-                                value={intensityMax}
-                                placeholder="Automatic"
-                                onValueChanged={val => config.setIntensityRange(config.intensityMin, val)}
-                                onValueCleared={() => config.setIntensityRange(config.intensityMin, undefined)}
-                                displayExponential={true}
-                            />
-                        ) : (
-                            <ClearableNumericInputComponent
-                                label="Max"
-                                value={1}
-                                placeholder="Automatic"
-                                onValueChanged={val => config.setIntensityRange(config.intensityMin, val)}
-                                onValueCleared={() => config.setIntensityRange(config.intensityMin, undefined)}
-                                displayExponential={true}
-                            />
-                        )}
+                        <ClearableNumericInputComponent
+                            label="Min"
+                            value={intensityMin ?? 0}
+                            placeholder="Automatic"
+                            onValueChanged={val => config.setIntensityRange(val, config.intensityMax)}
+                            onValueCleared={() => config.setIntensityRange(undefined, config.intensityMax)}
+                            displayExponential={true}
+                        />
+                        <ClearableNumericInputComponent
+                            label="Max"
+                            value={intensityMax ?? 1}
+                            placeholder="Automatic"
+                            onValueChanged={val => config.setIntensityRange(config.intensityMin, val)}
+                            onValueCleared={() => config.setIntensityRange(config.intensityMin, undefined)}
+                            displayExponential={true}
+                        />
                     </div>
                 </div>
             </FormGroup>
