@@ -547,7 +547,7 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                         centerContent = <RegionWcsCenter region={region} frame={frame} />;
                     }
                 } else {
-                    centerContent = `(${toFixed(region.center.x, 1)}, ${toFixed(region.center.y, 1)})`;
+                    centerContent = <RegionPixelCenter region={region} />;
                 }
             } else {
                 centerContent = "Invalid";
@@ -757,6 +757,18 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                 </div>
             </ResizeDetector>
         );
+    }
+}
+
+// Re-renders by itself when the center moves, such as the cursor region of an image without celestial coordinates
+@observer
+export class RegionPixelCenter extends React.Component<{region: RegionStore}> {
+    public render() {
+        const center = this.props.region?.center;
+        if (!center || !(isFinite(center.x) && isFinite(center.y))) {
+            return null;
+        }
+        return `(${toFixed(center.x, 1)}, ${toFixed(center.y, 1)})`;
     }
 }
 

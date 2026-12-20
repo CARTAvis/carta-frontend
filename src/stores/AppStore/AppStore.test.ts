@@ -7,7 +7,7 @@ import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItem
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
-import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
 describe("AppStore.handleCatalogFilterStream", () => {
@@ -1292,6 +1292,19 @@ describe("AppStore closing one image", () => {
 
         expect(appStore.hoveredFrame).toBeNull();
         rs.restoreAllMocks();
+    });
+});
+
+describe("AppStore cursor", () => {
+    test("moves the cursor region of a PV preview, which is not in the image list", () => {
+        const appStore = AppStore.Instance;
+        const preview = {frameInfo: {fileId: PREVIEW_PV_FILEID}, updateCursorRegion: rs.fn()} as unknown as FrameStore;
+        runInAction(() => appStore.previewFrames.set(6, preview as never));
+
+        (appStore as any).setCursor(PREVIEW_PV_FILEID, {x: 3, y: 4});
+
+        expect(preview.updateCursorRegion).toHaveBeenCalledWith({x: 3, y: 4});
+        runInAction(() => appStore.previewFrames.delete(6));
     });
 });
 

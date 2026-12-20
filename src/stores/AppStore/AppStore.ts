@@ -3812,7 +3812,8 @@ export class AppStore {
     };
 
     private setCursor = (fileId: number, pos: Point2D) => {
-        const frame = this.getFrame(fileId);
+        // A PV preview is not in the image list, so getFrame does not find it
+        const frame = this.getFrame(fileId) ?? [...this.previewFrames.values()].find(previewFrame => previewFrame.frameInfo.fileId === fileId);
         frame?.updateCursorRegion(pos);
     };
 
