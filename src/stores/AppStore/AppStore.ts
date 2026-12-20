@@ -2539,11 +2539,11 @@ export class AppStore {
             const pos = this.hoveredFrame?.cursorInfo?.posImageSpace;
             if (this.hoveredFrame && pos) {
                 if (this.preferenceStore.isLowBandwidthMode) {
-                    throttledSetCursorLowBandwidth(this.hoveredFrame.frameInfo.fileId, pos);
+                    throttledSetCursorLowBandwidth(this.hoveredFrame, pos);
                 } else if (this.hoveredFrame.frameInfo.fileFeatureFlags & CARTA.FileFeatureFlags.ROTATED_DATASET) {
-                    throttledSetCursorRotated(this.hoveredFrame.frameInfo.fileId, pos);
+                    throttledSetCursorRotated(this.hoveredFrame, pos);
                 } else {
-                    throttledSetCursor(this.hoveredFrame.frameInfo.fileId, pos);
+                    throttledSetCursor(this.hoveredFrame, pos);
                 }
             }
         });
@@ -3811,10 +3811,18 @@ export class AppStore {
         }
     };
 
-    private setCursor = (fileId: number, pos: Point2D) => {
-        // A PV preview is not in the image list, so getFrame does not find it
-        const frame = this.getFrame(fileId) ?? [...this.previewFrames.values()].find(previewFrame => previewFrame.frameInfo.fileId === fileId);
-        frame?.updateCursorRegion(pos);
+    /**
+     * Moves the cursor region of an image to the cursor.
+     * Takes the image itself, not its file id: every PV preview has the file id `PREVIEW_PV_FILEID`.
+     * @param frame - The image under the cursor.
+     * @param pos - The cursor position, in the image's pixel coordinates.
+     */
+    private setCursor = (frame: FrameStore, pos: Point2D) => {
+        // The call is throttled, so the image may have closed since
+        const isOpen = this.frames.includes(frame) || [...this.previewFrames.values()].includes(frame);
+        if (isOpen) {
+            frame.updateCursorRegion(pos);
+        }
     };
 
     /**

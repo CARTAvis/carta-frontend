@@ -1296,15 +1296,45 @@ describe("AppStore closing one image", () => {
 });
 
 describe("AppStore cursor", () => {
-    test("moves the cursor region of a PV preview, which is not in the image list", () => {
-        const appStore = AppStore.Instance;
-        const preview = {frameInfo: {fileId: PREVIEW_PV_FILEID}, updateCursorRegion: rs.fn()} as unknown as FrameStore;
-        runInAction(() => appStore.previewFrames.set(6, preview as never));
+    const appStore = AppStore.Instance;
+    const previewOf = (x: number) =>
+        Object.assign(Object.create(FrameStore.prototype), {
+            frameInfo: {fileId: PREVIEW_PV_FILEID, fileFeatureFlags: 0},
+            cursorInfo: {posImageSpace: {x, y: 4}},
+            updateCursorRegion: rs.fn()
+        }) as FrameStore;
+    // The cursor calls are throttled: wait out a throttle period, so the next call runs at once and a trailing call has run
+    const waitForCursorThrottle = () => new Promise(resolve => setTimeout(resolve, 450));
 
-        (appStore as any).setCursor(PREVIEW_PV_FILEID, {x: 3, y: 4});
+    afterEach(() => {
+        runInAction(() => {
+            appStore.hoveredFrame = null;
+            appStore.previewFrames.delete(6);
+            appStore.previewFrames.delete(7);
+        });
+    });
 
-        expect(preview.updateCursorRegion).toHaveBeenCalledWith({x: 3, y: 4});
-        runInAction(() => appStore.previewFrames.delete(6));
+    test("moves the cursor region of the PV preview under the cursor, though every preview has the same file id and none is in the image list", async () => {
+        const first = previewOf(1);
+        const second = previewOf(2);
+        await waitForCursorThrottle();
+        runInAction(() => {
+            appStore.previewFrames.set(6, first);
+            appStore.previewFrames.set(7, second);
+            appStore.hoveredFrame = second;
+        });
+        await waitForCursorThrottle();
+
+        expect(second.updateCursorRegion).toHaveBeenCalledWith({x: 2, y: 4});
+        expect(first.updateCursorRegion).not.toHaveBeenCalled();
+    });
+
+    test("does not move the cursor region of an image that closed before the throttled call", () => {
+        const closed = previewOf(1);
+
+        (appStore as any).setCursor(closed, {x: 1, y: 4});
+
+        expect(closed.updateCursorRegion).not.toHaveBeenCalled();
     });
 });
 
