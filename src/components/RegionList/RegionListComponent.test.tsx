@@ -16,9 +16,12 @@ describe("RegionPixelCenter", () => {
         expect(container.textContent).toBe("(12.0, 30.0)");
     });
 
-    test("shows nothing for a center that is not a number", () => {
-        const region = {center: {x: NaN, y: 1}} as unknown as RegionStore;
-        const {container} = render(<RegionPixelCenter region={region} />);
-        expect(container.textContent).toBe("");
+    test("shows Invalid when the center stops being a number, as the row does", () => {
+        const region = observable({center: {x: 1, y: 2}});
+        const {container} = render(<RegionPixelCenter region={region as unknown as RegionStore} />);
+
+        act(() => runInAction(() => (region.center = {x: NaN, y: 2})));
+
+        expect(container.textContent).toBe("Invalid");
     });
 });

@@ -766,7 +766,7 @@ export class RegionPixelCenter extends React.Component<{region: RegionStore}> {
     public render() {
         const center = this.props.region?.center;
         if (!center || !(isFinite(center.x) && isFinite(center.y))) {
-            return null;
+            return "Invalid";
         }
         return `(${toFixed(center.x, 1)}, ${toFixed(center.y, 1)})`;
     }
