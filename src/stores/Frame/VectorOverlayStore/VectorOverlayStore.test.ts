@@ -58,4 +58,14 @@ describe("VectorOverlayStore intensity range", () => {
         expect(config.intensityMin).toBeUndefined();
         expect(config.intensityMax).toBeUndefined();
     });
+
+    test("data without vectors, such as when the threshold removes every pixel, leaves the range empty", () => {
+        const {store} = createStores();
+
+        store.setData([tile([NaN, NaN])], [tile([0.1, 0.2])], 0.5);
+        expect(store.intensityRange).toEqual({min: undefined, max: undefined});
+
+        store.addData([tile([0.5, 3])], [tile([0.1, 0.2])], 1);
+        expect(store.intensityRange).toEqual({min: 0.5, max: 3});
+    });
 });

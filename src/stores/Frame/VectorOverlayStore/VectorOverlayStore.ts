@@ -148,6 +148,10 @@ export class VectorOverlayStore {
             });
         }
 
+        // Data without vectors, such as when the threshold removes every pixel, leaves the range as it was.
+        if (localMin > localMax) {
+            return;
+        }
         this.intensityMin = isFinite(this.intensityMin ?? NaN) ? Math.min(this.intensityMin!, localMin) : localMin;
         this.intensityMax = isFinite(this.intensityMax ?? NaN) ? Math.max(this.intensityMax!, localMax) : localMax;
     };
