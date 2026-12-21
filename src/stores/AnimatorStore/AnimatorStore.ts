@@ -292,6 +292,11 @@ export class AnimatorStore {
             return true;
         }
 
+        // An image export waits for the canvas to be still, which it never is while an animation plays.
+        if (AppStore.Instance.isExportingImage) {
+            return true;
+        }
+
         if (this.animationMode === AnimationMode.FRAME && (frame.isPreview || AppStore.Instance.imageViewConfigStore.imageNum <= 1)) {
             return true;
         }

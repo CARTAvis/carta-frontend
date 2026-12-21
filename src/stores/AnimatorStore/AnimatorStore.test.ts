@@ -7,6 +7,7 @@ const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
         activeFrame: null as {frameInfo: {fileInfoExtended: {depth: number; stokes: number}}} | null,
         activeImageIndex: 3,
         imageViewConfigStore: {imageNum: 5},
+        isExportingImage: false,
         setActiveImageByIndex: rs.fn()
     },
     MOCK_TIME_SERIES_STORE: {
@@ -100,6 +101,26 @@ describe("AnimatorStore animation mode", () => {
 
         expect(store.selectFirstAvailableAnimationMode()).toBe(false);
         expect(store.animationMode).toBe(AnimationMode.NONE);
+    });
+});
+
+describe("AnimatorStore during an image export", () => {
+    // An export waits for the canvas to be still, which it never is while an animation plays.
+    test("does not start an animation while an image is exported", () => {
+        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 10, stokes: 1}}};
+        const store = new AnimatorStore();
+        store.setAnimationMode(AnimationMode.CHANNEL);
+        expect(store.shouldStartAnimationDisable).toBe(false);
+
+        MOCK_APP_STORE.isExportingImage = true;
+        try {
+            expect(store.shouldStartAnimationDisable).toBe(true);
+            store.startAnimation();
+            expect(store.isAnimationActive).toBe(false);
+        } finally {
+            MOCK_APP_STORE.isExportingImage = false;
+            MOCK_APP_STORE.activeFrame = null;
+        }
     });
 });
 
