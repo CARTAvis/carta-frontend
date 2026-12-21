@@ -1,7 +1,7 @@
 import {rs} from "@rstest/core";
 
 rs.mock("components/Dialogs", () => ({DraggableDialogComponent: rs.fn(), TaskProgressDialogComponent: rs.fn()}));
-rs.mock("components/Shared", () => ({genMeanRmsMarkers: rs.fn(), LinePlotComponent: rs.fn(), SafeNumericInput: rs.fn(), SCALING_POPOVER_PROPS: {}, ScrollShadow: rs.fn()}));
+rs.mock("components/Shared", () => ({DataSourceSelectComponent: rs.fn(), genMeanRmsMarkers: rs.fn(), LinePlotComponent: rs.fn(), SafeNumericInput: rs.fn(), SCALING_POPOVER_PROPS: {}, ScrollShadow: rs.fn()}));
 rs.mock("icons/CustomIcons", () => ({CustomIcon: {}}));
 rs.mock("stores", () => ({AppStore: {Instance: {}}}));
 rs.mock("stores/Widgets", () => ({

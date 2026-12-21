@@ -8,12 +8,11 @@ import {action, autorun, computed, type IReactionDisposer, makeObservable, obser
 import {observer} from "mobx-react";
 
 import {DraggableDialogComponent, TaskProgressDialogComponent} from "components/Dialogs";
-import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, SafeNumericInput, SCALING_POPOVER_PROPS, ScrollShadow} from "components/Shared";
+import {DataSourceSelectComponent, genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, SafeNumericInput, SCALING_POPOVER_PROPS, ScrollShadow} from "components/Shared";
 import {ContourDialogTabs, DialogId, HelpType} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
 import {type WorkspaceContourDialogSettings, type WorkspaceContourGeneratorSettings} from "models";
 import {AppStore, type DialogSettings} from "stores";
-import {type FrameStore} from "stores/Frame";
 import {RenderConfigWidgetStore} from "stores/Widgets";
 import {getColorForTheme, getHistogramPlotData, type HistogramPlotData, toExponential, toFixed} from "utilities";
 
@@ -22,10 +21,8 @@ import {ContourStylePanelComponent} from "./ContourStylePanel/ContourStylePanelC
 
 import "./ContourDialogComponent.scss";
 
-/* eslint-disable @typescript-eslint/naming-convention */
-const DataSourceSelect = Select<FrameStore>;
+// eslint-disable-next-line @typescript-eslint/naming-convention
 const HistogramSelect = Select<boolean>;
-/* eslint-enable @typescript-eslint/naming-convention */
 
 @observer
 export class ContourDialogComponent extends React.Component {
@@ -242,13 +239,6 @@ export class ContourDialogComponent extends React.Component {
         const {isAutoScaledX, minX, maxX} = this.widgetStore;
         return getHistogramPlotData(histogram, !isAutoScaledX && minX != null && maxX != null ? {min: minX, max: maxX} : undefined);
     }
-
-    private renderDataSourceSelectItem = (frame: FrameStore, {handleClick, modifiers, query}) => {
-        if (!frame) {
-            return null;
-        }
-        return <MenuItem text={frame.filename} onClick={handleClick} key={frame.frameInfo.fileId} />;
-    };
 
     private renderHistogramSelectItem = (isCube: boolean, {handleClick, modifiers, query}) => {
         return <MenuItem text={isCube ? "Per-cube" : "Per-channel"} onClick={handleClick} key={isCube ? "cube" : "channel"} />;
@@ -564,18 +554,13 @@ export class ContourDialogComponent extends React.Component {
                 <div className={Classes.DIALOG_BODY}>
                     <ScrollShadow>
                         <FormGroup className={"source-menu"} inline={true} label="Data source">
-                            <DataSourceSelect
-                                activeItem={dataSource}
-                                onItemSelect={appStore.setContourDataSource}
-                                popoverProps={{minimal: true, position: "bottom"}}
-                                filterable={false}
-                                items={appStore.frames}
-                                itemRenderer={this.renderDataSourceSelectItem}
+                            <DataSourceSelectComponent
+                                value={dataSource.frameInfo.fileId}
+                                onSelect={appStore.setContourDataSource}
                                 disabled={appStore.animatorStore.isAnimationActive}
                                 fill={true}
-                            >
-                                <Button text={dataSource.filename} endIcon="double-caret-vertical" alignText={"right"} disabled={appStore.animatorStore.isAnimationActive} />
-                            </DataSourceSelect>
+                                data-testid="contour-data-source-dropdown"
+                            />
                             <Tooltip content={appStore.isFrameLockedToContour ? "Data source is locked to active image" : "Data source is independent of active image"}>
                                 <AnchorButton className="lock-button" icon={appStore.isFrameLockedToContour ? "lock" : "unlock"} variant="minimal" onClick={appStore.toggleFrameContourLock} />
                             </Tooltip>

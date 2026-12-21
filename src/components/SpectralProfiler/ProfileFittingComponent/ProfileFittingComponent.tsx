@@ -4,8 +4,8 @@ import {type CARTA} from "carta-protobuf";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {SafeNumericInput, Slider} from "components/Shared";
-import {FittingContinuum, FittingFunction, ImageType, RegionId} from "enums";
+import {DataSourceSelectComponent, SafeNumericInput, Slider} from "components/Shared";
+import {FittingContinuum, FittingFunction, RegionId} from "enums";
 import {StatsTypeString} from "models";
 import {AppStore, type ProfileFittingStore} from "stores";
 import {type SpectralProfileWidgetStore} from "stores/Widgets";
@@ -220,14 +220,7 @@ export class ProfileFittingComponent extends React.Component<ProfileFittingCompo
                     <FormGroup disabled={isDisabled}>
                         <div className="profile-fitting-form">
                             <FormGroup label="Data source" inline={true}>
-                                <HTMLSelect
-                                    value={appStore.activeFrameIndex}
-                                    options={appStore.frames.map(frame => {
-                                        return {label: frame.filename, value: frame.frameInfo.fileId};
-                                    })}
-                                    onChange={ev => appStore.setActiveImageById(ImageType.FRAME, parseInt(ev.target.value))}
-                                    disabled={isDisabled}
-                                />
+                                <DataSourceSelectComponent value={appStore.activeFrame?.frameInfo.fileId} onSelect={appStore.updateActiveImageByFrame} disabled={isDisabled} data-testid="profile-fitting-data-source-dropdown" />
                             </FormGroup>
                             <FormGroup label="Profile function" inline={true}>
                                 <HTMLSelect
