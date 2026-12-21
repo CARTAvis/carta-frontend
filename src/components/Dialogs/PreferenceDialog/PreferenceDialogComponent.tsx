@@ -89,7 +89,8 @@ export class PreferenceDialogComponent extends React.Component {
     }
 
     private static readonly DefaultWidth = 800;
-    private static readonly DefaultHeight = 525;
+    // Fits the list of all tabs without scrolling
+    private static readonly DefaultHeight = 560;
     private static readonly MinWidth = 650;
     private static readonly MinHeight = 300;
 
