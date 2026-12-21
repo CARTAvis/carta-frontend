@@ -1,6 +1,6 @@
 import {Utils} from "@blueprintjs/core";
 
-import {numericInputStep} from "./numericInputStep";
+import {numericInputIncrement, numericInputStep} from "./numericInputStep";
 
 function preservesWithBlueprint(value: number, step: number): boolean {
     const precision = Utils.countDecimalPlaces(step);
@@ -41,5 +41,25 @@ describe("numericInputStep", () => {
         expect(numericInputStep("")).toBe(0.001);
         expect(numericInputStep(42, 0.01)).toBe(0.01);
         expect(numericInputStep(0.5, 1e-300)).toBe(1e-300);
+    });
+});
+
+describe("numericInputIncrement", () => {
+    test("steps by delta and keeps the digits of the value", () => {
+        expect(numericInputIncrement(0.123456, 0.01, 1e-6)).toBe(0.133456);
+        expect(numericInputIncrement("0.123456", -0.01, 1e-6)).toBe(0.113456);
+        expect(numericInputIncrement(0.30000000000000004, 0.001, 1e-17)).toBeCloseTo(0.301, 15);
+    });
+
+    test("clamps to the bounds", () => {
+        expect(numericInputIncrement(0.123456, -0.2, 1e-6, 0)).toBe(0);
+        expect(numericInputIncrement(0.993456, 0.01, 1e-6, 0, 1)).toBe(1);
+    });
+
+    test("starts from zero when empty and gives up on values that are not numbers", () => {
+        expect(numericInputIncrement("", 0.01, 0.01)).toBe(0.01);
+        expect(numericInputIncrement(undefined, -0.01, 0.01)).toBe(-0.01);
+        expect(numericInputIncrement("abc", 0.01, 0.01)).toBeUndefined();
+        expect(numericInputIncrement(0.5, 0.01, 0)).toBeUndefined();
     });
 });

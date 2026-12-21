@@ -56,3 +56,22 @@ export function numericInputStep(value: number | string | undefined, minorStepSi
     }
     return baseStep;
 }
+
+// Step a value by delta, keeping the digits that precisionStep can represent, and clamp it to the bounds.
+// Used for Alt+Arrow when numericInputStep returned a finer step than the configured minor step:
+// Blueprint would otherwise step by the finer step, which may be too small to change the value.
+export function numericInputIncrement(value: number | string | undefined, delta: number, precisionStep: number, min?: number, max?: number): number | undefined {
+    const current = value === undefined || value === "" ? 0 : Number(value);
+    if (!Number.isFinite(current) || !Number.isFinite(delta) || !Number.isFinite(precisionStep) || precisionStep <= 0) {
+        return undefined;
+    }
+    const scale = 10 ** Utils.countDecimalPlaces(precisionStep);
+    let next = Number.isFinite(scale) ? Math.round((current + delta) * scale) / scale : current + delta;
+    if (min !== undefined && min !== null && Number.isFinite(min)) {
+        next = Math.max(min, next);
+    }
+    if (max !== undefined && max !== null && Number.isFinite(max)) {
+        next = Math.min(max, next);
+    }
+    return Number.isFinite(next) ? next : undefined;
+}
