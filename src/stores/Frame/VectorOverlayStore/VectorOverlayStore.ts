@@ -85,9 +85,9 @@ export class VectorOverlayStore {
         try {
             gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
             gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+            // Fail the export, which shows a message, rather than leave out the vectors.
             if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-                console.warn("Could not read the vector overlay back from the GPU for the export.");
-                return new Float32Array();
+                throw new Error("Could not read the vector overlay back from the GPU.");
             }
             gl.readPixels(0, 0, width, height, gl.RGBA, gl.FLOAT, vertexData);
         } finally {

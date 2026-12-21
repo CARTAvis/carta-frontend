@@ -141,6 +141,25 @@ describe("with float textures that can be read back", () => {
         }
     });
 
+    // The export then fails with a message, instead of leaving out the vectors.
+    test("fails to read the vertices back when the texture cannot be read", () => {
+        const gl = fakeGl(true);
+        gl.checkFramebufferStatus.mockReturnValue(0);
+        const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl} as never);
+        try {
+            const store = new VectorOverlayStore({} as never);
+            const values = new Float32Array([1, 2]);
+            const tile = {width: 2, height: 1, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
+            store.addData([tile], [{...tile}], 1);
+
+            expect(() => store.getExportVertexData(store.tiles[0])).toThrow("Could not read the vector overlay back from the GPU");
+            expect(gl.bindFramebuffer).toHaveBeenLastCalledWith(gl.FRAMEBUFFER, null);
+            expect(gl.deleteFramebuffer).toHaveBeenCalledOnce();
+        } finally {
+            service.mockRestore();
+        }
+    });
+
     test("keeps the vertices on the CPU when float textures cannot be read", () => {
         const service = rs.spyOn(VectorOverlayWebGLService, "Instance", "get").mockReturnValue({gl: fakeGl(false)} as never);
         try {
