@@ -223,10 +223,13 @@ test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skippi
     expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
 });
 
-test.each([PlotType.STEPS, PlotType.LINES])("[unit] %s draws only the isolated sample between gaps", plotType => {
-    // Pixel positions descend with uneven spacing. The two connected samples
-    // are already rendered by Chart.js and must not receive extra marks.
-    const data = [2, 3, NaN, 5, NaN].map((y, i) => ({x: [100, 80, 60, 40, 10][i], y}));
+test.each([
+    {plotType: PlotType.STEPS, x: [100, 80, 60, 40, 10], start: 50, end: 25},
+    {plotType: PlotType.STEPS, x: [1, 2, 39.95, 40, 40.05], start: 39.5, end: 40.5},
+    {plotType: PlotType.LINES, x: [100, 80, 60, 40, 10]}
+])("[unit] $plotType draws only the isolated sample for x=$x", ({plotType, x, start, end}) => {
+    // Cover uneven descending bins and a bin narrower than one pixel.
+    const data = [2, 3, NaN, 5, NaN].map((y, i) => ({x: x[i], y}));
     const {plugins, data: plot} = new PlotContainerComponent({data, plotType, lineColor: "blue", borderWidth: 2}).render().props;
     const line = new LineElement({
         points: data.map(point => ({...point, skip: Number.isNaN(point.y)})),
@@ -239,8 +242,8 @@ test.each([PlotType.STEPS, PlotType.LINES])("[unit] %s draws only the isolated s
     const plugin = plugins.find(({id}) => id === "isolatedSamples");
     plugin?.afterDatasetDraw({ctx, data: plot, chartArea: {left: 0, top: 0, right: 100, bottom: 10}}, {meta: {dataset: line}, index: 0});
     if (plotType === PlotType.STEPS) {
-        expect(move).toHaveBeenCalledExactlyOnceWith(50, 5);
-        expect(to).toHaveBeenCalledExactlyOnceWith(25, 5);
+        expect(move).toHaveBeenCalledExactlyOnceWith(start, 5);
+        expect(to).toHaveBeenCalledExactlyOnceWith(end, 5);
         expect(arc).not.toHaveBeenCalled();
     } else {
         expect(arc).toHaveBeenCalledExactlyOnceWith(40, 5, expect.any(Number), 0, 2 * Math.PI);

@@ -129,8 +129,12 @@ const ISOLATED_SAMPLES: Plugin = {
             ctx.beginPath();
             if (stepped === "middle" && (Number.isFinite(previous) || Number.isFinite(next))) {
                 // Match Chart.js midpoint steps, mirroring the spacing at an endpoint.
-                ctx.moveTo(Number.isFinite(previous) ? (previous + x) / 2 : x - (next - x) / 2, y);
-                ctx.lineTo(Number.isFinite(next) ? (x + next) / 2 : x + (x - previous) / 2, y);
+                const start = Number.isFinite(previous) ? (previous + x) / 2 : x - (next - x) / 2;
+                const end = Number.isFinite(next) ? (x + next) / 2 : x + (x - previous) / 2;
+                // At low zoom a subpixel stroke can disappear into the background.
+                const isSubpixel = Math.abs(end - start) < 1;
+                ctx.moveTo(isSubpixel ? x - 0.5 : start, y);
+                ctx.lineTo(isSubpixel ? x + 0.5 : end, y);
                 ctx.lineWidth = borderWidth;
                 ctx.strokeStyle = color;
                 ctx.stroke();
