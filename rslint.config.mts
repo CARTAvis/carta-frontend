@@ -28,9 +28,12 @@ export default defineConfig([
         rules: {
             // Rslint sorts these options in one list, and its comparator treats two different selectors
             // (e.g. `variable` and `classicAccessor`) as equal, so an option does not always move ahead of a
-            // less specific option for the same selector. List them already in typescript-eslint's priority
-            // order: for each selector, an option with a `filter`, then `types`, then more `modifiers`, before a
-            // plain option, and the `default` selector last.
+            // less specific option for the same selector (https://github.com/web-infra-dev/rslint/issues/2784).
+            // List them already in typescript-eslint's priority order: for each selector, an option with a
+            // `filter`, then `types`, then more `modifiers`, before a plain option, and the `default` selector last.
+            // Two more Rslint bugs in this rule needed changes in src: a top-level `for...of` variable counts as
+            // global (https://github.com/web-infra-dev/rslint/issues/2785), and a type that is only `null` or
+            // `undefined` counts as boolean (https://github.com/web-infra-dev/rslint/issues/2786).
             "@typescript-eslint/naming-convention": [
                 "error",
                 // exceptions for certain patterns and don't follow the conventions below

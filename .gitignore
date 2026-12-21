@@ -198,7 +198,6 @@ src/static/gitInfo.ts
 /emscripten.simg/
 carta-frontend-*.tgz
 
-
 # agent skills
 .agents
 .claude
