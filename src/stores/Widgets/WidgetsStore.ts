@@ -2168,10 +2168,11 @@ export class WidgetsStore {
      */
     public openPvPreviewViewer = (generatorId: string, generator: PvGeneratorWidgetStore) => {
         const hasViewer = [...this.floatingSettingsWidgets.values()].includes(generatorId);
-        this.createFloatingSettingsWidget("PV Preview Viewer", generatorId, PvGeneratorComponent.WidgetConfig.type);
         if (hasViewer) {
+            // A workspace may have restored this viewer behind another tab. Keep the saved selection.
             generator.onResizePreviewWidget(generator.previewFullViewWidth, generator.previewFullViewHeight);
         } else {
+            this.createFloatingSettingsWidget("PV Preview Viewer", generatorId, PvGeneratorComponent.WidgetConfig.type);
             generator.onResizePreviewWidget(PvGeneratorComponent.WidgetConfig.defaultWidth, PvGeneratorComponent.WidgetConfig.defaultHeight);
         }
     };

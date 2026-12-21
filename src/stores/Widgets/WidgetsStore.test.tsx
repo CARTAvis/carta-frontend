@@ -815,7 +815,7 @@ describe("WidgetsStore settings button of a widget that has its settings open", 
 
     beforeEach(() => {
         zIndexManager = new FloatingObjzIndexManager();
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({zIndexManager} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({zIndexManager, imageViewConfigStore: {visibleImages: []}} as any);
         widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
     });
 
@@ -850,6 +850,22 @@ describe("WidgetsStore settings button of a widget that has its settings open", 
         expect(widgetsStore.floatingWidgets.filter(w => w.parentId === parentId)).toEqual([settings]);
         expect(zIndexManager.findIndex(settings.id)).toBe(2);
         expect(zIndexManager.findIndex("log-0")).toBe(1);
+    });
+
+    test("keeps the saved tab selected when a workspace restores a background PV preview", () => {
+        const generatorId = "pv-generator-0";
+        const viewerId = generatorId + "-pv-preview-0";
+        widgetsStore.addFloatingSettingsWidget(viewerId, generatorId, "pv-preview");
+        const layoutModel = {
+            doAction: rs.fn(),
+            getNodeById: (id: string) => (id === viewerId ? {getType: () => "tab", isSelected: () => false} : undefined)
+        };
+        rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel} as any);
+
+        widgetsStore.openPvPreviewViewer(generatorId, {onResizePreviewWidget: rs.fn()} as never);
+
+        expect(layoutModel.doAction).not.toHaveBeenCalled();
+        expect(widgetsStore.floatingWidgets).toHaveLength(0);
     });
 
     test("selects the tab of docked settings, and leaves a selected tab as it is", () => {
