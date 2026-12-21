@@ -44,4 +44,45 @@ describe("Numeric input precision", () => {
         expect(onValueChanged).toHaveBeenCalledWith(value);
         expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("[Blueprint] <NumericInput> controlled value"));
     });
+
+    test("preserves very small exponential values without Blueprint warnings or errors", () => {
+        const warn = rs.spyOn(console, "warn");
+        const error = rs.spyOn(console, "error");
+        const value = 1.23456789e-17;
+        const onValueChanged = rs.fn();
+        render(<ClearableNumericInputComponent label="Minimum" value={value} displayExponential onValueChanged={onValueChanged} onValueCleared={rs.fn()} />);
+        const input = screen.getByRole("spinbutton");
+        expect(input).toHaveValue(value.toExponential(3));
+        fireEvent.focus(input);
+        expect(input).toHaveValue(String(value));
+        fireEvent.blur(input);
+        expect(onValueChanged).toHaveBeenCalledWith(value);
+        expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("[Blueprint] <NumericInput>"));
+        expect(error).not.toHaveBeenCalledWith(expect.stringContaining("[Blueprint] <NumericInput>"));
+    });
+
+    test("clamps minorStepSize to small stepSize without Blueprint errors", () => {
+        const warn = rs.spyOn(console, "warn");
+        const error = rs.spyOn(console, "error");
+        render(<SafeNumericInput buttonPosition="none" stepSize={1e-5} minorStepSize={null} value={115.2} onValueChange={rs.fn()} />);
+        const input = screen.getByRole("spinbutton");
+        expect(input).toHaveValue("115.2");
+        expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("[Blueprint] <NumericInput>"));
+        expect(error).not.toHaveBeenCalledWith(expect.stringContaining("[Blueprint] <NumericInput>"));
+    });
+
+    test("keeps integer and step-button inputs on their configured minorStepSize", () => {
+        const onIntChange = rs.fn();
+        const {unmount} = render(<SafeNumericInput buttonPosition="none" intOnly={true} value={2.5} stepSize={1} minorStepSize={1} onValueChange={onIntChange} />);
+        const intInput = screen.getByRole("spinbutton");
+        fireEvent.keyDown(intInput, {key: "ArrowUp", altKey: true});
+        expect(onIntChange).toHaveBeenCalledWith(4, "4", intInput);
+        unmount();
+
+        const onBtnChange = rs.fn();
+        render(<SafeNumericInput value={0.123456} stepSize={0.1} minorStepSize={0.01} onValueChange={onBtnChange} />);
+        const btnInput = screen.getByRole("spinbutton");
+        fireEvent.keyDown(btnInput, {key: "ArrowUp", altKey: true});
+        expect(onBtnChange).toHaveBeenCalledWith(0.13, "0.13", btnInput);
+    });
 });

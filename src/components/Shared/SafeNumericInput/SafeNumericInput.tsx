@@ -108,7 +108,7 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
             <NumericInput
                 {...otherProps}
                 asyncControl={true}
-                minorStepSize={!isIntOnly && this.props.buttonPosition === "none" ? numericInputStep(value, minorStepSize) : minorStepSize}
+                minorStepSize={!isIntOnly && this.props.buttonPosition === "none" ? numericInputStep(value, minorStepSize, this.props.stepSize) : minorStepSize}
                 onValueChange={this.safeHandleValueChanged}
                 value={value}
                 onBlur={onBlur ?? this.handleOnBlur}

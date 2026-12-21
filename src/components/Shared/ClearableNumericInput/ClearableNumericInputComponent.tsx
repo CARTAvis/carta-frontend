@@ -110,7 +110,7 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
                     asyncControl={true}
                     stepSize={this.props.stepSize}
                     value={value}
-                    minorStepSize={numericInputStep(value, this.props.minorStepSize ?? undefined)}
+                    minorStepSize={numericInputStep(value, this.props.minorStepSize ?? undefined, this.props.stepSize)}
                     onFocus={this.handleOnFocus}
                     onBlur={this.handleOnBlur}
                     onKeyDown={this.handleChange}
