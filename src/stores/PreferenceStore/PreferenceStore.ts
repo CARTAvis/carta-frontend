@@ -242,6 +242,16 @@ export class PreferenceStore {
                 this.sessionPreferences.set(key as PreferenceKeys, value);
             }
         }
+        // The export background falls back to the transparent image background, which the workspace may
+        // have just set. So compare it with the export background in effect after the other values.
+        const exportBackground = this.sessionPreferences.get(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR);
+        if (exportBackground !== undefined) {
+            this.sessionPreferences.delete(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR);
+        }
+        const savedExportBackground = exportBackground ?? this.sessionValueOf(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR, savedValues[PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR]);
+        if (savedExportBackground !== undefined && savedExportBackground !== this.exportBackgroundColor) {
+            this.sessionPreferences.set(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR, savedExportBackground);
+        }
         return {rejectedKeys};
     };
 

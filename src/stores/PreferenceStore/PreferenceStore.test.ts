@@ -182,6 +182,25 @@ describe("export background of a workspace", () => {
         expect(store.exportBackgroundColor).toBe(ExportBackgroundColor.BLACK);
     });
 
+    // The backend saves exportBackgroundColor before transparentImageBackground.
+    test.each([
+        ["first", {exportBackgroundColor: ExportBackgroundColor.AUTO, transparentImageBackground: true}],
+        ["last", {transparentImageBackground: true, exportBackgroundColor: ExportBackgroundColor.AUTO}]
+    ])("keeps a workspace's automatic export background, saved %s, for a user who never set one", (_order, values) => {
+        store.preferences.delete(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR);
+
+        store.applySessionPreferences(values);
+
+        expect(store.exportBackgroundColor).toBe(ExportBackgroundColor.AUTO);
+        expect(store.hasTransparentImageBackground).toBe(true);
+    });
+
+    test("keeps no session value for an export background that is already in effect", () => {
+        store.applySessionPreferences({exportBackgroundColor: ExportBackgroundColor.AUTO, transparentImageBackground: false});
+
+        expect(store.hasSessionPreferences).toBe(false);
+    });
+
     test("leaves out an export background that is not one of the choices", () => {
         const {rejectedKeys} = store.applySessionPreferences({exportBackgroundColor: "red"});
 
