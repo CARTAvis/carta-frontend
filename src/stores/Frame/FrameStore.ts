@@ -3194,7 +3194,7 @@ export class FrameStore {
         const channel = contourImageData.channel ?? 0;
         const stokes = contourImageData.stokes ?? 0;
         const isAnimating = AnimatorStore.Instance.isServerAnimationStreaming;
-        const isChannelMap = AppStore.Instance.channelMapStore?.isChannelMapEnabled;
+        const isChannelMap = AppStore.Instance.contourRequestStore?.isChannelMapContourFile(this.frameInfo.fileId) ?? false;
         if (!isChannelMap && !isAnimating && !(AppStore.Instance.tileService.matchesRequestedSelection(this.frameInfo.fileId, channel, stokes) ?? (channel === this.requiredChannel && stokes === this.requiredStokes))) {
             return;
         }
@@ -3652,8 +3652,10 @@ export class FrameStore {
         this.isContourStreamActive = false;
         this.contourConfig.setEnabled(true);
 
-        if (AppStore.Instance.channelMapStore.isChannelMapEnabled) {
-            AppStore.Instance.contourRequestStore.throttledRequestContours(AppStore.Instance.channelMapStore.displayedFrame ?? this);
+        // An image outside the channel map, such as one in another panel, gets the contours of its current channel.
+        const channelMapFrame = AppStore.Instance.channelMapStore.isChannelMapEnabled ? AppStore.Instance.channelMapStore.displayedFrame : null;
+        if (channelMapFrame && AppStore.Instance.contourRequestStore.isChannelMapContourFile(this.frameInfo.fileId)) {
+            AppStore.Instance.contourRequestStore.throttledRequestContours(channelMapFrame);
             return;
         }
 
@@ -3678,7 +3680,7 @@ export class FrameStore {
     };
 
     @action clearContours = (shouldUpdateBackend: boolean = true) => {
-        AppStore.Instance.contourRequestStore.reset(this.frameInfo.fileId);
+        AppStore.Instance.contourRequestStore.forget(this.frameInfo.fileId);
         // Clear up GPU resources
         this.contourStores.forEach(contourStore => contourStore.clearData());
         this.contourStores.clear();

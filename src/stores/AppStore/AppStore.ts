@@ -1258,7 +1258,7 @@ export class AppStore {
                 }
             }
 
-            this.contourRequestStore.reset(fileId);
+            this.contourRequestStore.forget(fileId);
             this.tileService.handleFileClosed(fileId);
             this.telemetryService.addFileCloseEntry(fileId);
 
@@ -1366,7 +1366,7 @@ export class AppStore {
         this.activeWorkspace = undefined;
         // The preferences of a workspace belong to its images. A restore applies its own after this.
         this.preferenceStore.clearSessionPreferences();
-        this.contourRequestStore.reset();
+        this.contourRequestStore.forget();
         if (this.backendService.closeFile(-1)) {
             this.readyNormalViews.clear();
             this.pendingChannelHistograms.clear();
@@ -3007,6 +3007,8 @@ export class AppStore {
         // Some things should be reset when the user reconnects
         this.animatorStore.stopAnimation();
         this.tileService.resetPendingRasterWork();
+        // The backend drops the requests that were waiting for an answer. The contours already received are kept.
+        this.contourRequestStore.reset();
 
         // Ignore & remove generated in-memory images
         const inMemoryImages = this.frames.filter(frame => frame?.frameInfo?.generated);
@@ -3117,6 +3119,7 @@ export class AppStore {
         this.isResumingSession = false;
         this.backendService.hasConnectionDropped = false;
         this.requestUnreceivedTilesAfterSessionResume();
+        this.contourRequestStore.resumeChannelMap();
 
         // The backend service drops the requests that wait for an answer when it reconnects, so an
         // image or a catalog that was being opened then is never opened. Forget it. Otherwise it

@@ -45,37 +45,34 @@ export class ChannelMapStore {
             }
         );
 
+        // Requests the channel map contours when what the map shows changes. Outside the mode, the key is empty, so
+        // the reaction runs only once when the mode is turned off, and reads no contour state of the normal view.
         reaction(
             () => {
                 const frame = this.displayedFrame;
+                if (!this.isChannelMapEnabled || !frame) {
+                    return "";
+                }
                 const appStore = AppStore.Instance;
-                const contours = frame
-                    ? (appStore.contourFrames?.get(frame) ?? [])
-                          .map(
-                              contourFrame =>
-                                  `${contourFrame.frameInfo.fileId}:${contourFrame.requiredChannel}:${contourFrame.requiredStokes}:${contourFrame.spectralReference?.frameInfo.fileId ?? ""}:${contourFrame.contourConfig.levels.join(",")}`
-                          )
-                          .join("|")
-                    : "";
-                return {
-                    frame,
-                    contours,
-                    channels: this.channelArray.join(","),
-                    stokes: frame?.requiredStokes,
-                    spectralReference: frame?.spectralReference?.frameInfo.fileId,
-                    spectralMatchingType: appStore.spectralMatchingType,
-                    enabled: this.isChannelMapEnabled
-                };
+                const contours = (appStore.contourFrames?.get(frame) ?? [])
+                    .map(
+                        contourFrame =>
+                            `${contourFrame.frameInfo.fileId}:${contourFrame.requiredChannel}:${contourFrame.requiredStokes}:${contourFrame.spectralReference?.frameInfo.fileId ?? ""}:${contourFrame.contourConfig.levels.join(",")}`
+                    )
+                    .join("|");
+                return [frame.frameInfo.fileId, contours, this.channelArray.join(","), appStore.spectralMatchingType].join(";");
             },
-            ({frame}) => {
+            key => {
                 const contourRequestStore = AppStore.Instance.contourRequestStore;
                 if (!contourRequestStore) {
                     return;
                 }
-                if (frame) {
+                const frame = this.displayedFrame;
+                if (key && frame) {
                     contourRequestStore.throttledRequestContours(frame);
                 } else {
-                    contourRequestStore.reset();
+                    contourRequestStore.throttledRequestContours.cancel();
+                    contourRequestStore.leaveChannelMap();
                 }
             }
         );

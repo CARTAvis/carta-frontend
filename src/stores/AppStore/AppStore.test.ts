@@ -906,6 +906,20 @@ describe("AppStore.saveWorkspace", () => {
         appStore.imageViewConfigStore.removeAllImages();
     });
 
+    test("stops the channel map contour requests when the connection drops, and requests the missing contours when the session resumes", async () => {
+        const reset = rs.spyOn(appStore.contourRequestStore, "reset").mockImplementation(() => {});
+        const resumeChannelMap = rs.spyOn(appStore.contourRequestStore, "resumeChannelMap").mockImplementation(() => {});
+        rs.spyOn(appStore.backendService, "resumeSession").mockResolvedValue(undefined as never);
+        rs.spyOn(appStore as any, "requestUnreceivedTilesAfterSessionResume").mockImplementation(() => {});
+
+        await (appStore as any).resumeSession();
+
+        expect(reset).toHaveBeenCalledTimes(1);
+        expect(resumeChannelMap).toHaveBeenCalledTimes(1);
+        expect(reset.mock.invocationCallOrder[0]).toBeLessThan(resumeChannelMap.mock.invocationCallOrder[0]);
+        rs.restoreAllMocks();
+    });
+
     test("forgets the images and catalogs that were being opened when the connection dropped, so that they do not refuse saves after the session resumes", () => {
         rs.spyOn(appStore.backendService, "loadFile").mockReturnValue(new Promise(() => {}) as never);
         rs.spyOn(appStore.backendService, "loadCatalogFile").mockReturnValue(new Promise(() => {}) as never);

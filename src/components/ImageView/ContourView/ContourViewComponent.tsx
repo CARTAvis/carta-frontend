@@ -22,6 +22,18 @@ export interface ContourViewComponentProps {
     channel?: number[];
 }
 
+/**
+ * The channel whose contours the normal view draws for an image: the channel on screen, when the image holds its
+ * contours, and during playback only when they are complete. Otherwise nothing, so that contours never appear on the
+ * raster of another channel or Stokes.
+ */
+export function normalViewContourChannel(frame: Pick<FrameStore, "channel" | "hasCurrentContours" | "contourProgress">, isAnimating: boolean): number | undefined {
+    if (!frame.hasCurrentContours || (isAnimating && frame.contourProgress !== 1)) {
+        return undefined;
+    }
+    return frame.channel;
+}
+
 export function getContourZoomParameters(effectiveZoomLevel: Point2D, frameAspectRatio: number, transformScale: number = 1) {
     return {
         pixelAspectRatio: frameAspectRatio * (effectiveZoomLevel.x / effectiveZoomLevel.y),
@@ -132,9 +144,10 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
                     // Render back-to-front to preserve ordering
                     for (let i = contourFrames.length - 1; i >= 0; --i) {
                         const frame = contourFrames[i];
-                        const channel = frame.requiredChannel;
-                        frame.contourStores.forEach(store => store.cleanupChannelsOutsideRange([channel]));
-                        this.renderFrameContours(frame, baseFrame, channel);
+                        const channel = normalViewContourChannel(frame, AnimatorStore.Instance.isServerAnimationStreaming);
+                        if (channel !== undefined) {
+                            this.renderFrameContours(frame, baseFrame, channel);
+                        }
                     }
                     this.copyGLToCanvas();
                 }
@@ -182,7 +195,10 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             for (let i = contourFrames.length - 1; i >= 0; --i) {
                 const contourFrame = contourFrames[i];
                 const contourChannel = transformChannelToFrame(baseFrame, contourFrame, channel, appStore.spectralMatchingType);
-                this.renderFrameContours(contourFrame, baseFrame, contourChannel);
+                // Contours of other Stokes or settings wait until the current ones replace them.
+                if (appStore.contourRequestStore.isChannelCurrent(contourFrame, contourChannel)) {
+                    this.renderFrameContours(contourFrame, baseFrame, contourChannel);
+                }
             }
         });
         this.copyGLToCanvas();

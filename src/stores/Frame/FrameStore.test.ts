@@ -227,6 +227,25 @@ describe("FrameStore", () => {
             }
         });
 
+        test("requests the contours of an image outside the channel map as in the normal view", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
+            const channelMapStore = AppStore.Instance.channelMapStore;
+            const setContourParameters = rs.spyOn(AppStore.Instance.backendService, "setContourParameters").mockReturnValue(1);
+            channelMapStore.setChannelMapEnabled(true);
+
+            try {
+                // The image is not displayed in the channel map, such as one in another panel.
+                frame.applyContours();
+
+                expect(setContourParameters).toHaveBeenCalledWith(expect.objectContaining({fileId: 0, levels: [1]}));
+                expect(setContourParameters.mock.calls[0][0].channelMapTarget).toBeUndefined();
+            } finally {
+                channelMapStore.setChannelMapEnabled(false);
+                setContourParameters.mockRestore();
+            }
+        });
+
         test("marks an empty channel contour response complete", () => {
             const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
             frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);

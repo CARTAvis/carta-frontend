@@ -36,6 +36,7 @@ rs.mock("stores", () => {
                 animatorStore,
                 contourFrames: observable.map(),
                 contourRequestStore: {
+                    leaveChannelMap: rs.fn(),
                     reset: rs.fn(),
                     throttledRequestContours
                 },
@@ -50,7 +51,7 @@ rs.mock("stores", () => {
                                 {
                                     channel: 0,
                                     requiredChannel: 0,
-                                    frameInfo: {fileInfoExtended: observable.object({depth: 12})},
+                                    frameInfo: {fileId: 1, fileInfoExtended: observable.object({depth: 12})},
                                     requiredFrameView: false,
                                     requiredTiles: [[], {x: 0, y: 0}],
                                     setChannel: rs.fn()
@@ -138,6 +139,7 @@ describe("ChannelMapStore", () => {
             const contourRequestStore = rs.requireMock("stores").AppStore.Instance.contourRequestStore;
             expect(contourRequestStore.throttledRequestContours.cancel).toHaveBeenCalled();
             expect(contourRequestStore.reset).toHaveBeenCalled();
+            expect(contourRequestStore.leaveChannelMap).toHaveBeenCalledTimes(1);
         });
 
         it("cancels the pending debounce when disabled", () => {
@@ -314,6 +316,7 @@ describe("ChannelMapStore", () => {
                 {},
                 {deep: false}
             );
+            store.setChannelMapEnabled(true);
             appStore.contourFrames.set(frame, [contourFrame]);
             rs.runOnlyPendingTimers();
             requestContours.mockClear();
@@ -331,7 +334,54 @@ describe("ChannelMapStore", () => {
             rs.advanceTimersByTime(100);
             expect(requestContours).toHaveBeenCalledWith(frame);
 
+            store.setChannelMapEnabled(false);
             appStore.contourFrames.clear();
+            rs.useRealTimers();
+        });
+
+        it("requests no contours outside the mode and leaves the channel map once", () => {
+            rs.useFakeTimers();
+            const appStore = rs.requireMock("stores").AppStore.Instance;
+            const contourRequestStore = appStore.contourRequestStore;
+            const requestContours = contourRequestStore.throttledRequestContours as Mock;
+            const frame = store.displayedFrame;
+            const contourFrame = observable.object(
+                {
+                    contourConfig: {levels: [1]},
+                    frameInfo: {fileId: 2},
+                    requiredChannel: 6,
+                    requiredStokes: 0,
+                    spectralReference: null
+                },
+                {},
+                {deep: false}
+            );
+            appStore.contourFrames.set(frame, [contourFrame]);
+            rs.runOnlyPendingTimers();
+            requestContours.mockClear();
+            contourRequestStore.leaveChannelMap.mockClear();
+
+            // A channel change in the normal view, such as a frame of a playback, requests nothing.
+            runInAction(() => {
+                contourFrame.requiredChannel = 7;
+            });
+            rs.advanceTimersByTime(100);
+            expect(requestContours).not.toHaveBeenCalled();
+            expect(contourRequestStore.leaveChannelMap).not.toHaveBeenCalled();
+
+            store.setChannelMapEnabled(true);
+            rs.advanceTimersByTime(100);
+            expect(requestContours).toHaveBeenCalledWith(frame);
+
+            store.setChannelMapEnabled(false);
+            runInAction(() => {
+                contourFrame.requiredChannel = 6;
+            });
+            rs.advanceTimersByTime(100);
+            expect(contourRequestStore.leaveChannelMap).toHaveBeenCalledTimes(1);
+
+            appStore.contourFrames.clear();
+            rs.useRealTimers();
         });
     });
 
