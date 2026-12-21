@@ -209,7 +209,7 @@ describe("region transform utilities", () => {
 });
 
 describe("getRegionGeometryFromPoints", () => {
-    // The same center, size and inner size that RegionStore reports, from control points in any image's pixels
+    // The same center, size, inner size and rotation that RegionStore reports, from control points in any image's pixels
     test.each([
         [
             CARTA.RegionType.ELLIPSE,
@@ -217,7 +217,7 @@ describe("getRegionGeometryFromPoints", () => {
                 {x: 10, y: 20},
                 {x: 4, y: 2}
             ],
-            {center: {x: 10, y: 20}, size: {x: 4, y: 2}}
+            {center: {x: 10, y: 20}, size: {x: 4, y: 2}, innerSize: {x: 0, y: 0}, rotation: 30}
         ],
         [
             CARTA.RegionType.ANNULUS,
@@ -226,7 +226,7 @@ describe("getRegionGeometryFromPoints", () => {
                 {x: 4, y: 2},
                 {x: 2, y: 1}
             ],
-            {center: {x: 10, y: 20}, size: {x: 4, y: 2}, innerSize: {x: 2, y: 1}}
+            {center: {x: 10, y: 20}, size: {x: 4, y: 2}, innerSize: {x: 2, y: 1}, rotation: 30}
         ],
         [
             CARTA.RegionType.ANNANNULUS,
@@ -235,7 +235,7 @@ describe("getRegionGeometryFromPoints", () => {
                 {x: 4, y: 2},
                 {x: 2, y: 1}
             ],
-            {center: {x: 10, y: 20}, size: {x: 4, y: 2}, innerSize: {x: 2, y: 1}}
+            {center: {x: 10, y: 20}, size: {x: 4, y: 2}, innerSize: {x: 2, y: 1}, rotation: 30}
         ],
         [
             CARTA.RegionType.POLYGON,
@@ -244,19 +244,32 @@ describe("getRegionGeometryFromPoints", () => {
                 {x: 6, y: 1},
                 {x: 2, y: 8}
             ],
-            {center: {x: 3, y: 4}, size: {x: 6, y: 8}}
+            {center: {x: 3, y: 4}, size: {x: 6, y: 8}, innerSize: {x: 0, y: 0}, rotation: 30}
         ],
+        // A line takes its angle from its end points, not from the rotation given
         [
             CARTA.RegionType.LINE,
             [
                 {x: 1, y: 9},
-                {x: 5, y: 6}
+                {x: 5, y: 9}
             ],
-            {center: {x: 3, y: 7.5}, size: {x: 4, y: 3}}
+            {center: {x: 3, y: 9}, size: {x: 4, y: 0}, innerSize: {x: 0, y: 0}, rotation: 90}
         ],
-        [CARTA.RegionType.POINT, [{x: 7, y: 8}], {center: {x: 7, y: 8}, size: {x: 0, y: 0}}]
+        [
+            CARTA.RegionType.ANNVECTOR,
+            [
+                {x: 5, y: 5},
+                {x: 5, y: 9}
+            ],
+            {center: {x: 5, y: 7}, size: {x: 0, y: 4}, innerSize: {x: 0, y: 0}, rotation: 180}
+        ],
+        [CARTA.RegionType.POINT, [{x: 7, y: 8}], {center: {x: 7, y: 8}, size: {x: 0, y: 0}, innerSize: {x: 0, y: 0}, rotation: 30}]
     ])("gives the geometry of region type %d", (regionType, points, expected) => {
-        expect(getRegionGeometryFromPoints(points, regionType)).toEqual(expected);
+        expect(getRegionGeometryFromPoints(points, regionType, 30)).toEqual(expected);
+    });
+
+    test("gives an inner size of zero to every region type but an annulus, as RegionStore does", () => {
+        expect(getRegionGeometryFromPoints([{x: 1, y: 2}], CARTA.RegionType.POINT).innerSize).toEqual({x: 0, y: 0});
     });
 });
 

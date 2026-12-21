@@ -2,6 +2,7 @@ import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
+import type {RegionGeometry} from "utilities";
 
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
 import {
@@ -2762,14 +2763,17 @@ export class FrameStore {
     }
 
     /**
-     * Returns the center, size and inner size of a region in the pixels of this image. A region of a matched image is
-     * stored in the pixels of its spatial reference, so it is converted first.
+     * Returns the center, size, inner size and rotation of a region in the pixels of this image. A region of a matched
+     * image is stored in the pixels of its spatial reference, so it is converted first. It is not valid when a control
+     * point does not convert, such as a point outside the sky of this image: AST then gives its bad value, which is finite.
      */
-    public getRegionPixelGeometry(region: RegionStore): {center: Point2D; size: Point2D; innerSize?: Point2D} {
+    public getRegionPixelGeometry(region: RegionStore): RegionGeometry & {isValid: boolean} {
         if (!this.spatialReference || !this.spatialTransformAST) {
-            return {center: region.center, size: region.size, innerSize: region.innerSize};
+            return {center: region.center, size: region.size, innerSize: region.innerSize, rotation: region.rotation, isValid: true};
         }
-        return getRegionGeometryFromPoints(this.getRegionFrameProperties(region).controlPoints, region.regionType);
+        const {controlPoints, rotation} = this.getRegionFrameProperties(region);
+        const isValid = controlPoints.length > 0 && controlPoints.every(point => !isAstBadPoint(point));
+        return {...getRegionGeometryFromPoints(controlPoints, region.regionType, rotation), isValid};
     }
 
     private getRegionFrameProperties(region: RegionStore): {controlPoints: Point2D[]; rotation: number} {

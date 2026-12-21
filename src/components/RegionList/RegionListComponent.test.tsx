@@ -111,7 +111,7 @@ test("shows the pixel center and size of a matched image in its own pixels", asy
     const overlaySettings = observable({isImgCoordinates: true, global: {}, numbers: {}});
     const region = {regionId: 1, regionType: CARTA.RegionType.ELLIPSE, center: {x: 100, y: 200}, size: {x: 10, y: 5}, rotation: 0};
     const regionSet = {regions: [region], selectedRegionIds: new Set(), visibleEditableRegionsList: [region]};
-    const getRegionPixelGeometry = rs.fn(() => ({center: {x: 150, y: 260}, size: {x: 20, y: 10}}));
+    const getRegionPixelGeometry = rs.fn(() => ({center: {x: 150, y: 260}, size: {x: 20, y: 10}, innerSize: {x: 0, y: 0}, rotation: 0, isValid: true}));
     Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, regionSet, spatialReference: {regionSet}, getRegionPixelGeometry}, overlaySettings});
     await renderWideRegionList();
 
@@ -119,6 +119,35 @@ test("shows the pixel center and size of a matched image in its own pixels", asy
     expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("(150.0, 260.0)");
     expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("(20.0, 10.0)");
     expect(screen.getByTestId("region-list-table-row-1")).not.toHaveTextContent("(100.0, 200.0)");
+});
+
+// The P.A. is shown in the same frame as the center and size: on a rotated matched image, its own angle.
+test("shows the P.A. of a matched image in its own pixels", async () => {
+    const overlaySettings = observable({isImgCoordinates: true, global: {}, numbers: {}});
+    const region = {regionId: 1, regionType: CARTA.RegionType.ELLIPSE, center: {x: 100, y: 200}, size: {x: 10, y: 5}, rotation: 33};
+    const regionSet = {regions: [region], selectedRegionIds: new Set(), visibleEditableRegionsList: [region]};
+    const getRegionPixelGeometry = rs.fn(() => ({center: {x: 150, y: 260}, size: {x: 20, y: 10}, innerSize: {x: 0, y: 0}, rotation: 55, isValid: true}));
+    Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, hasSquarePixels: true, regionSet, spatialReference: {regionSet}, getRegionPixelGeometry}, overlaySettings});
+    await renderWideRegionList();
+
+    expect(screen.getByTestId("region-list-table-row-1")).toHaveTextContent("55.0");
+    expect(screen.getByTestId("region-list-table-row-1")).not.toHaveTextContent("33.0");
+});
+
+// A region that does not convert onto the matched image has AST's bad value, which is finite, in its control points.
+test("shows a region that does not convert onto a matched image as invalid", async () => {
+    const overlaySettings = observable({isImgCoordinates: true, global: {}, numbers: {}});
+    const region = {regionId: 1, regionType: CARTA.RegionType.ELLIPSE, center: {x: 100, y: 200}, size: {x: 10, y: 5}, rotation: 10};
+    const regionSet = {regions: [region], selectedRegionIds: new Set(), visibleEditableRegionsList: [region]};
+    const bad = -Number.MAX_VALUE;
+    const getRegionPixelGeometry = rs.fn(() => ({center: {x: bad, y: bad}, size: {x: 10, y: 5}, innerSize: {x: 0, y: 0}, rotation: 10, isValid: false}));
+    Object.assign(AppStore.Instance, {activeFrame: {isValidWcs: true, hasSquarePixels: true, regionSet, spatialReference: {regionSet}, getRegionPixelGeometry}, overlaySettings});
+    await renderWideRegionList();
+
+    const row = screen.getByTestId("region-list-table-row-1");
+    expect(row).not.toHaveTextContent("e+308");
+    expect(row).not.toHaveTextContent("(10.0, 5.0)");
+    expect(row.textContent.match(/Invalid/g)?.length).toBe(3);
 });
 
 async function renderWideRegionList() {

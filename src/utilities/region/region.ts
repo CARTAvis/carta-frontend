@@ -622,16 +622,48 @@ export function translateRegionPoints(points: Point2D[], regionType: CARTA.Regio
 }
 
 /**
- * Returns the center, size and inner size that RegionStore reports for a region with these control points. The Region
- * List uses it for the control points of a region converted to the pixels of a matched image.
+ * Returns the angle of a line from its start to its end, in degrees in [0, 360): 0 points to +y (mostly North), and the
+ * angle increases counter-clockwise. A line whose ends are at one point, such as a ruler made by a click, has no
+ * direction and gets 0.
+ *
+ * @param start - Start of the line, in image pixel coordinates.
+ * @param end - End of the line, in image pixel coordinates.
+ * @returns The angle of the line, in degrees.
+ */
+export function getLineAngle(start: Point2D, end: Point2D): number {
+    if (start.x === end.x && start.y === end.y) {
+        return 0;
+    }
+    let angle = (Math.atan((end.x - start.x) / (start.y - end.y)) * 180.0) / Math.PI;
+    if (end.y > start.y) {
+        angle += 180;
+    }
+    return (angle + 360) % 360;
+}
+
+/** The center, size, inner size and rotation of a region, as RegionStore reports them. */
+export interface RegionGeometry {
+    center: Point2D;
+    size: Point2D;
+    /** The inner axes of an annulus; zero for other region types, as in RegionStore. */
+    innerSize: Point2D;
+    rotation: number;
+}
+
+/**
+ * Returns the center, size, inner size and rotation that RegionStore reports for a region with these control points.
+ * The Region List uses it for the control points of a region converted to the pixels of a matched image.
  *
  * @param points - Region control points in image pixel coordinates.
  * @param regionType - Type of the region represented by the control points.
- * @returns The center, the size (bounding box for polygons, absolute displacement for lines) and, for an annulus, the
- * inner size, in image pixels.
+ * @param rotation - Rotation of the region in the same image, in degrees. Lines, vectors and rulers take their angle
+ * from their end points instead.
+ * @returns The center, the size (bounding box for polygons, absolute displacement for lines), the inner size (zero
+ * except for an annulus) and the rotation, in image pixels and degrees.
  */
-export function getRegionGeometryFromPoints(points: Point2D[], regionType: CARTA.RegionType): {center: Point2D; size: Point2D; innerSize?: Point2D} {
+export function getRegionGeometryFromPoints(points: Point2D[], regionType: CARTA.RegionType, rotation: number = 0): RegionGeometry {
     const center = getRegionCenterFromPoints(points, regionType);
+    const zero = {x: 0, y: 0};
     switch (regionType) {
         case CARTA.RegionType.RECTANGLE:
         case CARTA.RegionType.ANNRECTANGLE:
@@ -639,32 +671,32 @@ export function getRegionGeometryFromPoints(points: Point2D[], regionType: CARTA
         case CARTA.RegionType.ANNELLIPSE:
         case CARTA.RegionType.ANNTEXT:
         case CARTA.RegionType.ANNCOMPASS:
-            return {center, size: points[1] ?? {x: 0, y: 0}};
+            return {center, size: points[1] ?? zero, innerSize: zero, rotation};
         case CARTA.RegionType.ANNULUS:
         case CARTA.RegionType.ANNANNULUS:
-            return {center, size: points[1] ?? {x: 0, y: 0}, innerSize: points[2] ?? {x: 0, y: 0}};
+            return {center, size: points[1] ?? zero, innerSize: points[2] ?? zero, rotation};
         case CARTA.RegionType.POLYGON:
         case CARTA.RegionType.ANNPOLYGON:
         case CARTA.RegionType.POLYLINE:
         case CARTA.RegionType.ANNPOLYLINE: {
             if (!points.length) {
-                return {center, size: {x: 0, y: 0}};
+                return {center, size: zero, innerSize: zero, rotation};
             }
             const bounds = minMax2D(points);
-            return {center, size: subtract2D(bounds.maxPoint, bounds.minPoint)};
+            return {center, size: subtract2D(bounds.maxPoint, bounds.minPoint), innerSize: zero, rotation};
         }
         case CARTA.RegionType.LINE:
         case CARTA.RegionType.ANNLINE:
         case CARTA.RegionType.ANNVECTOR:
         case CARTA.RegionType.ANNRULER: {
             if (points.length < 2) {
-                return {center, size: {x: 0, y: 0}};
+                return {center, size: zero, innerSize: zero, rotation: 0};
             }
             const delta = subtract2D(points[0], points[1]);
-            return {center, size: {x: Math.abs(delta.x), y: Math.abs(delta.y)}};
+            return {center, size: {x: Math.abs(delta.x), y: Math.abs(delta.y)}, innerSize: zero, rotation: getLineAngle(points[0], points[1])};
         }
         default:
-            return {center, size: {x: 0, y: 0}};
+            return {center, size: zero, innerSize: zero, rotation};
     }
 }
 

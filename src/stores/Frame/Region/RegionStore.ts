@@ -34,7 +34,7 @@ import {
     transformPoint,
     translateRegionPoints
 } from "utilities";
-import {isAnnulusRegionType} from "utilities/region/region";
+import {getLineAngle, isAnnulusRegionType} from "utilities/region/region";
 
 export const CURSOR_REGION_ID = 0;
 /** The widths in pixels that a spatial profile along a line region can sample. */
@@ -558,18 +558,7 @@ export class RegionStore {
         return approximation;
     }
 
-    private getLineAngle = (start: Point2D, end: Point2D): number => {
-        // A line whose ends are at one point, such as a ruler made by a click, has no direction.
-        if (start.x === end.x && start.y === end.y) {
-            return 0;
-        }
-        let angle = (Math.atan((end.x - start.x) / (start.y - end.y)) * 180.0) / Math.PI;
-        if (end.y > start.y) {
-            angle += 180;
-        }
-        angle = (angle + 360) % 360;
-        return angle;
-    };
+    private getLineAngle = (start: Point2D, end: Point2D): number => getLineAngle(start, end);
 
     constructor(
         backendService: BackendService,

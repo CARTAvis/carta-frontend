@@ -547,9 +547,10 @@ export class RegionListComponent extends React.Component<WidgetProps> {
             const isSecondarySelected = !isActive && regionSet.selectedRegionIds.has(region.regionId);
             const className = classNames("row", {[Classes.DARK]: isDarkTheme, active: isActive, selected: isSecondarySelected});
 
-            // The regions of a matched image are stored in the pixels of its spatial reference. Show pixels of the
-            // active image, which its axes and cursor use.
-            const pixelGeometry = frame.spatialReference && (!shouldShowWcsCenter || !shouldShowWcsSize) ? frame.getRegionPixelGeometry(region) : region;
+            // The regions of a matched image are stored in the pixels of its spatial reference. With image coordinates,
+            // show its center, size and P.A. in the pixels of the active image, which its axes and cursor use. A region
+            // that does not convert onto the active image is shown as invalid.
+            const pixelGeometry = frame.spatialReference && !shouldShowWcsCenter ? frame.getRegionPixelGeometry(region) : {center: region.center, size: region.size, innerSize: region.innerSize, rotation: region.rotation, isValid: true};
             let centerContent: React.ReactNode;
             if (isFinite(region.center.x) && isFinite(region.center.y)) {
                 if (shouldShowWcsCenter) {
@@ -559,7 +560,7 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                         centerContent = <RegionWcsCenter region={region} frame={frame} />;
                     }
                 } else {
-                    centerContent = isFinite(pixelGeometry.center.x) && isFinite(pixelGeometry.center.y) ? `(${toFixed(pixelGeometry.center.x, 1)}, ${toFixed(pixelGeometry.center.y, 1)})` : "Invalid";
+                    centerContent = pixelGeometry.isValid && isFinite(pixelGeometry.center.x) && isFinite(pixelGeometry.center.y) ? `(${toFixed(pixelGeometry.center.x, 1)}, ${toFixed(pixelGeometry.center.y, 1)})` : "Invalid";
                 }
             } else {
                 centerContent = "Invalid";
@@ -575,7 +576,9 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                 let sizeContent: React.ReactNode;
                 const isLengthRegion = region.regionType === CARTA.RegionType.LINE || region.regionType === CARTA.RegionType.ANNLINE || region.regionType === CARTA.RegionType.ANNVECTOR || region.regionType === CARTA.RegionType.ANNRULER;
                 if (region.size) {
-                    if (isAnnulusRegionType(region.regionType)) {
+                    if (!shouldShowWcsSize && !pixelGeometry.isValid) {
+                        sizeContent = "Invalid";
+                    } else if (isAnnulusRegionType(region.regionType)) {
                         const outerSize = shouldShowWcsSize ? region.wcsSize : pixelGeometry.size;
                         const innerSize = shouldShowWcsSize ? region.wcsInnerSize : pixelGeometry.innerSize;
                         const formatAxis = (axis: number) => (shouldShowWcsSize ? formattedArcsec(axis, RegionListComponent.AnnulusSizePrecision) : toFixed(axis, 1));
@@ -740,7 +743,7 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                     {shouldShowSizeColumn && sizeEntry}
                     {shouldShowRotationColumn && (
                         <div className="cell" style={{width: RegionListComponent.RotationColumnDefaultWidth}}>
-                            {toFixed(region.rotation, 1)}
+                            {pixelGeometry.isValid ? toFixed(pixelGeometry.rotation, 1) : "Invalid"}
                         </div>
                     )}
                 </div>
