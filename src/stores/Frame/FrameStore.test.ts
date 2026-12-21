@@ -188,6 +188,35 @@ describe("FrameStore", () => {
         expect(overlay.grid.isVisible).toBe(isGridVisible);
     });
 
+    describe("vector overlay", () => {
+        const tile = (values: number[]) => ({x: 0, y: 0, layer: 0, mip: 1, width: values.length, height: 1, imageData: new Uint8Array(new Float32Array(values).buffer)});
+        const data = (values: number[], progress: number) => ({fileId: 0, progress, intensityTiles: values.length ? [tile(values)] : [], angleTiles: values.length ? [tile(values)] : []});
+
+        test("is incomplete again when it is applied again after it was cleared", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const send = rs.spyOn((frame as any).backendService, "setVectorOverlayParameters").mockImplementation(() => {});
+            try {
+                frame.applyVectorOverlay();
+                frame.updateFromVectorOverlayData(data([1, 2, 3], 1));
+                frame.clearVectorOverlay();
+                // The backend answers a clear with an empty message at progress 1.
+                frame.updateFromVectorOverlayData(data([], 1));
+
+                frame.applyVectorOverlay();
+
+                // An export waits for the new overlay.
+                expect(frame.vectorOverlayStore.isComplete).toBe(false);
+                frame.updateFromVectorOverlayData(data([4], 0.5));
+                frame.updateFromVectorOverlayData(data([5, 6], 1));
+                expect(frame.vectorOverlayStore.isComplete).toBe(true);
+                // Only the vectors of the new overlay.
+                expect(frame.vectorOverlayStore.tiles.reduce((sum, stored) => sum + stored.numVertices, 0)).toBe(3);
+            } finally {
+                send.mockRestore();
+            }
+        });
+    });
+
     describe("offset coordinates", () => {
         test("rebuilds the offset frameset with the selected sky reference mode", () => {
             const frame = new FrameStore(STOKES_CUBEFRAME_INFO);

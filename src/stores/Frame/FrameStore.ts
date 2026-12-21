@@ -3646,6 +3646,7 @@ export class FrameStore {
 
         const preferenceStore = PreferenceStore.Instance;
         config.setEnabled(true);
+        this.vectorOverlayStore.startLoading();
 
         const parameters: CARTA.SetVectorOverlayParameters.$Properties = {
             fileId: this.frameInfo.fileId,

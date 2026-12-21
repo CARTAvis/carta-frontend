@@ -111,6 +111,15 @@ export class VectorOverlayStore {
         this.intensityMax = undefined;
     };
 
+    /**
+     * Clears the data of the previous overlay and marks the new one as loading. A cleared overlay keeps
+     * its last progress, 1, which would let an export treat the new overlay as complete.
+     */
+    @action startLoading = () => {
+        this.clearData();
+        this.progress = 0;
+    };
+
     @action setData = (intensityTiles: CARTA.TileData.$Properties[], angleTiles: CARTA.TileData.$Properties[], progress: number) => {
         this.clearData();
         this.addData(intensityTiles, angleTiles, progress);
