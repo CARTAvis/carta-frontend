@@ -10,11 +10,12 @@ rs.mock("components/Shared", () => ({
 }));
 rs.mock("icons/CustomIcons", () => ({CustomIcon: {}}));
 rs.mock("stores", () => ({AppStore: {Instance: {activeFrame: null, dialogStore: {registerSettingsHandler: rs.fn(() => () => {})}}}}));
-rs.mock("utilities", () => ({SWATCH_COLORS: []}));
+rs.mock("utilities", () => ({SWATCH_COLORS: [], toExponential: (value: number) => value.toExponential(3)}));
 
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
+import {ClearableNumericInputComponent, type ClearableNumericInputProps} from "components/Shared/ClearableNumericInput/ClearableNumericInputComponent";
 import {VectorOverlaySource} from "enums";
 import {AppStore} from "stores";
 import {type VectorOverlayConfigStore} from "stores/Frame";
@@ -194,7 +195,7 @@ describe("VectorOverlayDialogComponent intensity range", () => {
         const element = (Object.create(VectorOverlayDialogComponent.prototype) as any).renderIntensityParameters();
         (AppStore.Instance as any).activeFrame = null;
 
-        const inputs: Record<string, {value: number; onValueChanged: (val: number) => void}> = {};
+        const inputs: Record<string, ClearableNumericInputProps> = {};
         const visit = (node: any) => {
             if (!node?.props) {
                 return;
@@ -213,13 +214,29 @@ describe("VectorOverlayDialogComponent intensity range", () => {
         expect(min.value).toBe(dataRange.min);
         expect(max.value).toBe(dataRange.max);
 
-        // Leaving an input commits the value it shows.
-        min.onValueChanged(min.value);
-        max.onValueChanged(max.value);
+        for (const props of [min, max]) {
+            const input = new ClearableNumericInputComponent(props);
+            input.handleChange({type: "blur", currentTarget: {value: String(props.value)}});
+        }
 
         expect(config.setIntensityRange).not.toHaveBeenCalled();
         expect(config.intensityMin).toBeUndefined();
         expect(config.intensityMax).toBeUndefined();
+    });
+
+    test("retyping the automatic limit pins it until reset", () => {
+        const {config, min, max} = renderIntensityInputs();
+        for (const props of [min, max]) {
+            const input = new ClearableNumericInputComponent(props);
+            const numeric = input.render().props.children[0];
+            numeric.props.onValueChange?.(props.value, String(props.value), null);
+            input.handleChange({type: "keydown", key: "Enter", currentTarget: {value: String(props.value)}});
+        }
+        expect(config.intensityMin).toBe(dataRange.min);
+        expect(config.intensityMax).toBe(dataRange.max);
+        min.onValueCleared();
+        expect(config.intensityMin).toBeUndefined();
+        expect(config.intensityMax).toBe(dataRange.max);
     });
 
     test("an edited value sets that limit and keeps the other", () => {

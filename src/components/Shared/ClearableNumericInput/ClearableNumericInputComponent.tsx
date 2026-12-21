@@ -15,6 +15,8 @@ export interface ClearableNumericInputProps extends NumericInputProps {
     onValueChanged: (val: number) => void;
     onValueCleared: () => void;
     displayExponential?: boolean;
+    /** Skip untouched values when the input displays an automatic default. */
+    commitOnlyOnEdit?: boolean;
     resetDisabled?: boolean;
     showTooltip?: boolean;
     tooltipContent?: string;
@@ -43,6 +45,7 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
     }
 
     private static minorStepSize = 0.001;
+    private hasEdits = false;
     private inputRef = React.createRef<any>();
 
     @observable private isFocused: boolean = false;
@@ -60,6 +63,10 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
         if (ev.type === "keydown" && ev.key !== "Enter") {
             return;
         }
+        if (this.props.commitOnlyOnEdit && !this.hasEdits) {
+            return;
+        }
+        this.hasEdits = false;
         const val = parseFloat(this.validation(ev.currentTarget.value));
         this.props.onValueChanged(val);
     };
@@ -110,6 +117,9 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
                     stepSize={this.props.stepSize}
                     value={value}
                     minorStepSize={this.props.minorStepSize ?? ClearableNumericInputComponent.minorStepSize}
+                    onValueChange={() => {
+                        this.hasEdits = true;
+                    }}
                     onFocus={this.handleOnFocus}
                     onBlur={this.handleOnBlur}
                     onKeyDown={this.handleChange}
