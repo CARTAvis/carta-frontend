@@ -1006,6 +1006,16 @@ describe("TileService channel map request queue", () => {
         expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 2, 0, {});
     });
 
+    test("marks the channel change of an image whose contours the channel map shows", () => {
+        const service = CreateService();
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
+
+        service.updateHiddenFileChannels(1, 2, 0, true);
+
+        // The backend then sends no contours for the channel: the channel map requests them one channel at a time.
+        expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 2, 0, {}, true);
+    });
+
     test("retries a pending tile when a hidden-file selection superseded its request", () => {
         const service = CreateService();
         service.getCompressedCache = rs.fn(() => new Map());

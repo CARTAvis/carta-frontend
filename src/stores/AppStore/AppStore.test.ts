@@ -1574,6 +1574,23 @@ describe("AppStore channel-map data streams", () => {
 });
 
 describe("AppStore channel update scheduling", () => {
+    test("marks the channel change of an image matched into the channel map, so that the backend sends no contours for it", () => {
+        const appStore = AppStore.Instance;
+        const matched = {frameInfo: {fileId: 998}, channel: 1, stokes: 0, requiredChannel: 2, requiredStokes: 0, isDisposed: false};
+        const isChannelMapContourFile = rs.spyOn(appStore.contourRequestStore, "isChannelMapContourFile").mockImplementation(fileId => fileId === 998);
+        const updateHidden = rs.spyOn(appStore.tileService, "updateHiddenFileChannels").mockImplementation(() => {});
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
+        try {
+            appStore.updateChannels([{frame: matched as unknown as FrameStore, channel: 2, stokes: 0}]);
+
+            expect(updateHidden).toHaveBeenCalledWith(998, 2, 0, true);
+        } finally {
+            runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
+            isChannelMapContourFile.mockRestore();
+            updateHidden.mockRestore();
+        }
+    });
+
     test("keeps the last animation view when a visible image moves out of view", () => {
         const appStore = AppStore.Instance;
         const frame = {frameInfo: {fileId: 999}};

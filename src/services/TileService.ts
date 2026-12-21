@@ -825,8 +825,14 @@ export class TileService {
         });
     }
 
-    updateHiddenFileChannels(fileId: number, channel: number, stokes: number) {
-        if (this.backendService.setChannels(fileId, channel, stokes, {}) !== null) {
+    /**
+     * Sets the channel of an image that no view shows as a raster.
+     * @param isChannelMapContour - The channel map shows the contours of the image. The backend then sends no contours
+     * for the channel, because the channel map requests the contours of each channel itself.
+     */
+    updateHiddenFileChannels(fileId: number, channel: number, stokes: number, isChannelMapContour = false) {
+        const requestId = isChannelMapContour ? this.backendService.setChannels(fileId, channel, stokes, {}, true) : this.backendService.setChannels(fileId, channel, stokes, {});
+        if (requestId !== null) {
             this.retireRasterRequests(fileId);
             this.setCurrentChannel(fileId, channel, stokes, true);
         }

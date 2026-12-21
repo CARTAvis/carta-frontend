@@ -2243,7 +2243,7 @@ export class AppStore {
             } else {
                 frame.channel = update.channel;
                 frame.stokes = update.stokes;
-                this.tileService.updateHiddenFileChannels(frame.frameInfo.fileId, frame.channel, frame.stokes);
+                this.tileService.updateHiddenFileChannels(frame.frameInfo.fileId, frame.channel, frame.stokes, this.contourRequestStore.isChannelMapContourFile(frame.frameInfo.fileId));
             }
         }
     };
