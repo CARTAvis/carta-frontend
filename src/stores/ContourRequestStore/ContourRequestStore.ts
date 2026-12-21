@@ -110,7 +110,7 @@ export class ContourRequestStore {
                 frame,
                 channel,
                 generation,
-                parameters: {...baseParameters, channel, stokes: frame.requiredStokes}
+                parameters: {...baseParameters, channelMapTarget: {channel, stokes: frame.requiredStokes}}
             }));
             const activeChannelIndex = requests.findIndex(request => request.channel === frame.requiredChannel);
             if (activeChannelIndex > 0) {
@@ -196,7 +196,7 @@ export class ContourRequestStore {
             activeRequest?.requestId === eventId &&
             activeRequest.generation === this.requestGenerations.get(fileId) &&
             activeRequest.channel === data.channel &&
-            activeRequest.parameters.stokes === data.stokes
+            activeRequest.parameters.channelMapTarget?.stokes === data.stokes
         );
     }
 

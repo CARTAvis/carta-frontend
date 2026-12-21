@@ -77,15 +77,15 @@ describe("ContourRequestStore", () => {
         store.requestContours(frame as any);
 
         expect(mockSetContourParameters).toHaveBeenCalledTimes(1);
-        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({channel: 3, stokes: 1}));
+        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({channelMapTarget: {channel: 3, stokes: 1}}));
 
         onFlowControl({eventId: firstRequestId, flowControl: {fileId: 7, completedChannel: 3, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
         expect(mockSetContourParameters).toHaveBeenCalledTimes(2);
-        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({channel: 1, stokes: 1}));
+        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({channelMapTarget: {channel: 1, stokes: 1}}));
 
         onFlowControl({eventId: firstRequestId + 1, flowControl: {fileId: 7, completedChannel: 1, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
         expect(mockSetContourParameters).toHaveBeenCalledTimes(3);
-        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({channel: 5, stokes: 1}));
+        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({channelMapTarget: {channel: 5, stokes: 1}}));
         expect(mockSetContourParameters.mock.calls.every(([parameters]) => !("channelRange" in parameters))).toBe(true);
         onFlowControl({eventId: firstRequestId + 2, flowControl: {fileId: 7, completedChannel: 5, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
     });
@@ -101,13 +101,13 @@ describe("ContourRequestStore", () => {
         store.requestContours(frame as any);
 
         expect(mockSetContourParameters).toHaveBeenCalledTimes(1);
-        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({fileId: 8, channel: 1, stokes: 1}));
+        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({fileId: 8, channelMapTarget: {channel: 1, stokes: 1}}));
 
         onFlowControl({eventId: firstRequestId, flowControl: {fileId: 8, completedChannel: 1, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
-        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({fileId: 8, channel: 3, stokes: 1}));
+        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({fileId: 8, channelMapTarget: {channel: 3, stokes: 1}}));
 
         onFlowControl({eventId: firstRequestId + 1, flowControl: {fileId: 8, completedChannel: 3, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
-        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({fileId: 8, channel: 5, stokes: 1}));
+        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({fileId: 8, channelMapTarget: {channel: 5, stokes: 1}}));
         onFlowControl({eventId: firstRequestId + 2, flowControl: {fileId: 8, completedChannel: 5, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
     });
 
@@ -125,7 +125,7 @@ describe("ContourRequestStore", () => {
         mockHasPendingChannelMapRequests.mockReturnValue(false);
         onFlowControl({eventId: 90, flowControl: {fileId: 99, completedChannel: 1, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
         expect(mockSetContourParameters).toHaveBeenCalledTimes(1);
-        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({fileId: 9, channel: 3, stokes: 1}));
+        expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({fileId: 9, channelMapTarget: {channel: 3, stokes: 1}}));
 
         onFlowControl({eventId: firstRequestId, flowControl: {fileId: 9, completedChannel: 3, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
         onFlowControl({eventId: firstRequestId + 1, flowControl: {fileId: 9, completedChannel: 1, status: CARTA.ChannelMapFlowControl.Status.COMPLETED}});
@@ -153,7 +153,7 @@ describe("ContourRequestStore", () => {
         store.requestContours(frame as any);
 
         expect(mockSetContourParameters).toHaveBeenCalledTimes(1);
-        expect(mockSetContourParameters).toHaveBeenCalledWith(expect.objectContaining({fileId: 8, channel: 6, stokes: 1}));
+        expect(mockSetContourParameters).toHaveBeenCalledWith(expect.objectContaining({fileId: 8, channelMapTarget: {channel: 6, stokes: 1}}));
     });
 
     test("rejects an active response after its request generation is superseded", () => {
