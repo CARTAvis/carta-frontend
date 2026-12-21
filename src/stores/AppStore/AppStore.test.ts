@@ -1299,12 +1299,10 @@ describe("AppStore cursor", () => {
     const appStore = AppStore.Instance;
     const previewOf = (x: number) =>
         Object.assign(Object.create(FrameStore.prototype), {
-            frameInfo: {fileId: PREVIEW_PV_FILEID, fileFeatureFlags: 0},
-            cursorInfo: {posImageSpace: {x, y: 4}},
+            frameInfo: {fileId: PREVIEW_PV_FILEID, fileFeatureFlags: 0, preview: true},
+            cursorInfo: observable({posImageSpace: {x, y: 4}}),
             updateCursorRegion: rs.fn()
         }) as FrameStore;
-    // The cursor calls are throttled: wait out a throttle period, so the next call runs at once
-    const waitForCursorThrottle = () => new Promise(resolve => setTimeout(resolve, 450));
 
     afterEach(() => {
         runInAction(() => {
@@ -1314,10 +1312,9 @@ describe("AppStore cursor", () => {
         });
     });
 
-    test("moves the cursor region of the PV preview under the cursor, though every preview has the same file id and none is in the image list", async () => {
+    test("moves the cursor region of the PV preview under the cursor, though every preview has the same file id and none is in the image list", () => {
         const first = previewOf(1);
         const second = previewOf(2);
-        await waitForCursorThrottle();
         runInAction(() => {
             appStore.previewFrames.set(6, first);
             appStore.previewFrames.set(7, second);
@@ -1326,6 +1323,21 @@ describe("AppStore cursor", () => {
 
         expect(second.updateCursorRegion).toHaveBeenCalledWith({x: 2, y: 4});
         expect(first.updateCursorRegion).not.toHaveBeenCalled();
+    });
+
+    test("keeps the last pixel of each preview when switching between them within one throttle interval", () => {
+        const first = previewOf(1);
+        const second = previewOf(2);
+        runInAction(() => {
+            appStore.previewFrames.set(6, first);
+            appStore.previewFrames.set(7, second);
+            appStore.hoveredFrame = first;
+        });
+        runInAction(() => (first.cursorInfo!.posImageSpace = {x: 3, y: 4}));
+        appStore.setHoveredFrame(second);
+
+        expect(first.updateCursorRegion).toHaveBeenLastCalledWith({x: 3, y: 4});
+        expect(second.updateCursorRegion).toHaveBeenLastCalledWith({x: 2, y: 4});
     });
 
     test("does not move the cursor region of an image that closed before the throttled call", () => {

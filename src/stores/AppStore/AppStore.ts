@@ -2538,7 +2538,11 @@ export class AppStore {
         autorun(() => {
             const pos = this.hoveredFrame?.cursorInfo?.posImageSpace;
             if (this.hoveredFrame && pos) {
-                if (this.preferenceStore.isLowBandwidthMode) {
+                if (this.hoveredFrame.isPreview) {
+                    // Preview values are local. Sharing a backend throttle would drop the last
+                    // preview pixel when the pointer moves straight to another image.
+                    this.setCursor(this.hoveredFrame, pos);
+                } else if (this.preferenceStore.isLowBandwidthMode) {
                     throttledSetCursorLowBandwidth(this.hoveredFrame, pos);
                 } else if (this.hoveredFrame.frameInfo.fileFeatureFlags & CARTA.FileFeatureFlags.ROTATED_DATASET) {
                     throttledSetCursorRotated(this.hoveredFrame, pos);
@@ -3818,9 +3822,9 @@ export class AppStore {
      * @param pos - The cursor position, in the image's pixel coordinates.
      */
     private setCursor = (frame: FrameStore, pos: Point2D) => {
-        // The call is throttled, so the image may have closed since.
+        // Backend calls are throttled, so the image may have closed since.
         // The leading call runs inside the cursor autorun, which should not follow the image lists.
-        const isOpen = untracked(() => this.frames.includes(frame) || [...this.previewFrames.values()].includes(frame));
+        const isOpen = untracked(() => (frame.isPreview ? [...this.previewFrames.values()].includes(frame) : this.frames.includes(frame)));
         if (isOpen) {
             frame.updateCursorRegion(pos);
         }
