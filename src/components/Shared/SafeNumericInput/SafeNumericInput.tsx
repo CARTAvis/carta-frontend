@@ -12,6 +12,8 @@ export interface SafeNumericInputProps extends NumericInputProps {
 interface SafeNumericInputState {
     valueString: string;
     prevValue: SafeNumericInputProps["value"];
+    prevMin: number | undefined;
+    prevMax: number | undefined;
     isFocused: boolean;
 }
 
@@ -24,6 +26,8 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
     state: SafeNumericInputState = {
         valueString: SafeNumericInput.toValueString(this.props.value),
         prevValue: this.props.value,
+        prevMin: this.props.min,
+        prevMax: this.props.max,
         isFocused: false
     };
 
@@ -31,11 +35,19 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
     // and reports the clamped value through onValueChange. If the parent changes value and bounds together (e.g. a unit switch),
     // passing the old text with the new bounds would clamp and save the old number in the new unit.
     static getDerivedStateFromProps(props: SafeNumericInputProps, state: SafeNumericInputState): Partial<SafeNumericInputState> | null {
-        if (props.value === state.prevValue) {
+        const didBoundsChange = props.min !== state.prevMin || props.max !== state.prevMax;
+        const didValueChange = !Object.is(props.value, state.prevValue);
+        if (!didValueChange && !didBoundsChange) {
             return null;
         }
-        // Keep the text that the user is typing while the input is focused
-        return {prevValue: props.value, valueString: state.isFocused ? state.valueString : SafeNumericInput.toValueString(props.value)};
+        // Preserve edits during ordinary value updates, but never carry them into a new unit.
+        const shouldSyncValue = didValueChange && (!state.isFocused || didBoundsChange);
+        return {
+            prevValue: props.value,
+            prevMin: props.min,
+            prevMax: props.max,
+            valueString: shouldSyncValue ? SafeNumericInput.toValueString(props.value) : state.valueString
+        };
     }
 
     componentDidMount() {

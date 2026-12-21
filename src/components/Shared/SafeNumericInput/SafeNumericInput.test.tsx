@@ -29,6 +29,20 @@ describe("SafeNumericInput", () => {
         }
     });
 
+    it("uses the converted value when the bounds change while focused", () => {
+        const onValueChange = rs.fn();
+        const {rerender} = render(<SafeNumericInput {...GB_LIMIT} onValueChange={onValueChange} />);
+        const input = screen.getByRole("spinbutton");
+        fireEvent.focus(input);
+
+        rerender(<SafeNumericInput {...MB_LIMIT} onValueChange={onValueChange} />);
+
+        expect(input).toHaveValue("500");
+        for (const [value] of onValueChange.mock.calls) {
+            expect(value).toBe(500);
+        }
+    });
+
     it("clamps the value when only the bounds change", () => {
         const onValueChange = rs.fn();
         const {rerender} = render(<SafeNumericInput {...GB_LIMIT} onValueChange={onValueChange} />);
