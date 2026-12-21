@@ -25,29 +25,13 @@ export function getContourZoomParameters(effectiveZoomLevel: Point2D, frameAspec
     };
 }
 
-/** The length of a contour dash, in device pixels of the screen at zoom level 1. */
-export const CONTOUR_DASH_LENGTH = 8;
+// Half the dash period at zoom 1 on a standard-density display.
+const CONTOUR_DASH_LENGTH = 8;
 
-/**
- * Returns the dash length that the contour shader uses, in image pixels.
- *
- * An image export multiplies the zoom level by `imageRatio`, which already scales the dashes to the
- * export size. The dash length is therefore calculated at the zoom level of the screen and without
- * `imageRatio`, so that an export shows the same dashes as the screen.
- *
- * @param dashMode - The dash mode of the contours.
- * @param level - The contour level.
- * @param zoomLevel - The zoom level of the frame that sets the view, including any export `imageRatio`.
- * @param devicePixelRatio - The device pixel ratio of the screen, without the export `imageRatio`.
- * @param imageRatio - The resolution of an image export, or 1 when not exporting.
- */
-export function getContourDashLength(dashMode: ContourDashMode, level: number, zoomLevel: number, devicePixelRatio: number, imageRatio: number = 1): number {
-    if (dashMode !== ContourDashMode.Dashed && !(dashMode === ContourDashMode.NegativeOnly && level < 0)) {
-        return 0;
-    }
+/** Half the shader's dash period in image pixels. Export zoom already scales the rendered dashes. */
+export function getContourDashLength(zoomLevel: number, devicePixelRatio: number, imageRatio: number = 1): number {
     const screenZoomLevel = zoomLevel / imageRatio;
-    const dashFactor = ceilToPower(1.0 / screenZoomLevel, 3.0);
-    return devicePixelRatio * CONTOUR_DASH_LENGTH * dashFactor;
+    return devicePixelRatio * CONTOUR_DASH_LENGTH * ceilToPower(1 / screenZoomLevel, 3);
 }
 
 @observer
@@ -199,7 +183,7 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         const appStore = AppStore.Instance;
         const zoomFrame = baseFrame.spatialReference ?? baseFrame;
         const contourZoom = getContourZoomParameters(zoomFrame.effectiveZoomLevel, frame.aspectRatio, transformScale);
-        const lineThickness = (AppStore.Instance.pixelRatio * frame.contourConfig.thickness) / contourZoom.zoomY;
+        const lineThickness = (appStore.pixelRatio * frame.contourConfig.thickness) / contourZoom.zoomY;
 
         if (isActive) {
             this.gl.uniform1i(this.contourWebGLService.shaderUniforms.ControlMapEnabled, 0);
@@ -242,6 +226,8 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
                 this.gl.uniform4f(this.contourWebGLService.shaderUniforms.LineColor, 1, 1, 1, 1);
             }
 
+            const dashMode = frame.contourConfig.dashMode;
+            const dashLength = dashMode === ContourDashMode.None ? 0 : getContourDashLength(zoomFrame.zoomLevel, appStore.devicePixelRatio, appStore.imageRatio);
             frame.contourStores.forEach((contourStore, level) => {
                 if (frame.contourConfig.isColormapEnabled) {
                     let levelFraction: number;
@@ -253,8 +239,8 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
                     this.gl.uniform1f(this.contourWebGLService.shaderUniforms.CmapValue, levelFraction);
                 }
 
-                const dashLength = getContourDashLength(frame.contourConfig.dashMode, level, zoomFrame.zoomLevel, appStore.devicePixelRatio, appStore.imageRatio);
-                this.gl.uniform1f(this.contourWebGLService.shaderUniforms.DashLength, dashLength);
+                const isDashed = dashMode === ContourDashMode.Dashed || (dashMode === ContourDashMode.NegativeOnly && level < 0);
+                this.gl.uniform1f(this.contourWebGLService.shaderUniforms.DashLength, isDashed ? dashLength : 0);
 
                 // Update buffers
                 for (let i = 0; i < contourStore.chunkCount; i++) {

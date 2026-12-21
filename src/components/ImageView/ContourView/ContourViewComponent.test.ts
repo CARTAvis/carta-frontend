@@ -21,18 +21,12 @@ function dashOnScreen(dashLength: number, zoomLevel: number, imageRatio: number)
 }
 
 describe("getContourDashLength", () => {
-    test("returns no dashes for solid contours and positive levels in negative-only mode", () => {
-        expect(getContourDashLength(ContourDashMode.None, -1, 4, 1)).toBe(0);
-        expect(getContourDashLength(ContourDashMode.NegativeOnly, 1, 4, 1)).toBe(0);
-        expect(getContourDashLength(ContourDashMode.NegativeOnly, -1, 4, 1)).toBeGreaterThan(0);
-    });
-
     test.each([
         [2, 24],
         [4, 16],
         [6, 24]
     ])("draws dashes of the same length on the screen at zoom %d", (zoomLevel, screenDash) => {
-        expect(dashOnScreen(getContourDashLength(ContourDashMode.Dashed, 1, zoomLevel, 1), zoomLevel, 1)).toBeCloseTo(screenDash);
+        expect(dashOnScreen(getContourDashLength(zoomLevel, 1), zoomLevel, 1)).toBeCloseTo(screenDash);
     });
 
     test.each([
@@ -43,8 +37,8 @@ describe("getContourDashLength", () => {
         [6, 2],
         [6, 4]
     ])("keeps the dashes of the screen at zoom %d in an export at %d00%%", (zoomLevel, imageRatio) => {
-        const screen = getContourDashLength(ContourDashMode.Dashed, 1, zoomLevel, 2);
-        const exported = getContourDashLength(ContourDashMode.Dashed, 1, zoomLevel * imageRatio, 2, imageRatio);
+        const screen = getContourDashLength(zoomLevel, 2);
+        const exported = getContourDashLength(zoomLevel * imageRatio, 2, imageRatio);
         expect(exported).toBeCloseTo(screen);
         expect(dashOnScreen(exported, zoomLevel * imageRatio, imageRatio)).toBeCloseTo(dashOnScreen(screen, zoomLevel, 1));
     });
@@ -67,12 +61,12 @@ describe("contour dash length uniform", () => {
         const reference = mockFrame(referenceZoomLevel);
         return {
             ...mockFrame(1),
-            spatialReference: {...reference, requiredFrameView: view},
+            spatialReference: reference,
             spatialTransform: {origin: {x: 0, y: 0}, rotation: 0, scale: 1, translation: {x: 0, y: 0}}
         };
     };
 
-    const renderDashLength = (frame: object, devicePixelRatio: number, imageRatio: number) => {
+    const renderDashLengths = (frame: object, devicePixelRatio: number, imageRatio: number) => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({devicePixelRatio, imageRatio, pixelRatio: devicePixelRatio * imageRatio} as any);
         const uniform1f = rs.fn();
         const gl = new Proxy({uniform1f}, {get: (target, key) => target[key] ?? (() => {})});
@@ -80,20 +74,28 @@ describe("contour dash length uniform", () => {
         const component = new ContourViewComponent({docked: false, frame: frame as any, row: 0, column: 0});
         Object.assign(component, {gl, contourWebGLService: {shaderUniforms}});
         (component as any).renderFrameContours(frame, frame);
-        return uniform1f.mock.calls.find(([location]) => location === "DashLength")[1];
+        return uniform1f.mock.calls.filter(([location]) => location === "DashLength").map(([, value]) => value);
     };
 
     afterEach(() => {
         rs.restoreAllMocks();
     });
 
-    test.each([2, 4])("is the same in a %d00% export as on the screen", imageRatio => {
-        const screen = renderDashLength(mockFrame(4), 2, 1);
-        expect(renderDashLength(mockFrame(4 * imageRatio), 2, imageRatio)).toBeCloseTo(screen);
+    test.each([
+        [ContourDashMode.None, [0, 0, 0]],
+        [ContourDashMode.NegativeOnly, [8, 0, 0]],
+        [ContourDashMode.Dashed, [8, 8, 8]]
+    ] as const)("sets the dash length for negative, zero and positive levels in mode %s", (mode, expected) => {
+        const frame = mockFrame(1);
+        frame.contourConfig.dashMode = mode;
+        frame.contourStores = new Map([-1, 0, 1].map(level => [level, {chunkCount: 0, numGeneratedVertices: []}]));
+        expect(renderDashLengths(frame, 1, 1)).toEqual(expected);
     });
 
-    test.each([2, 4])("is the same in a %d00% export as on the screen for a matched image", imageRatio => {
-        const screen = renderDashLength(mockMatchedFrame(4), 2, 1);
-        expect(renderDashLength(mockMatchedFrame(4 * imageRatio), 2, imageRatio)).toBeCloseTo(screen);
+    test.each([1, 2, 4])("uses the screen zoom and device pixel ratio at %d00%% resolution", imageRatio => {
+        // Zoom 4 selects a factor of 1/3. The matched frame's own zoom of 1 would select 1.
+        const expected = [expect.closeTo(16 / 3)];
+        expect(renderDashLengths(mockFrame(4 * imageRatio), 2, imageRatio)).toEqual(expected);
+        expect(renderDashLengths(mockMatchedFrame(4 * imageRatio), 2, imageRatio)).toEqual(expected);
     });
 });
