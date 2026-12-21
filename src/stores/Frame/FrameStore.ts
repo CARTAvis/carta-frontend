@@ -1,6 +1,7 @@
 import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
+import * as _ from "lodash";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
 
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
@@ -193,6 +194,15 @@ export class FrameStore {
     private readonly catalogControlMaps: Map<FrameStore, CatalogControlMap> = new Map<FrameStore, CatalogControlMap>();
     private readonly framePixelRatio: number = 1.0;
     private readonly backendService: BackendService;
+    /** The vector overlay parameters last sent to the backend, which ignores the same parameters sent again. */
+    private sentVectorOverlayParameters?: CARTA.SetVectorOverlayParameters.$Properties;
+    /** The contour parameters last sent to the backend, which ignores the same parameters sent again. */
+    private sentContourParameters?: CARTA.SetContourParameters.$Properties;
+    /**
+     * The contour levels that the last apply asked for and that have not received data yet. Their stores
+     * still hold the previous contours, which stay on the screen until the new ones arrive.
+     */
+    @observable private pendingContourLevels = new Set<number>();
     private readonly logStore: LogStore;
     private readonly initialCenter: Point2D;
     public readonly pixelUnitSizeArcsec: Point2D | null;
@@ -1359,7 +1369,7 @@ export class FrameStore {
 
         let totalProgress = 0;
         this.contourStores.forEach((contourStore, level) => {
-            if (this.contourConfig.levels.indexOf(level) !== -1) {
+            if (this.contourConfig.levels.indexOf(level) !== -1 && !this.pendingContourLevels.has(level)) {
                 totalProgress += contourStore.progress; // need to be updated
             }
         });
@@ -3191,6 +3201,7 @@ export class FrameStore {
 
         for (const contourSet of processedData.contourSets ?? []) {
             if (contourSet.level != null) {
+                this.pendingContourLevels.delete(contourSet.level);
                 let contourStore = this.contourStores.get(contourSet.level);
                 if (!contourStore) {
                     contourStore = new ContourStore();
@@ -3620,6 +3631,13 @@ export class FrameStore {
             compressionLevel: preferenceStore.contourCompressionLevel,
             contourChunkSize: preferenceStore.contourChunkSize
         };
+        // The backend sends no new contours for the same parameters, so there is nothing to wait for.
+        if (_.isEqual(contourParameters, this.sentContourParameters)) {
+            return;
+        }
+        // Until the new contours arrive, the stores hold the previous ones, which an export must not use.
+        this.pendingContourLevels = new Set(this.contourConfig.levels);
+        this.sentContourParameters = contourParameters;
         this.backendService.setContourParameters(contourParameters);
     };
 
@@ -3627,6 +3645,8 @@ export class FrameStore {
         // Clear up GPU resources
         this.contourStores.forEach(contourStore => contourStore.clearData());
         this.contourStores.clear();
+        this.pendingContourLevels = new Set();
+        this.sentContourParameters = undefined;
         if (shouldUpdateBackend) {
             // Send empty contour parameter message to the backend, to prevent contours from being automatically updated
             const contourParameters: CARTA.SetContourParameters.$Properties = {
@@ -3646,7 +3666,6 @@ export class FrameStore {
 
         const preferenceStore = PreferenceStore.Instance;
         config.setEnabled(true);
-        this.vectorOverlayStore.startLoading();
 
         const parameters: CARTA.SetVectorOverlayParameters.$Properties = {
             fileId: this.frameInfo.fileId,
@@ -3668,12 +3687,20 @@ export class FrameStore {
             compressionType: CARTA.CompressionType.NONE,
             compressionQuality: preferenceStore.contourCompressionLevel
         };
+        // The backend sends no new data for the same parameters, such as when a script applies the overlay
+        // again to change its style. Keep the data then, so that the overlay stays on the screen and complete.
+        if (_.isEqual(parameters, this.sentVectorOverlayParameters)) {
+            return;
+        }
+        this.vectorOverlayStore.startLoading();
+        this.sentVectorOverlayParameters = parameters;
         this.backendService.setVectorOverlayParameters(parameters);
     };
 
     @action clearVectorOverlay = (shouldUpdateBackend: boolean = true) => {
         // Clear up GPU resources
         this.vectorOverlayStore.clearData();
+        this.sentVectorOverlayParameters = undefined;
 
         if (shouldUpdateBackend) {
             // Send clearing vector overlay parameter message to the backend, to prevent overlay from being automatically updated
