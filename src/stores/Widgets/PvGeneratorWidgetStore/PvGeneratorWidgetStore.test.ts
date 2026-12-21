@@ -222,6 +222,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             frames: [frame],
             getFrame: rs.fn(() => frame),
             widgetsStore,
+            removePreviewFrame: rs.fn(),
             requestPreviewPV: rs.fn(async (_message: unknown, _frame: unknown, id: string) => {
                 widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
             })
@@ -401,6 +402,15 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             });
             resize(300, 400);
             expect(previewFrame.setAxisZoom).toHaveBeenLastCalledWith(4, 6);
+        });
+
+        test("releases the pending frame when a hidden preview is closed before its first resize", async () => {
+            const {store} = await restoreView(true);
+            rs.advanceTimersByTime(5000);
+            store.removePreviewFrame(0);
+
+            expect(store.previewFrame).toBeNull();
+            expect(store["pendingPreviewView"]).toBeUndefined();
         });
 
         test("keeps the saved view waiting while the tab is in the background", async () => {

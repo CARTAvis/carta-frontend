@@ -1502,21 +1502,7 @@ export class WidgetsStore {
         if (floatingSettingsAppliedWidgets.indexOf(parentType) === -1) {
             return;
         }
-        // Get floating settings config
-        if (this.showSettingsWidgetOf(parentId)) {
-            return;
-        }
-        const defaultConfig = getWidgetMap().get(parentType)?.settingsConfig ?? PlaceholderComponent.WidgetConfig;
-        const id = this.addFloatingSettingsWidget(null, parentId, defaultConfig.type);
-        if (id !== null) {
-            const widgetConfig = new WidgetConfig(id, defaultConfig);
-            widgetConfig.title = parentType === "image-view" ? "Image View Settings" : parentTitle + " Settings";
-            widgetConfig.parentId = parentId;
-            widgetConfig.parentType = parentType;
-            if (widgetConfig.id) {
-                this.addFloatingWidget(widgetConfig);
-            }
-        }
+        this.createFloatingSettingsWidget(parentType === "image-view" ? "Image View" : parentTitle, parentId, parentType);
     };
 
     @action unpinWidget = (node: TabNode) => {
@@ -2015,7 +2001,7 @@ export class WidgetsStore {
      * Shows the settings widget that is already open for the widget `parentId`: brings it above the
      * other floating widgets, or selects its tab when it is docked. Returns false when none is open.
      */
-    @action showSettingsWidgetOf = (parentId: string): boolean => {
+    @action private showSettingsWidgetOf = (parentId: string): boolean => {
         const settingsId = [...this.floatingSettingsWidgets].find(([, id]) => id === parentId)?.[0];
         if (!settingsId) {
             return false;

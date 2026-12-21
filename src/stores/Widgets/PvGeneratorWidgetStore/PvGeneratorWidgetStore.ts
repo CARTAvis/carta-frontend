@@ -381,6 +381,9 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     };
 
     @action setPreviewFrame = (frame: FrameStore | null) => {
+        if (this.previewFrame !== frame) {
+            this.clearPendingPreviewView();
+        }
         this.previewFrame = frame;
     };
 
@@ -390,7 +393,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
 
     @action removePreviewFrame = (id: number) => {
         AppStore.Instance.removePreviewFrame(id);
-        this.previewFrame = null;
+        this.setPreviewFrame(null);
         this.pvCutRegionId = null;
         this.previewRequest = undefined;
     };
@@ -626,7 +629,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      */
     private restorePreviewView = (view: WorkspacePvPreview["view"]): void => {
         const frame = this.previewFrame;
-        this.pendingPreviewView = undefined;
+        this.clearPendingPreviewView();
         if (!frame || !view || typeof view !== "object" || !isValidImageViewSize(view.viewSize)) {
             return;
         }
@@ -635,6 +638,16 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         this.applyPendingPreviewView();
         this.settlePendingPreviewView();
     };
+
+    private clearPendingPreviewView(): void {
+        this.pendingPreviewView = undefined;
+        this.cancelPreviewViewTimer();
+    }
+
+    private cancelPreviewViewTimer(): void {
+        clearTimeout(this.pendingPreviewViewTimer);
+        document.removeEventListener("visibilitychange", this.onPreviewTabShown);
+    }
 
     private pendingViewForCurrentPreview(): WorkspacePvPreview["view"] {
         const pending = this.pendingPreviewView;
@@ -652,10 +665,13 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      * @returns whether the view was applied.
      */
     private applyPendingPreviewView(): boolean {
+        if (!this.pendingPreviewView) {
+            return false;
+        }
         const frame = this.previewFrame;
         const view = this.pendingViewForCurrentPreview();
         if (!frame || !view) {
-            this.pendingPreviewView = undefined;
+            this.clearPendingPreviewView();
             return false;
         }
         // A size of 1 or less means that the viewer is not shown yet.
@@ -679,8 +695,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      * A tab in the background reports no sizes, so the time starts when the tab is shown.
      */
     private settlePendingPreviewView(): void {
-        clearTimeout(this.pendingPreviewViewTimer);
-        document.removeEventListener("visibilitychange", this.onPreviewTabShown);
+        this.cancelPreviewViewTimer();
         const frame = this.pendingPreviewView?.frame;
         if (!frame || !(frame.renderWidth > 1 && frame.renderHeight > 1)) {
             return;
@@ -758,8 +773,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     };
 
     public dispose = () => {
-        this.pendingPreviewView = undefined;
-        this.settlePendingPreviewView();
+        this.clearPendingPreviewView();
         this.disposers.forEach(disposer => disposer());
         this.disposers.length = 0;
     };
