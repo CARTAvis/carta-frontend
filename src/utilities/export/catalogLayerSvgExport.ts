@@ -107,12 +107,15 @@ export function buildCatalogSvg(frame: FrameStore, padding: Padding, pixelRatio:
         const transformPoint = createOverlayPointTransform(sourceFrame, frame, true);
         const resolveStyle = createCatalogStyleResolver(catalogWidgetStore, frame, pixelRatio, mappedArrays);
         const featherWidth = (catalogWidgetStore.shapeSettings?.featherWidth ?? 0) * pixelRatio;
+        // The screen leaves out sources without a finite size in angular size mode.
+        const isPlotted = catalogWidgetStore.getPlottedSourcePredicate?.();
         const pointScratch = {x: 0, y: 0};
         const points: number[] = [];
         const pointStyles: CatalogPointStyle[] = [];
         for (let index = 0; index < count; index++) {
             const isSelected = selectedIndices?.has(index) ?? false;
             if (catalogWidgetStore.isShowingSelectedData && !isSelected) continue;
+            if (isPlotted && !isPlotted(index)) continue;
             pointScratch.x = catalog.x[index];
             pointScratch.y = catalog.y[index];
             const transformedPoint = transformPoint(pointScratch);

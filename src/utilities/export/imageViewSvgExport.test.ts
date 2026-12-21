@@ -476,6 +476,18 @@ describe("getPanelSvg", () => {
         expect(catalog?.querySelector("circle")).toHaveAttribute("cx", "-2");
     });
 
+    // In angular size mode, the shader hides a source whose size, or ellipse minor size, is NaN.
+    test("omits the catalog sources that the screen does not plot", () => {
+        mockAppStore.catalogStore.catalogCounts.set(11, 3);
+        mockAppStore.catalogStore.catalogGLData.set(11, {x: new Float32Array([20, 30, 40]), y: new Float32Array([40, 40, 40])});
+        const displayStore = mockAppStore.catalogStore.getCatalogDisplayStore();
+        mockAppStore.catalogStore.getCatalogDisplayStore.mockReturnValue({...displayStore, getPlottedSourcePredicate: () => (index: number) => index !== 1});
+
+        const catalog = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#catalog-overlay");
+
+        expect(Array.from(catalog?.querySelectorAll("circle") ?? [], circle => circle.getAttribute("cx"))).toEqual(["20", "40"]);
+    });
+
     test.each([1, 2])("matches mapped screen-pixel circle areas at pixel ratio %s", pixelRatio => {
         mockAppStore.pixelRatio = pixelRatio;
         const displayStore = mockAppStore.catalogStore.getCatalogDisplayStore();
