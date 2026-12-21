@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-* Added selectable image views export backgrounds: auto, black, white, and transparent. Auto, the default, follows the theme, and is transparent when NaN pixels are transparent ([#2050](https://github.com/CARTAvis/carta-frontend/issues/2050)).
+* Added selectable image views export backgrounds: auto, black, white, and transparent. Auto, the default, follows the theme, and is transparent when NaN pixels are transparent. The "Transparent image background" preference is renamed "Transparent plot background", as image views now follow the export background ([#2050](https://github.com/CARTAvis/carta-frontend/issues/2050)).
 * Added support for exporting image views as SVG or PDF vector graphics ([#1007](https://github.com/CARTAvis/carta-frontend/issues/1007)).
 * Added Astropy-style sinh and asinh image scaling options with hover previews in the scaling dropdown ([#1992](https://github.com/CARTAvis/carta-frontend/issues/1992)).
 * Added colormap inversion controls for image rendering, contours, and vector overlays, including preferences and workspace support ([#2030](https://github.com/CARTAvis/carta-frontend/issues/2030)).

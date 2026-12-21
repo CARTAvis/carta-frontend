@@ -331,7 +331,7 @@ export class PreferenceDialogComponent extends React.Component {
                         ))}
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.GLOBAL, "Transparent image background", PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND)}>
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.GLOBAL, "Transparent plot background", PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND)}>
                     <Switch checked={preference.hasTransparentImageBackground} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND, ev.currentTarget.checked)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Save last used directory">
@@ -398,7 +398,7 @@ export class PreferenceDialogComponent extends React.Component {
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Smoothed bias/contrast", PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST)}>
                     <Switch checked={preference.shouldUseSmoothedBiasContrast} onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST, ev.currentTarget.checked)} />
                 </FormGroup>
-                <FormGroup inline={true} label="Export background">
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Export background", PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR)}>
                     <HTMLSelect value={preference.exportBackgroundColor} onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR, ev.currentTarget.value)}>
                         <option value={ExportBackgroundColor.AUTO}>Auto</option>
                         <option value={ExportBackgroundColor.BLACK}>Black</option>

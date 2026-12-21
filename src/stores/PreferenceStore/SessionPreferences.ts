@@ -51,7 +51,7 @@ function isOneOf(values: readonly unknown[]): (value: unknown) => boolean {
 export const SESSION_PREFERENCES: Partial<Record<PreferenceKeys, SessionPreference>> = {
     [PreferenceKeys.GLOBAL_ZOOM_MODE]: {label: "Global: initial zoom level", valueOf: p => p.zoomMode},
     [PreferenceKeys.GLOBAL_AUTO_WCS_MATCHING]: {label: "Global: WCS matching on append", valueOf: p => p.autoWCSMatching},
-    [PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND]: {label: "Global: transparent image background", valueOf: p => p.hasTransparentImageBackground},
+    [PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND]: {label: "Global: transparent plot background", valueOf: p => p.hasTransparentImageBackground},
     [PreferenceKeys.SILENT_PV_AXES_ORDER_REVERSE]: {label: "PV Generator: reverse the axes", valueOf: p => p.isPVAxesOrderReverse},
     [PreferenceKeys.SILENT_IMAGE_VIEW_REST_FRAME_SHIFT_MODE]: {label: "Image List: rest frame shift mode", valueOf: p => p.imageViewRestFrameShiftMode, isValid: isOneOf(Object.values(RestFrameShiftMode))},
     [PreferenceKeys.SILENT_IMAGE_VIEW_REST_FRAME_VELOCITY_CONVENTION]: {

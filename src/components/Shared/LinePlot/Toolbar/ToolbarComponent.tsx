@@ -25,7 +25,7 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                 <i>
                     <small>
                         Background color is {AppStore.Instance.preferenceStore.hasTransparentImageBackground ? "transparent" : "filled"}.<br />
-                        {AppStore.Instance.preferenceStore.hasTransparentImageBackground ? "Disable" : "Enable"} transparent image background in Preferences.
+                        {AppStore.Instance.preferenceStore.hasTransparentImageBackground ? "Disable" : "Enable"} transparent plot background in Preferences.
                         <br />
                     </small>
                 </i>
