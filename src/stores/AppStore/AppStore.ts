@@ -4161,7 +4161,7 @@ export class AppStore {
         return Boolean(this.activeFrame && this.imageViewConfigStore.visibleFrames.includes(this.activeFrame));
     };
 
-    private runImageExport = async (imageRatio: number, formatName: string, exportFrame: (frame: FrameStore, backgroundColor: string) => void | Promise<void>): Promise<void> => {
+    private runImageExport = async (imageRatio: number, formatName: string, exportView: (backgroundColor: string) => void | Promise<void>): Promise<void> => {
         if (this.isExportingImage || !this.canExportActiveImage()) return;
         if (this.animatorStore.isAnimationActive) {
             const error = new Error("Stop the animation to export the image.");
@@ -4172,7 +4172,7 @@ export class AppStore {
         try {
             this.setImageRatio(imageRatio);
             await this.waitForImageData();
-            if (this.activeFrame) await exportFrame(this.activeFrame, GetExportBackgroundColor(this.preferenceStore.exportBackgroundColor, this.isDarkTheme, tinycolor(this.preferenceStore.nanColorHex).getAlpha() === 0));
+            if (this.activeFrame) await exportView(GetExportBackgroundColor(this.preferenceStore.exportBackgroundColor, this.isDarkTheme, tinycolor(this.preferenceStore.nanColorHex).getAlpha() === 0));
         } catch (error) {
             // Tell the user, and still reject for the scripting interface.
             AppToaster.show(ErrorToast(`Failed to export the image as ${formatName}: ${error instanceof Error ? error.message : error}`));
@@ -4186,7 +4186,7 @@ export class AppStore {
     };
 
     exportImage = (imageRatio: number) =>
-        this.runImageExport(imageRatio, "PNG", async (frame, backgroundColor) => {
+        this.runImageExport(imageRatio, "PNG", async backgroundColor => {
             const canvas = getImageViewCanvas(backgroundColor);
             if (!canvas) throw new Error("Could not create the PNG canvas.");
             const filename = this.getExportFilename("png");
@@ -4196,7 +4196,7 @@ export class AppStore {
         });
 
     private exportVectorImage = (imageRatio: number, format: VectorGraphicFormat) =>
-        this.runImageExport(imageRatio, format === VectorGraphicFormat.SVG ? "SVG" : "PDF", async (_frame, backgroundColor) => {
+        this.runImageExport(imageRatio, format === VectorGraphicFormat.SVG ? "SVG" : "PDF", async backgroundColor => {
             const {getImageViewSvg} = await import("utilities/export/imageViewSvgExport");
             const svgDoc = getImageViewSvg(backgroundColor, format === VectorGraphicFormat.PDF);
             if (!svgDoc) return;
