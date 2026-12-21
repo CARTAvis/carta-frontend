@@ -1503,6 +1503,9 @@ export class WidgetsStore {
             return;
         }
         // Get floating settings config
+        if (this.showSettingsWidgetOf(parentId)) {
+            return;
+        }
         const defaultConfig = getWidgetMap().get(parentType)?.settingsConfig ?? PlaceholderComponent.WidgetConfig;
         const id = this.addFloatingSettingsWidget(null, parentId, defaultConfig.type);
         if (id !== null) {
@@ -1992,6 +1995,9 @@ export class WidgetsStore {
 
     // region Floating Settings
     createFloatingSettingsWidget = (title: string, parentId: string, parentType: string) => {
+        if (this.showSettingsWidgetOf(parentId)) {
+            return;
+        }
         const defaultConfig = getWidgetMap().get(parentType)?.settingsConfig ?? PlaceholderComponent.WidgetConfig;
         const id = this.addFloatingSettingsWidget(null, parentId, defaultConfig.type);
         if (id !== null) {
@@ -2001,11 +2007,30 @@ export class WidgetsStore {
             config.parentType = parentType;
             if (config.id) {
                 this.addFloatingWidget(config);
-            } else {
-                const settingWidgetId = parentId + "-floating-settings-0";
-                AppStore.Instance.zIndexManager.updateIndexOnSelect(settingWidgetId);
             }
         }
+    };
+
+    /**
+     * Shows the settings widget that is already open for the widget `parentId`: brings it above the
+     * other floating widgets, or selects its tab when it is docked. Returns false when none is open.
+     */
+    @action showSettingsWidgetOf = (parentId: string): boolean => {
+        const settingsId = [...this.floatingSettingsWidgets].find(([, id]) => id === parentId)?.[0];
+        if (!settingsId) {
+            return false;
+        }
+        const floatingWidget = this.floatingWidgets.find(w => w.id === settingsId);
+        if (floatingWidget) {
+            AppStore.Instance.zIndexManager.updateIndexOnSelect(floatingWidget.componentId || floatingWidget.id);
+            return true;
+        }
+        const layoutModel = LayoutStore.Instance.layoutModel;
+        const tabNode = layoutModel?.getNodeById(settingsId) as TabNode | undefined;
+        if (layoutModel && tabNode?.getType() === "tab" && !tabNode.isSelected()) {
+            layoutModel.doAction(Actions.selectTab(settingsId));
+        }
+        return true;
     };
 
     /**
