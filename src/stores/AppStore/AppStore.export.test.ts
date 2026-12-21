@@ -208,6 +208,31 @@ describe("AppStore image export lifecycle", () => {
         expect(store.isExportingImage).toBe(false);
     });
 
+    // The export waits for the canvas to be still, which it never is while an animation plays.
+    test.each([
+        ["PNG", () => store.exportImage(2)],
+        ["SVG", () => store.exportSvgImage(2)],
+        ["PDF", () => store.exportPdfImage(2)]
+    ])("refuses a %s export while an animation plays", async (format, exportImage) => {
+        runInAction(() => {
+            store.animatorStore.isAnimationActive = true;
+        });
+        try {
+            expect(store.canExportImage).toBe(false);
+            await expect(exportImage()).rejects.toThrow("Stop the animation");
+
+            expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({message: `Failed to export the image as ${format}: Stop the animation to export the image.`}));
+            expect(store.waitForImageData).not.toHaveBeenCalled();
+            expect(store.isExportingImage).toBe(false);
+            expect(store.imageRatio).toBe(1);
+        } finally {
+            runInAction(() => {
+                store.animatorStore.isAnimationActive = false;
+            });
+        }
+        expect(store.canExportImage).toBe(true);
+    });
+
     test("resets export state after a rendering failure", async () => {
         rs.spyOn(imageView, "getImageViewCanvas").mockImplementation(() => {
             throw new Error("render failed");

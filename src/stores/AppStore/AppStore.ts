@@ -4149,12 +4149,25 @@ export class AppStore {
         return `${getExportFileName(joinedNames, "image")}.${extension}`;
     };
 
+    /**
+     * Whether the user can start an image export. An export waits for the canvas to be still, which it
+     * never is while an animation plays.
+     */
+    @computed get canExportImage(): boolean {
+        return !this.isExportingImage && !this.animatorStore.isAnimationActive;
+    }
+
     private canExportActiveImage = (): boolean => {
         return Boolean(this.activeFrame && this.imageViewConfigStore.visibleFrames.includes(this.activeFrame));
     };
 
     private runImageExport = async (imageRatio: number, formatName: string, exportFrame: (frame: FrameStore, backgroundColor: string) => void | Promise<void>): Promise<void> => {
         if (this.isExportingImage || !this.canExportActiveImage()) return;
+        if (this.animatorStore.isAnimationActive) {
+            const error = new Error("Stop the animation to export the image.");
+            AppToaster.show(ErrorToast(`Failed to export the image as ${formatName}: ${error.message}`));
+            throw error;
+        }
         this.setIsExportingImage(true);
         try {
             this.setImageRatio(imageRatio);
