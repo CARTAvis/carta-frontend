@@ -72,6 +72,9 @@
     }
 
     .#{$ns}-tabs > .#{$ns}-tab-list {
+        // Without overflow-x, overflow-y: auto makes the tab list scroll horizontally too, when a label is wider by a fraction of
+        // a pixel or a vertical scrollbar takes its width.
+        overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior-y: contain;
     }
