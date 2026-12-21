@@ -619,14 +619,7 @@ export class VectorOverlayDialogComponent extends React.Component {
                 <div className={Classes.DIALOG_BODY}>
                     <ScrollShadow>
                         <FormGroup inline={true} label="Data source">
-                            <DataSourceSelectComponent
-                                value={dataSource.frameInfo.fileId}
-                                onSelect={appStore.updateActiveImageByFrame}
-                                disabled={appStore.animatorStore.isAnimationActive}
-                                fill={true}
-                                extraOptions={dataSource.isPreview ? [{label: dataSource.filename, value: dataSource.frameInfo.fileId}] : undefined}
-                                data-testid="vector-field-data-source-dropdown"
-                            />
+                            <DataSourceSelectComponent frame={dataSource} onSelect={appStore.updateActiveImageByFrame} disabled={appStore.animatorStore.isAnimationActive} fill={true} data-testid="vector-field-data-source-dropdown" />
                         </FormGroup>
                         <Tabs
                             selectedTabId={appStore.dialogStore.selectedTabOf(DialogId.Vector) ?? VectorOverlayDialogTabs.Configuration}

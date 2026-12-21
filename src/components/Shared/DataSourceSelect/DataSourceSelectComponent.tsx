@@ -1,33 +1,34 @@
-import {HTMLSelect, type OptionProps} from "@blueprintjs/core";
+import {HTMLSelect} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
 export interface DataSourceSelectComponentProps {
-    value: number | undefined;
+    frame: Pick<FrameStore, "id" | "filename" | "isPreview"> | null | undefined;
     onSelect: (frame: FrameStore) => void;
     disabled?: boolean;
     fill?: boolean;
-    extraOptions?: OptionProps[];
     "data-testid"?: string;
 }
 
 export const DataSourceSelectComponent = observer((props: DataSourceSelectComponentProps) => {
     const appStore = AppStore.Instance;
-    const options = [...(props.extraOptions ?? []), ...(appStore.frameNames ?? [])];
+    const {frame} = props;
+    // PV previews are separate from the image list. Show only the current preview.
+    const options = frame?.isPreview ? [{label: frame.filename, value: frame.id}, ...appStore.frameNames] : appStore.frameNames;
 
     return (
         <HTMLSelect
-            value={props.value}
+            value={frame?.id}
             options={options}
             disabled={props.disabled}
             fill={props.fill}
             data-testid={props["data-testid"]}
             onChange={ev => {
-                const frame = appStore.getFrame(parseInt(ev.currentTarget.value));
-                if (frame) {
-                    props.onSelect(frame);
+                const selectedFrame = appStore.getFrame(parseInt(ev.currentTarget.value));
+                if (selectedFrame) {
+                    props.onSelect(selectedFrame);
                 }
             }}
         />

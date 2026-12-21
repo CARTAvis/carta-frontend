@@ -1,9 +1,9 @@
 import {rs} from "@rstest/core";
 import {fireEvent, render, screen} from "@testing-library/react";
 
-const MOCK_FRAMES = new Map<number, {frameInfo: {fileId: number}; filename: string}>([
-    [10, {frameInfo: {fileId: 10}, filename: "a.fits"}],
-    [20, {frameInfo: {fileId: 20}, filename: "b.fits"}]
+const MOCK_FRAMES = new Map<number, {id: number; isPreview: boolean; filename: string}>([
+    [10, {id: 10, isPreview: false, filename: "a.fits"}],
+    [20, {id: 20, isPreview: false, filename: "b.fits"}]
 ]);
 
 const MOCK_APP_STORE = {
@@ -31,7 +31,7 @@ describe("DataSourceSelectComponent", () => {
     });
 
     it("renders options as index: filename in image-list order with the matching value selected", () => {
-        render(<DataSourceSelectComponent value={20} onSelect={rs.fn()} data-testid="data-source-select" />);
+        render(<DataSourceSelectComponent frame={MOCK_FRAMES.get(20)} onSelect={rs.fn()} data-testid="data-source-select" />);
 
         const select = screen.getByTestId("data-source-select") as HTMLSelectElement;
         const options = Array.from(select.options);
@@ -43,7 +43,7 @@ describe("DataSourceSelectComponent", () => {
 
     it("calls onSelect with the FrameStore returned by getFrame on change", () => {
         const onSelect = rs.fn();
-        render(<DataSourceSelectComponent value={10} onSelect={onSelect} data-testid="data-source-select" />);
+        render(<DataSourceSelectComponent frame={MOCK_FRAMES.get(10)} onSelect={onSelect} data-testid="data-source-select" />);
 
         fireEvent.change(screen.getByTestId("data-source-select"), {target: {value: "20"}});
 
@@ -51,16 +51,23 @@ describe("DataSourceSelectComponent", () => {
         expect(onSelect).toHaveBeenCalledWith(MOCK_FRAMES.get(20));
     });
 
-    it("prepends extraOptions before frameNames", () => {
-        render(<DataSourceSelectComponent value={-1} onSelect={rs.fn()} extraOptions={[{label: "preview.fits", value: -1}]} data-testid="data-source-select" />);
-
+    it("shows a PV preview outside the image list and lets the user switch back to a loaded image", () => {
+        const preview = {id: -2, filename: "preview.fits", isPreview: true};
+        const onSelect = rs.fn();
+        const {rerender} = render(<DataSourceSelectComponent frame={preview} onSelect={onSelect} data-testid="data-source-select" />);
         const select = screen.getByTestId("data-source-select") as HTMLSelectElement;
-        expect(Array.from(select.options).map(option => option.textContent)).toEqual(["preview.fits", "0: a.fits", "1: b.fits"]);
-        expect(select.value).toBe("-1");
+        expect(select.value).toBe("-2");
+        expect(select.selectedOptions[0].textContent).toBe("preview.fits");
+
+        fireEvent.change(select, {target: {value: "20"}});
+        expect(onSelect).toHaveBeenCalledWith(MOCK_FRAMES.get(20));
+        rerender(<DataSourceSelectComponent frame={MOCK_FRAMES.get(20)} onSelect={onSelect} data-testid="data-source-select" />);
+        expect(select.value).toBe("20");
+        expect(select.options).toHaveLength(2);
     });
 
     it("disables the select when disabled is true", () => {
-        render(<DataSourceSelectComponent value={10} onSelect={rs.fn()} disabled={true} data-testid="data-source-select" />);
+        render(<DataSourceSelectComponent frame={MOCK_FRAMES.get(10)} onSelect={rs.fn()} disabled={true} data-testid="data-source-select" />);
 
         expect(screen.getByTestId("data-source-select")).toBeDisabled();
     });

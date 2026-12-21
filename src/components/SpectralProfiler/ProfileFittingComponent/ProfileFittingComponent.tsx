@@ -220,7 +220,7 @@ export class ProfileFittingComponent extends React.Component<ProfileFittingCompo
                     <FormGroup disabled={isDisabled}>
                         <div className="profile-fitting-form">
                             <FormGroup label="Data source" inline={true}>
-                                <DataSourceSelectComponent value={appStore.activeFrame?.frameInfo.fileId} onSelect={appStore.updateActiveImageByFrame} disabled={isDisabled} data-testid="profile-fitting-data-source-dropdown" />
+                                <DataSourceSelectComponent frame={appStore.activeFrame} onSelect={appStore.updateActiveImageByFrame} disabled={isDisabled} data-testid="profile-fitting-data-source-dropdown" />
                             </FormGroup>
                             <FormGroup label="Profile function" inline={true}>
                                 <HTMLSelect

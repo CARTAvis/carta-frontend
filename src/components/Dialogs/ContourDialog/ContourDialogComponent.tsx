@@ -554,13 +554,7 @@ export class ContourDialogComponent extends React.Component {
                 <div className={Classes.DIALOG_BODY}>
                     <ScrollShadow>
                         <FormGroup className={"source-menu"} inline={true} label="Data source">
-                            <DataSourceSelectComponent
-                                value={dataSource.frameInfo.fileId}
-                                onSelect={appStore.setContourDataSource}
-                                disabled={appStore.animatorStore.isAnimationActive}
-                                fill={true}
-                                data-testid="contour-data-source-dropdown"
-                            />
+                            <DataSourceSelectComponent frame={dataSource} onSelect={appStore.setContourDataSource} disabled={appStore.animatorStore.isAnimationActive} fill={true} data-testid="contour-data-source-dropdown" />
                             <Tooltip content={appStore.isFrameLockedToContour ? "Data source is locked to active image" : "Data source is independent of active image"}>
                                 <AnchorButton className="lock-button" icon={appStore.isFrameLockedToContour ? "lock" : "unlock"} variant="minimal" onClick={appStore.toggleFrameContourLock} />
                             </Tooltip>
