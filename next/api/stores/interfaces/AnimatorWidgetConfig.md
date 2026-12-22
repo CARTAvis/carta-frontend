@@ -2,7 +2,7 @@
 
 # Interface: AnimatorWidgetConfig
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L6)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L6)
 
 ## Extended by
 
@@ -16,7 +16,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:6](ht
 ianaTimeZone: string | null;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L9)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L9)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:9](ht
 isoTimePrecision: IsoTimePrecision;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L11)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L11)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:11](h
 numericTimePrecision: number | null;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L12)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L12)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:12](h
 relativeReferenceMjdUtc: number | null;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L14)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L14)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:14](h
 relativeTimeReference: RelativeTimeReference;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L13)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L13)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:13](h
 relativeTimeUnit: RelativeTimeUnit;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L15)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L15)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:15](h
 timeLabelFormat: TimeLabelFormat;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L7)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L7)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:7](ht
 timeScale: TimeScale;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L10)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L10)
 
 ***
 
@@ -96,4 +96,4 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:10](h
 timeZoneMode: TimeZoneMode;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L8)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L8)

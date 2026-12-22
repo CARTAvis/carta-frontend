@@ -2,7 +2,7 @@
 
 # Class: CatalogWebGLService
 
-Defined in: [src/services/CatalogWebGLService.ts:51](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L51)
+Defined in: [src/services/CatalogWebGLService.ts:51](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L51)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/CatalogWebGLService.ts:51](https://github.com/CARTAvis
 readonly gl: WebGL2RenderingContext | null;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:62](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L62)
+Defined in: [src/services/CatalogWebGLService.ts:62](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L62)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/CatalogWebGLService.ts:62](https://github.com/CARTAvis
 shaderUniforms: ShaderUniforms;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:63](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L63)
+Defined in: [src/services/CatalogWebGLService.ts:63](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L63)
 
 ## Accessors
 
@@ -34,7 +34,7 @@ Defined in: [src/services/CatalogWebGLService.ts:63](https://github.com/CARTAvis
 get emptySelectedSourceTexture(): WebGLTexture | null | undefined;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:139](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L139)
+Defined in: [src/services/CatalogWebGLService.ts:139](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L139)
 
 What the selected-source sampler reads for a catalog that has none of its own.
 
@@ -58,7 +58,7 @@ read there.
 get static Instance(): CatalogWebGLService;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:65](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L65)
+Defined in: [src/services/CatalogWebGLService.ts:65](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L65)
 
 ##### Returns
 
@@ -72,7 +72,7 @@ Defined in: [src/services/CatalogWebGLService.ts:65](https://github.com/CARTAvis
 clearDataTexture(fileId, textureType): void;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:149](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L149)
+Defined in: [src/services/CatalogWebGLService.ts:149](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L149)
 
 #### Parameters
 
@@ -96,7 +96,7 @@ Defined in: [src/services/CatalogWebGLService.ts:149](https://github.com/CARTAvi
 clearTexture(fileId): void;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:196](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L196)
+Defined in: [src/services/CatalogWebGLService.ts:196](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L196)
 
 #### Parameters
 
@@ -116,7 +116,7 @@ Defined in: [src/services/CatalogWebGLService.ts:196](https://github.com/CARTAvi
 getDataTexture(fileId, textureType): WebGLTexture | null | undefined;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:177](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L177)
+Defined in: [src/services/CatalogWebGLService.ts:177](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L177)
 
 #### Parameters
 
@@ -140,7 +140,7 @@ Defined in: [src/services/CatalogWebGLService.ts:177](https://github.com/CARTAvi
 setCanvasSize(width, height): void;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:72](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L72)
+Defined in: [src/services/CatalogWebGLService.ts:72](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L72)
 
 #### Parameters
 
@@ -168,7 +168,7 @@ updateDataTexture(
 ): void;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:101](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L101)
+Defined in: [src/services/CatalogWebGLService.ts:101](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L101)
 
 #### Parameters
 
@@ -200,7 +200,7 @@ updatePositionArray(
 ): void;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:81](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L81)
+Defined in: [src/services/CatalogWebGLService.ts:81](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L81)
 
 #### Parameters
 
@@ -228,7 +228,7 @@ Defined in: [src/services/CatalogWebGLService.ts:81](https://github.com/CARTAvis
 updatePositionTexture(fileId): boolean;
 ```
 
-Defined in: [src/services/CatalogWebGLService.ts:92](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/CatalogWebGLService.ts#L92)
+Defined in: [src/services/CatalogWebGLService.ts:92](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogWebGLService.ts#L92)
 
 #### Parameters
 

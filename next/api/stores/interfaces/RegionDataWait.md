@@ -2,7 +2,7 @@
 
 # Interface: RegionDataWait\<T>
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:217](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L217)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:217](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L217)
 
 A wait for the backend to keep the data of a region.
 
@@ -20,7 +20,7 @@ A wait for the backend to keep the data of a region.
 ready: Promise<T | "ready" | "closed">;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:222](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L222)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:222](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L222)
 
 Resolves with "ready" when the backend keeps the data, with "closed" when the image is closed
 first, or with the outcome that `stop` was called with.
@@ -33,7 +33,7 @@ first, or with the outcome that `stop` was called with.
 stop: (outcome) => void;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:224](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L224)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:224](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L224)
 
 Ends the wait with `outcome`. Does nothing when the wait has already ended.
 

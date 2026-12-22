@@ -180,7 +180,7 @@
 type Border = object;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
 
 #### Properties
 
@@ -190,7 +190,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](http
 xMax: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
 
 ##### xMin
 
@@ -198,7 +198,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](http
 xMin: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
 
 ##### yMax
 
@@ -206,7 +206,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](http
 yMax: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
 
 ##### yMin
 
@@ -214,7 +214,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](http
 yMin: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L13)
 
 ***
 
@@ -224,7 +224,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:13](http
 type CatalogFileType = CARTA.CatalogFileType.VOTable | CARTA.CatalogFileType.FITSTable;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/FileBrowserStore/FileBrowserStore.ts#L15)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L15)
 
 ***
 
@@ -234,7 +234,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:15](https://github.
 type ControlHeader = object;
 ```
 
-Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/CatalogProfileStore.ts#L11)
+Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Catalog/CatalogProfileStore.ts#L11)
 
 #### Properties
 
@@ -244,7 +244,7 @@ Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CA
 columnIndex: number | undefined;
 ```
 
-Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/CatalogProfileStore.ts#L11)
+Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Catalog/CatalogProfileStore.ts#L11)
 
 ##### columnWidth
 
@@ -252,7 +252,7 @@ Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CA
 columnWidth: number | null | undefined;
 ```
 
-Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/CatalogProfileStore.ts#L11)
+Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Catalog/CatalogProfileStore.ts#L11)
 
 ##### dataIndex
 
@@ -260,7 +260,7 @@ Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CA
 dataIndex: number | undefined;
 ```
 
-Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/CatalogProfileStore.ts#L11)
+Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Catalog/CatalogProfileStore.ts#L11)
 
 ##### display
 
@@ -268,7 +268,7 @@ Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CA
 display: boolean | undefined;
 ```
 
-Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/CatalogProfileStore.ts#L11)
+Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Catalog/CatalogProfileStore.ts#L11)
 
 ##### filter
 
@@ -276,7 +276,7 @@ Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CA
 filter: string;
 ```
 
-Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/CatalogProfileStore.ts#L11)
+Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Catalog/CatalogProfileStore.ts#L11)
 
 ***
 
@@ -286,7 +286,7 @@ Defined in: [src/stores/Catalog/CatalogProfileStore.ts:11](https://github.com/CA
 type FittingImageKind = "model" | "residual";
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/FrameStore.ts#L178)
+Defined in: [src/stores/Frame/FrameStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/FrameStore.ts#L178)
 
 The two images that an image fitting can make.
 
@@ -302,7 +302,7 @@ type ImageFileType =
   | CARTA.FileType.MIRIAD;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/FileBrowserStore/FileBrowserStore.ts#L14)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L14)
 
 ***
 
@@ -312,7 +312,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:14](https://github.
 type ImageGenerationJobKind = "moment" | "pv";
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L10)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L10)
 
 The kind of images that a job makes.
 
@@ -324,7 +324,7 @@ The kind of images that a job makes.
 type ImageGenerationJobStatus = "running" | "done" | "failed" | "cancelled";
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L13)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L13)
 
 The status of a job. Only a running job changes its status.
 
@@ -385,7 +385,7 @@ type ImageGenerationRequest =
 };
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/FrameStore.ts#L121)
+Defined in: [src/stores/Frame/FrameStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/FrameStore.ts#L121)
 
 How a generated image was made, in terms of this session. All images from one request share one
 record. This lets a workspace save the request once.
@@ -639,7 +639,7 @@ type: "fitting";
 type MomentSettings = Omit<WorkspaceMomentRequest, "type" | "sourceImageId" | "regionId">;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L13)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L13)
 
 The settings of a moment request, as a workspace saves them. The image and the region are not
 part of these settings.
@@ -652,7 +652,7 @@ part of these settings.
 type MultiPlotData = object;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L80)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L80)
 
 #### Properties
 
@@ -662,7 +662,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 colors: (string | undefined)[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L86)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L86)
 
 ##### data
 
@@ -670,7 +670,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 data: DataPoints[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L82)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L82)
 
 ##### exportNames
 
@@ -678,7 +678,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 exportNames: string[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L88)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L88)
 
 ##### fittingData
 
@@ -691,7 +691,7 @@ fittingData:
   | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:85](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L85)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:85](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L85)
 
 ##### labels
 
@@ -699,7 +699,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 labels: object[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L87)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L87)
 
 ###### image
 
@@ -719,7 +719,7 @@ plot: string;
 numProfiles: number;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:81](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L81)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:81](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L81)
 
 ##### plotName
 
@@ -727,7 +727,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 plotName: object;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L89)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L89)
 
 ###### image
 
@@ -747,7 +747,7 @@ plot: string;
 progress: number;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L96)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L96)
 
 ##### secondaryXData
 
@@ -755,7 +755,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 secondaryXData: number[][];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L83)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L83)
 
 ##### smoothedData
 
@@ -763,7 +763,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 smoothedData: DataPoints[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L84)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L84)
 
 ##### xMax
 
@@ -771,7 +771,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 xMax: number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L91)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L91)
 
 ##### xMin
 
@@ -779,7 +779,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 xMin: number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L90)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L90)
 
 ##### yMax
 
@@ -787,7 +787,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 yMax: number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L93)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L93)
 
 ##### yMean
 
@@ -795,7 +795,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 yMean: number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L94)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L94)
 
 ##### yMin
 
@@ -803,7 +803,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 yMin: number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L92)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L92)
 
 ##### yRms
 
@@ -811,7 +811,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore
 yRms: number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L95)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts#L95)
 
 ***
 
@@ -823,7 +823,7 @@ type OverlayStore =
   | PvPreviewOverlayStore;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1765](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/OverlayStore/OverlayStore.ts#L1765)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1765](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/OverlayStore/OverlayStore.ts#L1765)
 
 ***
 
@@ -833,7 +833,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1765](https://github.com/CA
 type PvSettings = Omit<WorkspacePvRequest, "type" | "sourceImageId" | "regionId">;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:19](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L19)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:19](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L19)
 
 The settings of a PV request, as a workspace saves them. The image and the region are not part of
 these settings.
@@ -846,7 +846,7 @@ these settings.
 type RegionFileType = CARTA.FileType.CRTF | CARTA.FileType.DS9_REG;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/FileBrowserStore/FileBrowserStore.ts#L13)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L13)
 
 ***
 
@@ -856,7 +856,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:13](https://github.
 type VizierItem = object;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L9)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L9)
 
 #### Properties
 
@@ -866,7 +866,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9](h
 description: string | null;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L9)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L9)
 
 ##### name
 
@@ -874,7 +874,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9](h
 name: string | null;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L9)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L9)
 
 ***
 
@@ -894,7 +894,7 @@ type WorkspaceRecoveryChoice =
 };
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L22)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L22)
 
 ***
 
@@ -919,7 +919,7 @@ type WorkspaceSourceWriteResult =
 };
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:196](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/AppStore/AppStore.ts#L196)
+Defined in: [src/stores/AppStore/AppStore.ts:196](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/AppStore/AppStore.ts#L196)
 
 The result of writing new locations and mirrors to a stored workspace.
 
@@ -984,7 +984,7 @@ The workspace could not be read or written. `reason` says why the storage refuse
 type WorkspaceWriteBackState = "none" | "writing" | "written" | "partial" | "outdated";
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:215](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/AppStore/AppStore.ts#L215)
+Defined in: [src/stores/AppStore/AppStore.ts:215](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/AppStore/AppStore.ts#L215)
 
 How the write of the new locations of a restore report stands. "partial" means that the write
 skipped some of them, because the stored workspace changed after the restore read it.
@@ -997,7 +997,7 @@ skipped some of them, because the stored workspace changed after the restore rea
 type XBorder = object;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L14)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L14)
 
 #### Properties
 
@@ -1007,7 +1007,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](http
 xMax: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L14)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L14)
 
 ##### xMin
 
@@ -1015,7 +1015,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](http
 xMin: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L14)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L14)
 
 ***
 
@@ -1025,7 +1025,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:14](http
 type ZoomAxis = "x" | "y";
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/FrameStore.ts#L183)
+Defined in: [src/stores/Frame/FrameStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/FrameStore.ts#L183)
 
 ## Variables
 
@@ -1035,7 +1035,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:183](https://github.com/CARTAvis/car
 const ACTIVE_FILE_ID: -1 = -1;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L10)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L10)
 
 ***
 
@@ -1045,7 +1045,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:10](https
 const CENTER_POINT_INDEX: 0 = 0;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/Region/RegionStore.ts#L40)
+Defined in: [src/stores/Frame/Region/RegionStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/Region/RegionStore.ts#L40)
 
 ***
 
@@ -1055,7 +1055,7 @@ Defined in: [src/stores/Frame/Region/RegionStore.ts:40](https://github.com/CARTA
 const CURSOR_REGION_ID: 0 = 0;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/Region/RegionStore.ts#L34)
+Defined in: [src/stores/Frame/Region/RegionStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/Region/RegionStore.ts#L34)
 
 ***
 
@@ -1065,7 +1065,7 @@ Defined in: [src/stores/Frame/Region/RegionStore.ts:34](https://github.com/CARTA
 const DEFAULT_ANIMATOR_WIDGET_CONFIG: Readonly<AnimatorWidgetConfig>;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L23)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L23)
 
 ***
 
@@ -1075,7 +1075,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:23](h
 const DEFAULT_LAYER_LIST_COLUMN_WIDTHS: readonly number[];
 ```
 
-Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L9)
+Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L9)
 
 The default widths of the columns of the image list, in pixels.
 
@@ -1087,7 +1087,7 @@ The default widths of the columns of the image list, in pixels.
 const FOCUS_REGION_RATIO: 0.4 = 0.4;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/Region/RegionStore.ts#L38)
+Defined in: [src/stores/Frame/Region/RegionStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/Region/RegionStore.ts#L38)
 
 ***
 
@@ -1097,7 +1097,7 @@ Defined in: [src/stores/Frame/Region/RegionStore.ts:38](https://github.com/CARTA
 const INITIAL_LAYOUT_ITEM: "Initial Layout" = "Initial Layout";
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L7)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L7)
 
 ***
 
@@ -1107,7 +1107,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:7](https://gith
 const LINE_REGION_SAMPLE_WIDTH_MAX: 20 = 20;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/Region/RegionStore.ts#L37)
+Defined in: [src/stores/Frame/Region/RegionStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/Region/RegionStore.ts#L37)
 
 ***
 
@@ -1117,7 +1117,7 @@ Defined in: [src/stores/Frame/Region/RegionStore.ts:37](https://github.com/CARTA
 const LINE_REGION_SAMPLE_WIDTH_MIN: 1 = 1;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/Region/RegionStore.ts#L36)
+Defined in: [src/stores/Frame/Region/RegionStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/Region/RegionStore.ts#L36)
 
 The widths in pixels that a spatial profile along a line region can sample.
 
@@ -1129,7 +1129,7 @@ The widths in pixels that a spatial profile along a line region can sample.
 const NO_ACTIVE_QUERY: CatalogActiveQuery;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:31](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/RowSource/CatalogRowSource.ts#L31)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:31](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Catalog/RowSource/CatalogRowSource.ts#L31)
 
 The Active Query of a catalog whose rows no filter or sort has been applied to.
 
@@ -1141,7 +1141,7 @@ The Active Query of a catalog whose rows no filter or sort has been applied to.
 const PREVIEW_PV_FILEID: -2 = -2;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/AppStore/AppStore.ts#L119)
+Defined in: [src/stores/AppStore/AppStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/AppStore/AppStore.ts#L119)
 
 ***
 
@@ -1151,7 +1151,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:119](https://github.com/CARTAvis/ca
 const PV_DEFAULT_WIDTH: 3 = 3;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L22)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L22)
 
 How many pixels wide a PV cut is averaged over, when no width is given.
 
@@ -1163,7 +1163,7 @@ How many pixels wide a PV cut is averaged over, when no width is given.
 const SESSION_PREFERENCE_KEYS: PreferenceKeys[];
 ```
 
-Defined in: [src/stores/PreferenceStore/SessionPreferences.ts:152](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/PreferenceStore/SessionPreferences.ts#L152)
+Defined in: [src/stores/PreferenceStore/SessionPreferences.ts:152](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/SessionPreferences.ts#L152)
 
 The keys of [SESSION_PREFERENCES](#session_preferences).
 
@@ -1175,7 +1175,7 @@ The keys of [SESSION_PREFERENCES](#session_preferences).
 const SESSION_PREFERENCES: Partial<Record<PreferenceKeys, SessionPreference>>;
 ```
 
-Defined in: [src/stores/PreferenceStore/SessionPreferences.ts:51](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/PreferenceStore/SessionPreferences.ts#L51)
+Defined in: [src/stores/PreferenceStore/SessionPreferences.ts:51](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/SessionPreferences.ts#L51)
 
 The preferences that change what the user makes next, such as the style of a new region or the
 render settings of a new image. A workspace saves the values in effect, and a restore applies
@@ -1191,7 +1191,7 @@ of the file browser.
 const SIZE_POINT_INDEX: 1 = 1;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/Region/RegionStore.ts#L41)
+Defined in: [src/stores/Frame/Region/RegionStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/Region/RegionStore.ts#L41)
 
 ***
 
@@ -1201,7 +1201,7 @@ Defined in: [src/stores/Frame/Region/RegionStore.ts:41](https://github.com/CARTA
 const WCS_PRECISION: 10 = 10;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:180](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/FrameStore.ts#L180)
+Defined in: [src/stores/Frame/FrameStore.ts:180](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/FrameStore.ts#L180)
 
 ## Functions
 
@@ -1211,7 +1211,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:180](https://github.com/CARTAvis/car
 function countSourceChanges(changes): number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:217](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/AppStore/AppStore.ts#L217)
+Defined in: [src/stores/AppStore/AppStore.ts:217](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/AppStore/AppStore.ts#L217)
 
 #### Parameters
 
@@ -1231,7 +1231,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:217](https://github.com/CARTAvis/ca
 function getProfilesPlotName(profiles): object;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L40)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L40)
 
 #### Parameters
 
@@ -1263,7 +1263,7 @@ plot: string;
 function getWorkspaceAnnotationStyles(regionType, annotationStyles): any;
 ```
 
-Defined in: [src/stores/Frame/AnnotationStore.ts:210](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/AnnotationStore.ts#L210)
+Defined in: [src/stores/Frame/AnnotationStore.ts:210](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/AnnotationStore.ts#L210)
 
 Returns the annotation styles of a region from a workspace, ready to restore. For a compass, leaves out the label offsets.
 The label offsets that a workspace saves for a compass are not offsets from the default places. CARTA did not use them
@@ -1291,7 +1291,7 @@ when it opened a workspace. Leaving them out puts the labels at their default pl
 function isLineInOnePixel(region): boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:67](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L67)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:67](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L67)
 
 Returns whether the first two control points of a line region round to the same pixel.
 
@@ -1315,7 +1315,7 @@ Returns whether the first two control points of a line region round to the same 
 function isLineOnImage(region, frame): boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L35)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:35](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L35)
 
 Returns whether a line region crosses the image. Only the first two control points are used, so
 a polyline is checked by its first segment.
@@ -1349,7 +1349,7 @@ when both ends are not beyond the same edge of the image.
 function isRegionShape(value): value is WorkspaceRegionShape;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:350](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L350)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:350](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L350)
 
 Returns whether a value is a region shape as a workspace saves it, with finite numbers.
 
@@ -1371,7 +1371,7 @@ Returns whether a value is a region shape as a workspace saves it, with finite n
 function isSameRegionShape(region, shape): boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:369](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L369)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:369](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L369)
 
 Returns whether a region has this shape.
 
@@ -1398,7 +1398,7 @@ Returns whether a region has this shape.
 function isSavedActivePvPreview(frame, ids): boolean;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L16)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L16)
 
 Returns whether a frame is the PV preview in front, and the workspace makes the preview again.
 The restore then puts the preview in front again.
@@ -1430,7 +1430,7 @@ function momentMessageOf(
 ): any;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:168](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L168)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:168](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L168)
 
 Returns the backend request that makes moment images of `source` over the region `regionId`.
 Returns nothing when the settings are not valid, for example when they name an unknown moment.
@@ -1467,7 +1467,7 @@ whether the new images keep the moment images made before them.
 function momentProblemOf(source, moments): string | undefined;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:82](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L82)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:82](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L82)
 
 Returns why moment images of `source` cannot be made, or nothing when they can. The GUI, the
 scripting API and the workspace restore use the same rules.
@@ -1498,7 +1498,7 @@ function pointsInImage(
 ): Point2D[] | undefined;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:100](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L100)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:100](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L100)
 
 Returns the points of a region of `owner` in the pixels of `source`. A region of a matched image
 belongs to its spatial reference, so the points are in the pixels of that image. Each point is
@@ -1538,7 +1538,7 @@ function pvMessageOf(
 ): any;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:201](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L201)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:201](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L201)
 
 Returns the backend request that makes a PV image of `source` along the line or polyline region
 `regionId`. Returns nothing when the settings are not valid.
@@ -1581,7 +1581,7 @@ function pvProblemOf(
 ): string | undefined;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:131](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L131)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:131](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L131)
 
 Returns why a PV image of `source` along the region `regionId` cannot be made, or nothing when it
 can. The GUI, the scripting API and the workspace restore use the same rules.
@@ -1639,7 +1639,7 @@ function regionShapeOf(frame, regionId):
   | undefined;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:344](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L344)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:344](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L344)
 
 #### Parameters
 
@@ -1666,7 +1666,7 @@ function requestPlaneOf(frame, plane?):
   | undefined;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:337](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L337)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:337](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L337)
 
 Returns the plane that images made by a request record: the given plane, none for null, or the
 plane that the source shows now when it is left out.
@@ -1695,7 +1695,7 @@ plane that the source shows now when it is left out.
 function restoreWorkspaceZoom(frame, workspaceZoom): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:126](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/AppStore/AppStore.ts#L126)
+Defined in: [src/stores/AppStore/AppStore.ts:126](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/AppStore/AppStore.ts#L126)
 
 #### Parameters
 
@@ -1719,7 +1719,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:126](https://github.com/CARTAvis/ca
 function scaleFrameZoom(frame, imageRatioScale): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/AppStore/AppStore.ts#L145)
+Defined in: [src/stores/AppStore/AppStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/AppStore/AppStore.ts#L145)
 
 #### Parameters
 
@@ -1743,7 +1743,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:145](https://github.com/CARTAvis/ca
 function scaleZoomForImageRatio(frame, imageRatioScale): Point2D;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/AppStore/AppStore.ts#L121)
+Defined in: [src/stores/AppStore/AppStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/AppStore/AppStore.ts#L121)
 
 #### Parameters
 
@@ -1771,7 +1771,7 @@ function showSourceWriteToast(
 ): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:226](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/AppStore/AppStore.ts#L226)
+Defined in: [src/stores/AppStore/AppStore.ts:226](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/AppStore/AppStore.ts#L226)
 
 Tells the user how writing new locations to a workspace ended.
 
@@ -1808,7 +1808,7 @@ function waitForRegionData<T>(
 ): RegionDataWait<T>;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:251](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationRequests.ts#L251)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:251](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationRequests.ts#L251)
 
 Makes the backend keep the data of a region of an image, and waits until it does.
 

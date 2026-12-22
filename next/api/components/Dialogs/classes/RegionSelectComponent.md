@@ -2,7 +2,7 @@
 
 # Class: RegionSelectComponent
 
-Defined in: [src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx#L14)
+Defined in: [src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx#L14)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectCompone
 new RegionSelectComponent(props): RegionSelectComponent;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx#L47)
+Defined in: [src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx#L47)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectCompone
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx#L153)
+Defined in: [src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/RegionSelect/RegionSelectComponent.tsx#L153)
 
 #### Returns
 

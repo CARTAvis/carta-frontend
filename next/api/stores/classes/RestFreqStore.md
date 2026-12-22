@@ -2,7 +2,7 @@
 
 # Class: RestFreqStore
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L6)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L6)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:6](https://github.c
 new RestFreqStore(headerRestFreq): RestFreqStore;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L30)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L30)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:30](https://github.
 customRestFreq: Freq;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L8)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L8)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:8](https://github.c
 readonly headerRestFreq: Freq;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L7)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L7)
 
 ## Accessors
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:7](https://github.c
 get defaultInfo(): string | undefined;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L26)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L26)
 
 ##### Returns
 
@@ -70,7 +70,7 @@ Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:26](https://github.
 get isInvalidInput(): boolean;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L18)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L18)
 
 Whether the rest frequency is not a positive number.
 
@@ -88,7 +88,7 @@ Whether the rest frequency is not a positive number.
 get isResetDisabled(): boolean;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L22)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L22)
 
 ##### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:22](https://github.
 get restFreqInHz(): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L10)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L10)
 
 ##### Returns
 
@@ -118,7 +118,7 @@ Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:10](https://github.
 restoreDefaults(): void;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L56)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L56)
 
 Reset the rest frequency to the value and unit of the header.
 
@@ -134,7 +134,7 @@ Reset the rest frequency to the value and unit of the header.
 setCustomUnit(val): void;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L49)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L49)
 
 Set the unit of the rest frequency. Customize the rest frequency value using [setCustomVal](#setcustomval).
 
@@ -158,7 +158,7 @@ Unit of rest frequency in [FrequencyUnit](https://cartavis.org/carta-frontend/ne
 setCustomVal(val): void;
 ```
 
-Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L41)
+Defined in: [src/stores/Frame/RestFreqStore/RestFreqStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RestFreqStore/RestFreqStore.ts#L41)
 
 Customize the rest frequency value. Set unit using [setCustomUnit](#setcustomunit).
 

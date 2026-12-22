@@ -2,7 +2,7 @@
 
 # Enumeration: WorkspaceIssueOutcome
 
-Defined in: [src/enums/workspace.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L8)
+Defined in: [src/enums/workspace.ts:8](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/workspace.ts#L8)
 
 Why a restore left an item out of the session.
 
@@ -14,7 +14,7 @@ Why a restore left an item out of the session.
 Failed: "failed";
 ```
 
-Defined in: [src/enums/workspace.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L9)
+Defined in: [src/enums/workspace.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/workspace.ts#L9)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/enums/workspace.ts:9](https://github.com/CARTAvis/carta-fronten
 Skipped: "skipped";
 ```
 
-Defined in: [src/enums/workspace.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L10)
+Defined in: [src/enums/workspace.ts:10](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/workspace.ts#L10)

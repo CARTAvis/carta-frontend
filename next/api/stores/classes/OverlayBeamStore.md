@@ -2,7 +2,7 @@
 
 # Class: OverlayBeamStore
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L6)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L6)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:6](https://gi
 new OverlayBeamStore(): OverlayBeamStore;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L15)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L15)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:15](https://g
 channelMapMode: BeamOverlayMode = BeamOverlayMode.BottomLeft;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L13)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L13)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:13](https://g
 color: string;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L8)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L8)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:8](https://gi
 isVisible: boolean;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L7)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L7)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:7](https://gi
 shiftX: number = 0;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L11)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L11)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:11](https://g
 shiftY: number = 0;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L12)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L12)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:12](https://g
 type: BeamType;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L9)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L9)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:9](https://gi
 width: number;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L10)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L10)
 
 ## Methods
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:10](https://g
 setChannelMapMode(mode): void;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L49)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L49)
 
 Sets the beam placement used in channel map mode.
 
@@ -118,7 +118,7 @@ Sets the beam placement used in channel map mode.
 setColor(color): void;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L28)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L28)
 
 #### Parameters
 
@@ -138,7 +138,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:28](https://g
 setShiftX(shift): void;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L40)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L40)
 
 #### Parameters
 
@@ -158,7 +158,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:40](https://g
 setShiftY(shift): void;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L44)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L44)
 
 #### Parameters
 
@@ -178,7 +178,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:44](https://g
 setType(type): void;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L32)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L32)
 
 #### Parameters
 
@@ -198,7 +198,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:32](https://g
 setVisible(isVisible): void;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L24)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L24)
 
 #### Parameters
 
@@ -218,7 +218,7 @@ Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:24](https://g
 setWidth(width): void;
 ```
 
-Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L36)
+Defined in: [src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/OverlayBeamStore/OverlayBeamStore.ts#L36)
 
 #### Parameters
 

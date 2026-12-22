@@ -2,7 +2,7 @@
 
 # Class: SnippetStore
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L10)
+Defined in: [src/stores/Snippet/SnippetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L10)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:10](https://github.com/CARTAvis/
 activeSnippet: Snippet;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L23)
+Defined in: [src/stores/Snippet/SnippetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L23)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:23](https://github.com/CARTAvis/
 activeSnippetName: string | undefined = "";
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L29)
+Defined in: [src/stores/Snippet/SnippetStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L29)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:29](https://github.com/CARTAvis/
 isExecuting: boolean = false;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L30)
+Defined in: [src/stores/Snippet/SnippetStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L30)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:30](https://github.com/CARTAvis/
 snippets: Map<string, Snippet>;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L22)
+Defined in: [src/stores/Snippet/SnippetStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L22)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:22](https://github.com/CARTAvis/
 readonly static TOASTER_TIMEOUT: 1500 = 1500;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L20)
+Defined in: [src/stores/Snippet/SnippetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L20)
 
 ## Accessors
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:20](https://github.com/CARTAvis/
 get isInputValid(): boolean;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L87)
+Defined in: [src/stores/Snippet/SnippetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L87)
 
 ##### Returns
 
@@ -80,7 +80,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:87](https://github.com/CARTAvis/
 get numSavedSnippets(): number;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L83)
+Defined in: [src/stores/Snippet/SnippetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L83)
 
 ##### Returns
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:83](https://github.com/CARTAvis/
 get static Instance(): SnippetStore;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L13)
+Defined in: [src/stores/Snippet/SnippetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L13)
 
 ##### Returns
 
@@ -110,7 +110,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:13](https://github.com/CARTAvis/
 clearActiveSnippet(): void;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L122)
+Defined in: [src/stores/Snippet/SnippetStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L122)
 
 #### Returns
 
@@ -124,7 +124,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:122](https://github.com/CARTAvis
 deleteSnippet(name, isSilent?): Generator<Promise<any>, boolean, unknown>;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:168](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L168)
+Defined in: [src/stores/Snippet/SnippetStore.ts:168](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L168)
 
 #### Parameters
 
@@ -148,7 +148,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:168](https://github.com/CARTAvis
 executeCurrentSnippet(): Generator<any, boolean, unknown>;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:193](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L193)
+Defined in: [src/stores/Snippet/SnippetStore.ts:193](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L193)
 
 #### Returns
 
@@ -164,7 +164,7 @@ fetchSnippets(): Generator<Promise<
 | undefined>, void, unknown>;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L65)
+Defined in: [src/stores/Snippet/SnippetStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L65)
 
 #### Returns
 
@@ -184,7 +184,7 @@ saveSnippet(
 ): Generator<Promise<any>, boolean, unknown>;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L139)
+Defined in: [src/stores/Snippet/SnippetStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L139)
 
 #### Parameters
 
@@ -212,7 +212,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:139](https://github.com/CARTAvis
 setActiveSnippet(snippet, name): void;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L107)
+Defined in: [src/stores/Snippet/SnippetStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L107)
 
 #### Parameters
 
@@ -236,7 +236,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:107](https://github.com/CARTAvis
 setDefaultSnippets(): void;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L42)
+Defined in: [src/stores/Snippet/SnippetStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L42)
 
 #### Returns
 
@@ -250,7 +250,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:42](https://github.com/CARTAvis/
 setSnippetString(val): void;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L132)
+Defined in: [src/stores/Snippet/SnippetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L132)
 
 #### Parameters
 
@@ -270,7 +270,7 @@ Defined in: [src/stores/Snippet/SnippetStore.ts:132](https://github.com/CARTAvis
 snippetExists(name): boolean;
 ```
 
-Defined in: [src/stores/Snippet/SnippetStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Snippet/SnippetStore.ts#L38)
+Defined in: [src/stores/Snippet/SnippetStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Snippet/SnippetStore.ts#L38)
 
 #### Parameters
 

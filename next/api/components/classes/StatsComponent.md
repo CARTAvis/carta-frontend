@@ -2,7 +2,7 @@
 
 # Class: StatsComponent
 
-Defined in: [src/components/Stats/StatsComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L26)
+Defined in: [src/components/Stats/StatsComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L26)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:26](https://github.com/CART
 new StatsComponent(props): StatsComponent;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:106](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L106)
+Defined in: [src/components/Stats/StatsComponent.tsx:106](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L106)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:106](https://github.com/CAR
 height: number = 325;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L46)
+Defined in: [src/components/Stats/StatsComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L46)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:46](https://github.com/CART
 isMouseEntered: boolean = false;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L47)
+Defined in: [src/components/Stats/StatsComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L47)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:47](https://github.com/CART
 width: number = 490;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L45)
+Defined in: [src/components/Stats/StatsComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L45)
 
 ## Accessors
 
@@ -72,7 +72,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:45](https://github.com/CART
 get statsData(): any;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:53](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L53)
+Defined in: [src/components/Stats/StatsComponent.tsx:53](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L53)
 
 ##### Returns
 
@@ -88,7 +88,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:53](https://github.com/CART
 get widgetStore(): StatsWidgetStore;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:49](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L49)
+Defined in: [src/components/Stats/StatsComponent.tsx:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L49)
 
 ##### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:49](https://github.com/CART
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L31)
+Defined in: [src/components/Stats/StatsComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L31)
 
 ##### Returns
 
@@ -118,7 +118,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:31](https://github.com/CART
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:143](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L143)
+Defined in: [src/components/Stats/StatsComponent.tsx:143](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L143)
 
 #### Returns
 
@@ -132,7 +132,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:143](https://github.com/CAR
 exportData(): void;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:259](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L259)
+Defined in: [src/components/Stats/StatsComponent.tsx:259](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L259)
 
 #### Returns
 
@@ -146,7 +146,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:259](https://github.com/CAR
 hideMouseEnterWidget(): void;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:80](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L80)
+Defined in: [src/components/Stats/StatsComponent.tsx:80](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L80)
 
 #### Returns
 
@@ -160,7 +160,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:80](https://github.com/CART
 onMouseEnter(): void;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L153)
+Defined in: [src/components/Stats/StatsComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L153)
 
 #### Returns
 
@@ -174,7 +174,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:153](https://github.com/CAR
 onMouseLeave(): void;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:157](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L157)
+Defined in: [src/components/Stats/StatsComponent.tsx:157](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L157)
 
 #### Returns
 
@@ -188,7 +188,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:157](https://github.com/CAR
 render(): any;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:290](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L290)
+Defined in: [src/components/Stats/StatsComponent.tsx:290](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L290)
 
 #### Returns
 
@@ -202,7 +202,7 @@ Defined in: [src/components/Stats/StatsComponent.tsx:290](https://github.com/CAR
 showMouseEnterWidget(): void;
 ```
 
-Defined in: [src/components/Stats/StatsComponent.tsx:76](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Stats/StatsComponent.tsx#L76)
+Defined in: [src/components/Stats/StatsComponent.tsx:76](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Stats/StatsComponent.tsx#L76)
 
 #### Returns
 

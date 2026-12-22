@@ -2,7 +2,7 @@
 
 # Class: SpectralLineQueryComponent
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L20)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L20)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:20]
 new SpectralLineQueryComponent(props): SpectralLineQueryComponent;
 ```
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L43)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L43)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:43]
 height: number = 600;
 ```
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L22)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L22)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:22]
 width: number = 750;
 ```
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L21)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L21)
 
 ## Accessors
 
@@ -62,7 +62,7 @@ Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:21]
 get widgetStore(): SpectralLineQueryWidgetStore;
 ```
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L60)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L60)
 
 ##### Returns
 
@@ -78,7 +78,7 @@ Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:60]
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L29)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L29)
 
 ##### Returns
 
@@ -92,7 +92,7 @@ Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:29]
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L55)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L55)
 
 #### Returns
 
@@ -106,7 +106,7 @@ Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:55]
 onResize(width, height): void;
 ```
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:64](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L64)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:64](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L64)
 
 #### Parameters
 
@@ -130,7 +130,7 @@ Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:64]
 render(): any;
 ```
 
-Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:255](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L255)
+Defined in: [src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:255](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx#L255)
 
 #### Returns
 

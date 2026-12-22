@@ -2,7 +2,7 @@
 
 # Class: LayerListComponent
 
-Defined in: [src/components/LayerList/LayerListComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/LayerList/LayerListComponent.tsx#L18)
+Defined in: [src/components/LayerList/LayerListComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/LayerList/LayerListComponent.tsx#L18)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/LayerList/LayerListComponent.tsx:18](https://github.
 new LayerListComponent(props): LayerListComponent;
 ```
 
-Defined in: [src/components/LayerList/LayerListComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/LayerList/LayerListComponent.tsx#L40)
+Defined in: [src/components/LayerList/LayerListComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/LayerList/LayerListComponent.tsx#L40)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/LayerList/LayerListComponent.tsx:40](https://github.
 height: number = 180;
 ```
 
-Defined in: [src/components/LayerList/LayerListComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/LayerList/LayerListComponent.tsx#L34)
+Defined in: [src/components/LayerList/LayerListComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/LayerList/LayerListComponent.tsx#L34)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/LayerList/LayerListComponent.tsx:34](https://github.
 width: number = 650;
 ```
 
-Defined in: [src/components/LayerList/LayerListComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/LayerList/LayerListComponent.tsx#L33)
+Defined in: [src/components/LayerList/LayerListComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/LayerList/LayerListComponent.tsx#L33)
 
 ## Accessors
 
@@ -62,7 +62,7 @@ Defined in: [src/components/LayerList/LayerListComponent.tsx:33](https://github.
 get columnWidths(): number[];
 ```
 
-Defined in: [src/components/LayerList/LayerListComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/LayerList/LayerListComponent.tsx#L36)
+Defined in: [src/components/LayerList/LayerListComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/LayerList/LayerListComponent.tsx#L36)
 
 The widths are kept in the widget store, so that a workspace keeps them.
 
@@ -80,7 +80,7 @@ The widths are kept in the widget store, so that a workspace keeps them.
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/LayerList/LayerListComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/LayerList/LayerListComponent.tsx#L19)
+Defined in: [src/components/LayerList/LayerListComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/LayerList/LayerListComponent.tsx#L19)
 
 ##### Returns
 
@@ -94,7 +94,7 @@ Defined in: [src/components/LayerList/LayerListComponent.tsx:19](https://github.
 render(): any;
 ```
 
-Defined in: [src/components/LayerList/LayerListComponent.tsx:479](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/LayerList/LayerListComponent.tsx#L479)
+Defined in: [src/components/LayerList/LayerListComponent.tsx:479](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/LayerList/LayerListComponent.tsx#L479)
 
 #### Returns
 

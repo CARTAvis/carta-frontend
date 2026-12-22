@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceColorBlending
 
-Defined in: [src/models/Workspace.ts:286](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L286)
+Defined in: [src/models/Workspace.ts:286](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L286)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:286](https://github.com/CARTAvis/carta-fron
 alpha: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:291](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L291)
+Defined in: [src/models/Workspace.ts:291](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L291)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Workspace.ts:291](https://github.com/CARTAvis/carta-fron
 contourVisible?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:294](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L294)
+Defined in: [src/models/Workspace.ts:294](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L294)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/Workspace.ts:294](https://github.com/CARTAvis/carta-fron
 imageListIndex: number;
 ```
 
-Defined in: [src/models/Workspace.ts:289](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L289)
+Defined in: [src/models/Workspace.ts:289](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L289)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/models/Workspace.ts:289](https://github.com/CARTAvis/carta-fron
 name?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:288](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L288)
+Defined in: [src/models/Workspace.ts:288](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L288)
 
 The name of the color-blended image in the Image List.
 
@@ -54,7 +54,7 @@ The name of the color-blended image in the Image List.
 rasterVisible?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:293](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L293)
+Defined in: [src/models/Workspace.ts:293](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L293)
 
 Whether the blended raster image, the contours and the vector overlays are shown. Left out when they are shown.
 
@@ -66,7 +66,7 @@ Whether the blended raster image, the contours and the vector overlays are shown
 selectedFrameId: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:290](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L290)
+Defined in: [src/models/Workspace.ts:290](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L290)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/models/Workspace.ts:290](https://github.com/CARTAvis/carta-fron
 titleCustomText?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:297](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L297)
+Defined in: [src/models/Workspace.ts:297](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L297)
 
 The custom title of the color-blended image. Left out when it is the default title.
 
@@ -88,4 +88,4 @@ The custom title of the color-blended image. Left out when it is the default tit
 vectorOverlayVisible?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:295](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L295)
+Defined in: [src/models/Workspace.ts:295](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L295)

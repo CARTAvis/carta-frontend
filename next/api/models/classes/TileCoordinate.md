@@ -2,7 +2,7 @@
 
 # Class: TileCoordinate
 
-Defined in: [src/models/Tile/TileCoordinate.ts:1](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L1)
+Defined in: [src/models/Tile/TileCoordinate.ts:1](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L1)
 
 ## Constructors
 
@@ -16,7 +16,7 @@ new TileCoordinate(
 ): TileCoordinate;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L9)
+Defined in: [src/models/Tile/TileCoordinate.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L9)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:9](https://github.com/CARTAvis/ca
 layer: number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L5)
+Defined in: [src/models/Tile/TileCoordinate.ts:5](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L5)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:5](https://github.com/CARTAvis/ca
 x: number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L6)
+Defined in: [src/models/Tile/TileCoordinate.ts:6](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L6)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:6](https://github.com/CARTAvis/ca
 y: number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L7)
+Defined in: [src/models/Tile/TileCoordinate.ts:7](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L7)
 
 ## Methods
 
@@ -74,7 +74,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:7](https://github.com/CARTAvis/ca
 encode(): number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L15)
+Defined in: [src/models/Tile/TileCoordinate.ts:15](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L15)
 
 #### Returns
 
@@ -92,7 +92,7 @@ static addFileIdAndChannel(
 ): bigint;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L26)
+Defined in: [src/models/Tile/TileCoordinate.ts:26](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L26)
 
 #### Parameters
 
@@ -120,7 +120,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:26](https://github.com/CARTAvis/c
 static decode(encodedCoordinate): TileCoordinate;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:50](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L50)
+Defined in: [src/models/Tile/TileCoordinate.ts:50](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L50)
 
 #### Parameters
 
@@ -144,7 +144,7 @@ static encode(
 ): number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L38)
+Defined in: [src/models/Tile/TileCoordinate.ts:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L38)
 
 #### Parameters
 
@@ -172,7 +172,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:38](https://github.com/CARTAvis/c
 static encodeCoordinate(coordinate): number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:19](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L19)
+Defined in: [src/models/Tile/TileCoordinate.ts:19](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L19)
 
 #### Parameters
 
@@ -202,7 +202,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:19](https://github.com/CARTAvis/c
 static getChannel(encodedCoordinateWithFileIdAndChannel): number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:66](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L66)
+Defined in: [src/models/Tile/TileCoordinate.ts:66](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L66)
 
 #### Parameters
 
@@ -222,7 +222,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:66](https://github.com/CARTAvis/c
 static getFileId(encodedCoordinateWithFileIdAndChannel): number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:62](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L62)
+Defined in: [src/models/Tile/TileCoordinate.ts:62](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L62)
 
 #### Parameters
 
@@ -242,7 +242,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:62](https://github.com/CARTAvis/c
 static getLayer(encodedCoordinate): number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:58](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L58)
+Defined in: [src/models/Tile/TileCoordinate.ts:58](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L58)
 
 #### Parameters
 
@@ -262,7 +262,7 @@ Defined in: [src/models/Tile/TileCoordinate.ts:58](https://github.com/CARTAvis/c
 static removeFileIdAndChannel(encodedCoordinateWithFileIdAndChannel): number;
 ```
 
-Defined in: [src/models/Tile/TileCoordinate.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Tile/TileCoordinate.ts#L30)
+Defined in: [src/models/Tile/TileCoordinate.ts:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Tile/TileCoordinate.ts#L30)
 
 #### Parameters
 

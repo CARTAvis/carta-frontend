@@ -2,7 +2,7 @@
 
 # Class: FileBrowserDialogComponent
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L22)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L22)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:2
 new FileBrowserDialogComponent(props): FileBrowserDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L37)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L37)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:3
 debouncedFilterString: string = "";
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L25)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L25)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:2
 fileFilterString: string = "";
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L24)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L24)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:2
 imageArithmeticString: string = "";
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L27)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L27)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:2
 inputPathString: string = "";
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L28)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L28)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:2
 isEditPathEnabled: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L29)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L29)
 
 ***
 
@@ -90,7 +90,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:2
 isImageArithmeticEnabled: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L26)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L26)
 
 ***
 
@@ -100,7 +100,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:2
 isOverwriteExistingFileAlertVisible: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L23)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L23)
 
 ***
 
@@ -110,7 +110,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:2
 setFilterString: any;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:406](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L406)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:406](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L406)
 
 ## Accessors
 
@@ -122,7 +122,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:4
 get pathItems(): BreadcrumbProps[];
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:1119](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L1119)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:1119](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L1119)
 
 ##### Returns
 
@@ -136,7 +136,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:1
 clearArithmeticString(): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:419](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L419)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:419](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L419)
 
 #### Returns
 
@@ -150,7 +150,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:4
 clearFilterString(): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:414](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L414)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:414](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L414)
 
 #### Returns
 
@@ -164,7 +164,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:4
 handleBreadcrumbClicked(path): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:428](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L428)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:428](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L428)
 
 #### Parameters
 
@@ -184,7 +184,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:4
 handleFilterStringInputChanged(ev): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:397](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L397)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:397](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L397)
 
 #### Parameters
 
@@ -204,7 +204,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:3
 handleFolderClicked(folderName): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:423](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L423)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:423](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L423)
 
 #### Parameters
 
@@ -224,7 +224,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:4
 handleImageArithmeticStringChanged(ev): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:402](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L402)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:402](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L402)
 
 #### Parameters
 
@@ -244,7 +244,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:4
 refreshFileList(): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:905](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L905)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:905](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L905)
 
 #### Returns
 
@@ -258,7 +258,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:9
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:922](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L922)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:922](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L922)
 
 #### Returns
 
@@ -272,7 +272,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:9
 setEnableImageArithmetic(isEnabled): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:891](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L891)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:891](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L891)
 
 #### Parameters
 
@@ -292,7 +292,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:8
 setFilterType(type): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:886](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L886)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:886](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L886)
 
 #### Parameters
 
@@ -312,7 +312,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:8
 setInputPathString(inputPathString): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:1163](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L1163)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:1163](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L1163)
 
 #### Parameters
 
@@ -332,7 +332,7 @@ Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:1
 switchEditPathMode(): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:1173](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L1173)
+Defined in: [src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx:1173](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/FileBrowser/FileBrowserDialogComponent.tsx#L1173)
 
 #### Returns
 

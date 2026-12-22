@@ -2,7 +2,7 @@
 
 # Class: HistogramComponent
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L19)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L19)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:19](https://github.
 new HistogramComponent(props): HistogramComponent;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:98](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L98)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:98](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L98)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:98](https://github.
 onGraphCursorMoved: any;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L153)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L153)
 
 ## Accessors
 
@@ -52,7 +52,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:153](https://github
 get exportHeaders(): string[];
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:92](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L92)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:92](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L92)
 
 ##### Returns
 
@@ -68,7 +68,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:92](https://github.
 get histogramData(): any;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:64](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L64)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:64](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L64)
 
 ##### Returns
 
@@ -84,7 +84,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:64](https://github.
 get isTargetData(): boolean;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L45)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L45)
 
 ##### Returns
 
@@ -102,7 +102,7 @@ get plotData():
   | null;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L69)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L69)
 
 ##### Returns
 
@@ -119,7 +119,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:69](https://github.
 get widgetStore(): HistogramWidgetStore;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L41)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L41)
 
 ##### Returns
 
@@ -135,7 +135,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:41](https://github.
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L24)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L24)
 
 ##### Returns
 
@@ -149,7 +149,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:24](https://github.
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:141](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L141)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:141](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L141)
 
 #### Returns
 
@@ -163,7 +163,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:141](https://github
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:136](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L136)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:136](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L136)
 
 #### Returns
 
@@ -177,7 +177,7 @@ Defined in: [src/components/Histogram/HistogramComponent.tsx:136](https://github
 render(): any;
 ```
 
-Defined in: [src/components/Histogram/HistogramComponent.tsx:214](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Histogram/HistogramComponent.tsx#L214)
+Defined in: [src/components/Histogram/HistogramComponent.tsx:214](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Histogram/HistogramComponent.tsx#L214)
 
 #### Returns
 

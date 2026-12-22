@@ -2,7 +2,7 @@
 
 # Class: ExecutionEntry
 
-Defined in: [src/services/ScriptingService.ts:43](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L43)
+Defined in: [src/services/ScriptingService.ts:43](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L43)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new ExecutionEntry(): ExecutionEntry;
 action: string | null | undefined;
 ```
 
-Defined in: [src/services/ScriptingService.ts:45](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L45)
+Defined in: [src/services/ScriptingService.ts:45](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L45)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/services/ScriptingService.ts:45](https://github.com/CARTAvis/ca
 canUseAppStoreMacro: boolean = false;
 ```
 
-Defined in: [src/services/ScriptingService.ts:52](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L52)
+Defined in: [src/services/ScriptingService.ts:52](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L52)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/services/ScriptingService.ts:52](https://github.com/CARTAvis/ca
 hasResolvedUndefinedMacro: boolean = false;
 ```
 
-Defined in: [src/services/ScriptingService.ts:51](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L51)
+Defined in: [src/services/ScriptingService.ts:51](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L51)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/services/ScriptingService.ts:51](https://github.com/CARTAvis/ca
 isAsync: boolean | null | undefined;
 ```
 
-Defined in: [src/services/ScriptingService.ts:50](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L50)
+Defined in: [src/services/ScriptingService.ts:50](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L50)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/services/ScriptingService.ts:50](https://github.com/CARTAvis/ca
 isValid: boolean;
 ```
 
-Defined in: [src/services/ScriptingService.ts:47](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L47)
+Defined in: [src/services/ScriptingService.ts:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L47)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/services/ScriptingService.ts:47](https://github.com/CARTAvis/ca
 parameters: any[];
 ```
 
-Defined in: [src/services/ScriptingService.ts:46](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L46)
+Defined in: [src/services/ScriptingService.ts:46](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L46)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/services/ScriptingService.ts:46](https://github.com/CARTAvis/ca
 parseError: string | undefined;
 ```
 
-Defined in: [src/services/ScriptingService.ts:49](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L49)
+Defined in: [src/services/ScriptingService.ts:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L49)
 
 Why the parameters could not be parsed, when the parse can say more than that they are not valid JSON
 
@@ -96,7 +96,7 @@ Why the parameters could not be parsed, when the parse can say more than that th
 target: string | null | undefined;
 ```
 
-Defined in: [src/services/ScriptingService.ts:44](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L44)
+Defined in: [src/services/ScriptingService.ts:44](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L44)
 
 ## Methods
 
@@ -106,7 +106,7 @@ Defined in: [src/services/ScriptingService.ts:44](https://github.com/CARTAvis/ca
 execute(): any;
 ```
 
-Defined in: [src/services/ScriptingService.ts:114](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L114)
+Defined in: [src/services/ScriptingService.ts:114](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L114)
 
 #### Returns
 
@@ -120,7 +120,7 @@ Defined in: [src/services/ScriptingService.ts:114](https://github.com/CARTAvis/c
 static fromScriptingRequest(requestMessage): ExecutionEntry;
 ```
 
-Defined in: [src/services/ScriptingService.ts:74](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L74)
+Defined in: [src/services/ScriptingService.ts:74](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L74)
 
 #### Parameters
 
@@ -140,7 +140,7 @@ Defined in: [src/services/ScriptingService.ts:74](https://github.com/CARTAvis/ca
 static fromString(entryString): ExecutionEntry;
 ```
 
-Defined in: [src/services/ScriptingService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L54)
+Defined in: [src/services/ScriptingService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L54)
 
 #### Parameters
 
@@ -160,7 +160,7 @@ Defined in: [src/services/ScriptingService.ts:54](https://github.com/CARTAvis/ca
 static parseTargetPath(targetString): object[];
 ```
 
-Defined in: [src/services/ScriptingService.ts:133](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/services/ScriptingService.ts#L133)
+Defined in: [src/services/ScriptingService.ts:133](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/ScriptingService.ts#L133)
 
 Splits a target path into property names and index keys, such as `a.b[1][-2]["key"]` into
 `a`, `b`, 1, -2 and "key". An index is a safe integer or a quoted string. A negative index selects a

@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSpectralMoments
 
-Defined in: [src/models/Workspace.ts:1137](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1137)
+Defined in: [src/models/Workspace.ts:1137](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1137)
 
 The moment generator settings of a spectral profiler.
 
@@ -14,7 +14,7 @@ The moment generator settings of a spectral profiler.
 channelRange?: [number, number];
 ```
 
-Defined in: [src/models/Workspace.ts:1142](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1142)
+Defined in: [src/models/Workspace.ts:1142](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1142)
 
 The spectral range, in the units of `channelUnit`. Left out when it is the whole spectral axis.
 
@@ -26,7 +26,7 @@ The spectral range, in the units of `channelUnit`. Left out when it is the whole
 channelUnit?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1143](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1143)
+Defined in: [src/models/Workspace.ts:1143](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1143)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/models/Workspace.ts:1143](https://github.com/CARTAvis/carta-fro
 keep?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1149](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1149)
+Defined in: [src/models/Workspace.ts:1149](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1149)
 
 Whether new moment images keep the moment images made before them. Left out when they replace them.
 
@@ -48,7 +48,7 @@ Whether new moment images keep the moment images made before them. Left out when
 mask: MomentMask;
 ```
 
-Defined in: [src/models/Workspace.ts:1144](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1144)
+Defined in: [src/models/Workspace.ts:1144](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1144)
 
 ***
 
@@ -58,7 +58,7 @@ Defined in: [src/models/Workspace.ts:1144](https://github.com/CARTAvis/carta-fro
 maskRange?: [number, number];
 ```
 
-Defined in: [src/models/Workspace.ts:1146](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1146)
+Defined in: [src/models/Workspace.ts:1146](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1146)
 
 The range of pixel values that the mask uses, in the units of `maskUnit`. Left out when it is the default, 0 to 1.
 
@@ -70,7 +70,7 @@ The range of pixel values that the mask uses, in the units of `maskUnit`. Left o
 maskUnit?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1147](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1147)
+Defined in: [src/models/Workspace.ts:1147](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1147)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [src/models/Workspace.ts:1147](https://github.com/CARTAvis/carta-fro
 moments: Moment[];
 ```
 
-Defined in: [src/models/Workspace.ts:1138](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1138)
+Defined in: [src/models/Workspace.ts:1138](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1138)
 
 ***
 
@@ -90,6 +90,6 @@ Defined in: [src/models/Workspace.ts:1138](https://github.com/CARTAvis/carta-fro
 regionId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1140](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1140)
+Defined in: [src/models/Workspace.ts:1140](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1140)
 
 The region that the moments are made from, by the ID that the region was saved with. -1 is the whole image, and -3 is the active region.

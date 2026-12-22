@@ -2,7 +2,7 @@
 
 # Class: WorkspaceWriteError
 
-Defined in: [src/models/Workspace.ts:75](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L75)
+Defined in: [src/models/Workspace.ts:75](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L75)
 
 A save or a delete of a workspace that the storage refused. The message says why, for the user.
 
@@ -18,7 +18,7 @@ A save or a delete of a workspace that the storage refused. The message says why
 new WorkspaceWriteError(message): WorkspaceWriteError;
 ```
 
-Defined in: [src/models/Workspace.ts:76](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L76)
+Defined in: [src/models/Workspace.ts:76](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L76)
 
 #### Parameters
 

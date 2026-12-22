@@ -2,7 +2,7 @@
 
 # Interface: SpectralRangeSettings
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L16)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L16)
 
 A channel range, given as spectral values.
 
@@ -14,7 +14,7 @@ A channel range, given as spectral values.
 max: number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L18)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L18)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:18](https://g
 min: number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L17)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L17)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:17](https://g
 system?: SpectralSystem;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L28)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L28)
 
 The spectral system of the values. The default is the system that the image shows.
 
@@ -46,7 +46,7 @@ The spectral system of the values. The default is the system that the image show
 type?: SpectralType;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L20)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L20)
 
 The spectral type of the values. The default is the type that the image shows.
 
@@ -58,7 +58,7 @@ The spectral type of the values. The default is the type that the image shows.
 unit?: SpectralUnit;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L26)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L26)
 
 The unit of the values. The default is the unit that the image shows, when `type` is the type
 that the image shows. Otherwise the default is the first unit that the image supports for

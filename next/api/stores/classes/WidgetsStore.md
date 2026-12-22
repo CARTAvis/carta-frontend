@@ -2,7 +2,7 @@
 
 # Class: WidgetsStore
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:153](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L153)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:153](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L153)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:153](https://github.com/CARTAvis
 animatorWidgets: Map<string, AnimatorWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L174)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L174)
 
 ***
 
@@ -27,7 +27,7 @@ readonly CARTAWidgets: Map<WidgetType, {
 }>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L203)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L203)
 
 ***
 
@@ -37,7 +37,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:203](https://github.com/CARTAvis
 catalogPlotWidgets: Map<string, CatalogPlotWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:180](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L180)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:180](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L180)
 
 ***
 
@@ -47,7 +47,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:180](https://github.com/CARTAvis
 catalogWidgets: Map<string, CatalogWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:179](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L179)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:179](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L179)
 
 ***
 
@@ -57,7 +57,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:179](https://github.com/CARTAvis
 channelMapControlWidgets: Map<string, EmptyWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:175](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L175)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:175](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L175)
 
 ***
 
@@ -67,7 +67,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:175](https://github.com/CARTAvis
 cursorInfoWidgets: Map<string, EmptyWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:182](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L182)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:182](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L182)
 
 ***
 
@@ -77,7 +77,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:182](https://github.com/CARTAvis
 floatingSettingsWidgets: Map<string, string>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:177](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L177)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:177](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L177)
 
 ***
 
@@ -87,7 +87,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:177](https://github.com/CARTAvis
 floatingWidgets: WidgetConfig[] = [];
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:164](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L164)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:164](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L164)
 
 ***
 
@@ -97,7 +97,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:164](https://github.com/CARTAvis
 histogramWidgets: Map<string, HistogramWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:170](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L170)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:170](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L170)
 
 ***
 
@@ -107,7 +107,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:170](https://github.com/CARTAvis
 layerListWidgets: Map<string, LayerListWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:171](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L171)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:171](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L171)
 
 ***
 
@@ -117,7 +117,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:171](https://github.com/CARTAvis
 logWidgets: Map<string, EmptyWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L172)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L172)
 
 ***
 
@@ -127,7 +127,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:172](https://github.com/CARTAvis
 pvGeneratorWidgets: Map<string, PvGeneratorWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L183)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L183)
 
 ***
 
@@ -137,7 +137,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:183](https://github.com/CARTAvis
 regionListWidgets: Map<string, EmptyWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:173](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L173)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:173](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L173)
 
 ***
 
@@ -147,7 +147,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:173](https://github.com/CARTAvis
 renderConfigWidgets: Map<string, RenderConfigWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:166](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L166)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:166](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L166)
 
 ***
 
@@ -157,7 +157,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:166](https://github.com/CARTAvis
 spatialProfileWidgets: Map<string, SpatialProfileWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:167](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L167)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:167](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L167)
 
 ***
 
@@ -167,7 +167,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:167](https://github.com/CARTAvis
 spectralLineQueryWidgets: Map<string, SpectralLineQueryWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:181](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L181)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:181](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L181)
 
 ***
 
@@ -177,7 +177,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:181](https://github.com/CARTAvis
 spectralProfileWidgets: Map<string, SpectralProfileWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:168](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L168)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:168](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L168)
 
 ***
 
@@ -187,7 +187,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:168](https://github.com/CARTAvis
 statsWidgets: Map<string, StatsWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:169](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L169)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:169](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L169)
 
 ***
 
@@ -197,7 +197,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:169](https://github.com/CARTAvis
 stokesAnalysisWidgets: Map<string, StokesAnalysisWidgetStore>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L176)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L176)
 
 ## Accessors
 
@@ -209,7 +209,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:176](https://github.com/CARTAvis
 get hasSpectralProfiler(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1803](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1803)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1803](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1803)
 
 ##### Returns
 
@@ -225,7 +225,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1803](https://github.com/CARTAvi
 get imageViewWidgetTitle(): string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1666](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1666)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1666](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1666)
 
 The title of the image view widget, which is the file name of the active image. If the active image is a PV preview, the title is the file name of the first image on the page.
 
@@ -243,7 +243,7 @@ The title of the image view widget, which is the file name of the active image. 
 get isSpectralWidgetStreamingData(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1808](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1808)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1808](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1808)
 
 ##### Returns
 
@@ -259,7 +259,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1808](https://github.com/CARTAvi
 get spectralProfilerList(): string[];
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1799](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1799)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1799](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1799)
 
 ##### Returns
 
@@ -275,7 +275,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1799](https://github.com/CARTAvi
 get static Instance(): WidgetsStore;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:156](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L156)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:156](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L156)
 
 ##### Returns
 
@@ -293,7 +293,7 @@ addCatalogPlotWidget(
 ): string | null;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1961](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1961)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1961](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1961)
 
 #### Parameters
 
@@ -325,7 +325,7 @@ addFloatingSettingsWidget(
 ): string | null;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2046](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2046)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2046](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2046)
 
 #### Parameters
 
@@ -353,7 +353,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:2046](https://github.com/CARTAvi
 addFloatingWidget(widget): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2075](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2075)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2075](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2075)
 
 #### Parameters
 
@@ -378,7 +378,7 @@ addWidget(
 ): string | null;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1742](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1742)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1742](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1742)
 
 Adds a store for a widget whose registration has `createStore`, and applies the settings that a
 layout saved for it. Returns the ID that the layout uses for the widget, or null when no store
@@ -416,7 +416,7 @@ the kind of layout that saved the settings.
 attachDockedPvPreviews(modelJson): string[];
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2125](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2125)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2125](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2125)
 
 Shows each docked PV Preview Viewer of the layout copy of a workspace in its PV generator again.
 Call this after the widgets are made, and before the layout is made from `modelJson`. The
@@ -445,7 +445,7 @@ the IDs of the viewers whose PV generator was not restored. Delete them from the
 catalogWidgetStore(componentId): CatalogWidgetStore | undefined;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1929](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1929)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1929](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1929)
 
 The widget-scoped state one catalog overlay component holds, if it has been given any.
 
@@ -467,7 +467,7 @@ The widget-scoped state one catalog overlay component holds, if it has been give
 changeWidgetId(id, newId): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1727](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1727)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1727](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1727)
 
 #### Parameters
 
@@ -491,7 +491,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1727](https://github.com/CARTAvi
 clearDockedWidgets(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:829](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L829)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:829](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L829)
 
 #### Returns
 
@@ -505,7 +505,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:829](https://github.com/CARTAvis
 clearPopoutPositions(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:836](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L836)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:836](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L836)
 
 #### Returns
 
@@ -519,7 +519,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:836](https://github.com/CARTAvis
 closePvPreviewViewer(generatorId): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2167](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2167)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2167](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2167)
 
 Closes the PV Preview Viewer of the PV generator with this layout ID, docked or floating.
 
@@ -541,7 +541,7 @@ Closes the PV Preview Viewer of the PV generator with this layout ID, docked or 
 createFloatingAnimatorWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1788](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1788)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1788](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1788)
 
 #### Returns
 
@@ -555,7 +555,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1788](https://github.com/CARTAvi
 createFloatingCatalogPlotWidget(props): object;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1947](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1947)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1947](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1947)
 
 #### Parameters
 
@@ -587,7 +587,7 @@ widgetStoreId: string | null;
 createFloatingCatalogWidget(catalogFileId): string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1884](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1884)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1884](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1884)
 
 #### Parameters
 
@@ -607,7 +607,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1884](https://github.com/CARTAvi
 createFloatingChannelMapControlWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1789](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1789)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1789](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1789)
 
 #### Returns
 
@@ -621,7 +621,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1789](https://github.com/CARTAvi
 createFloatingCursorInfoWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1792](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1792)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1792](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1792)
 
 #### Returns
 
@@ -635,7 +635,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1792](https://github.com/CARTAvi
 createFloatingHistogramWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1785](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1785)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1785](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1785)
 
 #### Returns
 
@@ -649,7 +649,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1785](https://github.com/CARTAvi
 createFloatingLayerListWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1791](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1791)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1791](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1791)
 
 #### Returns
 
@@ -663,7 +663,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1791](https://github.com/CARTAvi
 createFloatingLogWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1787](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1787)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1787](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1787)
 
 #### Returns
 
@@ -677,7 +677,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1787](https://github.com/CARTAvi
 createFloatingPvGeneratorWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1793](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1793)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1793](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1793)
 
 #### Returns
 
@@ -691,7 +691,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1793](https://github.com/CARTAvi
 createFloatingRegionListWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1790](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1790)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1790](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1790)
 
 #### Returns
 
@@ -705,7 +705,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1790](https://github.com/CARTAvi
 createFloatingRenderWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1786](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1786)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1786](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1786)
 
 #### Returns
 
@@ -723,7 +723,7 @@ createFloatingSettingsWidget(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1983](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1983)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1983](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1983)
 
 #### Parameters
 
@@ -751,7 +751,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1983](https://github.com/CARTAvi
 createFloatingSpatialProfilerWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1780](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1780)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1780](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1780)
 
 #### Returns
 
@@ -765,7 +765,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1780](https://github.com/CARTAvi
 createFloatingSpectralLineQueryWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1783](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1783)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1783](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1783)
 
 #### Returns
 
@@ -779,7 +779,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1783](https://github.com/CARTAvi
 createFloatingSpectralProfilerWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1781](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1781)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1781](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1781)
 
 #### Returns
 
@@ -793,7 +793,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1781](https://github.com/CARTAvi
 createFloatingStatsWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1784](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1784)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1784](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1784)
 
 #### Returns
 
@@ -807,7 +807,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1784](https://github.com/CARTAvi
 createFloatingStokesWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1782](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1782)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1782](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1782)
 
 #### Returns
 
@@ -821,7 +821,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1782](https://github.com/CARTAvi
 createFloatingWidget(savedConfig, persistence): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:901](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L901)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:901](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L901)
 
 Adds a floating widget that a layout saved.
 
@@ -850,7 +850,7 @@ the default offset, and adds it without a stacking order.
 createFloatingWidgetOfType(widgetType): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1770](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1770)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1770](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1770)
 
 #### Parameters
 
@@ -870,7 +870,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1770](https://github.com/CARTAvi
 deleteCatalogWidget(componentId): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1923](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1923)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1923](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1923)
 
 Drop a catalog widget's state.
 
@@ -892,7 +892,7 @@ Drop a catalog widget's state.
 getCatalogWidgetStore(componentId, selectedCatalogId?): CatalogWidgetStore;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1934](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1934)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1934](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1934)
 
 Get or create the widget-scoped state for one catalog overlay component.
 
@@ -920,7 +920,7 @@ getSpectralWidgetStoreByID(id):
   | undefined;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1816](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1816)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1816](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1816)
 
 #### Parameters
 
@@ -941,7 +941,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1816](https://github.com/CARTAvi
 handleToolbarWidgetDragStart(e, widgetConfig): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2193](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2193)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2193](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2193)
 
 #### Parameters
 
@@ -969,7 +969,7 @@ initWidgets(
 ): string[];
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:947](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L947)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:947](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L947)
 
 Adds the stores of the widgets that a layout creates.
 
@@ -1004,7 +1004,7 @@ what could not be applied as the layout saved it.
 layoutIdOf(widgetType, workspaceId): string | undefined;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2036](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2036)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2036](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2036)
 
 Returns the ID that the layout uses for the widget that a workspace saved as `workspaceId`.
 Returns undefined when no such widget is open.
@@ -1031,7 +1031,7 @@ Returns undefined when no such widget is open.
 nameRestoredWidgetTabs(plotWidgets): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:541](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L541)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:541](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L541)
 
 Keeps the tab of each restored profile, analysis and statistics widget named after the image
 and region that it shows, until the widget is removed. A tab that is not shown is not mounted,
@@ -1056,7 +1056,7 @@ so its widget cannot name it. The widget, once mounted, sets the same title.
 onAction(action): any;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1179](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1179)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1179](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1179)
 
 #### Parameters
 
@@ -1076,7 +1076,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1179](https://github.com/CARTAvi
 onChannelMapButtonClick(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1634](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1634)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1634](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1634)
 
 #### Returns
 
@@ -1090,7 +1090,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1634](https://github.com/CARTAvi
 onCogPinedClick(node): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1486](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1486)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1486](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1486)
 
 #### Parameters
 
@@ -1110,7 +1110,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1486](https://github.com/CARTAvi
 onHelpPinedClick(ev, node): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1591](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1591)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1591](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1591)
 
 #### Parameters
 
@@ -1134,7 +1134,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1591](https://github.com/CARTAvi
 onImagePanelButtonClick(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1624](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1624)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1624](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1624)
 
 #### Returns
 
@@ -1148,7 +1148,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1624](https://github.com/CARTAvi
 onNextPageClick(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1646](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1646)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1646](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1646)
 
 #### Returns
 
@@ -1162,7 +1162,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1646](https://github.com/CARTAvi
 onPreviousPageClick(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1655](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1655)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1655](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1655)
 
 #### Returns
 
@@ -1176,7 +1176,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1655](https://github.com/CARTAvi
 onRenderTab(node, renderValues): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1052](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1052)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1052](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1052)
 
 #### Parameters
 
@@ -1200,7 +1200,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1052](https://github.com/CARTAvi
 onRenderTabSet(tabSetNode, renderValues): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1058](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1058)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1058](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1058)
 
 #### Parameters
 
@@ -1224,7 +1224,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1058](https://github.com/CARTAvi
 openPvPreviewViewer(generatorId, generator): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2155](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2155)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2155](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2155)
 
 Opens the PV Preview Viewer of the PV generator with this layout ID, and fits a new preview to
 the viewer. A viewer that is open already, such as a docked viewer that a workspace restored,
@@ -1252,7 +1252,7 @@ keeps its size. A new floating viewer starts at the default size.
 popoutFloatingWidget(widgetConfig): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1554](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1554)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1554](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1554)
 
 #### Parameters
 
@@ -1272,7 +1272,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1554](https://github.com/CARTAvi
 reloadFloatingCatalogWidget(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1908](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1908)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1908](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1908)
 
 #### Returns
 
@@ -1286,7 +1286,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1908](https://github.com/CARTAvi
 removeFloatingWidget(id, shouldPreserveStore?): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2088](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2088)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2088](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2088)
 
 #### Parameters
 
@@ -1310,7 +1310,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:2088](https://github.com/CARTAvi
 removeFloatingWidgetComponent(componentId): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2106](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2106)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2106](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2106)
 
 #### Parameters
 
@@ -1330,7 +1330,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:2106](https://github.com/CARTAvi
 removeFloatingWidgets(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:825](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L825)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:825](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L825)
 
 #### Returns
 
@@ -1344,7 +1344,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:825](https://github.com/CARTAvis
 removeFrameFromRegionWidgets(fileId?): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L333)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L333)
 
 #### Parameters
 
@@ -1364,7 +1364,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:333](https://github.com/CARTAvis
 removeRegionFromRegionWidgets(fileId, regionId): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L351)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L351)
 
 #### Parameters
 
@@ -1388,7 +1388,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:351](https://github.com/CARTAvis
 removeRegionsFromRegionWidgetsByFrame(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:365](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L365)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:365](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L365)
 
 #### Parameters
 
@@ -1408,7 +1408,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:365](https://github.com/CARTAvis
 removeUnopenedLayoutDisplayStores(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:806](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L806)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:806](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L806)
 
 Removes each display store that a regular layout made for a catalog that has not opened since.
 A catalog that is still being opened gets its display store only when it is loaded, so its
@@ -1426,7 +1426,7 @@ store is removed too. Then the catalog is drawn by the defaults.
 removeWidget(widgetId, widgetType): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:656](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L656)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:656](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L656)
 
 #### Parameters
 
@@ -1450,7 +1450,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:656](https://github.com/CARTAvis
 renderWidgetFactory(node): ReactNode;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:994](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L994)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:994](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L994)
 
 #### Parameters
 
@@ -1470,7 +1470,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:994](https://github.com/CARTAvis
 restoreCatalogWidgets(widgetIds): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1889](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1889)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1889](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1889)
 
 #### Parameters
 
@@ -1494,7 +1494,7 @@ restorePlotWidgetBindings(
 ): WorkspaceIssue[];
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:511](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L511)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:511](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L511)
 
 Points each profile, analysis and statistics widget at the image and region that the
 workspace saved. [restorePlotWidgets](#restoreplotwidgets) applies what the widgets show after they settle.
@@ -1526,7 +1526,7 @@ workspace saved. [restorePlotWidgets](#restoreplotwidgets) applies what the widg
 restorePlotWidgetResults(plotWidgets, isWanted?): Promise<WorkspaceIssue[]>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:561](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L561)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:561](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L561)
 
 Fetches again the data that each profile, analysis and statistics widget showed and that the workspace does not save, such as the result of an online query.
 
@@ -1553,7 +1553,7 @@ Fetches again the data that each profile, analysis and statistics widget showed 
 restorePlotWidgets(plotWidgets, ids): WorkspaceIssue[];
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:516](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L516)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:516](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L516)
 
 Applies what the workspace saved of what each profile, analysis and statistics widget shows. The last step applies the zoom, and the settings that this step would reset.
 
@@ -1584,7 +1584,7 @@ restorePlotWidgetViews(
 ): WorkspaceIssue[];
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:525](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L525)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:525](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L525)
 
 Zooms each profile, analysis and statistics widget to its saved range, after what the widget
 shows has settled. Also applies the settings that the earlier steps would reset, such as the
@@ -1617,7 +1617,7 @@ fitting settings of a spectral profiler.
 savedPlotWidgets(ids): Record<string, WorkspacePlotWidgetConfig>;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:495](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L495)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:495](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L495)
 
 What each profile, analysis and statistics widget shows, by the widget ID.
 
@@ -1639,7 +1639,7 @@ What each profile, analysis and statistics widget shows, by the widget ID.
 selectDockedWidgetTab(componentType): boolean;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1454](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1454)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1454](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1454)
 
 Selects an existing docked widget tab, preferring the canonical component id when multiple instances exist.
 
@@ -1661,7 +1661,7 @@ Selects an existing docked widget tab, preferring the canonical component id whe
 selectFloatingWidget(id): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2060](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2060)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2060](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2060)
 
 #### Parameters
 
@@ -1681,7 +1681,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:2060](https://github.com/CARTAvi
 setWidgetComponentTitle(componentId, title): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1712](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1712)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1712](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1712)
 
 #### Parameters
 
@@ -1705,7 +1705,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1712](https://github.com/CARTAvi
 setWidgetTitle(id, title): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1697](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1697)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1697](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1697)
 
 #### Parameters
 
@@ -1729,7 +1729,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1697](https://github.com/CARTAvi
 titleOfWidget(widgetId): string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:609](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L609)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:609](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L609)
 
 Returns the title that a widget shows, such as "X Profile: Cursor", by the stable ID of the
 widget. Returns the default title of its type when the widget is not open. The type is taken
@@ -1757,7 +1757,7 @@ toWidgetSettingsConfig(
 ): object | null | undefined;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1419](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1419)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1419](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1419)
 
 Returns the settings that a layout saves for a widget.
 
@@ -1791,7 +1791,7 @@ of the catalogs.
 unpinWidget(node): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1508](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1508)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1508](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1508)
 
 #### Parameters
 
@@ -1811,7 +1811,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:1508](https://github.com/CARTAvi
 updateImageWidgetTitle(): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:1676](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L1676)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:1676](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L1676)
 
 Updates the title of the image view widget using [imageViewWidgetTitle](#imageviewwidgettitle).
 
@@ -1827,7 +1827,7 @@ Updates the title of the image view widget using [imageViewWidgetTitle](#imagevi
 workspaceIdOf(widgetType, id): string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:2027](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L2027)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:2027](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L2027)
 
 Returns the ID that a workspace saves for a widget: the `widgetId` of its store when it has
 one, and otherwise the ID that the layout uses for it. The `widgetId` stays the same when a
@@ -1855,7 +1855,7 @@ layout adds the widget again, and the layout ID can change.
 static resetWidgetPlotXYBounds(storeMap, fileId?): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:377](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/WidgetsStore.ts#L377)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:377](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L377)
 
 #### Parameters
 

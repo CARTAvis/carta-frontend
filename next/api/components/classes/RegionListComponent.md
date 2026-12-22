@@ -2,7 +2,7 @@
 
 # Class: RegionListComponent
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L20)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L20)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:20](https://githu
 new RegionListComponent(props): RegionListComponent;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:84](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L84)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:84](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L84)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:84](https://githu
 firstVisibleRow: number = 0;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:62](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L62)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:62](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L62)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:62](https://githu
 height: number = 0;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:61](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L61)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:61](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L61)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:61](https://githu
 lastVisibleRow: number = 0;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:63](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L63)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:63](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L63)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:63](https://githu
 width: number = 0;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L60)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L60)
 
 ## Accessors
 
@@ -82,7 +82,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:60](https://githu
 get validRegions(): RegionStore[];
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L52)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L52)
 
 ##### Returns
 
@@ -98,7 +98,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:52](https://githu
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L38)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L38)
 
 ##### Returns
 
@@ -112,7 +112,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:38](https://githu
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:89](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L89)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:89](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L89)
 
 #### Returns
 
@@ -126,7 +126,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:89](https://githu
 componentDidUpdate(): void;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:113](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L113)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:113](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L113)
 
 #### Returns
 
@@ -140,7 +140,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:113](https://gith
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:121](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L121)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:121](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L121)
 
 #### Returns
 
@@ -154,7 +154,7 @@ Defined in: [src/components/RegionList/RegionListComponent.tsx:121](https://gith
 render(): any;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:386](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/RegionList/RegionListComponent.tsx#L386)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:386](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RegionList/RegionListComponent.tsx#L386)
 
 #### Returns
 

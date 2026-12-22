@@ -2,7 +2,7 @@
 
 # Class: DynamicLayoutStore
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L9)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L9)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:9](https://gith
 new DynamicLayoutStore(): DynamicLayoutStore;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L28)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L28)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:28](https://git
 dynamicLayoutName: string | null = null;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L21)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L21)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:21](https://git
 readonly static TOASTER_TIMEOUT: 1500 = 1500;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L12)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L12)
 
 ## Accessors
 
@@ -48,7 +48,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:12](https://git
 get isMappingExisted(): boolean;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L23)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L23)
 
 ##### Returns
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:23](https://git
 get static Instance(): DynamicLayoutStore;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L14)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L14)
 
 ##### Returns
 
@@ -78,7 +78,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:14](https://git
 deleteLayoutMapping(layoutMappingCtype): void;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L136)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L136)
 
 #### Parameters
 
@@ -98,7 +98,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:136](https://gi
 deleteLayoutMappingByLayoutName(layoutName): void;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L119)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L119)
 
 #### Parameters
 
@@ -118,7 +118,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:119](https://gi
 matchLayoutMapping(selectedFilesCtypes): void;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L32)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L32)
 
 #### Parameters
 
@@ -144,7 +144,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:32](https://git
 modifyLayoutMapping(layoutName, newLayoutName): void;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:102](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L102)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:102](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L102)
 
 #### Parameters
 
@@ -168,7 +168,7 @@ Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:102](https://gi
 saveLayoutMapping(layoutName, layoutMappingCtype): Generator<Promise<boolean>, void, unknown>;
 ```
 
-Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L59)
+Defined in: [src/stores/DynamicLayoutStore/DynamicLayoutStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/DynamicLayoutStore/DynamicLayoutStore.ts#L59)
 
 #### Parameters
 

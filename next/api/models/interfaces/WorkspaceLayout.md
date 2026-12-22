@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceLayout
 
-Defined in: [src/models/Workspace.ts:1168](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1168)
+Defined in: [src/models/Workspace.ts:1168](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1168)
 
 The arrangement a workspace was saved in, in the same form a saved layout takes.
 
@@ -18,7 +18,7 @@ can be reused across workspaces.
 docked: any;
 ```
 
-Defined in: [src/models/Workspace.ts:1170](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1170)
+Defined in: [src/models/Workspace.ts:1170](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1170)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [src/models/Workspace.ts:1170](https://github.com/CARTAvis/carta-fro
 floating: any[];
 ```
 
-Defined in: [src/models/Workspace.ts:1171](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1171)
+Defined in: [src/models/Workspace.ts:1171](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1171)
 
 ***
 
@@ -38,4 +38,4 @@ Defined in: [src/models/Workspace.ts:1171](https://github.com/CARTAvis/carta-fro
 layoutVersion: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1169](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1169)
+Defined in: [src/models/Workspace.ts:1169](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1169)

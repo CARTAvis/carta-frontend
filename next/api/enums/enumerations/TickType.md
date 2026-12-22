@@ -2,7 +2,7 @@
 
 # Enumeration: TickType
 
-Defined in: [src/enums/plot.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L28)
+Defined in: [src/enums/plot.ts:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/plot.ts#L28)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:28](https://github.com/CARTAvis/carta-frontend/bl
 Automatic: 0;
 ```
 
-Defined in: [src/enums/plot.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L29)
+Defined in: [src/enums/plot.ts:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/plot.ts#L29)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:29](https://github.com/CARTAvis/carta-frontend/bl
 Integer: 2;
 ```
 
-Defined in: [src/enums/plot.ts:31](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L31)
+Defined in: [src/enums/plot.ts:31](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/plot.ts#L31)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/plot.ts:31](https://github.com/CARTAvis/carta-frontend/bl
 Scientific: 1;
 ```
 
-Defined in: [src/enums/plot.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L30)
+Defined in: [src/enums/plot.ts:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/plot.ts#L30)

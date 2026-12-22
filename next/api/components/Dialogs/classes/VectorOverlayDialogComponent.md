@@ -2,7 +2,7 @@
 
 # Class: VectorOverlayDialogComponent
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L30)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L30)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 new VectorOverlayDialogComponent(props): VectorOverlayDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:72](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L72)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:72](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L72)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 angularSource: VectorOverlaySource = VectorOverlaySource.Current;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L31)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L31)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 intensitySource: VectorOverlaySource = VectorOverlaySource.Current;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L32)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L32)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 isDebiasing: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L40)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L40)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 isFractionalIntensity: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L39)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L39)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 isThresholdEnabled: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L37)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L37)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 pixelAveraging: number = 1;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L36)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L36)
 
 Pixel width for boxcar averaging the vector overlay. Must be an integer. 1 means no averaging.
 
@@ -104,7 +104,7 @@ Pixel width for boxcar averaging the vector overlay. Must be an integer. 1 means
 qError: number = 0;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L41)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L41)
 
 ***
 
@@ -114,7 +114,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 threshold: number = 0;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L38)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L38)
 
 ***
 
@@ -124,7 +124,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 thresholdOption: any;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L43)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L43)
 
 ***
 
@@ -134,7 +134,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 uError: number = 0;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L42)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L42)
 
 ***
 
@@ -144,7 +144,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 readonly static MAX_PIXEL_AVERAGING: 64 = 64;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L52)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L52)
 
 The maximum pixel width for averaging the vector overlay.
 
@@ -158,7 +158,7 @@ The maximum pixel width for averaging the vector overlay.
 get hasConfigChanged(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:238](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L238)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:238](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L238)
 
 ##### Returns
 
@@ -172,7 +172,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 componentDidUpdate(): void;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:58](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L58)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:58](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L58)
 
 #### Returns
 
@@ -186,7 +186,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L65)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L65)
 
 #### Returns
 
@@ -200,7 +200,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:422](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L422)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:422](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L422)
 
 #### Returns
 
@@ -214,7 +214,7 @@ Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogCompo
 setDefaultVectorOverlayParameters(): void;
 ```
 
-Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:102](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L102)
+Defined in: [src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx:102](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Dialogs/VectorOverlayDialog/VectorOverlayDialogComponent.tsx#L102)
 
 #### Returns
 

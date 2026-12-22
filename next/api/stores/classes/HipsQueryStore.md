@@ -2,7 +2,7 @@
 
 # Class: HipsQueryStore
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L18)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L18)
 
 Management of HiPS data queries.
 
@@ -14,7 +14,7 @@ Management of HiPS data queries.
 new HipsQueryStore(): HipsQueryStore;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L114)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L114)
 
 #### Returns
 
@@ -28,7 +28,7 @@ Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:114](https://github.com
 center: Point2D;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L30)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L30)
 
 The center coordinates of the output image.
 
@@ -40,7 +40,7 @@ The center coordinates of the output image.
 coordsys: HipsCoord = HipsCoord.Icrs;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L34)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L34)
 
 The coordinate system of the output image.
 
@@ -52,7 +52,7 @@ The coordinate system of the output image.
 fov: number = NaN;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L32)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L32)
 
 The field of view of the output image.
 
@@ -64,7 +64,7 @@ The field of view of the output image.
 readonly hipsConstraint: object;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:98](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L98)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:98](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L98)
 
 #### MaxDimension
 
@@ -110,7 +110,7 @@ MinRotAngle: number = 0;
 hipsSurvey: string = "";
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L24)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L24)
 
 The HiPS survey to be used.
 
@@ -122,7 +122,7 @@ The HiPS survey to be used.
 isLoading: boolean = false;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L42)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L42)
 
 Whether the query is in progress.
 
@@ -134,7 +134,7 @@ Whether the query is in progress.
 isQueryByObject: boolean = true;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L40)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L40)
 
 Whether the form queries by an object name. Otherwise it queries by the center.
 
@@ -146,7 +146,7 @@ Whether the form queries by an object name. Otherwise it queries by the center.
 object: string = "";
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L28)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L28)
 
 The object name on which the output image will be centered.
 
@@ -158,7 +158,7 @@ The object name on which the output image will be centered.
 projection: HipsProjection = HipsProjection.TAN;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L36)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L36)
 
 The projection type of the output image.
 
@@ -170,7 +170,7 @@ The projection type of the output image.
 rotationAngle: number = 0;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L38)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L38)
 
 The rotation angle of the output image.
 
@@ -182,7 +182,7 @@ The rotation angle of the output image.
 size: Point2D;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L26)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L26)
 
 The width and height of the output image.
 
@@ -194,7 +194,7 @@ The width and height of the output image.
 surveyList: HipsSurvey[] = [];
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L22)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L22)
 
 A list of available HiPS surveys.
 
@@ -206,7 +206,7 @@ A list of available HiPS surveys.
 readonly static PROJECTION_OPTION_MAP: Map<HipsProjection, string>;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L67)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L67)
 
 HiPS projection types and their descriptions.
 
@@ -220,7 +220,7 @@ HiPS projection types and their descriptions.
 get isDimensionValid(): boolean;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L49)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L49)
 
 ##### Returns
 
@@ -236,7 +236,7 @@ Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:49](https://github.com/
 get isFovValid(): boolean;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L53)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L53)
 
 ##### Returns
 
@@ -252,7 +252,7 @@ Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:53](https://github.com/
 get isRotAngleValid(): boolean;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L57)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L57)
 
 ##### Returns
 
@@ -268,7 +268,7 @@ Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:57](https://github.com/
 get isValid(): boolean;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L45)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L45)
 
 Whether the current state is valid for a HiPS data query.
 
@@ -286,7 +286,7 @@ Whether the current state is valid for a HiPS data query.
 get pixelSize(): number;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L61)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L61)
 
 ##### Returns
 
@@ -302,7 +302,7 @@ Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:61](https://github.com/
 get static Instance(): HipsQueryStore;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L107)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L107)
 
 ##### Returns
 
@@ -316,7 +316,7 @@ Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:107](https://github.com
 applyWorkspaceConfig(config): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L141)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L141)
 
 Applies the fields that a workspace saved. A field that is not valid, or that is left out, is set to its default.
 
@@ -338,7 +338,7 @@ Applies the fields that a workspace saved. A field that is not valid, or that is
 clear(): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:243](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L243)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:243](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L243)
 
 Resets the input parameters.
 
@@ -354,7 +354,7 @@ Resets the input parameters.
 queryByCenter(): Promise<void>;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L280)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L280)
 
 Sends a HiPS data query by the center coordinates.
 
@@ -370,7 +370,7 @@ Sends a HiPS data query by the center coordinates.
 queryByObject(): Promise<void>;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:255](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L255)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:255](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L255)
 
 Sends a HiPS data query by the object name.
 
@@ -386,7 +386,7 @@ Sends a HiPS data query by the object name.
 setCenterX(x): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L190)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L190)
 
 Sets the center x coordinate of the output image.
 
@@ -410,7 +410,7 @@ The center x coordinate to set.
 setCenterY(y): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:198](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L198)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:198](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L198)
 
 Sets the center y coordinate of the output image.
 
@@ -434,7 +434,7 @@ The center y coordinate to set.
 setCoordsys(coordsys): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:214](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L214)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:214](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L214)
 
 Sets the coordinate system of the output image.
 
@@ -458,7 +458,7 @@ The coordinate system to set.
 setFov(fov): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L206)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L206)
 
 Sets the field of view of the output image.
 
@@ -482,7 +482,7 @@ The field of view to set (degree).
 setHeight(height): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L174)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L174)
 
 Sets the height of the output image.
 
@@ -506,7 +506,7 @@ The height to set.
 setHipsSurvey(hipsSurvey): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:158](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L158)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:158](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L158)
 
 Sets the HiPS survey to be used.
 
@@ -530,7 +530,7 @@ The HiPS survey to set.
 setIsLoading(isLoading): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:238](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L238)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:238](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L238)
 
 Updates the query state.
 
@@ -554,7 +554,7 @@ Whether the query is in progress.
 setObject(object): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:182](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L182)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:182](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L182)
 
 Sets the object name on which the output image will be centered.
 
@@ -578,7 +578,7 @@ The object name to set.
 setProjection(projection): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:222](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L222)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:222](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L222)
 
 Sets the projection type of the output image.
 
@@ -602,7 +602,7 @@ The projection type to set.
 setQueryByObject(isQueryByObject): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L119)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L119)
 
 #### Parameters
 
@@ -622,7 +622,7 @@ Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:119](https://github.com
 setRotationAngle(rotationAngle): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:230](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L230)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:230](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L230)
 
 Sets the rotation angle of the output image.
 
@@ -646,7 +646,7 @@ The rotation angle to set (degree).
 setWidth(width): void;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:166](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L166)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:166](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L166)
 
 Sets the width of the output image.
 
@@ -670,7 +670,7 @@ The width to set.
 toWorkspaceConfig(): WorkspaceHipsQuery;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/HipsQueryStore/HipsQueryStore.ts#L124)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/HipsQueryStore/HipsQueryStore.ts#L124)
 
 Returns the fields of the form that a workspace saves. A number that is not set is left out.
 
