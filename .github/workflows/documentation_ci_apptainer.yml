@@ -1,0 +1,30 @@
+name: Documentation CI (Apptainer)
+on:
+  push:
+    branches-ignore: ['gh-readonly-queue/**', dev]
+    paths: ['docs_website/**', '.github/workflows/documentation_ci_apptainer.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only the formatting check runs on a self-hosted runner; the deployment test in
+# documentation_ci.yml runs on ubuntu-latest and needs no Apptainer version.
+jobs:
+  apptainer-format-check-doc:
+    name: Check formatting of the documentation website (Apptainer)
+    runs-on: [self-hosted, Linux, Apptainer, CI]
+    steps:
+      - uses: actions/checkout@v6
+      # Runs the prettier version of docs_website/package-lock.json, so an update needs no new image
+      - name: Check formatting
+        shell: bash
+        run: |
+          apptainer exec --cleanenv --containall \
+            --bind "$GITHUB_WORKSPACE:/src:ro" \
+            --pwd /src/docs_website \
+            docker://node:26-bookworm-slim \
+            bash -ec '
+              PRETTIER_VERSION=$(node -p '\''require("./package-lock.json").packages["node_modules/prettier"].version'\'')
+              npx --yes "prettier@$PRETTIER_VERSION" --check rspress.config.ts versions.json ./components ./scripts ./theme ./docs
+            '

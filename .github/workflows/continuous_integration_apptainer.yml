@@ -1,0 +1,264 @@
+name: CI (Apptainer)
+on:
+  push:
+    branches-ignore: ['gh-readonly-queue/**', dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Apptainer runs as the runner user, so no step can leave root-owned files in the workspace.
+# The runner needs the Apptainer and CI labels, Apptainer installed and --fakeroot builds allowed.
+jobs:
+  apptainer-format-check:
+    name: apptainer-format-check
+    runs-on: [self-hosted, Linux, Apptainer, CI]
+    outputs:
+      runner-name: ${{ steps.runner.outputs.runner-name }}
+    steps:
+      - name: Record runner name
+        id: runner
+        shell: bash
+        run: printf 'runner-name=%s\n' "$RUNNER_NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+      # Runs the prettier version in package-lock.json.
+      - name: Check formatting
+        shell: bash
+        run: |
+          apptainer exec --cleanenv --containall \
+            --bind "$GITHUB_WORKSPACE:/src:ro" \
+            --pwd /src \
+            docker://node:26-bookworm-slim \
+            bash -ec '
+              PRETTIER_VERSION=$(node -p '\''require("./package-lock.json").packages["node_modules/prettier"].version'\'')
+              npx --yes "prettier@$PRETTIER_VERSION" --check ./src
+            '
+
+  apptainer-node:
+    name: apptainer-node-v${{ matrix.version }}
+    needs: apptainer-format-check
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [24, 26]
+    env:
+      NODE_VERSION: ${{ matrix.version }}
+      # uv uses only the Python 3.11 installed in the read-only image and never downloads another one
+      UV_PYTHON: "3.11"
+      UV_PYTHON_DOWNLOADS: never
+      UV_PYTHON_PREFERENCE: only-managed
+    outputs:
+      node-v24: ${{ steps.result.outputs.node-v24 }}
+      node-v26: ${{ steps.result.outputs.node-v26 }}
+      runner-name-v24: ${{ steps.result.outputs.runner-name-v24 }}
+      runner-name-v26: ${{ steps.result.outputs.runner-name-v26 }}
+      carta-python-v24: ${{ steps.carta-python-result.outputs.carta-python-v24 }}
+      carta-python-v26: ${{ steps.carta-python-result.outputs.carta-python-v26 }}
+    runs-on: [self-hosted, Linux, Apptainer, CI]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      # The image is built from CI_dockerfile/apptainer.def and kept on the runner, keyed by the
+      # hash of the definition and the wasm_libs build scripts. A lock stops two jobs on one
+      # machine from building it at the same time.
+      - name: Prepare builder image
+        shell: bash
+        run: |
+          apptainer --version
+          IMAGE_DIR="${CARTA_APPTAINER_IMAGE_DIR:-$HOME/.cache/carta-frontend-ci}"
+          HASH=$(cat CI_dockerfile/apptainer.def wasm_libs/*.sh wasm_libs/*.md5 | sha256sum | cut -c1-16)
+          SIF="$IMAGE_DIR/frontend-builder-$HASH.sif"
+          mkdir -p "$IMAGE_DIR"
+          (
+            flock 9
+            if [ ! -s "$SIF" ]; then
+              echo "Building $SIF"
+              export APPTAINER_TMPDIR="$RUNNER_TEMP"
+              rm -f "$SIF.partial"
+              apptainer build --fakeroot "$SIF.partial" CI_dockerfile/apptainer.def
+              mv "$SIF.partial" "$SIF"
+            else
+              echo "Using existing $SIF"
+            fi
+          ) 9>"$IMAGE_DIR/build.lock"
+          echo "CARTA_SIF=$SIF" >> "$GITHUB_ENV"
+
+          # Steps share one scratch directory, mounted at /runner_temp; the runner empties
+          # RUNNER_TEMP after the job.
+          mkdir -p "$RUNNER_TEMP/apptainer"
+          CI_EXEC="$RUNNER_TEMP/ci-exec"
+          cat > "$CI_EXEC" <<'EOF'
+          #!/usr/bin/env bash
+          exec apptainer exec --cleanenv --containall \
+            --bind "$GITHUB_WORKSPACE:/src" \
+            --bind "$RUNNER_TEMP/apptainer:/runner_temp" \
+            --pwd /src \
+            --env NODE_VERSION="$NODE_VERSION" \
+            --env UV_PYTHON="$UV_PYTHON" \
+            --env UV_PYTHON_DOWNLOADS="$UV_PYTHON_DOWNLOADS" \
+            --env UV_PYTHON_PREFERENCE="$UV_PYTHON_PREFERENCE" \
+            --env UV_PYTHON_INSTALL_DIR=/opt/uv/python \
+            --env RUNNER_TEMP=/runner_temp \
+            --env EM_CACHE=/runner_temp/emscripten-cache \
+            --env npm_config_cache=/runner_temp/npm-cache \
+            --env UV_CACHE_DIR=/runner_temp/uv-cache \
+            "$CARTA_SIF" "$@"
+          EOF
+          chmod +x "$CI_EXEC"
+          echo "CI_EXEC=$CI_EXEC" >> "$GITHUB_ENV"
+
+      # The image is read-only, but Emscripten writes to its cache, so start from a copy of
+      # the cache that was filled while building the image.
+      - name: Use precompiled WASM libraries
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec '
+            source /emsdk/emsdk_env.sh
+            emcc --version | head -n 1
+
+            IMAGE_CACHE=$(env -u EM_CACHE em-config CACHE)
+            mkdir -p "$EM_CACHE"
+            cp -a "$IMAGE_CACHE/." "$EM_CACHE/"
+
+            cp -a /opt/carta/wasm_libs/built ./wasm_libs/
+
+            mkdir -p ./wasm_libs/zstd/build
+            cp /opt/carta/wasm_libs/zstd/build/standalone_zstd.a \
+               ./wasm_libs/zstd/build/
+
+            test -s ./wasm_libs/built/lib/libast.a
+            test -s ./wasm_libs/built/lib/libgsl.a
+            test -s ./wasm_libs/built/lib/libgslcblas.a
+            test -s ./wasm_libs/built/lib/libzfp.a
+            test -s ./wasm_libs/zstd/build/standalone_zstd.a
+          '
+
+      # Resolve the major version against the builder image cache.
+      - name: npm install with Node.js ${{ matrix.version }}
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec '
+            n --offline exec "$NODE_VERSION" node -v
+            n --offline exec "$NODE_VERSION" npm install --prefer-offline --no-audit --fund=false
+          '
+
+      - name: Production build with Node.js ${{ matrix.version }}
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec '
+            # emsdk_env.sh replaces PATH, so find n before it
+            N="$(command -v n)"
+            source /emsdk/emsdk_env.sh
+            "$N" --offline exec "$NODE_VERSION" node -v
+            "$N" --offline exec "$NODE_VERSION" npm run build
+          '
+
+      - name: Run unit tests
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec 'n --offline exec "$NODE_VERSION" npm test'
+
+      # The checkout lands in the bound workspace, so the container sees it at /src/carta-python.
+      - name: Checkout carta-python
+        id: checkout-carta-python
+        if: ${{ !cancelled() && env.CI_EXEC != '' }}
+        uses: actions/checkout@v6
+        with:
+          repository: CARTAvis/carta-python
+          ref: dev
+          path: carta-python
+
+      - name: Check uv and Python 3.11 in the builder image
+        if: ${{ !cancelled() && steps.checkout-carta-python.outcome == 'success' }}
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec '
+            uv --version
+            PYTHON=$(uv python find "$UV_PYTHON")
+            echo "$PYTHON"
+            case "$PYTHON" in
+              /opt/uv/python/*) ;;
+              *) echo "Python $UV_PYTHON is not the one in the builder image" >&2; exit 1 ;;
+            esac
+          '
+
+      - name: Sync Python environment
+        if: ${{ !cancelled() && steps.checkout-carta-python.outcome == 'success' }}
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec 'cd carta-python && uv sync --locked --no-group dev'
+
+      - name: Generate carta-python manifests
+        if: ${{ !cancelled() && steps.checkout-carta-python.outcome == 'success' }}
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec '
+            cd carta-python
+            uv run --no-sync python scripts/extract_api.py \
+              --check \
+              --write-manifest \
+              --output "$RUNNER_TEMP/carta-python-api.json"
+            uv run --no-sync python scripts/extract_enum.py \
+              --write-manifest \
+              --output "$RUNNER_TEMP/carta-python-enum.json"
+          '
+
+      - name: Check carta-python API manifest
+        id: carta-python-api
+        if: ${{ !cancelled() && steps.checkout-carta-python.outcome == 'success' }}
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec '
+            n --offline exec "$NODE_VERSION" npm run check-python-api -- --manifest "$RUNNER_TEMP/carta-python-api.json"
+          '
+
+      - name: Check carta-python enum manifest
+        id: carta-python-enum
+        if: ${{ !cancelled() && steps.checkout-carta-python.outcome == 'success' }}
+        shell: bash
+        run: |
+          "$CI_EXEC" bash -ec '
+            n --offline exec "$NODE_VERSION" npm run check-python-enum -- --manifest "$RUNNER_TEMP/carta-python-enum.json"
+          '
+
+      - name: Record carta-python result
+        id: carta-python-result
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.carta-python-api.outcome }}" = success ] && [ "${{ steps.carta-python-enum.outcome }}" = success ]; then
+            result=success
+          else
+            result=failure
+          fi
+          printf 'carta-python-v%s=%s\n' "$NODE_VERSION" "$result" >> "$GITHUB_OUTPUT"
+
+      - name: Record result
+        id: result
+        if: always()
+        shell: bash
+        run: |
+          printf 'node-v%s=%s\n' "$NODE_VERSION" "${{ job.status }}" >> "$GITHUB_OUTPUT"
+          printf 'runner-name-v%s=%s\n' "$NODE_VERSION" "$RUNNER_NAME" >> "$GITHUB_OUTPUT"
+
+  apptainer-summary:
+    name: Summarize Apptainer CI results
+    runs-on: ubuntu-latest
+    needs: [apptainer-format-check, apptainer-node]
+    if: always()
+    steps:
+      - name: Write job summary
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          | Check | Result | Runner name |
+          | --- | --- | --- |
+          | Formatting | ${{ needs.apptainer-format-check.result }} | ${{ needs.apptainer-format-check.outputs.runner-name || 'unavailable' }} |
+          | Node.js 24 | ${{ needs.apptainer-node.outputs.node-v24 || 'unavailable' }} | ${{ needs.apptainer-node.outputs.runner-name-v24 || 'unavailable' }} |
+          | Node.js 26 | ${{ needs.apptainer-node.outputs.node-v26 || 'unavailable' }} | ${{ needs.apptainer-node.outputs.runner-name-v26 || 'unavailable' }} |
+          | carta-python (Node.js 24) | ${{ needs.apptainer-node.outputs.carta-python-v24 || 'unavailable' }} | ${{ needs.apptainer-node.outputs.runner-name-v24 || 'unavailable' }} |
+          | carta-python (Node.js 26) | ${{ needs.apptainer-node.outputs.carta-python-v26 || 'unavailable' }} | ${{ needs.apptainer-node.outputs.runner-name-v26 || 'unavailable' }} |
+          EOF

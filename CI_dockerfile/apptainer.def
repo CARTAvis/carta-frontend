@@ -1,0 +1,63 @@
+# Apptainer counterpart of CI_dockerfile/Dockerfile.
+# Build from the repository root, because %files paths are relative to the current directory:
+#   apptainer build --fakeroot frontend-builder.sif CI_dockerfile/apptainer.def
+Bootstrap: docker
+From: emscripten/emsdk:7.0.1
+
+%setup
+    mkdir -p "${APPTAINER_ROOTFS}/opt/carta/wasm_libs"
+
+# %files copies only the tracked build scripts and checksums, not local tarballs or build output
+%files
+    wasm_libs/build_libs.sh /opt/carta/wasm_libs/
+    wasm_libs/build_ast.sh /opt/carta/wasm_libs/
+    wasm_libs/build_zfp.sh /opt/carta/wasm_libs/
+    wasm_libs/build_zstd.sh /opt/carta/wasm_libs/
+    wasm_libs/build_gsl.sh /opt/carta/wasm_libs/
+    wasm_libs/ast.md5 /opt/carta/wasm_libs/
+    wasm_libs/zfp.md5 /opt/carta/wasm_libs/
+    wasm_libs/zstd.md5 /opt/carta/wasm_libs/
+    wasm_libs/gsl.md5 /opt/carta/wasm_libs/
+
+%environment
+    export PATH="/usr/local/bin:${PATH}"
+    export UV_PYTHON_INSTALL_DIR=/opt/uv/python
+    # /opt/uv/python is read-only at run time: use the Python installed there, never download one
+    export UV_PYTHON_DOWNLOADS=never
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+    export PATH="/usr/local/bin:${PATH}"
+    export UV_PYTHON_INSTALL_DIR=/opt/uv/python
+
+    # Install build dependencies and update TLS certificates
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        bash curl wget git python3 make cmake \
+        gcc g++ pkg-config ca-certificates openssl
+    update-ca-certificates
+    rm -rf /var/lib/apt/lists/*
+
+    # Install Node.js 24 and 26
+    curl -fsSL https://deb.nodesource.com/setup_26.x | bash -
+    apt-get update
+    apt-get install -y nodejs
+    npm install -g n
+    n 24
+    n 26
+    rm -rf /var/lib/apt/lists/*
+
+    # Install uv 0.13.12 and Python 3.11 for the carta-python compatibility checks
+    # (the Dockerfile copies uv from ghcr.io/astral-sh/uv:0.13.12)
+    curl -LsSf https://astral.sh/uv/0.13.12/install.sh | env UV_UNMANAGED_INSTALL=/usr/local/bin sh
+    uv python install 3.11
+
+    # Build AST, ZFP, Zstandard and GSL; this also fills the Emscripten cache in the image
+    bash -c 'set -e; source /emsdk/emsdk_env.sh; cd /opt/carta; bash ./wasm_libs/build_libs.sh'
+
+    # The image is read-only at run time: let any user read the precompiled libraries
+    chmod -R a+rX /opt/carta /opt/uv /emsdk
+
+%runscript
+    exec /bin/bash "$@"
