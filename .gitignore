@@ -205,3 +205,6 @@ carta-frontend-*.tgz
 AGENTS.md
 CLAUDE.md
 GEMINI.md
+
+# Apptainer images, built from CI_dockerfile/apptainer.def and kept on the runners
+*.sif

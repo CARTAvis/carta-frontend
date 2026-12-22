@@ -1,6 +1,6 @@
 # Apptainer counterpart of CI_dockerfile/Dockerfile.
 # Build from the repository root, because %files paths are relative to the current directory:
-#   apptainer build --fakeroot frontend-builder.sif CI_dockerfile/apptainer.def
+#   apptainer build --fakeroot frontend-apptainer.sif CI_dockerfile/apptainer.def
 Bootstrap: docker
 From: emscripten/emsdk:7.0.1
 

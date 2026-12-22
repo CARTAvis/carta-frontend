@@ -11,7 +11,8 @@ permissions:
   contents: read
 
 # Apptainer runs as the runner user, so no step can leave root-owned files in the workspace.
-# The runner needs the Apptainer and CI labels, Apptainer installed and --fakeroot builds allowed.
+# The runner needs the Apptainer and CI labels, Apptainer installed and the builder image at
+# /opt/apptainer/frontend-apptainer.sif.
 jobs:
   apptainer-format-check:
     name: apptainer-format-check
@@ -65,29 +66,18 @@ jobs:
         with:
           submodules: recursive
 
-      # The image is built from CI_dockerfile/apptainer.def and kept on the runner, keyed by the
-      # hash of the definition and the wasm_libs build scripts. A lock stops two jobs on one
-      # machine from building it at the same time.
-      - name: Prepare builder image
+      # The builder image is built from CI_dockerfile/apptainer.def outside this workflow and
+      # installed on each runner; the image itself is not kept in the repository.
+      - name: Find builder image
         shell: bash
         run: |
           apptainer --version
-          IMAGE_DIR="${CARTA_APPTAINER_IMAGE_DIR:-$HOME/.cache/carta-frontend-ci}"
-          HASH=$(cat CI_dockerfile/apptainer.def wasm_libs/*.sh wasm_libs/*.md5 | sha256sum | cut -c1-16)
-          SIF="$IMAGE_DIR/frontend-builder-$HASH.sif"
-          mkdir -p "$IMAGE_DIR"
-          (
-            flock 9
-            if [ ! -s "$SIF" ]; then
-              echo "Building $SIF"
-              export APPTAINER_TMPDIR="$RUNNER_TEMP"
-              rm -f "$SIF.partial"
-              apptainer build --fakeroot "$SIF.partial" CI_dockerfile/apptainer.def
-              mv "$SIF.partial" "$SIF"
-            else
-              echo "Using existing $SIF"
-            fi
-          ) 9>"$IMAGE_DIR/build.lock"
+          SIF=/opt/apptainer/frontend-apptainer.sif
+          if [ ! -s "$SIF" ]; then
+            echo "::error::Builder image $SIF is missing on runner $RUNNER_NAME"
+            exit 1
+          fi
+          echo "Using $SIF"
           echo "CARTA_SIF=$SIF" >> "$GITHUB_ENV"
 
           # Steps share one scratch directory, mounted at /runner_temp; the runner empties
