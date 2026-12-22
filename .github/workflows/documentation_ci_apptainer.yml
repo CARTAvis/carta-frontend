@@ -1,9 +1,12 @@
 name: Documentation CI (Apptainer)
 on:
-  push:
-    branches-ignore: ['gh-readonly-queue/**', dev]
-    paths: ['docs_website/**', '.github/workflows/documentation_ci_apptainer.yml']
-  workflow_dispatch:
+  # The skipped job satisfies the required check before a pull request enters the queue.
+  pull_request:
+    branches: [dev]
+    types: [opened, synchronize, reopened, edited]
+  merge_group:
+    branches: [dev]
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -13,6 +16,7 @@ permissions:
 jobs:
   apptainer-format-check-doc:
     name: Check formatting of the documentation website (Apptainer)
+    if: github.event_name == 'merge_group'
     runs-on: [self-hosted, Linux, Apptainer, CI]
     steps:
       - uses: actions/checkout@v6

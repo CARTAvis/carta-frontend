@@ -2,7 +2,10 @@ name: CI (Apptainer)
 on:
   push:
     branches-ignore: ['gh-readonly-queue/**', dev]
-  workflow_dispatch:
+    tags: ['**']
+  merge_group:
+    branches: [dev]
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -103,7 +106,7 @@ jobs:
             --env UV_PYTHON_PREFERENCE="$UV_PYTHON_PREFERENCE" \
             --env UV_PYTHON_INSTALL_DIR=/opt/uv/python \
             --env RUNNER_TEMP=/runner_temp \
-            --env EM_CACHE=/runner_temp/emscripten-cache \
+            --env CARTA_EM_CACHE=/runner_temp/emscripten-cache \
             --env npm_config_cache=/runner_temp/npm-cache \
             --env UV_CACHE_DIR=/runner_temp/uv-cache \
             "$CARTA_SIF" "$@"
@@ -112,7 +115,8 @@ jobs:
           echo "CI_EXEC=$CI_EXEC" >> "$GITHUB_ENV"
 
       # The image is read-only, but Emscripten writes to its cache, so start from a copy of
-      # the cache that was filled while building the image.
+      # the cache that was filled while building the image. emsdk_env.sh clears EM_CACHE,
+      # so every step sets it from CARTA_EM_CACHE after sourcing emsdk_env.sh.
       - name: Use precompiled WASM libraries
         shell: bash
         run: |
@@ -120,9 +124,11 @@ jobs:
             source /emsdk/emsdk_env.sh
             emcc --version | head -n 1
 
-            IMAGE_CACHE=$(env -u EM_CACHE em-config CACHE)
-            mkdir -p "$EM_CACHE"
-            cp -a "$IMAGE_CACHE/." "$EM_CACHE/"
+            IMAGE_CACHE=$(em-config CACHE)
+            mkdir -p "$CARTA_EM_CACHE"
+            cp -a "$IMAGE_CACHE/." "$CARTA_EM_CACHE/"
+            export EM_CACHE="$CARTA_EM_CACHE"
+            test "$(em-config CACHE)" = "$CARTA_EM_CACHE"
 
             cp -a /opt/carta/wasm_libs/built ./wasm_libs/
 
@@ -153,6 +159,7 @@ jobs:
             # emsdk_env.sh replaces PATH, so find n before it
             N="$(command -v n)"
             source /emsdk/emsdk_env.sh
+            export EM_CACHE="$CARTA_EM_CACHE"
             "$N" --offline exec "$NODE_VERSION" node -v
             "$N" --offline exec "$NODE_VERSION" npm run build
           '
