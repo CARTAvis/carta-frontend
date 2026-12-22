@@ -4,6 +4,7 @@ import {reaction} from "mobx";
 import type {Point2D} from "models";
 
 import {RegionOpacity} from "enums";
+import {AppStore} from "stores";
 
 rs.mock("stores", () => ({
     AppStore: {
@@ -280,6 +281,13 @@ describe("RegionSetStore multi-selection behavior", () => {
 
         expect(Array.from(regionSet.selectedRegionIds)).toEqual([third.regionId]);
         expect(regionSet.focusedRegion).toBe(third);
+    });
+
+    test("deleteRegion marks the profiles of the region as outdated, because a new region can get its ID", () => {
+        const {regionSet, second} = MakeRegionSet();
+        const reset = rs.spyOn(AppStore.Instance, "resetRegionSpectralProfileProgress");
+        regionSet.deleteRegion(second);
+        expect(reset).toHaveBeenCalledWith(second.regionId);
     });
 
     test("deleteRegion advances focus across consecutive selected deletions", () => {

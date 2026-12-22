@@ -3,6 +3,7 @@ import {comparer, reaction} from "mobx";
 
 import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceImagePlane, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
 import {BackendService} from "services";
+import {AppStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {transformPoint} from "utilities/wcs/wcs";
 
@@ -80,7 +81,7 @@ export function isLineInOnePixel(region: Pick<RegionStore, "controlPoints"> | nu
  * scripting API and the workspace restore use the same rules.
  */
 export function momentProblemOf(source: FrameStore, moments: CARTA.Moment[] | null | undefined): string | undefined {
-    if (source.isSpectralAxisNonlinear && moments?.some(moment => NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS.includes(moment))) {
+    if (source.isSpectralAxisNonlinear && Array.isArray(moments) && moments.some(moment => NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS.includes(moment))) {
         return NONLINEAR_SPECTRAL_AXIS_MESSAGE;
     }
     if (source.numChannels <= 1) {
@@ -230,29 +231,30 @@ export interface RegionDataWait<T extends string> {
  * The backend makes moments over a region only when it already keeps the region data of the
  * image. The backend starts to keep this data when a widget first asks for statistics, a
  * histogram or a profile of the region. When no widget has asked yet, for example during a
- * workspace restore or in a script, the moment request fails. This function asks for one statistic
- * of the region, waits for the answer, and then cancels that request. Sending the request without
- * waiting is not enough. The backend handles requests out of order, so the moment request could
- * arrive first.
+ * workspace restore or in a script, the moment request fails. This function asks for the
+ * statistics of the region, waits for the answer, and then cancels that request. Sending the request
+ * without waiting is not enough. The backend handles requests out of order, so the moment request
+ * could arrive first. The function asks for all the statistics that a widget needs, because the
+ * backend keeps this answer, and later answers have no values for statistics that it lacks.
  *
  * The wait has no time limit. It ends when the backend answers, when the image is closed, or when
  * `stop` is called.
  *
- * When a statistics widget already asks for statistics of the region, the function sends the
- * request of the widget again, and waits for the answer. The backend answers the same request
- * again. A widget that has just asked may not have its answer yet, so the function does not skip
- * the wait. At the end of the wait, the function sends what the widgets ask for at that time, or
- * no statistics when no widget asks. It sends nothing when this is what it sent first.
+ * When a widget or a script already asks for statistics of the region, the function sends that
+ * request again, and waits for the answer. The backend answers the same request again. A widget
+ * that has just asked may not have its answer yet, so the function does not skip the wait. At the
+ * end of the wait, the function sends what the widgets and scripts ask for at that time, or no
+ * statistics when nothing asks. It sends nothing when this is what it sent first.
  *
  * @param isOpen - returns whether the image is still open.
- * @param widgetStatsOf - returns the statistics that the widgets ask for of the region, as last sent
+ * @param widgetStatsOf - returns the statistics that the widgets and scripts ask for of the region, as last sent
  *                        to the backend.
  */
 export function waitForRegionData<T extends string>(frame: FrameStore, regionId: number, isOpen: () => boolean, widgetStatsOf: () => CARTA.SetStatsRequirements.$Properties | undefined): RegionDataWait<T> {
     const backendService = BackendService.Instance;
     const fileId = frame.frameInfo.fileId;
     const widgetConfigs = widgetStatsOf()?.statsConfigs;
-    const sentConfigs = widgetConfigs?.length ? widgetConfigs : [{coordinate: "z", statsTypes: [CARTA.StatsType.NumPixels]}];
+    const sentConfigs = widgetConfigs?.length ? widgetConfigs : [{coordinate: "z", statsTypes: AppStore.DEFAULT_STATS_TYPES}];
     let finish: (outcome: "ready" | "closed" | T) => void = () => {};
     const ready = new Promise<"ready" | "closed" | T>(resolve => {
         let isSettled = false;
