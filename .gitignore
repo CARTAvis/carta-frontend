@@ -176,7 +176,7 @@ wasm_src/zfp_wrapper/post.js
 public/static/js/zfp_wrapper.wasm
 # ZSTD
 wasm_libs/zstd/*
-wasm_libs/zstd-1.4.4.tar.gz
+wasm_libs/zstd-*.tar.gz
 wasm_src/carta_computation/build/*
 wasm_src/carta_computation/post.js
 public/static/js/carta_computation.wasm
