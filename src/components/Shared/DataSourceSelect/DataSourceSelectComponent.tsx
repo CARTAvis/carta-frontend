@@ -1,6 +1,7 @@
 import {HTMLSelect} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
+import {ImageType} from "enums";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
@@ -18,9 +19,15 @@ export const DataSourceSelectComponent = observer((props: DataSourceSelectCompon
     // PV previews are separate from the image list. Show only the current preview.
     const options = frame?.isPreview ? [{label: frame.filename, value: frame.id}, ...appStore.frameNames] : appStore.frameNames;
 
+    // While a color blended image is active, the dialogs show its base image, which is not the active image itself.
+    // A native select sends no change event for the selected option, so select a hidden stand-in instead.
+    // Then picking the base image from the list switches to it.
+    const {activeImage} = appStore;
+    const blendBaseOption = activeImage?.type === ImageType.COLOR_BLENDING && activeImage.store.baseFrame?.id === frame?.id ? options.find(option => option.value === frame?.id) : undefined;
+
     return (
         <HTMLSelect
-            value={frame?.id}
+            value={blendBaseOption ? "" : frame?.id}
             options={options}
             disabled={props.disabled}
             fill={props.fill}
@@ -31,6 +38,12 @@ export const DataSourceSelectComponent = observer((props: DataSourceSelectCompon
                     props.onSelect(selectedFrame);
                 }
             }}
-        />
+        >
+            {blendBaseOption && (
+                <option value="" disabled hidden>
+                    {blendBaseOption.label}
+                </option>
+            )}
+        </HTMLSelect>
     );
 });

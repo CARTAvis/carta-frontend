@@ -11,7 +11,8 @@ const MOCK_APP_STORE = {
         {label: "0: a.fits", value: 10},
         {label: "1: b.fits", value: 20}
     ],
-    getFrame: rs.fn((fileId: number) => MOCK_FRAMES.get(fileId))
+    getFrame: rs.fn((fileId: number) => MOCK_FRAMES.get(fileId)),
+    activeImage: null as {type: number; store: {baseFrame: {id: number}}} | null
 };
 
 rs.mock("stores", () => ({
@@ -23,11 +24,14 @@ rs.mock("stores", () => ({
     }
 }));
 
+import {ImageType} from "enums";
+
 import {DataSourceSelectComponent} from "./DataSourceSelectComponent";
 
 describe("DataSourceSelectComponent", () => {
     beforeEach(() => {
         MOCK_APP_STORE.getFrame.mockClear();
+        MOCK_APP_STORE.activeImage = null;
     });
 
     it("renders options as index: filename in image-list order with the matching value selected", () => {
@@ -64,6 +68,19 @@ describe("DataSourceSelectComponent", () => {
         rerender(<DataSourceSelectComponent frame={MOCK_FRAMES.get(20)} onSelect={onSelect} data-testid="data-source-select" />);
         expect(select.value).toBe("20");
         expect(select.options).toHaveLength(2);
+    });
+
+    it("lets the user pick the base image of the active color blended image", () => {
+        MOCK_APP_STORE.activeImage = {type: ImageType.COLOR_BLENDING, store: {baseFrame: {id: 10}}};
+        const onSelect = rs.fn();
+        render(<DataSourceSelectComponent frame={MOCK_FRAMES.get(10)} onSelect={onSelect} data-testid="data-source-select" />);
+        const select = screen.getByTestId("data-source-select") as HTMLSelectElement;
+
+        expect(select.selectedOptions[0].textContent).toBe("0: a.fits");
+        // The base image must not be the selected option, or picking it sends no change event.
+        expect(select.value).not.toBe("10");
+        fireEvent.change(select, {target: {value: "10"}});
+        expect(onSelect).toHaveBeenCalledWith(MOCK_FRAMES.get(10));
     });
 
     it("disables the select when disabled is true", () => {
