@@ -440,6 +440,7 @@ export class PreferenceDialogComponent extends React.Component {
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Default smoothing factor", PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR)}>
                     <SafeNumericInput
                         placeholder="Default smoothing factor"
+                        intOnly={true}
                         min={preference.getMinConstraint(PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR) ?? 1}
                         max={preference.getMaxConstraint(PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR) ?? 33}
                         value={preference.contourSmoothingFactor}
