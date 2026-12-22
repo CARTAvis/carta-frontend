@@ -8,7 +8,7 @@
 
 | Backend | Protobuf | Schemas | Python |
 | --- | --- | --- | --- |
-| dev | dev | dev | dev |
+| dev (commit) | dev (commit) | dev (commit) | dev (commit) |
 
 ## Testing
 
@@ -16,7 +16,7 @@
 
 | E2E-lite | E2E-robot | ICD-RxJS |
 | --- | --- | --- |
-| master | main | dev |
+| master (commit) | main (commit) | dev (commit) |
 
 ## Screenshots
 
