@@ -222,3 +222,41 @@ test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skippi
     expect(topAxisTicks({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"}).autoSkip).toBe(false);
     expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
 });
+
+test("[unit] Points + Lines renders markers and connecting lines", () => {
+    const component = new PlotContainerComponent({
+        width: 120,
+        height: 80,
+        data: [{x: 1, y: 2}],
+        plotType: PlotType.POINTS_AND_LINES,
+        pointRadius: 3,
+        borderWidth: 2
+    });
+
+    const chart = component.render() as any;
+    expect(chart.props.data.datasets[0]).toMatchObject({
+        pointRadius: 3,
+        pointStyle: "circle",
+        showLine: true,
+        borderWidth: 2
+    });
+});
+
+test("[unit] Points + Steps renders stepped lines with markers", () => {
+    const steppedComponent = new PlotContainerComponent({
+        width: 120,
+        height: 80,
+        data: [{x: 1, y: 2}],
+        plotType: PlotType.POINTS_AND_STEPS,
+        pointRadius: 3,
+        borderWidth: 2
+    });
+    const steppedChart = steppedComponent.render() as any;
+    expect(steppedChart.props.data.datasets[0]).toMatchObject({
+        pointRadius: 3,
+        pointStyle: "circle",
+        showLine: true,
+        stepped: "middle",
+        borderWidth: 2
+    });
+});

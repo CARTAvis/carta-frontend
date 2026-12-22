@@ -20,6 +20,7 @@ import {
     PvPreviewComponent,
     RegionListComponent,
     RenderConfigComponent,
+    SequentialProfilerComponent,
     SpatialProfilerComponent,
     SpectralLineQueryComponent,
     SpectralProfilerComponent,
@@ -27,7 +28,7 @@ import {
     StokesAnalysisComponent
 } from "components";
 import {PopoutEventForwarder} from "components/PopoutEventForwarder";
-import {CatalogPlotType, HelpType, ImagePanelMode, ImageType, WidgetType, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
+import {CatalogPlotType, HelpType, ImagePanelMode, ImageType, PreferenceKeys, WidgetType, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
 import {
     type ConfigurableStore,
     CreateWidgetButton,
@@ -47,7 +48,7 @@ import {
     type WorkspacePlotWidgetConfig
 } from "models";
 import {canPopoutWidget} from "models/Layout/FlexLayoutModelFactory";
-import {AppStore, CatalogStore, HelpStore, LayoutStore} from "stores";
+import {AppStore, CatalogStore, HelpStore, LayoutStore, PreferenceStore} from "stores";
 import {
     ACTIVE_FILE_ID,
     type AnimatorWidgetStore,
@@ -63,6 +64,7 @@ import {
     type PvGeneratorWidgetStore,
     RegionWidgetStore,
     type RenderConfigWidgetStore,
+    SequentialProfileWidgetStore,
     type SpatialProfileWidgetStore,
     type SpectralLineQueryWidgetStore,
     type SpectralProfileWidgetStore,
@@ -166,6 +168,7 @@ export class WidgetsStore {
     @observable renderConfigWidgets: Map<string, RenderConfigWidgetStore> = new Map<string, RenderConfigWidgetStore>();
     @observable spatialProfileWidgets: Map<string, SpatialProfileWidgetStore> = new Map<string, SpatialProfileWidgetStore>();
     @observable spectralProfileWidgets: Map<string, SpectralProfileWidgetStore> = new Map<string, SpectralProfileWidgetStore>();
+    @observable sequentialProfileWidgets: Map<string, SequentialProfileWidgetStore> = new Map<string, SequentialProfileWidgetStore>();
     @observable statsWidgets: Map<string, StatsWidgetStore> = new Map<string, StatsWidgetStore>();
     @observable histogramWidgets: Map<string, HistogramWidgetStore> = new Map<string, HistogramWidgetStore>();
     @observable layerListWidgets: Map<string, LayerListWidgetStore> = new Map<string, LayerListWidgetStore>();
@@ -196,7 +199,7 @@ export class WidgetsStore {
     private popoutPositions: Map<string, PopoutPositionInfo> = new Map();
     private floatingOriginPopouts: Map<string, WidgetConfig> = new Map();
 
-    private static readonly ShowCogWidgets = ["image-view", "spatial-profiler", "spectral-profiler", "histogram", "render-config", "stokes", "catalog-overlay", "layer-list", "animator"];
+    private static readonly ShowCogWidgets = ["image-view", "spatial-profiler", "spectral-profiler", "sequential-profiler", "histogram", "render-config", "stokes", "catalog-overlay", "layer-list", "animator"];
     private static readonly ImageViewerRestoredHeightPercent = smoothStepOffset(window.innerHeight, 720, 1080, 65, 75); // modify layoutConfig.ts as well if changing this
     private static readonly HideHelpButtonWidgets = ["pv-preview"];
 
@@ -227,6 +230,15 @@ export class WidgetsStore {
                 icon: "spectralProfiler",
                 onClick: () => WidgetsStore.Instance.createFloatingWidgetOfType(SpectralProfilerComponent.WidgetConfig.type),
                 widgetConfig: SpectralProfilerComponent.WidgetConfig
+            }
+        ],
+        [
+            WidgetType.SequentialProfiler,
+            {
+                isCustomIcon: false,
+                icon: "timeline-line-chart",
+                onClick: () => WidgetsStore.Instance.createFloatingSequentialProfilerWidget(),
+                widgetConfig: SequentialProfilerComponent.WidgetConfig
             }
         ],
         [
@@ -392,6 +404,7 @@ export class WidgetsStore {
         this.widgetsMap = new Map<string, Map<string, object>>([
             [SpatialProfilerComponent.WidgetConfig.type, this.spatialProfileWidgets],
             [SpectralProfilerComponent.WidgetConfig.type, this.spectralProfileWidgets],
+            [SequentialProfilerComponent.WidgetConfig.type, this.sequentialProfileWidgets],
             [StatsComponent.WidgetConfig.type, this.statsWidgets],
             [HistogramComponent.WidgetConfig.type, this.histogramWidgets],
             [RenderConfigComponent.WidgetConfig.type, this.renderConfigWidgets],
@@ -693,6 +706,8 @@ export class WidgetsStore {
         switch (widgetType) {
             case ImageViewComponent.WidgetConfig.type:
                 return ImageViewComponent.WidgetConfig.id;
+            case SequentialProfilerComponent.WidgetConfig.type:
+                return this.addSequentialProfileWidget(preAssignedId, widgetSettings);
             case CatalogOverlayComponent.WidgetConfig.type:
                 return this.initializeCatalogOverlayWidget(widgetSettings, preAssignedId, persistence);
             case CatalogPlotType.D2Scatter:
@@ -1493,6 +1508,7 @@ export class WidgetsStore {
             StokesAnalysisComponent.WidgetConfig.type,
             SpectralProfilerComponent.WidgetConfig.type,
             SpatialProfilerComponent.WidgetConfig.type,
+            SequentialProfilerComponent.WidgetConfig.type,
             RenderConfigComponent.WidgetConfig.type,
             HistogramComponent.WidgetConfig.type,
             CatalogOverlayComponent.WidgetConfig.type,
@@ -1805,6 +1821,28 @@ export class WidgetsStore {
 
     // endregion
 
+    // region Sequential Profile Widgets
+    createFloatingSequentialProfilerWidget = () => this.createFloatingWidgetOfType(SequentialProfilerComponent.WidgetConfig.type);
+
+    @action addSequentialProfileWidget(id: string | null = null, widgetSettings: object | null = null) {
+        if (!id) {
+            id = this.getNextId(SequentialProfilerComponent.WidgetConfig.type);
+        }
+        if (id) {
+            const widgetStore = new SequentialProfileWidgetStore({
+                getVisibleXAxisFormats: () => PreferenceStore.Instance.preferences.get(PreferenceKeys.SILENT_LIGHT_CURVE_VISIBLE_X_AXIS_FORMATS),
+                setVisibleXAxisFormats: formats => PreferenceStore.Instance.setPreference(PreferenceKeys.SILENT_LIGHT_CURVE_VISIBLE_X_AXIS_FORMATS, formats)
+            });
+            if (widgetSettings) {
+                widgetStore.applyConfig(widgetSettings);
+            }
+            this.sequentialProfileWidgets.set(id, widgetStore);
+        }
+        return id;
+    }
+
+    // endregion
+
     // region Spectral Profile Widgets
 
     @computed get spectralProfilerList(): string[] {
@@ -1996,7 +2034,7 @@ export class WidgetsStore {
         const id = this.addFloatingSettingsWidget(null, parentId, defaultConfig.type);
         if (id !== null) {
             const config = new WidgetConfig(id, defaultConfig);
-            config.title = parentType === PvGeneratorComponent.WidgetConfig.type ? title : title + " Settings";
+            config.title = parentType === PvGeneratorComponent.WidgetConfig.type || title.toLowerCase().endsWith(" management") ? title : title + " Settings";
             config.parentId = parentId;
             config.parentType = parentType;
             if (config.id) {

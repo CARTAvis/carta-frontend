@@ -487,7 +487,14 @@ export class StokesAnalysisWidgetStore
         if (typeof widgetSettings.linePlotPointSize === "number" && widgetSettings.linePlotPointSize >= LineSettings.MIN_POINT_SIZE && widgetSettings.linePlotPointSize <= LineSettings.MAX_POINT_SIZE) {
             this.linePlotPointSize = widgetSettings.linePlotPointSize;
         }
-        if (typeof widgetSettings.plotType === "string" && (widgetSettings.plotType === PlotType.STEPS || widgetSettings.plotType === PlotType.LINES || widgetSettings.plotType === PlotType.POINTS)) {
+        if (
+            typeof widgetSettings.plotType === "string" &&
+            (widgetSettings.plotType === PlotType.STEPS ||
+                widgetSettings.plotType === PlotType.LINES ||
+                widgetSettings.plotType === PlotType.POINTS ||
+                widgetSettings.plotType === PlotType.POINTS_AND_LINES ||
+                widgetSettings.plotType === PlotType.POINTS_AND_STEPS)
+        ) {
             this.plotType = widgetSettings.plotType;
         }
         // Set only the colormap name. The colors of the scatter plot are not made again.
