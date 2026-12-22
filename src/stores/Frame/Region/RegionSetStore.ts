@@ -7,7 +7,7 @@ import {type Point2D, Transform2D} from "models";
 import {type BackendService} from "services";
 import {FileBrowserStore, type PreferenceStore} from "stores";
 import {CompassAnnotationStore, CURSOR_REGION_ID, type FrameStore, PointAnnotationStore, RulerAnnotationStore, TextAnnotationStore, VectorAnnotationStore} from "stores/Frame";
-import {getNextRegionOpacity, isAstBadPoint, scale2D, transformPoint} from "utilities";
+import {getNextRegionOpacity, getTransformedAnnulusProperties, hasValidAnnulusShape, isAstBadPoint, scale2D, transformPoint} from "utilities";
 
 import {RegionStore} from "./RegionStore";
 
@@ -495,6 +495,39 @@ export class RegionSetStore {
         return this.addRegion([center, {x: semiMinor, y: semiMajor}], 0, CARTA.RegionType.ELLIPSE, isTemporary);
     };
 
+    /**
+     * Throws when the axes cannot form an annulus, so that a script learns why no region appeared.
+     * The inner ellipse must lie inside the outer one and have its shape.
+     */
+    private static assertValidAnnulusAxes(outerSemiMajor: number, outerSemiMinor: number, innerSemiMajor: number, innerSemiMinor: number) {
+        const axes = [outerSemiMajor, outerSemiMinor, innerSemiMajor, innerSemiMinor];
+        if (axes.some(axis => !isFinite(axis) || axis <= 0)) {
+            throw new Error("Annulus axes must be positive numbers");
+        }
+        if (innerSemiMajor >= outerSemiMajor || innerSemiMinor >= outerSemiMinor) {
+            throw new Error("Annulus inner axes must be smaller than its outer axes");
+        }
+        if (!hasValidAnnulusShape({x: outerSemiMinor, y: outerSemiMajor}, {x: innerSemiMinor, y: innerSemiMajor})) {
+            throw new Error("Annulus inner axes must have the same ratio as its outer axes");
+        }
+    }
+
+    @action addAnnulusRegion = (center: Point2D, outerSemiMajor: number, outerSemiMinor: number, innerSemiMajor: number, innerSemiMinor: number, isTemporary: boolean = false) => {
+        // A region being drawn starts as a temporary one with zero axes
+        if (!isTemporary) {
+            RegionSetStore.assertValidAnnulusAxes(outerSemiMajor, outerSemiMinor, innerSemiMajor, innerSemiMinor);
+        }
+        return this.addRegion([center, {x: outerSemiMinor, y: outerSemiMajor}, {x: innerSemiMinor, y: innerSemiMajor}], 0, CARTA.RegionType.ANNULUS, isTemporary);
+    };
+
+    @action addAnnAnnulusRegion = (center: Point2D, outerSemiMajor: number, outerSemiMinor: number, innerSemiMajor: number, innerSemiMinor: number, isTemporary: boolean = false) => {
+        // A region being drawn starts as a temporary one with zero axes
+        if (!isTemporary) {
+            RegionSetStore.assertValidAnnulusAxes(outerSemiMajor, outerSemiMinor, innerSemiMajor, innerSemiMinor);
+        }
+        return this.addRegion([center, {x: outerSemiMinor, y: outerSemiMajor}, {x: innerSemiMinor, y: innerSemiMajor}], 0, CARTA.RegionType.ANNANNULUS, isTemporary);
+    };
+
     @action addPolygonalRegion = (points: Point2D[], isTemporary: boolean = false) => {
         return this.addRegion(points, 0, CARTA.RegionType.POLYGON, isTemporary);
     };
@@ -674,11 +707,19 @@ export class RegionSetStore {
      * @param regionName - Optional name for the region. If it is not provided or is an empty string, a default name will be applied.
      * @returns A promise that resolves to the RegionStore object representing the added region.
      * @throws An error when a point is not finite, such as the null point that a scripting client sends for a world
-     * coordinate outside the image projection. No region is added then.
+     * coordinate outside the image projection, or when the points of an annulus, [center, outer size, inner size],
+     * cannot form one. No region is added then.
      */
     addRegionAsync = async (regionType: CARTA.RegionType, points: Point2D[], rotation: number = 0, regionName: string = ""): Promise<RegionStore> => {
         if (points.some(point => isAstBadPoint(point))) {
             throw new Error("Cannot add a region with a point that is not finite, such as a world coordinate outside the image projection");
+        }
+        if (regionType === CARTA.RegionType.ANNULUS || regionType === CARTA.RegionType.ANNANNULUS) {
+            if (points.length !== 3) {
+                throw new Error("An annulus needs a center, an outer size and an inner size");
+            }
+            const [, outer, inner] = points;
+            RegionSetStore.assertValidAnnulusAxes(outer.y, outer.x, inner.y, inner.x);
         }
         const tempRegionId = this.getTempRegionId();
         const region = this.initRegion(points, rotation, regionType, tempRegionId, regionName);
@@ -726,6 +767,7 @@ export class RegionSetStore {
             case CARTA.RegionType.ANNVECTOR:
                 return new VectorAnnotationStore(...commonInputs, ...annotationStyles);
             case CARTA.RegionType.ANNELLIPSE:
+            case CARTA.RegionType.ANNANNULUS:
             case CARTA.RegionType.ANNRECTANGLE:
             case CARTA.RegionType.ANNPOLYGON:
             case CARTA.RegionType.ANNPOLYLINE:
@@ -905,6 +947,15 @@ export class RegionSetStore {
                             newControlPoints = [centerNewFrame, size];
                         }
                         break;
+                    case CARTA.RegionType.ANNULUS:
+                    case CARTA.RegionType.ANNANNULUS: {
+                        const transformed = getTransformedAnnulusProperties(region, spatialTransformAST, isForward);
+                        if (transformed) {
+                            newControlPoints = transformed.controlPoints;
+                            rotation = transformed.rotation;
+                        }
+                        break;
+                    }
                     case CARTA.RegionType.POINT:
                     case CARTA.RegionType.POLYGON:
                     case CARTA.RegionType.ANNPOLYGON:

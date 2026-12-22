@@ -23,7 +23,7 @@ import {
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
-import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
+import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, isWorkspaceRegion} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, toRowRanges} from "utilities";
@@ -558,25 +558,23 @@ export class WorkspaceSnapshotter {
      */
     private captureRegions(frame: FrameStore): NonNullable<NonNullable<WorkspaceFile["regionsSet"]>["regions"]> {
         this.reportUnacceptedRegions(frame);
-        return frame.regionSet.regions
-            .filter(region => region.regionId > CURSOR_REGION_ID)
-            .map(region => ({
-                id: region.regionId,
-                type: region.regionType,
-                // JSON cannot write NaN, and the schema needs a number.
-                rotation: isFinite(region.rotation) ? region.rotation : 0,
-                points: region.controlPoints,
-                name: region.name,
-                color: region.color,
-                lineWidth: region.lineWidth,
-                locked: region.isLocked,
-                dashes: region.dashLength ? [region.dashLength] : [],
-                // Check if styles are available. If so, add them to the region
-                annotationStyles: (region as any).getAnnotationStyles?.(),
-                lineRegionSampleWidth: region.regionType === CARTA.RegionType.LINE || region.regionType === CARTA.RegionType.POLYLINE ? region.lineRegionSampleWidth : undefined,
-                coordinate: region.coordinate,
-                opacity: region.opacity === RegionOpacity.Visible ? undefined : region.opacity
-            }));
+        return frame.regionSet.regions.filter(isWorkspaceRegion).map(region => ({
+            id: region.regionId,
+            type: region.regionType,
+            // JSON cannot write NaN, and the schema needs a number.
+            rotation: isFinite(region.rotation) ? region.rotation : 0,
+            points: region.controlPoints,
+            name: region.name,
+            color: region.color,
+            lineWidth: region.lineWidth,
+            locked: region.isLocked,
+            dashes: region.dashLength ? [region.dashLength] : [],
+            // Check if styles are available. If so, add them to the region
+            annotationStyles: (region as any).getAnnotationStyles?.(),
+            lineRegionSampleWidth: region.regionType === CARTA.RegionType.LINE || region.regionType === CARTA.RegionType.POLYLINE ? region.lineRegionSampleWidth : undefined,
+            coordinate: region.coordinate,
+            opacity: region.opacity === RegionOpacity.Visible ? undefined : region.opacity
+        }));
     }
 
     /**

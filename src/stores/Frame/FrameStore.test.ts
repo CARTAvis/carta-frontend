@@ -163,6 +163,16 @@ const MakeSpectralAxisFrameInfo = (ctypeEntry: {name: string; value: string} | u
     } as any
 });
 
+test("annulus world axes follow the ellipse orientation on rectangular pixels", () => {
+    const frame = Object.create(FrameStore.prototype) as FrameStore;
+    Object.defineProperty(frame, "pixelUnitSizeArcsec", {value: {x: 120, y: 60}});
+    expect(frame.getAnnulusWcsSizeInArcsec({x: 3, y: 6}, 0)).toEqual({x: 180, y: 720});
+    expect(frame.getAnnulusWcsSizeInArcsec({x: 3, y: 6}, 90)).toEqual({x: 360, y: 360});
+    const diagonal = frame.getAnnulusWcsAxisScale(30);
+    expect(diagonal.x).toBeCloseTo(Math.hypot(60, 30 * Math.sqrt(3)));
+    expect(diagonal.y).toBeCloseTo(Math.hypot(60 * Math.sqrt(3), 30));
+});
+
 describe("FrameStore", () => {
     beforeEach(() => {
         rs.useFakeTimers();
@@ -1106,6 +1116,81 @@ describe("FrameStore", () => {
             const frame = new FrameStore(EMPTYFRAME_INFO);
             expect(frame.obsTimeMjdUtc).toBeUndefined();
         });
+    });
+});
+
+describe("FrameStore.getRegionPixelGeometry", () => {
+    const annulus = {
+        regionType: CARTA.RegionType.ANNULUS,
+        center: {x: 20, y: 30},
+        size: {x: 6, y: 4},
+        innerSize: {x: 3, y: 2},
+        controlPoints: [
+            {x: 20, y: 30},
+            {x: 6, y: 4},
+            {x: 3, y: 2}
+        ],
+        rotation: 0
+    };
+
+    test("returns the region's own geometry on an image that is not matched", () => {
+        const geometry = FrameStore.prototype.getRegionPixelGeometry.call({spatialReference: null, spatialTransformAST: null}, annulus);
+        expect(geometry).toEqual({center: annulus.center, size: annulus.size, innerSize: annulus.innerSize, rotation: annulus.rotation, isValid: true});
+    });
+
+    // A matched image's regions are stored in the pixels of its reference image
+    test("converts the region to the pixels of a matched image", () => {
+        const geometry = FrameStore.prototype.getRegionPixelGeometry.call(
+            {
+                spatialReference: {},
+                spatialTransformAST: {},
+                getRegionFrameProperties: () => ({
+                    controlPoints: [
+                        {x: 70, y: 80},
+                        {x: 12, y: 8},
+                        {x: 6, y: 4}
+                    ],
+                    rotation: 25
+                })
+            },
+            annulus
+        );
+        // The rotation is the one on the matched image
+        expect(geometry).toEqual({center: {x: 70, y: 80}, size: {x: 12, y: 8}, innerSize: {x: 6, y: 4}, rotation: 25, isValid: true});
+    });
+
+    // AST gives -Number.MAX_VALUE, which is finite, for a point it cannot convert. Any such control point makes the
+    // geometry invalid: the midpoint of a line with one bad end is finite and not AST's bad value either.
+    test.each([
+        [
+            "an annulus whose center does not convert",
+            annulus,
+            [
+                {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE},
+                {x: 12, y: 8},
+                {x: 6, y: 4}
+            ]
+        ],
+        [
+            "a line with one end that does not convert",
+            {regionType: CARTA.RegionType.LINE, center: {x: 5, y: 5}, size: {x: 2, y: 2}, innerSize: {x: 0, y: 0}, controlPoints: [], rotation: 0},
+            [
+                {x: 10, y: 10},
+                {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}
+            ]
+        ],
+        [
+            "a region with a NaN control point",
+            annulus,
+            [
+                {x: 70, y: 80},
+                {x: NaN, y: 8},
+                {x: 6, y: 4}
+            ]
+        ]
+    ])("marks %s as invalid on a matched image", (_name, region, controlPoints) => {
+        const geometry = FrameStore.prototype.getRegionPixelGeometry.call({spatialReference: {}, spatialTransformAST: {}, getRegionFrameProperties: () => ({controlPoints, rotation: 0})}, region);
+        expect(geometry.isValid).toBe(false);
     });
 });
 
