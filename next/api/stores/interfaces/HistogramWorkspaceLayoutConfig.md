@@ -2,7 +2,7 @@
 
 # Interface: HistogramWorkspaceLayoutConfig
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L29)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L29)
 
 What a histogram widget saves in the layout copy of a workspace.
 
@@ -18,7 +18,7 @@ What a histogram widget saves in the layout copy of a workspace.
 autoBins: boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L33)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L33)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:33]
 linePlotPointSize: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L17)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L17)
 
 #### Inherited from
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:17]
 lineWidth: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L16)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L16)
 
 #### Inherited from
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:16]
 logScaleY: boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L18)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L18)
 
 #### Inherited from
 
@@ -70,7 +70,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:18]
 meanRmsVisible: boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L19)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L19)
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:19]
 numBins?: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L35)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L35)
 
 The number of bins. Left out when the bins are chosen automatically.
 
@@ -96,7 +96,7 @@ The number of bins. Left out when the bins are chosen automatically.
 plotType: PlotType;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L20)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L20)
 
 #### Inherited from
 
@@ -110,7 +110,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:20]
 primaryLineColor: string;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L15)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L15)
 
 #### Inherited from
 
@@ -124,7 +124,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:15]
 settingsTabId: HistogramSettingsTabs;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L32)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L32)
 
 ***
 
@@ -134,6 +134,6 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:32]
 widgetId: string;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L31)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L31)
 
 The own ID of the widget. It stays the same in every session that restores the workspace.

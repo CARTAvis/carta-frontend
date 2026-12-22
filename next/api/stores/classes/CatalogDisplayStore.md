@@ -2,7 +2,7 @@
 
 # Class: CatalogDisplayStore
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:253](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L253)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:253](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L253)
 
 A store whose state can be saved as a config and applied again.
 
@@ -25,7 +25,7 @@ validates the config.
 new CatalogDisplayStore(catalogFileId): CatalogDisplayStore;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:370](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L370)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:370](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L370)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:370](https://github.com/C
 angleMax: number = CatalogDisplayStore.MAX_ANGLE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:356](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L356)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:356](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L356)
 
 ***
 
@@ -55,7 +55,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:356](https://github.com/C
 angleMin: number = CatalogDisplayStore.MIN_ANGLE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:357](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L357)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:357](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L357)
 
 ***
 
@@ -65,7 +65,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:357](https://github.com/C
 canvasSizeUnit: CatalogSizeUnits = CatalogSizeUnits.SCREENPIXEL;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:328](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L328)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:328](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L328)
 
 ***
 
@@ -75,7 +75,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:328](https://github.com/C
 catalogColor: string = Colors.TURQUOISE3;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:304](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L304)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:304](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L304)
 
 ***
 
@@ -85,7 +85,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:304](https://github.com/C
 catalogDisplayMode: CatalogDisplayMode = CatalogDisplayMode.CANVAS;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L315)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L315)
 
 ***
 
@@ -95,7 +95,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:315](https://github.com/C
 catalogFileId: number = 0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L295)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L295)
 
 ***
 
@@ -105,7 +105,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:295](https://github.com/C
 catalogPlotType: CatalogPlotType = CatalogPlotType.ImageOverlay;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:300](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L300)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:300](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L300)
 
 ***
 
@@ -115,7 +115,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:300](https://github.com/C
 catalogShape: CatalogOverlayShape = CatalogOverlayShape.CIRCLE_LINED;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:305](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L305)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:305](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L305)
 
 ***
 
@@ -125,7 +125,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:305](https://github.com/C
 catalogSize: number = 10.0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L302)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L302)
 
 ***
 
@@ -135,7 +135,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:302](https://github.com/C
 catalogSourceRadiusType: CatalogSourceRadiusMode = "diameter";
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:330](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L330)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:330](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L330)
 
 ***
 
@@ -148,7 +148,7 @@ catalogSourceRadiusTypes: Map<CatalogSourceRadiusMode, {
 }>;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:274](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L274)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:274](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L274)
 
 ***
 
@@ -158,7 +158,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:274](https://github.com/C
 catalogTableAutoScrollRequestId: number = 0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L299)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L299)
 
 Scroll request sequence; each table remembers its own last handled value.
 
@@ -170,7 +170,7 @@ Scroll request sequence; each table remembers its own last handled value.
 colorColumnMax: ClipBound;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:344](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L344)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:344](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L344)
 
 ***
 
@@ -180,7 +180,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:344](https://github.com/C
 colorColumnMin: ClipBound;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:345](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L345)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:345](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L345)
 
 ***
 
@@ -190,7 +190,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:345](https://github.com/C
 colorMap: string = DEFAULT_COLOR_MAP;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:346](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L346)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:346](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L346)
 
 ***
 
@@ -200,7 +200,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:346](https://github.com/C
 colorMapColumn: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:343](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L343)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:343](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L343)
 
 ***
 
@@ -210,7 +210,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:343](https://github.com/C
 colorScalingType: FrameScaling = FrameScaling.LINEAR;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:347](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L347)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:347](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L347)
 
 ***
 
@@ -220,7 +220,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:347](https://github.com/C
 dataTableColumnWidths: number[] = [];
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:296](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L296)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:296](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L296)
 
 ***
 
@@ -230,7 +230,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:296](https://github.com/C
 hasAttemptedAutoSelectImageOverlayAxes: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:301](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L301)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:301](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L301)
 
 ***
 
@@ -240,7 +240,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:301](https://github.com/C
 hasPlottedImageOverlay: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:308](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L308)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:308](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L308)
 
 ***
 
@@ -250,7 +250,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:308](https://github.com/C
 highlightColor: string = Colors.RED2;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:313](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L313)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:313](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L313)
 
 ***
 
@@ -260,7 +260,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:313](https://github.com/C
 isInvertedColorMap: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:349](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L349)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:349](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L349)
 
 ***
 
@@ -270,7 +270,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:349](https://github.com/C
 isShowingSelectedData: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:297](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L297)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:297](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L297)
 
 ***
 
@@ -280,7 +280,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:297](https://github.com/C
 isSizeAreaMode: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:322](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L322)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:322](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L322)
 
 ***
 
@@ -290,7 +290,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:322](https://github.com/C
 isSizeColumnMaxLocked: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:327](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L327)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:327](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L327)
 
 ***
 
@@ -300,7 +300,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:327](https://github.com/C
 isSizeColumnMinLocked: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:326](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L326)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:326](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L326)
 
 ***
 
@@ -310,7 +310,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:326](https://github.com/C
 isSizeMinorAreaMode: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:337](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L337)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:337](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L337)
 
 ***
 
@@ -320,7 +320,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:337](https://github.com/C
 isSizeMinorColumnMaxLocked: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:341](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L341)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:341](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L341)
 
 ***
 
@@ -330,7 +330,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:341](https://github.com/C
 isSizeMinorColumnMinLocked: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:340](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L340)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:340](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L340)
 
 ***
 
@@ -340,7 +340,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:340](https://github.com/C
 orientationMapColumn: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L351)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L351)
 
 ***
 
@@ -350,7 +350,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:351](https://github.com/C
 orientationMax: ClipBound;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:352](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L352)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:352](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L352)
 
 ***
 
@@ -360,7 +360,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:352](https://github.com/C
 orientationMin: ClipBound;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:353](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L353)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:353](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L353)
 
 ***
 
@@ -370,7 +370,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:353](https://github.com/C
 orientationScalingType: FrameScaling = FrameScaling.LINEAR;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:354](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L354)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:354](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L354)
 
 ***
 
@@ -380,7 +380,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:354](https://github.com/C
 plottedImageOverlayMaxRows: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:312](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L312)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:312](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L312)
 
 ***
 
@@ -392,7 +392,7 @@ plottedImageOverlaySystem:
   | undefined = undefined;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:311](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L311)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:311](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L311)
 
 ***
 
@@ -402,7 +402,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:311](https://github.com/C
 plottedImageOverlayXAxis: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:309](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L309)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:309](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L309)
 
 ***
 
@@ -412,7 +412,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:309](https://github.com/C
 plottedImageOverlayYAxis: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:310](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L310)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:310](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L310)
 
 ***
 
@@ -422,7 +422,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:310](https://github.com/C
 showedCatalogSize: number = 10.0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:303](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L303)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:303](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L303)
 
 ***
 
@@ -434,7 +434,7 @@ sizeAxisTabId:
   | SIZE_MINOR = CatalogSettingsTabs.SIZE_MAJOR;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:325](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L325)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:325](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L325)
 
 ***
 
@@ -444,7 +444,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:325](https://github.com/C
 sizeColumnMax: ClipBound;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:318](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L318)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:318](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L318)
 
 ***
 
@@ -454,7 +454,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:318](https://github.com/C
 sizeColumnMin: ClipBound;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:319](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L319)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:319](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L319)
 
 ***
 
@@ -464,7 +464,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:319](https://github.com/C
 sizeMapColumn: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L317)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L317)
 
 ***
 
@@ -474,7 +474,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:317](https://github.com/C
 sizeMax: object;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:320](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L320)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:320](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L320)
 
 #### area
 
@@ -496,7 +496,7 @@ diameter: number;
 sizeMin: object;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:321](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L321)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:321](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L321)
 
 #### area
 
@@ -518,7 +518,7 @@ diameter: number;
 sizeMinorColumnMax: ClipBound;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L333)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L333)
 
 ***
 
@@ -528,7 +528,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:333](https://github.com/C
 sizeMinorColumnMin: ClipBound;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:334](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L334)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:334](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L334)
 
 ***
 
@@ -538,7 +538,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:334](https://github.com/C
 sizeMinorMapColumn: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:332](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L332)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:332](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L332)
 
 ***
 
@@ -548,7 +548,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:332](https://github.com/C
 sizeMinorMax: object;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:335](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L335)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:335](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L335)
 
 #### area
 
@@ -570,7 +570,7 @@ diameter: number;
 sizeMinorMin: object;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:336](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L336)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:336](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L336)
 
 #### area
 
@@ -592,7 +592,7 @@ diameter: number;
 sizeMinorScalingType: FrameScaling = FrameScaling.LINEAR;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:338](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L338)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:338](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L338)
 
 ***
 
@@ -602,7 +602,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:338](https://github.com/C
 sizeScalingType: FrameScaling = FrameScaling.LINEAR;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:323](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L323)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:323](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L323)
 
 ***
 
@@ -612,7 +612,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:323](https://github.com/C
 thickness: number = 2.0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L314)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L314)
 
 ***
 
@@ -622,7 +622,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:314](https://github.com/C
 worldSizeUnit: AngularSizeUnit = AngularSizeUnit.ARCSEC;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:329](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L329)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:329](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L329)
 
 ***
 
@@ -632,7 +632,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:329](https://github.com/C
 xAxis: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:306](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L306)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:306](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L306)
 
 ***
 
@@ -642,7 +642,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:306](https://github.com/C
 yAxis: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:307](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L307)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:307](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L307)
 
 ***
 
@@ -652,7 +652,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:307](https://github.com/C
 readonly static MAX_ANGLE: 720 = 720;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:262](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L262)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:262](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L262)
 
 ***
 
@@ -662,7 +662,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:262](https://github.com/C
 readonly static MAX_AREA_SIZE: 4000 = 4000;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:256](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L256)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:256](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L256)
 
 ***
 
@@ -672,7 +672,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:256](https://github.com/C
 readonly static MAX_OVERLAY_SIZE: 50 = 50;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:255](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L255)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:255](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L255)
 
 ***
 
@@ -682,7 +682,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:255](https://github.com/C
 readonly static MAX_TABLE_SEPARATOR_POSITION: 100 = 100;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L258)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L258)
 
 ***
 
@@ -692,7 +692,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:258](https://github.com/C
 readonly static MAX_THICKNESS: 10 = 10;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L260)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L260)
 
 ***
 
@@ -702,7 +702,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:260](https://github.com/C
 readonly static MIN_ANGLE: 0 = 0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:261](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L261)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:261](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L261)
 
 ***
 
@@ -712,7 +712,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:261](https://github.com/C
 readonly static MIN_OVERLAY_SIZE: 1 = 1;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:254](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L254)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:254](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L254)
 
 ***
 
@@ -722,7 +722,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:254](https://github.com/C
 readonly static MIN_TABLE_SEPARATOR_POSITION: 0 = 0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L257)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L257)
 
 ***
 
@@ -732,7 +732,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:257](https://github.com/C
 readonly static MIN_THICKNESS: 1 = 1.0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L259)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L259)
 
 ***
 
@@ -742,7 +742,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:259](https://github.com/C
 readonly static SIZE_MAP_MIN: 0 = 0;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:263](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L263)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:263](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L263)
 
 ## Accessors
 
@@ -754,7 +754,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:263](https://github.com/C
 get axisColumnEligibility(): Map<string, CatalogAxisEligibilityResult>;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1364](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1364)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1364](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1364)
 
 Eligibility is per column, not per axis: whether a column can be read as a number has
 nothing to do with which slot it lands in. Only the ordering of the axis options is
@@ -774,7 +774,7 @@ axis-specific.
 get colorMapData(): Float32Array;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1645](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1645)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1645](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1645)
 
 Color data for catalog sources
 
@@ -792,7 +792,7 @@ Color data for catalog sources
 get colorScalingParameter(): number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:840](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L840)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:840](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L840)
 
 ##### Returns
 
@@ -808,7 +808,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:840](https://github.com/C
 get isAngularSize(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1598](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1598)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1598](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1598)
 
 If the catalog source is in angular size
 
@@ -826,7 +826,7 @@ If the catalog source is in angular size
 get isColorMapDisabled(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1850](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1850)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1850](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1850)
 
 ##### Returns
 
@@ -842,7 +842,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1850](https://github.com/
 get isImagePixelSize(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1591](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1591)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1591](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1591)
 
 If the catalog source is in image pixel
 
@@ -860,7 +860,7 @@ If the catalog source is in image pixel
 get isOrientationMapDisabled(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1854](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1854)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1854](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1854)
 
 ##### Returns
 
@@ -876,7 +876,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1854](https://github.com/
 get isSizeMajor(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1846](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1846)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1846](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1846)
 
 ##### Returns
 
@@ -892,7 +892,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1846](https://github.com/
 get isSizeMapDisabled(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1748](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1748)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1748](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1748)
 
 ##### Returns
 
@@ -908,7 +908,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1748](https://github.com/
 get isSizeMinorMapDisabled(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1810](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1810)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1810](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1810)
 
 ##### Returns
 
@@ -924,7 +924,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1810](https://github.com/
 get isSizeMinorTabEnabled(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1814](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1814)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1814](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1814)
 
 ##### Returns
 
@@ -940,7 +940,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1814](https://github.com/
 get isSourceSizeDefined(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1756](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1756)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1756](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1756)
 
 Whether the sources have a size to be drawn at. An angular size is the size the source has on
 the sky, which only the mapped column states, so without one there is nothing to draw.
@@ -959,7 +959,7 @@ the sky, which only the mapped column states, so without one there is nothing to
 get maxOverlaySize(): number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1221](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1221)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1221](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1221)
 
 ##### Returns
 
@@ -975,7 +975,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1221](https://github.com/
 get maxPointSizebyType(): number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1818](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1818)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1818](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1818)
 
 ##### Returns
 
@@ -991,7 +991,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1818](https://github.com/
 get minorPointSizebyType(): object;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1838](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1838)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1838](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1838)
 
 ##### Returns
 
@@ -1019,7 +1019,7 @@ min: number;
 get minOverlaySize(): number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1217](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1217)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1217](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1217)
 
 ##### Returns
 
@@ -1035,7 +1035,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1217](https://github.com/
 get orientationMapData(): Float32Array;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1621](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1621)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1621](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1621)
 
 Orientation data for catalog sources
 
@@ -1053,7 +1053,7 @@ Orientation data for catalog sources
 get orientationScalingParameter(): number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:755](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L755)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:755](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L755)
 
 ##### Returns
 
@@ -1069,7 +1069,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:755](https://github.com/C
 get pixelSizeFactor(): number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1674](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1674)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1674](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1674)
 
 The pixel size factor if plotting angular size (factor-to-arcsec / arcsec)
 
@@ -1087,7 +1087,7 @@ The pixel size factor if plotting angular size (factor-to-arcsec / arcsec)
 get pointSizebyType(): object;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1830](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1830)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1830](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1830)
 
 ##### Returns
 
@@ -1122,7 +1122,7 @@ get shapeSettings():
   | undefined;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1858](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1858)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1858](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1858)
 
 ##### Returns
 
@@ -1144,7 +1144,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1858](https://github.com/
 get sizeMapData(): Float32Array;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1660](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1660)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1660](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1660)
 
 Size data for catalog sources
 
@@ -1162,7 +1162,7 @@ Size data for catalog sources
 get sizeMinorMapData(): Float32Array;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1667](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1667)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1667](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1667)
 
 Minor size data for catalog sources
 
@@ -1180,7 +1180,7 @@ Minor size data for catalog sources
 get sizeMinorScalingParameter(): number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1113](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1113)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1113](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1113)
 
 ##### Returns
 
@@ -1196,7 +1196,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1113](https://github.com/
 get sizeScalingParameter(): number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:957](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L957)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:957](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L957)
 
 ##### Returns
 
@@ -1212,7 +1212,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:957](https://github.com/C
 get xAxisLabel(): CatalogOverlay;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1351](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1351)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1351](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1351)
 
 What the x axis stands for: a coordinate of the catalog's system on an image overlay.
 
@@ -1230,7 +1230,7 @@ What the x axis stands for: a coordinate of the catalog's system on an image ove
 get xAxisOptions(): string[];
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1380](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1380)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1380](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1380)
 
 ##### Returns
 
@@ -1246,7 +1246,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1380](https://github.com/
 get yAxisLabel(): CatalogOverlay;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1355](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1355)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1355](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1355)
 
 ##### Returns
 
@@ -1262,7 +1262,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1355](https://github.com/
 get yAxisOptions(): string[];
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1384](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1384)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1384](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1384)
 
 ##### Returns
 
@@ -1276,7 +1276,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1384](https://github.com/
 applyConfig(config): CatalogConfigApplyResult;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1876](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1876)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1876](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1876)
 
 Apply a complete display config. The assignment order is deliberate and load bearing:
 
@@ -1310,7 +1310,7 @@ Apply a complete display config. The assignment order is deliberate and load bea
 applyLayoutStyle(style): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2051](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L2051)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2051](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L2051)
 
 Applies how the sources are drawn, as a regular layout keeps it. Only the settings that the
 layout has and that are valid are applied. The other settings of the catalog stay as they are.
@@ -1335,7 +1335,7 @@ layout has and that are valid are applied. The other settings of the catalog sta
 changeCoordinateSystem(system): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1306](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1306)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1306](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1306)
 
 Read the catalog's coordinates in another system, choosing the overlay's axes for it again.
 
@@ -1357,7 +1357,7 @@ Read the catalog's coordinates in another system, choosing the overlay's axes fo
 changePlotType(plotType): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1331](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1331)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1331](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1331)
 
 Switch what the axes are chosen for, dropping axes the new plot type cannot draw.
 
@@ -1379,7 +1379,7 @@ Switch what the axes are chosen for, dropping axes the new plot type cannot draw
 clearPlottedImageOverlayState(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1564](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1564)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1564](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1564)
 
 #### Returns
 
@@ -1393,7 +1393,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1564](https://github.com/
 colorArray(): Float32Array;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1649](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1649)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1649](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1649)
 
 #### Returns
 
@@ -1407,7 +1407,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1649](https://github.com/
 dispose(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:614](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L614)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:614](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L614)
 
 #### Returns
 
@@ -1421,7 +1421,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:614](https://github.com/C
 drawnStyle(): object;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2030](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L2030)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2030](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L2030)
 
 Returns the settings that [applyLayoutStyle](#applylayoutstyle) can change, to be put back with [restoreDrawnStyle](#restoredrawnstyle).
 
@@ -1475,7 +1475,7 @@ thickness: number;
 getPlottedSourcePredicate(zoomLevelY?): ((index) => boolean) | undefined;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1782](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1782)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1782](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1782)
 
 Predicate returning whether the catalog source at the given index is plotted on the image,
 or undefined when every source is plotted. In angular size mode, sources with non-finite
@@ -1500,7 +1500,7 @@ Ellipses also check their mapped minor size.
 orientationArray(): Float32Array;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1625](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1625)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1625](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1625)
 
 #### Returns
 
@@ -1514,7 +1514,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1625](https://github.com/
 requestCatalogTableAutoScroll(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1209](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1209)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1209](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1209)
 
 Request one auto-scroll in each table currently showing this catalog.
 
@@ -1530,7 +1530,7 @@ Request one auto-scroll in each table currently showing this catalog.
 resetColorColumnValue(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:809](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L809)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:809](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L809)
 
 Reset the maximum or minimum values for color mapping data to default
 
@@ -1554,7 +1554,7 @@ Reset the maximum or minimum values for color mapping data to default
 resetMaps(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:622](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L622)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:622](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L622)
 
 Reset all settings of catalog source plot to default
 
@@ -1570,7 +1570,7 @@ Reset all settings of catalog source plot to default
 resetOrientationValue(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:718](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L718)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:718](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L718)
 
 Reset the orientation value for mapping data to default
 
@@ -1594,7 +1594,7 @@ Reset the orientation value for mapping data to default
 resetSize(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:889](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L889)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:889](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L889)
 
 Reset the maximum and minimum values for catalog source size to default
 
@@ -1610,7 +1610,7 @@ Reset the maximum and minimum values for catalog source size to default
 resetSizeColumnValue(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:939](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L939)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:939](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L939)
 
 Reset the maximum or minimum values for size mapping data to default
 
@@ -1634,7 +1634,7 @@ Reset the maximum or minimum values for size mapping data to default
 resetSizeMinorColumnValue(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1067](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1067)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1067](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1067)
 
 Reset the maximum or minimum values of minor axis for size mapping data to default
 
@@ -1658,7 +1658,7 @@ Reset the maximum or minimum values of minor axis for size mapping data to defau
 restoreDrawnStyle(style): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2043](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L2043)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2043](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L2043)
 
 Puts back the settings that [drawnStyle](#drawnstyle) returned. The values are set as they are,
 without the checks of the setters. For example, a drawn size of 200 pixels is kept.
@@ -1704,7 +1704,7 @@ without the checks of the setters. For example, a drawn size of 200 pixels is ke
 setAngleMax(max): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:668](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L668)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:668](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L668)
 
 Set the maximum orientation value
 
@@ -1728,7 +1728,7 @@ max degree of orientation
 setAngleMin(min): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:676](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L676)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:676](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L676)
 
 Set the minimum orientation value
 
@@ -1752,7 +1752,7 @@ min degree of orientation
 setAutoSelectImageOverlayAxesAttempted(hasAttemptedAutoSelectImageOverlayAxes): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1270](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1270)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1270](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1270)
 
 #### Parameters
 
@@ -1772,7 +1772,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1270](https://github.com/
 setCanvasSizeUnit(unit): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1186](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1186)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1186](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1186)
 
 Set unit for catalog source size
 
@@ -1796,7 +1796,7 @@ unit of catalog source size ([CatalogSizeUnits](https://cartavis.org/carta-front
 setCatalogColor(color): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1247](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1247)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1247](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1247)
 
 Set the color of catalog source
 
@@ -1820,7 +1820,7 @@ color of catalog source
 setCatalogDisplayMode(value): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1158](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1158)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1158](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1158)
 
 Set the catalog source display mode
 
@@ -1844,7 +1844,7 @@ display mode of catalog source
 setCatalogPlotType(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1213](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1213)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1213](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1213)
 
 #### Parameters
 
@@ -1864,7 +1864,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1213](https://github.com/
 setCatalogShape(shape): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1255](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1255)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1255](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1255)
 
 Set the shape of catalog source
 
@@ -1888,7 +1888,7 @@ shape of catalog source
 setCatalogSize(size): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1229](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1229)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1229](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1229)
 
 Set the size of catalog source
 
@@ -1912,7 +1912,7 @@ size of catalog source in pixel or arcsec
 setCatalogSourceRadiusType(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1236](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1236)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1236](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1236)
 
 #### Parameters
 
@@ -1932,7 +1932,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1236](https://github.com/
 setColorColumnMax(val, type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:776](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L776)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:776](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L776)
 
 Set the maximum value for color mapping data
 
@@ -1962,7 +1962,7 @@ maximum value for color mapping data
 setColorColumnMin(val, type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:793](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L793)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:793](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L793)
 
 Set the minimum value for color mapping data
 
@@ -1992,7 +1992,7 @@ minimum value for color mapping data
 setColorMap(colorMap): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:852](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L852)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:852](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L852)
 
 Set the colormap
 
@@ -2016,7 +2016,7 @@ colormap name
 setColorMapColumn(column): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:823](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L823)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:823](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L823)
 
 Select the column for color mapping data
 
@@ -2040,7 +2040,7 @@ column name of color mapping data
 setColorMapDirection(isInvertedColorMap): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:767](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L767)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:767](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L767)
 
 Set the colormap direction
 
@@ -2064,7 +2064,7 @@ true for inverted colormap, false for normal colormap
 setColorScalingParameter(value): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:844](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L844)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:844](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L844)
 
 #### Parameters
 
@@ -2084,7 +2084,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:844](https://github.com/C
 setColorScalingType(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:836](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L836)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:836](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L836)
 
 Set the scaling type for color mapping data
 
@@ -2108,7 +2108,7 @@ scaling type for color mapping data
 setColumnDisplayed(columnName, isDisplayed): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1275](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1275)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1275](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1275)
 
 Show or hide a column, keeping the image overlay's axes on displayed columns.
 
@@ -2134,7 +2134,7 @@ Show or hide a column, keeping the image overlay's axes on displayed columns.
 setDataTableColumnWidths(vals): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1200](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1200)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1200](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1200)
 
 #### Parameters
 
@@ -2154,7 +2154,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1200](https://github.com/
 setHighlightColor(color): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1576](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1576)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1576](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1576)
 
 Set the color of highlighted catalog source
 
@@ -2178,7 +2178,7 @@ color of highlight
 setMinorSizeMax(val): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1007](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1007)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1007](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1007)
 
 Set the maximum minor axis of catalog source
 
@@ -2202,7 +2202,7 @@ maximum minor axis of catalog source in pixel or square pixel
 setMinorSizeMin(val): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1020](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1020)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1020](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1020)
 
 Set the minimum minor axis of catalog source
 
@@ -2226,7 +2226,7 @@ minimum minor axis of catalog source in pixel or square pixel
 setOrientationMapColumn(column): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:732](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L732)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:732](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L732)
 
 Select the column for orientation data
 
@@ -2250,7 +2250,7 @@ column name of orientation data
 setOrientationMax(val, type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:685](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L685)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:685](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L685)
 
 Set the maximum value for orientation mapping data
 
@@ -2280,7 +2280,7 @@ maximum orientation degree for mapping data
 setOrientationMin(val, type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:702](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L702)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:702](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L702)
 
 Set the minimum value for orientation mapping data
 
@@ -2310,7 +2310,7 @@ minimum orientation degree for mapping data
 setOrientationScalingParameter(value): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:759](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L759)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:759](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L759)
 
 #### Parameters
 
@@ -2330,7 +2330,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:759](https://github.com/C
 setOrientationScalingType(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:751](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L751)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:751](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L751)
 
 Set the scaling type for orientation data
 
@@ -2359,7 +2359,7 @@ setPlottedImageOverlayState(
 ): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1554](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1554)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1554](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1554)
 
 #### Parameters
 
@@ -2391,7 +2391,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1554](https://github.com/
 setShowSelectedData(isShowingSelectedData): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1204](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1204)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1204](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1204)
 
 #### Parameters
 
@@ -2411,7 +2411,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1204](https://github.com/
 setSizeArea(isSizeAreaMode): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:969](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L969)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:969](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L969)
 
 Set the size mapping depending on the area or diameter
 
@@ -2435,7 +2435,7 @@ true for area, false for diameter
 setSizeAxisTab(tab): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:999](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L999)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:999](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L999)
 
 #### Parameters
 
@@ -2456,7 +2456,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:999](https://github.com/C
 setSizeColumnMax(val, type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:906](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L906)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:906](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L906)
 
 Set the maximum value for size mapping data
 
@@ -2486,7 +2486,7 @@ maximum value for size mapping data
 setSizeColumnMin(val, type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:923](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L923)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:923](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L923)
 
 Set the minimum value for size mapping data
 
@@ -2516,7 +2516,7 @@ minimum value for size mapping data
 setSizeMap(column): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:977](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L977)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:977](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L977)
 
 Select the size mapping column
 
@@ -2540,7 +2540,7 @@ column name for size mapping
 setSizeMax(val): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:860](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L860)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:860](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L860)
 
 Set the maximum catalog source size
 
@@ -2564,7 +2564,7 @@ maximum size of catalog source in pixel or square pixel
 setSizeMin(val): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:875](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L875)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:875](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L875)
 
 Set the minimum catalog source size
 
@@ -2588,7 +2588,7 @@ minimum size of catalog source in pixel or square pixel
 setSizeMinorArea(isSizeMinorAreaMode): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1125](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1125)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1125](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1125)
 
 Set the minor axis mapping depending on the area or diameter
 
@@ -2612,7 +2612,7 @@ true for area, false for diameter
 setSizeMinorColumnMax(val, type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1034](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1034)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1034](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1034)
 
 Set the maximum value for minor size mapping data
 
@@ -2642,7 +2642,7 @@ maximum value for minor size mapping data
 setSizeMinorColumnMin(val, type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1051](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1051)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1051](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1051)
 
 Set the minimum value of minor axis for size mapping data
 
@@ -2672,7 +2672,7 @@ minimum value of minor axis for size mapping data
 setSizeMinorMap(column): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1133](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1133)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1133](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1133)
 
 Select the column for minor axis size mapping
 
@@ -2696,7 +2696,7 @@ column name for minor axis size mapping
 setSizeMinorScalingParameter(value): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1117](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1117)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1117](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1117)
 
 #### Parameters
 
@@ -2716,7 +2716,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1117](https://github.com/
 setSizeMinorScalingType(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1109](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1109)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1109](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1109)
 
 Set the scaling type of minor axis for size mapping
 
@@ -2740,7 +2740,7 @@ scaling type of minor axis for size mapping
 setSizeScalingParameter(value): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:961](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L961)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:961](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L961)
 
 #### Parameters
 
@@ -2760,7 +2760,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:961](https://github.com/C
 setSizeScalingType(type): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:953](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L953)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:953](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L953)
 
 Set the scaling type for size mapping
 
@@ -2784,7 +2784,7 @@ scaling type for size mapping
 setThickness(val): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1584](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1584)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1584](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1584)
 
 Set the thickness of catalog source
 
@@ -2808,7 +2808,7 @@ thickness of catalog source
 setWorldSizeUnit(unit): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1195](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1195)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1195](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1195)
 
 Set angular unit for catalog source size in world coordinates
 
@@ -2832,7 +2832,7 @@ unit of catalog source size ([AngularSizeUnit](https://cartavis.org/carta-fronte
 setxAxis(xColumnName): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1262](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1262)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1262](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1262)
 
 #### Parameters
 
@@ -2852,7 +2852,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1262](https://github.com/
 setyAxis(yColumnName): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1266](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1266)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1266](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1266)
 
 #### Parameters
 
@@ -2872,7 +2872,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1266](https://github.com/
 sizeArray(): Float32Array;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1687](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1687)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1687](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1687)
 
 #### Returns
 
@@ -2886,7 +2886,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1687](https://github.com/
 sizeMinorArray(): Float32Array;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1691](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1691)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1691](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1691)
 
 #### Returns
 
@@ -2900,7 +2900,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1691](https://github.com/
 toConfig(): WorkspaceCatalogConfig;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2073](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L2073)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2073](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L2073)
 
 #### Returns
 
@@ -2918,7 +2918,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2073](https://github.com/
 toggleSizeColumnMaxLock(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1084](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1084)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1084](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1084)
 
 #### Returns
 
@@ -2932,7 +2932,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1084](https://github.com/
 toggleSizeColumnMinLock(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1077](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1077)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1077](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1077)
 
 #### Returns
 
@@ -2946,7 +2946,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1077](https://github.com/
 toggleSizeMinorColumnMaxLock(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1098](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1098)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1098](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1098)
 
 #### Returns
 
@@ -2960,7 +2960,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1098](https://github.com/
 toggleSizeMinorColumnMinLock(): void;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1091](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L1091)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1091](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L1091)
 
 #### Returns
 
@@ -2974,7 +2974,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:1091](https://github.com/
 toLayoutStyle(): CatalogLayoutStyle;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2021](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Catalog/CatalogDisplayStore.ts#L2021)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:2021](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/CatalogDisplayStore.ts#L2021)
 
 Returns how the sources are drawn, as a regular layout keeps it.
 

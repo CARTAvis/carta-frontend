@@ -2,7 +2,7 @@
 
 # Class: ScriptingMapKeyCollisionError
 
-Defined in: [src/utilities/scripting/returnPath.ts:3](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/scripting/returnPath.ts#L3)
+Defined in: [src/utilities/scripting/returnPath.ts:3](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/scripting/returnPath.ts#L3)
 
 ## Extends
 

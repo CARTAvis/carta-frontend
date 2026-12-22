@@ -2,7 +2,7 @@
 
 # Interface: ProcessedContourData
 
-Defined in: [src/utilities/Processed/Processed.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/Processed/Processed.ts#L16)
+Defined in: [src/utilities/Processed/Processed.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/Processed/Processed.ts#L16)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/Processed/Processed.ts:16](https://github.com/CARTAvi
 channel: number | null | undefined;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/Processed/Processed.ts#L19)
+Defined in: [src/utilities/Processed/Processed.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/Processed/Processed.ts#L19)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/utilities/Processed/Processed.ts:19](https://github.com/CARTAvi
 contourSets: ProcessedContourSet[] | null;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:22](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/Processed/Processed.ts#L22)
+Defined in: [src/utilities/Processed/Processed.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/Processed/Processed.ts#L22)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/Processed/Processed.ts:22](https://github.com/CARTAvi
 fileId: number | null | undefined;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/Processed/Processed.ts#L17)
+Defined in: [src/utilities/Processed/Processed.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/Processed/Processed.ts#L17)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/utilities/Processed/Processed.ts:17](https://github.com/CARTAvi
 imageBounds?: any;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/Processed/Processed.ts#L18)
+Defined in: [src/utilities/Processed/Processed.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/Processed/Processed.ts#L18)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/utilities/Processed/Processed.ts:18](https://github.com/CARTAvi
 progress: number | null | undefined;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:21](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/Processed/Processed.ts#L21)
+Defined in: [src/utilities/Processed/Processed.ts:21](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/Processed/Processed.ts#L21)
 
 ***
 
@@ -62,4 +62,4 @@ Defined in: [src/utilities/Processed/Processed.ts:21](https://github.com/CARTAvi
 stokes: number | null | undefined;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:20](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/Processed/Processed.ts#L20)
+Defined in: [src/utilities/Processed/Processed.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/Processed/Processed.ts#L20)

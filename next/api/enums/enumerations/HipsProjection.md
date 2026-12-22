@@ -2,7 +2,7 @@
 
 # Enumeration: HipsProjection
 
-Defined in: [src/enums/hips.ts:8](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L8)
+Defined in: [src/enums/hips.ts:8](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L8)
 
 Projection types for HiPS data queries.
 
@@ -14,7 +14,7 @@ Projection types for HiPS data queries.
 AIR: "AIR";
 ```
 
-Defined in: [src/enums/hips.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L17)
+Defined in: [src/enums/hips.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L17)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/enums/hips.ts:17](https://github.com/CARTAvis/carta-frontend/bl
 AIT: "AIT";
 ```
 
-Defined in: [src/enums/hips.ts:29](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L29)
+Defined in: [src/enums/hips.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L29)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/enums/hips.ts:29](https://github.com/CARTAvis/carta-frontend/bl
 ARC: "ARC";
 ```
 
-Defined in: [src/enums/hips.ts:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L14)
+Defined in: [src/enums/hips.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L14)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/enums/hips.ts:14](https://github.com/CARTAvis/carta-frontend/bl
 AZP: "AZP";
 ```
 
-Defined in: [src/enums/hips.ts:9](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L9)
+Defined in: [src/enums/hips.ts:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L9)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/enums/hips.ts:9](https://github.com/CARTAvis/carta-frontend/blo
 BON: "BON";
 ```
 
-Defined in: [src/enums/hips.ts:30](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L30)
+Defined in: [src/enums/hips.ts:30](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L30)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/enums/hips.ts:30](https://github.com/CARTAvis/carta-frontend/bl
 CAR: "CAR";
 ```
 
-Defined in: [src/enums/hips.ts:20](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L20)
+Defined in: [src/enums/hips.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L20)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/enums/hips.ts:20](https://github.com/CARTAvis/carta-frontend/bl
 CEA: "CEA";
 ```
 
-Defined in: [src/enums/hips.ts:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L19)
+Defined in: [src/enums/hips.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L19)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/enums/hips.ts:19](https://github.com/CARTAvis/carta-frontend/bl
 COD: "COD";
 ```
 
-Defined in: [src/enums/hips.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L24)
+Defined in: [src/enums/hips.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L24)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/enums/hips.ts:24](https://github.com/CARTAvis/carta-frontend/bl
 COE: "COE";
 ```
 
-Defined in: [src/enums/hips.ts:23](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L23)
+Defined in: [src/enums/hips.ts:23](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L23)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/enums/hips.ts:23](https://github.com/CARTAvis/carta-frontend/bl
 COO: "COO";
 ```
 
-Defined in: [src/enums/hips.ts:25](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L25)
+Defined in: [src/enums/hips.ts:25](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L25)
 
 ***
 
@@ -114,7 +114,7 @@ Defined in: [src/enums/hips.ts:25](https://github.com/CARTAvis/carta-frontend/bl
 COP: "COP";
 ```
 
-Defined in: [src/enums/hips.ts:22](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L22)
+Defined in: [src/enums/hips.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L22)
 
 ***
 
@@ -124,7 +124,7 @@ Defined in: [src/enums/hips.ts:22](https://github.com/CARTAvis/carta-frontend/bl
 CSC: "CSC";
 ```
 
-Defined in: [src/enums/hips.ts:33](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L33)
+Defined in: [src/enums/hips.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L33)
 
 ***
 
@@ -134,7 +134,7 @@ Defined in: [src/enums/hips.ts:33](https://github.com/CARTAvis/carta-frontend/bl
 CYP: "CYP";
 ```
 
-Defined in: [src/enums/hips.ts:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L18)
+Defined in: [src/enums/hips.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L18)
 
 ***
 
@@ -144,7 +144,7 @@ Defined in: [src/enums/hips.ts:18](https://github.com/CARTAvis/carta-frontend/bl
 HPX: "HPX";
 ```
 
-Defined in: [src/enums/hips.ts:35](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L35)
+Defined in: [src/enums/hips.ts:35](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L35)
 
 ***
 
@@ -154,7 +154,7 @@ Defined in: [src/enums/hips.ts:35](https://github.com/CARTAvis/carta-frontend/bl
 MER: "MER";
 ```
 
-Defined in: [src/enums/hips.ts:21](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L21)
+Defined in: [src/enums/hips.ts:21](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L21)
 
 ***
 
@@ -164,7 +164,7 @@ Defined in: [src/enums/hips.ts:21](https://github.com/CARTAvis/carta-frontend/bl
 MOL: "MOL";
 ```
 
-Defined in: [src/enums/hips.ts:28](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L28)
+Defined in: [src/enums/hips.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L28)
 
 ***
 
@@ -174,7 +174,7 @@ Defined in: [src/enums/hips.ts:28](https://github.com/CARTAvis/carta-frontend/bl
 PAR: "PAR";
 ```
 
-Defined in: [src/enums/hips.ts:27](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L27)
+Defined in: [src/enums/hips.ts:27](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L27)
 
 ***
 
@@ -184,7 +184,7 @@ Defined in: [src/enums/hips.ts:27](https://github.com/CARTAvis/carta-frontend/bl
 PCO: "PCO";
 ```
 
-Defined in: [src/enums/hips.ts:31](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L31)
+Defined in: [src/enums/hips.ts:31](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L31)
 
 ***
 
@@ -194,7 +194,7 @@ Defined in: [src/enums/hips.ts:31](https://github.com/CARTAvis/carta-frontend/bl
 QSC: "QSC";
 ```
 
-Defined in: [src/enums/hips.ts:34](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L34)
+Defined in: [src/enums/hips.ts:34](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L34)
 
 ***
 
@@ -204,7 +204,7 @@ Defined in: [src/enums/hips.ts:34](https://github.com/CARTAvis/carta-frontend/bl
 SFL: "SFL";
 ```
 
-Defined in: [src/enums/hips.ts:26](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L26)
+Defined in: [src/enums/hips.ts:26](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L26)
 
 ***
 
@@ -214,7 +214,7 @@ Defined in: [src/enums/hips.ts:26](https://github.com/CARTAvis/carta-frontend/bl
 SIN: "SIN";
 ```
 
-Defined in: [src/enums/hips.ts:13](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L13)
+Defined in: [src/enums/hips.ts:13](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L13)
 
 ***
 
@@ -224,7 +224,7 @@ Defined in: [src/enums/hips.ts:13](https://github.com/CARTAvis/carta-frontend/bl
 STG: "STG";
 ```
 
-Defined in: [src/enums/hips.ts:12](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L12)
+Defined in: [src/enums/hips.ts:12](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L12)
 
 ***
 
@@ -234,7 +234,7 @@ Defined in: [src/enums/hips.ts:12](https://github.com/CARTAvis/carta-frontend/bl
 SZP: "SZP";
 ```
 
-Defined in: [src/enums/hips.ts:10](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L10)
+Defined in: [src/enums/hips.ts:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L10)
 
 ***
 
@@ -244,7 +244,7 @@ Defined in: [src/enums/hips.ts:10](https://github.com/CARTAvis/carta-frontend/bl
 TAN: "TAN";
 ```
 
-Defined in: [src/enums/hips.ts:11](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L11)
+Defined in: [src/enums/hips.ts:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L11)
 
 ***
 
@@ -254,7 +254,7 @@ Defined in: [src/enums/hips.ts:11](https://github.com/CARTAvis/carta-frontend/bl
 TSC: "TSC";
 ```
 
-Defined in: [src/enums/hips.ts:32](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L32)
+Defined in: [src/enums/hips.ts:32](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L32)
 
 ***
 
@@ -264,7 +264,7 @@ Defined in: [src/enums/hips.ts:32](https://github.com/CARTAvis/carta-frontend/bl
 XPH: "XPH";
 ```
 
-Defined in: [src/enums/hips.ts:36](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L36)
+Defined in: [src/enums/hips.ts:36](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L36)
 
 ***
 
@@ -274,7 +274,7 @@ Defined in: [src/enums/hips.ts:36](https://github.com/CARTAvis/carta-frontend/bl
 ZEA: "ZEA";
 ```
 
-Defined in: [src/enums/hips.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L16)
+Defined in: [src/enums/hips.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L16)
 
 ***
 
@@ -284,4 +284,4 @@ Defined in: [src/enums/hips.ts:16](https://github.com/CARTAvis/carta-frontend/bl
 ZPN: "ZPN";
 ```
 
-Defined in: [src/enums/hips.ts:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/hips.ts#L15)
+Defined in: [src/enums/hips.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/hips.ts#L15)

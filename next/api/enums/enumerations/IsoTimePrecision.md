@@ -2,7 +2,7 @@
 
 # Enumeration: IsoTimePrecision
 
-Defined in: [src/enums/time.ts:22](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L22)
+Defined in: [src/enums/time.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L22)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/time.ts:22](https://github.com/CARTAvis/carta-frontend/bl
 AUTO: "auto";
 ```
 
-Defined in: [src/enums/time.ts:23](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L23)
+Defined in: [src/enums/time.ts:23](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L23)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/time.ts:23](https://github.com/CARTAvis/carta-frontend/bl
 DAY: "day";
 ```
 
-Defined in: [src/enums/time.ts:26](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L26)
+Defined in: [src/enums/time.ts:26](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L26)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/time.ts:26](https://github.com/CARTAvis/carta-frontend/bl
 HOUR: "hour";
 ```
 
-Defined in: [src/enums/time.ts:27](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L27)
+Defined in: [src/enums/time.ts:27](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L27)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/time.ts:27](https://github.com/CARTAvis/carta-frontend/bl
 MICROSECOND: "microsecond";
 ```
 
-Defined in: [src/enums/time.ts:31](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L31)
+Defined in: [src/enums/time.ts:31](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L31)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/time.ts:31](https://github.com/CARTAvis/carta-frontend/bl
 MILLISECOND: "millisecond";
 ```
 
-Defined in: [src/enums/time.ts:30](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L30)
+Defined in: [src/enums/time.ts:30](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L30)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/time.ts:30](https://github.com/CARTAvis/carta-frontend/bl
 MINUTE: "minute";
 ```
 
-Defined in: [src/enums/time.ts:28](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L28)
+Defined in: [src/enums/time.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L28)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/time.ts:28](https://github.com/CARTAvis/carta-frontend/bl
 MONTH: "month";
 ```
 
-Defined in: [src/enums/time.ts:25](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L25)
+Defined in: [src/enums/time.ts:25](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L25)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/time.ts:25](https://github.com/CARTAvis/carta-frontend/bl
 SECOND: "second";
 ```
 
-Defined in: [src/enums/time.ts:29](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L29)
+Defined in: [src/enums/time.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L29)
 
 ***
 
@@ -92,4 +92,4 @@ Defined in: [src/enums/time.ts:29](https://github.com/CARTAvis/carta-frontend/bl
 YEAR: "year";
 ```
 
-Defined in: [src/enums/time.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L24)
+Defined in: [src/enums/time.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L24)

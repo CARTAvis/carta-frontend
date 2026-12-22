@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogOrientationAxisConfig
 
-Defined in: [src/models/Workspace.ts:183](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L183)
+Defined in: [src/models/Workspace.ts:183](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L183)
 
 What every mapped catalog axis holds: the column it maps, its clipped range, and its scaling.
 
@@ -18,7 +18,7 @@ What every mapped catalog axis holds: the column it maps, its clipped range, and
 angleMax?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:187](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L187)
+Defined in: [src/models/Workspace.ts:187](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L187)
 
 Upper end of the angle range the mapped data is spread over, in degrees.
 
@@ -30,7 +30,7 @@ Upper end of the angle range the mapped data is spread over, in degrees.
 angleMin?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:185](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L185)
+Defined in: [src/models/Workspace.ts:185](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L185)
 
 Lower end of the angle range the mapped data is spread over, in degrees.
 
@@ -42,7 +42,7 @@ Lower end of the angle range the mapped data is spread over, in degrees.
 columnMaxClip?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:162](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L162)
+Defined in: [src/models/Workspace.ts:162](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L162)
 
 Upper end of the mapped data range, as clipped by the user. Absent while it follows the data.
 
@@ -58,7 +58,7 @@ Upper end of the mapped data range, as clipped by the user. Absent while it foll
 columnMinClip?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:160](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L160)
+Defined in: [src/models/Workspace.ts:160](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L160)
 
 Lower end of the mapped data range, as clipped by the user. Absent while it follows the data.
 
@@ -74,7 +74,7 @@ Lower end of the mapped data range, as clipped by the user. Absent while it foll
 mapColumn?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L158)
+Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L158)
 
 #### Inherited from
 
@@ -88,7 +88,7 @@ Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-fron
 scalingParameters?: ScalingParameters;
 ```
 
-Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L164)
+Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L164)
 
 #### Inherited from
 
@@ -102,7 +102,7 @@ Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-fron
 scalingType?: FrameScaling;
 ```
 
-Defined in: [src/models/Workspace.ts:163](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L163)
+Defined in: [src/models/Workspace.ts:163](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L163)
 
 #### Inherited from
 

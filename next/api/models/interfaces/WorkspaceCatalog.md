@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalog
 
-Defined in: [src/models/Workspace.ts:734](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L734)
+Defined in: [src/models/Workspace.ts:734](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L734)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:734](https://github.com/CARTAvis/carta-fron
 associatedImageId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:739](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L739)
+Defined in: [src/models/Workspace.ts:739](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L739)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Workspace.ts:739](https://github.com/CARTAvis/carta-fron
 contentHash?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:743](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L743)
+Defined in: [src/models/Workspace.ts:743](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L743)
 
 Fingerprint of the rows an online catalog held, so that a re-run query can be told apart
 from the one that was saved even when it returns the same number of rows.
@@ -35,7 +35,7 @@ from the one that was saved even when it returns the same number of rows.
 coordinateSystem?: CatalogSystemType;
 ```
 
-Defined in: [src/models/Workspace.ts:738](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L738)
+Defined in: [src/models/Workspace.ts:738](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L738)
 
 ***
 
@@ -45,7 +45,7 @@ Defined in: [src/models/Workspace.ts:738](https://github.com/CARTAvis/carta-fron
 displayConfig?: WorkspaceCatalogConfig;
 ```
 
-Defined in: [src/models/Workspace.ts:745](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L745)
+Defined in: [src/models/Workspace.ts:745](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L745)
 
 ***
 
@@ -55,7 +55,7 @@ Defined in: [src/models/Workspace.ts:745](https://github.com/CARTAvis/carta-fron
 id: number;
 ```
 
-Defined in: [src/models/Workspace.ts:736](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L736)
+Defined in: [src/models/Workspace.ts:736](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L736)
 
 Stable identifier within this workspace, not the session's catalog file ID.
 
@@ -67,7 +67,7 @@ Stable identifier within this workspace, not the session's catalog file ID.
 rowCount?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:740](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L740)
+Defined in: [src/models/Workspace.ts:740](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L740)
 
 ***
 
@@ -77,7 +77,7 @@ Defined in: [src/models/Workspace.ts:740](https://github.com/CARTAvis/carta-fron
 selection?: WorkspaceCatalogSelection;
 ```
 
-Defined in: [src/models/Workspace.ts:746](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L746)
+Defined in: [src/models/Workspace.ts:746](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L746)
 
 ***
 
@@ -87,7 +87,7 @@ Defined in: [src/models/Workspace.ts:746](https://github.com/CARTAvis/carta-fron
 source: WorkspaceCatalogSource;
 ```
 
-Defined in: [src/models/Workspace.ts:737](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L737)
+Defined in: [src/models/Workspace.ts:737](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L737)
 
 ***
 
@@ -97,4 +97,4 @@ Defined in: [src/models/Workspace.ts:737](https://github.com/CARTAvis/carta-fron
 tableConfig?: WorkspaceCatalogTableConfig;
 ```
 
-Defined in: [src/models/Workspace.ts:744](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L744)
+Defined in: [src/models/Workspace.ts:744](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L744)

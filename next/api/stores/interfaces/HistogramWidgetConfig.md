@@ -2,7 +2,7 @@
 
 # Interface: HistogramWidgetConfig
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L14)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L14)
 
 What a histogram widget saves of its plot in a regular layout.
 
@@ -14,7 +14,7 @@ What a histogram widget saves of its plot in a regular layout.
 linePlotPointSize: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L17)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L17)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:17]
 lineWidth: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L16)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L16)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:16]
 logScaleY: boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L18)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L18)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:18]
 maxXVal: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L23)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L23)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:23]
 maxYVal: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L25)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L25)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:25]
 meanRmsVisible: boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L19)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L19)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:19]
 minXVal: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L22)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L22)
 
 The range of the data that the widget last plotted. The settings panel shows it in its range inputs before the widget plots data.
 
@@ -86,7 +86,7 @@ The range of the data that the widget last plotted. The settings panel shows it 
 minYVal: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L24)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L24)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:24]
 plotType: PlotType;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L20)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L20)
 
 ***
 
@@ -106,4 +106,4 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:20]
 primaryLineColor: string;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L15)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L15)

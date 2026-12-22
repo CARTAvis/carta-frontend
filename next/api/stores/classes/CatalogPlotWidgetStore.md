@@ -2,7 +2,7 @@
 
 # Class: CatalogPlotWidgetStore
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L40)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L40)
 
 A store whose state can be saved as a config and applied again.
 
@@ -22,7 +22,7 @@ validates the config.
 new CatalogPlotWidgetStore(props): CatalogPlotWidgetStore;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L62)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L62)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:62](http
 dragMode: false | DragMode = DragMode.Select;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L44)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L44)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:44](http
 fitting: Fitting | null = null;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L51)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L51)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:51](http
 histogramBorder: XBorder | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L46)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L46)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:46](http
 indicatorInfo: Point2D | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L42)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L42)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:42](http
 isFittingEnabled: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L52)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L52)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:52](http
 isLogScaleY: boolean = true;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L47)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L47)
 
 ***
 
@@ -107,7 +107,7 @@ minMaxX:
   | null = null;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L53)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L53)
 
 ***
 
@@ -117,7 +117,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:53](http
 nBinX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L48)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L48)
 
 ***
 
@@ -127,7 +127,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:48](http
 plotType: CatalogPlotType;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L45)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L45)
 
 ***
 
@@ -137,7 +137,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:45](http
 scatterBorder: Border | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L43)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L43)
 
 ***
 
@@ -147,7 +147,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:43](http
 statistic: Statistic | null = null;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L55)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L55)
 
 ***
 
@@ -157,7 +157,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:55](http
 statisticColumnName: string = CatalogOverlay.NONE;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L54)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L54)
 
 ***
 
@@ -167,7 +167,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:54](http
 xColumnName: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L49)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L49)
 
 ***
 
@@ -177,7 +177,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:49](http
 yColumnName: string | undefined;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L50)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L50)
 
 ## Accessors
 
@@ -189,7 +189,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:50](http
 get fittingResultString(): string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:224](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L224)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:224](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L224)
 
 ##### Returns
 
@@ -205,7 +205,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:224](htt
 get hasRestoredIndicator(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:148](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L148)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:148](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L148)
 
 ##### Returns
 
@@ -221,7 +221,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:148](htt
 get isFittingResultVisible(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:239](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L239)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:239](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L239)
 
 ##### Returns
 
@@ -237,7 +237,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:239](htt
 get isHistogramAutoScaledX(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:220](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L220)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:220](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L220)
 
 ##### Returns
 
@@ -253,7 +253,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:220](htt
 get isScatterAutoScaled(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:216](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L216)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:216](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L216)
 
 ##### Returns
 
@@ -269,7 +269,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:216](htt
 get isStatisticEnabled(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:246](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L246)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:246](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L246)
 
 ##### Returns
 
@@ -285,7 +285,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:246](htt
 get isStatisticResultVisible(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L250)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L250)
 
 ##### Returns
 
@@ -301,7 +301,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:250](htt
 get statisticString(): string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L257)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L257)
 
 ##### Returns
 
@@ -315,7 +315,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:257](htt
 applyConfig(config): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:123](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L123)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:123](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L123)
 
 #### Parameters
 
@@ -339,7 +339,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:123](htt
 applyLayoutSettings(settings): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L110)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L110)
 
 Put back what a Layout kept. Anything else an older Layout carries is not read.
 
@@ -361,7 +361,7 @@ Put back what a Layout kept. Anything else an older Layout carries is not read.
 initLinearFitting(): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L206)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L206)
 
 #### Returns
 
@@ -375,7 +375,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:206](htt
 initStatistic(): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:212](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L212)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:212](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L212)
 
 #### Returns
 
@@ -389,7 +389,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:212](htt
 resetUnknownColumns(hasColumn): string[];
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L92)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L92)
 
 Drop restored columns the catalog turns out not to have, and return their names. A plot's
 columns are restored before its catalog is known, and a catalog at the same path can have
@@ -413,7 +413,7 @@ been rewritten since: plotting a column it no longer has throws when its header 
 setColumnX(columnName): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:160](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L160)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:160](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L160)
 
 #### Parameters
 
@@ -433,7 +433,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:160](htt
 setColumnY(columnName): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:165](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L165)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:165](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L165)
 
 #### Parameters
 
@@ -453,7 +453,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:165](htt
 setDragMode(mode): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L183)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L183)
 
 #### Parameters
 
@@ -473,7 +473,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:183](htt
 setFitting(value): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L195)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L195)
 
 #### Parameters
 
@@ -493,7 +493,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:195](htt
 setHistogramXBorder(xborder): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:179](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L179)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:179](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L179)
 
 #### Parameters
 
@@ -513,7 +513,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:179](htt
 setIndicator(val): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:170](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L170)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:170](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L170)
 
 #### Parameters
 
@@ -533,7 +533,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:170](htt
 setLogScaleY(isLogScaleY): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L187)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L187)
 
 #### Parameters
 
@@ -553,7 +553,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:187](htt
 setMinMaxX(value): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:202](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L202)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:202](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L202)
 
 #### Parameters
 
@@ -577,7 +577,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:202](htt
 setNumBinsX(val): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L191)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L191)
 
 #### Parameters
 
@@ -597,7 +597,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:191](htt
 setScatterborder(border): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:175](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L175)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:175](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L175)
 
 #### Parameters
 
@@ -617,7 +617,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:175](htt
 setStatistic(value): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:156](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L156)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:156](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L156)
 
 #### Parameters
 
@@ -637,7 +637,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:156](htt
 setStatisticColumn(columnName): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:152](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L152)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:152](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L152)
 
 #### Parameters
 
@@ -657,7 +657,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:152](htt
 toConfig(): CatalogPlotWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L77)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L77)
 
 #### Returns
 
@@ -675,7 +675,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:77](http
 toLayoutSettings(): CatalogPlotLayoutSettings;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:70](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L70)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:70](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L70)
 
 Returns what the layout copy of a workspace keeps for the plot. A border with a value that is not finite, such as one made before the plot had data, is left out.
 

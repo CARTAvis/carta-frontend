@@ -2,7 +2,7 @@
 
 # Enumeration: WorkspaceDialogMode
 
-Defined in: [src/enums/workspace.ts:1](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/workspace.ts#L1)
+Defined in: [src/enums/workspace.ts:1](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/workspace.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/workspace.ts:1](https://github.com/CARTAvis/carta-fronten
 Hidden: 0;
 ```
 
-Defined in: [src/enums/workspace.ts:2](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/workspace.ts#L2)
+Defined in: [src/enums/workspace.ts:2](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/workspace.ts#L2)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/workspace.ts:2](https://github.com/CARTAvis/carta-fronten
 Open: 2;
 ```
 
-Defined in: [src/enums/workspace.ts:4](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/workspace.ts#L4)
+Defined in: [src/enums/workspace.ts:4](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/workspace.ts#L4)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/workspace.ts:4](https://github.com/CARTAvis/carta-fronten
 Save: 1;
 ```
 
-Defined in: [src/enums/workspace.ts:3](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/workspace.ts#L3)
+Defined in: [src/enums/workspace.ts:3](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/workspace.ts#L3)

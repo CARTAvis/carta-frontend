@@ -2,7 +2,7 @@
 
 # Class: StokesAnalysisComponent
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L50)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L50)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:50](https
 new StokesAnalysisComponent(props): StokesAnalysisComponent;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:116](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L116)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:116](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L116)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:116](http
 height: number = 650;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:80](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L80)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:80](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L80)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:80](https
 onGraphCursorMoved: any;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:336](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L336)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:336](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L336)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:336](http
 onScatterGraphCursorMoved: any;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:340](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L340)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:340](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L340)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:340](http
 width: number = 520;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:79](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L79)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:79](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L79)
 
 ## Accessors
 
@@ -82,7 +82,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:79](https
 get currentChannelValue(): number | null;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:200](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L200)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:200](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L200)
 
 ##### Returns
 
@@ -98,7 +98,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:200](http
 get exportHeaders(): string[];
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:102](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L102)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:102](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L102)
 
 ##### Returns
 
@@ -114,7 +114,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:102](http
 get exportQUScatterHeaders(): string[];
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:112](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L112)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:112](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L112)
 
 ##### Returns
 
@@ -176,7 +176,7 @@ get plotData():
   | null;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:746](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L746)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:746](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L746)
 
 ##### Returns
 
@@ -239,7 +239,7 @@ get profileStore():
   | null;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:86](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L86)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:86](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L86)
 
 ##### Returns
 
@@ -256,7 +256,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:86](https
 get requiredChannelValue(): number | null;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:212](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L212)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:212](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L212)
 
 ##### Returns
 
@@ -272,7 +272,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:212](http
 get widgetStore(): StokesAnalysisWidgetStore;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L82)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L82)
 
 ##### Returns
 
@@ -288,7 +288,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:82](https
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L65)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L65)
 
 ##### Returns
 
@@ -302,7 +302,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:65](https
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:165](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L165)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:165](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L165)
 
 #### Returns
 
@@ -316,7 +316,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:165](http
 onChannelChanged(x): void;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:224](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L224)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:224](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L224)
 
 #### Parameters
 
@@ -340,7 +340,7 @@ onScatterChannelChanged(
 ): void;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:252](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L252)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:252](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L252)
 
 #### Parameters
 
@@ -368,7 +368,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:252](http
 render(): any;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:930](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L930)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:930](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L930)
 
 #### Returns
 

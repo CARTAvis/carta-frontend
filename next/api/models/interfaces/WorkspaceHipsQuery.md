@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceHipsQuery
 
-Defined in: [src/models/Workspace.ts:999](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L999)
+Defined in: [src/models/Workspace.ts:999](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L999)
 
 The fields of the HiPS query form of the Online Data Query dialog. A value that is not set is left out.
 
@@ -14,7 +14,7 @@ The fields of the HiPS query form of the Online Data Query dialog. A value that 
 byObject: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1005](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1005)
+Defined in: [src/models/Workspace.ts:1005](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1005)
 
 Whether the form queries by an object name or by a center.
 
@@ -26,7 +26,7 @@ Whether the form queries by an object name or by a center.
 center?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:1008](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1008)
+Defined in: [src/models/Workspace.ts:1008](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1008)
 
 The center, in ICRS degrees.
 
@@ -50,7 +50,7 @@ y: number;
 coordinateSystem: HipsCoord;
 ```
 
-Defined in: [src/models/Workspace.ts:1011](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1011)
+Defined in: [src/models/Workspace.ts:1011](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1011)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/models/Workspace.ts:1011](https://github.com/CARTAvis/carta-fro
 fov?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1010](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1010)
+Defined in: [src/models/Workspace.ts:1010](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1010)
 
 The field of view, in degrees.
 
@@ -72,7 +72,7 @@ The field of view, in degrees.
 height?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1003](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1003)
+Defined in: [src/models/Workspace.ts:1003](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1003)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/models/Workspace.ts:1003](https://github.com/CARTAvis/carta-fro
 object: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1006](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1006)
+Defined in: [src/models/Workspace.ts:1006](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1006)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/models/Workspace.ts:1006](https://github.com/CARTAvis/carta-fro
 projection: HipsProjection;
 ```
 
-Defined in: [src/models/Workspace.ts:1012](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1012)
+Defined in: [src/models/Workspace.ts:1012](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1012)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/models/Workspace.ts:1012](https://github.com/CARTAvis/carta-fro
 rotation: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1014](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1014)
+Defined in: [src/models/Workspace.ts:1014](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1014)
 
 The rotation angle, in degrees.
 
@@ -114,7 +114,7 @@ The rotation angle, in degrees.
 survey: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1000](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1000)
+Defined in: [src/models/Workspace.ts:1000](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1000)
 
 ***
 
@@ -124,6 +124,6 @@ Defined in: [src/models/Workspace.ts:1000](https://github.com/CARTAvis/carta-fro
 width?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1002](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1002)
+Defined in: [src/models/Workspace.ts:1002](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1002)
 
 The width and the height of the image, in pixels.

@@ -2,7 +2,7 @@
 
 # Interface: CatalogAxisEligibilityResult
 
-Defined in: [src/utilities/catalog/axisColumns.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/axisColumns.ts#L24)
+Defined in: [src/utilities/catalog/axisColumns.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/axisColumns.ts#L24)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/catalog/axisColumns.ts:24](https://github.com/CARTAvi
 descriptor?: CoordinateDescriptor;
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:27](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/axisColumns.ts#L27)
+Defined in: [src/utilities/catalog/axisColumns.ts:27](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/axisColumns.ts#L27)
 
 Present when the status is Eligible and the column needs parsing (string columns only).
 
@@ -24,7 +24,7 @@ Present when the status is Eligible and the column needs parsing (string columns
 reason?: string;
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:29](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/axisColumns.ts#L29)
+Defined in: [src/utilities/catalog/axisColumns.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/axisColumns.ts#L29)
 
 Human-readable explanation for a non-eligible status, shown in the axis menu.
 
@@ -36,4 +36,4 @@ Human-readable explanation for a non-eligible status, shown in the axis menu.
 status: CatalogAxisEligibility;
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:25](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/axisColumns.ts#L25)
+Defined in: [src/utilities/catalog/axisColumns.ts:25](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/axisColumns.ts#L25)

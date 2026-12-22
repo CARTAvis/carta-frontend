@@ -2,7 +2,7 @@
 
 # Class: AnimatorComponent
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L18)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L18)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:18](https://github.co
 new AnimatorComponent(props): AnimatorComponent;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L38)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L38)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:38](https://github.co
 height: number = 200;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L36)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L36)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:36](https://github.co
 width: number = 650;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L35)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L35)
 
 ## Accessors
 
@@ -62,7 +62,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:35](https://github.co
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L21)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L21)
 
 ##### Returns
 
@@ -76,7 +76,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:21](https://github.co
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:81](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L81)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:81](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L81)
 
 #### Returns
 
@@ -90,7 +90,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:81](https://github.co
 onAnimationModeChanged(event): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:114](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L114)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:114](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L114)
 
 #### Parameters
 
@@ -110,7 +110,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:114](https://github.c
 onChannelChanged(val): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:64](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L64)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:64](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L64)
 
 #### Parameters
 
@@ -130,7 +130,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:64](https://github.co
 onFirstClicked(): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:119](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L119)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:119](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L119)
 
 #### Returns
 
@@ -144,7 +144,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:119](https://github.c
 onImageChanged(val): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:100](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L100)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:100](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L100)
 
 #### Parameters
 
@@ -164,7 +164,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:100](https://github.c
 onLastClicked(): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:146](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L146)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:146](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L146)
 
 #### Returns
 
@@ -178,7 +178,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:146](https://github.c
 onNextClicked(): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:175](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L175)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:175](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L175)
 
 #### Returns
 
@@ -192,7 +192,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:175](https://github.c
 onPrevClicked(): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:202](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L202)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:202](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L202)
 
 #### Returns
 
@@ -206,7 +206,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:202](https://github.c
 onRangeChanged(range): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:85](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L85)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:85](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L85)
 
 #### Parameters
 
@@ -226,7 +226,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:85](https://github.co
 onResize(width, height): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:53](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L53)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:53](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L53)
 
 #### Parameters
 
@@ -250,7 +250,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:53](https://github.co
 onStokesChanged(val): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:95](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L95)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:95](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L95)
 
 #### Parameters
 
@@ -270,7 +270,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:95](https://github.co
 onTimeSeriesChanged(val): void;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:106](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L106)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:106](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L106)
 
 #### Parameters
 
@@ -290,7 +290,7 @@ Defined in: [src/components/Animator/AnimatorComponent.tsx:106](https://github.c
 render(): any;
 ```
 
-Defined in: [src/components/Animator/AnimatorComponent.tsx:243](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Animator/AnimatorComponent.tsx#L243)
+Defined in: [src/components/Animator/AnimatorComponent.tsx:243](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Animator/AnimatorComponent.tsx#L243)
 
 #### Returns
 

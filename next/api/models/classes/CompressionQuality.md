@@ -2,7 +2,7 @@
 
 # Class: CompressionQuality
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:1](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L1)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:1](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L1)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new CompressionQuality(): CompressionQuality;
 readonly static ANIMATION_DEFAULT: 9 = 9;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:10](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L10)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L10)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:10](https://git
 readonly static ANIMATION_MAX: 32 = 32;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:8](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L8)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:8](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L8)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:8](https://gith
 readonly static ANIMATION_MIN: 1 = 1;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:7](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L7)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:7](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L7)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:7](https://gith
 readonly static ANIMATION_STEP: 1 = 1;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:9](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L9)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L9)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:9](https://gith
 readonly static IMAGE_DEFAULT: 11 = 11;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:5](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L5)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:5](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L5)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:5](https://gith
 readonly static IMAGE_MAX: 32 = 32;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:3](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L3)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:3](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L3)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:3](https://gith
 readonly static IMAGE_MIN: 1 = 1;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:2](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L2)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:2](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L2)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:2](https://gith
 readonly static IMAGE_STEP: 1 = 1;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:4](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L4)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:4](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L4)
 
 ## Methods
 
@@ -104,7 +104,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:4](https://gith
 static isAnimationCompressionQualityValid(value): boolean;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L16)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L16)
 
 #### Parameters
 
@@ -124,7 +124,7 @@ Defined in: [src/models/CompressionQuality/CompressionQuality.ts:16](https://git
 static isImageCompressionQualityValid(value): boolean;
 ```
 
-Defined in: [src/models/CompressionQuality/CompressionQuality.ts:12](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/CompressionQuality/CompressionQuality.ts#L12)
+Defined in: [src/models/CompressionQuality/CompressionQuality.ts:12](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/CompressionQuality/CompressionQuality.ts#L12)
 
 #### Parameters
 

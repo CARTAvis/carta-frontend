@@ -2,7 +2,7 @@
 
 # Class: SimpleTableComponentProps
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:7](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L7)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:7](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L7)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new SimpleTableComponentProps(): SimpleTableComponentProps;
 areGhostCellsEnabled?: boolean;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L14)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L14)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:14](https://g
 boldIndex?: number[];
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L16)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L16)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:16](https://g
 cellRendererDependencies?: any;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L19)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L19)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:19](https://g
 columnHeaders: CatalogHeader[];
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L9)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L9)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:9](https://gi
 columnWidths?: number[];
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L11)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L11)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:11](https://g
 dataset: Map<number, any>;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L8)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L8)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:8](https://gi
 defaultRowHeight?: number;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L13)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L13)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:13](https://g
 isIndexZero?: boolean;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L15)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L15)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:15](https://g
 numVisibleRows: number;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L10)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L10)
 
 ***
 
@@ -114,7 +114,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:10](https://g
 onColumnWidthChanged?: (index, size) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L12)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L12)
 
 #### Parameters
 
@@ -138,7 +138,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:12](https://g
 tooltipIndex?: number;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L18)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L18)
 
 ***
 
@@ -148,7 +148,7 @@ Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:18](https://g
 updateTableRef?: (ref) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/Tables/SimpleTableComponent.tsx#L17)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/Tables/SimpleTableComponent.tsx#L17)
 
 #### Parameters
 

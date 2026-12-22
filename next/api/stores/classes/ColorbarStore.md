@@ -2,7 +2,7 @@
 
 # Class: ColorbarStore
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L9)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L9)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:9](https://github.c
 new ColorbarStore(frame): ColorbarStore;
 ```
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L14)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L14)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:14](https://github.
 readonly static PRECISION_MAX: 15 = 15;
 ```
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L10)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L10)
 
 ## Accessors
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:10](https://github.
 get height(): number;
 ```
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L24)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L24)
 
 ##### Returns
 
@@ -60,7 +60,7 @@ Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:24](https://github.
 get positions(): number[];
 ```
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L73)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L73)
 
 ##### Returns
 
@@ -81,7 +81,7 @@ get roundedNumbers():
   | null;
 ```
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L33)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L33)
 
 ##### Returns
 
@@ -101,7 +101,7 @@ Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:33](https://github.
 get texts(): string[];
 ```
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L57)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L57)
 
 ##### Returns
 
@@ -117,7 +117,7 @@ Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:57](https://github.
 get tickNum(): number;
 ```
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L28)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L28)
 
 ##### Returns
 
@@ -133,7 +133,7 @@ Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:28](https://github.
 get yOffset(): number;
 ```
 
-Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L20)
+Defined in: [src/stores/Frame/ColorbarStore/ColorbarStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ColorbarStore/ColorbarStore.ts#L20)
 
 ##### Returns
 

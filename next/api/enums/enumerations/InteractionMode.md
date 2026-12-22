@@ -2,7 +2,7 @@
 
 # Enumeration: InteractionMode
 
-Defined in: [src/enums/plot.ts:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/plot.ts#L14)
+Defined in: [src/enums/plot.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/plot.ts#L14)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:14](https://github.com/CARTAvis/carta-frontend/bl
 LASSO_SELECTING: 3;
 ```
 
-Defined in: [src/enums/plot.ts:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/plot.ts#L18)
+Defined in: [src/enums/plot.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/plot.ts#L18)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:18](https://github.com/CARTAvis/carta-frontend/bl
 NONE: 0;
 ```
 
-Defined in: [src/enums/plot.ts:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/plot.ts#L15)
+Defined in: [src/enums/plot.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/plot.ts#L15)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/plot.ts:15](https://github.com/CARTAvis/carta-frontend/bl
 PANNING: 2;
 ```
 
-Defined in: [src/enums/plot.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/plot.ts#L17)
+Defined in: [src/enums/plot.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/plot.ts#L17)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/plot.ts:17](https://github.com/CARTAvis/carta-frontend/bl
 SELECTING: 1;
 ```
 
-Defined in: [src/enums/plot.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/plot.ts#L16)
+Defined in: [src/enums/plot.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/plot.ts#L16)

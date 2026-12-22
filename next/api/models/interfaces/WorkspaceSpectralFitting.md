@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSpectralFitting
 
-Defined in: [src/models/Workspace.ts:1041](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1041)
+Defined in: [src/models/Workspace.ts:1041](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1041)
 
 The fitting settings of a spectral profiler: the function, the continuum, the initial guesses and
 the fit result.
@@ -15,7 +15,7 @@ the fit result.
 autoDetectedComponents?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1058](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1058)
+Defined in: [src/models/Workspace.ts:1058](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1058)
 
 How many components auto detect found, when the settings show its message. Left out when auto detect has not run.
 
@@ -27,7 +27,7 @@ How many components auto detect found, when the settings show its message. Left 
 autoDetectWithContinuum: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1052](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1052)
+Defined in: [src/models/Workspace.ts:1052](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1052)
 
 ***
 
@@ -37,7 +37,7 @@ Defined in: [src/models/Workspace.ts:1052](https://github.com/CARTAvis/carta-fro
 autoDetectWithFitting: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1053](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1053)
+Defined in: [src/models/Workspace.ts:1053](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1053)
 
 ***
 
@@ -47,7 +47,7 @@ Defined in: [src/models/Workspace.ts:1053](https://github.com/CARTAvis/carta-fro
 components: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:1051](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1051)
+Defined in: [src/models/Workspace.ts:1051](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1051)
 
 The initial guesses of each component.
 
@@ -95,7 +95,7 @@ fwhmLocked: boolean;
 continuum: FittingContinuum;
 ```
 
-Defined in: [src/models/Workspace.ts:1045](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1045)
+Defined in: [src/models/Workspace.ts:1045](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1045)
 
 The order of the continuum, saved as its number: -1 is none, 0 is constant and 1 is linear.
 
@@ -107,7 +107,7 @@ The order of the continuum, saved as its number: -1 is none, 0 is constant and 1
 function: FittingFunction;
 ```
 
-Defined in: [src/models/Workspace.ts:1043](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1043)
+Defined in: [src/models/Workspace.ts:1043](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1043)
 
 The fitting function, saved as its number: 0 is Gaussian and 1 is Lorentzian.
 
@@ -119,7 +119,7 @@ The fitting function, saved as its number: 0 is Gaussian and 1 is Lorentzian.
 residualVisible: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1054](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1054)
+Defined in: [src/models/Workspace.ts:1054](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1054)
 
 ***
 
@@ -129,7 +129,7 @@ Defined in: [src/models/Workspace.ts:1054](https://github.com/CARTAvis/carta-fro
 result?: WorkspaceSpectralFitResult;
 ```
 
-Defined in: [src/models/Workspace.ts:1070](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1070)
+Defined in: [src/models/Workspace.ts:1070](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1070)
 
 The fit result, in the same units as the guesses. Left out when the profile has no fit result.
 The residual is not saved. A restore computes it from the profile and the result.
@@ -142,7 +142,7 @@ The residual is not saved. A restore computes it from the profile and the result
 selectedComponent?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1056](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1056)
+Defined in: [src/models/Workspace.ts:1056](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1056)
 
 The component whose guesses the settings show, counted from 0. Left out for the first component.
 
@@ -154,7 +154,7 @@ The component whose guesses the settings show, counted from 0. Left out for the 
 slope: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1047](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1047)
+Defined in: [src/models/Workspace.ts:1047](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1047)
 
 ***
 
@@ -164,7 +164,7 @@ Defined in: [src/models/Workspace.ts:1047](https://github.com/CARTAvis/carta-fro
 slopeLocked: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1049](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1049)
+Defined in: [src/models/Workspace.ts:1049](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1049)
 
 ***
 
@@ -174,7 +174,7 @@ Defined in: [src/models/Workspace.ts:1049](https://github.com/CARTAvis/carta-fro
 xUnit: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1064](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1064)
+Defined in: [src/models/Workspace.ts:1064](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1064)
 
 The units of the x and y axes that the guesses are in, such as "Frequency (GHz), LSRK, rest
 frame" and "Jy/beam". A restore applies the guesses only when it shows the same profile in
@@ -188,7 +188,7 @@ the same units.
 yIntercept: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1046](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1046)
+Defined in: [src/models/Workspace.ts:1046](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1046)
 
 ***
 
@@ -198,7 +198,7 @@ Defined in: [src/models/Workspace.ts:1046](https://github.com/CARTAvis/carta-fro
 yInterceptLocked: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1048](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1048)
+Defined in: [src/models/Workspace.ts:1048](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1048)
 
 ***
 
@@ -208,4 +208,4 @@ Defined in: [src/models/Workspace.ts:1048](https://github.com/CARTAvis/carta-fro
 yUnit: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1065](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1065)
+Defined in: [src/models/Workspace.ts:1065](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1065)

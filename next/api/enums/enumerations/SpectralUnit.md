@@ -2,7 +2,7 @@
 
 # Enumeration: SpectralUnit
 
-Defined in: [src/enums/spectral.ts:36](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L36)
+Defined in: [src/enums/spectral.ts:36](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L36)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:36](https://github.com/CARTAvis/carta-fronten
 ANGSTROM: "Angstrom";
 ```
 
-Defined in: [src/enums/spectral.ts:47](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L47)
+Defined in: [src/enums/spectral.ts:47](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L47)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/spectral.ts:47](https://github.com/CARTAvis/carta-fronten
 ANGSTROM_SQUARE: "Angstrom^2";
 ```
 
-Defined in: [src/enums/spectral.ts:52](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L52)
+Defined in: [src/enums/spectral.ts:52](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L52)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/spectral.ts:52](https://github.com/CARTAvis/carta-fronten
 GHZ: "GHz";
 ```
 
-Defined in: [src/enums/spectral.ts:39](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L39)
+Defined in: [src/enums/spectral.ts:39](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L39)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/spectral.ts:39](https://github.com/CARTAvis/carta-fronten
 HZ: "Hz";
 ```
 
-Defined in: [src/enums/spectral.ts:42](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L42)
+Defined in: [src/enums/spectral.ts:42](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L42)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/spectral.ts:42](https://github.com/CARTAvis/carta-fronten
 KHZ: "kHz";
 ```
 
-Defined in: [src/enums/spectral.ts:41](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L41)
+Defined in: [src/enums/spectral.ts:41](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L41)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/spectral.ts:41](https://github.com/CARTAvis/carta-fronten
 KMS: "km/s";
 ```
 
-Defined in: [src/enums/spectral.ts:37](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L37)
+Defined in: [src/enums/spectral.ts:37](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L37)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/spectral.ts:37](https://github.com/CARTAvis/carta-fronten
 M: "m";
 ```
 
-Defined in: [src/enums/spectral.ts:43](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L43)
+Defined in: [src/enums/spectral.ts:43](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L43)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/spectral.ts:43](https://github.com/CARTAvis/carta-fronten
 M_SQUARE: "m^2";
 ```
 
-Defined in: [src/enums/spectral.ts:48](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L48)
+Defined in: [src/enums/spectral.ts:48](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L48)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/enums/spectral.ts:48](https://github.com/CARTAvis/carta-fronten
 MHZ: "MHz";
 ```
 
-Defined in: [src/enums/spectral.ts:40](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L40)
+Defined in: [src/enums/spectral.ts:40](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L40)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/enums/spectral.ts:40](https://github.com/CARTAvis/carta-fronten
 MM: "mm";
 ```
 
-Defined in: [src/enums/spectral.ts:44](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L44)
+Defined in: [src/enums/spectral.ts:44](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L44)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/enums/spectral.ts:44](https://github.com/CARTAvis/carta-fronten
 MM_SQUARE: "mm^2";
 ```
 
-Defined in: [src/enums/spectral.ts:49](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L49)
+Defined in: [src/enums/spectral.ts:49](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L49)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/enums/spectral.ts:49](https://github.com/CARTAvis/carta-fronten
 MS: "m/s";
 ```
 
-Defined in: [src/enums/spectral.ts:38](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L38)
+Defined in: [src/enums/spectral.ts:38](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L38)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/enums/spectral.ts:38](https://github.com/CARTAvis/carta-fronten
 NM: "nm";
 ```
 
-Defined in: [src/enums/spectral.ts:46](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L46)
+Defined in: [src/enums/spectral.ts:46](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L46)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/enums/spectral.ts:46](https://github.com/CARTAvis/carta-fronten
 NM_SQUARE: "nm^2";
 ```
 
-Defined in: [src/enums/spectral.ts:51](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L51)
+Defined in: [src/enums/spectral.ts:51](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L51)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/enums/spectral.ts:51](https://github.com/CARTAvis/carta-fronten
 UM: "um";
 ```
 
-Defined in: [src/enums/spectral.ts:45](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L45)
+Defined in: [src/enums/spectral.ts:45](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L45)
 
 ***
 
@@ -162,4 +162,4 @@ Defined in: [src/enums/spectral.ts:45](https://github.com/CARTAvis/carta-fronten
 UM_SQUARE: "um^2";
 ```
 
-Defined in: [src/enums/spectral.ts:50](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/spectral.ts#L50)
+Defined in: [src/enums/spectral.ts:50](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L50)

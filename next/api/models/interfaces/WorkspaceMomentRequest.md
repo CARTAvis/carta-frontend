@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceMomentRequest
 
-Defined in: [src/models/Workspace.ts:443](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L443)
+Defined in: [src/models/Workspace.ts:443](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L443)
 
 A request for moment images. The request names its image and region by their workspace IDs.
 
@@ -14,7 +14,7 @@ A request for moment images. The request names its image and region by their wor
 channelRange: object;
 ```
 
-Defined in: [src/models/Workspace.ts:452](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L452)
+Defined in: [src/models/Workspace.ts:452](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L452)
 
 The channels the moments are taken over, as channel indices.
 
@@ -38,7 +38,7 @@ min: number;
 mask: MomentMask;
 ```
 
-Defined in: [src/models/Workspace.ts:454](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L454)
+Defined in: [src/models/Workspace.ts:454](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L454)
 
 How the pixel range masks the cube.
 
@@ -50,7 +50,7 @@ How the pixel range masks the cube.
 moments: Moment[];
 ```
 
-Defined in: [src/models/Workspace.ts:450](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L450)
+Defined in: [src/models/Workspace.ts:450](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L450)
 
 The moments to make again. These are the moments whose images the session still showed.
 
@@ -62,7 +62,7 @@ The moments to make again. These are the moments whose images the session still 
 pixelRange: object;
 ```
 
-Defined in: [src/models/Workspace.ts:455](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L455)
+Defined in: [src/models/Workspace.ts:455](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L455)
 
 #### max
 
@@ -84,7 +84,7 @@ min: number;
 plane?: WorkspaceImagePlane;
 ```
 
-Defined in: [src/models/Workspace.ts:459](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L459)
+Defined in: [src/models/Workspace.ts:459](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L459)
 
 The plane of the source image when the moments were requested. Left out by earlier versions.
 
@@ -96,7 +96,7 @@ The plane of the source image when the moments were requested. Left out by earli
 regionId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:448](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L448)
+Defined in: [src/models/Workspace.ts:448](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L448)
 
 The region of the moments, by the ID that the region was saved with. When the moments are taken over the whole image, this is the fixed ID of the whole image.
 
@@ -108,7 +108,7 @@ The region of the moments, by the ID that the region was saved with. When the mo
 regionShape?: WorkspaceRegionShape;
 ```
 
-Defined in: [src/models/Workspace.ts:457](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L457)
+Defined in: [src/models/Workspace.ts:457](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L457)
 
 The shape of the region when the moments were made. Left out for the whole image.
 
@@ -120,7 +120,7 @@ The shape of the region when the moments were made. Left out for the whole image
 sourceImageId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:446](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L446)
+Defined in: [src/models/Workspace.ts:446](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L446)
 
 The image the moments are taken of.
 
@@ -132,4 +132,4 @@ The image the moments are taken of.
 type: "moment";
 ```
 
-Defined in: [src/models/Workspace.ts:444](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L444)
+Defined in: [src/models/Workspace.ts:444](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L444)

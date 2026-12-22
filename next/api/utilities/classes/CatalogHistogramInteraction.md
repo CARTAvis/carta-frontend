@@ -2,7 +2,7 @@
 
 # Class: CatalogHistogramInteraction
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L15)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L15)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/catalog/catalogHistogram.ts:15](https://github.com/CA
 new CatalogHistogramInteraction(options): CatalogHistogramInteraction;
 ```
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:22](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L22)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L22)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [src/utilities/catalog/catalogHistogram.ts:22](https://github.com/CA
 get selectionCurrentX(): number | undefined;
 ```
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:28](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L28)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L28)
 
 ##### Returns
 
@@ -50,7 +50,7 @@ Defined in: [src/utilities/catalog/catalogHistogram.ts:28](https://github.com/CA
 get selectionStartX(): number | undefined;
 ```
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L24)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L24)
 
 ##### Returns
 
@@ -64,7 +64,7 @@ Defined in: [src/utilities/catalog/catalogHistogram.ts:24](https://github.com/CA
 consumeHandledDrag(): boolean;
 ```
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:32](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L32)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:32](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L32)
 
 #### Returns
 
@@ -78,7 +78,7 @@ Defined in: [src/utilities/catalog/catalogHistogram.ts:32](https://github.com/CA
 onMouseDown(event): void;
 ```
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:49](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L49)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:49](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L49)
 
 #### Parameters
 
@@ -98,7 +98,7 @@ Defined in: [src/utilities/catalog/catalogHistogram.ts:49](https://github.com/CA
 onMouseMove(event): void;
 ```
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:70](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L70)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:70](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L70)
 
 #### Parameters
 
@@ -118,7 +118,7 @@ Defined in: [src/utilities/catalog/catalogHistogram.ts:70](https://github.com/CA
 onMouseUp(event): void;
 ```
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:100](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L100)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:100](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L100)
 
 #### Parameters
 
@@ -138,7 +138,7 @@ Defined in: [src/utilities/catalog/catalogHistogram.ts:100](https://github.com/C
 stopTracking(shouldPreserveDragHandled?): void;
 ```
 
-Defined in: [src/utilities/catalog/catalogHistogram.ts:38](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/catalogHistogram.ts#L38)
+Defined in: [src/utilities/catalog/catalogHistogram.ts:38](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/catalogHistogram.ts#L38)
 
 #### Parameters
 

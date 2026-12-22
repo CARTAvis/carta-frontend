@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceAnimator
 
-Defined in: [src/models/Workspace.ts:1027](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1027)
+Defined in: [src/models/Workspace.ts:1027](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1027)
 
 The settings of the animator.
 
@@ -14,7 +14,7 @@ The settings of the animator.
 frameRate: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1028](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1028)
+Defined in: [src/models/Workspace.ts:1028](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1028)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/models/Workspace.ts:1028](https://github.com/CARTAvis/carta-fro
 mode: AnimationMode;
 ```
 
-Defined in: [src/models/Workspace.ts:1032](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1032)
+Defined in: [src/models/Workspace.ts:1032](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1032)
 
 What the animator steps through: the channels, the Stokes, the images or a time series.
 
@@ -36,7 +36,7 @@ What the animator steps through: the channels, the Stokes, the images or a time 
 numericInputType?: NumericInputType;
 ```
 
-Defined in: [src/models/Workspace.ts:1034](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1034)
+Defined in: [src/models/Workspace.ts:1034](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1034)
 
 The setting that the animator shows beside the playback buttons: "Frame rate" or "Step".
 
@@ -48,7 +48,7 @@ The setting that the animator shows beside the playback buttons: "Frame rate" or
 playMode: PlayMode;
 ```
 
-Defined in: [src/models/Workspace.ts:1030](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1030)
+Defined in: [src/models/Workspace.ts:1030](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1030)
 
 ***
 
@@ -58,4 +58,4 @@ Defined in: [src/models/Workspace.ts:1030](https://github.com/CARTAvis/carta-fro
 step: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1029](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1029)
+Defined in: [src/models/Workspace.ts:1029](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L1029)

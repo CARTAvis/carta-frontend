@@ -2,7 +2,7 @@
 
 # Enumeration: DialogId
 
-Defined in: [src/enums/dialog.ts:4](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L4)
+Defined in: [src/enums/dialog.ts:4](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L4)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/dialog.ts:4](https://github.com/CARTAvis/carta-frontend/b
 About: "about-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:5](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L5)
+Defined in: [src/enums/dialog.ts:5](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L5)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/dialog.ts:5](https://github.com/CARTAvis/carta-frontend/b
 Contour: "contour-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:8](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L8)
+Defined in: [src/enums/dialog.ts:8](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L8)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/dialog.ts:8](https://github.com/CARTAvis/carta-frontend/b
 ExternalPage: "external-page-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:9](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L9)
+Defined in: [src/enums/dialog.ts:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L9)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/dialog.ts:9](https://github.com/CARTAvis/carta-frontend/b
 FileBrowser: "file-browser-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:10](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L10)
+Defined in: [src/enums/dialog.ts:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L10)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/dialog.ts:10](https://github.com/CARTAvis/carta-frontend/
 FileInfo: "file-info-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:11](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L11)
+Defined in: [src/enums/dialog.ts:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L11)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/dialog.ts:11](https://github.com/CARTAvis/carta-frontend/
 Fitting: "fitting-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:12](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L12)
+Defined in: [src/enums/dialog.ts:12](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L12)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/dialog.ts:12](https://github.com/CARTAvis/carta-frontend/
 Hotkey: "hotkey-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:20](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L20)
+Defined in: [src/enums/dialog.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L20)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/dialog.ts:20](https://github.com/CARTAvis/carta-frontend/
 Layout: "layout-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:13](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L13)
+Defined in: [src/enums/dialog.ts:13](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L13)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/enums/dialog.ts:13](https://github.com/CARTAvis/carta-frontend/
 OnlineDataQuery: "online-data-query-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:6](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L6)
+Defined in: [src/enums/dialog.ts:6](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L6)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/enums/dialog.ts:6](https://github.com/CARTAvis/carta-frontend/b
 Preference: "preference-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L14)
+Defined in: [src/enums/dialog.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L14)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/enums/dialog.ts:14](https://github.com/CARTAvis/carta-frontend/
 Region: "region-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L15)
+Defined in: [src/enums/dialog.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L15)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/enums/dialog.ts:15](https://github.com/CARTAvis/carta-frontend/
 ShareWorkspace: "share-work-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L19)
+Defined in: [src/enums/dialog.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L19)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/enums/dialog.ts:19](https://github.com/CARTAvis/carta-frontend/
 Snippet: "snippet-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:7](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L7)
+Defined in: [src/enums/dialog.ts:7](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L7)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/enums/dialog.ts:7](https://github.com/CARTAvis/carta-frontend/b
 Stokes: "stokes-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L16)
+Defined in: [src/enums/dialog.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L16)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/enums/dialog.ts:16](https://github.com/CARTAvis/carta-frontend/
 Vector: "vector-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L17)
+Defined in: [src/enums/dialog.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L17)
 
 ***
 
@@ -162,4 +162,4 @@ Defined in: [src/enums/dialog.ts:17](https://github.com/CARTAvis/carta-frontend/
 Workspace: "workspace-dialog";
 ```
 
-Defined in: [src/enums/dialog.ts:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/dialog.ts#L18)
+Defined in: [src/enums/dialog.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/dialog.ts#L18)

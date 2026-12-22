@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceRenderConfig
 
-Defined in: [src/models/Workspace.ts:93](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L93)
+Defined in: [src/models/Workspace.ts:93](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L93)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:93](https://github.com/CARTAvis/carta-front
 alphaAsinh?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:104](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L104)
+Defined in: [src/models/Workspace.ts:104](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L104)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Workspace.ts:104](https://github.com/CARTAvis/carta-fron
 alphaLog?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:101](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L101)
+Defined in: [src/models/Workspace.ts:101](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L101)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/Workspace.ts:101](https://github.com/CARTAvis/carta-fron
 alphaPower?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:102](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L102)
+Defined in: [src/models/Workspace.ts:102](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L102)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/models/Workspace.ts:102](https://github.com/CARTAvis/carta-fron
 alphaSinh?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:103](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L103)
+Defined in: [src/models/Workspace.ts:103](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L103)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/models/Workspace.ts:103](https://github.com/CARTAvis/carta-fron
 bias?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:98](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L98)
+Defined in: [src/models/Workspace.ts:98](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L98)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/models/Workspace.ts:98](https://github.com/CARTAvis/carta-front
 colorMap?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:95](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L95)
+Defined in: [src/models/Workspace.ts:95](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L95)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/models/Workspace.ts:95](https://github.com/CARTAvis/carta-front
 contrast?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:99](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L99)
+Defined in: [src/models/Workspace.ts:99](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L99)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/models/Workspace.ts:99](https://github.com/CARTAvis/carta-front
 customColormapHexEnd?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:96](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L96)
+Defined in: [src/models/Workspace.ts:96](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L96)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/models/Workspace.ts:96](https://github.com/CARTAvis/carta-front
 customColormapHexStart?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:97](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L97)
+Defined in: [src/models/Workspace.ts:97](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L97)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/models/Workspace.ts:97](https://github.com/CARTAvis/carta-front
 gamma?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:100](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L100)
+Defined in: [src/models/Workspace.ts:100](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L100)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/models/Workspace.ts:100](https://github.com/CARTAvis/carta-fron
 inverted?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:105](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L105)
+Defined in: [src/models/Workspace.ts:105](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L105)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/models/Workspace.ts:105](https://github.com/CARTAvis/carta-fron
 scaleMax?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:110](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L110)
+Defined in: [src/models/Workspace.ts:110](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L110)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/models/Workspace.ts:110](https://github.com/CARTAvis/carta-fron
 scaleMin?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:109](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L109)
+Defined in: [src/models/Workspace.ts:109](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L109)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/models/Workspace.ts:109](https://github.com/CARTAvis/carta-fron
 scaling?: FrameScaling;
 ```
 
-Defined in: [src/models/Workspace.ts:94](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L94)
+Defined in: [src/models/Workspace.ts:94](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L94)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/models/Workspace.ts:94](https://github.com/CARTAvis/carta-front
 selectedPercentile?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:108](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L108)
+Defined in: [src/models/Workspace.ts:108](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L108)
 
 ***
 
@@ -162,7 +162,7 @@ Defined in: [src/models/Workspace.ts:108](https://github.com/CARTAvis/carta-fron
 useCubeHistogram?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:106](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L106)
+Defined in: [src/models/Workspace.ts:106](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L106)
 
 ***
 
@@ -172,7 +172,7 @@ Defined in: [src/models/Workspace.ts:106](https://github.com/CARTAvis/carta-fron
 useCubeHistogramContours?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:107](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L107)
+Defined in: [src/models/Workspace.ts:107](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L107)
 
 ***
 
@@ -182,4 +182,4 @@ Defined in: [src/models/Workspace.ts:107](https://github.com/CARTAvis/carta-fron
 visible?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:111](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L111)
+Defined in: [src/models/Workspace.ts:111](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L111)

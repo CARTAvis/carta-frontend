@@ -2,7 +2,7 @@
 
 # Class: PvGeneratorComponent
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L18)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L18)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:18](https://git
 new PvGeneratorComponent(props): PvGeneratorComponent;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L69)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L69)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:69](https://git
 axesOrder: object = {};
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L19)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L19)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:19](https://git
 isValidSpectralRange: boolean = true;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L20)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L20)
 
 ## Accessors
 
@@ -62,7 +62,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:20](https://git
 get estimatedCubeSize(): number | undefined;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:61](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L61)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:61](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L61)
 
 ##### Returns
 
@@ -78,7 +78,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:61](https://git
 get isCubeSizeBelowLimit(): boolean;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L65)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L65)
 
 ##### Returns
 
@@ -94,7 +94,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:65](https://git
 get isLineInOnePixel(): boolean;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:57](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L57)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:57](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L57)
 
 ##### Returns
 
@@ -110,7 +110,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:57](https://git
 get isLineIntersectedWithImage(): boolean;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L52)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L52)
 
 ##### Returns
 
@@ -126,7 +126,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:52](https://git
 get widgetStore(): PvGeneratorWidgetStore;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L38)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L38)
 
 ##### Returns
 
@@ -142,7 +142,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:38](https://git
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L24)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L24)
 
 ##### Returns
 
@@ -156,7 +156,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:24](https://git
 render(): any;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:203](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L203)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:203](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L203)
 
 #### Returns
 
@@ -170,7 +170,7 @@ Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:203](https://gi
 setisValidSpectralRange(isValid): void;
 ```
 
-Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:92](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/PvGenerator/PvGeneratorComponent.tsx#L92)
+Defined in: [src/components/PvGenerator/PvGeneratorComponent.tsx:92](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/PvGenerator/PvGeneratorComponent.tsx#L92)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Class: ScriptingService
 
-Defined in: [src/services/ScriptingService.ts:244](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/services/ScriptingService.ts#L244)
+Defined in: [src/services/ScriptingService.ts:244](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ScriptingService.ts#L244)
 
 ## Constructors
 
@@ -26,7 +26,7 @@ new ScriptingService(): ScriptingService;
 get static Instance(): ScriptingService;
 ```
 
-Defined in: [src/services/ScriptingService.ts:247](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/services/ScriptingService.ts#L247)
+Defined in: [src/services/ScriptingService.ts:247](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ScriptingService.ts#L247)
 
 ##### Returns
 
@@ -40,7 +40,7 @@ Defined in: [src/services/ScriptingService.ts:247](https://github.com/CARTAvis/c
 executeEntries(executionEntries): Promise<void>;
 ```
 
-Defined in: [src/services/ScriptingService.ts:422](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/services/ScriptingService.ts#L422)
+Defined in: [src/services/ScriptingService.ts:422](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ScriptingService.ts#L422)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: [src/services/ScriptingService.ts:422](https://github.com/CARTAvis/c
 handleScriptingRequest(requestMessage): Promise<$Properties>;
 ```
 
-Defined in: [src/services/ScriptingService.ts:373](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/services/ScriptingService.ts#L373)
+Defined in: [src/services/ScriptingService.ts:373](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ScriptingService.ts#L373)
 
 #### Parameters
 
@@ -80,7 +80,7 @@ Defined in: [src/services/ScriptingService.ts:373](https://github.com/CARTAvis/c
 static delay(timeout): Promise<void>;
 ```
 
-Defined in: [src/services/ScriptingService.ts:254](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/services/ScriptingService.ts#L254)
+Defined in: [src/services/ScriptingService.ts:254](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ScriptingService.ts#L254)
 
 #### Parameters
 

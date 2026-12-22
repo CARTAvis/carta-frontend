@@ -2,7 +2,7 @@
 
 # Interface: ExistingRegionSettings
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L23)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L23)
 
 The settings of a region that [RegionSetStore.addExistingRegionsAsync](https://cartavis.org/carta-frontend/next/api/stores/classes/RegionSetStore.md#addexistingregionsasync) adds.
 
@@ -14,7 +14,7 @@ The settings of a region that [RegionSetStore.addExistingRegionsAsync](https://c
 annotationStyles?: any;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L34)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L34)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:34](https://github.com/CA
 color: string | undefined;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L29)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L29)
 
 Undefined gives the default of the region type.
 
@@ -36,7 +36,7 @@ Undefined gives the default of the region type.
 dashes: number[] | undefined;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L33)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L33)
 
 Undefined or an empty list gives the default of the region type.
 
@@ -48,7 +48,7 @@ Undefined or an empty list gives the default of the region type.
 lineWidth: number | undefined;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L31)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L31)
 
 Undefined gives the default of the region type.
 
@@ -60,7 +60,7 @@ Undefined gives the default of the region type.
 name: string;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L27)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L27)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:27](https://github.com/CA
 points: Point2D[];
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L24)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L24)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:24](https://github.com/CA
 regionType: RegionType;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L26)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L26)
 
 ***
 
@@ -90,7 +90,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:26](https://github.com/CA
 requestedId?: number;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L36)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L36)
 
 A positive ID to ask the backend for, or -1 for a new ID.
 
@@ -102,4 +102,4 @@ A positive ID to ask the backend for, or -1 for a new ID.
 rotation: number;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Frame/Region/RegionSetStore.ts#L25)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/Region/RegionSetStore.ts#L25)

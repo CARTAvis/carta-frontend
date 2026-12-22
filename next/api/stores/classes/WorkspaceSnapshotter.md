@@ -2,7 +2,7 @@
 
 # Class: WorkspaceSnapshotter
 
-Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:63](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Workspace/WorkspaceSnapshotter.ts#L63)
+Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:63](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceSnapshotter.ts#L63)
 
 Takes what the running session is showing and turns it into a workspace, one named stage at a
 time.
@@ -36,7 +36,7 @@ new WorkspaceSnapshotter(): WorkspaceSnapshotter;
 readonly static MAX_SAVED_SELECTION_RUNS: 100000 = 100_000;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:68](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Workspace/WorkspaceSnapshotter.ts#L68)
+Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:68](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceSnapshotter.ts#L68)
 
 The most runs of consecutive selected rows that a workspace keeps, over all of its catalogs.
 A run takes about 14 bytes, so the selections take at most about 1.4 MB.
@@ -49,7 +49,7 @@ A run takes about 14 bytes, so the selections take at most about 1.4 MB.
 readonly static UNSAVED_REQUEST_REASONS: object;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:74](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Workspace/WorkspaceSnapshotter.ts#L74)
+Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:74](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceSnapshotter.ts#L74)
 
 The reasons that a request for generated images is not saved. Each reason has a hint that says
 what the user can do before saving, so that the request is saved.
@@ -152,7 +152,7 @@ readonly reason: "the image it was made from was not saved" = "the image it was 
 capture(): WorkspaceSnapshot;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:146](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Workspace/WorkspaceSnapshotter.ts#L146)
+Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:146](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceSnapshotter.ts#L146)
 
 Capture the session as a workspace.
 
@@ -171,7 +171,7 @@ could not be captured as it stands.
 findIssues(): WorkspaceIssue[];
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:129](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Workspace/WorkspaceSnapshotter.ts#L129)
+Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:129](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceSnapshotter.ts#L129)
 
 Returns what a capture of the session would leave out, without capturing the session. The
 Workspace dialog runs it before the user saves, and again when the session changes. So it does

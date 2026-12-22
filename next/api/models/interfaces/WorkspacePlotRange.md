@@ -2,7 +2,7 @@
 
 # Interface: WorkspacePlotRange
 
-Defined in: [src/models/Workspace.ts:783](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L783)
+Defined in: [src/models/Workspace.ts:783](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L783)
 
 The zoom range of a line plot, in the units that the plot showed. An axis that was not zoomed is left out.
 
@@ -21,7 +21,7 @@ The zoom range of a line plot, in the units that the plot showed. An axis that w
 maxX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L785)
+Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L785)
 
 ***
 
@@ -31,7 +31,7 @@ Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-fron
 maxY?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L787)
+Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L787)
 
 ***
 
@@ -41,7 +41,7 @@ Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-fron
 minX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L784)
+Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L784)
 
 ***
 
@@ -51,4 +51,4 @@ Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-fron
 minY?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L786)
+Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L786)
