@@ -15,7 +15,10 @@ export interface ClearableNumericInputProps extends NumericInputProps {
     onValueChanged: (val: number) => void;
     onValueCleared: () => void;
     displayExponential?: boolean;
-    /** Skip untouched values when the input displays an automatic default. */
+    /**
+     * Commits only text that the user edited, for an input that shows an automatic value. The edited
+     * text stays until it is committed, even when the value changes in the meantime.
+     */
     commitOnlyOnEdit?: boolean;
     resetDisabled?: boolean;
     showTooltip?: boolean;
@@ -45,10 +48,11 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
     }
 
     private static minorStepSize = 0.001;
-    private hasEdits = false;
     private inputRef = React.createRef<any>();
 
     @observable private isFocused: boolean = false;
+    /** The edited text that is not committed yet. Used only with commitOnlyOnEdit. */
+    @observable private editedText: string | undefined = undefined;
 
     constructor(props: ClearableNumericInputProps) {
         super(props);
@@ -59,15 +63,19 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
         this.isFocused = isFocused;
     }
 
+    @action private setEditedText(text: string | undefined) {
+        this.editedText = text;
+    }
+
     handleChange = ev => {
         if (ev.type === "keydown" && ev.key !== "Enter") {
             return;
         }
-        if (this.props.commitOnlyOnEdit && !this.hasEdits) {
+        if (this.props.commitOnlyOnEdit && this.editedText === undefined) {
             return;
         }
-        this.hasEdits = false;
         const val = parseFloat(this.validation(ev.currentTarget.value));
+        this.setEditedText(undefined);
         this.props.onValueChanged(val);
     };
 
@@ -106,7 +114,9 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
 
     render() {
         let value: number | string = this.props.value;
-        if (value !== undefined) {
+        if (this.editedText !== undefined) {
+            value = this.editedText;
+        } else if (value !== undefined) {
             value = this.props.displayExponential && !this.isFocused ? toExponential(Number(this.props.value), 3) : this.props.value;
         }
         return (
@@ -117,9 +127,7 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
                     stepSize={this.props.stepSize}
                     value={value}
                     minorStepSize={this.props.minorStepSize ?? ClearableNumericInputComponent.minorStepSize}
-                    onValueChange={() => {
-                        this.hasEdits = true;
-                    }}
+                    onValueChange={this.props.commitOnlyOnEdit ? (_value, text) => this.setEditedText(text) : undefined}
                     onFocus={this.handleOnFocus}
                     onBlur={this.handleOnBlur}
                     onKeyDown={this.handleChange}
