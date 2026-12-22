@@ -1,5 +1,4 @@
 import {defineConfig, type RsbuildPlugin} from "@rsbuild/core";
-import {pluginNodePolyfill} from "@rsbuild/plugin-node-polyfill";
 import {pluginReact} from "@rsbuild/plugin-react";
 import {pluginSass} from "@rsbuild/plugin-sass";
 import {pluginTypeCheck} from '@rsbuild/plugin-type-check';
@@ -26,7 +25,6 @@ export default defineConfig({
         pluginRslint(),
         pluginReact(),
         pluginSass(),
-        pluginNodePolyfill(),
         pluginTypeCheck(),
         pluginBlueprintColorCompatCheck()
     ],
@@ -36,6 +34,8 @@ export default defineConfig({
         },
         define: {
             'process.env.BUILD_DATE': JSON.stringify(new Date().toISOString()),
+            // Reads of unset environment variables give undefined: the browser has no `process`
+            'process.env': '({})',
         },
     },
     dev: {
@@ -72,6 +72,11 @@ export default defineConfig({
                     message: /Critical dependency: the request of a dependency is an expression/,
                 },
             ],
+            // The Emscripten glue requires these only when it runs in Node
+            externals: {
+                "node:crypto": "var {}",
+                "node:fs": "var {}",
+            },
             node: {
                 __filename: false,
                 __dirname: false,
