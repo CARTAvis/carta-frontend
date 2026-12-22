@@ -65,6 +65,9 @@ Fill in the main sections of the template:
 
 In both tables, replace `(commit)` with the short hash of the commit you tested with, or remove it if it does not matter.
 
+- Update the changelog if the issue exists in the latest release and the change has an impact on users, preferably when you open the pull request.
+- If the change needs `schemas` or `carta-protobuf` changes, merge those first (`main` for `schemas`, `dev` for `carta-protobuf`), then update the submodule before merging this pull request.
+
 #### CI checks
 
 Please ensure that the CI passes successfully when making the pull request. The CI checks various items:
