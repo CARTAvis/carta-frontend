@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 
 import {AppStore} from "stores";
 
-import {getPanelCanvas} from "./ImageViewComponent";
+import {getImageViewCanvas, getPanelCanvas} from "./ImageViewComponent";
 
 describe("PNG panel export", () => {
     const padding = {left: 5, right: 0, top: 7, bottom: 0};
@@ -38,7 +38,6 @@ describe("PNG panel export", () => {
         if (!isRasterVisible) raster.remove();
 
         const canvas = getPanelCanvas(0, 0, 240, 200, frame as any, "white", true);
-        expect(canvas).not.toBeNull();
         expect(canvas?.width).toBe(240);
         expect(canvas?.height).toBe(200);
         const ctx = canvas?.getContext("2d");
@@ -77,8 +76,28 @@ describe("PNG panel export", () => {
         expect(drawn).toEqual([raster, overlay, beam, contour, vector, catalog, colorbar]);
     });
 
-    test("retains the raster requirement for ordinary image panels", () => {
+    test("rejects an ordinary image panel that has no raster canvas yet", () => {
         raster.remove();
-        expect(getPanelCanvas(0, 0, 240, 200, frame as any)).toBeNull();
+        expect(() => getPanelCanvas(0, 0, 240, 200, frame as any)).toThrow("The image panel is not ready to export.");
+    });
+
+    test("rejects a missing panel instead of leaving a blank area", () => {
+        document.body.innerHTML = "";
+        expect(() => getPanelCanvas(0, 0, 240, 200, frame as any)).toThrow("The image panel is not ready to export.");
+    });
+
+    test("rejects a panel canvas without a drawing context", () => {
+        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+        expect(() => getPanelCanvas(0, 0, 240, 200, frame as any)).toThrow("The browser could not create the image panel canvas.");
+    });
+});
+
+describe("PNG image view export", () => {
+    afterEach(() => rs.restoreAllMocks());
+
+    test("rejects an image canvas without a drawing context", () => {
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({fullViewWidth: 600, fullViewHeight: 400, pixelRatio: 1, imageViewConfigStore: {visibleImages: []}} as any);
+        rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+        expect(() => getImageViewCanvas()).toThrow("The browser could not create the image canvas.");
     });
 });

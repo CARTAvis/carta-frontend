@@ -26,7 +26,7 @@ export function getImageViewCanvas(backgroundColor: string = "rgba(255, 255, 255
     imageViewCanvas.height = appStore.fullViewHeight * appStore.pixelRatio;
     const ctx = imageViewCanvas.getContext("2d");
     if (!ctx) {
-        return null;
+        throw new Error("The browser could not create the image canvas.");
     }
     ctx.fillStyle = backgroundColor;
     ctx.fillRect(0, 0, imageViewCanvas.width, imageViewCanvas.height);
@@ -40,9 +40,7 @@ export function getImageViewCanvas(backgroundColor: string = "rgba(255, 255, 255
         const viewWidth = (appStore.channelMapStore.isChannelMapEnabled ? frame.channelMapOuterOverlayStore.viewWidth : frame.overlayStore.viewWidth) * appStore.pixelRatio;
         const viewHeight = (appStore.channelMapStore.isChannelMapEnabled ? frame.channelMapOuterOverlayStore.viewHeight : frame.overlayStore.viewHeight) * appStore.pixelRatio;
         const panelCanvas = getPanelCanvas(column, row, viewWidth, viewHeight, frame, backgroundColor, image?.type === ImageType.COLOR_BLENDING);
-        if (panelCanvas) {
-            ctx.drawImage(panelCanvas, frame.overlayStore.viewWidth * column * appStore.pixelRatio, frame.overlayStore.viewHeight * row * appStore.pixelRatio);
-        }
+        ctx.drawImage(panelCanvas, frame.overlayStore.viewWidth * column * appStore.pixelRatio, frame.overlayStore.viewHeight * row * appStore.pixelRatio);
     });
 
     return imageViewCanvas;
@@ -51,7 +49,7 @@ export function getImageViewCanvas(backgroundColor: string = "rgba(255, 255, 255
 export function getPanelCanvas(column: number, row: number, viewWidth: number, viewHeight: number, frame: FrameStore, backgroundColor: string = "rgba(255, 255, 255, 0)", isColorBlending = false) {
     const panelElement = findElementInAllDocuments(`image-panel-${column}-${row}`);
     if (!panelElement) {
-        return null;
+        throw new Error("The image panel is not ready to export.");
     }
     // Derive the document from the panel element so that the composited canvas is
     // created in the same browsing context as the source canvases (important when
@@ -65,7 +63,7 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
 
     // The overlay canvas is absent when the coordinate overlay is hidden.
     if (!rasterCanvas && !isColorBlending) {
-        return null;
+        throw new Error("The image panel is not ready to export.");
     }
 
     const colorbarCanvas = panelElement.querySelector(".colorbar-stage canvas") as HTMLCanvasElement;
@@ -82,7 +80,7 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
 
     const ctx = composedCanvas.getContext("2d");
     if (!ctx) {
-        return null;
+        throw new Error("The browser could not create the image panel canvas.");
     }
     ctx.fillStyle = backgroundColor;
     ctx.fillRect(0, 0, composedCanvas.width, composedCanvas.height);

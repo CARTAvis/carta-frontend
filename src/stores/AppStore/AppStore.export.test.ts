@@ -25,7 +25,7 @@ describe("AppStore image export lifecycle", () => {
     beforeEach(() => {
         oldImage = store.activeImage;
         runInAction(() => {
-            store.activeImage = {type: ImageType.FRAME, store: {overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}}} as any;
+            store.activeImage = {type: ImageType.FRAME, store: {overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}, viewWidth: 600, viewHeight: 400}}} as any;
         });
         rs.spyOn(store as any, "canExportActiveImage").mockReturnValue(true);
         rs.spyOn(store, "waitForImageData").mockResolvedValue();
@@ -202,7 +202,7 @@ describe("AppStore image export lifecycle", () => {
         const canvas = document.createElement("canvas");
         rs.spyOn(canvas, "toBlob").mockImplementation(callback => callback(null));
         rs.spyOn(imageView, "getImageViewCanvas").mockReturnValue(missing === "canvas" ? null : canvas);
-        await expect(store.exportImage(4)).rejects.toThrow(/PNG/);
+        await expect(store.exportImage(4)).rejects.toThrow(missing === "canvas" ? "Could not create the PNG canvas." : "too large for the browser to encode");
         expect(AppToaster.show).toHaveBeenCalledOnce();
         expect(store.imageRatio).toBe(1);
         expect(store.isExportingImage).toBe(false);

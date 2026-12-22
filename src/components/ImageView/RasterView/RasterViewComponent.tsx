@@ -240,9 +240,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         // Resize and clear the shared WebGL canvas if required
         webGLService.setCanvasSize(requiredWidth * numImageColumns, requiredHeight * numImageRows);
 
-        if (gl.drawingBufferWidth !== gl.canvas.width || gl.drawingBufferHeight !== gl.canvas.height) {
-            appStore.decreaseImageRatio();
-        }
+        appStore.updateRasterCanvasFit(gl.drawingBufferWidth !== gl.canvas.width || gl.drawingBufferHeight !== gl.canvas.height, frame.isPreview);
     }
 
     private updateUniforms(frame: FrameStore, renderWidth: number, renderHeight: number, pixelHighlightValue: number) {
