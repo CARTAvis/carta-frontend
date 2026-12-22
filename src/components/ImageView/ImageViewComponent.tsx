@@ -61,7 +61,9 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
     const catalogCanvas = panelElement.querySelector(".catalog-canvas") as HTMLCanvasElement;
     const vectorOverlayCanvas = panelElement.querySelector(".vector-overlay-canvas") as HTMLCanvasElement;
 
-    // The overlay canvas is absent when the coordinate overlay is hidden.
+    // A hidden layer has no canvas: the raster of a color-blended image when its raster is turned off,
+    // and the coordinate overlay when it is hidden. The layers that are left are exported.
+    // Any other panel always has a raster canvas once it is drawn.
     if (!rasterCanvas && !isColorBlending) {
         throw new Error("The image panel is not ready to export.");
     }

@@ -76,6 +76,15 @@ describe("PNG panel export", () => {
         expect(drawn).toEqual([raster, overlay, beam, contour, vector, catalog, colorbar]);
     });
 
+    test("exports the other layers of a panel whose coordinate overlay is hidden", () => {
+        // A script can hide the whole overlay with overlaySettings.setVisible(false)
+        overlay.remove();
+
+        const canvas = getPanelCanvas(0, 0, 240, 200, frame as any, "white");
+        const drawn = rs.mocked(canvas.getContext("2d")!.drawImage).mock.calls.map(([source]) => source);
+        expect(drawn).toEqual([raster, contour, vector]);
+    });
+
     test("rejects an ordinary image panel that has no raster canvas yet", () => {
         raster.remove();
         expect(() => getPanelCanvas(0, 0, 240, 200, frame as any)).toThrow("The image panel is not ready to export.");
