@@ -2,7 +2,7 @@
 
 # Class: SpectralProfilerComponent
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L26)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L26)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:26](h
 new SpectralProfilerComponent(props): SpectralProfilerComponent;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:59](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L59)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:59](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L59)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:59](h
 onGraphCursorMoved: any;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:179](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L179)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:179](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L179)
 
 ## Accessors
 
@@ -52,7 +52,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:179](
 get currentChannelValue(): number | null;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:138](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L138)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:138](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L138)
 
 ##### Returns
 
@@ -68,7 +68,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:138](
 get isMeanRmsVisible(): boolean;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:54](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L54)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:54](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L54)
 
 ##### Returns
 
@@ -84,7 +84,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:54](h
 get linePlotSelectingMode(): LinePlotSelectingMode;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:164](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L164)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:164](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L164)
 
 ##### Returns
 
@@ -100,7 +100,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:164](
 get plotData(): MultiPlotData | null;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L50)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L50)
 
 ##### Returns
 
@@ -116,7 +116,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:50](h
 get requiredChannelValue(): number | null;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:151](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L151)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:151](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L151)
 
 ##### Returns
 
@@ -132,7 +132,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:151](
 get widgetStore(): SpectralProfileWidgetStore;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L46)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L46)
 
 ##### Returns
 
@@ -148,7 +148,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:46](h
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L32)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L32)
 
 ##### Returns
 
@@ -162,7 +162,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:32](h
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:99](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L99)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:99](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L99)
 
 #### Returns
 
@@ -176,7 +176,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:99](h
 onChannelChanged(x): void;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:122](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L122)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:122](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L122)
 
 #### Parameters
 
@@ -196,7 +196,7 @@ Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:122](
 render(): any;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:358](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L358)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerComponent.tsx:358](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/SpectralProfiler/SpectralProfilerComponent.tsx#L358)
 
 #### Returns
 

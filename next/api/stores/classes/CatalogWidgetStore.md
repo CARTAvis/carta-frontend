@@ -2,7 +2,7 @@
 
 # Class: CatalogWidgetStore
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L30)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L30)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:30](https://
 new CatalogWidgetStore(widgetId?): CatalogWidgetStore;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L50)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L50)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:50](https://
 headerTableColumnWidths: number[];
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L40)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L40)
 
 Widths of the header table's columns. The table lists the catalog's columns but belongs to the
 widget showing it, so two widgets on one catalog size their headers independently.
@@ -45,7 +45,7 @@ widget showing it, so two widgets on one catalog size their headers independentl
 tableSeparatorPosition: string = PreferenceStore.Instance.catalogTableSeparatorPosition;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L35)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L35)
 
 ***
 
@@ -55,7 +55,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:35](https://
 widgetId: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L34)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L34)
 
 ## Methods
 
@@ -65,7 +65,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:34](https://
 applyLayoutSettings(settings, shownCatalogFileId?): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:160](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L160)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:160](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L160)
 
 Put back what a layout held for this widget.
 
@@ -97,7 +97,7 @@ ID that is about to be replaced files it where nothing looks for it.
 applyWorkspaceSettingsTabs(settingsTabs): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:144](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L144)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:144](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L144)
 
 Put back the section of each catalog a Workspace kept, for the catalogs it brought back.
 
@@ -119,7 +119,7 @@ Put back the section of each catalog a Workspace kept, for the catalogs it broug
 forgetCatalog(catalogFileId): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L92)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L92)
 
 Drop the section kept for a catalog that has closed: its file ID goes to the next one opened.
 
@@ -141,7 +141,7 @@ Drop the section kept for a catalog that has closed: its file ID goes to the nex
 setHeaderTableColumnWidth(index, width): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L64)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L64)
 
 Resize one header table column, growing the widths to cover every column if they do not yet.
 
@@ -167,7 +167,7 @@ Resize one header table column, growing the widths to cover every column if they
 setSettingsTab(catalogFileId, tabId): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L83)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L83)
 
 #### Parameters
 
@@ -191,7 +191,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:83](https://
 setTableSeparatorPosition(position): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L59)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L59)
 
 #### Parameters
 
@@ -211,7 +211,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:59](https://
 settingsTabFor(catalogFileId): CatalogSettingsTabs;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L79)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L79)
 
 The settings section this widget was left on for one catalog.
 
@@ -233,7 +233,7 @@ The settings section this widget was left on for one catalog.
 setWidgetId(widgetId): void;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L55)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L55)
 
 #### Parameters
 
@@ -253,7 +253,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:55](https://
 toLayoutSettings(shownCatalogFileId?): CatalogWidgetLayoutSettings;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:120](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L120)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:120](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L120)
 
 #### Parameters
 
@@ -277,7 +277,7 @@ toRegularLayoutSettings(shownCatalogFileId, displayStore):
   | undefined;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:103](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L103)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:103](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L103)
 
 Returns what a regular layout keeps for this widget. When the widget shows no catalog, it
 returns undefined, and the layout keeps no settings for the widget.
@@ -309,7 +309,7 @@ the display store of that catalog.
 workspaceSettingsTabs(): Record<string, CatalogSettingsTabs>;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L131)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L131)
 
 The settings section of each catalog the widget has shown, by the Workspace's own ID for that
 catalog: the file IDs of a session are handed out again to other catalogs when it is reopened.

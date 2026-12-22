@@ -2,7 +2,7 @@
 
 # Enumeration: DragMode
 
-Defined in: [src/enums/plot.ts:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L8)
+Defined in: [src/enums/plot.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L8)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:8](https://github.com/CARTAvis/carta-frontend/blo
 Lasso: "lasso";
 ```
 
-Defined in: [src/enums/plot.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L11)
+Defined in: [src/enums/plot.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L11)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:11](https://github.com/CARTAvis/carta-frontend/bl
 Select: "select";
 ```
 
-Defined in: [src/enums/plot.ts:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L10)
+Defined in: [src/enums/plot.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L10)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/plot.ts:10](https://github.com/CARTAvis/carta-frontend/bl
 Zoom: "zoom";
 ```
 
-Defined in: [src/enums/plot.ts:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L9)
+Defined in: [src/enums/plot.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L9)

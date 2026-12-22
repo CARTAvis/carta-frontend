@@ -2,7 +2,7 @@
 
 # Interface: CatalogRestoreOutcome
 
-Defined in: [src/stores/Catalog/CatalogStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/CatalogStore.ts#L28)
+Defined in: [src/stores/Catalog/CatalogStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/CatalogStore.ts#L28)
 
 Whether row restoration was accepted, and how it ended (including an online catalog).
 
@@ -18,7 +18,7 @@ Whether row restoration was accepted, and how it ended (including an online cata
 didStart: boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/CatalogStore.ts#L29)
+Defined in: [src/stores/Catalog/CatalogStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Catalog/CatalogStore.ts#L29)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [src/stores/Catalog/CatalogStore.ts:29](https://github.com/CARTAvis/
 message?: string;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:5](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/requests/PendingRequestTracker.ts#L5)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/utilities/requests/PendingRequestTracker.ts#L5)
 
 Why it did not succeed. Absent when it did.
 
@@ -44,7 +44,7 @@ Why it did not succeed. Absent when it did.
 success: boolean;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:3](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/requests/PendingRequestTracker.ts#L3)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:3](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/utilities/requests/PendingRequestTracker.ts#L3)
 
 #### Inherited from
 

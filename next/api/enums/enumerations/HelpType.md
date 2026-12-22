@@ -2,7 +2,7 @@
 
 # Enumeration: HelpType
 
-Defined in: [src/enums/help.ts:1](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L1)
+Defined in: [src/enums/help.ts:1](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/help.ts:1](https://github.com/CARTAvis/carta-frontend/blo
 ANIMATOR: "Animator";
 ```
 
-Defined in: [src/enums/help.ts:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L18)
+Defined in: [src/enums/help.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L18)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/help.ts:18](https://github.com/CARTAvis/carta-frontend/bl
 CATALOG_HISTOGRAM_PLOT: "Catalog Histogram Plot";
 ```
 
-Defined in: [src/enums/help.ts:47](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L47)
+Defined in: [src/enums/help.ts:47](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L47)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/help.ts:47](https://github.com/CARTAvis/carta-frontend/bl
 CATALOG_OVERLAY: "Catalog Overlay";
 ```
 
-Defined in: [src/enums/help.ts:46](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L46)
+Defined in: [src/enums/help.ts:46](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L46)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/help.ts:46](https://github.com/CARTAvis/carta-frontend/bl
 CATALOG_SCATTER_PLOT: "Catalog Scatter Plot";
 ```
 
-Defined in: [src/enums/help.ts:48](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L48)
+Defined in: [src/enums/help.ts:48](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L48)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/help.ts:48](https://github.com/CARTAvis/carta-frontend/bl
 CATALOG_SETTINGS_COLOR: "Catalog Color Settings";
 ```
 
-Defined in: [src/enums/help.ts:51](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L51)
+Defined in: [src/enums/help.ts:51](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L51)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/help.ts:51](https://github.com/CARTAvis/carta-frontend/bl
 CATALOG_SETTINGS_GOLBAL: "Catalog Global Settings";
 ```
 
-Defined in: [src/enums/help.ts:49](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L49)
+Defined in: [src/enums/help.ts:49](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L49)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/help.ts:49](https://github.com/CARTAvis/carta-frontend/bl
 CATALOG_SETTINGS_ORIENTATION: "Catalog Orientation Settings";
 ```
 
-Defined in: [src/enums/help.ts:53](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L53)
+Defined in: [src/enums/help.ts:53](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L53)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/help.ts:53](https://github.com/CARTAvis/carta-frontend/bl
 CATALOG_SETTINGS_OVERLAY: "Catalog Overlay Settings";
 ```
 
-Defined in: [src/enums/help.ts:50](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L50)
+Defined in: [src/enums/help.ts:50](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L50)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/enums/help.ts:50](https://github.com/CARTAvis/carta-frontend/bl
 CATALOG_SETTINGS_SIZE: "Catalog Size Settings";
 ```
 
-Defined in: [src/enums/help.ts:52](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L52)
+Defined in: [src/enums/help.ts:52](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L52)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/enums/help.ts:52](https://github.com/CARTAvis/carta-frontend/bl
 CHANNEL_MAP_CONTROL: "Channel Map Control";
 ```
 
-Defined in: [src/enums/help.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L14)
+Defined in: [src/enums/help.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L14)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/enums/help.ts:14](https://github.com/CARTAvis/carta-frontend/bl
 CONTOUR: "Contour Configuration";
 ```
 
-Defined in: [src/enums/help.ts:3](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L3)
+Defined in: [src/enums/help.ts:3](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L3)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/enums/help.ts:3](https://github.com/CARTAvis/carta-frontend/blo
 CURSOR_INFO: "Cursor Information";
 ```
 
-Defined in: [src/enums/help.ts:56](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L56)
+Defined in: [src/enums/help.ts:56](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L56)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/enums/help.ts:56](https://github.com/CARTAvis/carta-frontend/bl
 FILE_BROWSER: "File Browser";
 ```
 
-Defined in: [src/enums/help.ts:5](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L5)
+Defined in: [src/enums/help.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L5)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/enums/help.ts:5](https://github.com/CARTAvis/carta-frontend/blo
 FILE_INFO: "File Header";
 ```
 
-Defined in: [src/enums/help.ts:6](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L6)
+Defined in: [src/enums/help.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L6)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/enums/help.ts:6](https://github.com/CARTAvis/carta-frontend/blo
 HISTOGRAM: "Histogram";
 ```
 
-Defined in: [src/enums/help.ts:19](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L19)
+Defined in: [src/enums/help.ts:19](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L19)
 
 ***
 
@@ -162,7 +162,7 @@ Defined in: [src/enums/help.ts:19](https://github.com/CARTAvis/carta-frontend/bl
 HISTOGRAM_SETTINGS: "Histogram Settings";
 ```
 
-Defined in: [src/enums/help.ts:20](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L20)
+Defined in: [src/enums/help.ts:20](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L20)
 
 ***
 
@@ -172,7 +172,7 @@ Defined in: [src/enums/help.ts:20](https://github.com/CARTAvis/carta-frontend/bl
 IMAGE_FITTING: "Image Fitting";
 ```
 
-Defined in: [src/enums/help.ts:12](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L12)
+Defined in: [src/enums/help.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L12)
 
 ***
 
@@ -182,7 +182,7 @@ Defined in: [src/enums/help.ts:12](https://github.com/CARTAvis/carta-frontend/bl
 IMAGE_VIEW: "Image View";
 ```
 
-Defined in: [src/enums/help.ts:21](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L21)
+Defined in: [src/enums/help.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L21)
 
 ***
 
@@ -192,7 +192,7 @@ Defined in: [src/enums/help.ts:21](https://github.com/CARTAvis/carta-frontend/bl
 IMAGE_VIEW_SETTINGS: "Image View Settings";
 ```
 
-Defined in: [src/enums/help.ts:22](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L22)
+Defined in: [src/enums/help.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L22)
 
 ***
 
@@ -202,7 +202,7 @@ Defined in: [src/enums/help.ts:22](https://github.com/CARTAvis/carta-frontend/bl
 LAYER_LIST: "Image List";
 ```
 
-Defined in: [src/enums/help.ts:23](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L23)
+Defined in: [src/enums/help.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L23)
 
 ***
 
@@ -212,7 +212,7 @@ Defined in: [src/enums/help.ts:23](https://github.com/CARTAvis/carta-frontend/bl
 LAYER_LIST_SETTINGS: "Image List Settings";
 ```
 
-Defined in: [src/enums/help.ts:24](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L24)
+Defined in: [src/enums/help.ts:24](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L24)
 
 ***
 
@@ -222,7 +222,7 @@ Defined in: [src/enums/help.ts:24](https://github.com/CARTAvis/carta-frontend/bl
 LOG: "Log";
 ```
 
-Defined in: [src/enums/help.ts:25](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L25)
+Defined in: [src/enums/help.ts:25](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L25)
 
 ***
 
@@ -232,7 +232,7 @@ Defined in: [src/enums/help.ts:25](https://github.com/CARTAvis/carta-frontend/bl
 ONLINE_CATALOG_QUERY: "Online Catalog Query";
 ```
 
-Defined in: [src/enums/help.ts:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L10)
+Defined in: [src/enums/help.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L10)
 
 ***
 
@@ -242,7 +242,7 @@ Defined in: [src/enums/help.ts:10](https://github.com/CARTAvis/carta-frontend/bl
 PLACEHOLDER: "Placeholder";
 ```
 
-Defined in: [src/enums/help.ts:26](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L26)
+Defined in: [src/enums/help.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L26)
 
 ***
 
@@ -252,7 +252,7 @@ Defined in: [src/enums/help.ts:26](https://github.com/CARTAvis/carta-frontend/bl
 PREFERENCES: "Preferences";
 ```
 
-Defined in: [src/enums/help.ts:4](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L4)
+Defined in: [src/enums/help.ts:4](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L4)
 
 ***
 
@@ -262,7 +262,7 @@ Defined in: [src/enums/help.ts:4](https://github.com/CARTAvis/carta-frontend/blo
 PV_GENERATOR: "PV Generator";
 ```
 
-Defined in: [src/enums/help.ts:55](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L55)
+Defined in: [src/enums/help.ts:55](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L55)
 
 ***
 
@@ -272,7 +272,7 @@ Defined in: [src/enums/help.ts:55](https://github.com/CARTAvis/carta-frontend/bl
 REGION_DIALOG: "Region Dialog";
 ```
 
-Defined in: [src/enums/help.ts:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L8)
+Defined in: [src/enums/help.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L8)
 
 ***
 
@@ -282,7 +282,7 @@ Defined in: [src/enums/help.ts:8](https://github.com/CARTAvis/carta-frontend/blo
 REGION_LIST: "Region List";
 ```
 
-Defined in: [src/enums/help.ts:27](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L27)
+Defined in: [src/enums/help.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L27)
 
 ***
 
@@ -292,7 +292,7 @@ Defined in: [src/enums/help.ts:27](https://github.com/CARTAvis/carta-frontend/bl
 RENDER_CONFIG: "Render Configuration";
 ```
 
-Defined in: [src/enums/help.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L28)
+Defined in: [src/enums/help.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L28)
 
 ***
 
@@ -302,7 +302,7 @@ Defined in: [src/enums/help.ts:28](https://github.com/CARTAvis/carta-frontend/bl
 RENDER_CONFIG_COLOR_BLENDING: "Render Configuration Color Blending";
 ```
 
-Defined in: [src/enums/help.ts:15](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L15)
+Defined in: [src/enums/help.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L15)
 
 ***
 
@@ -312,7 +312,7 @@ Defined in: [src/enums/help.ts:15](https://github.com/CARTAvis/carta-frontend/bl
 RENDER_CONFIG_SETTINGS: "Render Configuration Settings";
 ```
 
-Defined in: [src/enums/help.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L29)
+Defined in: [src/enums/help.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L29)
 
 ***
 
@@ -322,7 +322,7 @@ Defined in: [src/enums/help.ts:29](https://github.com/CARTAvis/carta-frontend/bl
 SAVE_LAYOUT: "Save Layout";
 ```
 
-Defined in: [src/enums/help.ts:7](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L7)
+Defined in: [src/enums/help.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L7)
 
 ***
 
@@ -332,7 +332,7 @@ Defined in: [src/enums/help.ts:7](https://github.com/CARTAvis/carta-frontend/blo
 SPATIAL_PROFILER: "Spatial Profiler";
 ```
 
-Defined in: [src/enums/help.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L30)
+Defined in: [src/enums/help.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L30)
 
 ***
 
@@ -342,7 +342,7 @@ Defined in: [src/enums/help.ts:30](https://github.com/CARTAvis/carta-frontend/bl
 SPATIAL_PROFILER_SETTINGS_COMPUTATION: "Spatial Profiler Computation Settings";
 ```
 
-Defined in: [src/enums/help.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L33)
+Defined in: [src/enums/help.ts:33](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L33)
 
 ***
 
@@ -352,7 +352,7 @@ Defined in: [src/enums/help.ts:33](https://github.com/CARTAvis/carta-frontend/bl
 SPATIAL_PROFILER_SETTINGS_SMOOTHING: "Spatial Profiler Smoothing Settings";
 ```
 
-Defined in: [src/enums/help.ts:32](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L32)
+Defined in: [src/enums/help.ts:32](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L32)
 
 ***
 
@@ -362,7 +362,7 @@ Defined in: [src/enums/help.ts:32](https://github.com/CARTAvis/carta-frontend/bl
 SPATIAL_PROFILER_SETTINGS_STYLING: "Spatial Profiler Style Settings";
 ```
 
-Defined in: [src/enums/help.ts:31](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L31)
+Defined in: [src/enums/help.ts:31](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L31)
 
 ***
 
@@ -372,7 +372,7 @@ Defined in: [src/enums/help.ts:31](https://github.com/CARTAvis/carta-frontend/bl
 SPECTRAL_LINE_QUERY: "Spectral Line Query";
 ```
 
-Defined in: [src/enums/help.ts:54](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L54)
+Defined in: [src/enums/help.ts:54](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L54)
 
 ***
 
@@ -382,7 +382,7 @@ Defined in: [src/enums/help.ts:54](https://github.com/CARTAvis/carta-frontend/bl
 SPECTRAL_PROFILER: "Spectral Profiler";
 ```
 
-Defined in: [src/enums/help.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L34)
+Defined in: [src/enums/help.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L34)
 
 ***
 
@@ -392,7 +392,7 @@ Defined in: [src/enums/help.ts:34](https://github.com/CARTAvis/carta-frontend/bl
 SPECTRAL_PROFILER_SETTINGS_CONVERSION: "Spectral Profiler Conversion Settings";
 ```
 
-Defined in: [src/enums/help.ts:35](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L35)
+Defined in: [src/enums/help.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L35)
 
 ***
 
@@ -402,7 +402,7 @@ Defined in: [src/enums/help.ts:35](https://github.com/CARTAvis/carta-frontend/bl
 SPECTRAL_PROFILER_SETTINGS_FITTING: "Spectral Profiler Fitting Settings";
 ```
 
-Defined in: [src/enums/help.ts:39](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L39)
+Defined in: [src/enums/help.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L39)
 
 ***
 
@@ -412,7 +412,7 @@ Defined in: [src/enums/help.ts:39](https://github.com/CARTAvis/carta-frontend/bl
 SPECTRAL_PROFILER_SETTINGS_MOMENTS: "Spectral Profiler Moments Settings";
 ```
 
-Defined in: [src/enums/help.ts:38](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L38)
+Defined in: [src/enums/help.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L38)
 
 ***
 
@@ -422,7 +422,7 @@ Defined in: [src/enums/help.ts:38](https://github.com/CARTAvis/carta-frontend/bl
 SPECTRAL_PROFILER_SETTINGS_SMOOTHING: "Spectral Profiler Smoothing Settings";
 ```
 
-Defined in: [src/enums/help.ts:37](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L37)
+Defined in: [src/enums/help.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L37)
 
 ***
 
@@ -432,7 +432,7 @@ Defined in: [src/enums/help.ts:37](https://github.com/CARTAvis/carta-frontend/bl
 SPECTRAL_PROFILER_SETTINGS_STYLING: "Spectral Profiler Style Settings";
 ```
 
-Defined in: [src/enums/help.ts:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L36)
+Defined in: [src/enums/help.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L36)
 
 ***
 
@@ -442,7 +442,7 @@ Defined in: [src/enums/help.ts:36](https://github.com/CARTAvis/carta-frontend/bl
 STATS: "Statistics";
 ```
 
-Defined in: [src/enums/help.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L40)
+Defined in: [src/enums/help.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L40)
 
 ***
 
@@ -452,7 +452,7 @@ Defined in: [src/enums/help.ts:40](https://github.com/CARTAvis/carta-frontend/bl
 STOKES: "Stokes Hypercube Dialog";
 ```
 
-Defined in: [src/enums/help.ts:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L9)
+Defined in: [src/enums/help.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L9)
 
 ***
 
@@ -462,7 +462,7 @@ Defined in: [src/enums/help.ts:9](https://github.com/CARTAvis/carta-frontend/blo
 STOKES_ANALYSIS: "Stokes Analysis";
 ```
 
-Defined in: [src/enums/help.ts:41](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L41)
+Defined in: [src/enums/help.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L41)
 
 ***
 
@@ -472,7 +472,7 @@ Defined in: [src/enums/help.ts:41](https://github.com/CARTAvis/carta-frontend/bl
 STOKES_ANALYSIS_SETTINGS_CONVERSION: "Stokes Conversion Settings";
 ```
 
-Defined in: [src/enums/help.ts:42](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L42)
+Defined in: [src/enums/help.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L42)
 
 ***
 
@@ -482,7 +482,7 @@ Defined in: [src/enums/help.ts:42](https://github.com/CARTAvis/carta-frontend/bl
 STOKES_ANALYSIS_SETTINGS_LINE_PLOT_STYLING: "Stokes Line Plot Settings";
 ```
 
-Defined in: [src/enums/help.ts:43](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L43)
+Defined in: [src/enums/help.ts:43](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L43)
 
 ***
 
@@ -492,7 +492,7 @@ Defined in: [src/enums/help.ts:43](https://github.com/CARTAvis/carta-frontend/bl
 STOKES_ANALYSIS_SETTINGS_SCATTER_PLOT_STYLING: "Stokes Scatter Plot Settings";
 ```
 
-Defined in: [src/enums/help.ts:44](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L44)
+Defined in: [src/enums/help.ts:44](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L44)
 
 ***
 
@@ -502,7 +502,7 @@ Defined in: [src/enums/help.ts:44](https://github.com/CARTAvis/carta-frontend/bl
 STOKES_ANALYSIS_SETTINGS_SMOOTHING: "Stokes Smoothing Settings";
 ```
 
-Defined in: [src/enums/help.ts:45](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L45)
+Defined in: [src/enums/help.ts:45](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L45)
 
 ***
 
@@ -512,7 +512,7 @@ Defined in: [src/enums/help.ts:45](https://github.com/CARTAvis/carta-frontend/bl
 VECTOR_OVERLAY: "Vector Overlay Configuration";
 ```
 
-Defined in: [src/enums/help.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L11)
+Defined in: [src/enums/help.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L11)
 
 ***
 
@@ -522,4 +522,4 @@ Defined in: [src/enums/help.ts:11](https://github.com/CARTAvis/carta-frontend/bl
 WORKSPACE: "Workspace Management";
 ```
 
-Defined in: [src/enums/help.ts:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/help.ts#L13)
+Defined in: [src/enums/help.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/help.ts#L13)

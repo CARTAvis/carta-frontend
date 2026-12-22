@@ -2,7 +2,7 @@
 
 # Interface: LayerListWidgetConfig
 
-Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L12)
+Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L12)
 
 What the layout copy of a workspace keeps of an Image List widget. A regular layout keeps nothing of it.
 
@@ -14,7 +14,7 @@ What the layout copy of a workspace keeps of an Image List widget. A regular lay
 columnWidths: number[];
 ```
 
-Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L18)
+Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L18)
 
 The widths of the columns of the image list, in pixels.
 
@@ -26,7 +26,7 @@ The widths of the columns of the image list, in pixels.
 restFrequencyImageIndex?: number;
 ```
 
-Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L16)
+Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L16)
 
 The image that the rest frequency tab shows, by its place among the images that the workspace saves. Left out for the active image.
 
@@ -38,7 +38,7 @@ The image that the rest frequency tab shows, by its place among the images that 
 settingsTabId: LayerListSettingsTabs;
 ```
 
-Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L14)
+Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L14)
 
 The tab of the settings panel.
 
@@ -50,6 +50,6 @@ The tab of the settings panel.
 widgetId?: string;
 ```
 
-Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L20)
+Defined in: [src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/LayerListWidgetStore/LayerListWidgetStore.ts#L20)
 
 The own ID of the widget. A workspace finds the widget of a settings panel by this ID.

@@ -2,7 +2,7 @@
 
 # Interface: DialogSettingsHandler
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L40)
+Defined in: [src/stores/DialogStore/DialogStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L40)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:40](https://github.com/CARTAv
 apply: (settings) => void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L42)
+Defined in: [src/stores/DialogStore/DialogStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L42)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:42](https://github.com/CARTAv
 capture: () => DialogSettings | undefined;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L41)
+Defined in: [src/stores/DialogStore/DialogStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L41)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Enumeration: WorkspaceItemKind
 
-Defined in: [src/enums/workspace.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L29)
+Defined in: [src/enums/workspace.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L29)
 
 The kind of thing a workspace issue is about, for grouping and filtering.
 
@@ -14,7 +14,7 @@ The kind of thing a workspace issue is about, for grouping and filtering.
 Catalog: "catalog";
 ```
 
-Defined in: [src/enums/workspace.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L34)
+Defined in: [src/enums/workspace.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L34)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/enums/workspace.ts:34](https://github.com/CARTAvis/carta-fronte
 CatalogPlot: "catalog-plot";
 ```
 
-Defined in: [src/enums/workspace.ts:37](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L37)
+Defined in: [src/enums/workspace.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L37)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/enums/workspace.ts:37](https://github.com/CARTAvis/carta-fronte
 CatalogSelection: "catalog-selection";
 ```
 
-Defined in: [src/enums/workspace.ts:35](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L35)
+Defined in: [src/enums/workspace.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L35)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/enums/workspace.ts:35](https://github.com/CARTAvis/carta-fronte
 CatalogWidget: "catalog-widget";
 ```
 
-Defined in: [src/enums/workspace.ts:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L36)
+Defined in: [src/enums/workspace.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L36)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/enums/workspace.ts:36](https://github.com/CARTAvis/carta-fronte
 ColorBlending: "color-blending";
 ```
 
-Defined in: [src/enums/workspace.ts:31](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L31)
+Defined in: [src/enums/workspace.ts:31](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L31)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/enums/workspace.ts:31](https://github.com/CARTAvis/carta-fronte
 Dialog: "dialog";
 ```
 
-Defined in: [src/enums/workspace.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L40)
+Defined in: [src/enums/workspace.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L40)
 
 A dialog whose settings a workspace saves, such as the Image Fitting dialog.
 
@@ -76,7 +76,7 @@ A dialog whose settings a workspace saves, such as the Image Fitting dialog.
 GeneratedImage: "generated-image";
 ```
 
-Defined in: [src/enums/workspace.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L33)
+Defined in: [src/enums/workspace.ts:33](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L33)
 
 A request that made moment, PV, HiPS or image fitting images.
 
@@ -88,7 +88,7 @@ A request that made moment, PV, HiPS or image fitting images.
 Image: "image";
 ```
 
-Defined in: [src/enums/workspace.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L30)
+Defined in: [src/enums/workspace.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L30)
 
 ***
 
@@ -98,7 +98,7 @@ Defined in: [src/enums/workspace.ts:30](https://github.com/CARTAvis/carta-fronte
 Layout: "layout";
 ```
 
-Defined in: [src/enums/workspace.ts:41](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L41)
+Defined in: [src/enums/workspace.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L41)
 
 ***
 
@@ -108,4 +108,4 @@ Defined in: [src/enums/workspace.ts:41](https://github.com/CARTAvis/carta-fronte
 PlotWidget: "plot-widget";
 ```
 
-Defined in: [src/enums/workspace.ts:38](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/workspace.ts#L38)
+Defined in: [src/enums/workspace.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/workspace.ts#L38)

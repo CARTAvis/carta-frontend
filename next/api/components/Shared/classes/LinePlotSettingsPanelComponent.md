@@ -2,7 +2,7 @@
 
 # Class: LinePlotSettingsPanelComponent
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L51)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L51)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new LinePlotSettingsPanelComponent(): LinePlotSettingsPanelComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:97](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L97)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:97](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L97)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceHipsRequest
 
-Defined in: [src/models/Workspace.ts:481](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L481)
+Defined in: [src/models/Workspace.ts:481](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L481)
 
 A HiPS query. It does not depend on any other data in the session.
 
@@ -14,7 +14,7 @@ A HiPS query. It does not depend on any other data in the session.
 center?: Point2D;
 ```
 
-Defined in: [src/models/Workspace.ts:488](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L488)
+Defined in: [src/models/Workspace.ts:488](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L488)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/models/Workspace.ts:488](https://github.com/CARTAvis/carta-fron
 coordsys: HipsCoord;
 ```
 
-Defined in: [src/models/Workspace.ts:491](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L491)
+Defined in: [src/models/Workspace.ts:491](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L491)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Workspace.ts:491](https://github.com/CARTAvis/carta-fron
 fov: number;
 ```
 
-Defined in: [src/models/Workspace.ts:490](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L490)
+Defined in: [src/models/Workspace.ts:490](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L490)
 
 The field of view, in degrees.
 
@@ -46,7 +46,7 @@ The field of view, in degrees.
 height: number;
 ```
 
-Defined in: [src/models/Workspace.ts:485](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L485)
+Defined in: [src/models/Workspace.ts:485](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L485)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/models/Workspace.ts:485](https://github.com/CARTAvis/carta-fron
 object?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:487](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L487)
+Defined in: [src/models/Workspace.ts:487](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L487)
 
 The object that the image is centered on. When it is left out, `center` gives the center of the image.
 
@@ -68,7 +68,7 @@ The object that the image is centered on. When it is left out, `center` gives th
 projection: HipsProjection;
 ```
 
-Defined in: [src/models/Workspace.ts:492](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L492)
+Defined in: [src/models/Workspace.ts:492](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L492)
 
 ***
 
@@ -78,7 +78,7 @@ Defined in: [src/models/Workspace.ts:492](https://github.com/CARTAvis/carta-fron
 rotationAngle: number;
 ```
 
-Defined in: [src/models/Workspace.ts:494](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L494)
+Defined in: [src/models/Workspace.ts:494](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L494)
 
 The rotation angle, in degrees.
 
@@ -90,7 +90,7 @@ The rotation angle, in degrees.
 survey: string;
 ```
 
-Defined in: [src/models/Workspace.ts:483](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L483)
+Defined in: [src/models/Workspace.ts:483](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L483)
 
 ***
 
@@ -100,7 +100,7 @@ Defined in: [src/models/Workspace.ts:483](https://github.com/CARTAvis/carta-fron
 type: "hips";
 ```
 
-Defined in: [src/models/Workspace.ts:482](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L482)
+Defined in: [src/models/Workspace.ts:482](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L482)
 
 ***
 
@@ -110,4 +110,4 @@ Defined in: [src/models/Workspace.ts:482](https://github.com/CARTAvis/carta-fron
 width: number;
 ```
 
-Defined in: [src/models/Workspace.ts:484](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L484)
+Defined in: [src/models/Workspace.ts:484](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L484)

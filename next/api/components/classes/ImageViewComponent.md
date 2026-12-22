@@ -2,7 +2,7 @@
 
 # Class: ImageViewComponent
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:200](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L200)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:200](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L200)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:200](https://github
 new ImageViewComponent(props): ImageViewComponent;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:238](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L238)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:238](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L238)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:238](https://github
 shouldShowRatioIndicator: boolean = false;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:221](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L221)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:221](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L221)
 
 ## Accessors
 
@@ -52,7 +52,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:221](https://github
 get panels(): any[];
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:286](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L286)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:286](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L286)
 
 ##### Returns
 
@@ -68,7 +68,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:286](https://github
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:201](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L201)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:201](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L201)
 
 ##### Returns
 
@@ -82,7 +82,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:201](https://github
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:275](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L275)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:275](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L275)
 
 #### Returns
 
@@ -96,7 +96,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:275](https://github
 onResize(width, height): void;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:223](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L223)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:223](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L223)
 
 #### Parameters
 
@@ -120,7 +120,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:223](https://github
 render(): any;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:305](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L305)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:305](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L305)
 
 #### Returns
 
@@ -134,7 +134,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:305](https://github
 setRatioIndicatorVisible(isVisible): void;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:234](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewComponent.tsx#L234)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:234](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewComponent.tsx#L234)
 
 #### Parameters
 

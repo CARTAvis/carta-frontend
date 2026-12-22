@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceFilePath
 
-Defined in: [src/models/Workspace.ts:562](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L562)
+Defined in: [src/models/Workspace.ts:562](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L562)
 
 One file on disk an image source is made of.
 
@@ -14,7 +14,7 @@ One file on disk an image source is made of.
 directory?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:563](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L563)
+Defined in: [src/models/Workspace.ts:563](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L563)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/models/Workspace.ts:563](https://github.com/CARTAvis/carta-fron
 filename: string;
 ```
 
-Defined in: [src/models/Workspace.ts:564](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L564)
+Defined in: [src/models/Workspace.ts:564](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L564)
 
 ***
 
@@ -34,4 +34,4 @@ Defined in: [src/models/Workspace.ts:564](https://github.com/CARTAvis/carta-fron
 hdu?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:565](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L565)
+Defined in: [src/models/Workspace.ts:565](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L565)

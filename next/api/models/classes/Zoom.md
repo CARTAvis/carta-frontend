@@ -2,7 +2,7 @@
 
 # Class: Zoom
 
-Defined in: [src/models/Zoom/Zoom.ts:1](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Zoom/Zoom.ts#L1)
+Defined in: [src/models/Zoom/Zoom.ts:1](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Zoom/Zoom.ts#L1)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new Zoom(): Zoom;
 readonly static FIT: "fit" = "fit";
 ```
 
-Defined in: [src/models/Zoom/Zoom.ts:2](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Zoom/Zoom.ts#L2)
+Defined in: [src/models/Zoom/Zoom.ts:2](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Zoom/Zoom.ts#L2)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Zoom/Zoom.ts:2](https://github.com/CARTAvis/carta-fronte
 readonly static FULL: "full" = "full";
 ```
 
-Defined in: [src/models/Zoom/Zoom.ts:3](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Zoom/Zoom.ts#L3)
+Defined in: [src/models/Zoom/Zoom.ts:3](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Zoom/Zoom.ts#L3)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Zoom/Zoom.ts:3](https://github.com/CARTAvis/carta-fronte
 static isValid(zoomMode): boolean;
 ```
 
-Defined in: [src/models/Zoom/Zoom.ts:5](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Zoom/Zoom.ts#L5)
+Defined in: [src/models/Zoom/Zoom.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Zoom/Zoom.ts#L5)
 
 #### Parameters
 

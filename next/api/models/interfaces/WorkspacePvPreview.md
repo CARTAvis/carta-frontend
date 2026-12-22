@@ -2,7 +2,7 @@
 
 # Interface: WorkspacePvPreview
 
-Defined in: [src/models/Workspace.ts:931](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L931)
+Defined in: [src/models/Workspace.ts:931](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L931)
 
 A PV preview: how its image was drawn, and where its viewer panel was.
 
@@ -14,7 +14,7 @@ A PV preview: how its image was drawn, and where its viewer panel was.
 cubeSize?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:941](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L941)
+Defined in: [src/models/Workspace.ts:941](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L941)
 
 The estimated size of the cube that the preview reads, in GB. The Workspace dialog compares it with the PV preview cube size limit of the user.
 
@@ -26,7 +26,7 @@ The estimated size of the cube that the preview reads, in GB. The Workspace dial
 isActive?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:934](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L934)
+Defined in: [src/models/Workspace.ts:934](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L934)
 
 Whether the preview was the active image. Left out when it was not.
 
@@ -38,7 +38,7 @@ Whether the preview was the active image. Left out when it was not.
 panel?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:947](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L947)
+Defined in: [src/models/Workspace.ts:947](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L947)
 
 The place and the size of the PV Preview Viewer panel, in pixels. `widgetsBelow` is how many
 other floating widgets were below the panel. Settings panels are not counted, because they
@@ -82,7 +82,7 @@ y: number;
 renderConfig?: WorkspaceRenderConfig;
 ```
 
-Defined in: [src/models/Workspace.ts:932](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L932)
+Defined in: [src/models/Workspace.ts:932](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L932)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/models/Workspace.ts:932](https://github.com/CARTAvis/carta-fron
 request?: WorkspacePvPreviewRequest;
 ```
 
-Defined in: [src/models/Workspace.ts:949](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L949)
+Defined in: [src/models/Workspace.ts:949](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L949)
 
 The request that made the preview. The widget can show other settings than the ones the preview was made with.
 
@@ -104,7 +104,7 @@ The request that made the preview. The widget can show other settings than the o
 view?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:939](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L939)
+Defined in: [src/models/Workspace.ts:939](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L939)
 
 The zoom and the center of the preview, and the size of the area that it was drawn in, in CSS
 pixels. A restore scales the zoom by how that size changed, as for an image.

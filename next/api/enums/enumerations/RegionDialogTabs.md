@@ -2,7 +2,7 @@
 
 # Enumeration: RegionDialogTabs
 
-Defined in: [src/enums/tab.ts:90](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/tab.ts#L90)
+Defined in: [src/enums/tab.ts:90](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/tab.ts#L90)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/tab.ts:90](https://github.com/CARTAvis/carta-frontend/blo
 Configuration: 0;
 ```
 
-Defined in: [src/enums/tab.ts:91](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/tab.ts#L91)
+Defined in: [src/enums/tab.ts:91](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/tab.ts#L91)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/tab.ts:91](https://github.com/CARTAvis/carta-frontend/blo
 Styling: 1;
 ```
 
-Defined in: [src/enums/tab.ts:92](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/tab.ts#L92)
+Defined in: [src/enums/tab.ts:92](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/tab.ts#L92)

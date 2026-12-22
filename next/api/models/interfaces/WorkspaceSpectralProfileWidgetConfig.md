@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSpectralProfileWidgetConfig
 
-Defined in: [src/models/Workspace.ts:835](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L835)
+Defined in: [src/models/Workspace.ts:835](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L835)
 
 The image and region that a widget shows, by their IDs in the workspace. When the image is left out, the widget shows the active image.
 
@@ -19,7 +19,7 @@ The image and region that a widget shows, by their IDs in the workspace. When th
 coordinates?: string[];
 ```
 
-Defined in: [src/models/Workspace.ts:845](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L845)
+Defined in: [src/models/Workspace.ts:845](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L845)
 
 The Stokes of the profiles shown, such as `"Iz"` or `"Qz"`. `"z"` means the current Stokes of the image.
 
@@ -31,7 +31,7 @@ The Stokes of the profiles shown, such as `"Iz"` or `"Qz"`. `"z"` means the curr
 fitting?: WorkspaceSpectralFitting;
 ```
 
-Defined in: [src/models/Workspace.ts:859](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L859)
+Defined in: [src/models/Workspace.ts:859](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L859)
 
 The fitting settings. Left out when the widget does not show an image that the workspace saves.
 
@@ -43,7 +43,7 @@ The fitting settings. Left out when the widget does not show an image that the w
 imageId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:777](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L777)
+Defined in: [src/models/Workspace.ts:777](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L777)
 
 The Workspace ID of the image that the widget shows. Left out when the widget shows the active image, or an image that the workspace does not save.
 
@@ -59,7 +59,7 @@ The Workspace ID of the image that the widget shows. Left out when the widget sh
 imageIds?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:839](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L839)
+Defined in: [src/models/Workspace.ts:839](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L839)
 
 The images whose profiles are shown together, by Workspace image ID.
 
@@ -71,7 +71,7 @@ The images whose profiles are shown together, by Workspace image ID.
 infoHeight?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:857](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L857)
+Defined in: [src/models/Workspace.ts:857](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L857)
 
 The height of the area below the plot that shows the values at the cursor, in pixels.
 
@@ -83,7 +83,7 @@ The height of the area below the plot that shows the values at the cursor, in pi
 intensityUnit?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:849](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L849)
+Defined in: [src/models/Workspace.ts:849](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L849)
 
 The intensity unit of the profiles when the widget shows the profiles of several images together.
 
@@ -95,7 +95,7 @@ The intensity unit of the profiles when the widget shows the profiles of several
 maxX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L785)
+Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L785)
 
 #### Inherited from
 
@@ -109,7 +109,7 @@ Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-fron
 maxY?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L787)
+Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L787)
 
 #### Inherited from
 
@@ -123,7 +123,7 @@ Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-fron
 minX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L784)
+Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L784)
 
 #### Inherited from
 
@@ -137,7 +137,7 @@ Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-fron
 minY?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L786)
+Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L786)
 
 #### Inherited from
 
@@ -151,7 +151,7 @@ Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-fron
 moments?: WorkspaceSpectralMoments;
 ```
 
-Defined in: [src/models/Workspace.ts:861](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L861)
+Defined in: [src/models/Workspace.ts:861](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L861)
 
 The moment generator settings. Left out when the widget does not show an image that the workspace saves.
 
@@ -163,7 +163,7 @@ The moment generator settings. Left out when the widget does not show an image t
 profileCategory?: MultiProfileCategory;
 ```
 
-Defined in: [src/models/Workspace.ts:837](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L837)
+Defined in: [src/models/Workspace.ts:837](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L837)
 
 The category that the profiles shown together differ in, such as image or region. [MultiProfileCategory.STOKES](https://cartavis.org/carta-frontend/next/api/enums/enumerations/MultiProfileCategory.md#stokes) is saved as `"Polarization"`. Left out when the widget shows one profile.
 
@@ -175,7 +175,7 @@ The category that the profiles shown together differ in, such as image or region
 profileColors?: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:847](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L847)
+Defined in: [src/models/Workspace.ts:847](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L847)
 
 The color of each profile shown together. The key is a Workspace image ID, a saved region ID, a statistic or a Stokes, by the category.
 
@@ -199,7 +199,7 @@ key: string | number;
 regionIds?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:841](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L841)
+Defined in: [src/models/Workspace.ts:841](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L841)
 
 The regions of the shown image whose profiles are shown, by the IDs that the regions were saved with.
 
@@ -211,7 +211,7 @@ The regions of the shown image whose profiles are shown, by the IDs that the reg
 regions?: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:779](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L779)
+Defined in: [src/models/Workspace.ts:779](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L779)
 
 The region that the widget shows, by the ID that the region was saved with.
 
@@ -239,7 +239,7 @@ regionId: number;
 restFrameRedshift?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:851](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L851)
+Defined in: [src/models/Workspace.ts:851](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L851)
 
 The redshift of the source, and whether each axis is shown in the rest frame of the source.
 
@@ -251,7 +251,7 @@ The redshift of the source, and whether each axis is shown in the rest frame of 
 spectralLines?: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:855](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L855)
+Defined in: [src/models/Workspace.ts:855](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L855)
 
 The spectral lines that a spectral line query plotted on the widget, at the frequencies they were plotted at, in MHz. The query shifted them by its redshift.
 
@@ -281,7 +281,7 @@ value: number;
 statsTypes?: StatsType[];
 ```
 
-Defined in: [src/models/Workspace.ts:843](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L843)
+Defined in: [src/models/Workspace.ts:843](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L843)
 
 The statistics whose profiles are shown.
 
@@ -293,7 +293,7 @@ The statistics whose profiles are shown.
 xAxisRestFrameEnabled?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:852](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L852)
+Defined in: [src/models/Workspace.ts:852](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L852)
 
 ***
 
@@ -303,4 +303,4 @@ Defined in: [src/models/Workspace.ts:852](https://github.com/CARTAvis/carta-fron
 yAxisRestFrameEnabled?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:853](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L853)
+Defined in: [src/models/Workspace.ts:853](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L853)

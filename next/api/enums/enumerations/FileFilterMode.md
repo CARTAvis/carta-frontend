@@ -2,7 +2,7 @@
 
 # Enumeration: FileFilterMode
 
-Defined in: [src/enums/preference.ts:146](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/preference.ts#L146)
+Defined in: [src/enums/preference.ts:146](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/preference.ts#L146)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/preference.ts:146](https://github.com/CARTAvis/carta-fron
 All: "all";
 ```
 
-Defined in: [src/enums/preference.ts:149](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/preference.ts#L149)
+Defined in: [src/enums/preference.ts:149](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/preference.ts#L149)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/preference.ts:149](https://github.com/CARTAvis/carta-fron
 Content: "content";
 ```
 
-Defined in: [src/enums/preference.ts:147](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/preference.ts#L147)
+Defined in: [src/enums/preference.ts:147](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/preference.ts#L147)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/preference.ts:147](https://github.com/CARTAvis/carta-fron
 Extension: "extension";
 ```
 
-Defined in: [src/enums/preference.ts:148](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/preference.ts#L148)
+Defined in: [src/enums/preference.ts:148](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/preference.ts#L148)

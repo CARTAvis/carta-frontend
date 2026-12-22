@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceListItem
 
-Defined in: [src/models/Workspace.ts:1455](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1455)
+Defined in: [src/models/Workspace.ts:1455](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1455)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:1455](https://github.com/CARTAvis/carta-fro
 date: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1458](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1458)
+Defined in: [src/models/Workspace.ts:1458](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1458)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Workspace.ts:1458](https://github.com/CARTAvis/carta-fro
 id?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1457](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1457)
+Defined in: [src/models/Workspace.ts:1457](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1457)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/models/Workspace.ts:1457](https://github.com/CARTAvis/carta-fro
 name: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1456](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1456)
+Defined in: [src/models/Workspace.ts:1456](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1456)

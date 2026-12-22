@@ -2,7 +2,7 @@
 
 # Enumeration: LineSettings
 
-Defined in: [src/enums/plot.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L34)
+Defined in: [src/enums/plot.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L34)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:34](https://github.com/CARTAvis/carta-frontend/bl
 LINE_WIDTH_STEP_SIZE: 0.5;
 ```
 
-Defined in: [src/enums/plot.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L40)
+Defined in: [src/enums/plot.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L40)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:40](https://github.com/CARTAvis/carta-frontend/bl
 MAX_POINT_SIZE: 10;
 ```
 
-Defined in: [src/enums/plot.ts:38](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L38)
+Defined in: [src/enums/plot.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L38)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/plot.ts:38](https://github.com/CARTAvis/carta-frontend/bl
 MAX_WIDTH: 10;
 ```
 
-Defined in: [src/enums/plot.ts:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L36)
+Defined in: [src/enums/plot.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L36)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/plot.ts:36](https://github.com/CARTAvis/carta-frontend/bl
 MIN_POINT_SIZE: 0.5;
 ```
 
-Defined in: [src/enums/plot.ts:37](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L37)
+Defined in: [src/enums/plot.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L37)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/plot.ts:37](https://github.com/CARTAvis/carta-frontend/bl
 MIN_WIDTH: 0.5;
 ```
 
-Defined in: [src/enums/plot.ts:35](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L35)
+Defined in: [src/enums/plot.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L35)
 
 ***
 
@@ -62,4 +62,4 @@ Defined in: [src/enums/plot.ts:35](https://github.com/CARTAvis/carta-frontend/bl
 POINT_SIZE_STEP_SIZE: 0.5;
 ```
 
-Defined in: [src/enums/plot.ts:39](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/plot.ts#L39)
+Defined in: [src/enums/plot.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/plot.ts#L39)

@@ -2,7 +2,7 @@
 
 # Interface: WidgetWorkspaceConfigs
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:21](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L21)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L21)
 
 The Widget Config that a workspace saves for each kind of widget, by the type in the widget's
 registration. To give another kind of widget a Widget Config, add an entry here. Its store
@@ -17,7 +17,7 @@ the restore then need no new branch.
 "catalog-overlay": WorkspaceCatalogOverlayConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:22](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L22)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L22)
 
 ***
 
@@ -27,7 +27,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:22](https://github.com/C
 "catalog-plot": WorkspaceCatalogPlotConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:23](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L23)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L23)
 
 ***
 
@@ -37,7 +37,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:23](https://github.com/C
 histogram: WorkspaceHistogramWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:27](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L27)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L27)
 
 ***
 
@@ -47,7 +47,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:27](https://github.com/C
 "pv-generator": WorkspacePvGeneratorWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L28)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L28)
 
 ***
 
@@ -57,7 +57,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:28](https://github.com/C
 "render-config": WorkspaceRenderConfigWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:24](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L24)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:24](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L24)
 
 ***
 
@@ -67,7 +67,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:24](https://github.com/C
 "spatial-profiler": WorkspaceSpatialProfileWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:25](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L25)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:25](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L25)
 
 ***
 
@@ -77,7 +77,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:25](https://github.com/C
 "spectral-line-query": WorkspaceSpectralLineQueryWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L29)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L29)
 
 ***
 
@@ -87,7 +87,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:29](https://github.com/C
 "spectral-profiler": WorkspaceSpectralProfileWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:26](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L26)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L26)
 
 ***
 
@@ -97,7 +97,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:26](https://github.com/C
 stats: WorkspaceStatsWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L30)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L30)
 
 ***
 
@@ -107,4 +107,4 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:30](https://github.com/C
 stokes: WorkspaceStokesAnalysisWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:31](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Widget/WidgetWorkspaceConfig.ts#L31)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:31](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Widget/WidgetWorkspaceConfig.ts#L31)

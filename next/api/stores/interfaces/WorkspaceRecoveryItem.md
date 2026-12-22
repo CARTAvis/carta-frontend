@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceRecoveryItem
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L25)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L25)
 
 One item that a restore could not open or make, and what the user can do with it.
 
@@ -14,7 +14,7 @@ One item that a restore could not open or make, and what the user can do with it
 canRetry: boolean;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L40)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L40)
 
 Whether the item can be opened again as it is saved, such as an online query.
 
@@ -26,7 +26,7 @@ Whether the item can be opened again as it is saved, such as an online query.
 causeCatalogId?: number;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L36)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L36)
 
 The Workspace ID of the saved catalog whose failure caused this one, such as the first query to a mirror that did not answer.
 
@@ -38,7 +38,7 @@ The Workspace ID of the saved catalog whose failure caused this one, such as the
 database?: CatalogDatabase;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L42)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L42)
 
 The online database of the item. The user can choose another mirror of it before a retry.
 
@@ -50,7 +50,7 @@ The online database of the item. The user can choose another mirror of it before
 dependents: string[];
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L44)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L44)
 
 What the restore leaves out with the item when the user skips it, such as "2 regions".
 
@@ -62,7 +62,7 @@ What the restore leaves out with the item when the user skips it, such as "2 reg
 kind: WorkspaceItemKind;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L26)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L26)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:26](https://github.c
 label?: string;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L32)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L32)
 
 How the restore report names the item, if the user skips it. See WorkspaceIssue.label.
 
@@ -84,7 +84,7 @@ How the restore report names the item, if the user skips it. See WorkspaceIssue.
 message: string;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L30)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L30)
 
 Why the item failed, as a whole sentence naming the item.
 
@@ -96,7 +96,7 @@ Why the item failed, as a whole sentence naming the item.
 reason?: string;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L34)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L34)
 
 Why the item failed, without the name of the item.
 
@@ -108,7 +108,7 @@ Why the item failed, without the name of the item.
 repointKind?: "catalog" | "image";
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L38)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L38)
 
 The kind of file that the user can choose for the item. Undefined when the item is not a file.
 
@@ -120,6 +120,6 @@ The kind of file that the user can choose for the item. Undefined when the item 
 subject: string;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRecoveryStore.ts#L28)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Workspace/WorkspaceRecoveryStore.ts#L28)
 
 How the item is named to the user.

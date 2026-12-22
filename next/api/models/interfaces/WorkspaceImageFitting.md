@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceImageFitting
 
-Defined in: [src/models/Workspace.ts:1101](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1101)
+Defined in: [src/models/Workspace.ts:1101](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1101)
 
 The settings of the Image Fitting dialog. The initial values are in the pixels and the units of the
 image that the dialog fits.
@@ -15,7 +15,7 @@ image that the dialog fits.
 autoInitialValues: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1115](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1115)
+Defined in: [src/models/Workspace.ts:1115](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1115)
 
 Whether the backend generates the initial values.
 
@@ -27,7 +27,7 @@ Whether the backend generates the initial values.
 backgroundOffset: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1116](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1116)
+Defined in: [src/models/Workspace.ts:1116](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1116)
 
 ***
 
@@ -37,7 +37,7 @@ Defined in: [src/models/Workspace.ts:1116](https://github.com/CARTAvis/carta-fro
 backgroundOffsetFixed: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1117](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1117)
+Defined in: [src/models/Workspace.ts:1117](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1117)
 
 ***
 
@@ -47,7 +47,7 @@ Defined in: [src/models/Workspace.ts:1117](https://github.com/CARTAvis/carta-fro
 components: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:1106](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1106)
+Defined in: [src/models/Workspace.ts:1106](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1106)
 
 #### amp
 
@@ -113,7 +113,7 @@ pa: WorkspaceImageFittingValue;
 coordinate?: CoordinateMode;
 ```
 
-Defined in: [src/models/Workspace.ts:1124](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1124)
+Defined in: [src/models/Workspace.ts:1124](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1124)
 
 Whether the dialog shows the values in image or world coordinates. Left out for image coordinates.
 
@@ -125,7 +125,7 @@ Whether the dialog shows the values in image or world coordinates. Left out for 
 createModelImage: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1119](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1119)
+Defined in: [src/models/Workspace.ts:1119](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1119)
 
 ***
 
@@ -135,7 +135,7 @@ Defined in: [src/models/Workspace.ts:1119](https://github.com/CARTAvis/carta-fro
 createResidualImage: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1120](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1120)
+Defined in: [src/models/Workspace.ts:1120](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1120)
 
 ***
 
@@ -145,7 +145,7 @@ Defined in: [src/models/Workspace.ts:1120](https://github.com/CARTAvis/carta-fro
 imageId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1103](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1103)
+Defined in: [src/models/Workspace.ts:1103](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1103)
 
 The image to fit, by its workspace ID. Left out when the dialog fits the active image.
 
@@ -157,7 +157,7 @@ The image to fit, by its workspace ID. Left out when the dialog fits the active 
 regionId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1105](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1105)
+Defined in: [src/models/Workspace.ts:1105](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1105)
 
 The region to fit, by the ID that the region was saved with. 0 is the field of view, and -1 is the whole image.
 
@@ -169,7 +169,7 @@ The region to fit, by the ID that the region was saved with. 0 is the field of v
 selectedComponent?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1122](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1122)
+Defined in: [src/models/Workspace.ts:1122](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1122)
 
 The component that the dialog shows, counted from 0. Left out for the first component.
 
@@ -181,4 +181,4 @@ The component that the dialog shows, counted from 0. Left out for the first comp
 solver: FittingSolverType;
 ```
 
-Defined in: [src/models/Workspace.ts:1118](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1118)
+Defined in: [src/models/Workspace.ts:1118](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1118)

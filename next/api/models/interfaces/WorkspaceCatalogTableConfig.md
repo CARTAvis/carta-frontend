@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogTableConfig
 
-Defined in: [src/models/Workspace.ts:221](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L221)
+Defined in: [src/models/Workspace.ts:221](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L221)
 
 Which rows and columns a catalog holds, and how its table shows them. Owned by the catalog's
 profile store, which is what the table and the query behind it belong to.
@@ -15,7 +15,7 @@ profile store, which is what the table and the query behind it belong to.
 columnSettings?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:234](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L234)
+Defined in: [src/models/Workspace.ts:234](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L234)
 
 User-entered filters and widths, keyed by catalog column name.
 
@@ -33,7 +33,7 @@ User-entered filters and widths, keyed by catalog column name.
 displayedColumns?: string[];
 ```
 
-Defined in: [src/models/Workspace.ts:223](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L223)
+Defined in: [src/models/Workspace.ts:223](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L223)
 
 Names of catalog columns currently shown in the table.
 
@@ -45,7 +45,7 @@ Names of catalog columns currently shown in the table.
 loadedRows?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:230](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L230)
+Defined in: [src/models/Workspace.ts:230](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L230)
 
 How many rows of the table's query a file catalog had loaded, by scrolling its table or
 plotting it, which its plots are drawn from. An online catalog holds all of its rows.
@@ -58,7 +58,7 @@ plotting it, which its plots are drawn from. An online catalog holds all of its 
 maxRows?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:225](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L225)
+Defined in: [src/models/Workspace.ts:225](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L225)
 
 Maximum number of rows requested for the catalog table and image overlay.
 
@@ -70,7 +70,7 @@ Maximum number of rows requested for the catalog table and image overlay.
 scrollPosition?: WorkspaceCatalogScrollPosition;
 ```
 
-Defined in: [src/models/Workspace.ts:232](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L232)
+Defined in: [src/models/Workspace.ts:232](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L232)
 
 Where the table was scrolled to.
 
@@ -82,4 +82,4 @@ Where the table was scrolled to.
 sorting?: WorkspaceCatalogSortingConfig;
 ```
 
-Defined in: [src/models/Workspace.ts:235](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L235)
+Defined in: [src/models/Workspace.ts:235](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L235)

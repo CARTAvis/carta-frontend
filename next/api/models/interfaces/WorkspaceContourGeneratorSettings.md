@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceContourGeneratorSettings
 
-Defined in: [src/models/Workspace.ts:1232](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1232)
+Defined in: [src/models/Workspace.ts:1232](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1232)
 
 The values of the level generator of the Contour dialog. A value that is left out is not changed.
 
@@ -14,7 +14,7 @@ The values of the level generator of the Contour dialog. A value that is left ou
 generator?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1233](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1233)
+Defined in: [src/models/Workspace.ts:1233](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1233)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/models/Workspace.ts:1233](https://github.com/CARTAvis/carta-fro
 lowerPercentage?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1248](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1248)
+Defined in: [src/models/Workspace.ts:1248](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1248)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Workspace.ts:1248](https://github.com/CARTAvis/carta-fro
 maxValue?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1237](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1237)
+Defined in: [src/models/Workspace.ts:1237](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1237)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Workspace.ts:1237](https://github.com/CARTAvis/carta-fro
 meanValue?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1241](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1241)
+Defined in: [src/models/Workspace.ts:1241](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1241)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/models/Workspace.ts:1241](https://github.com/CARTAvis/carta-fro
 minValue?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1236](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1236)
+Defined in: [src/models/Workspace.ts:1236](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1236)
 
 The values that the user typed. Left out when the generator takes the value from the histogram.
 
@@ -66,7 +66,7 @@ The values that the user typed. Left out when the generator takes the value from
 multiplier?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1247](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1247)
+Defined in: [src/models/Workspace.ts:1247](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1247)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/models/Workspace.ts:1247](https://github.com/CARTAvis/carta-fro
 numLevels?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1234](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1234)
+Defined in: [src/models/Workspace.ts:1234](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1234)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/models/Workspace.ts:1234](https://github.com/CARTAvis/carta-fro
 refValue?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1240](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1240)
+Defined in: [src/models/Workspace.ts:1240](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1240)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/models/Workspace.ts:1240](https://github.com/CARTAvis/carta-fro
 scaling?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1243](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1243)
+Defined in: [src/models/Workspace.ts:1243](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1243)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/models/Workspace.ts:1243](https://github.com/CARTAvis/carta-fro
 scalingAlphas?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:1245](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1245)
+Defined in: [src/models/Workspace.ts:1245](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1245)
 
 The alpha of each scaling, by the number of the scaling.
 
@@ -124,7 +124,7 @@ The alpha of each scaling, by the number of the scaling.
 scalingGamma?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1246](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1246)
+Defined in: [src/models/Workspace.ts:1246](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1246)
 
 ***
 
@@ -134,7 +134,7 @@ Defined in: [src/models/Workspace.ts:1246](https://github.com/CARTAvis/carta-fro
 sigmaLevels?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:1250](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1250)
+Defined in: [src/models/Workspace.ts:1250](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1250)
 
 ***
 
@@ -144,7 +144,7 @@ Defined in: [src/models/Workspace.ts:1250](https://github.com/CARTAvis/carta-fro
 sigmaValue?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1242](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1242)
+Defined in: [src/models/Workspace.ts:1242](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1242)
 
 ***
 
@@ -154,7 +154,7 @@ Defined in: [src/models/Workspace.ts:1242](https://github.com/CARTAvis/carta-fro
 startValue?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1238](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1238)
+Defined in: [src/models/Workspace.ts:1238](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1238)
 
 ***
 
@@ -164,7 +164,7 @@ Defined in: [src/models/Workspace.ts:1238](https://github.com/CARTAvis/carta-fro
 stepValue?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1239](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1239)
+Defined in: [src/models/Workspace.ts:1239](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1239)
 
 ***
 
@@ -174,4 +174,4 @@ Defined in: [src/models/Workspace.ts:1239](https://github.com/CARTAvis/carta-fro
 upperPercentage?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1249](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L1249)
+Defined in: [src/models/Workspace.ts:1249](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L1249)

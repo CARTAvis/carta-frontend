@@ -2,7 +2,7 @@
 
 # Class: StokesAnalysisWidgetStore
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L74)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L74)
 
 A store whose state can be saved as a config and applied again.
 
@@ -28,7 +28,7 @@ validates the config.
 new StokesAnalysisWidgetStore(): StokesAnalysisWidgetStore;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:265](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L265)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:265](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L265)
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 areAxesEqual: boolean = DEFAULTS.equalAxes;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:113](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L113)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:113](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L113)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 channel: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L96)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L96)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 colorMap: string = DEFAULTS.colorMap;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L114)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L114)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 colorPixel: object;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:115](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L115)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:115](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L115)
 
 #### color
 
@@ -98,7 +98,7 @@ size: number;
 fileId: number = ACTIVE_FILE_ID;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L23)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L23)
 
 #### Inherited from
 
@@ -112,7 +112,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https
 isFractionalPolVisible: boolean = DEFAULTS.fractionalPolVisible;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:103](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L103)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:103](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L103)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 isInvertedColorMap: boolean = DEFAULTS.invertedColorMap;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:117](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L117)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:117](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L117)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 isMouseMoveIntoLinePlots: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L100)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L100)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 isMouseMoveIntoScatterPlots: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:99](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L99)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:99](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L99)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 linePlotcursorX: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L95)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L95)
 
 ***
 
@@ -162,7 +162,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 linePlotPointSize: number = DEFAULTS.linePlotPointSize;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:111](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L111)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:111](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L111)
 
 ***
 
@@ -172,7 +172,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 lineWidth: number = DEFAULTS.lineWidth;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L110)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L110)
 
 ***
 
@@ -182,7 +182,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 plotType: PlotType = PlotType.STEPS;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L107)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L107)
 
 ***
 
@@ -192,7 +192,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 pointTransparency: number = DEFAULTS.pointTransparency;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L116)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L116)
 
 ***
 
@@ -202,7 +202,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 polAngleMaxY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L86)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L86)
 
 ***
 
@@ -212,7 +212,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 polAngleMinY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:85](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L85)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:85](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L85)
 
 ***
 
@@ -222,7 +222,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 polIntensityMaxY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L84)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L84)
 
 ***
 
@@ -232,7 +232,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 polIntensityMinY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L83)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L83)
 
 ***
 
@@ -242,7 +242,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 primaryLineColor: string = DEFAULTS.primaryLineColor;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L108)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L108)
 
 ***
 
@@ -252,7 +252,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 progressString: string = "";
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:123](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L123)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:123](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L123)
 
 How much of the profiles has arrived, such as "\[50% complete]". It is empty when they are complete.
 
@@ -264,7 +264,7 @@ How much of the profiles has arrived, such as "\[50% complete]". It is empty whe
 quMaxY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L82)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L82)
 
 ***
 
@@ -274,7 +274,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quMinY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:81](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L81)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:81](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L81)
 
 ***
 
@@ -284,7 +284,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quScatterEqualXmax: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L92)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L92)
 
 ***
 
@@ -294,7 +294,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quScatterEqualXmin: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L91)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L91)
 
 ***
 
@@ -304,7 +304,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quScatterEqualYmax: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L94)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L94)
 
 ***
 
@@ -314,7 +314,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quScatterEqualYmin: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L93)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L93)
 
 ***
 
@@ -324,7 +324,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quScatterMaxX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L88)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L88)
 
 ***
 
@@ -334,7 +334,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quScatterMaxY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L90)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L90)
 
 ***
 
@@ -344,7 +344,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quScatterMinX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L87)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L87)
 
 ***
 
@@ -354,7 +354,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 quScatterMinY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L89)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L89)
 
 ***
 
@@ -364,7 +364,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 referenceAxesThickness: number = 2;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L119)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L119)
 
 ***
 
@@ -374,7 +374,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 regionIdMap: Map<number, number>;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L24)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L24)
 
 #### Inherited from
 
@@ -388,7 +388,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https
 scatterChartArea: any = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:101](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L101)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:101](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L101)
 
 ***
 
@@ -398,7 +398,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 scatterOutRangePointsZIndex: object[];
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:104](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L104)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:104](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L104)
 
 #### max
 
@@ -420,7 +420,7 @@ min: number;
 scatterPlotCursorX: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L97)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L97)
 
 ***
 
@@ -430,7 +430,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 scatterPlotCursorY: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:98](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L98)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:98](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L98)
 
 ***
 
@@ -440,7 +440,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 scatterPlotPointSize: number = DEFAULTS.scatterPlotPointSize;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:112](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L112)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:112](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L112)
 
 ***
 
@@ -450,7 +450,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 secondaryLineColor: string = DEFAULTS.secondaryLineColor;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:109](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L109)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:109](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L109)
 
 ***
 
@@ -460,7 +460,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 settingsTabId: StokesAnalysisSettingsTabs = StokesAnalysisSettingsTabs.CONVERSION;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L121)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L121)
 
 ***
 
@@ -470,7 +470,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 sharedMaxX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L80)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L80)
 
 ***
 
@@ -480,7 +480,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 sharedMinX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L79)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L79)
 
 ***
 
@@ -490,7 +490,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 shouldShowReferenceAxes: boolean = true;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L118)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L118)
 
 ***
 
@@ -500,7 +500,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 readonly smoothingStore: ProfileSmoothingStore;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:120](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L120)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:120](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L120)
 
 ***
 
@@ -510,7 +510,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 statsType: StatsType = CARTA.StatsType.Mean;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:102](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L102)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:102](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L102)
 
 ***
 
@@ -520,7 +520,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 type: RegionsType;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L25)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L25)
 
 #### Inherited from
 
@@ -534,7 +534,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https
 widgetId: string = "";
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L78)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L78)
 
 #### Implementation of
 
@@ -550,7 +550,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 get effectiveFrame(): FrameStore | null | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L118)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L118)
 
 ##### Returns
 
@@ -570,7 +570,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:118](http
 get effectiveRegion(): RegionStore | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L172)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L172)
 
 ##### Returns
 
@@ -590,7 +590,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](http
 get effectiveRegionId(): number | null;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L132)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L132)
 
 ##### Returns
 
@@ -610,7 +610,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](http
 get effectiveRegionInfo(): string | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L176)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L176)
 
 ##### Returns
 
@@ -630,7 +630,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](http
 get frameOptions(): OptionProps[];
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L200)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L200)
 
 ##### Returns
 
@@ -650,7 +650,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](http
 get isEffectiveFrameEqualToActiveFrame(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L125)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L125)
 
 ##### Returns
 
@@ -670,7 +670,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](http
 get isLinePlotsAutoScaledX(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:427](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L427)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:427](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L427)
 
 ##### Returns
 
@@ -686,7 +686,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 get isMatchingSelectedRegion(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L187)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L187)
 
 ##### Returns
 
@@ -706,7 +706,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](http
 get isPolAngleAutoScaledY(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:439](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L439)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:439](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L439)
 
 ##### Returns
 
@@ -722,7 +722,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 get isPolIntensityAutoScaledY(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:435](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L435)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:435](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L435)
 
 ##### Returns
 
@@ -738,7 +738,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 get isQULinePlotAutoScaledY(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:431](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L431)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:431](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L431)
 
 ##### Returns
 
@@ -754,7 +754,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 get referenceAxesColor(): any;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:443](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L443)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:443](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L443)
 
 ##### Returns
 
@@ -770,7 +770,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 get tabTitle(): string | undefined;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:417](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L417)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:417](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L417)
 
 Returns the title of the widget's tab. Returns undefined when no image is open.
 
@@ -793,7 +793,7 @@ A tab that is not shown is not mounted, so the restore names it from this title.
 applyConfig(widgetSettings): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:474](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L474)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:474](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L474)
 
 Applies the settings of a regular layout.
 
@@ -819,7 +819,7 @@ Applies the settings of a regular layout.
 applyWorkspaceBinding(config, ids): string[];
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:458](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L458)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:458](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L458)
 
 #### Parameters
 
@@ -847,7 +847,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 applyWorkspaceConfig(): string[];
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:460](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L460)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:460](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L460)
 
 #### Returns
 
@@ -865,7 +865,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 applyWorkspaceLayoutConfig(widgetSettings): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:509](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L509)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:509](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L509)
 
 Applies the settings in the layout copy of a workspace.
 
@@ -891,7 +891,7 @@ Applies the settings in the layout copy of a workspace.
 applyWorkspaceView(config): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:462](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L462)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:462](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L462)
 
 #### Parameters
 
@@ -915,7 +915,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 clearFrameEntry(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L35)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L35)
 
 #### Parameters
 
@@ -939,7 +939,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https
 clearLinePlotsXYBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:291](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L291)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:291](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L291)
 
 #### Returns
 
@@ -953,7 +953,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 clearPolIntensityYBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:236](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L236)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:236](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L236)
 
 #### Returns
 
@@ -967,7 +967,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 clearRegionMap(): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L39)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L39)
 
 #### Returns
 
@@ -985,7 +985,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https
 clearScatterPlotXYBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L302)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L302)
 
 #### Returns
 
@@ -999,7 +999,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 clearSharedXBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:226](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L226)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:226](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L226)
 
 #### Returns
 
@@ -1013,7 +1013,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 clearXYBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L314)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L314)
 
 #### Returns
 
@@ -1027,7 +1027,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setChannel(channel): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:241](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L241)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:241](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L241)
 
 #### Parameters
 
@@ -1047,7 +1047,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setColormap(colormap): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:393](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L393)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:393](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L393)
 
 #### Parameters
 
@@ -1067,7 +1067,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setEqualAxesValue(hasEqualAxes): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:389](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L389)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:389](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L389)
 
 #### Parameters
 
@@ -1087,7 +1087,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setFileId(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L47)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L47)
 
 #### Parameters
 
@@ -1111,7 +1111,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https
 setFractionalPolVisible(isFractionalPolVisible): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:254](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L254)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:254](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L254)
 
 #### Parameters
 
@@ -1131,7 +1131,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setInvertedColorMap(isInvertedColorMap): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:355](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L355)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:355](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L355)
 
 #### Parameters
 
@@ -1151,7 +1151,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setlinePlotCursorX(cursorVal): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:245](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L245)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:245](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L245)
 
 #### Parameters
 
@@ -1171,7 +1171,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setLinePlotPointSize(val): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:377](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L377)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:377](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L377)
 
 #### Parameters
 
@@ -1191,7 +1191,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setLineWidth(val): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:371](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L371)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:371](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L371)
 
 #### Parameters
 
@@ -1211,7 +1211,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setMouseMoveIntoLinePlots(isMouseMoveIntoLinePlots): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:199](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L199)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:199](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L199)
 
 #### Parameters
 
@@ -1231,7 +1231,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setMouseMoveIntoScatterPlots(isMouseMoveIntoScatterPlots): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L195)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L195)
 
 #### Parameters
 
@@ -1251,7 +1251,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setPlotType(val): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:359](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L359)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:359](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L359)
 
 #### Parameters
 
@@ -1271,7 +1271,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setPointTransparency(val): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:398](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L398)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:398](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L398)
 
 #### Parameters
 
@@ -1296,7 +1296,7 @@ setPolAngleXYBounds(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L333)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L333)
 
 #### Parameters
 
@@ -1328,7 +1328,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setPolAngleYBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:276](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L276)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:276](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L276)
 
 #### Parameters
 
@@ -1357,7 +1357,7 @@ setPolIntensityXYBounds(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:326](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L326)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:326](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L326)
 
 #### Parameters
 
@@ -1389,7 +1389,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setPolIntensityYBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L231)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L231)
 
 #### Parameters
 
@@ -1413,7 +1413,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setPrimaryLineColor(color): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:363](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L363)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:363](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L363)
 
 #### Parameters
 
@@ -1433,7 +1433,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setProgressString(progressString): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:404](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L404)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:404](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L404)
 
 #### Parameters
 
@@ -1458,7 +1458,7 @@ setQULinePlotsXYBounds(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:319](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L319)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:319](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L319)
 
 #### Parameters
 
@@ -1490,7 +1490,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setQULinePlotYBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:281](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L281)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:281](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L281)
 
 #### Parameters
 
@@ -1519,7 +1519,7 @@ setQUScatterPlotEqualXYBounds(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:347](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L347)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:347](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L347)
 
 #### Parameters
 
@@ -1551,7 +1551,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setQUScatterPlotXBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L271)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L271)
 
 #### Parameters
 
@@ -1580,7 +1580,7 @@ setQUScatterPlotXYBounds(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:340](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L340)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:340](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L340)
 
 #### Parameters
 
@@ -1612,7 +1612,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setQUScatterPlotYBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:286](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L286)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:286](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L286)
 
 #### Parameters
 
@@ -1636,7 +1636,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setRegionId(fileId, regionId): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L259)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L259)
 
 #### Parameters
 
@@ -1664,7 +1664,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setScatterChartAres(chartArea): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L191)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L191)
 
 #### Parameters
 
@@ -1684,7 +1684,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setScatterPlotCursor(cursorVal): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:249](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L249)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:249](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L249)
 
 #### Parameters
 
@@ -1710,7 +1710,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setScatterPlotPointSize(val): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:383](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L383)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:383](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L383)
 
 #### Parameters
 
@@ -1730,7 +1730,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setSecondaryLineColor(color): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:367](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L367)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:367](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L367)
 
 #### Parameters
 
@@ -1750,7 +1750,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setSettingsTabId(tabId): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:408](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L408)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:408](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L408)
 
 #### Parameters
 
@@ -1770,7 +1770,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setSharedXBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L221)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L221)
 
 #### Parameters
 
@@ -1794,7 +1794,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setShowReferenceAxes(shouldShowReferenceAxes): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:412](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L412)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:412](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L412)
 
 #### Parameters
 
@@ -1814,7 +1814,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setSpectralCoordinate(coordStr): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:209](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L209)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:209](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L209)
 
 #### Parameters
 
@@ -1834,7 +1834,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setSpectralSystem(specsys): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:215](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L215)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:215](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L215)
 
 #### Parameters
 
@@ -1854,7 +1854,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 setStatsType(statsType): void;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L203)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L203)
 
 #### Parameters
 
@@ -1874,7 +1874,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 toConfig(): StokesAnalysisWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:539](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L539)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:539](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L539)
 
 Returns the settings of a regular layout.
 
@@ -1894,7 +1894,7 @@ Returns the settings of a regular layout.
 toWorkspaceConfig(ids): WorkspaceStokesAnalysisWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:447](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L447)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:447](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L447)
 
 #### Parameters
 
@@ -1918,7 +1918,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 toWorkspaceLayoutConfig(): StokesAnalysisWorkspaceLayoutConfig;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:554](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L554)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:554](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L554)
 
 Returns the settings in the layout copy of a workspace.
 
@@ -1938,7 +1938,7 @@ Returns the settings in the layout copy of a workspace.
 static addToRequirementsMap(updatedRequirements, widgetsMap): Map<number, Map<number, SetSpectralRequirements>>;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:140](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L140)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:140](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L140)
 
 #### Parameters
 
@@ -1962,7 +1962,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 static calculateRequirementsArray(widgetsMap): Map<number, number[]>;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L204)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L204)
 
 #### Parameters
 

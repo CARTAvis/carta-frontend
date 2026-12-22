@@ -2,7 +2,7 @@
 
 # Class: CatalogControlMap
 
-Defined in: [src/models/ControlMap/CatalogControlMap.ts:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/CatalogControlMap.ts#L8)
+Defined in: [src/models/ControlMap/CatalogControlMap.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/CatalogControlMap.ts#L8)
 
 ## Extends
 
@@ -22,7 +22,7 @@ new CatalogControlMap(
 ): CatalogControlMap;
 ```
 
-Defined in: [src/models/ControlMap/CatalogControlMap.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/CatalogControlMap.ts#L11)
+Defined in: [src/models/ControlMap/CatalogControlMap.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/CatalogControlMap.ts#L11)
 
 #### Parameters
 
@@ -62,7 +62,7 @@ Defined in: [src/models/ControlMap/CatalogControlMap.ts:11](https://github.com/C
 readonly destination: FrameStore;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L9)
+Defined in: [src/models/ControlMap/ControlMap.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L9)
 
 #### Inherited from
 
@@ -76,7 +76,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:9](https://github.com/CARTAvis/
 gl: WebGL2RenderingContext;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:15](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L15)
+Defined in: [src/models/ControlMap/ControlMap.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L15)
 
 #### Inherited from
 
@@ -90,7 +90,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:15](https://github.com/CARTAvis
 readonly height: number;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L11)
+Defined in: [src/models/ControlMap/ControlMap.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L11)
 
 #### Inherited from
 
@@ -104,7 +104,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:11](https://github.com/CARTAvis
 maxPoint: Point2D;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L13)
+Defined in: [src/models/ControlMap/ControlMap.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L13)
 
 #### Inherited from
 
@@ -118,7 +118,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:13](https://github.com/CARTAvis
 minPoint: Point2D;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:12](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L12)
+Defined in: [src/models/ControlMap/ControlMap.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L12)
 
 #### Inherited from
 
@@ -132,7 +132,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:12](https://github.com/CARTAvis
 readonly source: FrameStore;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L8)
+Defined in: [src/models/ControlMap/ControlMap.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L8)
 
 #### Inherited from
 
@@ -146,7 +146,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:8](https://github.com/CARTAvis/
 texture: WebGLTexture | null;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L14)
+Defined in: [src/models/ControlMap/ControlMap.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L14)
 
 #### Inherited from
 
@@ -160,7 +160,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:14](https://github.com/CARTAvis
 readonly width: number;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L10)
+Defined in: [src/models/ControlMap/ControlMap.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L10)
 
 #### Inherited from
 
@@ -174,7 +174,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:10](https://github.com/CARTAvis
 createTexture(gl): void;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:59](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L59)
+Defined in: [src/models/ControlMap/ControlMap.ts:59](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L59)
 
 #### Parameters
 
@@ -198,7 +198,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:59](https://github.com/CARTAvis
 getTextureX(gl): WebGLTexture | null;
 ```
 
-Defined in: [src/models/ControlMap/CatalogControlMap.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/CatalogControlMap.ts#L33)
+Defined in: [src/models/ControlMap/CatalogControlMap.ts:33](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/CatalogControlMap.ts#L33)
 
 #### Parameters
 
@@ -222,7 +222,7 @@ Defined in: [src/models/ControlMap/CatalogControlMap.ts:33](https://github.com/C
 hasTextureForContext(gl): boolean | null;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:71](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L71)
+Defined in: [src/models/ControlMap/ControlMap.ts:71](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L71)
 
 #### Parameters
 
@@ -246,7 +246,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:71](https://github.com/CARTAvis
 setGrid(astTransform?): void;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L36)
+Defined in: [src/models/ControlMap/ControlMap.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L36)
 
 #### Parameters
 
@@ -275,7 +275,7 @@ setMinMaxPoint(
 ): void;
 ```
 
-Defined in: [src/models/ControlMap/ControlMap.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/ControlMap.ts#L29)
+Defined in: [src/models/ControlMap/ControlMap.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/ControlMap.ts#L29)
 
 #### Parameters
 
@@ -311,7 +311,7 @@ Defined in: [src/models/ControlMap/ControlMap.ts:29](https://github.com/CARTAvis
 updateCatalogBoundary(): void;
 ```
 
-Defined in: [src/models/ControlMap/CatalogControlMap.ts:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/ControlMap/CatalogControlMap.ts#L18)
+Defined in: [src/models/ControlMap/CatalogControlMap.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/ControlMap/CatalogControlMap.ts#L18)
 
 #### Returns
 

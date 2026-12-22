@@ -2,7 +2,7 @@
 
 # Class: DialogStore
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L45)
+Defined in: [src/stores/DialogStore/DialogStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L45)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:45](https://github.com/CARTAv
 new DialogStore(): DialogStore;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L77)
+Defined in: [src/stores/DialogStore/DialogStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L77)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:77](https://github.com/CARTAv
 dialogGeometries: Map<string, DialogGeometry>;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L60)
+Defined in: [src/stores/DialogStore/DialogStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L60)
 
 Where each open dialog is, after the user moved or resized it, or after a workspace restore
 placed it. A dialog that is not here opens in the middle of the window. Closing a dialog
@@ -40,7 +40,7 @@ forgets its place.
 dialogVisible: Map<string, boolean>;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L54)
+Defined in: [src/stores/DialogStore/DialogStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L54)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:54](https://github.com/CARTAv
 externalPageDialogTitle: string = "";
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L53)
+Defined in: [src/stores/DialogStore/DialogStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L53)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:53](https://github.com/CARTAv
 externalPageDialogUrl: string = "";
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L52)
+Defined in: [src/stores/DialogStore/DialogStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L52)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:52](https://github.com/CARTAv
 fileInfoSearchString: string | undefined = undefined;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L51)
+Defined in: [src/stores/DialogStore/DialogStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L51)
 
 The text of the header search of the File Info dialog, or undefined when the search is closed.
 
@@ -82,7 +82,7 @@ The text of the header search of the File Info dialog, or undefined when the sea
 fittingSettingsHeight: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L72)
+Defined in: [src/stores/DialogStore/DialogStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L72)
 
 The height of the fitting settings in the Image Fitting dialog, in percent of the area below the data source. The dialog
 records it when the user moves the separator. It is undefined while the separator is where it starts. Closing the dialog
@@ -96,7 +96,7 @@ forgets it.
 fittingSettingsRestoreCount: number = 0;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L74)
+Defined in: [src/stores/DialogStore/DialogStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L74)
 
 Changes when a workspace restore sets the height of the fitting settings, so that an open Image Fitting dialog takes it.
 
@@ -108,7 +108,7 @@ Changes when a workspace restore sets the height of the fitting settings, so tha
 selectedFileInfoDialogTab: TabId = FileInfoType.IMAGE_HEADER;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L49)
+Defined in: [src/stores/DialogStore/DialogStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L49)
 
 ***
 
@@ -118,7 +118,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:49](https://github.com/CARTAv
 workspaceDialogMode: WorkspaceDialogMode = WorkspaceDialogMode.Hidden;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L48)
+Defined in: [src/stores/DialogStore/DialogStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L48)
 
 ***
 
@@ -128,7 +128,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:48](https://github.com/CARTAv
 zIndexManager: FloatingObjzIndexManager = AppStore.Instance.zIndexManager;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L91)
+Defined in: [src/stores/DialogStore/DialogStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L91)
 
 ## Accessors
 
@@ -140,7 +140,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:91](https://github.com/CARTAv
 get static Instance(): DialogStore;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L84)
+Defined in: [src/stores/DialogStore/DialogStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L84)
 
 ##### Returns
 
@@ -154,7 +154,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:84](https://github.com/CARTAv
 applyUnappliedSettings(id, settings): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:182](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L182)
+Defined in: [src/stores/DialogStore/DialogStore.ts:182](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L182)
 
 Shows the given settings in a dialog, or the settings of its image when `settings` is undefined.
 
@@ -180,7 +180,7 @@ Shows the given settings in a dialog, or the settings of its image when `setting
 hideDialog(id): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:144](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L144)
+Defined in: [src/stores/DialogStore/DialogStore.ts:144](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L144)
 
 #### Parameters
 
@@ -200,7 +200,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:144](https://github.com/CARTA
 registerSettingsHandler(id, handler): () => void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:167](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L167)
+Defined in: [src/stores/DialogStore/DialogStore.ts:167](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L167)
 
 Lets a dialog that is always mounted give and take the settings that it shows but that are not
 applied, so that a workspace keeps them. Returns a function that removes the handler.
@@ -227,7 +227,7 @@ applied, so that a workspace keeps them. Returns a function that removes the han
 resetPlaceAndTab(id): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L190)
+Defined in: [src/stores/DialogStore/DialogStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L190)
 
 Puts a dialog back in the middle of the window, and shows its first tab. A workspace restore
 does this before it applies the place and the tab that the workspace saved.
@@ -250,7 +250,7 @@ does this before it applies the place and the tab that the workspace saved.
 restoreFittingSettingsHeight(height): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L200)
+Defined in: [src/stores/DialogStore/DialogStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L200)
 
 Gives the fitting settings in the Image Fitting dialog the given height, or the height that they start with when `height` is undefined.
 
@@ -272,7 +272,7 @@ Gives the fitting settings in the Image Fitting dialog the given height, or the 
 selectedTabOf(id): any;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:217](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L217)
+Defined in: [src/stores/DialogStore/DialogStore.ts:217](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L217)
 
 Returns the tab that a dialog shows, or undefined when the user has not chosen one.
 
@@ -294,7 +294,7 @@ Returns the tab that a dialog shows, or undefined when the user has not chosen o
 selectTab(id, tab): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L221)
+Defined in: [src/stores/DialogStore/DialogStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L221)
 
 #### Parameters
 
@@ -318,7 +318,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:221](https://github.com/CARTA
 setDialogGeometry(id, geometry): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:209](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L209)
+Defined in: [src/stores/DialogStore/DialogStore.ts:209](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L209)
 
 #### Parameters
 
@@ -342,7 +342,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:209](https://github.com/CARTA
 setFileInfoSearchString(searchString): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:205](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L205)
+Defined in: [src/stores/DialogStore/DialogStore.ts:205](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L205)
 
 #### Parameters
 
@@ -362,7 +362,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:205](https://github.com/CARTA
 setSelectedFileInfoDialogTab(newId): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:230](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L230)
+Defined in: [src/stores/DialogStore/DialogStore.ts:230](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L230)
 
 #### Parameters
 
@@ -382,7 +382,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:230](https://github.com/CARTA
 showDialog(id, options?): void;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L93)
+Defined in: [src/stores/DialogStore/DialogStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L93)
 
 #### Parameters
 
@@ -406,7 +406,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:93](https://github.com/CARTAv
 unappliedSettingsOf(id): DialogSettings | undefined;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:177](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/DialogStore/DialogStore.ts#L177)
+Defined in: [src/stores/DialogStore/DialogStore.ts:177](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/DialogStore/DialogStore.ts#L177)
 
 Returns the settings that a dialog shows but that are not applied, or undefined when there are none.
 

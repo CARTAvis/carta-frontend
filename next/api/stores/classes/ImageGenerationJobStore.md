@@ -2,7 +2,7 @@
 
 # Class: ImageGenerationJobStore
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L266)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L266)
 
 The jobs that make moment images and PV images for scripts.
 
@@ -18,7 +18,7 @@ takes. The jobs are kept until the session ends. An ended job keeps only the fil
 new ImageGenerationJobStore(appStore): ImageGenerationJobStore;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:270](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L270)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:270](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L270)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:270](https://
 cancelJob(jobId): void;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:386](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L386)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:386](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L386)
 
 Cancels a running job. Images that the backend still makes for it are closed without being
 shown. Does nothing when the job has already ended.
@@ -65,7 +65,7 @@ When there is no job with the ID `jobId`.
 cancelWaitingMomentJob(frame): void;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:395](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L395)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:395](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L395)
 
 Cancels the moment job of the image `frame` when the job still waits for the region data. The
 GUI calls it when the user cancels in the progress dialog. A job that has sent its request
@@ -89,7 +89,7 @@ ends with the answer of the backend to the cancel.
 getJob(jobId): ImageGenerationJobState;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L376)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L376)
 
 Returns what a script reads about a job.
 
@@ -115,7 +115,7 @@ When there is no job with the ID `jobId`.
 hasRunningJobs(): boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:407](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L407)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:407](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L407)
 
 Returns whether a job is running. A running job adds its images to the session later, also
 while it waits for the region data.
@@ -132,7 +132,7 @@ while it waits for the region data.
 startMoments(fileId, settings): number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L280)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L280)
 
 Starts a job that makes moment images of the image with the file ID `fileId`.
 
@@ -166,7 +166,7 @@ or when the settings are not valid.
 startPv(fileId, settings): number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:330](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L330)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:330](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L330)
 
 Starts a job that makes a PV image of the image with the file ID `fileId`.
 
@@ -205,7 +205,7 @@ static channelRangeOf(frame, settings):
   | undefined;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:568](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L568)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:568](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L568)
 
 Returns the channel range of a job as channel indices, with the smaller index first. Returns
 nothing when the settings give no range.

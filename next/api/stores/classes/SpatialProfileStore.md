@@ -2,7 +2,7 @@
 
 # Class: SpatialProfileStore
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L8)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L8)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:8](https://gi
 new SpatialProfileStore(fileId?, regionId?): SpatialProfileStore;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L17)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L17)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:17](https://g
 channel: number | null | undefined = undefined;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L11)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L11)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:11](https://g
 readonly fileId: number;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L10)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L10)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:10](https://g
 profiles: Map<Coordinate, ProcessedSpatialProfile>;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L15)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L15)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:15](https://g
 readonly regionId: number;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L9)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L9)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:9](https://gi
 value: number | null | undefined = undefined;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L12)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L12)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:12](https://g
 x: number | null | undefined = undefined;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L13)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L13)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:13](https://g
 y: number | null | undefined = undefined;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L14)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L14)
 
 ## Methods
 
@@ -108,7 +108,7 @@ getProfile(coordinate):
   | undefined;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L23)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L23)
 
 #### Parameters
 
@@ -129,7 +129,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:23](https://g
 setProfile(coordinate, profile): void;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L37)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L37)
 
 #### Parameters
 
@@ -153,7 +153,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:37](https://g
 setProfiles(profiles): void;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L41)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L41)
 
 #### Parameters
 
@@ -173,7 +173,7 @@ Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:41](https://g
 updateFromStream(spatialProfileData): void;
 ```
 
-Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L27)
+Defined in: [src/stores/SpatialProfileStore/SpatialProfileStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/SpatialProfileStore/SpatialProfileStore.ts#L27)
 
 #### Parameters
 

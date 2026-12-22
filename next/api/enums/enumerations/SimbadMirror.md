@@ -2,7 +2,7 @@
 
 # Enumeration: SimbadMirror
 
-Defined in: [src/enums/catalog.ts:12](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L12)
+Defined in: [src/enums/catalog.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/catalog.ts#L12)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:12](https://github.com/CARTAvis/carta-frontend
 CFA_HARVARD: "simbad.cfa.harvard.edu";
 ```
 
-Defined in: [src/enums/catalog.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L14)
+Defined in: [src/enums/catalog.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/catalog.ts#L14)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:14](https://github.com/CARTAvis/carta-frontend
 IDIA: "simbad.idia.ac.za";
 ```
 
-Defined in: [src/enums/catalog.ts:15](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L15)
+Defined in: [src/enums/catalog.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/catalog.ts#L15)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/catalog.ts:15](https://github.com/CARTAvis/carta-frontend
 STRASBOURG: "simbad.u-strasbg.fr";
 ```
 
-Defined in: [src/enums/catalog.ts:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L13)
+Defined in: [src/enums/catalog.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/enums/catalog.ts#L13)

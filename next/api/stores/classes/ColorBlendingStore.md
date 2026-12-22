@@ -2,7 +2,7 @@
 
 # Class: ColorBlendingStore
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L21)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L21)
 
 Configuration of a color blended image.
 
@@ -14,7 +14,7 @@ Configuration of a color blended image.
 new ColorBlendingStore(id): ColorBlendingStore;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:153](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L153)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:153](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L153)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:153](https://gi
 alpha: number[];
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L40)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L40)
 
 The alpha values of all the layers
 
@@ -46,7 +46,7 @@ The alpha values of all the layers
 filename: string;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L25)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L25)
 
 The name of the color blended image in the Image List.
 
@@ -58,7 +58,7 @@ The name of the color blended image in the Image List.
 readonly id: number;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L23)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L23)
 
 The unique identifier of the color blended image.
 
@@ -70,7 +70,7 @@ The unique identifier of the color blended image.
 isContourVisible: boolean = true;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L44)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L44)
 
 The visibility of all the contours.
 
@@ -82,7 +82,7 @@ The visibility of all the contours.
 isRasterVisible: boolean = true;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L42)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L42)
 
 The visibility of the blended raster image.
 
@@ -94,7 +94,7 @@ The visibility of the blended raster image.
 isVectorOverlayVisible: boolean = true;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L46)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L46)
 
 The visibility of all the vector overlays.
 
@@ -106,7 +106,7 @@ The visibility of all the vector overlays.
 selectedFrames: FrameStore[];
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L38)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L38)
 
 The frames from the layers excluding the base layer.
 
@@ -118,7 +118,7 @@ The frames from the layers excluding the base layer.
 titleCustomText: string = "";
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L36)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L36)
 
 The custom title shown in the image view overlay.
 
@@ -130,7 +130,7 @@ The custom title shown in the image view overlay.
 readonly static COLORMAP_SETS: ReadonlyMap<ColormapSet, ColormapSetConfig>;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L27)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L27)
 
 Available colormap sets used for blending. The keys are the names of the sets, and the values are the configuration of the set.
 
@@ -142,7 +142,7 @@ Available colormap sets used for blending. The keys are the names of the sets, a
 readonly static DEFAULT_LAYER_LIMIT: 10 = 10;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L33)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L33)
 
 The default limit for the number of layers during initialization.
 
@@ -156,7 +156,7 @@ The default limit for the number of layers during initialization.
 get baseFrame(): FrameStore | null;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:144](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L144)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:144](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L144)
 
 The frame from the base layer.
 
@@ -174,7 +174,7 @@ The frame from the base layer.
 get frames(): FrameStore[];
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:149](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L149)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:149](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L149)
 
 The frames from all the layers.
 
@@ -190,7 +190,7 @@ The frames from all the layers.
 addSelectedFrame(frame): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L72)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L72)
 
 Adds a layer to the color blended image.
 
@@ -214,7 +214,7 @@ The frame used for the layer.
 applyColormapSet(set): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L183)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L183)
 
 Applies the specified colormap set to the layers. Frames with raster scaling matching enabled are skipped.
 
@@ -241,7 +241,7 @@ The name of the colormap set to apply. Must be a key in the `ColorBlendingStore.
 deleteSelectedFrame(index): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L116)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L116)
 
 Deletes a layer from the color blended image.
 
@@ -265,7 +265,7 @@ The layer index excluding the base layer.
 setAlpha(index, alpha): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:99](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L99)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:99](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L99)
 
 Sets the alpha value of the layer.
 
@@ -295,7 +295,7 @@ The alpha value.
 setName(name): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L61)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L61)
 
 Sets the name of the color blended image in the Image List. A title that is still the name
 follows the new name.
@@ -320,7 +320,7 @@ The new name.
 setSelectedFrame(index, frame): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L87)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L87)
 
 Sets the frame used for the layer.
 
@@ -350,7 +350,7 @@ The frame used for the layer.
 setTitleCustomText(text): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L52)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L52)
 
 Sets the custom title shown in the image view overlay.
 
@@ -374,7 +374,7 @@ The custom text to set.
 toggleContourVisible(): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L134)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L134)
 
 Hides or shows all the contours.
 
@@ -390,7 +390,7 @@ Hides or shows all the contours.
 toggleRasterVisible(): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L129)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L129)
 
 Hides or shows the blended raster image.
 
@@ -406,7 +406,7 @@ Hides or shows the blended raster image.
 toggleVectorOverlayVisible(): void;
 ```
 
-Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L139)
+Defined in: [src/stores/ColorBlendingStore/ColorBlendingStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ColorBlendingStore/ColorBlendingStore.ts#L139)
 
 Hides or shows all the vector overlays.
 

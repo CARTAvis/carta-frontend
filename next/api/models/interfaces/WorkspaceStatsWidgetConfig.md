@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceStatsWidgetConfig
 
-Defined in: [src/models/Workspace.ts:807](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L807)
+Defined in: [src/models/Workspace.ts:807](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L807)
 
 The image and region that a widget shows, by their IDs in the workspace. When the image is left out, the widget shows the active image.
 
@@ -18,7 +18,7 @@ The image and region that a widget shows, by their IDs in the workspace. When th
 coordinate?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:809](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L809)
+Defined in: [src/models/Workspace.ts:809](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L809)
 
 The Stokes of the statistics, such as `"Qz"`. `"z"` means the current Stokes of the image.
 
@@ -30,7 +30,7 @@ The Stokes of the statistics, such as `"Qz"`. `"z"` means the current Stokes of 
 imageId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:777](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L777)
+Defined in: [src/models/Workspace.ts:777](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L777)
 
 The Workspace ID of the image that the widget shows. Left out when the widget shows the active image, or an image that the workspace does not save.
 
@@ -46,7 +46,7 @@ The Workspace ID of the image that the widget shows. Left out when the widget sh
 regions?: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:779](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L779)
+Defined in: [src/models/Workspace.ts:779](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/models/Workspace.ts#L779)
 
 The region that the widget shows, by the ID that the region was saved with.
 

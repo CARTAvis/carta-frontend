@@ -2,7 +2,7 @@
 
 # Class: ImageViewSettingsPanelComponent
 
-Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L16)
+Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L16)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPa
 new ImageViewSettingsPanelComponent(props): ImageViewSettingsPanelComponent;
 ```
 
-Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L45)
+Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L45)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPa
 get panAndZoomCoord(): CoordinateMode;
 ```
 
-Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L22)
+Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L22)
 
 ##### Returns
 
@@ -58,7 +58,7 @@ Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPa
 get selectedTab(): TabId;
 ```
 
-Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L18)
+Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L18)
 
 The tab and the coordinates of the Pan and Zoom tab are kept in the image view config store, so that a workspace keeps them.
 
@@ -76,7 +76,7 @@ The tab and the coordinates of the Pan and Zoom tab are kept in the image view c
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:78](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L78)
+Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:78](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L78)
 
 ##### Returns
 
@@ -90,7 +90,7 @@ Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPa
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L65)
+Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L65)
 
 #### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPa
 render(): any;
 ```
 
-Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:94](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L94)
+Defined in: [src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:94](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx#L94)
 
 #### Returns
 

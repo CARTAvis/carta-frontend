@@ -2,7 +2,7 @@
 
 # Class: ImageViewConfigStore
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L26)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L26)
 
 Configuration of the images in the image view widget.
 
@@ -18,7 +18,7 @@ Configuration of the images in the image view widget.
 panAndZoomCoordinate: CoordinateMode = CoordinateMode.World;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L41)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L41)
 
 Whether the Pan and Zoom tab of the Image View settings panel shows image or world coordinates.
 
@@ -30,7 +30,7 @@ Whether the Pan and Zoom tab of the Image View settings panel shows image or wor
 settingsTab: ImageViewSettingsPanelTabs = ImageViewSettingsPanelTabs.PAN_AND_ZOOM;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L39)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L39)
 
 The tab that the Image View settings panel shows.
 
@@ -44,7 +44,7 @@ The tab that the Image View settings panel shows.
 get colorBlendingImageMap(): Map<number, ColorBlendingStore>;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L277)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L277)
 
 A map of all the color blended images with their ids as keys.
 
@@ -62,7 +62,7 @@ A map of all the color blended images with their ids as keys.
 get colorBlendingImages(): ColorBlendingStore[];
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:272](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L272)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:272](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L272)
 
 All the color blended images in the image list.
 
@@ -80,7 +80,7 @@ All the color blended images in the image list.
 get currentImagePage(): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L295)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L295)
 
 The index of the current page in the image view widget.
 
@@ -98,7 +98,7 @@ The index of the current page in the image view widget.
 get cursorInfoVisible(): CursorInfoVisibility;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L82)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L82)
 
 Where the image view shows the cursor info.
 
@@ -116,7 +116,7 @@ Where the image view shows the cursor info.
 get frames(): FrameStore[];
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:267](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L267)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:267](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L267)
 
 All the loaded images in the image list.
 
@@ -134,7 +134,7 @@ All the loaded images in the image list.
 get imageListSummary(): object[];
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:254](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L254)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:254](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L254)
 
 (carta-python) Serializable snapshot of the image list (type and id per entry).
 
@@ -152,7 +152,7 @@ Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:254](https://git
 get imageNames(): string[];
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:249](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L249)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:249](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L249)
 
 Filenames in the image list.
 
@@ -170,7 +170,7 @@ Filenames in the image list.
 get imageNum(): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:244](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L244)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:244](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L244)
 
 Number of images in the image list.
 
@@ -188,7 +188,7 @@ Number of images in the image list.
 get imagePanelMode(): ImagePanelMode;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:368](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L368)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:368](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L368)
 
 The image panel mode.
 
@@ -206,7 +206,7 @@ The image panel mode.
 get imagesPerPage(): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:363](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L363)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:363](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L363)
 
 The number of image panels on a page.
 
@@ -224,7 +224,7 @@ The number of image panels on a page.
 get isMultiPanelEnabled(): boolean;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L43)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L43)
 
 ##### Returns
 
@@ -240,7 +240,7 @@ Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:43](https://gith
 get isPixelGridVisible(): boolean;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L62)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L62)
 
 ##### Returns
 
@@ -256,7 +256,7 @@ Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:62](https://gith
 get multiPanelMode(): ImagePanelMode;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L48)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L48)
 
 How the grid is sized when multi-panel is enabled.
 
@@ -274,7 +274,7 @@ How the grid is sized when multi-panel is enabled.
 get nanColor(): string;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L72)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L72)
 
 The color of NaN pixels, such as "#137CBD" or "rgba(19, 124, 189, 0.5)".
 
@@ -292,7 +292,7 @@ The color of NaN pixels, such as "#137CBD" or "rgba(19, 124, 189, 0.5)".
 get numImageColumns(): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:352](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L352)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:352](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L352)
 
 The number of columns in the image view widget.
 
@@ -310,7 +310,7 @@ The number of columns in the image view widget.
 get numImagePages(): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:286](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L286)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:286](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L286)
 
 The total number of pages in the image view widget.
 
@@ -328,7 +328,7 @@ The total number of pages in the image view widget.
 get numImageRows(): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:357](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L357)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:357](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L357)
 
 The number of rows in the image view widget.
 
@@ -346,7 +346,7 @@ The number of rows in the image view widget.
 get panelColumns(): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L53)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L53)
 
 The number of columns of the grid. In dynamic mode, this is the maximum number. In fixed mode, this is the exact number.
 
@@ -364,7 +364,7 @@ The number of columns of the grid. In dynamic mode, this is the maximum number. 
 get panelRows(): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L58)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L58)
 
 The number of rows of the grid, as for [panelColumns](#panelcolumns).
 
@@ -382,7 +382,7 @@ The number of rows of the grid, as for [panelColumns](#panelcolumns).
 get pixelGridColor(): string;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L67)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L67)
 
 The color of the pixel grid, such as "#ffffff" or "auto-white".
 
@@ -400,7 +400,7 @@ The color of the pixel grid, such as "#ffffff" or "auto-white".
 get shouldUseSmoothedBiasContrast(): boolean;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L77)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L77)
 
 Whether bias and contrast are drawn with the smoothed curve.
 
@@ -418,7 +418,7 @@ Whether bias and contrast are drawn with the smoothed curve.
 get visibleFrames(): FrameStore[];
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:331](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L331)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:331](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L331)
 
 The frames visible on the current page, including the loaded images and the layers of the color blended images.
 
@@ -436,7 +436,7 @@ The frames visible on the current page, including the loaded images and the laye
 get visibleImages(): ImageViewItem[];
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L315)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L315)
 
 The images on the current page in the image view widget.
 
@@ -454,7 +454,7 @@ The images on the current page in the image view widget.
 get static Instance(): ImageViewConfigStore;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L29)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L29)
 
 ##### Returns
 
@@ -468,7 +468,7 @@ Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:29](https://gith
 addFrame(frame): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L134)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L134)
 
 Adds a loaded image to the image list.
 
@@ -492,7 +492,7 @@ The loaded image.
 applyConfig(config): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L124)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L124)
 
 Applies the settings that the layout copy of a workspace saved. A value that is missing or not valid gives the setting of a new session.
 
@@ -520,7 +520,7 @@ Applies the settings that the layout copy of a workspace saved. A value that is 
 createColorBlending(): ColorBlendingStore | null;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:165](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L165)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:165](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L165)
 
 Creates a new color blended image and adds it to the image list.
 
@@ -538,7 +538,7 @@ The new color blended image or null if no frames are loaded.
 getImage(index): ImageViewItem;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:406](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L406)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:406](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L406)
 
 Returns an image from the image list by index.
 
@@ -564,7 +564,7 @@ A loaded image or a color blended image.
 getImageIdsByType(type): number[];
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:262](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L262)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:262](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L262)
 
 Returns the stable IDs of image views matching the requested type, in image list order.
 
@@ -586,7 +586,7 @@ Returns the stable IDs of image views matching the requested type, in image list
 getImageListIndex(type, id): number;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:397](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L397)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:397](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L397)
 
 Returns the index of an image in the image list.
 
@@ -619,7 +619,7 @@ The index of the image.
 removeAllImages(): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:239](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L239)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:239](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L239)
 
 Removes all images from the image list.
 
@@ -635,7 +635,7 @@ Removes all images from the image list.
 removeColorBlending(image): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:185](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L185)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:185](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L185)
 
 Removes a color blended image from the image list.
 
@@ -659,7 +659,7 @@ The color blended image to remove.
 removeFrame(fileId): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:157](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L157)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:157](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L157)
 
 Removes a loaded image from the image list.
 
@@ -687,7 +687,7 @@ reorderImage(
 ): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L203)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L203)
 
 Reorders images in the image list.
 
@@ -723,7 +723,7 @@ The length of the images to move.
 replaceFrame(index, frame): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:143](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L143)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:143](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L143)
 
 Replaces a loaded image in the image list.
 
@@ -753,7 +753,7 @@ The new loaded image.
 setMultiPanelEnabled(isEnabled): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L87)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L87)
 
 Enables or disables multi-panel, and keeps the choice as the user's default.
 
@@ -775,7 +775,7 @@ Enables or disables multi-panel, and keeps the choice as the user's default.
 setMultiPanelMode(mode): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L92)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L92)
 
 Sets how the grid is sized, and keeps the choice as the user's default.
 
@@ -798,7 +798,7 @@ Sets how the grid is sized, and keeps the choice as the user's default.
 setPanAndZoomCoordinate(coordinate): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L114)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L114)
 
 #### Parameters
 
@@ -818,7 +818,7 @@ Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:114](https://git
 setPanelColumns(columns): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L97)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L97)
 
 Sets the number of columns of the grid, and keeps it as the user's default.
 
@@ -840,7 +840,7 @@ Sets the number of columns of the grid, and keeps it as the user's default.
 setPanelRows(rows): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:104](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L104)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:104](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L104)
 
 Sets the number of rows of the grid, and keeps it as the user's default.
 
@@ -862,7 +862,7 @@ Sets the number of rows of the grid, and keeps it as the user's default.
 setSettingsTab(tab): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L110)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L110)
 
 #### Parameters
 
@@ -882,7 +882,7 @@ Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:110](https://git
 sortImagesByTime(): void;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:228](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L228)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:228](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L228)
 
 Sorts the image list by ascending observation time, so that the multi-panel view renders
 the images in time order. Images without a valid observation time (including color blended
@@ -900,7 +900,7 @@ images) keep their relative order and are placed at the end.
 toConfig(): ImageViewLayoutConfig;
 ```
 
-Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L118)
+Defined in: [src/stores/ImageViewConfig/ImageViewConfigStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/2a8b5920d23de1ee07da2da9138aac00a25c3885/src/stores/ImageViewConfig/ImageViewConfigStore.ts#L118)
 
 #### Returns
 
