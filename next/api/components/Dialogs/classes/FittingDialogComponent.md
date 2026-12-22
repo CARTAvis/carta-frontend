@@ -2,7 +2,7 @@
 
 # Class: FittingDialogComponent
 
-Defined in: [src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx#L19)
+Defined in: [src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx#L19)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx:19]
 new FittingDialogComponent(props): FittingDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx:49](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx#L49)
+Defined in: [src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx:49](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx#L49)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx:49]
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx:104](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx#L104)
+Defined in: [src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx:104](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Dialogs/FittingDialog/FittingDialogComponent.tsx#L104)
 
 #### Returns
 

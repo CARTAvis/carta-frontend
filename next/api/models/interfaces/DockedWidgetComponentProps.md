@@ -2,7 +2,7 @@
 
 # Interface: DockedWidgetComponentProps
 
-Defined in: [src/models/Widget/Widget.ts:47](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/Widget.ts#L47)
+Defined in: [src/models/Widget/Widget.ts:47](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/Widget.ts#L47)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Widget/Widget.ts:47](https://github.com/CARTAvis/carta-f
 docked: boolean;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:49](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/Widget.ts#L49)
+Defined in: [src/models/Widget/Widget.ts:49](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/Widget.ts#L49)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Widget/Widget.ts:49](https://github.com/CARTAvis/carta-f
 floatingSettingsId?: string;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:50](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/Widget.ts#L50)
+Defined in: [src/models/Widget/Widget.ts:50](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/Widget.ts#L50)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/models/Widget/Widget.ts:50](https://github.com/CARTAvis/carta-f
 id: string;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:48](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/Widget.ts#L48)
+Defined in: [src/models/Widget/Widget.ts:48](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/Widget.ts#L48)

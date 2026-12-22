@@ -2,7 +2,7 @@
 
 # Enumeration: TelemetryAction
 
-Defined in: [src/enums/telemetry.ts:7](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L7)
+Defined in: [src/enums/telemetry.ts:7](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L7)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/telemetry.ts:7](https://github.com/CARTAvis/carta-fronten
 CatalogLoading: "catalogLoading";
 ```
 
-Defined in: [src/enums/telemetry.ts:18](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L18)
+Defined in: [src/enums/telemetry.ts:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L18)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/telemetry.ts:18](https://github.com/CARTAvis/carta-fronte
 Connection: "connection";
 ```
 
-Defined in: [src/enums/telemetry.ts:8](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L8)
+Defined in: [src/enums/telemetry.ts:8](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L8)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/telemetry.ts:8](https://github.com/CARTAvis/carta-fronten
 EndSession: "endSession";
 ```
 
-Defined in: [src/enums/telemetry.ts:9](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L9)
+Defined in: [src/enums/telemetry.ts:9](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L9)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/telemetry.ts:9](https://github.com/CARTAvis/carta-fronten
 FileClose: "fileClose";
 ```
 
-Defined in: [src/enums/telemetry.ts:14](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L14)
+Defined in: [src/enums/telemetry.ts:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L14)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/telemetry.ts:14](https://github.com/CARTAvis/carta-fronte
 FileOpen: "fileOpen";
 ```
 
-Defined in: [src/enums/telemetry.ts:13](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L13)
+Defined in: [src/enums/telemetry.ts:13](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L13)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/telemetry.ts:13](https://github.com/CARTAvis/carta-fronte
 MomentGeneration: "momentGeneration";
 ```
 
-Defined in: [src/enums/telemetry.ts:17](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L17)
+Defined in: [src/enums/telemetry.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L17)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/telemetry.ts:17](https://github.com/CARTAvis/carta-fronte
 OptIn: "optIn";
 ```
 
-Defined in: [src/enums/telemetry.ts:11](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L11)
+Defined in: [src/enums/telemetry.ts:11](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L11)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/telemetry.ts:11](https://github.com/CARTAvis/carta-fronte
 OptOut: "optOut";
 ```
 
-Defined in: [src/enums/telemetry.ts:12](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L12)
+Defined in: [src/enums/telemetry.ts:12](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L12)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/enums/telemetry.ts:12](https://github.com/CARTAvis/carta-fronte
 PvGeneration: "pvGeneration";
 ```
 
-Defined in: [src/enums/telemetry.ts:16](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L16)
+Defined in: [src/enums/telemetry.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L16)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/enums/telemetry.ts:16](https://github.com/CARTAvis/carta-fronte
 RetryConnection: "retryConnection";
 ```
 
-Defined in: [src/enums/telemetry.ts:10](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L10)
+Defined in: [src/enums/telemetry.ts:10](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L10)
 
 ***
 
@@ -112,4 +112,4 @@ Defined in: [src/enums/telemetry.ts:10](https://github.com/CARTAvis/carta-fronte
 SpectralProfileGeneration: "spectralProfileGeneration";
 ```
 
-Defined in: [src/enums/telemetry.ts:15](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/telemetry.ts#L15)
+Defined in: [src/enums/telemetry.ts:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/telemetry.ts#L15)

@@ -2,7 +2,7 @@
 
 # Class: ProfileFittingIndividualStore
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:652](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L652)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:652](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L652)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:652](https://
 new ProfileFittingIndividualStore(): ProfileFittingIndividualStore;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:672](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L672)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:672](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L672)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:672](https://
 amp: number = 0;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:654](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L654)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:654](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L654)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:654](https://
 center: number = 0;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:653](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L653)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:653](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L653)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:653](https://
 fwhm: number = 0;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:655](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L655)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:655](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L655)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:655](https://
 isLockedAmp: boolean = false;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:657](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L657)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:657](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L657)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:657](https://
 isLockedCenter: boolean = false;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:656](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L656)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:656](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L656)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:656](https://
 isLockedFwhm: boolean = false;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:658](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L658)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:658](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L658)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:658](https://
 resultAmp: number;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:660](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L660)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:660](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L660)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:660](https://
 resultAmpError: number;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:663](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L663)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:663](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L663)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:663](https://
 resultCenter: number;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:659](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L659)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:659](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L659)
 
 ***
 
@@ -116,7 +116,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:659](https://
 resultCenterError: number;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:662](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L662)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:662](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L662)
 
 ***
 
@@ -126,7 +126,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:662](https://
 resultFwhm: number;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:661](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L661)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:661](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L661)
 
 ***
 
@@ -136,7 +136,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:661](https://
 resultFwhmError: number;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:664](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L664)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:664](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L664)
 
 ***
 
@@ -146,7 +146,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:664](https://
 resultIntegral: number;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:665](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L665)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:665](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L665)
 
 ***
 
@@ -156,7 +156,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:665](https://
 resultIntegralError: number;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:666](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L666)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:666](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L666)
 
 ## Accessors
 
@@ -168,7 +168,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:666](https://
 get isReadyToFit(): boolean;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:668](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L668)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:668](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L668)
 
 ##### Returns
 
@@ -182,7 +182,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:668](https://
 setAmp(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:680](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L680)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:680](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L680)
 
 #### Parameters
 
@@ -202,7 +202,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:680](https://
 setCenter(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:676](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L676)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:676](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L676)
 
 #### Parameters
 
@@ -222,7 +222,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:676](https://
 setFwhm(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:684](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L684)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:684](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L684)
 
 #### Parameters
 
@@ -242,7 +242,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:684](https://
 setLockedAmp(isLockedAmp): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:692](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L692)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:692](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L692)
 
 #### Parameters
 
@@ -262,7 +262,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:692](https://
 setLockedCenter(isLockedCenter): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:688](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L688)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:688](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L688)
 
 #### Parameters
 
@@ -282,7 +282,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:688](https://
 setLockedFwhm(isLockedFwhm): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:696](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L696)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:696](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L696)
 
 #### Parameters
 
@@ -302,7 +302,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:696](https://
 setResultAmp(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:704](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L704)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:704](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L704)
 
 #### Parameters
 
@@ -322,7 +322,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:704](https://
 setResultAmpError(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:716](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L716)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:716](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L716)
 
 #### Parameters
 
@@ -342,7 +342,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:716](https://
 setResultCenter(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:700](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L700)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:700](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L700)
 
 #### Parameters
 
@@ -362,7 +362,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:700](https://
 setResultCenterError(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:712](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L712)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:712](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L712)
 
 #### Parameters
 
@@ -382,7 +382,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:712](https://
 setResultFwhm(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:708](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L708)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:708](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L708)
 
 #### Parameters
 
@@ -402,7 +402,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:708](https://
 setResultFwhmError(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:720](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L720)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:720](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L720)
 
 #### Parameters
 
@@ -422,7 +422,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:720](https://
 setResultIntegral(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:724](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L724)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:724](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L724)
 
 #### Parameters
 
@@ -442,7 +442,7 @@ Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:724](https://
 setResultIntegralError(val): void;
 ```
 
-Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:728](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L728)
+Defined in: [src/stores/ProfileFittingStore/ProfileFittingStore.ts:728](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ProfileFittingStore/ProfileFittingStore.ts#L728)
 
 #### Parameters
 

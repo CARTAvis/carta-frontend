@@ -2,7 +2,7 @@
 
 # Class: TaskProgressDialogComponent
 
-Defined in: [src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx#L23)
+Defined in: [src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx#L23)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/TaskProgressDialog/TaskProgressDialogCompone
 new TaskProgressDialogComponent(props): TaskProgressDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx#L26)
+Defined in: [src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx#L26)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Dialogs/TaskProgressDialog/TaskProgressDialogCompone
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx#L30)
+Defined in: [src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Dialogs/TaskProgressDialog/TaskProgressDialogComponent.tsx#L30)
 
 #### Returns
 

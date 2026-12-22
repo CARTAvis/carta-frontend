@@ -2,7 +2,7 @@
 
 # Class: Freq
 
-Defined in: [src/models/Freq/Freq.ts:3](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Freq/Freq.ts#L3)
+Defined in: [src/models/Freq/Freq.ts:3](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Freq/Freq.ts#L3)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new Freq(): Freq;
 unit: FrequencyUnit;
 ```
 
-Defined in: [src/models/Freq/Freq.ts:5](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Freq/Freq.ts#L5)
+Defined in: [src/models/Freq/Freq.ts:5](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Freq/Freq.ts#L5)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Freq/Freq.ts:5](https://github.com/CARTAvis/carta-fronte
 value: number;
 ```
 
-Defined in: [src/models/Freq/Freq.ts:4](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Freq/Freq.ts#L4)
+Defined in: [src/models/Freq/Freq.ts:4](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Freq/Freq.ts#L4)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Freq/Freq.ts:4](https://github.com/CARTAvis/carta-fronte
 static convertUnitFromHz(freq): Freq;
 ```
 
-Defined in: [src/models/Freq/Freq.ts:7](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Freq/Freq.ts#L7)
+Defined in: [src/models/Freq/Freq.ts:7](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Freq/Freq.ts#L7)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: [src/models/Freq/Freq.ts:7](https://github.com/CARTAvis/carta-fronte
 static convertUnitToHz(freq): number;
 ```
 
-Defined in: [src/models/Freq/Freq.ts:23](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Freq/Freq.ts#L23)
+Defined in: [src/models/Freq/Freq.ts:23](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Freq/Freq.ts#L23)
 
 #### Parameters
 

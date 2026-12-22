@@ -2,7 +2,7 @@
 
 # Class: LayerListSettingsPanelComponent
 
-Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L18)
+Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L18)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListS
 new LayerListSettingsPanelComponent(props): LayerListSettingsPanelComponent;
 ```
 
-Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L45)
+Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L45)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ get widgetStore():
   | null;
 ```
 
-Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L38)
+Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L38)
 
 ##### Returns
 
@@ -61,7 +61,7 @@ Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListS
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L22)
+Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L22)
 
 ##### Returns
 
@@ -75,7 +75,7 @@ Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListS
 render(): any;
 ```
 
-Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:89](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L89)
+Defined in: [src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:89](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx#L89)
 
 #### Returns
 

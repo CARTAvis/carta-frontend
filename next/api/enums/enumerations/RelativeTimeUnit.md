@@ -2,7 +2,7 @@
 
 # Enumeration: RelativeTimeUnit
 
-Defined in: [src/enums/time.ts:40](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/time.ts#L40)
+Defined in: [src/enums/time.ts:40](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L40)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/time.ts:40](https://github.com/CARTAvis/carta-frontend/bl
 AUTO: "auto";
 ```
 
-Defined in: [src/enums/time.ts:41](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/time.ts#L41)
+Defined in: [src/enums/time.ts:41](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L41)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/time.ts:41](https://github.com/CARTAvis/carta-frontend/bl
 DAY: "day";
 ```
 
-Defined in: [src/enums/time.ts:45](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/time.ts#L45)
+Defined in: [src/enums/time.ts:45](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L45)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/time.ts:45](https://github.com/CARTAvis/carta-frontend/bl
 HOUR: "hour";
 ```
 
-Defined in: [src/enums/time.ts:44](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/time.ts#L44)
+Defined in: [src/enums/time.ts:44](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L44)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/time.ts:44](https://github.com/CARTAvis/carta-frontend/bl
 MINUTE: "minute";
 ```
 
-Defined in: [src/enums/time.ts:43](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/time.ts#L43)
+Defined in: [src/enums/time.ts:43](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L43)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/time.ts:43](https://github.com/CARTAvis/carta-frontend/bl
 SECOND: "second";
 ```
 
-Defined in: [src/enums/time.ts:42](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/time.ts#L42)
+Defined in: [src/enums/time.ts:42](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L42)
 
 ***
 
@@ -62,4 +62,4 @@ Defined in: [src/enums/time.ts:42](https://github.com/CARTAvis/carta-frontend/bl
 YEAR: "year";
 ```
 
-Defined in: [src/enums/time.ts:46](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/time.ts#L46)
+Defined in: [src/enums/time.ts:46](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/time.ts#L46)

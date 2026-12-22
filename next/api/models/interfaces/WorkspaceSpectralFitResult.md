@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSpectralFitResult
 
-Defined in: [src/models/Workspace.ts:1074](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1074)
+Defined in: [src/models/Workspace.ts:1074](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1074)
 
 The result of a spectral fitting. A value that is not finite, such as the error of a locked value, is saved as null.
 
@@ -14,7 +14,7 @@ The result of a spectral fitting. A value that is not finite, such as the error 
 components: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:1080](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1080)
+Defined in: [src/models/Workspace.ts:1080](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1080)
 
 The result of each component, in the order of the components of the guesses.
 
@@ -74,7 +74,7 @@ integralError: number | null;
 log: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1091](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1091)
+Defined in: [src/models/Workspace.ts:1091](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1091)
 
 The log of the fit, as the "View log" button shows it.
 
@@ -86,7 +86,7 @@ The log of the fit, as the "View log" button shows it.
 slope: number | null;
 ```
 
-Defined in: [src/models/Workspace.ts:1077](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1077)
+Defined in: [src/models/Workspace.ts:1077](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1077)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/models/Workspace.ts:1077](https://github.com/CARTAvis/carta-fro
 slopeError: number | null;
 ```
 
-Defined in: [src/models/Workspace.ts:1078](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1078)
+Defined in: [src/models/Workspace.ts:1078](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1078)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/models/Workspace.ts:1078](https://github.com/CARTAvis/carta-fro
 yIntercept: number | null;
 ```
 
-Defined in: [src/models/Workspace.ts:1075](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1075)
+Defined in: [src/models/Workspace.ts:1075](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1075)
 
 ***
 
@@ -116,4 +116,4 @@ Defined in: [src/models/Workspace.ts:1075](https://github.com/CARTAvis/carta-fro
 yInterceptError: number | null;
 ```
 
-Defined in: [src/models/Workspace.ts:1076](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1076)
+Defined in: [src/models/Workspace.ts:1076](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1076)

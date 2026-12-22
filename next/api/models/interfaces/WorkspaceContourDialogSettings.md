@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceContourDialogSettings
 
-Defined in: [src/models/Workspace.ts:1217](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1217)
+Defined in: [src/models/Workspace.ts:1217](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1217)
 
 The levels and the smoothing that the Contour dialog shows for its image but that are not applied
 to the image.
@@ -15,7 +15,7 @@ to the image.
 generator?: WorkspaceContourGeneratorSettings;
 ```
 
-Defined in: [src/models/Workspace.ts:1228](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1228)
+Defined in: [src/models/Workspace.ts:1228](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1228)
 
 The values of the level generator that differ from the values that it starts with. Kept only
 when the dialog was open, because the generator starts again from its first values when the
@@ -29,7 +29,7 @@ dialog opens.
 imageId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1219](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1219)
+Defined in: [src/models/Workspace.ts:1219](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1219)
 
 The image that the dialog shows the settings of.
 
@@ -41,7 +41,7 @@ The image that the dialog shows the settings of.
 levels: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:1220](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1220)
+Defined in: [src/models/Workspace.ts:1220](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1220)
 
 ***
 
@@ -51,7 +51,7 @@ Defined in: [src/models/Workspace.ts:1220](https://github.com/CARTAvis/carta-fro
 smoothingFactor: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1222](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1222)
+Defined in: [src/models/Workspace.ts:1222](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1222)
 
 ***
 
@@ -61,4 +61,4 @@ Defined in: [src/models/Workspace.ts:1222](https://github.com/CARTAvis/carta-fro
 smoothingMode: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1221](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1221)
+Defined in: [src/models/Workspace.ts:1221](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1221)

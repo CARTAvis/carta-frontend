@@ -2,7 +2,7 @@
 
 # Enumeration: Polarizations
 
-Defined in: [src/enums/polarization.ts:1](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L1)
+Defined in: [src/enums/polarization.ts:1](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/polarization.ts:1](https://github.com/CARTAvis/carta-fron
 I: 1;
 ```
 
-Defined in: [src/enums/polarization.ts:10](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L10)
+Defined in: [src/enums/polarization.ts:10](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L10)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/polarization.ts:10](https://github.com/CARTAvis/carta-fro
 LL: -2;
 ```
 
-Defined in: [src/enums/polarization.ts:8](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L8)
+Defined in: [src/enums/polarization.ts:8](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L8)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/polarization.ts:8](https://github.com/CARTAvis/carta-fron
 LR: -4;
 ```
 
-Defined in: [src/enums/polarization.ts:6](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L6)
+Defined in: [src/enums/polarization.ts:6](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L6)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/polarization.ts:6](https://github.com/CARTAvis/carta-fron
 Pangle: 17;
 ```
 
-Defined in: [src/enums/polarization.ts:18](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L18)
+Defined in: [src/enums/polarization.ts:18](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L18)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/polarization.ts:18](https://github.com/CARTAvis/carta-fro
 PFlinear: 16;
 ```
 
-Defined in: [src/enums/polarization.ts:17](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L17)
+Defined in: [src/enums/polarization.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L17)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/polarization.ts:17](https://github.com/CARTAvis/carta-fro
 PFtotal: 15;
 ```
 
-Defined in: [src/enums/polarization.ts:16](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L16)
+Defined in: [src/enums/polarization.ts:16](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L16)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/polarization.ts:16](https://github.com/CARTAvis/carta-fro
 Plinear: 14;
 ```
 
-Defined in: [src/enums/polarization.ts:15](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L15)
+Defined in: [src/enums/polarization.ts:15](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L15)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/polarization.ts:15](https://github.com/CARTAvis/carta-fro
 Ptotal: 13;
 ```
 
-Defined in: [src/enums/polarization.ts:14](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L14)
+Defined in: [src/enums/polarization.ts:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L14)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/enums/polarization.ts:14](https://github.com/CARTAvis/carta-fro
 Q: 2;
 ```
 
-Defined in: [src/enums/polarization.ts:11](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L11)
+Defined in: [src/enums/polarization.ts:11](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L11)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/enums/polarization.ts:11](https://github.com/CARTAvis/carta-fro
 RL: -3;
 ```
 
-Defined in: [src/enums/polarization.ts:7](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L7)
+Defined in: [src/enums/polarization.ts:7](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L7)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/enums/polarization.ts:7](https://github.com/CARTAvis/carta-fron
 RR: -1;
 ```
 
-Defined in: [src/enums/polarization.ts:9](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L9)
+Defined in: [src/enums/polarization.ts:9](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L9)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/enums/polarization.ts:9](https://github.com/CARTAvis/carta-fron
 U: 3;
 ```
 
-Defined in: [src/enums/polarization.ts:12](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L12)
+Defined in: [src/enums/polarization.ts:12](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L12)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/enums/polarization.ts:12](https://github.com/CARTAvis/carta-fro
 V: 4;
 ```
 
-Defined in: [src/enums/polarization.ts:13](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L13)
+Defined in: [src/enums/polarization.ts:13](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L13)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/enums/polarization.ts:13](https://github.com/CARTAvis/carta-fro
 XX: -5;
 ```
 
-Defined in: [src/enums/polarization.ts:5](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L5)
+Defined in: [src/enums/polarization.ts:5](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L5)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/enums/polarization.ts:5](https://github.com/CARTAvis/carta-fron
 XY: -7;
 ```
 
-Defined in: [src/enums/polarization.ts:3](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L3)
+Defined in: [src/enums/polarization.ts:3](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L3)
 
 ***
 
@@ -162,7 +162,7 @@ Defined in: [src/enums/polarization.ts:3](https://github.com/CARTAvis/carta-fron
 YX: -8;
 ```
 
-Defined in: [src/enums/polarization.ts:2](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L2)
+Defined in: [src/enums/polarization.ts:2](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L2)
 
 ***
 
@@ -172,4 +172,4 @@ Defined in: [src/enums/polarization.ts:2](https://github.com/CARTAvis/carta-fron
 YY: -6;
 ```
 
-Defined in: [src/enums/polarization.ts:4](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/enums/polarization.ts#L4)
+Defined in: [src/enums/polarization.ts:4](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/enums/polarization.ts#L4)

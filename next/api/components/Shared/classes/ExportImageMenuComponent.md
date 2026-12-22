@@ -2,7 +2,7 @@
 
 # Class: ExportImageMenuComponent
 
-Defined in: [src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx#L8)
+Defined in: [src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx#L8)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new ExportImageMenuComponent(): ExportImageMenuComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx#L9)
+Defined in: [src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx#L9)
 
 #### Returns
 

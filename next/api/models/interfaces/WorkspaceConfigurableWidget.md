@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceConfigurableWidget\<TConfig>
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:94](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/WidgetWorkspaceConfig.ts#L94)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:94](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/WidgetWorkspaceConfig.ts#L94)
 
 A widget store that saves a Widget Config in a workspace.
 
@@ -35,7 +35,7 @@ range. A widget can also skip the zoom when the second step has problems.
 readonly tabTitle?: string;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:99](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/WidgetWorkspaceConfig.ts#L99)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:99](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/WidgetWorkspaceConfig.ts#L99)
 
 The title of the widget's tab, when it depends on the image or region that the widget shows.
 A tab that is not shown is not mounted, so the restore names it from this title.
@@ -48,7 +48,7 @@ A tab that is not shown is not mounted, so the restore names it from this title.
 widgetId: string;
 ```
 
-Defined in: [src/models/Config/ConfigurableStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Config/ConfigurableStore.ts#L25)
+Defined in: [src/models/Config/ConfigurableStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Config/ConfigurableStore.ts#L25)
 
 #### Inherited from
 
@@ -62,7 +62,7 @@ Defined in: [src/models/Config/ConfigurableStore.ts:25](https://github.com/CARTA
 applyWorkspaceBinding(config, ids): string[];
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:101](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/WidgetWorkspaceConfig.ts#L101)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:101](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/WidgetWorkspaceConfig.ts#L101)
 
 #### Parameters
 
@@ -86,7 +86,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:101](https://github.com/
 applyWorkspaceConfig(config, ids): string[];
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:102](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/WidgetWorkspaceConfig.ts#L102)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:102](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/WidgetWorkspaceConfig.ts#L102)
 
 #### Parameters
 
@@ -110,7 +110,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:102](https://github.com/
 applyWorkspaceView(config, ids): void | string[];
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:103](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/WidgetWorkspaceConfig.ts#L103)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:103](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/WidgetWorkspaceConfig.ts#L103)
 
 #### Parameters
 
@@ -134,7 +134,7 @@ Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:103](https://github.com/
 restoreWorkspaceResult?(config, isWanted?): Promise<string[]>;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:113](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/WidgetWorkspaceConfig.ts#L113)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:113](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/WidgetWorkspaceConfig.ts#L113)
 
 Fetches again the data that the widget showed and that the workspace does not save, such as
 the result of an online query. Runs after the other steps.
@@ -167,7 +167,7 @@ the problems, as sentences about the widget.
 toWorkspaceConfig(ids): TConfig;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:100](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Widget/WidgetWorkspaceConfig.ts#L100)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:100](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Widget/WidgetWorkspaceConfig.ts#L100)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Interface: OverlayLabelConfig
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L187)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L187)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:187](https://github.com/CAR
 color: string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:192](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L192)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:192](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L192)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:192](https://github.com/CAR
 font: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:193](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L193)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:193](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L193)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:193](https://github.com/CAR
 fontSize: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:194](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L194)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:194](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L194)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:194](https://github.com/CAR
 hasCustomColor: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L191)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L191)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:191](https://github.com/CAR
 hasRaDecReference: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L195)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L195)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:195](https://github.com/CAR
 isHidden: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L190)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L190)
 
 ***
 
@@ -72,6 +72,6 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:190](https://github.com/CAR
 isVisible: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:189](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L189)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:189](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L189)
 
 The visibility has a preference. A new session starts with the visibility of the preferences.

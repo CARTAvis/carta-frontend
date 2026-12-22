@@ -2,7 +2,7 @@
 
 # Interface: OverlayBorderConfig
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L145)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L145)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:145](https://github.com/CAR
 color: string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:148](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L148)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:148](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L148)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:148](https://github.com/CAR
 hasCustomColor: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:147](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L147)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:147](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L147)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:147](https://github.com/CAR
 isVisible: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:146](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L146)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:146](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L146)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:146](https://github.com/CAR
 width: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:149](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L149)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:149](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L149)

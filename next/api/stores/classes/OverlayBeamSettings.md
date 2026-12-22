@@ -2,7 +2,7 @@
 
 # Class: OverlayBeamSettings
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1286](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L1286)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1286](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L1286)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1286](https://github.com/CA
 new OverlayBeamSettings(): OverlayBeamSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1290](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L1290)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1290](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L1290)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1290](https://github.com/CA
 selectedFileId: number = -1;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1287](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L1287)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1287](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L1287)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1287](https://github.com/CA
 settingsForDisplay: OverlayBeamStore | null = null;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1288](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L1288)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1288](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L1288)
 
 ## Accessors
 
@@ -48,7 +48,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1288](https://github.com/CA
 get isSelectedFrameValid(): boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1301](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L1301)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1301](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L1301)
 
 ##### Returns
 
@@ -62,7 +62,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1301](https://github.com/CA
 setSelectedFrame(selectedFileId): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1305](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L1305)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1305](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L1305)
 
 #### Parameters
 

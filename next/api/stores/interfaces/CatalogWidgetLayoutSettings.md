@@ -2,7 +2,7 @@
 
 # Interface: CatalogWidgetLayoutSettings
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L17)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L17)
 
 State owned by one catalog widget rather than by the catalog it displays. The layout copy of a workspace keeps it.
 
@@ -14,7 +14,7 @@ State owned by one catalog widget rather than by the catalog it displays. The la
 catalogFileId?: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L21)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L21)
 
 Kept for layouts written while a widget named its catalog by the file ID of the session that saved it.
 
@@ -26,7 +26,7 @@ Kept for layouts written while a widget named its catalog by the file ID of the 
 headerTableColumnWidths?: number[];
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L24)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L24)
 
 Widths of the header table's columns, as the user left them.
 
@@ -38,7 +38,7 @@ Widths of the header table's columns, as the user left them.
 settingsTabId?: CatalogSettingsTabs;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L27)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L27)
 
 The settings section this widget was left on, for whichever catalog it shows. A Workspace keeps
 the section of each catalog itself, since a Layout names no catalog.
@@ -51,7 +51,7 @@ the section of each catalog itself, since a Layout names no catalog.
 tableSeparatorPosition?: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L22)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L22)
 
 ***
 
@@ -61,6 +61,6 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:22](https://
 widgetId?: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L19)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L19)
 
 The widget's own identity, stable across the sessions a workspace spans.

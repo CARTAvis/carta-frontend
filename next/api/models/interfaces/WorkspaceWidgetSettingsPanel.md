@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceWidgetSettingsPanel
 
-Defined in: [src/models/Workspace.ts:1175](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1175)
+Defined in: [src/models/Workspace.ts:1175](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1175)
 
 An open settings panel of a widget, and where it was.
 
@@ -14,7 +14,7 @@ An open settings panel of a widget, and where it was.
 height?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1185](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1185)
+Defined in: [src/models/Workspace.ts:1185](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1185)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/models/Workspace.ts:1185](https://github.com/CARTAvis/carta-fro
 title: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1181](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1181)
+Defined in: [src/models/Workspace.ts:1181](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1181)
 
 The title of that widget. The panel is titled after it.
 
@@ -36,7 +36,7 @@ The title of that widget. The panel is titled after it.
 widgetId: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1177](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1177)
+Defined in: [src/models/Workspace.ts:1177](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1177)
 
 The stable ID of the widget that the panel sets, such as "spectral-profiler-0".
 
@@ -48,7 +48,7 @@ The stable ID of the widget that the panel sets, such as "spectral-profiler-0".
 widgetsBelow?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1190](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1190)
+Defined in: [src/models/Workspace.ts:1190](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1190)
 
 How many floating widgets were below the panel. The panels and the floating widgets share one
 stacking order. A restore puts the panel back between them.
@@ -61,7 +61,7 @@ stacking order. A restore puts the panel back between them.
 widgetType: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1179](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1179)
+Defined in: [src/models/Workspace.ts:1179](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1179)
 
 The type of that widget, such as "spectral-profiler".
 
@@ -73,7 +73,7 @@ The type of that widget, such as "spectral-profiler".
 width?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1184](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1184)
+Defined in: [src/models/Workspace.ts:1184](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1184)
 
 ***
 
@@ -83,7 +83,7 @@ Defined in: [src/models/Workspace.ts:1184](https://github.com/CARTAvis/carta-fro
 x?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1182](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1182)
+Defined in: [src/models/Workspace.ts:1182](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1182)
 
 ***
 
@@ -93,4 +93,4 @@ Defined in: [src/models/Workspace.ts:1182](https://github.com/CARTAvis/carta-fro
 y?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1183](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L1183)
+Defined in: [src/models/Workspace.ts:1183](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L1183)

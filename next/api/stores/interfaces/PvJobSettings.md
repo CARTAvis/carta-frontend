@@ -2,7 +2,7 @@
 
 # Interface: PvJobSettings
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L55)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L55)
 
 The settings of a job that makes a PV image.
 
@@ -18,7 +18,7 @@ The settings of a job that makes a PV image.
 channels?: object;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L37)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L37)
 
 The first and last channel, as channel indices.
 
@@ -46,7 +46,7 @@ min: number;
 keep?: boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L66)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L66)
 
 Whether to keep the PV images made before. The default is false, as in the GUI.
 
@@ -58,7 +58,7 @@ Whether to keep the PV images made before. The default is false, as in the GUI.
 regionId: number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L57)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L57)
 
 The line or polyline region that the cut follows.
 
@@ -70,7 +70,7 @@ The line or polyline region that the cut follows.
 reverse?: boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L64)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L64)
 
 Whether the position axis is drawn vertically. The default follows the user preference that
 the PV generator of the GUI also starts with.
@@ -83,7 +83,7 @@ the PV generator of the GUI also starts with.
 spectralRange?: SpectralRangeSettings;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L38)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L38)
 
 #### Inherited from
 
@@ -97,6 +97,6 @@ Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:38](https://g
 width?: number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L59)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L59)
 
 How many pixels wide the cut is averaged over. The default is 3, as in the GUI.

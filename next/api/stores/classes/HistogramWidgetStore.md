@@ -2,7 +2,7 @@
 
 # Class: HistogramWidgetStore
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L38)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L38)
 
 A store whose state can be saved as a config and applied again.
 
@@ -28,7 +28,7 @@ validates the config.
 new HistogramWidgetStore(): HistogramWidgetStore;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:406](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L406)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:406](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L406)
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:406
 coordinate: string = "z";
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L46)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L46)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:46]
 currentMaxPix: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L66)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L66)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:66]
 currentMinPix: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L65)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L65)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:65]
 currentNumBins: number | null | undefined = null;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:68](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L68)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:68](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L68)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:68]
 cursorX: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L51)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L51)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:51]
 fileId: number = ACTIVE_FILE_ID;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L23)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L23)
 
 #### Inherited from
 
@@ -110,7 +110,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https
 isCurrentAutoBins: boolean = true;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L67)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L67)
 
 ***
 
@@ -120,7 +120,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:67]
 isCurrentAutoBounds: boolean = true;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L64)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L64)
 
 ***
 
@@ -130,7 +130,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:64]
 isFixedBounds: boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L78)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L78)
 
 ***
 
@@ -140,7 +140,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:78]
 isFixedNumBins: boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L76)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L76)
 
 ***
 
@@ -150,7 +150,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:76]
 isLogScaleY: boolean = true;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L55)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L55)
 
 ***
 
@@ -160,7 +160,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:55]
 isMeanRmsVisible: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L60)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L60)
 
 ***
 
@@ -170,7 +170,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:60]
 isMouseMoveIntoLinePlots: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L52)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L52)
 
 ***
 
@@ -180,7 +180,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:52]
 linePlotInitXYBoundaries: object;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L61)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L61)
 
 #### maxXVal
 
@@ -214,7 +214,7 @@ minYVal: number;
 linePlotPointSize: number = 1.5;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L59)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L59)
 
 ***
 
@@ -224,7 +224,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:59]
 lineWidth: number = 1;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L58)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L58)
 
 ***
 
@@ -234,7 +234,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:58]
 maxNumBins: number;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L73)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L73)
 
 ***
 
@@ -244,7 +244,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:73]
 maxPix: number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L80)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L80)
 
 ***
 
@@ -254,7 +254,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:80]
 maxX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L48)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L48)
 
 ***
 
@@ -264,7 +264,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:48]
 maxY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L50)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L50)
 
 ***
 
@@ -274,7 +274,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:50]
 minPix: number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L79)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L79)
 
 ***
 
@@ -284,7 +284,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:79]
 minX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L47)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L47)
 
 ***
 
@@ -294,7 +294,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:47]
 minY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L49)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L49)
 
 ***
 
@@ -304,7 +304,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:49]
 numBins: number | null | undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L77)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L77)
 
 ***
 
@@ -314,7 +314,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:77]
 plotType: PlotType = PlotType.STEPS;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L56)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L56)
 
 ***
 
@@ -324,7 +324,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:56]
 primaryLineColor: string = "auto-blue";
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L57)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L57)
 
 ***
 
@@ -334,7 +334,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:57]
 regionIdMap: Map<number, number>;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L24)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L24)
 
 #### Inherited from
 
@@ -348,7 +348,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https
 settingsTabId: HistogramSettingsTabs = HistogramSettingsTabs.CONFIG;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L44)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L44)
 
 ***
 
@@ -358,7 +358,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:44]
 type: RegionsType;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L25)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L25)
 
 #### Inherited from
 
@@ -372,7 +372,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https
 widgetId: string = "";
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L42)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L42)
 
 #### Implementation of
 
@@ -388,7 +388,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:42]
 get effectiveFrame(): FrameStore | null | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L118)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L118)
 
 ##### Returns
 
@@ -410,7 +410,7 @@ get effectivePolarization():
   | undefined;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:223](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L223)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:223](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L223)
 
 ##### Returns
 
@@ -427,7 +427,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:223
 get effectiveRegion(): RegionStore | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L172)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L172)
 
 ##### Returns
 
@@ -447,7 +447,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](http
 get effectiveRegionId(): number | null;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L132)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L132)
 
 ##### Returns
 
@@ -467,7 +467,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](http
 get effectiveRegionInfo(): string | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L176)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L176)
 
 ##### Returns
 
@@ -487,7 +487,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](http
 get frameOptions(): OptionProps[];
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L200)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L200)
 
 ##### Returns
 
@@ -507,7 +507,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](http
 get isAbleToGenerate(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L260)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L260)
 
 ##### Returns
 
@@ -523,7 +523,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:260
 get isAutoScaledX(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:215](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L215)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:215](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L215)
 
 ##### Returns
 
@@ -539,7 +539,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:215
 get isAutoScaledY(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:219](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L219)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:219](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L219)
 
 ##### Returns
 
@@ -555,7 +555,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:219
 get isEffectiveFrameEqualToActiveFrame(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L125)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L125)
 
 ##### Returns
 
@@ -575,7 +575,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](http
 get isMatchingSelectedRegion(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L187)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L187)
 
 ##### Returns
 
@@ -595,7 +595,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](http
 get tabTitle(): string;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:207](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L207)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:207](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L207)
 
 The title of the widget's tab, when it depends on the image or region that the widget shows.
 A tab that is not shown is not mounted, so the restore names it from this title.
@@ -619,7 +619,7 @@ A tab that is not shown is not mounted, so the restore names it from this title.
 applyConfig(widgetSettings): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:486](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L486)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:486](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L486)
 
 Applies the settings of a regular layout.
 
@@ -645,7 +645,7 @@ Applies the settings of a regular layout.
 applyWorkspaceBinding(config, ids): string[];
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L94)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L94)
 
 #### Parameters
 
@@ -673,7 +673,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:94]
 applyWorkspaceConfig(config): string[];
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L96)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L96)
 
 #### Parameters
 
@@ -697,7 +697,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:96]
 applyWorkspaceLayoutConfig(widgetSettings): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:498](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L498)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:498](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L498)
 
 Applies the settings in the layout copy of a workspace. The range of the data is not applied.
 The workspace restores the range that the widget was zoomed to.
@@ -724,7 +724,7 @@ The workspace restores the range that the widget was zoomed to.
 applyWorkspaceView(config): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L108)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L108)
 
 #### Parameters
 
@@ -748,7 +748,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:108
 cacheBounds(minPix, maxPix): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:476](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L476)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:476](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L476)
 
 #### Parameters
 
@@ -772,7 +772,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:476
 cacheNumBins(numBins): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:481](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L481)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:481](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L481)
 
 #### Parameters
 
@@ -792,7 +792,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:481
 clearFrameEntry(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L35)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L35)
 
 #### Parameters
 
@@ -816,7 +816,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https
 clearRegionMap(): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L39)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L39)
 
 #### Returns
 
@@ -834,7 +834,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https
 clearXBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L133)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L133)
 
 #### Returns
 
@@ -848,7 +848,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:133
 clearXYBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:155](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L155)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:155](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L155)
 
 #### Returns
 
@@ -862,7 +862,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:155
 clearYBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:143](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L143)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:143](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L143)
 
 #### Returns
 
@@ -876,7 +876,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:143
 dispose(): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:446](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L446)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:446](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L446)
 
 #### Returns
 
@@ -895,7 +895,7 @@ initXYBoundaries(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:472](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L472)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:472](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L472)
 
 #### Parameters
 
@@ -927,7 +927,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:472
 onResetConfig(): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L231)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L231)
 
 #### Returns
 
@@ -941,7 +941,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:231
 resetBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:238](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L238)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:238](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L238)
 
 #### Returns
 
@@ -955,7 +955,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:238
 resetNumBins(): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L252)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L252)
 
 #### Returns
 
@@ -969,7 +969,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:252
 setAutoBins(isAutoBins): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:194](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L194)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:194](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L194)
 
 #### Parameters
 
@@ -989,7 +989,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:194
 setAutoBounds(isAutoBounds): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:182](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L182)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:182](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L182)
 
 #### Parameters
 
@@ -1009,7 +1009,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:182
 setCoordinate(coordinate): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L119)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L119)
 
 #### Parameters
 
@@ -1029,7 +1029,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:119
 setCursor(cursorVal): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:170](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L170)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:170](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L170)
 
 #### Parameters
 
@@ -1049,7 +1049,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:170
 setFileId(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L47)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L47)
 
 #### Parameters
 
@@ -1073,7 +1073,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https
 setLinePlotPointSize(val): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:462](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L462)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:462](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L462)
 
 #### Parameters
 
@@ -1093,7 +1093,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:462
 setLineWidth(val): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:456](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L456)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:456](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L456)
 
 #### Parameters
 
@@ -1113,7 +1113,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:456
 setLogScale(isLogScale): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:162](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L162)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:162](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L162)
 
 #### Parameters
 
@@ -1133,7 +1133,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:162
 setMaxNumBins(maxNumBins): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L203)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L203)
 
 #### Parameters
 
@@ -1153,7 +1153,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:203
 setMaxPix(maxPix): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L190)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L190)
 
 #### Parameters
 
@@ -1173,7 +1173,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:190
 setMeanRmsVisible(isMeanRmsVisible): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:468](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L468)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:468](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L468)
 
 #### Parameters
 
@@ -1193,7 +1193,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:468
 setMinPix(minPix): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:186](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L186)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:186](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L186)
 
 #### Parameters
 
@@ -1213,7 +1213,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:186
 setMouseMoveIntoLinePlots(isMouseMoveIntoLinePlots): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L174)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L174)
 
 #### Parameters
 
@@ -1233,7 +1233,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:174
 setNumBins(numBins): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:199](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L199)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:199](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L199)
 
 #### Parameters
 
@@ -1253,7 +1253,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:199
 setPlotType(val): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:166](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L166)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:166](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L166)
 
 #### Parameters
 
@@ -1273,7 +1273,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:166
 setPrimaryLineColor(color): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:452](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L452)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:452](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L452)
 
 #### Parameters
 
@@ -1293,7 +1293,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:452
 setRegionId(fileId, regionId): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L43)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L43)
 
 #### Parameters
 
@@ -1321,7 +1321,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:43](https
 setSettingsTabId(tabId): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L178)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L178)
 
 #### Parameters
 
@@ -1341,7 +1341,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:178
 setXBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L128)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L128)
 
 #### Parameters
 
@@ -1370,7 +1370,7 @@ setXYBounds(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:148](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L148)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:148](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L148)
 
 #### Parameters
 
@@ -1402,7 +1402,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:148
 setYBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:138](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L138)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:138](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L138)
 
 #### Parameters
 
@@ -1426,7 +1426,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:138
 toConfig(): HistogramWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:537](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L537)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:537](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L537)
 
 Returns the settings of a regular layout.
 
@@ -1446,7 +1446,7 @@ Returns the settings of a regular layout.
 toWorkspaceConfig(ids): WorkspaceHistogramWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L87)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L87)
 
 #### Parameters
 
@@ -1470,7 +1470,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:87]
 toWorkspaceLayoutConfig(): HistogramWorkspaceLayoutConfig;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:553](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L553)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:553](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L553)
 
 Returns the settings in the layout copy of a workspace. It keeps no range of the data.
 
@@ -1490,7 +1490,7 @@ Returns the settings in the layout copy of a workspace. It keeps no range of the
 static calculateRequirementsArray(widgetsMap): Map<number, number[]>;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L204)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L204)
 
 #### Parameters
 
@@ -1514,7 +1514,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:204](http
 static calculateRequirementsMap(widgetsMap): Map<number, Map<number, SetHistogramRequirements>>;
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:267](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L267)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:267](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L267)
 
 #### Parameters
 
@@ -1534,7 +1534,7 @@ Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:267
 static diffHistoRequirements(originalRequirements, updatedRequirements): SetHistogramRequirements[];
 ```
 
-Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:335](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L335)
+Defined in: [src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts:335](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/Widgets/HistogramWidgetStore/HistogramWidgetStore.ts#L335)
 
 #### Parameters
 

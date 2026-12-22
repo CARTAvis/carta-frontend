@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceRegion
 
-Defined in: [src/models/Workspace.ts:267](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L267)
+Defined in: [src/models/Workspace.ts:267](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L267)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:267](https://github.com/CARTAvis/carta-fron
 annotationStyles?: any;
 ```
 
-Defined in: [src/models/Workspace.ts:277](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L277)
+Defined in: [src/models/Workspace.ts:277](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L277)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Workspace.ts:277](https://github.com/CARTAvis/carta-fron
 color?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:273](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L273)
+Defined in: [src/models/Workspace.ts:273](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L273)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/Workspace.ts:273](https://github.com/CARTAvis/carta-fron
 coordinate?: CoordinateMode;
 ```
 
-Defined in: [src/models/Workspace.ts:281](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L281)
+Defined in: [src/models/Workspace.ts:281](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L281)
 
 Whether the Region dialog shows the region in image or world coordinates.
 
@@ -44,7 +44,7 @@ Whether the Region dialog shows the region in image or world coordinates.
 dashes?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:275](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L275)
+Defined in: [src/models/Workspace.ts:275](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L275)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/models/Workspace.ts:275](https://github.com/CARTAvis/carta-fron
 id: number;
 ```
 
-Defined in: [src/models/Workspace.ts:268](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L268)
+Defined in: [src/models/Workspace.ts:268](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L268)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/models/Workspace.ts:268](https://github.com/CARTAvis/carta-fron
 lineRegionSampleWidth?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:279](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L279)
+Defined in: [src/models/Workspace.ts:279](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L279)
 
 The width in pixels that a spatial profile along a line or polyline region samples.
 
@@ -76,7 +76,7 @@ The width in pixels that a spatial profile along a line or polyline region sampl
 lineWidth?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:274](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L274)
+Defined in: [src/models/Workspace.ts:274](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L274)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/models/Workspace.ts:274](https://github.com/CARTAvis/carta-fron
 locked?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:276](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L276)
+Defined in: [src/models/Workspace.ts:276](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L276)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/models/Workspace.ts:276](https://github.com/CARTAvis/carta-fron
 name?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:272](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L272)
+Defined in: [src/models/Workspace.ts:272](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L272)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/models/Workspace.ts:272](https://github.com/CARTAvis/carta-fron
 opacity?: RegionOpacity;
 ```
 
-Defined in: [src/models/Workspace.ts:283](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L283)
+Defined in: [src/models/Workspace.ts:283](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L283)
 
 The opacity of the region: `SemiTransparent` (0.5) or `Invisible` (0). Left out when the region is `Visible` (1).
 
@@ -118,7 +118,7 @@ The opacity of the region: `SemiTransparent` (0.5) or `Invisible` (0). Left out 
 points: Point2D[];
 ```
 
-Defined in: [src/models/Workspace.ts:269](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L269)
+Defined in: [src/models/Workspace.ts:269](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L269)
 
 ***
 
@@ -128,7 +128,7 @@ Defined in: [src/models/Workspace.ts:269](https://github.com/CARTAvis/carta-fron
 rotation: number;
 ```
 
-Defined in: [src/models/Workspace.ts:270](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L270)
+Defined in: [src/models/Workspace.ts:270](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L270)
 
 ***
 
@@ -138,4 +138,4 @@ Defined in: [src/models/Workspace.ts:270](https://github.com/CARTAvis/carta-fron
 type: RegionType;
 ```
 
-Defined in: [src/models/Workspace.ts:271](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/models/Workspace.ts#L271)
+Defined in: [src/models/Workspace.ts:271](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/models/Workspace.ts#L271)

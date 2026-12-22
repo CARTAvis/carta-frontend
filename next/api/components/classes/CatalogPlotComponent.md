@@ -2,7 +2,7 @@
 
 # Class: CatalogPlotComponent
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L50)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L50)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 new CatalogPlotComponent(props): CatalogPlotComponent;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:91](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L91)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:91](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L91)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 componentId: string = "";
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L52)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L52)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 profileId: string = "";
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L51)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L51)
 
 ## Accessors
 
@@ -64,7 +64,7 @@ get catalogDisplayStore():
   | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:211](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L211)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:211](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L211)
 
 ##### Returns
 
@@ -81,7 +81,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 get catalogFileId(): number | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:198](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L198)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:198](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L198)
 
 The catalog this component is showing, which a workspace restore can move out from under it.
 
@@ -99,7 +99,7 @@ The catalog this component is showing, which a workspace restore can move out fr
 get genProfilerInfo(): string;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:340](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L340)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:340](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L340)
 
 ##### Returns
 
@@ -115,7 +115,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 get histogramData(): object;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:304](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L304)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:304](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L304)
 
 ##### Returns
 
@@ -155,7 +155,7 @@ start: number = 0;
 get initHistogramXBorder(): XBorder | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:270](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L270)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:270](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L270)
 
 ##### Returns
 
@@ -171,7 +171,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 get initScatterBorder(): Border | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:260](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L260)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:260](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L260)
 
 ##### Returns
 
@@ -187,7 +187,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 get isPlotButtonEnabled(): boolean;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:323](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L323)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:323](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L323)
 
 ##### Returns
 
@@ -203,7 +203,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 get numBinsX(): number;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:354](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L354)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:354](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L354)
 
 ##### Returns
 
@@ -222,7 +222,7 @@ get profileStore():
   | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:207](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L207)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:207](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L207)
 
 ##### Returns
 
@@ -250,7 +250,7 @@ get scatterData():
 };
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:285](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L285)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:285](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L285)
 
 ##### Returns
 
@@ -277,7 +277,7 @@ get widgetStore():
   | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:202](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L202)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:202](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L202)
 
 ##### Returns
 
@@ -294,7 +294,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:77](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L77)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:77](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L77)
 
 ##### Returns
 
@@ -308,7 +308,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:186](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L186)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:186](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L186)
 
 #### Returns
 
@@ -322,7 +322,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 handleCatalogFileChange(fileId): void;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:215](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L215)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:215](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L215)
 
 #### Parameters
 
@@ -342,7 +342,7 @@ Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotCompo
 render(): any;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:931](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L931)
+Defined in: [src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx:931](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/CatalogOverlay/CatalogPlotComponent/CatalogPlotComponent.tsx#L931)
 
 #### Returns
 

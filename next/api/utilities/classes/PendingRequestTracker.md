@@ -2,7 +2,7 @@
 
 # Class: PendingRequestTracker\<TKey>
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:44](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L44)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:44](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L44)
 
 Keeps track of requests whose answer arrives as a stream rather than as a reply.
 
@@ -31,7 +31,7 @@ what a request is about, as the caller identifies it.
 new PendingRequestTracker<TKey>(options): PendingRequestTracker<TKey>;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:55](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L55)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:55](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L55)
 
 #### Parameters
 
@@ -51,7 +51,7 @@ Defined in: [src/utilities/requests/PendingRequestTracker.ts:55](https://github.
 accepts(key, requestId?): boolean;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:114](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L114)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:114](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L114)
 
 Whether a response should be acted on.
 
@@ -80,7 +80,7 @@ no request ID, or with ID 0, is always acted on.
 attach(key, requestId): void;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:92](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L92)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:92](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L92)
 
 Say which backend request is answering for a subject.
 
@@ -109,7 +109,7 @@ about the same subject, which the wait cannot outlive.
 complete(key, requestId?): void;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:130](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L130)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:130](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L130)
 
 End the wait for a subject because the request answering it has run to completion.
 
@@ -138,7 +138,7 @@ of ours, or to one that has already been superseded, does not end the one still 
 failAll(message): void;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:192](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L192)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:192](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L192)
 
 Give up on every request, for a session that is not going to answer them.
 
@@ -167,7 +167,7 @@ finish(
 ): void;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:160](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L160)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:160](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L160)
 
 End the request answering a subject, with success or failure, and end the wait for it if
 there is one.
@@ -203,7 +203,7 @@ responses that would have said so are no longer read.
 forget(key): void;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:211](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L211)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:211](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L211)
 
 Forget the latest request for a subject. This does not end a wait for the subject. Call `finish` for that.
 
@@ -225,7 +225,7 @@ Forget the latest request for a subject. This does not end a wait for the subjec
 isPending(key): boolean;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:77](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L77)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:77](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L77)
 
 Whether an answer about one subject is still being waited for.
 
@@ -247,7 +247,7 @@ Whether an answer about one subject is still being waited for.
 noteProgress(key): void;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:142](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L142)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:142](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L142)
 
 Note that an answer is still coming, so that the wait is not given up on.
 
@@ -269,7 +269,7 @@ Note that an answer is still coming, so that the wait is not given up on.
 reset(message): void;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:205](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L205)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:205](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L205)
 
 End every wait and forget every request, for a connection that has gone away.
 
@@ -295,7 +295,7 @@ so an ID kept from the old one would be taken for the answer to an unrelated lat
 start(key): Promise<RequestOutcome>;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:62](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L62)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:62](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L62)
 
 Start waiting for an answer about one subject, taking over from whatever was waiting before.
 
@@ -319,7 +319,7 @@ how it ends, once it does.
 wait(key): Promise<RequestOutcome>;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:82](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/requests/PendingRequestTracker.ts#L82)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:82](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/requests/PendingRequestTracker.ts#L82)
 
 How the wait for one subject ends. Resolves as success at once when nothing is waiting, even if a request is still in flight.
 

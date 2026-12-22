@@ -2,7 +2,7 @@
 
 # Interface: OverlayGlobalConfig
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:105](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L105)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:105](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L105)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:105](https://github.com/CAR
 color: string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L108)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L108)
 
 The color has a preference. A new session starts with the color of the preferences.
 
@@ -24,7 +24,7 @@ The color has a preference. A new session starts with the color of the preferenc
 defaultEpoch?: string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L118)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L118)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:118](https://github.com/CAR
 defaultEquinox?: string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:117](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L117)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:117](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L117)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:117](https://github.com/CAR
 defaultSystem?: SystemType;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L116)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L116)
 
 The system that AUTO shows, with its equinox and epoch. They come from the header of the image
 that was loaded last. They are left out when no open image has world coordinates.
@@ -57,7 +57,7 @@ that was loaded last. They are left out when no open image has world coordinates
 labelType: LabelType;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:106](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L106)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:106](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L106)
 
 ***
 
@@ -67,7 +67,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:106](https://github.com/CAR
 system: SystemType;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:111](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L111)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:111](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L111)
 
 ***
 
@@ -77,6 +77,6 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:111](https://github.com/CAR
 tolerance: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/OverlayStore/OverlayStore.ts#L110)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/OverlayStore/OverlayStore.ts#L110)
 
 The tolerance of the curves, in percent.

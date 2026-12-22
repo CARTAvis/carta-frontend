@@ -2,7 +2,7 @@
 
 # Class: ScatterPlotComponent
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:100](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L100)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:100](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L100)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:100](htt
 new ScatterPlotComponent(props): ScatterPlotComponent;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:136](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L136)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:136](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L136)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:136](htt
 chartArea: any = undefined;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:118](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L118)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:118](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L118)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:118](htt
 height: number = 0;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:120](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L120)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:120](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L120)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:120](htt
 interactionMode: InteractionMode = InteractionMode.NONE;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:122](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L122)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:122](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L122)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:122](htt
 isMouseEntered: boolean = false;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:121](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L121)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:121](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L121)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:121](htt
 lassoPoints: number[] = [];
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:115](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L115)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:115](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L115)
 
 ***
 
@@ -90,7 +90,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:115](htt
 selectionBoxEnd: object;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:114](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L114)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:114](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L114)
 
 #### x
 
@@ -112,7 +112,7 @@ y: number = 0;
 selectionBoxStart: object;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:113](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L113)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:113](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L113)
 
 #### x
 
@@ -134,7 +134,7 @@ y: number = 0;
 width: number = 0;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:119](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L119)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:119](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L119)
 
 ## Accessors
 
@@ -146,7 +146,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:119](htt
 get isLassoSelecting(): boolean;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:132](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L132)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:132](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L132)
 
 ##### Returns
 
@@ -162,7 +162,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:132](htt
 get isPanning(): boolean;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:128](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L128)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:128](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L128)
 
 ##### Returns
 
@@ -178,7 +178,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:128](htt
 get isSelecting(): boolean;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:124](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L124)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:124](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L124)
 
 ##### Returns
 
@@ -194,7 +194,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:124](htt
 get zoomMode(): ZoomMode;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:757](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L757)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:757](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L757)
 
 ##### Returns
 
@@ -208,7 +208,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:757](htt
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:141](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L141)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:141](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L141)
 
 #### Returns
 
@@ -222,7 +222,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:141](htt
 endInteractions(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:175](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L175)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:175](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L175)
 
 #### Returns
 
@@ -236,7 +236,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:175](htt
 exportData(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:433](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L433)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:433](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L433)
 
 #### Returns
 
@@ -250,7 +250,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:433](htt
 exportImage(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:389](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L389)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:389](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L389)
 
 #### Returns
 
@@ -264,7 +264,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:389](htt
 hideMouseEnterWidget(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:171](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L171)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:171](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L171)
 
 #### Returns
 
@@ -278,7 +278,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:171](htt
 onKeyDown(ev): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:218](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L218)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:218](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L218)
 
 #### Parameters
 
@@ -298,7 +298,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:218](htt
 onMouseEnter(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:203](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L203)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:203](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L203)
 
 #### Returns
 
@@ -312,7 +312,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:203](htt
 onMouseLeave(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:211](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L211)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:211](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L211)
 
 #### Returns
 
@@ -326,7 +326,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:211](htt
 onMouseMove(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:207](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L207)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:207](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L207)
 
 #### Returns
 
@@ -340,7 +340,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:207](htt
 onPlotRefUpdated(plotRef): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:147](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L147)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:147](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L147)
 
 #### Parameters
 
@@ -360,7 +360,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:147](htt
 onStageClick(ev): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:602](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L602)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:602](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L602)
 
 #### Parameters
 
@@ -380,7 +380,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:602](htt
 onStageDoubleClick(mousePoint, nearestPoint?): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:593](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L593)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:593](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L593)
 
 #### Parameters
 
@@ -404,7 +404,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:593](htt
 onStageMouseDown(ev): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:550](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L550)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:550](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L550)
 
 #### Parameters
 
@@ -424,7 +424,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:550](htt
 onStageMouseMove(ev): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:471](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L471)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:471](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L471)
 
 #### Parameters
 
@@ -444,7 +444,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:471](htt
 onStageMouseUp(ev): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:712](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L712)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:712](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L712)
 
 #### Parameters
 
@@ -464,7 +464,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:712](htt
 onStageWheel(ev): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:729](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L729)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:729](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L729)
 
 #### Parameters
 
@@ -484,7 +484,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:729](htt
 render(): any;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:830](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L830)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:830](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L830)
 
 #### Returns
 
@@ -498,7 +498,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:830](htt
 resize(w, h): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:158](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L158)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:158](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L158)
 
 #### Parameters
 
@@ -522,7 +522,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:158](htt
 showMouseEnterWidget(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:163](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L163)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:163](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L163)
 
 #### Returns
 
@@ -536,7 +536,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:163](htt
 startLassoSelection(x, y): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:533](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L533)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:533](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L533)
 
 #### Parameters
 
@@ -560,7 +560,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:533](htt
 startPanning(x, y): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:528](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L528)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:528](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L528)
 
 #### Parameters
 
@@ -584,7 +584,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:528](htt
 startSelection(x, y): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:522](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L522)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:522](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L522)
 
 #### Parameters
 
@@ -608,7 +608,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:522](htt
 updateChart(chartArea): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:151](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L151)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:151](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L151)
 
 #### Parameters
 
@@ -628,7 +628,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:151](htt
 updateLassoSelection(x, y): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:542](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L542)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:542](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L542)
 
 #### Parameters
 
@@ -652,7 +652,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:542](htt
 updatePan(x, y): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:546](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L546)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:546](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L546)
 
 #### Parameters
 
@@ -676,7 +676,7 @@ Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:546](htt
 updateSelection(x, y): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:538](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L538)
+Defined in: [src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:538](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx#L538)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Interface: CoordinateDescriptor
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:25](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/catalog/coordinateFormat.ts#L25)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:25](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/coordinateFormat.ts#L25)
 
 ## Extended by
 
@@ -16,7 +16,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:25](https://github.com/CA
 fieldUnit: CoordinateFieldUnit;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:27](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/catalog/coordinateFormat.ts#L27)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:27](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/coordinateFormat.ts#L27)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:27](https://github.com/CA
 kind: CoordinateFormatKind;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:26](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/catalog/coordinateFormat.ts#L26)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:26](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/coordinateFormat.ts#L26)
 
 ***
 
@@ -36,4 +36,4 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:26](https://github.com/CA
 source: "units" | "sniffed";
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:28](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/utilities/catalog/coordinateFormat.ts#L28)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:28](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/utilities/catalog/coordinateFormat.ts#L28)

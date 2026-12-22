@@ -2,7 +2,7 @@
 
 # Class: LogStore
 
-Defined in: [src/stores/LogStore/LogStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L11)
+Defined in: [src/stores/LogStore/LogStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L11)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:11](https://github.com/CARTAvis/car
 hiddenTags: string[] = [];
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L22)
+Defined in: [src/stores/LogStore/LogStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L22)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:22](https://github.com/CARTAvis/car
 logEntries: LogEntry[] = [];
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L21)
+Defined in: [src/stores/LogStore/LogStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L21)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:21](https://github.com/CARTAvis/car
 logLevel: ErrorSeverity = CARTA.ErrorSeverity.INFO;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L23)
+Defined in: [src/stores/LogStore/LogStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L23)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:23](https://github.com/CARTAvis/car
 readonly logLimit: 1000 = 1000;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L24)
+Defined in: [src/stores/LogStore/LogStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L24)
 
 ## Accessors
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:24](https://github.com/CARTAvis/car
 get newestMsg(): string;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L30)
+Defined in: [src/stores/LogStore/LogStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L30)
 
 ##### Returns
 
@@ -70,7 +70,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:30](https://github.com/CARTAvis/car
 get static Instance(): LogStore;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L14)
+Defined in: [src/stores/LogStore/LogStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L14)
 
 ##### Returns
 
@@ -88,7 +88,7 @@ addDebug(
 ): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L41)
+Defined in: [src/stores/LogStore/LogStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L41)
 
 #### Parameters
 
@@ -120,7 +120,7 @@ addError(
 ): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L53)
+Defined in: [src/stores/LogStore/LogStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L53)
 
 #### Parameters
 
@@ -152,7 +152,7 @@ addInfo(
 ): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L45)
+Defined in: [src/stores/LogStore/LogStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L45)
 
 #### Parameters
 
@@ -180,7 +180,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:45](https://github.com/CARTAvis/car
 addLog(entry): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L34)
+Defined in: [src/stores/LogStore/LogStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L34)
 
 #### Parameters
 
@@ -204,7 +204,7 @@ addWarning(
 ): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L49)
+Defined in: [src/stores/LogStore/LogStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L49)
 
 #### Parameters
 
@@ -232,7 +232,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:49](https://github.com/CARTAvis/car
 clearLog(): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L73)
+Defined in: [src/stores/LogStore/LogStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L73)
 
 #### Returns
 
@@ -246,7 +246,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:73](https://github.com/CARTAvis/car
 setHiddenTags(tags): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L65)
+Defined in: [src/stores/LogStore/LogStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L65)
 
 #### Parameters
 
@@ -266,7 +266,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:65](https://github.com/CARTAvis/car
 setLevel(level): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:69](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L69)
+Defined in: [src/stores/LogStore/LogStore.ts:69](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L69)
 
 #### Parameters
 
@@ -286,7 +286,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:69](https://github.com/CARTAvis/car
 toggleTag(tag): void;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/e59a72863181f51dab6bc9f6c812f83e73965dd0/src/stores/LogStore/LogStore.ts#L57)
+Defined in: [src/stores/LogStore/LogStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/72c59f553d9eaa90090e8ba83c3431d78129225c/src/stores/LogStore/LogStore.ts#L57)
 
 #### Parameters
 

@@ -81,10 +81,10 @@ npm run generate-api -- --version 6.0.0
 
 ### Formatting
 
-For TSDoc format, please refer to the [TSDoc documentation](https://tsdoc.org). ESLint is applied to check for the required format. To run the lint checks (from the repository root):
+For TSDoc format, please refer to the [TSDoc documentation](https://tsdoc.org). Rslint is applied to check for the required format. To run the lint checks (from the repository root):
 
 ```bash
-npm run check-eslint
+npm run check-lint
 ```
 
 ## Versioning
