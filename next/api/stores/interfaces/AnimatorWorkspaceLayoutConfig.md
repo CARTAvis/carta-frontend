@@ -2,7 +2,7 @@
 
 # Interface: AnimatorWorkspaceLayoutConfig
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L19)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L19)
 
 What the layout copy of a workspace keeps of an Animator widget: the settings of a regular layout, and the own ID of the widget.
 
@@ -18,7 +18,7 @@ What the layout copy of a workspace keeps of an Animator widget: the settings of
 ianaTimeZone: string | null;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L9)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L9)
 
 #### Inherited from
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:9](ht
 isoTimePrecision: IsoTimePrecision;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L11)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L11)
 
 #### Inherited from
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:11](h
 numericTimePrecision: number | null;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L12)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L12)
 
 #### Inherited from
 
@@ -60,7 +60,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:12](h
 relativeReferenceMjdUtc: number | null;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L14)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L14)
 
 #### Inherited from
 
@@ -74,7 +74,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:14](h
 relativeTimeReference: RelativeTimeReference;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L13)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L13)
 
 #### Inherited from
 
@@ -88,7 +88,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:13](h
 relativeTimeUnit: RelativeTimeUnit;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L15)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L15)
 
 #### Inherited from
 
@@ -102,7 +102,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:15](h
 timeLabelFormat: TimeLabelFormat;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L7)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L7)
 
 #### Inherited from
 
@@ -116,7 +116,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:7](ht
 timeScale: TimeScale;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L10)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L10)
 
 #### Inherited from
 
@@ -130,7 +130,7 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:10](h
 timeZoneMode: TimeZoneMode;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L8)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L8)
 
 #### Inherited from
 
@@ -144,4 +144,4 @@ Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:8](ht
 widgetId?: string;
 ```
 
-Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L20)
+Defined in: [src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Widgets/AnimatorWidgetStore/AnimatorWidgetStore.ts#L20)

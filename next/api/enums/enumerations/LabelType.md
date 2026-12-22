@@ -2,7 +2,7 @@
 
 # Enumeration: LabelType
 
-Defined in: [src/enums/overlay.ts:1](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/overlay.ts#L1)
+Defined in: [src/enums/overlay.ts:1](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/overlay.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/overlay.ts:1](https://github.com/CARTAvis/carta-frontend/
 Exterior: "Exterior";
 ```
 
-Defined in: [src/enums/overlay.ts:3](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/overlay.ts#L3)
+Defined in: [src/enums/overlay.ts:3](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/overlay.ts#L3)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/overlay.ts:3](https://github.com/CARTAvis/carta-frontend/
 Interior: "Interior";
 ```
 
-Defined in: [src/enums/overlay.ts:2](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/overlay.ts#L2)
+Defined in: [src/enums/overlay.ts:2](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/overlay.ts#L2)

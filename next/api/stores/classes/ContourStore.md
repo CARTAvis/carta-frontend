@@ -2,7 +2,7 @@
 
 # Class: ContourStore
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L7)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L7)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:7](https://github.com
 new ContourStore(): ContourStore;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L34)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L34)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:34](https://github.co
 chunkCount: number = 0;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L11)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L11)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:11](https://github.co
 numGeneratedVertices: number[] = [];
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L9)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L9)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:9](https://github.com
 progress: number = 0;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L8)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L8)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:8](https://github.com
 vertexCount: number = 0;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L10)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L10)
 
 ## Accessors
 
@@ -68,7 +68,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:10](https://github.co
 get hasValidData(): boolean;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L22)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L22)
 
 ##### Returns
 
@@ -84,7 +84,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:22](https://github.co
 get isComplete(): boolean;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L30)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L30)
 
 ##### Returns
 
@@ -102,7 +102,7 @@ addContourData(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L49)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L49)
 
 #### Parameters
 
@@ -130,7 +130,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:49](https://github.co
 bindBuffer(index): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L116)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L116)
 
 #### Parameters
 
@@ -150,7 +150,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:116](https://github.c
 clearData(): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L100)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L100)
 
 #### Returns
 
@@ -168,7 +168,7 @@ setContourData(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L39)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L39)
 
 #### Parameters
 
@@ -196,7 +196,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:39](https://github.co
 setProgress(progress): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourStore.ts#L45)
+Defined in: [src/stores/Frame/ContourStore/ContourStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourStore.ts#L45)
 
 #### Parameters
 

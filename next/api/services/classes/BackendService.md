@@ -2,7 +2,7 @@
 
 # Class: BackendService
 
-Defined in: [src/services/BackendService.ts:65](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L65)
+Defined in: [src/services/BackendService.ts:65](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L65)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/BackendService.ts:65](https://github.com/CARTAvis/cart
 animationId: number;
 ```
 
-Defined in: [src/services/BackendService.ts:85](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L85)
+Defined in: [src/services/BackendService.ts:85](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L85)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/BackendService.ts:85](https://github.com/CARTAvis/cart
 readonly catalogStream: Subject<StreamedMessage<CatalogFilterResponse>>;
 ```
 
-Defined in: [src/services/BackendService.ts:105](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L105)
+Defined in: [src/services/BackendService.ts:105](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L105)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/services/BackendService.ts:105](https://github.com/CARTAvis/car
 connectionStatus: ConnectionStatus = ConnectionStatus.CLOSED;
 ```
 
-Defined in: [src/services/BackendService.ts:80](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L80)
+Defined in: [src/services/BackendService.ts:80](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L80)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/services/BackendService.ts:80](https://github.com/CARTAvis/cart
 readonly contourStream: Subject<ContourImageData>;
 ```
 
-Defined in: [src/services/BackendService.ts:104](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L104)
+Defined in: [src/services/BackendService.ts:104](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L104)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/services/BackendService.ts:104](https://github.com/CARTAvis/car
 endToEndPing: number = NaN;
 ```
 
-Defined in: [src/services/BackendService.ts:83](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L83)
+Defined in: [src/services/BackendService.ts:83](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L83)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/services/BackendService.ts:83](https://github.com/CARTAvis/cart
 readonly errorStream: Subject<ErrorData>;
 ```
 
-Defined in: [src/services/BackendService.ts:100](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L100)
+Defined in: [src/services/BackendService.ts:100](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L100)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/services/BackendService.ts:100](https://github.com/CARTAvis/car
 readonly fittingProgressStream: Subject<FittingProgress>;
 ```
 
-Defined in: [src/services/BackendService.ts:110](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L110)
+Defined in: [src/services/BackendService.ts:110](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L110)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/services/BackendService.ts:110](https://github.com/CARTAvis/car
 hasConnectionDropped: boolean = false;
 ```
 
-Defined in: [src/services/BackendService.ts:82](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L82)
+Defined in: [src/services/BackendService.ts:82](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L82)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/services/BackendService.ts:82](https://github.com/CARTAvis/cart
 readonly histogramStream: Subject<RegionHistogramData>;
 ```
 
-Defined in: [src/services/BackendService.ts:99](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L99)
+Defined in: [src/services/BackendService.ts:99](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L99)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/services/BackendService.ts:99](https://github.com/CARTAvis/cart
 readonly isLoggingEnabled: boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:81](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L81)
+Defined in: [src/services/BackendService.ts:81](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L81)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/services/BackendService.ts:81](https://github.com/CARTAvis/cart
 readonly listProgressStream: Subject<ListProgress>;
 ```
 
-Defined in: [src/services/BackendService.ts:108](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L108)
+Defined in: [src/services/BackendService.ts:108](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L108)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/services/BackendService.ts:108](https://github.com/CARTAvis/car
 readonly momentProgressStream: Subject<MomentProgress>;
 ```
 
-Defined in: [src/services/BackendService.ts:106](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L106)
+Defined in: [src/services/BackendService.ts:106](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L106)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/services/BackendService.ts:106](https://github.com/CARTAvis/car
 readonly pvPreviewStream: Subject<PvPreviewData>;
 ```
 
-Defined in: [src/services/BackendService.ts:112](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L112)
+Defined in: [src/services/BackendService.ts:112](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L112)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/services/BackendService.ts:112](https://github.com/CARTAvis/car
 readonly pvProgressStream: Subject<PvProgress>;
 ```
 
-Defined in: [src/services/BackendService.ts:109](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L109)
+Defined in: [src/services/BackendService.ts:109](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L109)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/services/BackendService.ts:109](https://github.com/CARTAvis/car
 readonly rasterSyncStream: Subject<RasterTileSync>;
 ```
 
-Defined in: [src/services/BackendService.ts:98](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L98)
+Defined in: [src/services/BackendService.ts:98](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L98)
 
 ***
 
@@ -162,7 +162,7 @@ Defined in: [src/services/BackendService.ts:98](https://github.com/CARTAvis/cart
 readonly rasterTileStream: Subject<RasterTileData>;
 ```
 
-Defined in: [src/services/BackendService.ts:97](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L97)
+Defined in: [src/services/BackendService.ts:97](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L97)
 
 ***
 
@@ -172,7 +172,7 @@ Defined in: [src/services/BackendService.ts:97](https://github.com/CARTAvis/cart
 readonly scriptingStream: Subject<ScriptingRequest>;
 ```
 
-Defined in: [src/services/BackendService.ts:107](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L107)
+Defined in: [src/services/BackendService.ts:107](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L107)
 
 ***
 
@@ -182,7 +182,7 @@ Defined in: [src/services/BackendService.ts:107](https://github.com/CARTAvis/car
 serverFeatureFlags: number = CARTA.ServerFeatureFlags.SERVER_FEATURE_NONE;
 ```
 
-Defined in: [src/services/BackendService.ts:87](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L87)
+Defined in: [src/services/BackendService.ts:87](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L87)
 
 ***
 
@@ -192,7 +192,7 @@ Defined in: [src/services/BackendService.ts:87](https://github.com/CARTAvis/cart
 serverUrl: string;
 ```
 
-Defined in: [src/services/BackendService.ts:88](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L88)
+Defined in: [src/services/BackendService.ts:88](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L88)
 
 ***
 
@@ -202,7 +202,7 @@ Defined in: [src/services/BackendService.ts:88](https://github.com/CARTAvis/cart
 sessionId: number;
 ```
 
-Defined in: [src/services/BackendService.ts:86](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L86)
+Defined in: [src/services/BackendService.ts:86](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L86)
 
 ***
 
@@ -212,7 +212,7 @@ Defined in: [src/services/BackendService.ts:86](https://github.com/CARTAvis/cart
 readonly spatialProfileStream: Subject<SpatialProfileData>;
 ```
 
-Defined in: [src/services/BackendService.ts:101](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L101)
+Defined in: [src/services/BackendService.ts:101](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L101)
 
 ***
 
@@ -222,7 +222,7 @@ Defined in: [src/services/BackendService.ts:101](https://github.com/CARTAvis/car
 readonly spectralProfileStream: Subject<SpectralProfileData>;
 ```
 
-Defined in: [src/services/BackendService.ts:102](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L102)
+Defined in: [src/services/BackendService.ts:102](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L102)
 
 ***
 
@@ -232,7 +232,7 @@ Defined in: [src/services/BackendService.ts:102](https://github.com/CARTAvis/car
 readonly statsStream: Subject<RegionStatsData>;
 ```
 
-Defined in: [src/services/BackendService.ts:103](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L103)
+Defined in: [src/services/BackendService.ts:103](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L103)
 
 ***
 
@@ -242,7 +242,7 @@ Defined in: [src/services/BackendService.ts:103](https://github.com/CARTAvis/car
 readonly vectorTileStream: Subject<VectorOverlayTileData>;
 ```
 
-Defined in: [src/services/BackendService.ts:111](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L111)
+Defined in: [src/services/BackendService.ts:111](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L111)
 
 ## Accessors
 
@@ -254,7 +254,7 @@ Defined in: [src/services/BackendService.ts:111](https://github.com/CARTAvis/car
 get static Instance(): BackendService;
 ```
 
-Defined in: [src/services/BackendService.ts:68](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L68)
+Defined in: [src/services/BackendService.ts:68](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L68)
 
 ##### Returns
 
@@ -273,7 +273,7 @@ addRequiredTiles(
 ): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:663](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L663)
+Defined in: [src/services/BackendService.ts:663](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L663)
 
 #### Parameters
 
@@ -305,7 +305,7 @@ Defined in: [src/services/BackendService.ts:663](https://github.com/CARTAvis/car
 cancelRequestingFileList(fileListType): any;
 ```
 
-Defined in: [src/services/BackendService.ts:812](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L812)
+Defined in: [src/services/BackendService.ts:812](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L812)
 
 #### Parameters
 
@@ -325,7 +325,7 @@ Defined in: [src/services/BackendService.ts:812](https://github.com/CARTAvis/car
 cancelRequestingFitting(fileId): any;
 ```
 
-Defined in: [src/services/BackendService.ts:916](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L916)
+Defined in: [src/services/BackendService.ts:916](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L916)
 
 #### Parameters
 
@@ -345,7 +345,7 @@ Defined in: [src/services/BackendService.ts:916](https://github.com/CARTAvis/car
 cancelRequestingMoment(fileId): any;
 ```
 
-Defined in: [src/services/BackendService.ts:798](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L798)
+Defined in: [src/services/BackendService.ts:798](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L798)
 
 #### Parameters
 
@@ -365,7 +365,7 @@ Defined in: [src/services/BackendService.ts:798](https://github.com/CARTAvis/car
 cancelRequestingPV(fileId): any;
 ```
 
-Defined in: [src/services/BackendService.ts:860](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L860)
+Defined in: [src/services/BackendService.ts:860](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L860)
 
 #### Parameters
 
@@ -385,7 +385,7 @@ Defined in: [src/services/BackendService.ts:860](https://github.com/CARTAvis/car
 closeCatalogFile(fileId): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:482](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L482)
+Defined in: [src/services/BackendService.ts:482](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L482)
 
 #### Parameters
 
@@ -405,7 +405,7 @@ Defined in: [src/services/BackendService.ts:482](https://github.com/CARTAvis/car
 closeFile(fileId): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:524](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L524)
+Defined in: [src/services/BackendService.ts:524](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L524)
 
 #### Parameters
 
@@ -425,7 +425,7 @@ Defined in: [src/services/BackendService.ts:524](https://github.com/CARTAvis/car
 closePvPreview(previewId): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:887](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L887)
+Defined in: [src/services/BackendService.ts:887](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L887)
 
 #### Parameters
 
@@ -445,7 +445,7 @@ Defined in: [src/services/BackendService.ts:887](https://github.com/CARTAvis/car
 connect(url): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:195](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L195)
+Defined in: [src/services/BackendService.ts:195](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L195)
 
 #### Parameters
 
@@ -465,7 +465,7 @@ Defined in: [src/services/BackendService.ts:195](https://github.com/CARTAvis/car
 dispose(): void;
 ```
 
-Defined in: [src/services/BackendService.ts:188](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L188)
+Defined in: [src/services/BackendService.ts:188](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L188)
 
 #### Returns
 
@@ -487,7 +487,7 @@ exportRegion(
 ): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:392](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L392)
+Defined in: [src/services/BackendService.ts:392](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L392)
 
 #### Parameters
 
@@ -531,7 +531,7 @@ Defined in: [src/services/BackendService.ts:392](https://github.com/CARTAvis/car
 getCatalogFileInfo(directory, name): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:358](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L358)
+Defined in: [src/services/BackendService.ts:358](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L358)
 
 #### Parameters
 
@@ -555,7 +555,7 @@ Defined in: [src/services/BackendService.ts:358](https://github.com/CARTAvis/car
 getCatalogList(directory, filterMode): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:306](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L306)
+Defined in: [src/services/BackendService.ts:306](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L306)
 
 #### Parameters
 
@@ -583,7 +583,7 @@ getFileInfo(
 ): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:323](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L323)
+Defined in: [src/services/BackendService.ts:323](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L323)
 
 #### Parameters
 
@@ -611,7 +611,7 @@ Defined in: [src/services/BackendService.ts:323](https://github.com/CARTAvis/car
 getFileList(directory, filterMode): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:272](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L272)
+Defined in: [src/services/BackendService.ts:272](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L272)
 
 #### Parameters
 
@@ -635,7 +635,7 @@ Defined in: [src/services/BackendService.ts:272](https://github.com/CARTAvis/car
 getRegionFileInfo(directory, file): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:341](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L341)
+Defined in: [src/services/BackendService.ts:341](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L341)
 
 #### Parameters
 
@@ -659,7 +659,7 @@ Defined in: [src/services/BackendService.ts:341](https://github.com/CARTAvis/car
 getRegionList(directory, filterMode): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:289](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L289)
+Defined in: [src/services/BackendService.ts:289](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L289)
 
 #### Parameters
 
@@ -688,7 +688,7 @@ importRegion(
 ): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:375](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L375)
+Defined in: [src/services/BackendService.ts:375](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L375)
 
 #### Parameters
 
@@ -725,7 +725,7 @@ loadCatalogFile(
 ): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:464](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L464)
+Defined in: [src/services/BackendService.ts:464](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L464)
 
 #### Parameters
 
@@ -764,7 +764,7 @@ loadFile(
 ): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:417](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L417)
+Defined in: [src/services/BackendService.ts:417](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L417)
 
 #### Parameters
 
@@ -808,7 +808,7 @@ loadStokeFiles(
 ): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:442](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L442)
+Defined in: [src/services/BackendService.ts:442](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L442)
 
 #### Parameters
 
@@ -836,7 +836,7 @@ Defined in: [src/services/BackendService.ts:442](https://github.com/CARTAvis/car
 removeRegion(regionId): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:595](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L595)
+Defined in: [src/services/BackendService.ts:595](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L595)
 
 #### Parameters
 
@@ -856,7 +856,7 @@ Defined in: [src/services/BackendService.ts:595](https://github.com/CARTAvis/car
 removeRequiredTiles(fileId, tiles): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:675](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L675)
+Defined in: [src/services/BackendService.ts:675](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L675)
 
 #### Parameters
 
@@ -880,7 +880,7 @@ Defined in: [src/services/BackendService.ts:675](https://github.com/CARTAvis/car
 requestFitting(message): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:900](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L900)
+Defined in: [src/services/BackendService.ts:900](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L900)
 
 #### Parameters
 
@@ -900,7 +900,7 @@ Defined in: [src/services/BackendService.ts:900](https://github.com/CARTAvis/car
 requestMoment(message): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:779](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L779)
+Defined in: [src/services/BackendService.ts:779](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L779)
 
 #### Parameters
 
@@ -920,7 +920,7 @@ Defined in: [src/services/BackendService.ts:779](https://github.com/CARTAvis/car
 requestPV(message): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:825](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L825)
+Defined in: [src/services/BackendService.ts:825](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L825)
 
 #### Parameters
 
@@ -940,7 +940,7 @@ Defined in: [src/services/BackendService.ts:825](https://github.com/CARTAvis/car
 requestRemoteFile(message): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:844](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L844)
+Defined in: [src/services/BackendService.ts:844](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L844)
 
 #### Parameters
 
@@ -960,7 +960,7 @@ Defined in: [src/services/BackendService.ts:844](https://github.com/CARTAvis/car
 resumeSession(message): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:758](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L758)
+Defined in: [src/services/BackendService.ts:758](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L758)
 
 #### Parameters
 
@@ -991,7 +991,7 @@ saveFile(
 ): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:493](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L493)
+Defined in: [src/services/BackendService.ts:493](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L493)
 
 #### Parameters
 
@@ -1047,7 +1047,7 @@ Defined in: [src/services/BackendService.ts:493](https://github.com/CARTAvis/car
 sendAnimationFlowControl(message): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:715](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L715)
+Defined in: [src/services/BackendService.ts:715](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L715)
 
 #### Parameters
 
@@ -1067,7 +1067,7 @@ Defined in: [src/services/BackendService.ts:715](https://github.com/CARTAvis/car
 sendChannelMapFlowControl(message): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:726](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L726)
+Defined in: [src/services/BackendService.ts:726](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L726)
 
 #### Parameters
 
@@ -1087,7 +1087,7 @@ Defined in: [src/services/BackendService.ts:726](https://github.com/CARTAvis/car
 sendPing(): void;
 ```
 
-Defined in: [src/services/BackendService.ts:261](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L261)
+Defined in: [src/services/BackendService.ts:261](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L261)
 
 #### Returns
 
@@ -1101,7 +1101,7 @@ Defined in: [src/services/BackendService.ts:261](https://github.com/CARTAvis/car
 sendScriptingResponse(message): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:930](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L930)
+Defined in: [src/services/BackendService.ts:930](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L930)
 
 #### Parameters
 
@@ -1121,7 +1121,7 @@ Defined in: [src/services/BackendService.ts:930](https://github.com/CARTAvis/car
 serverHasFeature(feature): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:940](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L940)
+Defined in: [src/services/BackendService.ts:940](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L940)
 
 #### Parameters
 
@@ -1141,7 +1141,7 @@ Defined in: [src/services/BackendService.ts:940](https://github.com/CARTAvis/car
 setAuthToken(token): void;
 ```
 
-Defined in: [src/services/BackendService.ts:775](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L775)
+Defined in: [src/services/BackendService.ts:775](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L775)
 
 #### Parameters
 
@@ -1161,7 +1161,7 @@ Defined in: [src/services/BackendService.ts:775](https://github.com/CARTAvis/car
 setCatalogFilterRequest(filterRequest): number | false;
 ```
 
-Defined in: [src/services/BackendService.ts:607](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L607)
+Defined in: [src/services/BackendService.ts:607](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L607)
 
 #### Parameters
 
@@ -1189,7 +1189,7 @@ setChannels(
 ): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:536](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L536)
+Defined in: [src/services/BackendService.ts:536](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L536)
 
 #### Parameters
 
@@ -1233,7 +1233,7 @@ Defined in: [src/services/BackendService.ts:536](https://github.com/CARTAvis/car
 setContourParameters(message): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:737](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L737)
+Defined in: [src/services/BackendService.ts:737](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L737)
 
 #### Parameters
 
@@ -1257,7 +1257,7 @@ setCursor(
 ): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:557](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L557)
+Defined in: [src/services/BackendService.ts:557](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L557)
 
 #### Parameters
 
@@ -1285,7 +1285,7 @@ Defined in: [src/services/BackendService.ts:557](https://github.com/CARTAvis/car
 setHistogramRequirements(requirementsMessage): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:652](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L652)
+Defined in: [src/services/BackendService.ts:652](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L652)
 
 #### Parameters
 
@@ -1310,7 +1310,7 @@ setRegion(
 ): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:568](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L568)
+Defined in: [src/services/BackendService.ts:568](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L568)
 
 #### Parameters
 
@@ -1342,7 +1342,7 @@ Defined in: [src/services/BackendService.ts:568](https://github.com/CARTAvis/car
 setSpatialRequirements(requirementsMessage): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:619](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L619)
+Defined in: [src/services/BackendService.ts:619](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L619)
 
 #### Parameters
 
@@ -1362,7 +1362,7 @@ Defined in: [src/services/BackendService.ts:619](https://github.com/CARTAvis/car
 setSpectralRequirements(requirementsMessage): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:630](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L630)
+Defined in: [src/services/BackendService.ts:630](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L630)
 
 #### Parameters
 
@@ -1382,7 +1382,7 @@ Defined in: [src/services/BackendService.ts:630](https://github.com/CARTAvis/car
 setStatsRequirements(requirementsMessage): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:641](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L641)
+Defined in: [src/services/BackendService.ts:641](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L641)
 
 #### Parameters
 
@@ -1402,7 +1402,7 @@ Defined in: [src/services/BackendService.ts:641](https://github.com/CARTAvis/car
 setVectorOverlayParameters(message): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:748](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L748)
+Defined in: [src/services/BackendService.ts:748](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L748)
 
 #### Parameters
 
@@ -1422,7 +1422,7 @@ Defined in: [src/services/BackendService.ts:748](https://github.com/CARTAvis/car
 startAnimation(animationMessage): Promise<$Properties>;
 ```
 
-Defined in: [src/services/BackendService.ts:686](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L686)
+Defined in: [src/services/BackendService.ts:686](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L686)
 
 #### Parameters
 
@@ -1442,7 +1442,7 @@ Defined in: [src/services/BackendService.ts:686](https://github.com/CARTAvis/car
 stopAnimation(animationMessage): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:703](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L703)
+Defined in: [src/services/BackendService.ts:703](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L703)
 
 #### Parameters
 
@@ -1462,7 +1462,7 @@ Defined in: [src/services/BackendService.ts:703](https://github.com/CARTAvis/car
 stopPvPreview(previewId): boolean;
 ```
 
-Defined in: [src/services/BackendService.ts:873](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L873)
+Defined in: [src/services/BackendService.ts:873](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L873)
 
 #### Parameters
 
@@ -1482,7 +1482,7 @@ Defined in: [src/services/BackendService.ts:873](https://github.com/CARTAvis/car
 updateEndToEndPing(): void;
 ```
 
-Defined in: [src/services/BackendService.ts:268](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/BackendService.ts#L268)
+Defined in: [src/services/BackendService.ts:268](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/BackendService.ts#L268)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Enumeration: CatalogSizeUnits
 
-Defined in: [src/enums/catalog.ts:120](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/catalog.ts#L120)
+Defined in: [src/enums/catalog.ts:120](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L120)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:120](https://github.com/CARTAvis/carta-fronten
 ARCMIN: "arcmin";
 ```
 
-Defined in: [src/enums/catalog.ts:125](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/catalog.ts#L125)
+Defined in: [src/enums/catalog.ts:125](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L125)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:125](https://github.com/CARTAvis/carta-fronten
 ARCSEC: "arcsec";
 ```
 
-Defined in: [src/enums/catalog.ts:124](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/catalog.ts#L124)
+Defined in: [src/enums/catalog.ts:124](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L124)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/catalog.ts:124](https://github.com/CARTAvis/carta-fronten
 DEG: "deg";
 ```
 
-Defined in: [src/enums/catalog.ts:126](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/catalog.ts#L126)
+Defined in: [src/enums/catalog.ts:126](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L126)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/catalog.ts:126](https://github.com/CARTAvis/carta-fronten
 IMAGEPIXEL: "image px";
 ```
 
-Defined in: [src/enums/catalog.ts:122](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/catalog.ts#L122)
+Defined in: [src/enums/catalog.ts:122](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L122)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/catalog.ts:122](https://github.com/CARTAvis/carta-fronten
 MILLIARCSEC: "milliarcsec";
 ```
 
-Defined in: [src/enums/catalog.ts:123](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/catalog.ts#L123)
+Defined in: [src/enums/catalog.ts:123](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L123)
 
 ***
 
@@ -62,4 +62,4 @@ Defined in: [src/enums/catalog.ts:123](https://github.com/CARTAvis/carta-fronten
 SCREENPIXEL: "screen px";
 ```
 
-Defined in: [src/enums/catalog.ts:121](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/catalog.ts#L121)
+Defined in: [src/enums/catalog.ts:121](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/catalog.ts#L121)

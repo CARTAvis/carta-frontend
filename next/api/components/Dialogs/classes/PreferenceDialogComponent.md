@@ -2,7 +2,7 @@
 
 # Class: PreferenceDialogComponent
 
-Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L65)
+Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L65)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.t
 new PreferenceDialogComponent(props): PreferenceDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:86](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L86)
+Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:86](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L86)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.t
 get pvPreviewCubeSizeMaxValue(): number;
 ```
 
-Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L74)
+Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L74)
 
 ##### Returns
 
@@ -58,7 +58,7 @@ Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.t
 get pvPreviewCubeSizeMinValue(): number;
 ```
 
-Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:78](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L78)
+Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:78](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L78)
 
 ##### Returns
 
@@ -74,7 +74,7 @@ Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.t
 get selectedTab(): PreferenceDialogTabs;
 ```
 
-Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:67](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L67)
+Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:67](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L67)
 
 The tab is kept in the dialog store, so that a workspace keeps it.
 
@@ -92,7 +92,7 @@ The tab is kept in the dialog store, so that a workspace keeps it.
 get showedPvPreviewCubeSizeLimit(): number;
 ```
 
-Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L82)
+Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L82)
 
 ##### Returns
 
@@ -106,7 +106,7 @@ Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.t
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:216](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L216)
+Defined in: [src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx:216](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Dialogs/PreferenceDialog/PreferenceDialogComponent.tsx#L216)
 
 #### Returns
 

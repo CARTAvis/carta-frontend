@@ -2,7 +2,7 @@
 
 # Interface: OffsetCoordinateControlsProps
 
-Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L8)
+Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L8)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateC
 className?: string;
 ```
 
-Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L9)
+Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L9)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateC
 isOffsetCoord: boolean;
 ```
 
-Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L11)
+Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L11)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateC
 isWcsCoordinates: boolean;
 ```
 
-Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L10)
+Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L10)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateC
 onSkyRefIsChanged: (value) => void;
 ```
 
-Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L13)
+Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L13)
 
 #### Parameters
 
@@ -62,7 +62,7 @@ Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateC
 onUpdateOffsetCenter: () => void;
 ```
 
-Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L14)
+Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L14)
 
 #### Returns
 
@@ -76,4 +76,4 @@ Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateC
 skyRefIs: SkyRefIs;
 ```
 
-Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L12)
+Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L12)

@@ -2,7 +2,7 @@
 
 # Enumeration: IntensityUnitType
 
-Defined in: [src/enums/spectral.ts:62](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L62)
+Defined in: [src/enums/spectral.ts:62](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L62)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:62](https://github.com/CARTAvis/carta-fronten
 JyArcsec2: 3;
 ```
 
-Defined in: [src/enums/spectral.ts:66](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L66)
+Defined in: [src/enums/spectral.ts:66](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L66)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/spectral.ts:66](https://github.com/CARTAvis/carta-fronten
 JyBeam: 1;
 ```
 
-Defined in: [src/enums/spectral.ts:64](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L64)
+Defined in: [src/enums/spectral.ts:64](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L64)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/spectral.ts:64](https://github.com/CARTAvis/carta-fronten
 JyPixel: 4;
 ```
 
-Defined in: [src/enums/spectral.ts:67](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L67)
+Defined in: [src/enums/spectral.ts:67](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L67)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/spectral.ts:67](https://github.com/CARTAvis/carta-fronten
 JySr: 2;
 ```
 
-Defined in: [src/enums/spectral.ts:65](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L65)
+Defined in: [src/enums/spectral.ts:65](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L65)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/spectral.ts:65](https://github.com/CARTAvis/carta-fronten
 Kelvin: 0;
 ```
 
-Defined in: [src/enums/spectral.ts:63](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L63)
+Defined in: [src/enums/spectral.ts:63](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L63)
 
 ***
 
@@ -62,4 +62,4 @@ Defined in: [src/enums/spectral.ts:63](https://github.com/CARTAvis/carta-fronten
 Unsupported: 5;
 ```
 
-Defined in: [src/enums/spectral.ts:68](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L68)
+Defined in: [src/enums/spectral.ts:68](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L68)

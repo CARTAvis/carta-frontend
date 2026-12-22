@@ -2,7 +2,7 @@
 
 # Interface: RuntimeConfig
 
-Defined in: [src/services/ApiService.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ApiService.ts#L18)
+Defined in: [src/services/ApiService.ts:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/ApiService.ts#L18)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/ApiService.ts:18](https://github.com/CARTAvis/carta-fr
 apiAddress?: string;
 ```
 
-Defined in: [src/services/ApiService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ApiService.ts#L20)
+Defined in: [src/services/ApiService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/ApiService.ts#L20)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/ApiService.ts:20](https://github.com/CARTAvis/carta-fr
 dashboardAddress?: string;
 ```
 
-Defined in: [src/services/ApiService.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ApiService.ts#L19)
+Defined in: [src/services/ApiService.ts:19](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/ApiService.ts#L19)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/services/ApiService.ts:19](https://github.com/CARTAvis/carta-fr
 database?: "none" | "readOnly" | "readWrite";
 ```
 
-Defined in: [src/services/ApiService.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ApiService.ts#L29)
+Defined in: [src/services/ApiService.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/ApiService.ts#L29)
 
 Whether the server stores preferences, layouts, snippets and workspaces, and whether it accepts changes to them.
 A backend or a controller made before this field, or a config written by hand, has `apiAddress` without it. The
@@ -47,7 +47,7 @@ backend is in read-only mode is reported as read-only.
 logoutAddress?: string;
 ```
 
-Defined in: [src/services/ApiService.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ApiService.ts#L22)
+Defined in: [src/services/ApiService.ts:22](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/ApiService.ts#L22)
 
 ***
 
@@ -57,4 +57,4 @@ Defined in: [src/services/ApiService.ts:22](https://github.com/CARTAvis/carta-fr
 tokenRefreshAddress?: string;
 ```
 
-Defined in: [src/services/ApiService.ts:21](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/services/ApiService.ts#L21)
+Defined in: [src/services/ApiService.ts:21](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/services/ApiService.ts#L21)

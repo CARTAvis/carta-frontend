@@ -2,7 +2,7 @@
 
 # Class: AnimatorStore
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L17)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L17)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:17](https://github.com/CA
 new AnimatorStore(): AnimatorStore;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:274](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L274)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:274](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L274)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:274](https://github.com/C
 animationMode: AnimationMode = AnimationMode.CHANNEL;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L33)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L33)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:33](https://github.com/CA
 frameRate: number = 5;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L27)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L27)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:27](https://github.com/CA
 isAnimationActive: boolean = false;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L34)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L34)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:34](https://github.com/CA
 maxFrameRate: number = 15;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L28)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L28)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:28](https://github.com/CA
 maxStep: number = 50;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L31)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L31)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:31](https://github.com/CA
 minFrameRate: number = 1;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L29)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L29)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:29](https://github.com/CA
 minStep: number = 1;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L32)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L32)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:32](https://github.com/CA
 numericInputType: NumericInputType = NumericInputType.FrameRate;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L37)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L37)
 
 The setting that the animator shows beside the playback buttons: the frame rate or the step.
 
@@ -108,7 +108,7 @@ The setting that the animator shows beside the playback buttons: the frame rate 
 playMode: PlayMode = PlayMode.FORWARD;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L35)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L35)
 
 ***
 
@@ -118,7 +118,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:35](https://github.com/CA
 step: number = 1;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L30)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L30)
 
 ## Accessors
 
@@ -130,7 +130,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:30](https://github.com/CA
 get frameInterval(): number;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L280)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L280)
 
 ##### Returns
 
@@ -146,7 +146,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:280](https://github.com/C
 get isFrontendAnimationMode(): boolean;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L40)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L40)
 
 Whether the current mode is driven by the frontend, stepping through images rather than asking the backend for frames.
 
@@ -164,7 +164,7 @@ Whether the current mode is driven by the frontend, stepping through images rath
 get isServerAnimationActive(): boolean;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L284)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L284)
 
 ##### Returns
 
@@ -180,7 +180,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:284](https://github.com/C
 get shouldStartAnimationDisable(): boolean;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:289](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L289)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:289](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L289)
 
 Whether the animation feature should be disabled. It is disabled when no image is loaded or only one animation step is available, e.g., animating channels of a 2D image.
 
@@ -198,7 +198,7 @@ Whether the animation feature should be disabled. It is disabled when no image i
 get static Instance(): AnimatorStore;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L20)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L20)
 
 ##### Returns
 
@@ -212,7 +212,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:20](https://github.com/CA
 animate(): void;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:253](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L253)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:253](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L253)
 
 #### Returns
 
@@ -226,7 +226,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:253](https://github.com/C
 resetSettings(): void;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L48)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L48)
 
 Sets the frame rate, the step, the play mode and the setting beside the buttons back to their defaults.
 The animation mode stays as the opened images set it.
@@ -243,7 +243,7 @@ The animation mode stays as the opened images set it.
 selectFirstAvailableAnimationMode(): boolean;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L72)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L72)
 
 Selects the first available Animator control, following the order shown in the widget.
 
@@ -259,7 +259,7 @@ Selects the first available Animator control, following the order shown in the w
 setAnimationMode(val): void;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L55)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L55)
 
 #### Parameters
 
@@ -279,7 +279,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:55](https://github.com/CA
 setFrameRate(val): void;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L97)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L97)
 
 Sets the frame rate, as a whole number of frames per second.
 
@@ -301,7 +301,7 @@ Sets the frame rate, as a whole number of frames per second.
 setNumericInputType(type): void;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L114)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L114)
 
 #### Parameters
 
@@ -321,7 +321,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:114](https://github.com/C
 setPlayMode(playMode): void;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L110)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L110)
 
 #### Parameters
 
@@ -341,7 +341,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:110](https://github.com/C
 setStep(val): void;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:104](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L104)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:104](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L104)
 
 Sets the step, as a whole number of channels.
 
@@ -363,7 +363,7 @@ Sets the step, as a whole number of channels.
 startAnimation(): Generator<Promise<$Properties>, void, unknown>;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L118)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L118)
 
 #### Returns
 
@@ -377,7 +377,7 @@ Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:118](https://github.com/C
 stopAnimation(): void;
 ```
 
-Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:207](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/AnimatorStore/AnimatorStore.ts#L207)
+Defined in: [src/stores/AnimatorStore/AnimatorStore.ts:207](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/AnimatorStore/AnimatorStore.ts#L207)
 
 #### Returns
 

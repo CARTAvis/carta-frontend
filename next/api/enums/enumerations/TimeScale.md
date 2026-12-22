@@ -2,7 +2,7 @@
 
 # Enumeration: TimeScale
 
-Defined in: [src/enums/time.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L15)
+Defined in: [src/enums/time.ts:15](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/time.ts#L15)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/time.ts:15](https://github.com/CARTAvis/carta-frontend/bl
 TAI: "TAI";
 ```
 
-Defined in: [src/enums/time.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L17)
+Defined in: [src/enums/time.ts:17](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/time.ts#L17)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/time.ts:17](https://github.com/CARTAvis/carta-frontend/bl
 TCG: "TCG";
 ```
 
-Defined in: [src/enums/time.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L19)
+Defined in: [src/enums/time.ts:19](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/time.ts#L19)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/time.ts:19](https://github.com/CARTAvis/carta-frontend/bl
 TT: "TT";
 ```
 
-Defined in: [src/enums/time.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L18)
+Defined in: [src/enums/time.ts:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/time.ts#L18)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/time.ts:18](https://github.com/CARTAvis/carta-frontend/bl
 UTC: "UTC";
 ```
 
-Defined in: [src/enums/time.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/time.ts#L16)
+Defined in: [src/enums/time.ts:16](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/time.ts#L16)

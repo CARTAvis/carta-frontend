@@ -2,7 +2,7 @@
 
 # Interface: RequestOutcome
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:2](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/requests/PendingRequestTracker.ts#L2)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:2](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/requests/PendingRequestTracker.ts#L2)
 
 How a tracked request ended.
 
@@ -18,7 +18,7 @@ How a tracked request ended.
 message?: string;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:5](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/requests/PendingRequestTracker.ts#L5)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:5](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/requests/PendingRequestTracker.ts#L5)
 
 Why it did not succeed. Absent when it did.
 
@@ -30,4 +30,4 @@ Why it did not succeed. Absent when it did.
 success: boolean;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:3](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/requests/PendingRequestTracker.ts#L3)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:3](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/requests/PendingRequestTracker.ts#L3)

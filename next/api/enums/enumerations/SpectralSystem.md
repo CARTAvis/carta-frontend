@@ -2,7 +2,7 @@
 
 # Enumeration: SpectralSystem
 
-Defined in: [src/enums/spectral.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L29)
+Defined in: [src/enums/spectral.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L29)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:29](https://github.com/CARTAvis/carta-fronten
 BARY: "BARYCENT";
 ```
 
-Defined in: [src/enums/spectral.ts:32](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L32)
+Defined in: [src/enums/spectral.ts:32](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L32)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/spectral.ts:32](https://github.com/CARTAvis/carta-fronten
 LSRD: "LSRD";
 ```
 
-Defined in: [src/enums/spectral.ts:31](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L31)
+Defined in: [src/enums/spectral.ts:31](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L31)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/spectral.ts:31](https://github.com/CARTAvis/carta-fronten
 LSRK: "LSRK";
 ```
 
-Defined in: [src/enums/spectral.ts:30](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L30)
+Defined in: [src/enums/spectral.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L30)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/spectral.ts:30](https://github.com/CARTAvis/carta-fronten
 TOPO: "TOPOCENT";
 ```
 
-Defined in: [src/enums/spectral.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/enums/spectral.ts#L33)
+Defined in: [src/enums/spectral.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/enums/spectral.ts#L33)

@@ -2,7 +2,7 @@
 
 # Class: CatalogOnlineQueryConfigStore
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L11)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L11)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:11](
 new CatalogOnlineQueryConfigStore(): CatalogOnlineQueryConfigStore;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L33)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L33)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:33](
 catalogDB: CatalogDatabase = CatalogDatabase.SIMBAD;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L18)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L18)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:18](
 centerPixelCoord: object;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L22)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L22)
 
 #### x
 
@@ -58,7 +58,7 @@ y: string | undefined;
 coordsFormat: NumberFormatType = NumberFormatType.Degrees;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L21)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L21)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:21](
 coordsType: CatalogSystemType = CatalogSystemType.ICRS;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L20)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L20)
 
 ***
 
@@ -78,7 +78,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:20](
 isObjectQuerying: boolean = false;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L27)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L27)
 
 ***
 
@@ -88,7 +88,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:27](
 isPointSelectionEnabled: boolean = false;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L24)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L24)
 
 ***
 
@@ -98,7 +98,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:24](
 maxObject: number = CatalogOnlineQueryConfigStore.OBJECT_SIZE;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L23)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L23)
 
 ***
 
@@ -108,7 +108,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:23](
 objectName: string = "";
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L26)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L26)
 
 ***
 
@@ -118,7 +118,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:26](
 radiusUnits: RadiusUnits = RadiusUnits.DEGREES;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L25)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L25)
 
 ***
 
@@ -128,7 +128,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:25](
 searchRadius: number = 1;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L19)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L19)
 
 ***
 
@@ -138,7 +138,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:19](
 vizierKeyWords: string = "";
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L31)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L31)
 
 ***
 
@@ -148,7 +148,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:31](
 vizierResource: Map<string, VizierResource>;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L29)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L29)
 
 ***
 
@@ -158,7 +158,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:29](
 vizierSelectedTableName: VizierItem[] = [];
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L30)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L30)
 
 ***
 
@@ -168,7 +168,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:30](
 readonly static MAX_OBJECTS: 10000000 = 10000000;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L14)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L14)
 
 ***
 
@@ -178,7 +178,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:14](
 readonly static MIN_OBJECTS: 1 = 1;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L13)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L13)
 
 ***
 
@@ -188,7 +188,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:13](
 readonly static OBJECT_SIZE: 1000 = 1000;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L15)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L15)
 
 ***
 
@@ -198,7 +198,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:15](
 readonly static QUERY_DEG_PRECISION: "10" = "10";
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L16)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L16)
 
 ## Accessors
 
@@ -210,7 +210,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:16](
 get activeFrame(): FrameStore | null;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:310](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L310)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:310](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L310)
 
 ##### Returns
 
@@ -226,7 +226,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:310]
 get canLoadVizier(): boolean;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:324](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L324)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:324](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L324)
 
 ##### Returns
 
@@ -242,7 +242,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:324]
 get centerPixelCoordAsPoint2D(): Point2D;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:303](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L303)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:303](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L303)
 
 ##### Returns
 
@@ -258,7 +258,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:303]
 get isObjectSearchDisabled(): boolean;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:283](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L283)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:283](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L283)
 
 ##### Returns
 
@@ -274,7 +274,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:283]
 get maxRadius(): number;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:279](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L279)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:279](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L279)
 
 ##### Returns
 
@@ -290,7 +290,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:279]
 get searchRadiusInDegree(): number;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:287](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L287)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:287](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L287)
 
 ##### Returns
 
@@ -306,7 +306,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:287]
 get selectedVizierSource(): (VizierResource | undefined)[];
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:318](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L318)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:318](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L318)
 
 ##### Returns
 
@@ -322,7 +322,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:318]
 get shouldShowVizierResult(): boolean;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L314)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L314)
 
 ##### Returns
 
@@ -338,7 +338,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:314]
 get vizierTable(): VizierItem[];
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:328](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L328)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:328](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L328)
 
 ##### Returns
 
@@ -354,7 +354,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:328]
 get static Instance(): CatalogOnlineQueryConfigStore;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L54)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L54)
 
 ##### Returns
 
@@ -368,7 +368,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:54](
 applyWorkspaceConfig(config): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L121)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L121)
 
 Applies the fields that a workspace saved. A value that is not valid keeps the value of the
 session. Apply them after the image in front is chosen and the cursor is frozen. Both of these
@@ -396,7 +396,7 @@ convertToDeg(
 ): object;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L351)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L351)
 
 #### Parameters
 
@@ -441,7 +441,7 @@ convertToPixel(coords, precision?):
   | null;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:373](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L373)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:373](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L373)
 
 #### Parameters
 
@@ -469,7 +469,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:373]
 removeVizierSelectedTable(table): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L206)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L206)
 
 #### Parameters
 
@@ -489,7 +489,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:206]
 resetMaxObjects(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:244](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L244)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:244](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L244)
 
 #### Returns
 
@@ -503,7 +503,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:244]
 resetObjectName(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:265](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L265)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:265](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L265)
 
 #### Returns
 
@@ -517,7 +517,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:265]
 resetSearchRadius(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:273](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L273)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:273](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L273)
 
 #### Returns
 
@@ -531,7 +531,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:273]
 resetVizier(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:214](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L214)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:214](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L214)
 
 #### Returns
 
@@ -545,7 +545,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:214]
 resetVizierSelectedTable(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:210](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L210)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:210](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L210)
 
 #### Returns
 
@@ -559,7 +559,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:210]
 resetWorkspaceConfig(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:161](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L161)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:161](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L161)
 
 Sets the fields back to the defaults, as for a workspace that saved none. The center and the
 radius come from the image in front. Without an image in front, the center is empty.
@@ -576,7 +576,7 @@ radius come from the image in front. Without an image in front, the center is em
 setCatalogDB(db): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:219](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L219)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:219](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L219)
 
 #### Parameters
 
@@ -596,7 +596,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:219]
 setCoordsFormat(format): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L257)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L257)
 
 #### Parameters
 
@@ -616,7 +616,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:257]
 setCoordsType(type): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:227](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L227)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:227](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L227)
 
 #### Parameters
 
@@ -636,7 +636,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:227]
 setFrameCenter(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L176)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L176)
 
 #### Returns
 
@@ -650,7 +650,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:176]
 setMaxObjects(size): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:237](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L237)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:237](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L237)
 
 Sets the maximum number of objects. A cleared input gives NaN, which keeps the number as it is.
 
@@ -672,7 +672,7 @@ Sets the maximum number of objects. A cleared input gives NaN, which keeps the n
 setObjectName(object): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:261](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L261)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:261](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L261)
 
 #### Parameters
 
@@ -692,7 +692,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:261]
 setObjectQueryStatus(isQuerying): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:269](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L269)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:269](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L269)
 
 #### Parameters
 
@@ -712,7 +712,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:269]
 setPointSelection(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:248](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L248)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:248](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L248)
 
 #### Returns
 
@@ -726,7 +726,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:248]
 setRadiusUnits(units): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L252)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L252)
 
 #### Parameters
 
@@ -746,7 +746,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:252]
 setSearchRadius(radius): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:223](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L223)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:223](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L223)
 
 #### Parameters
 
@@ -766,7 +766,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:223]
 setVizierKeyWords(keyWords): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:184](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L184)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:184](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L184)
 
 #### Parameters
 
@@ -786,7 +786,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:184]
 setVizierQueryResult(resources): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:188](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L188)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:188](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L188)
 
 #### Parameters
 
@@ -806,7 +806,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:188]
 toggleVizierSelectedTable(table): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:198](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L198)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:198](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L198)
 
 #### Parameters
 
@@ -826,7 +826,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:198]
 toWorkspaceConfig(): WorkspaceOnlineCatalogQuery;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L62)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L62)
 
 Returns the fields of the dialog, and the list of VizieR tables, that a workspace saves.
 
@@ -842,7 +842,7 @@ Returns the fields of the dialog, and the list of VizieR tables, that a workspac
 updateCenterPixelCoord(center): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L231)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L231)
 
 #### Parameters
 
@@ -862,7 +862,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:231]
 updateVizierSelectedTable(table): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:192](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L192)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts:192](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/CatalogOnlineQuery/CatalogOnlineQueryConfigStore.ts#L192)
 
 #### Parameters
 

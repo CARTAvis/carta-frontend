@@ -2,7 +2,7 @@
 
 # Class: CatalogOverlayComponent
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L22)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L22)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:22](https
 new CatalogOverlayComponent(props): CatalogOverlayComponent;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:131](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L131)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:131](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L131)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:131](http
 get catalogDataInfo(): object;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:101](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L101)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:101](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L101)
 
 ##### Returns
 
@@ -72,7 +72,7 @@ numVisibleRows: number;
 get catalogFileId(): number | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L51)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L51)
 
 ##### Returns
 
@@ -90,7 +90,7 @@ get displayStore():
   | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L60)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L60)
 
 ##### Returns
 
@@ -107,7 +107,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:60](https
 get isImageOverlaySelectionDirty(): boolean;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:447](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L447)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:447](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L447)
 
 ##### Returns
 
@@ -123,7 +123,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:447](http
 get isPlotButtonEnabled(): boolean;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:120](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L120)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:120](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L120)
 
 ##### Returns
 
@@ -142,7 +142,7 @@ get profileStore():
   | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L65)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L65)
 
 ##### Returns
 
@@ -162,7 +162,7 @@ get widgetStore():
   | undefined;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:56](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L56)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:56](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L56)
 
 A plain lookup: the store is created when the component is, not when it is read.
 
@@ -181,7 +181,7 @@ A plain lookup: the store is created when the component is, not when it is read.
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L36)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L36)
 
 ##### Returns
 
@@ -195,7 +195,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:36](https
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:181](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L181)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:181](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L181)
 
 #### Returns
 
@@ -209,7 +209,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:181](http
 handleCatalogFileChange(fileId): void;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:70](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L70)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:70](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L70)
 
 #### Parameters
 
@@ -229,7 +229,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:70](https
 handleFileCloseClick(): void;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L74)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L74)
 
 #### Returns
 
@@ -243,7 +243,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:74](https
 onControlHeaderTableRef(ref): void;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:190](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L190)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:190](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L190)
 
 #### Parameters
 
@@ -263,7 +263,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:190](http
 render(): any;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:557](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L557)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:557](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L557)
 
 #### Returns
 
@@ -277,7 +277,7 @@ Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:557](http
 scrollToRegion(ref, region): void;
 ```
 
-Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:83](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L83)
+Defined in: [src/components/CatalogOverlay/CatalogOverlayComponent.tsx:83](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/CatalogOverlay/CatalogOverlayComponent.tsx#L83)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Interface: ImageGenerationJobState
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:106](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L106)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:106](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L106)
 
 What a script reads about a job.
 
@@ -14,7 +14,7 @@ What a script reads about a job.
 error?: string;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:120](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L120)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:120](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L120)
 
 Why the job failed.
 
@@ -26,7 +26,7 @@ Why the job failed.
 fileId: number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L110)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L110)
 
 The file ID of the image that the images are made from.
 
@@ -38,7 +38,7 @@ The file ID of the image that the images are made from.
 id: number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L107)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L107)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:107](https://
 images: object[];
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L118)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L118)
 
 The images that the job made. For a moment image, `moment` is the moment that it shows.
 
@@ -72,7 +72,7 @@ moment?: any;
 isImageBusy: boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L125)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L125)
 
 Whether the image is still busy with the job. After a cancel it stays true until the backend
 has stopped. Another job of the same kind can start on the image only when it is false.
@@ -85,7 +85,7 @@ has stopped. Another job of the same kind can start on the image only when it is
 kind: ImageGenerationJobKind;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L108)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L108)
 
 ***
 
@@ -95,7 +95,7 @@ Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:108](https://
 progress: number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L116)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L116)
 
 The progress of the job, from 0 to 1. It is 0 while the job waits for the region data, and
 after the job fails or is cancelled.
@@ -110,7 +110,7 @@ request:
   | PvJobRequest;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L130)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L130)
 
 The settings that the job used, after the defaults are filled in. They are the same while
 the job runs and after it ends.
@@ -123,4 +123,4 @@ the job runs and after it ends.
 status: ImageGenerationJobStatus;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:111](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L111)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:111](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L111)

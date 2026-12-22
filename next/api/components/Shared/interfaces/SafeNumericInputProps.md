@@ -2,7 +2,7 @@
 
 # Interface: SafeNumericInputProps
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:7](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L7)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:7](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L7)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:7](http
 intOnly?: boolean;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L8)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L8)
 
 ## Methods
 
@@ -26,7 +26,7 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:8](http
 onBlur?(ev): void;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L9)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L9)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:9](http
 onKeyDown?(ev): void;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L10)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L10)
 
 #### Parameters
 

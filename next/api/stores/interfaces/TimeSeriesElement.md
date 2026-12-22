@@ -2,7 +2,7 @@
 
 # Interface: TimeSeriesElement
 
-Defined in: [src/stores/TimeSeriesStore/TimeSeriesStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/TimeSeriesStore/TimeSeriesStore.ts#L9)
+Defined in: [src/stores/TimeSeriesStore/TimeSeriesStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/TimeSeriesStore/TimeSeriesStore.ts#L9)
 
 An element of the virtual time-series axis.
 
@@ -14,7 +14,7 @@ An element of the virtual time-series axis.
 frame: FrameStore;
 ```
 
-Defined in: [src/stores/TimeSeriesStore/TimeSeriesStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/TimeSeriesStore/TimeSeriesStore.ts#L11)
+Defined in: [src/stores/TimeSeriesStore/TimeSeriesStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/TimeSeriesStore/TimeSeriesStore.ts#L11)
 
 The image the element belongs to.
 
@@ -26,7 +26,7 @@ The image the element belongs to.
 isoUtc: string;
 ```
 
-Defined in: [src/stores/TimeSeriesStore/TimeSeriesStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/TimeSeriesStore/TimeSeriesStore.ts#L15)
+Defined in: [src/stores/TimeSeriesStore/TimeSeriesStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/TimeSeriesStore/TimeSeriesStore.ts#L15)
 
 The observation time as an ISO-8601 string in UTC.
 
@@ -38,6 +38,6 @@ The observation time as an ISO-8601 string in UTC.
 mjdUtc: number;
 ```
 
-Defined in: [src/stores/TimeSeriesStore/TimeSeriesStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/TimeSeriesStore/TimeSeriesStore.ts#L13)
+Defined in: [src/stores/TimeSeriesStore/TimeSeriesStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/TimeSeriesStore/TimeSeriesStore.ts#L13)
 
 The observation time as MJD in UTC.

@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSpectralLineQueryWidgetConfig
 
-Defined in: [src/models/Workspace.ts:868](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L868)
+Defined in: [src/models/Workspace.ts:868](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L868)
 
 The query settings of a spectral line query widget. A restore does not query again, so the
 table of lines is empty. The user queries again to see the lines.
@@ -15,7 +15,7 @@ table of lines is empty. The user queries again to see the lines.
 headerTableColumnWidths?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:882](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L882)
+Defined in: [src/models/Workspace.ts:882](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L882)
 
 The widths of the columns of the table that lists the columns of the result: name, display and description.
 
@@ -27,7 +27,7 @@ The widths of the columns of the table that lists the columns of the result: nam
 intensityLimit: number;
 ```
 
-Defined in: [src/models/Workspace.ts:876](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L876)
+Defined in: [src/models/Workspace.ts:876](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L876)
 
 ***
 
@@ -37,7 +37,7 @@ Defined in: [src/models/Workspace.ts:876](https://github.com/CARTAvis/carta-fron
 intensityLimitEnabled: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:875](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L875)
+Defined in: [src/models/Workspace.ts:875](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L875)
 
 ***
 
@@ -47,7 +47,7 @@ Defined in: [src/models/Workspace.ts:875](https://github.com/CARTAvis/carta-fron
 range: [number, number];
 ```
 
-Defined in: [src/models/Workspace.ts:871](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L871)
+Defined in: [src/models/Workspace.ts:871](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L871)
 
 The range, from and to, in `unit`.
 
@@ -59,7 +59,7 @@ The range, from and to, in `unit`.
 rangeByCenter: [number, number];
 ```
 
-Defined in: [src/models/Workspace.ts:873](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L873)
+Defined in: [src/models/Workspace.ts:873](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L873)
 
 The center and the width on each side of it, in `unit`.
 
@@ -71,7 +71,7 @@ The center and the width on each side of it, in `unit`.
 rangeType: SpectralLineQueryRangeType;
 ```
 
-Defined in: [src/models/Workspace.ts:869](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L869)
+Defined in: [src/models/Workspace.ts:869](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L869)
 
 ***
 
@@ -81,7 +81,7 @@ Defined in: [src/models/Workspace.ts:869](https://github.com/CARTAvis/carta-fron
 redshift: number;
 ```
 
-Defined in: [src/models/Workspace.ts:878](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L878)
+Defined in: [src/models/Workspace.ts:878](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L878)
 
 ***
 
@@ -91,7 +91,7 @@ Defined in: [src/models/Workspace.ts:878](https://github.com/CARTAvis/carta-fron
 redshiftType: RedshiftType;
 ```
 
-Defined in: [src/models/Workspace.ts:877](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L877)
+Defined in: [src/models/Workspace.ts:877](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L877)
 
 ***
 
@@ -101,7 +101,7 @@ Defined in: [src/models/Workspace.ts:877](https://github.com/CARTAvis/carta-fron
 result?: WorkspaceSpectralLineQueryResult;
 ```
 
-Defined in: [src/models/Workspace.ts:886](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L886)
+Defined in: [src/models/Workspace.ts:886](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L886)
 
 The result table. Left out when the widget showed no result. A restore runs the query again.
 
@@ -113,7 +113,7 @@ The result table. Left out when the widget showed no result. A restore runs the 
 resultTableHeight?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:884](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L884)
+Defined in: [src/models/Workspace.ts:884](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L884)
 
 The height of the result table, in percent of the area below the query settings. Left out while the separator is where it starts.
 
@@ -125,7 +125,7 @@ The height of the result table, in percent of the area below the query settings.
 spectralProfilerId?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:880](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L880)
+Defined in: [src/models/Workspace.ts:880](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L880)
 
 The spectral profiler that the lines are plotted on, by its widget ID.
 
@@ -137,4 +137,4 @@ The spectral profiler that the lines are plotted on, by its widget ID.
 unit: SpectralLineQueryUnit;
 ```
 
-Defined in: [src/models/Workspace.ts:874](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L874)
+Defined in: [src/models/Workspace.ts:874](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L874)

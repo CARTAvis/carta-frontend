@@ -2,7 +2,7 @@
 
 # Class: StreamingRowSource
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L14)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L14)
 
 The rows of a catalog read from a file, which stay with the backend and stream in a chunk at a
 time. Filtering and sorting are the backend's, so changing either drops the rows held and asks
@@ -25,7 +25,7 @@ new StreamingRowSource(
 ): StreamingRowSource;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:43](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L43)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:43](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L43)
 
 #### Parameters
 
@@ -57,7 +57,7 @@ Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:43](https://gith
 activeQuery: CatalogActiveQuery = NO_ACTIVE_QUERY;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:39](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L39)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:39](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L39)
 
 #### Implementation of
 
@@ -71,7 +71,7 @@ Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:39](https://gith
 dataGeneration: number = 0;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:27](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L27)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:27](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L27)
 
 Changes when the rows held are cleared for a new query, so ranges cached from them are not extended into it.
 
@@ -87,7 +87,7 @@ Changes when the rows held are cleared for a new query, so ranges cached from th
 filteredRowCount: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:32](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L32)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:32](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L32)
 
 How many rows pass the Active Query, once the backend has said.
 
@@ -103,7 +103,7 @@ How many rows pass the Active Query, once the backend has said.
 isFetchingColumns: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:38](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L38)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:38](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L38)
 
 Whether the rows on their way only add columns to the rows the table already shows.
 
@@ -119,7 +119,7 @@ Whether the rows on their way only add columns to the rows the table already sho
 isLoading: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:36](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L36)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L36)
 
 Whether rows for the table are on their way.
 
@@ -135,7 +135,7 @@ Whether rows for the table are on their way.
 isStreaming: boolean = false;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:37](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L37)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:37](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L37)
 
 Whether rows for an overlay, a plot or a restore are on their way.
 
@@ -151,7 +151,7 @@ Whether rows for an overlay, a plot or a restore are on their way.
 loadedRowCount: number;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:30](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L30)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:30](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L30)
 
 How many rows of the Active Query's result have been loaded, which the next chunk starts from.
 
@@ -163,7 +163,7 @@ How many rows of the Active Query's result have been loaded, which the next chun
 mode: CatalogUpdateMode = CatalogUpdateMode.TableUpdate;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:35](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L35)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:35](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L35)
 
 What rows were last asked for, which a new chunk and a selection's pan and zoom follow.
 
@@ -179,7 +179,7 @@ What rows were last asked for, which a new chunk and a selection's pan and zoom 
 progress: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L33)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L33)
 
 How far the rows on their way have got, from 0 to 1, once any have arrived.
 
@@ -195,7 +195,7 @@ How far the rows on their way have got, from 0 to 1, once any have arrived.
 rowLimit: number;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:34](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L34)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L34)
 
 The most rows the table is to show.
 
@@ -211,7 +211,7 @@ The most rows the table is to show.
 visibleRowCount: number;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L28)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L28)
 
 How many rows the table shows.
 
@@ -227,7 +227,7 @@ How many rows the table shows.
 readonly static INIT_TABLE_ROWS: 50 = 50;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L16)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:16](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L16)
 
 How many rows a catalog shows before any are asked for. A reset asks for this many again.
 
@@ -241,7 +241,7 @@ How many rows a catalog shows before any are asked for. A reset asks for this ma
 get canLoadMore(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:69](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L69)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:69](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L69)
 
 Whether more rows that pass the Active Query can be loaded, up to the row limit.
 
@@ -265,7 +265,7 @@ Whether more rows that pass the Active Query can be loaded, up to the row limit.
 get data(): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:56](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L56)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:56](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L56)
 
 The rows held that pass the Active Query, by column index. The table shows the first `visibleRowCount` of them.
 
@@ -289,7 +289,7 @@ The rows held that pass the Active Query, by column index. The table shows the f
 get isLoadingForOverlay(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:86](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L86)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:86](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L86)
 
 Whether the rows on their way are to be drawn over an image.
 
@@ -313,7 +313,7 @@ Whether the rows on their way are to be drawn over an image.
 get matchingRowCount(): number;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:65](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L65)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:65](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L65)
 
 How many rows there are to look among: those known to pass the Active Query, or every row until that is known.
 
@@ -337,7 +337,7 @@ How many rows there are to look among: those known to pass the Active Query, or 
 get originalData(): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:61](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L61)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:61](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L61)
 
 Every row held, before any filter is applied here.
 
@@ -361,7 +361,7 @@ Every row held, before any filter is applied here.
 get tableOrder(): number[] | undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:74](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L74)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:74](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L74)
 
 The order the table shows rows in, as indices into [data](https://cartavis.org/carta-frontend/next/api/stores/interfaces/CatalogRowSource.md#data), when the rows are sorted
 here. Undefined when they arrive in the order they are shown.
@@ -385,7 +385,7 @@ here. Undefined when they arrive in the order they are shown.
 abandon(): void;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:214](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L214)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:214](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L214)
 
 Stop waiting for rows that are not coming.
 
@@ -405,7 +405,7 @@ Stop waiting for rows that are not coming.
 accept(response): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:180](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L180)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:180](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L180)
 
 Take in one response to the latest request.
 
@@ -435,7 +435,7 @@ applyFilters(
 ): CatalogFilterRequest;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:103](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L103)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:103](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L103)
 
 Drop the rows held and ask for the first rows that pass these filters.
 
@@ -473,7 +473,7 @@ fetchColumns(
 ): CatalogFilterRequest;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:110](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L110)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:110](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L110)
 
 Ask again for every row the table shows, with these columns, keeping the rows shown.
 
@@ -507,7 +507,7 @@ Ask again for every row the table shows, with these columns, keeping the rows sh
 getOriginIndices(dataRows): number[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:82](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L82)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:82](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L82)
 
 The table rows that show these rows of [data](https://cartavis.org/carta-frontend/next/api/stores/interfaces/CatalogRowSource.md#data).
 
@@ -533,7 +533,7 @@ The table rows that show these rows of [data](https://cartavis.org/carta-fronten
 getSortedIndices(tableRows): number[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:78](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L78)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:78](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L78)
 
 The rows of [data](https://cartavis.org/carta-frontend/next/api/stores/interfaces/CatalogRowSource.md#data) that these table rows show.
 
@@ -559,7 +559,7 @@ The rows of [data](https://cartavis.org/carta-frontend/next/api/stores/interface
 loadForOverlay(shouldStartFromFirstRow?): any;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:141](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L141)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:141](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L141)
 
 Ask for every row up to the row limit, to draw over an image: those not held yet, or, from
 the first row, every one when the rows held lack a column the overlay maps.
@@ -586,7 +586,7 @@ the first row, every one when the rows held lack a column the overlay maps.
 loadForPlot(): any;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:132](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L132)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:132](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L132)
 
 Ask for every row up to the row limit, for a plot.
 
@@ -606,7 +606,7 @@ Ask for every row up to the row limit, for a plot.
 loadMore(columnIndices): any;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:122](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L122)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:122](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L122)
 
 Ask for the next chunk of the table, unless a chunk is on its way or other rows were last asked for.
 
@@ -632,7 +632,7 @@ Ask for the next chunk of the table, unless a chunk is on its way or other rows 
 reset(columnIndices): CatalogFilterRequest;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:167](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L167)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:167](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L167)
 
 Drop the Active Query and the row limit, and ask for the first rows.
 
@@ -658,7 +658,7 @@ Drop the Active Query and the row limit, and ask for the first rows.
 restore(__namedParameters): CatalogFilterRequest;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:158](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L158)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:158](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L158)
 
 Drop the rows held and ask again, with the Active Query, for the rows a saved catalog had. An
 online catalog holds every row, so only a streaming source is restored this way.
@@ -686,7 +686,7 @@ setActiveQuery(
 ): void;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:98](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L98)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:98](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L98)
 
 Take a saved table's filters, sort and columns as the Active Query, asking for nothing.
 
@@ -724,7 +724,7 @@ Take a saved table's filters, sort and columns as the Active Query, asking for n
 setColumns(columnIndices): void;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:94](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L94)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:94](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L94)
 
 Set the columns later requests ask for, until one is given its own.
 
@@ -750,7 +750,7 @@ Set the columns later requests ask for, until one is given its own.
 setRowLimit(rowLimit): void;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:90](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L90)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:90](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L90)
 
 #### Parameters
 
@@ -774,7 +774,7 @@ Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:90](https://gith
 sortBy(columnName, sortingType): CatalogFilterRequest;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:116](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/StreamingRowSource.ts#L116)
+Defined in: [src/stores/Catalog/RowSource/StreamingRowSource.ts:116](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/StreamingRowSource.ts#L116)
 
 Drop the rows held and ask for the first rows in this order.
 

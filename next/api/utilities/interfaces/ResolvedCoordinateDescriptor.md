@@ -2,7 +2,7 @@
 
 # Interface: ResolvedCoordinateDescriptor
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:32](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/coordinateFormat.ts#L32)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:32](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/catalog/coordinateFormat.ts#L32)
 
 A descriptor whose scaling is fully decided, so parsing needs no further context.
 
@@ -18,7 +18,7 @@ A descriptor whose scaling is fully decided, so parsing needs no further context
 fieldUnit: "degree" | "radian" | "hour";
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/coordinateFormat.ts#L33)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/catalog/coordinateFormat.ts#L33)
 
 #### Overrides
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:33](https://github.com/CA
 kind: CoordinateFormatKind;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:26](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/coordinateFormat.ts#L26)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:26](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/catalog/coordinateFormat.ts#L26)
 
 #### Inherited from
 
@@ -46,7 +46,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:26](https://github.com/CA
 source: "units" | "sniffed";
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/utilities/catalog/coordinateFormat.ts#L28)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/utilities/catalog/coordinateFormat.ts#L28)
 
 #### Inherited from
 

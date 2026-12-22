@@ -2,7 +2,7 @@
 
 # Class: HistogramSettingsPanelComponent
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L18)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L18)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 new HistogramSettingsPanelComponent(props): HistogramSettingsPanelComponent;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L47)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L47)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ get widgetStore():
   | undefined;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L40)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L40)
 
 ##### Returns
 
@@ -61,7 +61,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L24)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L24)
 
 ##### Returns
 
@@ -75,7 +75,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:81](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L81)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:81](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L81)
 
 #### Returns
 
@@ -89,7 +89,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 handleMeanRmsChanged(changeEvent): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:94](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L94)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:94](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L94)
 
 #### Parameters
 
@@ -109,7 +109,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 handleSelectedTabChanged(newTabId): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:90](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L90)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:90](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L90)
 
 #### Parameters
 
@@ -129,7 +129,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 handleXMaxChange(ev): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:121](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L121)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:121](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L121)
 
 #### Parameters
 
@@ -149,7 +149,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 handleXMinChange(ev): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:98](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L98)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:98](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L98)
 
 #### Parameters
 
@@ -169,7 +169,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 handleYMaxChange(ev): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:159](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L159)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:159](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L159)
 
 #### Parameters
 
@@ -189,7 +189,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 handleYMinChange(ev): void;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:140](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L140)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:140](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L140)
 
 #### Parameters
 
@@ -209,7 +209,7 @@ Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramS
 render(): any;
 ```
 
-Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:178](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L178)
+Defined in: [src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:178](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx#L178)
 
 #### Returns
 

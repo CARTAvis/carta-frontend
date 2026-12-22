@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceHypercubeImageSource
 
-Defined in: [src/models/Workspace.ts:333](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L333)
+Defined in: [src/models/Workspace.ts:333](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L333)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:333](https://github.com/CARTAvis/carta-fron
 directory?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:335](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L335)
+Defined in: [src/models/Workspace.ts:335](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L335)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Workspace.ts:335](https://github.com/CARTAvis/carta-fron
 hdu?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:336](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L336)
+Defined in: [src/models/Workspace.ts:336](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L336)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/Workspace.ts:336](https://github.com/CARTAvis/carta-fron
 stokesFiles: WorkspaceStokesFile[];
 ```
 
-Defined in: [src/models/Workspace.ts:337](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L337)
+Defined in: [src/models/Workspace.ts:337](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L337)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/models/Workspace.ts:337](https://github.com/CARTAvis/carta-fron
 type: "hypercube";
 ```
 
-Defined in: [src/models/Workspace.ts:334](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/models/Workspace.ts#L334)
+Defined in: [src/models/Workspace.ts:334](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/models/Workspace.ts#L334)

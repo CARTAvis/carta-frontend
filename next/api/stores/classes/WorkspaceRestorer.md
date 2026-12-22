@@ -2,7 +2,7 @@
 
 # Class: WorkspaceRestorer
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:210](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L210)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:210](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L210)
 
 Brings a workspace back into the running session, one named stage at a time.
 
@@ -33,7 +33,7 @@ new WorkspaceRestorer(
 ): WorkspaceRestorer;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:369](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L369)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:369](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L369)
 
 #### Parameters
 
@@ -67,7 +67,7 @@ Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:369](https://github.com/C
 readonly repointed: WorkspaceRepointedSources;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:346](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L346)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:346](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L346)
 
 The files that the user chose, for the images and catalogs that opened from them.
 
@@ -79,7 +79,7 @@ The files that the user chose, for the images and catalogs that opened from them
 readonly static SLOW_WIDGET_RESULTS_MS: 30000 = 30000;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:3265](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L3265)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:3265](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L3265)
 
 The time after which the step of the widget results says that the wait is long, in milliseconds.
 
@@ -91,7 +91,7 @@ The time after which the step of the widget results says that the wait is long, 
 fileIdOf(workspaceImageId): number | undefined;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:3398](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L3398)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:3398](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L3398)
 
 Returns the file ID that a workspace image has in this session, or nothing when the image was not restored.
 
@@ -117,7 +117,7 @@ Returns the file ID that a workspace image has in this session, or nothing when 
 isActivePvPreviewPending(): boolean;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:894](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L894)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:894](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L894)
 
 Returns whether the image in front was a PV preview that the restore makes again later. A
 widget that follows the image in front then applies its saved view once the preview is in front.
@@ -138,7 +138,7 @@ widget that follows the image in front then applies its saved view once the prev
 regionIdOf(workspaceImageId, savedRegionId): number | undefined;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:2528](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L2528)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:2528](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L2528)
 
 Returns the ID in this session of a region from the workspace, or nothing when the region was
 not restored.
@@ -177,7 +177,7 @@ the ID that the region was saved with.
 restore(): Generator<Promise<unknown>, WorkspaceIssue[], any>;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:435](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L435)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:435](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L435)
 
 Restore the workspace, replacing whatever the session currently holds.
 
@@ -195,7 +195,7 @@ one entry per item that could not be brought back as saved.
 wasActiveImageRestored(): boolean;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:3393](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L3393)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:3393](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L3393)
 
 Returns whether the image that was in front when the workspace was saved was restored. A widget that follows the active image showed this image.
 
@@ -215,7 +215,7 @@ Returns whether the image that was in front when the workspace was saved was res
 wasCursorRestoredOn(fileId): boolean;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:3389](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L3389)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:3389](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L3389)
 
 Returns whether the restore put the cursor back where it was saved on the image with this file ID.
 
@@ -241,7 +241,7 @@ Returns whether the restore put the cursor back where it was saved on the image 
 static applyRepointedSources(workspace, repointed): object;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:255](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L255)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:255](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L255)
 
 Does what [withRepointedSources](#withrepointedsources) does, and also returns the changes that it skipped,
 because the stored workspace no longer has the value that they start from.
@@ -280,7 +280,7 @@ workspace: Workspace | undefined;
 static claimGeneration(): number;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:228](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L228)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:228](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L228)
 
 Take the session over from whatever load is already running.
 
@@ -303,7 +303,7 @@ which load this is, to be passed to the restorer and checked against afterwards.
 static clearSession(): void;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:1089](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L1089)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:1089](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L1089)
 
 Stage 1: put the session back to an empty state for the workspace to be restored into.
 Cancelling a load does the same, to close what the load has opened so far.
@@ -320,7 +320,7 @@ Cancelling a load does the same, to close what the load has opened so far.
 static isCurrentGeneration(generation): boolean;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:234](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L234)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:234](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L234)
 
 Whether a load is still the one the session is following.
 
@@ -344,7 +344,7 @@ static savedPlaneOf(request):
   | null;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:2084](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L2084)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:2084](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L2084)
 
 Returns the plane that a saved request records, for the images that a restore makes again to
 record in turn. Returns null when the request has none or its plane is not valid, so that the
@@ -371,7 +371,7 @@ images do not record the plane that the source shows during the restore.
 static withRepointedSources(workspace, repointed): Workspace | undefined;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:247](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Workspace/WorkspaceRestorer.ts#L247)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:247](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Workspace/WorkspaceRestorer.ts#L247)
 
 Returns a copy of a stored workspace, with the sources of the images and catalogs that the
 user chose new files for, and the mirrors that the user chose. Everything else is kept as

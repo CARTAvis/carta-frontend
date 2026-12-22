@@ -2,7 +2,7 @@
 
 # Class: ContourConfigStore
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L10)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L10)
 
 A store whose state can be saved as a config and applied again.
 
@@ -24,7 +24,7 @@ validates the config.
 new ContourConfigStore(preferenceStore): ContourConfigStore;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L28)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L28)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:28](https://git
 color: RgbaColor;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L16)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L16)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:16](https://git
 colormap: string;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L19)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L19)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:19](https://git
 colormapBias: number = 0.0;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L21)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L21)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:21](https://git
 colormapContrast: number = 1.0;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L20)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L20)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:20](https://git
 dashMode: ContourDashMode = ContourDashMode.NegativeOnly;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L22)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L22)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:22](https://git
 isColormapEnabled: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L17)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L17)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:17](https://git
 isColormapInverted: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L18)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L18)
 
 ***
 
@@ -114,7 +114,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:18](https://git
 isEnabled: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L11)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L11)
 
 ***
 
@@ -124,7 +124,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:11](https://git
 isVisible: boolean = true;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L24)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L24)
 
 ***
 
@@ -134,7 +134,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:24](https://git
 levels: number[] = [];
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L12)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L12)
 
 ***
 
@@ -144,7 +144,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:12](https://git
 smoothingFactor: number;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L14)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L14)
 
 ***
 
@@ -154,7 +154,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:14](https://git
 smoothingMode: SmoothingMode;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L13)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L13)
 
 ***
 
@@ -164,7 +164,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:13](https://git
 thickness: number;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L23)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L23)
 
 ## Methods
 
@@ -174,7 +174,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:23](https://git
 applyConfig(config): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:101](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L101)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:101](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L101)
 
 Applies the settings that a workspace saved. A setting that is left out or not valid keeps its
 value. The contours of an image that opens start from the preferences. The colormap inversion
@@ -203,7 +203,7 @@ colormap, so the colormap is not inverted.
 setColor(color): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L52)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L52)
 
 #### Parameters
 
@@ -223,7 +223,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:52](https://git
 setColormap(colormap): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L67)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L67)
 
 #### Parameters
 
@@ -243,7 +243,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:67](https://git
 setColormapBias(val): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L79)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L79)
 
 #### Parameters
 
@@ -263,7 +263,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:79](https://git
 setColormapContrast(val): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L83)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L83)
 
 #### Parameters
 
@@ -283,7 +283,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:83](https://git
 setColormapEnabled(isColormapEnabled): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L71)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L71)
 
 #### Parameters
 
@@ -303,7 +303,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:71](https://git
 setColormapInverted(isColormapInverted): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L75)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L75)
 
 #### Parameters
 
@@ -327,7 +327,7 @@ setContourConfiguration(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L45)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L45)
 
 #### Parameters
 
@@ -355,7 +355,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:45](https://git
 setDashMode(mode): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L59)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L59)
 
 #### Parameters
 
@@ -375,7 +375,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:59](https://git
 setEnabled(isEnabled): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L41)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L41)
 
 #### Parameters
 
@@ -395,7 +395,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:41](https://git
 setThickness(val): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L63)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L63)
 
 #### Parameters
 
@@ -415,7 +415,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:63](https://git
 setVisible(isVisible): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L87)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L87)
 
 #### Parameters
 
@@ -437,7 +437,7 @@ toConfig():
   | undefined;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L139)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L139)
 
 #### Returns
 
@@ -456,7 +456,7 @@ Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:139](https://gi
 toggleVisibility(): void;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L91)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L91)
 
 #### Returns
 
@@ -472,7 +472,7 @@ toUnappliedConfig():
   | undefined;
 ```
 
-Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:148](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Frame/ContourStore/ContourConfigStore.ts#L148)
+Defined in: [src/stores/Frame/ContourStore/ContourConfigStore.ts:148](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Frame/ContourStore/ContourConfigStore.ts#L148)
 
 Returns the settings when the contours are off. Otherwise returns undefined. The settings are
 returned even when they are the ones that a new image starts with, because another user's

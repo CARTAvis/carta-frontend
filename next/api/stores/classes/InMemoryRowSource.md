@@ -2,7 +2,7 @@
 
 # Class: InMemoryRowSource
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:21](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L21)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:21](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L21)
 
 The rows of a catalog from an online query, all held here since the query returned them.
 Filtering and sorting happen here too, so nothing is asked of the backend.
@@ -23,7 +23,7 @@ new InMemoryRowSource(
 ): InMemoryRowSource;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:40](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L40)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:40](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L40)
 
 #### Parameters
 
@@ -51,7 +51,7 @@ Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:40](https://githu
 activeQuery: CatalogActiveQuery = NO_ACTIVE_QUERY;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:29](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L29)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:29](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L29)
 
 #### Implementation of
 
@@ -65,7 +65,7 @@ Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:29](https://githu
 readonly canLoadMore: false = false;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:38](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L38)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:38](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L38)
 
 Whether more rows that pass the Active Query can be loaded, up to the row limit.
 
@@ -81,7 +81,7 @@ Whether more rows that pass the Active Query can be loaded, up to the row limit.
 readonly dataGeneration: 0 = 0;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:32](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L32)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:32](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L32)
 
 Every row is held from the start and never cleared.
 
@@ -97,7 +97,7 @@ Every row is held from the start and never cleared.
 readonly filteredRowCount: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:33](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L33)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:33](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L33)
 
 How many rows pass the Active Query, once the backend has said.
 
@@ -113,7 +113,7 @@ How many rows pass the Active Query, once the backend has said.
 filterIndexMap: number[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:25](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L25)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:25](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L25)
 
 The rows that pass the Active Query's filters, as indices into every row held.
 
@@ -125,7 +125,7 @@ The rows that pass the Active Query's filters, as indices into every row held.
 readonly isFetchingColumns: false = false;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:37](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L37)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:37](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L37)
 
 Whether the rows on their way only add columns to the rows the table already shows.
 
@@ -141,7 +141,7 @@ Whether the rows on their way only add columns to the rows the table already sho
 readonly isLoading: false = false;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:35](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L35)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:35](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L35)
 
 Whether rows for the table are on their way.
 
@@ -157,7 +157,7 @@ Whether rows for the table are on their way.
 readonly isStreaming: false = false;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:36](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L36)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:36](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L36)
 
 Whether rows for an overlay, a plot or a restore are on their way.
 
@@ -173,7 +173,7 @@ Whether rows for an overlay, a plot or a restore are on their way.
 mode: CatalogUpdateMode = CatalogUpdateMode.TableUpdate;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:28](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L28)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:28](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L28)
 
 What rows were last asked for, which a new chunk and a selection's pan and zoom follow.
 
@@ -189,7 +189,7 @@ What rows were last asked for, which a new chunk and a selection's pan and zoom 
 readonly progress: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:34](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L34)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:34](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L34)
 
 How far the rows on their way have got, from 0 to 1, once any have arrived.
 
@@ -205,7 +205,7 @@ How far the rows on their way have got, from 0 to 1, once any have arrived.
 sortedIndexMap: number[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:27](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L27)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:27](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L27)
 
 The order the table shows the rows that pass in, as indices into them.
 
@@ -217,7 +217,7 @@ The order the table shows the rows that pass in, as indices into them.
 visibleRowCount: number;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:23](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L23)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:23](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L23)
 
 How many rows the table shows.
 
@@ -235,7 +235,7 @@ How many rows the table shows.
 get data(): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:53](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L53)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:53](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L53)
 
 The rows that pass the Active Query's filters.
 
@@ -259,7 +259,7 @@ The rows held that pass the Active Query, by column index. The table shows the f
 get isLoadingForOverlay(): boolean;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:77](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L77)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:77](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L77)
 
 Whether the rows on their way are to be drawn over an image.
 
@@ -283,7 +283,7 @@ Whether the rows on their way are to be drawn over an image.
 get matchingRowCount(): number;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:73](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L73)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:73](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L73)
 
 How many rows there are to look among: those known to pass the Active Query, or every row until that is known.
 
@@ -307,7 +307,7 @@ How many rows there are to look among: those known to pass the Active Query, or 
 get originalData(): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:64](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L64)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:64](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L64)
 
 Every row held, before any filter is applied here.
 
@@ -331,7 +331,7 @@ Every row held, before any filter is applied here.
 get rowLimit(): number;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:69](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L69)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:69](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L69)
 
 Every row is held, so the table can show as many as it is told to.
 
@@ -355,7 +355,7 @@ The most rows the table is to show.
 get tableOrder(): number[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:81](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L81)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:81](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L81)
 
 The order the table shows rows in, as indices into [data](https://cartavis.org/carta-frontend/next/api/stores/interfaces/CatalogRowSource.md#data), when the rows are sorted
 here. Undefined when they arrive in the order they are shown.
@@ -379,7 +379,7 @@ here. Undefined when they arrive in the order they are shown.
 abandon(): void;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:168](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L168)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:168](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L168)
 
 Stop waiting for rows that are not coming.
 
@@ -399,7 +399,7 @@ Stop waiting for rows that are not coming.
 accept(): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:164](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L164)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:164](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L164)
 
 Take in one response to the latest request.
 
@@ -419,7 +419,7 @@ Take in one response to the latest request.
 applyFilters(filters): undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:126](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L126)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:126](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L126)
 
 Drop the rows held and ask for the first rows that pass these filters.
 
@@ -445,7 +445,7 @@ Drop the rows held and ask for the first rows that pass these filters.
 fetchColumns(): undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:132](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L132)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:132](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L132)
 
 Ask again for every row the table shows, with these columns, keeping the rows shown.
 
@@ -465,7 +465,7 @@ Ask again for every row the table shows, with these columns, keeping the rows sh
 getOriginIndices(dataRows): number[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:92](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L92)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:92](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L92)
 
 The table rows that show these rows of [data](https://cartavis.org/carta-frontend/next/api/stores/interfaces/CatalogRowSource.md#data).
 
@@ -491,7 +491,7 @@ The table rows that show these rows of [data](https://cartavis.org/carta-fronten
 getSortedIndices(tableRows): number[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:85](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L85)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:85](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L85)
 
 The rows of [data](https://cartavis.org/carta-frontend/next/api/stores/interfaces/CatalogRowSource.md#data) that these table rows show.
 
@@ -517,7 +517,7 @@ The rows of [data](https://cartavis.org/carta-frontend/next/api/stores/interface
 loadForOverlay(): undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:151](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L151)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:151](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L151)
 
 Ask for every row up to the row limit, to draw over an image: those not held yet, or, from
 the first row, every one when the rows held lack a column the overlay maps.
@@ -538,7 +538,7 @@ the first row, every one when the rows held lack a column the overlay maps.
 loadForPlot(): undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:147](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L147)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:147](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L147)
 
 Ask for every row up to the row limit, for a plot.
 
@@ -558,7 +558,7 @@ Ask for every row up to the row limit, for a plot.
 loadMore(): undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:143](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L143)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:143](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L143)
 
 Ask for the next chunk of the table, unless a chunk is on its way or other rows were last asked for.
 
@@ -578,7 +578,7 @@ Ask for the next chunk of the table, unless a chunk is on its way or other rows 
 reset(): undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:156](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L156)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:156](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L156)
 
 Drop the Active Query and the row limit, and ask for the first rows.
 
@@ -602,7 +602,7 @@ setActiveQuery(
 ): void;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:121](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L121)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:121](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L121)
 
 Take a saved table's filters, sort and columns as the Active Query, asking for nothing.
 
@@ -636,7 +636,7 @@ Take a saved table's filters, sort and columns as the Active Query, asking for n
 setColumns(): void;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:117](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L117)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:117](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L117)
 
 Set the columns later requests ask for, until one is given its own.
 
@@ -656,7 +656,7 @@ Set the columns later requests ask for, until one is given its own.
 setRowLimit(rowLimit): void;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:113](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L113)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:113](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L113)
 
 #### Parameters
 
@@ -680,7 +680,7 @@ Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:113](https://gith
 sortBy(columnName, sortingType): undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:137](https://github.com/CARTAvis/carta-frontend/blob/803d448c5388307ec15b1db0c0f61f7b3ba08661/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L137)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:137](https://github.com/CARTAvis/carta-frontend/blob/4b022bc5ea3aeff9c5c758f591f69407731e0c09/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L137)
 
 Drop the rows held and ask for the first rows in this order.
 
