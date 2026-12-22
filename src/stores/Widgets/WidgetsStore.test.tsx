@@ -806,3 +806,83 @@ describe("WidgetsStore layout copy of a workspace", () => {
         expect(layoutConfig.prepareLayout(layout, "workspace")).toEqual(layout);
     });
 });
+
+describe("WidgetsStore settings button of a widget that has its settings open", () => {
+    const parentId = "spectral-profiler-0";
+    const parentType = "spectral-profiler";
+    let zIndexManager: FloatingObjzIndexManager;
+    let widgetsStore: WidgetsStore;
+
+    beforeEach(() => {
+        zIndexManager = new FloatingObjzIndexManager();
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({zIndexManager, imageViewConfigStore: {visibleImages: []}} as any);
+        widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    const openSettingsBehindAnotherWidget = () => {
+        widgetsStore.createFloatingSettingsWidget("Z Profile", parentId, parentType);
+        const settings = widgetsStore.floatingWidgets[0];
+        widgetsStore.addFloatingWidget(new WidgetConfig("log-0", {id: "log", type: "log", minWidth: 1, minHeight: 1, defaultWidth: 1, defaultHeight: 1, isCloseable: true}));
+        expect(zIndexManager.findIndex(settings.id)).toBe(1);
+        return settings;
+    };
+
+    test("brings the floating settings to the front from the button of the widget", () => {
+        const settings = openSettingsBehindAnotherWidget();
+
+        widgetsStore.createFloatingSettingsWidget("Z Profile", parentId, parentType);
+
+        expect(widgetsStore.floatingWidgets.filter(w => w.parentId === parentId)).toEqual([settings]);
+        expect(zIndexManager.findIndex(settings.id)).toBe(2);
+        expect(zIndexManager.findIndex("log-0")).toBe(1);
+    });
+
+    test("brings the floating settings to the front from the cog of a docked widget", () => {
+        const settings = openSettingsBehindAnotherWidget();
+        const node = {getId: () => parentId, getComponent: () => parentType, getName: () => "Z Profile"};
+
+        widgetsStore.onCogPinedClick(node as any);
+
+        expect(widgetsStore.floatingWidgets.filter(w => w.parentId === parentId)).toEqual([settings]);
+        expect(zIndexManager.findIndex(settings.id)).toBe(2);
+        expect(zIndexManager.findIndex("log-0")).toBe(1);
+    });
+
+    test("keeps the saved tab selected when a workspace restores a background PV preview", () => {
+        const generatorId = "pv-generator-0";
+        const viewerId = generatorId + "-pv-preview-0";
+        widgetsStore.addFloatingSettingsWidget(viewerId, generatorId, "pv-preview");
+        const layoutModel = {
+            doAction: rs.fn(),
+            getNodeById: (id: string) => (id === viewerId ? {getType: () => "tab", isSelected: () => false} : undefined)
+        };
+        rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel} as any);
+
+        widgetsStore.openPvPreviewViewer(generatorId, {onResizePreviewWidget: rs.fn()} as never);
+
+        expect(layoutModel.doAction).not.toHaveBeenCalled();
+        expect(widgetsStore.floatingWidgets).toHaveLength(0);
+    });
+
+    test("selects the tab of docked settings, and leaves a selected tab as it is", () => {
+        const settingsId = `${parentId}-floating-settings-0`;
+        widgetsStore.addFloatingSettingsWidget(settingsId, parentId, "floating-settings");
+        let isSelected = false;
+        const layoutModel = {
+            doAction: rs.fn(),
+            getNodeById: rs.fn((id: string) => (id === settingsId ? {getType: () => "tab", isSelected: () => isSelected} : undefined))
+        };
+        rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel} as any);
+
+        widgetsStore.createFloatingSettingsWidget("Z Profile", parentId, parentType);
+        isSelected = true;
+        widgetsStore.createFloatingSettingsWidget("Z Profile", parentId, parentType);
+
+        expect(widgetsStore.floatingWidgets).toHaveLength(0);
+        expect(layoutModel.doAction.mock.calls).toEqual([[Actions.selectTab(settingsId)]]);
+    });
+});
