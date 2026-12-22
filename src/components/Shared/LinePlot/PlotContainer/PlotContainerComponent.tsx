@@ -107,10 +107,16 @@ const ISOLATED_SAMPLES: Plugin = {
         const segment = (data.datasets[index] as ChartDataset<"scatter">).segment;
         const segmentColor = typeof segment === "object" ? segment.borderColor : undefined;
         const points = line.points as PointElement[];
+        // Chart.js can leave points outside the X range at old pixel positions after a resize,
+        // so take the positions from the current scale instead of from the points.
+        const parsed = meta._parsed as {x: number}[];
+        const getPixelX = (i: number) => (parsed[i] ? meta.xScale!.getPixelForValue(parsed[i].x) : NaN);
         let isClipped = false;
         for (const i of isolatedSampleIndices(line)) {
             const point = points[i];
-            if (point.skip || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+            const x = getPixelX(i);
+            const y = point.y;
+            if (point.skip || !Number.isFinite(x) || !Number.isFinite(y)) {
                 continue;
             }
 
@@ -123,9 +129,8 @@ const ISOLATED_SAMPLES: Plugin = {
             if (typeof segmentColor === "function") {
                 color = segmentColor({type: "segment", p0: point, p1: point, p0DataIndex: i, p1DataIndex: i, datasetIndex: index}, line.options) ?? borderColor;
             }
-            const {x, y} = point;
-            const previous = points[i - 1]?.x;
-            const next = points[i + 1]?.x;
+            const previous = getPixelX(i - 1);
+            const next = getPixelX(i + 1);
             ctx.beginPath();
             if (stepped === "middle" && (Number.isFinite(previous) || Number.isFinite(next))) {
                 // Match Chart.js midpoint steps, mirroring the spacing at an endpoint.

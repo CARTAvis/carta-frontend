@@ -240,7 +240,7 @@ test.each([
     const to = rs.spyOn(ctx, "lineTo");
     const arc = rs.spyOn(ctx, "arc");
     const plugin = plugins.find(({id}) => id === "isolatedSamples");
-    plugin?.afterDatasetDraw({ctx, data: plot, chartArea: {left: 0, top: 0, right: 100, bottom: 10}}, {meta: {dataset: line}, index: 0});
+    plugin?.afterDatasetDraw({ctx, data: plot, chartArea: {left: 0, top: 0, right: 100, bottom: 10}}, {meta: {dataset: line, _parsed: data, xScale: {getPixelForValue: (value: number) => value}}, index: 0});
     if (plotType === PlotType.STEPS) {
         expect(move).toHaveBeenCalledExactlyOnceWith(start, 5);
         expect(to).toHaveBeenCalledExactlyOnceWith(end, 5);
@@ -264,6 +264,44 @@ test("[unit] draws isolated samples in a multicolor line using their individual 
         const plugin = plugins.find(({id}) => id === "isolatedSamples");
         plugin?.afterDatasetDraw(chart, {meta: chart.getDatasetMeta(0), index: 0});
         expect(fills).toEqual(["#ff0000", "#008000", "#0000ff"]);
+    } finally {
+        chart.destroy();
+    }
+});
+
+test.each([PlotType.STEPS, PlotType.LINES])("[unit] %s keeps isolated samples at their positions after a zoomed chart is resized", plotType => {
+    // Zoomed to x = 0-10. The bin at x = 10.5 spans 9.75-10.875, so Steps shows part of it.
+    const isolated = [2, 10.5, 12, 14];
+    const data = [0, 2, 4, 9, 10.5, 11.25, 12, 13, 14, 16].map(x => ({x, y: isolated.includes(x) ? 5 : NaN}));
+    const {plugins, data: plot} = new PlotContainerComponent({data, plotType, lineColor: "blue", borderWidth: 2}).render().props;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    Chart.register(ScatterController);
+    const scales = {x: {min: 0, max: 10}, y: {min: 0, max: 10}};
+    const chart = new Chart(ctx, {type: "scatter", data: plot, options: {responsive: false, maintainAspectRatio: false, animation: false, scales}});
+    try {
+        chart.resize(300, 150);
+        chart.resize(700, 150);
+        expect(chart.width).toBe(700);
+
+        const spans: number[][] = [];
+        let start = 0;
+        rs.spyOn(ctx, "moveTo").mockImplementation(x => (start = x));
+        rs.spyOn(ctx, "lineTo").mockImplementation(x => spans.push([start, x]));
+        rs.spyOn(ctx, "arc").mockImplementation(x => spans.push([x, x]));
+        const plugin = plugins.find(({id}) => id === "isolatedSamples");
+        plugin?.afterDatasetDraw(chart, {meta: chart.getDatasetMeta(0), index: 0});
+
+        const {left, right} = chart.chartArea;
+        const visible = spans.filter(span => span[1] > left && span[0] < right).map(span => span.map(x => chart.scales.x.getValueForPixel(x)));
+        const expected =
+            plotType === PlotType.STEPS
+                ? [
+                      [1, 3],
+                      [9.75, 10.875]
+                  ]
+                : [[2, 2]];
+        expect(visible).toHaveLength(expected.length);
+        expected.flat().forEach((x, i) => expect(visible.flat()[i]).toBeCloseTo(x, 1));
     } finally {
         chart.destroy();
     }
