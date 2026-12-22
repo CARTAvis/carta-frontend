@@ -30,8 +30,8 @@ export class InMemoryRowSource implements CatalogRowSource {
 
     /** Every row is held from the start and never cleared. */
     readonly dataGeneration = 0;
-    readonly filteredRowCount = undefined;
-    readonly progress = undefined;
+    readonly filteredRowCount: number | undefined = undefined;
+    readonly progress: number | undefined = undefined;
     readonly isLoading = false;
     readonly isStreaming = false;
     readonly isFetchingColumns = false;
