@@ -141,6 +141,10 @@ const EXPORT_IMAGE_DELAY = 500;
 const EXPORT_DATA_STALL_TIMEOUT = 30000;
 export const PREVIEW_PV_FILEID = -2;
 
+export const RASTER_CANVAS_TOO_LARGE_MESSAGE = "The image view is too large for the browser to draw the image. Make the image view smaller.";
+const EMPTY_DATA_URL = "data:,";
+const ExportResolutionLoweredMessage = (imageRatio: number) => `Exceeded the maximum canvas size; exporting image with ${imageRatio}00% resolution instead.`;
+
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
     const zoom = frame.isAxisZoomable ? frame.effectiveZoomLevel : {x: frame.zoomLevel, y: frame.zoomLevel};
     return {x: zoom.x * imageRatioScale, y: zoom.y * imageRatioScale};
@@ -340,6 +344,8 @@ export class AppStore {
     @observable isToolbarExpanded: boolean = true;
     @observable imageRatio: number = 1;
     @observable isExportingImage: boolean = false;
+    /** Whether the WebGL drawing buffer is smaller than the raster canvas, so that the image cannot be drawn. */
+    @observable isRasterCanvasTooLarge: boolean = false;
     @observable private isCanvasUpdated: boolean = false;
     /** The device pixel ratio of the screen. Unlike `pixelRatio`, it does not include the `imageRatio` of an image export. */
     @observable devicePixelRatio: number = devicePixelRatio;
@@ -4158,9 +4164,19 @@ export class AppStore {
         }
         this.setIsExportingImage(true);
         try {
-            this.setImageRatio(imageRatio);
+            // A higher resolution cannot help a view that is too large to draw at 100%. The state is read again after the next redraw, which may clear it.
+            this.setImageRatio(this.isVisibleRasterTooLarge && imageRatio > 1 ? 1 : imageRatio);
             await this.waitForImageData();
-            if (this.activeFrame) await exportView(GetExportBackgroundColor(this.preferenceStore.exportBackgroundColor, this.isDarkTheme, tinycolor(this.preferenceStore.nanColorHex).getAlpha() === 0));
+            if (this.activeFrame) {
+                this.checkExportSize();
+                // The view returns to the screen resolution afterwards, so read the ratio that the export uses now.
+                const exportRatio = this.imageRatio;
+                await exportView(GetExportBackgroundColor(this.preferenceStore.exportBackgroundColor, this.isDarkTheme, tinycolor(this.preferenceStore.nanColorHex).getAlpha() === 0));
+                // Announce a lower resolution only for an export that succeeded.
+                if (exportRatio < imageRatio) {
+                    AppToaster.show(WarningToast(ExportResolutionLoweredMessage(exportRatio)));
+                }
+            }
         } catch (error) {
             // Tell the user, and still reject for the scripting interface.
             AppToaster.show(ErrorToast(`Failed to export the image as ${formatName}: ${error instanceof Error ? error.message : error}`));
@@ -4179,7 +4195,7 @@ export class AppStore {
             if (!canvas) throw new Error("Could not create the PNG canvas.");
             const filename = this.getExportFilename("png");
             const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/png"));
-            if (!blob) throw new Error("Could not encode the PNG. Try a lower resolution.");
+            if (!blob) throw new Error(`The image view (${canvas.width} × ${canvas.height} pixels) is too large for the browser to encode.`);
             downloadBlob(blob, filename);
         });
 
@@ -4217,21 +4233,88 @@ export class AppStore {
         }
     };
 
-    decreaseImageRatio = () => {
-        if (this.imageRatio !== 1 && this.isExportingImage === true) {
-            AppToaster.show(WarningToast(`Exceeded the maximum canvas size; exporting image with ${this.imageRatio - 1}00% resolution instead.`));
+    /**
+     * Lowers the image ratio of a running export by 1, after the WebGL drawing buffer turned out too small for it.
+     * @returns whether the ratio was lowered, so that the raster can be drawn again
+     */
+    decreaseImageRatio = (): boolean => {
+        if (this.imageRatio !== 1 && this.isExportingImage) {
             this.setImageRatio(this.imageRatio - 1);
+            return true;
+        }
+        return false;
+    };
+
+    /**
+     * Handles whether the WebGL drawing buffer could take the size of a raster canvas.
+     * When it could not during an export, the image ratio is lowered so that the raster can be drawn again.
+     * When it still cannot, the image view is marked as too large, so that an export fails with an error, and a warning is shown once outside an export.
+     * The PV preview has its own WebGL context and is not part of the image view, so it changes only the image ratio.
+     */
+    @action updateRasterCanvasFit = (isDrawingBufferTooSmall: boolean, isPreview: boolean) => {
+        if (isDrawingBufferTooSmall && this.decreaseImageRatio()) {
+            return;
+        }
+        if (isPreview || this.isRasterCanvasTooLarge === isDrawingBufferTooSmall) {
+            return;
+        }
+        if (isDrawingBufferTooSmall && !this.isExportingImage) {
+            AppToaster.show(WarningToast(RASTER_CANVAS_TOO_LARGE_MESSAGE));
+        }
+        this.isRasterCanvasTooLarge = isDrawingBufferTooSmall;
+    };
+
+    /**
+     * Whether the image view draws a raster that is too large for the browser.
+     * `isRasterCanvasTooLarge` changes only when a raster is drawn, so it is out of date while every visible raster is hidden.
+     */
+    @computed private get isVisibleRasterTooLarge(): boolean {
+        return this.isRasterCanvasTooLarge && this.imageViewConfigStore.visibleImages.some(image => image && (image.type !== ImageType.COLOR_BLENDING || image.store?.isRasterVisible));
+    }
+
+    /**
+     * Checks that the browser can draw the image view of the active image for an export.
+     * @throws Error when the image view or one of its panels is empty, or when the view is too large for the browser to draw
+     */
+    private checkExportSize = () => {
+        const width = Math.floor(this.fullViewWidth * this.pixelRatio);
+        const height = Math.floor(this.fullViewHeight * this.pixelRatio);
+        if (!(width >= 1 && height >= 1)) {
+            throw new Error(`The image view (${width} × ${height} pixels) is empty.`);
+        }
+        // Each panel of a multi-panel view gets a share of the view, which can be empty when the view is not
+        const panelOverlayStore = this.channelMapStore.isChannelMapEnabled ? this.activeFrame?.channelMapOuterOverlayStore : this.activeFrame?.overlayStore;
+        const panelWidth = Math.floor((panelOverlayStore?.viewWidth ?? 0) * this.pixelRatio);
+        const panelHeight = Math.floor((panelOverlayStore?.viewHeight ?? 0) * this.pixelRatio);
+        if (!(panelWidth >= 1 && panelHeight >= 1)) {
+            const isMultiPanel = this.imageViewConfigStore.numImageColumns * this.imageViewConfigStore.numImageRows > 1;
+            throw new Error(isMultiPanel ? `Each image panel (${panelWidth} × ${panelHeight} pixels) is empty. Make the image view larger, or use fewer panels.` : `The image view (${panelWidth} × ${panelHeight} pixels) is empty.`);
+        }
+        if (this.isVisibleRasterTooLarge) {
+            throw new Error(RASTER_CANVAS_TOO_LARGE_MESSAGE);
         }
     };
 
+    /**
+     * Returns the image view as a PNG data URL.
+     * @returns the data URL, or null when there is no active image
+     * @throws Error when the image view is empty, or too large for the browser to draw or encode
+     */
     getImageDataUrl = (backgroundColor: string) => {
-        if (this.activeFrame) {
-            const composedCanvas = getImageViewCanvas(backgroundColor);
-            if (composedCanvas) {
-                return composedCanvas.toDataURL();
-            }
+        if (!this.activeFrame) {
+            return null;
         }
-        return null;
+        this.checkExportSize();
+        const composedCanvas = getImageViewCanvas(backgroundColor);
+        if (!composedCanvas) {
+            return null;
+        }
+        const dataUrl = composedCanvas.toDataURL();
+        // A browser gives a canvas over its size limit no pixels, and encodes it as an empty data URL
+        if (dataUrl === EMPTY_DATA_URL) {
+            throw new Error(`The image view (${composedCanvas.width} × ${composedCanvas.height} pixels) is too large for the browser to encode.`);
+        }
+        return dataUrl;
     };
 
     delay(time: number) {
