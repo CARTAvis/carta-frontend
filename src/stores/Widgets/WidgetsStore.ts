@@ -1,7 +1,6 @@
 import * as React from "react";
 import {Classes, HotkeysProvider, OverlaysProvider, PortalProvider} from "@blueprintjs/core";
-import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, Orientation, type TabNode, type TabSetNode} from "flexlayout-react";
-import {PopoutKeyboardForwarder} from "HotkeyWrapper";
+import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, type Model, Orientation, type TabNode, type TabSetNode} from "flexlayout-react";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {Observer} from "mobx-react";
 
@@ -26,7 +25,7 @@ import {
     StatsComponent,
     StokesAnalysisComponent
 } from "components";
-import {PopoutEventForwarder} from "components/PopoutEventForwarder";
+import {PopoutConnection} from "components/PopoutConnection";
 import {CatalogPlotType, HelpType, ImagePanelMode, ImageType, WidgetType, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
 import {
     type ConfigurableStore,
@@ -69,7 +68,7 @@ import {
     type StatsWidgetStore,
     type StokesAnalysisWidgetStore
 } from "stores/Widgets";
-import {smoothStepOffset} from "utilities";
+import {acceptPopoutElements, smoothStepOffset} from "utilities";
 
 export type {DefaultWidgetConfig} from "models";
 
@@ -144,6 +143,8 @@ interface PopoutPositionInfo {
     wasAlone: boolean;
     grandparentId: string;
     tabsetIndexInParent: number;
+    /** The sizes in the row of the widget, by node ID, before it popped out. */
+    rowWeights: Map<string, number>;
     tabsetWeight: number;
     siblingTabsetId?: string;
     wasBeforeSibling?: boolean;
@@ -835,6 +836,8 @@ export class WidgetsStore {
 
     public clearPopoutPositions = () => {
         this.popoutPositions.clear();
+        // A new layout can use the ID of a floating widget again for a docked one.
+        this.floatingOriginPopouts.clear();
     };
 
     private getNearestSibling = (tabsetNode: TabSetNode) => {
@@ -863,11 +866,27 @@ export class WidgetsStore {
             wasAlone: tabsetNode.getChildren().length === 1,
             grandparentId: grandparent.getId(),
             tabsetIndexInParent: tabsetIndex,
+            rowWeights: new Map(grandparent.getChildren().map(child => [child.getId(), (child as TabSetNode).getWeight()])),
             tabsetWeight: tabsetNode.getWeight(),
             siblingTabsetId: nearestSibling?.getId(),
             wasBeforeSibling: nearestSibling ? tabsetIndex < grandparent.getChildren().indexOf(nearestSibling) : undefined,
             grandparentOrientation: grandparent.getOrientation().getName()
         };
+    };
+
+    /** Gives a widget that docked back in a new tabset, and the rest of its row, the sizes from before it popped out. */
+    private restoreRowWeights = (layoutModel: Model, tabId: string, savedPos: PopoutPositionInfo) => {
+        const tabset = layoutModel.getNodeById(tabId)?.getParent();
+        const row = tabset?.getParent();
+        if (!tabset || !row) {
+            return;
+        }
+        row.getChildren().forEach(node => {
+            const weight = node === tabset ? savedPos.tabsetWeight : savedPos.rowWeights.get(node.getId());
+            if (weight !== undefined) {
+                layoutModel.doAction(Actions.updateNodeAttributes(node.getId(), {weight}));
+            }
+        });
     };
 
     private savePopoutPosition = (tabNode: TabNode, tabsetNode: TabSetNode) => {
@@ -1034,13 +1053,14 @@ export class WidgetsStore {
                     popoutBody.classList.add("layout-container");
                 }
                 WidgetsStore.copyStylesToPopoutWindow(popoutWindow);
+                acceptPopoutElements();
                 return React.createElement(
                     PortalProvider,
                     {portalContainer: popoutBody},
                     React.createElement(
                         OverlaysProvider,
                         null,
-                        React.createElement(HotkeysProvider, null, React.createElement(PopoutKeyboardForwarder, {popoutWindow: popoutWindow}), React.createElement(PopoutEventForwarder, {popoutWindow: popoutWindow}), element)
+                        React.createElement(HotkeysProvider, null, React.createElement(PopoutConnection, {popoutWindow}), React.createElement(FlexLayoutDomMarker, {nodeId: testId, target: "tab-content"}), element)
                     )
                 );
             }
@@ -1067,7 +1087,7 @@ export class WidgetsStore {
         const canMaximize = "canMaximize" in tabSetNode && typeof tabSetNode.canMaximize === "function" && tabSetNode.canMaximize();
         const buttons: React.ReactNode[] = [];
 
-        // Button order from left to right: channel-map, previous, multi-panel, next, settings, help, detach
+        // Button order from left to right: channel-map, previous, multi-panel, next, settings, help, detach or close window
         // (built-in popout and maximize are appended by FlexLayout after these)
 
         if (component === "image-view") {
@@ -1164,6 +1184,20 @@ export class WidgetsStore {
             );
         }
 
+        if (selectedNode.isPoppedOut()) {
+            buttons.push(
+                CreateWidgetButton({
+                    buttonKey: "close-popout-" + nodeId,
+                    iconClassName: Classes.iconClass("cross"),
+                    isDarkTheme,
+                    // FlexLayout sees the window close, and `onAction` puts its widgets back.
+                    onClick: () => selectedNode.getLayout().getWindow()?.close(),
+                    testId: nodeId + "-header-close-popout-button",
+                    title: "Close window and put the widget back"
+                })
+            );
+        }
+
         if (canMaximize) {
             buttons.push(
                 React.createElement(FlexLayoutDomMarker, {key: "maximize-marker-" + nodeId, nodeId, target: "tabset-toolbar"}),
@@ -1191,6 +1225,8 @@ export class WidgetsStore {
                     if (!canPopoutWidget(tabNode.getComponent() || "")) {
                         return undefined;
                     }
+                    // A widget that was docked since it floated goes back to its docked place.
+                    this.floatingOriginPopouts.delete(nodeId);
                     const parent = tabNode.getParent();
                     if (parent && parent.getType() === "tabset") {
                         this.savePopoutPosition(tabNode, parent as TabSetNode);
@@ -1237,6 +1273,8 @@ export class WidgetsStore {
                         this.beingUnpinned.add(tabId);
                         layoutModel.doAction(Actions.deleteTab(tabId));
                         this.beingUnpinned.delete(tabId);
+                        // The title can change while the widget is popped out.
+                        savedConfig.title = tabNode.getName();
                         this.addFloatingWidget(savedConfig);
                         this.floatingOriginPopouts.delete(tabId);
                         this.popoutPositions.delete(tabId);
@@ -1260,6 +1298,8 @@ export class WidgetsStore {
                     // Track newly-created tabsets for popped-out multi-tab tabsets
                     // Maps original parentTabsetId → new tabset ID after first tab is restored
                     const recreatedTabsets = new Map<string, string>();
+                    // The positions of the tabs that got a new tabset, by tab ID
+                    const newTabsetPositions = new Map<string, PopoutPositionInfo>();
 
                     for (const tabNode of remainingTabs) {
                         const tabId = tabNode.getId();
@@ -1287,6 +1327,7 @@ export class WidgetsStore {
                             }
                         }
 
+                        newTabsetPositions.set(tabId, savedPos);
                         const grandparentRow = layoutModel.getNodeById(savedPos.grandparentId);
                         if (grandparentRow) {
                             const clampedIndex = Math.min(savedPos.tabsetIndexInParent, grandparentRow.getChildren().length);
@@ -1343,10 +1384,11 @@ export class WidgetsStore {
                         this.popoutPositions.delete(tabId);
                     }
 
-                    // Ensure image-view tabset occupies 68% of its parent row
-                    // when any popped-out tab returns to the same row
-                    const imageViewNode = layoutModel.getNodeById("image-view");
-                    if (imageViewNode) {
+                    newTabsetPositions.forEach((savedPos, tabId) => this.restoreRowWeights(layoutModel, tabId, savedPos));
+
+                    // Ensure image-view tabset occupies 68% of its parent row when it returns
+                    const imageViewNode = layoutModel.getNodeById(ImageViewComponent.WidgetConfig.type);
+                    if (imageViewNode && remainingTabs.some(tab => tab.getId() === imageViewNode.getId())) {
                         const imageTabset = imageViewNode.getParent();
                         if (imageTabset && imageTabset.getType() === "tabset") {
                             const row = imageTabset.getParent();
@@ -1375,6 +1417,7 @@ export class WidgetsStore {
             const nodeId = action.data?.node;
             if (nodeId) {
                 this.popoutPositions.delete(nodeId);
+                this.floatingOriginPopouts.delete(nodeId);
 
                 const node = layoutModel.getNodeById(nodeId);
                 if (node && node.getType() === "tab") {
@@ -1448,6 +1491,18 @@ export class WidgetsStore {
                 return WidgetsStore.isConfigurable(widgetStore) ? widgetStore.toConfig() : undefined;
             }
         }
+    };
+
+    /** Brings the window of a popped-out widget to the front. Returns whether there is one. */
+    focusPoppedOutWidget = (componentType: string): boolean => {
+        let popoutWindow: Window | undefined;
+        LayoutStore.Instance.layoutModel?.visitNodes(node => {
+            if (node.getType() === "tab" && (node as TabNode).getComponent() === componentType && (node as TabNode).isPoppedOut()) {
+                popoutWindow ??= (node as TabNode).getLayout().getWindow();
+            }
+        });
+        popoutWindow?.focus();
+        return popoutWindow !== undefined;
     };
 
     /** Selects an existing docked widget tab, preferring the canonical component id when multiple instances exist. */

@@ -194,13 +194,17 @@ describe("FlexLayoutModelFactory", () => {
         expect(tabs.map(tab => tab.name)).toEqual(["Log", undefined, undefined, undefined, undefined]);
     });
 
-    test("only image-view tabs enable popout", () => {
+    test("every widget except the placeholder enables popout", () => {
         expect(canPopoutWidget("image-view")).toBe(true);
-        expect(canPopoutWidget("stats")).toBe(false);
+        expect(canPopoutWidget("stats")).toBe(true);
+        expect(canPopoutWidget("placeholder")).toBe(false);
+        expect(canPopoutWidget("not-a-widget")).toBe(false);
         expect(getComponentTabJson("image-view")?.enablePopout).toBe(true);
         expect(getComponentTabJson("image-view")?.enablePopoutIcon).toBe(true);
-        expect(getComponentTabJson("stats")?.enablePopout).toBe(false);
-        expect(getComponentTabJson("stats")?.enablePopoutIcon).toBe(false);
+        expect(getComponentTabJson("stats")?.enablePopout).toBe(true);
+        expect(getComponentTabJson("stats")?.enablePopoutIcon).toBe(true);
+        expect(getComponentTabJson("placeholder")?.enablePopout).toBe(false);
+        expect(getComponentTabJson("placeholder")?.enablePopoutIcon).toBe(false);
     });
 
     test("created FlexLayout model applies popout flags to live tabs", () => {
@@ -220,8 +224,8 @@ describe("FlexLayoutModelFactory", () => {
 
         expect(modelJson.global.tabEnablePopout).toBe(false);
         expect(modelJson.global.tabEnablePopoutIcon).toBe(false);
-        expect(statsTab?.enablePopout).toBe(false);
-        expect(statsTab?.enablePopoutIcon).toBe(false);
+        expect(statsTab?.enablePopout).toBe(true);
+        expect(statsTab?.enablePopoutIcon).toBe(true);
         expect(imageViewTab?.enablePopout).toBe(true);
         expect(imageViewTab?.enablePopoutIcon).toBe(true);
     });

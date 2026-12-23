@@ -55,7 +55,7 @@ export class RootMenuComponent extends React.Component {
 
         const widgetsStore = appStore.widgetsStore;
         const animatorType = widgetsStore.CARTAWidgets.get(WidgetType.Animator)?.widgetConfig.type;
-        if (!animatorType || widgetsStore.selectDockedWidgetTab(animatorType)) {
+        if (!animatorType || widgetsStore.selectDockedWidgetTab(animatorType) || widgetsStore.focusPoppedOutWidget(animatorType)) {
             return;
         }
 

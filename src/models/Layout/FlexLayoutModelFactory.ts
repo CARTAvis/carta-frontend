@@ -38,8 +38,9 @@ const COMPONENT_CONFIG = new Map<string, IJsonTabNode>([
     ["channel-map-control", {type: "tab", component: "channel-map-control", name: "Channel Map", id: "channel-map-control"}]
 ]);
 
+/** Returns whether a widget can pop out to its own window. Every widget can, except the placeholder of an unknown widget. */
 export function canPopoutWidget(widgetType: string): boolean {
-    return widgetType === "image-view";
+    return widgetType !== "placeholder" && COMPONENT_CONFIG.has(widgetType);
 }
 
 /**

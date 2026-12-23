@@ -242,7 +242,7 @@ export class LayoutStore {
         }
 
         if (this.hasPopoutWidget) {
-            appStore.alertStore.showAlert("Cannot save layout while an image view is popped out. Please dock it first.");
+            appStore.alertStore.showAlert("Cannot save layout while a widget is popped out. Please dock it first.");
             return;
         }
 

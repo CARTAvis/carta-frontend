@@ -3339,7 +3339,7 @@ export class AppStore {
         }
 
         if (this.layoutStore?.hasPopoutWidget) {
-            return "Cannot save workspace while an image view is popped out. Please dock it first.";
+            return "Cannot save workspace while a widget is popped out. Please dock it first.";
         }
 
         // During an animation the channel, the Stokes or the image changes all the time, so the

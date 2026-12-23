@@ -7,7 +7,7 @@ import type {Point2D} from "models";
 import {BrowserMode, DialogId, ImageViewLayer, RegionMode, RegionOpacity} from "enums";
 import {AppStore} from "stores";
 import {CURSOR_REGION_ID, type FrameStore} from "stores/Frame";
-import {getNextRegionOpacity} from "utilities";
+import {getFocusedWindow, getNextRegionOpacity} from "utilities";
 
 import "./HotkeyWrapper.scss";
 
@@ -135,9 +135,9 @@ export class HotkeyService extends React.Component<{}> {
         }
     };
 
-    // true when the user has highlighted text somewhere in the document (e.g. in the File Header widget)
+    // true when the user has highlighted text somewhere in the window in use (e.g. in the File Header widget)
     private static hasTextSelection(): boolean {
-        const selection = window.getSelection();
+        const selection = getFocusedWindow().getSelection();
         return !!selection && !selection.isCollapsed && selection.toString().length > 0;
     }
 
@@ -663,33 +663,32 @@ function isEditableTarget(target: EventTarget | null): boolean {
     return Boolean(element && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element.closest?.("input, textarea, [contenteditable]")));
 }
 
-export const PopoutKeyboardForwarder = ({popoutWindow}: {popoutWindow: Window}) => {
-    React.useEffect(() => {
-        if (popoutWindow === window) {
-            return () => {};
+/**
+ * Forwards the key events of a popout window to the main window's document, where the hotkeys listen.
+ * It listens in the bubble phase, so that a widget that handles a key first, such as the copy of a
+ * table, can stop it as it does in the main window.
+ *
+ * @returns a function that stops forwarding.
+ */
+export function forwardPopoutKeyboardEvents(popoutWindow: Window): () => void {
+    const popoutDoc = popoutWindow.document;
+
+    const forwardKeyboardEvent = (event: KeyboardEvent) => {
+        if (isEditableTarget(event.target)) {
+            return;
         }
 
-        const popoutDoc = popoutWindow.document;
+        const forwardedEvent = new KeyboardEvent(event.type, getForwardedKeyboardEventInit(event));
+        const shouldContinueDefaultHandling = document.dispatchEvent(forwardedEvent);
+        if (!shouldContinueDefaultHandling) {
+            event.preventDefault();
+        }
+    };
 
-        const forwardKeyboardEvent = (event: KeyboardEvent) => {
-            if (isEditableTarget(event.target)) {
-                return;
-            }
+    const keyboardEventTypes = ["keydown", "keyup"] as const;
+    keyboardEventTypes.forEach(eventType => popoutDoc.addEventListener(eventType, forwardKeyboardEvent));
 
-            const forwardedEvent = new KeyboardEvent(event.type, getForwardedKeyboardEventInit(event));
-            const shouldContinueDefaultHandling = document.dispatchEvent(forwardedEvent);
-            if (!shouldContinueDefaultHandling) {
-                event.preventDefault();
-            }
-        };
-
-        const keyboardEventTypes = ["keydown", "keyup"] as const;
-        keyboardEventTypes.forEach(eventType => popoutDoc.addEventListener(eventType, forwardKeyboardEvent, true));
-
-        return () => {
-            keyboardEventTypes.forEach(eventType => popoutDoc.removeEventListener(eventType, forwardKeyboardEvent, true));
-        };
-    }, [popoutWindow]);
-
-    return null;
-};
+    return () => {
+        keyboardEventTypes.forEach(eventType => popoutDoc.removeEventListener(eventType, forwardKeyboardEvent));
+    };
+}

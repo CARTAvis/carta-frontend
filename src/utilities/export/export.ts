@@ -3,6 +3,7 @@ import html2canvas from "html2canvas-pro";
 import moment from "moment";
 
 import {WORKSPACE_DIALOGS} from "enums";
+import {getFocusedWindow} from "utilities/popout/popout";
 
 export function getTimestamp(format: string = "YYYY-MM-DD-HH-mm-ss") {
     return moment(new Date()).format(format);
@@ -109,9 +110,11 @@ export async function exportScreenshot(isImageOnly = true, maxWidth = 512, forma
 }
 
 export async function copyToClipboard(value: string) {
-    if (!navigator.clipboard?.writeText) {
+    // The browser refuses a write from a window without the focus, such as the main window while a pop-out window is used.
+    const clipboard = getFocusedWindow().navigator.clipboard;
+    if (!clipboard?.writeText) {
         return false;
     }
-    await navigator.clipboard.writeText(value);
+    await clipboard.writeText(value);
     return true;
 }

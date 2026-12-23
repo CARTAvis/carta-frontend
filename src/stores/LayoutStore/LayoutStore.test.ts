@@ -91,7 +91,7 @@ describe("LayoutStore layout configs", () => {
         changeModel({popout: {type: "window"}});
         layoutStore.setLayoutToBeSaved("My layout");
         layoutStore.saveLayout();
-        expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Cannot save layout while an image view is popped out. Please dock it first.");
+        expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Cannot save layout while a widget is popped out. Please dock it first.");
         changeModel({});
 
         dispose();

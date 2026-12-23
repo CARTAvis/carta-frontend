@@ -106,11 +106,13 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
     private observeInfoPane = (element: HTMLDivElement | null) => {
         this.infoResizeObserver?.disconnect();
         this.infoResizeObserver = undefined;
-        if (!element || typeof ResizeObserver === "undefined") {
+        // Use the observer of the element's own window, which is another one while the widget is popped out.
+        const resizeObserverClass = element?.ownerDocument.defaultView?.ResizeObserver;
+        if (!element || !resizeObserverClass) {
             return;
         }
         // Use the border box, so that the height includes a horizontal scroll bar.
-        this.infoResizeObserver = new ResizeObserver(entries => {
+        this.infoResizeObserver = new resizeObserverClass(entries => {
             const height = entries[0]?.borderBoxSize?.[0]?.blockSize ?? element.offsetHeight;
             if (height > 0) {
                 this.widgetStore.infoHeight = Math.round(height);
