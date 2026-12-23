@@ -10,11 +10,6 @@
 
 extern size_t ZSTD_decompress(void* dst, size_t dstCapacity, const void* src, size_t srcSize);
 
-union Block {
-    int intValues[4];
-    char byteValues[16];
-};
-
 typedef enum {
     LINEAR = 0,
     LOG = 1,
@@ -43,57 +38,38 @@ const int VertexDataElements = 8;
 extern "C" {
 
 void decodeArray(char* dst, size_t dstCapacity, int decimationFactor) {
-    int numIntegers = dstCapacity / 4;
-    int* intArray = (int*) dst;
-    float* floatArray = (float*) dst;
+    constexpr size_t valuesPerBlock = 4;
+    constexpr size_t blockSize = valuesPerBlock * sizeof(int32_t);
+    const double scale = 1.0 / decimationFactor;
+    int64_t x = 0;
+    int64_t y = 0;
 
-    float scale = 1.0 / decimationFactor;
+    // Accumulate on the integer grid so a loop returns to the exact starting point.
+    const auto decodePair = [&](const int32_t* deltas, char* output) {
+        x += deltas[0];
+        y += deltas[1];
+        const float coordinates[] = {static_cast<float>(x * scale), static_cast<float>(y * scale)};
+        memcpy(output, coordinates, sizeof(coordinates));
+    };
 
-    int blockedLength = 4 * (numIntegers / 4);
-    int v = 0;
-
-    Block block;
-
-    // Un-shuffle data and convert from int to float based on decimation factor
-    for (v = 0; v < blockedLength; v += 4) {
-        const int i = 4 * v;
-        block.byteValues[0] = dst[i];
-        block.byteValues[1] = dst[i + 4];
-        block.byteValues[2] = dst[i + 8];
-        block.byteValues[3] = dst[i + 12];
-        block.byteValues[4] = dst[i + 1];
-        block.byteValues[5] = dst[i + 5];
-        block.byteValues[6] = dst[i + 9];
-        block.byteValues[7] = dst[i + 13];
-        block.byteValues[8] = dst[i + 2];
-        block.byteValues[9] = dst[i + 6];
-        block.byteValues[10] = dst[i + 10];
-        block.byteValues[11] = dst[i + 14];
-        block.byteValues[12] = dst[i + 3];
-        block.byteValues[13] = dst[i + 7];
-        block.byteValues[14] = dst[i + 11];
-        block.byteValues[15] = dst[i + 15];
-
-        floatArray[v] = block.intValues[0] * scale;
-        floatArray[v + 1] = block.intValues[1] * scale;
-        floatArray[v + 2] = block.intValues[2] * scale;
-        floatArray[v + 3] = block.intValues[3] * scale;
+    size_t offset = 0;
+    for (; offset + blockSize <= dstCapacity; offset += blockSize) {
+        int32_t deltas[valuesPerBlock];
+        auto* bytes = reinterpret_cast<char*>(deltas);
+        for (size_t byte = 0; byte < sizeof(int32_t); ++byte) {
+            for (size_t value = 0; value < valuesPerBlock; ++value) {
+                bytes[value * sizeof(int32_t) + byte] = dst[offset + byte * valuesPerBlock + value];
+            }
+        }
+        decodePair(deltas, dst + offset);
+        decodePair(deltas + 2, dst + offset + 2 * sizeof(float));
     }
 
-    for (; v < numIntegers; v++) {
-        floatArray[v] = intArray[v] * scale;
-    }
-
-    float lastX = 0;
-    float lastY = 0;
-
-    for (int i = 0; i < numIntegers - 1; i += 2) {
-        float deltaX = floatArray[i];
-        float deltaY = floatArray[i + 1];
-        lastX += deltaX;
-        lastY += deltaY;
-        floatArray[i] = lastX;
-        floatArray[i + 1] = lastY;
+    // An odd vertex count leaves one unshuffled XY pair.
+    if (offset + 2 * sizeof(int32_t) <= dstCapacity) {
+        int32_t deltas[2];
+        memcpy(deltas, dst + offset, sizeof(deltas));
+        decodePair(deltas, dst + offset);
     }
 }
 
