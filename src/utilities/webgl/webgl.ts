@@ -123,8 +123,8 @@ export function initWebGL() {
     return gl;
 }
 
-export function initWebGL2() {
-    const gl = document.createElement("canvas").getContext("webgl2");
+export function initWebGL2(attributes?: WebGLContextAttributes) {
+    const gl = document.createElement("canvas").getContext("webgl2", attributes);
     if (!gl) {
         AlertStore.Instance.showAlert(TEMPLATE_NODES.WebGL2ErrorMessage, "issue");
         return null;
