@@ -191,6 +191,34 @@ describe("AppStore requests that make moment and PV images", () => {
         });
     });
 
+    describe("choose the file IDs of the images that they make", () => {
+        const momentsMessage = {fileId: 5, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM, CARTA.Moment.MEAN_OF_THE_SPECTRUM], keep: true};
+
+        test("before the backend answers, so that no other image gets the same ID", async () => {
+            const requestMoment = rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, cancel: true} as CARTA.MomentResponse.$Properties);
+            const requestPV = rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, cancel: true} as CARTA.PvResponse.$Properties);
+            const requestFitting = rs.spyOn(appStore.backendService, "requestFitting").mockRejectedValue("cancelled");
+            const loadFile = rs.spyOn(appStore.backendService, "loadFile").mockRejectedValue("not found");
+            rs.spyOn(appStore, "getFrame").mockReturnValue(null);
+
+            // None of the requests waits for the one before it.
+            await Promise.allSettled([
+                appStore.requestMoment(momentsMessage, frame),
+                appStore.requestPV(pvMessage, frame, true),
+                appStore.requestFitting({fileId: 5, createModelImage: true, createResidualImage: true}),
+                appStore.requestFitting({fileId: 5, createResidualImage: true}),
+                appStore.requestFitting({fileId: 5}),
+                appStore.loadFile("folder", "image.fits", "")
+            ]);
+
+            const first = requestMoment.mock.calls[0][0].outputFileIds?.[0] ?? NaN;
+            expect(requestMoment.mock.calls[0][0].outputFileIds).toEqual([first, first + 1]);
+            expect(requestPV.mock.calls[0][0].outputFileIds).toEqual([first + 2]);
+            expect(requestFitting.mock.calls.map(([message]) => message.outputFileIds)).toEqual([[first + 3, first + 4], [first + 5], []]);
+            expect(loadFile.mock.calls[0][3]).toBe(first + 6);
+        });
+    });
+
     test("add moment and PV images with no folder, whatever folder the file browser shows", async () => {
         rs.spyOn(appStore.fileBrowserStore, "startingDirectory", "get").mockReturnValue("some/folder");
         const addFrame = rs.spyOn(appStore, "addFrame").mockReturnValue(false);

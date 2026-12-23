@@ -1753,9 +1753,10 @@ export class AppStore {
 
         this.restartTaskProgress();
 
+        const outputFileIds = this.takeFileIds(message.moments?.length ?? 0);
         const momentImages: FrameStore[] = [];
         try {
-            const ack = yield this.backendService.requestMoment({...message, stokes: plane?.stokes});
+            const ack = yield this.backendService.requestMoment({...message, stokes: plane?.stokes, outputFileIds});
             if (ack.cancel && options.shouldThrow) {
                 throw new ImageRequestCancelledError();
             }
@@ -1777,7 +1778,6 @@ export class AppStore {
                 const moments = momentsMade(message.moments ?? [], ack.openFileAcks.length);
                 for (const [index, openFileAck] of ack.openFileAcks.entries()) {
                     if (this.addFrame(CARTA.OpenFileAck.create(openFileAck), "", false, "", true)) {
-                        this.fileCounter++;
                         const newMomentImage = this.frames.find(f => f.frameInfo.fileId === openFileAck.fileId);
                         if (!newMomentImage) {
                             continue;
@@ -1804,6 +1804,16 @@ export class AppStore {
             }
         }
         return momentImages;
+    }
+
+    /**
+     * Takes file IDs for the images that a request makes. An ID that the request does not use, such
+     * as after a cancel, is not used again.
+     */
+    private takeFileIds(count: number): number[] {
+        const firstId = this.fileCounter;
+        this.fileCounter += count;
+        return Array.from({length: count}, (_, index) => firstId + index);
     }
 
     /** Close images the backend made that are no longer wanted, without showing them first. */
@@ -1863,9 +1873,10 @@ export class AppStore {
 
         this.restartTaskProgress();
 
+        const outputFileIds = this.takeFileIds(1);
         let pvImage: FrameStore | undefined;
         try {
-            const ack = yield this.backendService.requestPV({...message, stokes: plane?.stokes});
+            const ack = yield this.backendService.requestPV({...message, stokes: plane?.stokes, outputFileIds});
             if (ack.cancel && options.shouldThrow) {
                 throw new ImageRequestCancelledError();
             }
@@ -1873,7 +1884,6 @@ export class AppStore {
                 this.discardGeneratedImages([ack.openFileAck]);
             } else if (!ack.cancel && ack.openFileAck) {
                 if (this.addFrame(CARTA.OpenFileAck.create(ack.openFileAck), "", false, "", true)) {
-                    this.fileCounter++;
                     const newPVImage = this.frames.find(f => f.frameInfo.fileId === ack.openFileAck.fileId);
                     if (newPVImage) {
                         const spectralRange = message.spectralRange;
@@ -2003,10 +2013,11 @@ export class AppStore {
         const regionShape = regionShapeOf(frame, message.regionId ?? 0);
         const plane = requestPlaneOf(frame, requestPlane);
 
+        const outputFileIds = this.takeFileIds((message.createModelImage ? 1 : 0) + (message.createResidualImage ? 1 : 0));
         const fittingImages: FrameStore[] = [];
         let failure: unknown;
         try {
-            const ack = yield this.backendService.requestFitting({...message, channel: plane?.channel, stokes: plane?.stokes});
+            const ack = yield this.backendService.requestFitting({...message, channel: plane?.channel, stokes: plane?.stokes, outputFileIds});
             if (!ack.success && isRestoring) {
                 throw new Error(ack.message || "the fit did not succeed");
             }
@@ -2043,7 +2054,6 @@ export class AppStore {
                 );
                 if (ack.modelImage) {
                     if (this.addFrame(CARTA.OpenFileAck.create(ack.modelImage), "", false, "", true)) {
-                        this.fileCounter++;
                         const newModelFrame = this.getFrame(ack.modelImage.fileId);
                         if (newModelFrame) {
                             newModelFrame.generation = request && {request, fittingImage: "model"};
@@ -2059,7 +2069,6 @@ export class AppStore {
                 }
                 if (ack.residualImage) {
                     if (this.addFrame(CARTA.OpenFileAck.create(ack.residualImage), "", false, "", true)) {
-                        this.fileCounter++;
                         const newResidualFrame = this.getFrame(ack.residualImage.fileId);
                         if (newResidualFrame) {
                             newResidualFrame.generation = request && {request, fittingImage: "residual"};
