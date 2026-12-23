@@ -114,12 +114,14 @@ export class PreferenceDialogComponent extends React.Component {
         PreferenceStore.Instance.setPreference(PreferenceKeys.PERFORMANCE_SYSTEM_TILE_CACHE, value);
     }, 100);
 
-    @action private handlePvPreviewCubeSizeUnitChange = _.throttle(unit => {
+    @action private handlePvPreviewCubeSizeUnitChange = (unit: string) => {
+        // Commit the last edit in its original unit before converting the displayed value.
+        this.handlePvPreviewCubeSizeChange.flush();
         this.pvPreviewCubeSizeLimitUnit = unit;
-    }, 100);
+    };
 
-    @action private handlePvPreviewCubeSizeChange = _.throttle((size, unit) => {
-        const storedSize = size * ConvertToGB[this.pvPreviewCubeSizeLimitUnit]; // Convert to GB if necessary
+    private handlePvPreviewCubeSizeChange = _.throttle((size: number, unit: string) => {
+        const storedSize = size * ConvertToGB[unit]; // Convert to GB if necessary
         PreferenceStore.Instance.setPreference(PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT, storedSize);
     }, 100);
 
@@ -956,12 +958,16 @@ export class PreferenceDialogComponent extends React.Component {
                 </FormGroup>
                 <FormGroup inline={true} label="PV preview cube size limit">
                     <div className="pv-preview-cube-size-limit">
+                        {/* Remount on unit changes so Blueprint cannot write a rounded conversion back as an edit.
+                            Keep the same 0.001 MB precision in either unit. */}
                         <SafeNumericInput
+                            key={this.pvPreviewCubeSizeLimitUnit}
                             placeholder="PV preview cube size limit"
                             min={this.pvPreviewCubeSizeMinValue}
                             max={this.pvPreviewCubeSizeMaxValue}
                             value={this.showedPvPreviewCubeSizeLimit}
                             majorStepSize={0.5 / ConvertToGB[this.pvPreviewCubeSizeLimitUnit]}
+                            minorStepSize={0.000001 / ConvertToGB[this.pvPreviewCubeSizeLimitUnit]}
                             stepSize={0.1 / ConvertToGB[this.pvPreviewCubeSizeLimitUnit]}
                             onValueChange={value => this.handlePvPreviewCubeSizeChange(value, this.pvPreviewCubeSizeLimitUnit)}
                         />
