@@ -84,6 +84,7 @@ function createMockFrame(color: {r: number; g: number; b: number; a?: number}, s
         vectorOverlayStore: {
             intensityMin: 0,
             intensityMax: 1,
+            intensityRange: {min: 0, max: 1},
             tiles: []
         }
     } as unknown as FrameStore;
