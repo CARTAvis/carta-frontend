@@ -37,7 +37,7 @@ import {
     TelemetryMode,
     VectorGraphicFormat
 } from "enums";
-import {CompressionQuality, CursorPosition, Event, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
+import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
 import {clamp, getScalingParameterConfig, SWATCH_COLORS} from "utilities";
@@ -104,7 +104,8 @@ export class PreferenceDialogComponent extends React.Component {
     }
 
     private static readonly DefaultWidth = 800;
-    private static readonly DefaultHeight = 525;
+    // Fits the list of all tabs without scrolling
+    private static readonly DefaultHeight = 560;
     private static readonly MinWidth = 650;
     private static readonly MinHeight = 300;
 
@@ -128,12 +129,14 @@ export class PreferenceDialogComponent extends React.Component {
         PreferenceStore.Instance.setPreference(PreferenceKeys.PERFORMANCE_SYSTEM_TILE_CACHE, value);
     }, 100);
 
-    @action private handlePvPreviewCubeSizeUnitChange = _.throttle(unit => {
+    @action private handlePvPreviewCubeSizeUnitChange = (unit: string) => {
+        // Commit the last edit in its original unit before converting the displayed value.
+        this.handlePvPreviewCubeSizeChange.flush();
         this.pvPreviewCubeSizeLimitUnit = unit;
-    }, 100);
+    };
 
-    @action private handlePvPreviewCubeSizeChange = _.throttle((size, unit) => {
-        const storedSize = size * ConvertToGB[this.pvPreviewCubeSizeLimitUnit]; // Convert to GB if necessary
+    private handlePvPreviewCubeSizeChange = _.throttle((size: number, unit: string) => {
+        const storedSize = size * ConvertToGB[unit]; // Convert to GB if necessary
         PreferenceStore.Instance.setPreference(PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT, storedSize);
     }, 100);
 
@@ -185,6 +188,9 @@ export class PreferenceDialogComponent extends React.Component {
             case PreferenceDialogTabs.CATALOG:
                 preference.resetCatalogSettings();
                 MirrorSiteStore.Instance.resetAllSettings();
+                break;
+            case PreferenceDialogTabs.STATISTICS:
+                preference.resetStatisticsSettings();
                 break;
             case PreferenceDialogTabs.TELEMETRY:
                 preference.resetTelemetrySettings();
@@ -982,12 +988,16 @@ export class PreferenceDialogComponent extends React.Component {
                 </FormGroup>
                 <FormGroup inline={true} label="PV preview cube size limit">
                     <div className="pv-preview-cube-size-limit">
+                        {/* Remount on unit changes so Blueprint cannot write a rounded conversion back as an edit.
+                            Keep the same 0.001 MB precision in either unit. */}
                         <SafeNumericInput
+                            key={this.pvPreviewCubeSizeLimitUnit}
                             placeholder="PV preview cube size limit"
                             min={this.pvPreviewCubeSizeMinValue}
                             max={this.pvPreviewCubeSizeMaxValue}
                             value={this.showedPvPreviewCubeSizeLimit}
                             majorStepSize={0.5 / ConvertToGB[this.pvPreviewCubeSizeLimitUnit]}
+                            minorStepSize={0.000001 / ConvertToGB[this.pvPreviewCubeSizeLimitUnit]}
                             stepSize={0.1 / ConvertToGB[this.pvPreviewCubeSizeLimitUnit]}
                             onValueChange={value => this.handlePvPreviewCubeSizeChange(value, this.pvPreviewCubeSizeLimitUnit)}
                         />
@@ -1090,6 +1100,14 @@ export class PreferenceDialogComponent extends React.Component {
             </div>
         );
 
+        const statisticsPanel = (
+            <FormGroup className="statistics-panel" label="Extra quantities">
+                {EXTRA_STATISTICS_GROUPS.map(group => (
+                    <Checkbox className="statistics-checkbox" key={group.label} checked={preference.isExtraStatisticsGroupSelected(group.types)} label={group.label} onChange={() => preference.toggleExtraStatisticsGroup(group.types)} />
+                ))}
+            </FormGroup>
+        );
+
         const className = classNames("preference-dialog", {[Classes.DARK]: appStore.isDarkTheme});
 
         const dialogProps: DialogProps = {
@@ -1125,6 +1143,7 @@ export class PreferenceDialogComponent extends React.Component {
                         <Tab id={PreferenceDialogTabs.WCS_OVERLAY_CONFIG} title={tabTitle(PreferenceDialogTabs.WCS_OVERLAY_CONFIG, "WCS and Image Overlay")} panel={<ScrollShadow>{overlayConfigPanel}</ScrollShadow>} />
                         <Tab id={PreferenceDialogTabs.LAYOUT} title={tabTitle(PreferenceDialogTabs.LAYOUT, "Layout")} panel={<ScrollShadow>{layoutPanel}</ScrollShadow>} />
                         <Tab id={PreferenceDialogTabs.CATALOG} title={tabTitle(PreferenceDialogTabs.CATALOG, "Catalog")} panel={<ScrollShadow>{catalogPanel}</ScrollShadow>} />
+                        <Tab id={PreferenceDialogTabs.STATISTICS} title={tabTitle(PreferenceDialogTabs.STATISTICS, "Statistics")} panel={<ScrollShadow>{statisticsPanel}</ScrollShadow>} />
                         <Tab id={PreferenceDialogTabs.REGION} title={tabTitle(PreferenceDialogTabs.REGION, "Region")} panel={<ScrollShadow>{regionSettingsPanel}</ScrollShadow>} />
                         <Tab id={PreferenceDialogTabs.ANNOTATION} title={tabTitle(PreferenceDialogTabs.ANNOTATION, "Annotation")} panel={<ScrollShadow>{annotationSettingsPanel}</ScrollShadow>} />
                         <Tab id={PreferenceDialogTabs.PERFORMANCE} title={tabTitle(PreferenceDialogTabs.PERFORMANCE, "Performance")} panel={<ScrollShadow>{performancePanel}</ScrollShadow>} />

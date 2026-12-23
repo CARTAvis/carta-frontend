@@ -4,36 +4,20 @@
 
 ## Related work
 
-<!-- Add "Closes #123" if this PR resolves an issue. Add "Stacked on #456" for a parent PR. Update the branch names below if testing requires a different branch. -->
+<!-- Add "Closes #123" if this PR resolves an issue. Add "Stacked on #456" for a parent PR. Update the branch names below if testing requires a different branch. Replace `(commit)` with the short hash of the commit you tested with, or remove it if it does not matter. -->
 
-| Backend | Protobuf | Schemas |
-| --- | --- | --- |
-| dev | dev | dev |
+| Backend | Protobuf | Schemas | Python | Controller |
+| --- | --- | --- | --- | --- |
+| dev (commit) | dev (commit) | main (commit) | dev (commit) | dev (commit) |
 
 ## Testing
 
-<!-- List the checks you ran and their results. Include steps reviewers can use to verify the change and any checks still pending. If no suggestion is available, leave the field empty. -->
+<!-- List the checks you ran and their results. Include steps reviewers can use to verify the change and any checks still pending. If no suggestion is available, leave the field empty. In the table below, give the test repository branches you used, and replace `(commit)` as described under "Related work". -->
 
-## Checklist
+| E2E-lite | E2E-robot | ICD-RxJS |
+| --- | --- | --- |
+| master (commit) | main (commit) | dev (commit) |
 
-<!-- Mark each applicable item when complete. Leave unrelated items unchecked. -->
+## Screenshots
 
-### Linked issues
-
-- [ ] Added an assignee and label.
-- [ ] Added a GitHub Project estimate.
-
-### Pull request
-
-- [ ] Added reviewers and an assignee.
-- [ ] Added a GitHub Project estimate.
-- [ ] Updated the changelog or confirmed no update is needed.
-- [ ] Covered workspace snapshot and restore in code or tests, or confirmed they are unaffected.
-
-### Dependencies and documentation
-
-- [ ] Verified the relevant end-to-end tests and updated or added coverage as needed.
-- [ ] Updated protobuf to the latest `dev` commits as needed.
-- [ ] Updated schemas to the latest `dev` commits as needed.
-- [ ] Updated or added ICD tests, or confirmed no change is needed.
-- [ ] Updated the user manual for major features as needed.
+<!-- If applicable, add screenshots to help explain your changes. -->
