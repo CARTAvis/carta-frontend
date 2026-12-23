@@ -2,7 +2,7 @@
 
 # Enumeration: FileInfoType
 
-Defined in: [src/enums/fileBrowser.ts:21](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/fileBrowser.ts#L21)
+Defined in: [src/enums/fileBrowser.ts:21](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/fileBrowser.ts#L21)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/fileBrowser.ts:21](https://github.com/CARTAvis/carta-fron
 CATALOG_FILE: "catalog-file";
 ```
 
-Defined in: [src/enums/fileBrowser.ts:27](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/fileBrowser.ts#L27)
+Defined in: [src/enums/fileBrowser.ts:27](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/fileBrowser.ts#L27)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/fileBrowser.ts:27](https://github.com/CARTAvis/carta-fron
 CATALOG_HEADER: "catalog-header";
 ```
 
-Defined in: [src/enums/fileBrowser.ts:28](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/fileBrowser.ts#L28)
+Defined in: [src/enums/fileBrowser.ts:28](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/fileBrowser.ts#L28)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/fileBrowser.ts:28](https://github.com/CARTAvis/carta-fron
 IMAGE_FILE: "image-file";
 ```
 
-Defined in: [src/enums/fileBrowser.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/fileBrowser.ts#L22)
+Defined in: [src/enums/fileBrowser.ts:22](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/fileBrowser.ts#L22)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/fileBrowser.ts:22](https://github.com/CARTAvis/carta-fron
 IMAGE_HEADER: "image-header";
 ```
 
-Defined in: [src/enums/fileBrowser.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/fileBrowser.ts#L23)
+Defined in: [src/enums/fileBrowser.ts:23](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/fileBrowser.ts#L23)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/fileBrowser.ts:23](https://github.com/CARTAvis/carta-fron
 REGION_FILE: "region-file";
 ```
 
-Defined in: [src/enums/fileBrowser.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/fileBrowser.ts#L25)
+Defined in: [src/enums/fileBrowser.ts:25](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/fileBrowser.ts#L25)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/fileBrowser.ts:25](https://github.com/CARTAvis/carta-fron
 SAVE_IMAGE: "save-image";
 ```
 
-Defined in: [src/enums/fileBrowser.ts:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/fileBrowser.ts#L24)
+Defined in: [src/enums/fileBrowser.ts:24](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/fileBrowser.ts#L24)
 
 ***
 
@@ -72,4 +72,4 @@ Defined in: [src/enums/fileBrowser.ts:24](https://github.com/CARTAvis/carta-fron
 SELECT_REGION: "select-region";
 ```
 
-Defined in: [src/enums/fileBrowser.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/fileBrowser.ts#L26)
+Defined in: [src/enums/fileBrowser.ts:26](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/fileBrowser.ts#L26)

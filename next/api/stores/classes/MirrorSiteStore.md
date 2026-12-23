@@ -2,7 +2,7 @@
 
 # Class: MirrorSiteStore
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L15)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L15)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:15](https://github
 new MirrorSiteStore(): MirrorSiteStore;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L27)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L27)
 
 #### Returns
 
@@ -28,7 +28,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:27](https://github
 get static Instance(): MirrorSiteStore;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L20)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L20)
 
 ##### Returns
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:20](https://github
 clearActiveMirrors(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L110)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L110)
 
 Lets each database use the first mirror of the preferences again. The preferences do not change.
 
@@ -58,7 +58,7 @@ Lets each database use the first mirror of the preferences again. The preference
 getActiveMirror(database): string | undefined;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L46)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L46)
 
 #### Parameters
 
@@ -78,7 +78,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:46](https://github
 getMirrorSites(database): string[];
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L31)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L31)
 
 #### Parameters
 
@@ -98,7 +98,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:31](https://github
 isMirrorBlocked(mirror): boolean;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L64)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L64)
 
 #### Parameters
 
@@ -118,7 +118,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:64](https://github
 isMirrorUnavailable(database, mirror): boolean;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L80)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L80)
 
 #### Parameters
 
@@ -142,7 +142,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:80](https://github
 isMirrorUserDisabled(database, mirror): boolean;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L75)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L75)
 
 #### Parameters
 
@@ -166,7 +166,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:75](https://github
 resetAllSettings(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L119)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L119)
 
 #### Returns
 
@@ -180,7 +180,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:119](https://githu
 resetMirrorSettings(database): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L114)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L114)
 
 #### Parameters
 
@@ -200,7 +200,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:114](https://githu
 setActiveMirror(database, mirror): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L57)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L57)
 
 #### Parameters
 
@@ -224,7 +224,7 @@ Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:57](https://github
 setEnabledMirrors(database, mirrors): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L35)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L35)
 
 #### Parameters
 
@@ -248,7 +248,7 @@ readonly `string`\[]
 toggleMirror(database, mirror): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L84)
+Defined in: [src/stores/CatalogOnlineQuery/MirrorSiteStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/CatalogOnlineQuery/MirrorSiteStore.ts#L84)
 
 #### Parameters
 

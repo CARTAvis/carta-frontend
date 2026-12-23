@@ -2,7 +2,7 @@
 
 # Class: AppStore
 
-Defined in: [src/stores/AppStore/AppStore.ts:249](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L249)
+Defined in: [src/stores/AppStore/AppStore.ts:249](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L249)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:249](https://github.com/CARTAvis/ca
 activeImage: ImageItem | null = null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:294](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L294)
+Defined in: [src/stores/AppStore/AppStore.ts:294](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L294)
 
 The active image, which can be a loaded image, a color blended image, or a PV preivew.
 
@@ -24,7 +24,7 @@ The active image, which can be a loaded image, a color blended image, or a PV pr
 activeLayer: ImageViewLayer = ImageViewLayer.RegionMoving;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L314)
+Defined in: [src/stores/AppStore/AppStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L314)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:314](https://github.com/CARTAvis/ca
 activeWorkspace: Workspace | undefined = undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L299)
+Defined in: [src/stores/AppStore/AppStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L299)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:299](https://github.com/CARTAvis/ca
 readonly alertStore: AlertStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:264](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L264)
+Defined in: [src/stores/AppStore/AppStore.ts:264](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L264)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:264](https://github.com/CARTAvis/ca
 readonly animatorStore: AnimatorStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:265](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L265)
+Defined in: [src/stores/AppStore/AppStore.ts:265](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L265)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:265](https://github.com/CARTAvis/ca
 readonly apiService: ApiService;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L260)
+Defined in: [src/stores/AppStore/AppStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L260)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:260](https://github.com/CARTAvis/ca
 readonly backendService: BackendService;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L257)
+Defined in: [src/stores/AppStore/AppStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L257)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:257](https://github.com/CARTAvis/ca
 readonly catalogStore: CatalogStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L266)
+Defined in: [src/stores/AppStore/AppStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L266)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:266](https://github.com/CARTAvis/ca
 readonly channelMapStore: ChannelMapStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:278](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L278)
+Defined in: [src/stores/AppStore/AppStore.ts:278](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L278)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:278](https://github.com/CARTAvis/ca
 contourDataSource: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:296](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L296)
+Defined in: [src/stores/AppStore/AppStore.ts:296](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L296)
 
 ***
 
@@ -114,7 +114,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:296](https://github.com/CARTAvis/ca
 devicePixelRatio: number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:322](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L322)
+Defined in: [src/stores/AppStore/AppStore.ts:322](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L322)
 
 The device pixel ratio of the screen. Unlike `pixelRatio`, it does not include the `imageRatio` of an image export.
 
@@ -126,7 +126,7 @@ The device pixel ratio of the screen. Unlike `pixelRatio`, it does not include t
 readonly dialogStore: DialogStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:267](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L267)
+Defined in: [src/stores/AppStore/AppStore.ts:267](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L267)
 
 ***
 
@@ -136,7 +136,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:267](https://github.com/CARTAvis/ca
 readonly dynamicLayoutStore: DynamicLayoutStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L271)
+Defined in: [src/stores/AppStore/AppStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L271)
 
 ***
 
@@ -146,7 +146,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:271](https://github.com/CARTAvis/ca
 readonly fileBrowserStore: FileBrowserStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:268](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L268)
+Defined in: [src/stores/AppStore/AppStore.ts:268](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L268)
 
 ***
 
@@ -156,7 +156,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:268](https://github.com/CARTAvis/ca
 fullViewHeight: number = 1;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L351)
+Defined in: [src/stores/AppStore/AppStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L351)
 
 ***
 
@@ -166,7 +166,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:351](https://github.com/CARTAvis/ca
 fullViewWidth: number = 1;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:350](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L350)
+Defined in: [src/stores/AppStore/AppStore.ts:350](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L350)
 
 ***
 
@@ -176,7 +176,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:350](https://github.com/CARTAvis/ca
 readonly helpStore: HelpStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:269](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L269)
+Defined in: [src/stores/AppStore/AppStore.ts:269](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L269)
 
 ***
 
@@ -186,7 +186,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:269](https://github.com/CARTAvis/ca
 readonly hipsQueryStore: HipsQueryStore = HipsQueryStore.Instance;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:282](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L282)
+Defined in: [src/stores/AppStore/AppStore.ts:282](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L282)
 
 Management of HiPS data queries.
 
@@ -198,7 +198,7 @@ Management of HiPS data queries.
 hoveredFrame: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L295)
+Defined in: [src/stores/AppStore/AppStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L295)
 
 ***
 
@@ -208,7 +208,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:295](https://github.com/CARTAvis/ca
 readonly imageFittingStore: ImageFittingStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L277)
+Defined in: [src/stores/AppStore/AppStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L277)
 
 ***
 
@@ -218,7 +218,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:277](https://github.com/CARTAvis/ca
 readonly imageGenerationJobs: ImageGenerationJobStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:286](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L286)
+Defined in: [src/stores/AppStore/AppStore.ts:286](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L286)
 
 The jobs that make moment images and PV images for scripts.
 
@@ -230,7 +230,7 @@ The jobs that make moment images and PV images for scripts.
 imageRatio: number = 1;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:318](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L318)
+Defined in: [src/stores/AppStore/AppStore.ts:318](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L318)
 
 ***
 
@@ -240,7 +240,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:318](https://github.com/CARTAvis/ca
 readonly imageViewConfigStore: ImageViewConfigStore = ImageViewConfigStore.Instance;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L284)
+Defined in: [src/stores/AppStore/AppStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L284)
 
 Configuration of the images in the image view widget.
 
@@ -252,7 +252,7 @@ Configuration of the images in the image view widget.
 isAstReady: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:289](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L289)
+Defined in: [src/stores/AppStore/AppStore.ts:289](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L289)
 
 ***
 
@@ -262,7 +262,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:289](https://github.com/CARTAvis/ca
 isCartaComputeReady: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:290](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L290)
+Defined in: [src/stores/AppStore/AppStore.ts:290](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L290)
 
 ***
 
@@ -272,7 +272,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:290](https://github.com/CARTAvis/ca
 isCursorFrozen: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L315)
+Defined in: [src/stores/AppStore/AppStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L315)
 
 ***
 
@@ -282,7 +282,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:315](https://github.com/CARTAvis/ca
 isCursorMirrored: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:316](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L316)
+Defined in: [src/stores/AppStore/AppStore.ts:316](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L316)
 
 ***
 
@@ -292,7 +292,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:316](https://github.com/CARTAvis/ca
 isExportingImage: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:319](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L319)
+Defined in: [src/stores/AppStore/AppStore.ts:319](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L319)
 
 ***
 
@@ -302,7 +302,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:319](https://github.com/CARTAvis/ca
 isFileLoading: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:487](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L487)
+Defined in: [src/stores/AppStore/AppStore.ts:487](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L487)
 
 ***
 
@@ -312,7 +312,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:487](https://github.com/CARTAvis/ca
 isFileSaving: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:493](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L493)
+Defined in: [src/stores/AppStore/AppStore.ts:493](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L493)
 
 ***
 
@@ -322,7 +322,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:493](https://github.com/CARTAvis/ca
 isLoadingMultipleFiles: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:365](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L365)
+Defined in: [src/stores/AppStore/AppStore.ts:365](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L365)
 
 ***
 
@@ -332,7 +332,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:365](https://github.com/CARTAvis/ca
 isLoadingWorkspace: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:495](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L495)
+Defined in: [src/stores/AppStore/AppStore.ts:495](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L495)
 
 ***
 
@@ -342,7 +342,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:495](https://github.com/CARTAvis/ca
 isResumingSession: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:494](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L494)
+Defined in: [src/stores/AppStore/AppStore.ts:494](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L494)
 
 ***
 
@@ -352,7 +352,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:494](https://github.com/CARTAvis/ca
 isSplashScreenVisible: boolean = true;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:341](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L341)
+Defined in: [src/stores/AppStore/AppStore.ts:341](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L341)
 
 ***
 
@@ -362,7 +362,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:341](https://github.com/CARTAvis/ca
 isToolbarExpanded: boolean = true;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L317)
+Defined in: [src/stores/AppStore/AppStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L317)
 
 ***
 
@@ -372,7 +372,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:317](https://github.com/CARTAvis/ca
 readonly layoutStore: LayoutStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:270](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L270)
+Defined in: [src/stores/AppStore/AppStore.ts:270](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L270)
 
 ***
 
@@ -382,7 +382,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:270](https://github.com/CARTAvis/ca
 loadingWorkspaceName: string = "";
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:499](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L499)
+Defined in: [src/stores/AppStore/AppStore.ts:499](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L499)
 
 The name of the workspace that is loading, as the user knows it.
 
@@ -394,7 +394,7 @@ The name of the workspace that is loading, as the user knows it.
 readonly logStore: LogStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:273](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L273)
+Defined in: [src/stores/AppStore/AppStore.ts:273](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L273)
 
 ***
 
@@ -404,7 +404,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:273](https://github.com/CARTAvis/ca
 newRelease: string = "";
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:372](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L372)
+Defined in: [src/stores/AppStore/AppStore.ts:372](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L372)
 
 ***
 
@@ -414,7 +414,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:372](https://github.com/CARTAvis/ca
 readonly overlaySettings: OverlaySettings;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:274](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L274)
+Defined in: [src/stores/AppStore/AppStore.ts:274](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L274)
 
 ***
 
@@ -424,7 +424,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:274](https://github.com/CARTAvis/ca
 readonly preferenceStore: PreferenceStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:275](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L275)
+Defined in: [src/stores/AppStore/AppStore.ts:275](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L275)
 
 ***
 
@@ -434,7 +434,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:275](https://github.com/CARTAvis/ca
 previewFrames: ObservableMap<number, FrameStore>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:292](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L292)
+Defined in: [src/stores/AppStore/AppStore.ts:292](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L292)
 
 ***
 
@@ -444,7 +444,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:292](https://github.com/CARTAvis/ca
 rasterScalingReference: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:311](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L311)
+Defined in: [src/stores/AppStore/AppStore.ts:311](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L311)
 
 ***
 
@@ -456,7 +456,7 @@ regionClipboard:
   | null = null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:306](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L306)
+Defined in: [src/stores/AppStore/AppStore.ts:306](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L306)
 
 ***
 
@@ -466,7 +466,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:306](https://github.com/CARTAvis/ca
 regionHistograms: Map<number, ObservableMap<number, ObservableMap<number, $Properties>>>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:305](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L305)
+Defined in: [src/stores/AppStore/AppStore.ts:305](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L305)
 
 ***
 
@@ -476,7 +476,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:305](https://github.com/CARTAvis/ca
 regionStats: Map<number, ObservableMap<number, ObservableMap<number, RegionStatsData>>>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:304](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L304)
+Defined in: [src/stores/AppStore/AppStore.ts:304](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L304)
 
 ***
 
@@ -486,7 +486,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:304](https://github.com/CARTAvis/ca
 readonly scriptingService: ScriptingService;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L259)
+Defined in: [src/stores/AppStore/AppStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L259)
 
 ***
 
@@ -496,7 +496,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:259](https://github.com/CARTAvis/ca
 shouldMatchMoment: boolean = true;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:579](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L579)
+Defined in: [src/stores/AppStore/AppStore.ts:579](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L579)
 
 ***
 
@@ -506,7 +506,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:579](https://github.com/CARTAvis/ca
 shouldShowNewRelease: boolean = false;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:371](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L371)
+Defined in: [src/stores/AppStore/AppStore.ts:371](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L371)
 
 ***
 
@@ -516,7 +516,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:371](https://github.com/CARTAvis/ca
 shouldSyncContourToFrame: boolean = true;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:297](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L297)
+Defined in: [src/stores/AppStore/AppStore.ts:297](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L297)
 
 ***
 
@@ -526,7 +526,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:297](https://github.com/CARTAvis/ca
 shouldSyncFrameToContour: boolean = true;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:298](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L298)
+Defined in: [src/stores/AppStore/AppStore.ts:298](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L298)
 
 ***
 
@@ -536,7 +536,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:298](https://github.com/CARTAvis/ca
 readonly snippetStore: SnippetStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:272](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L272)
+Defined in: [src/stores/AppStore/AppStore.ts:272](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L272)
 
 ***
 
@@ -546,7 +546,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:272](https://github.com/CARTAvis/ca
 spatialProfiles: Map<string, SpatialProfileStore>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L302)
+Defined in: [src/stores/AppStore/AppStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L302)
 
 ***
 
@@ -556,7 +556,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:302](https://github.com/CARTAvis/ca
 spatialReference: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:309](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L309)
+Defined in: [src/stores/AppStore/AppStore.ts:309](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L309)
 
 ***
 
@@ -566,7 +566,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:309](https://github.com/CARTAvis/ca
 spectralMatchingType: SpectralType = SpectralType.VRAD;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:576](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L576)
+Defined in: [src/stores/AppStore/AppStore.ts:576](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L576)
 
 ***
 
@@ -576,7 +576,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:576](https://github.com/CARTAvis/ca
 spectralProfiles: Map<number, ObservableMap<number, SpectralProfileStore>>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:303](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L303)
+Defined in: [src/stores/AppStore/AppStore.ts:303](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L303)
 
 ***
 
@@ -586,7 +586,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:303](https://github.com/CARTAvis/ca
 spectralReference: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:310](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L310)
+Defined in: [src/stores/AppStore/AppStore.ts:310](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L310)
 
 ***
 
@@ -596,7 +596,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:310](https://github.com/CARTAvis/ca
 systemTheme: string = "";
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:564](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L564)
+Defined in: [src/stores/AppStore/AppStore.ts:564](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L564)
 
 ***
 
@@ -606,7 +606,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:564](https://github.com/CARTAvis/ca
 taskCurrentTime: number = 0;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:486](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L486)
+Defined in: [src/stores/AppStore/AppStore.ts:486](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L486)
 
 ***
 
@@ -616,7 +616,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:486](https://github.com/CARTAvis/ca
 taskProgress: number = 0;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:484](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L484)
+Defined in: [src/stores/AppStore/AppStore.ts:484](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L484)
 
 ***
 
@@ -626,7 +626,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:484](https://github.com/CARTAvis/ca
 taskStartTime: number = 0;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:485](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L485)
+Defined in: [src/stores/AppStore/AppStore.ts:485](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L485)
 
 ***
 
@@ -636,7 +636,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:485](https://github.com/CARTAvis/ca
 readonly telemetryService: TelemetryService;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:261](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L261)
+Defined in: [src/stores/AppStore/AppStore.ts:261](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L261)
 
 ***
 
@@ -646,7 +646,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:261](https://github.com/CARTAvis/ca
 readonly tileService: TileService;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L258)
+Defined in: [src/stores/AppStore/AppStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L258)
 
 ***
 
@@ -656,7 +656,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:258](https://github.com/CARTAvis/ca
 readonly timeSeriesStore: TimeSeriesStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L280)
+Defined in: [src/stores/AppStore/AppStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L280)
 
 Management of the virtual time-series axis.
 
@@ -668,7 +668,7 @@ Management of the virtual time-series axis.
 username: string = "";
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:359](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L359)
+Defined in: [src/stores/AppStore/AppStore.ts:359](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L359)
 
 ***
 
@@ -678,7 +678,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:359](https://github.com/CARTAvis/ca
 readonly widgetsStore: WidgetsStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:276](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L276)
+Defined in: [src/stores/AppStore/AppStore.ts:276](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L276)
 
 ***
 
@@ -690,7 +690,7 @@ workspaceLoadingStep:
   | undefined = undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:497](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L497)
+Defined in: [src/stores/AppStore/AppStore.ts:497](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L497)
 
 The step that a workspace load is waiting for, with its progress and its Skip. It is undefined when the load waits for nothing.
 
@@ -702,7 +702,7 @@ The step that a workspace load is waiting for, with its progress and its Skip. I
 workspaceRecovery: WorkspaceRecoveryStore | undefined = undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:504](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L504)
+Defined in: [src/stores/AppStore/AppStore.ts:504](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L504)
 
 The items of a restore stage that failed, while the restore waits for the user to choose what to do with them.
 
@@ -716,7 +716,7 @@ workspaceRestoreProgress:
   | undefined = undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:500](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L500)
+Defined in: [src/stores/AppStore/AppStore.ts:500](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L500)
 
 ***
 
@@ -728,7 +728,7 @@ workspaceRestoreReport:
   | undefined = undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:502](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L502)
+Defined in: [src/stores/AppStore/AppStore.ts:502](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L502)
 
 The report of the last restore, while the report dialog is open.
 
@@ -740,7 +740,7 @@ The report of the last restore, while the report dialog is open.
 workspaceWriteBack: WorkspaceWriteBackState = "none";
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:506](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L506)
+Defined in: [src/stores/AppStore/AppStore.ts:506](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L506)
 
 The state of writing the new locations of the last report to the stored workspace.
 
@@ -754,7 +754,7 @@ workspaceWriteBackSkipped:
   | undefined = undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:508](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L508)
+Defined in: [src/stores/AppStore/AppStore.ts:508](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L508)
 
 The new locations that the last write-back of the report skipped. Set when `workspaceWriteBack` is "partial".
 
@@ -766,7 +766,7 @@ The new locations that the last write-back of the report skipped. Set when `work
 zIndexManager: FloatingObjzIndexManager;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:325](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L325)
+Defined in: [src/stores/AppStore/AppStore.ts:325](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L325)
 
 ## Accessors
 
@@ -778,7 +778,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:325](https://github.com/CARTAvis/ca
 get activeFrame(): FrameStore | null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3575](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3575)
+Defined in: [src/stores/AppStore/AppStore.ts:3575](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3575)
 
 The active frame. If the active image is a loaded image or a PV preview, returns the corresponding frame.
 If the active image is a color blended image, returns the base frame.
@@ -797,7 +797,7 @@ If the active image is a color blended image, returns the base frame.
 get activeFrameFileId(): number | undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:615](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L615)
+Defined in: [src/stores/AppStore/AppStore.ts:615](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L615)
 
 ##### Returns
 
@@ -813,7 +813,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:615](https://github.com/CARTAvis/ca
 get activeFrameIndex(): number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:619](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L619)
+Defined in: [src/stores/AppStore/AppStore.ts:619](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L619)
 
 ##### Returns
 
@@ -829,7 +829,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:619](https://github.com/CARTAvis/ca
 get activeImageIndex(): number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3566](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3566)
+Defined in: [src/stores/AppStore/AppStore.ts:3566](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3566)
 
 The index of the active image in the image list.
 
@@ -847,7 +847,7 @@ The index of the active image in the image list.
 get catalogNum(): number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:640](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L640)
+Defined in: [src/stores/AppStore/AppStore.ts:640](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L640)
 
 ##### Returns
 
@@ -863,7 +863,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:640](https://github.com/CARTAvis/ca
 get contourFrames(): Map<FrameStore, FrameStore[]>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:722](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L722)
+Defined in: [src/stores/AppStore/AppStore.ts:722](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L722)
 
 ##### Returns
 
@@ -879,7 +879,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:722](https://github.com/CARTAvis/ca
 get estimatedTaskRemainingTime(): number | undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:520](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L520)
+Defined in: [src/stores/AppStore/AppStore.ts:520](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L520)
 
 ##### Returns
 
@@ -895,7 +895,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:520](https://github.com/CARTAvis/ca
 get focusedRegion(): RegionStore | null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3667](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3667)
+Defined in: [src/stores/AppStore/AppStore.ts:3667](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3667)
 
 ##### Returns
 
@@ -911,7 +911,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3667](https://github.com/CARTAvis/c
 get frameChannels(): number[];
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:665](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L665)
+Defined in: [src/stores/AppStore/AppStore.ts:665](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L665)
 
 ##### Returns
 
@@ -927,7 +927,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:665](https://github.com/CARTAvis/ca
 get frameMap(): Map<number, FrameStore>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:630](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L630)
+Defined in: [src/stores/AppStore/AppStore.ts:630](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L630)
 
 ##### Returns
 
@@ -943,7 +943,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:630](https://github.com/CARTAvis/ca
 get frameNames(): OptionProps[];
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:644](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L644)
+Defined in: [src/stores/AppStore/AppStore.ts:644](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L644)
 
 ##### Returns
 
@@ -959,7 +959,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:644](https://github.com/CARTAvis/ca
 get frameNum(): number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:626](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L626)
+Defined in: [src/stores/AppStore/AppStore.ts:626](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L626)
 
 ##### Returns
 
@@ -975,7 +975,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:626](https://github.com/CARTAvis/ca
 get frameOptions(): FrameOption[];
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:654](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L654)
+Defined in: [src/stores/AppStore/AppStore.ts:654](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L654)
 
 ##### Returns
 
@@ -991,7 +991,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:654](https://github.com/CARTAvis/ca
 get frames(): FrameStore[];
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:582](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L582)
+Defined in: [src/stores/AppStore/AppStore.ts:582](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L582)
 
 All the loaded images in the image list.
 
@@ -1009,7 +1009,7 @@ All the loaded images in the image list.
 get frameStokes(): number[];
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:669](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L669)
+Defined in: [src/stores/AppStore/AppStore.ts:669](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L669)
 
 ##### Returns
 
@@ -1025,7 +1025,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:669](https://github.com/CARTAvis/ca
 get frontendVersion(): string;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:529](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L529)
+Defined in: [src/stores/AppStore/AppStore.ts:529](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L529)
 
 ##### Returns
 
@@ -1041,7 +1041,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:529](https://github.com/CARTAvis/ca
 get isAppendFileDisabled(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:597](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L597)
+Defined in: [src/stores/AppStore/AppStore.ts:597](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L597)
 
 ##### Returns
 
@@ -1057,7 +1057,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:597](https://github.com/CARTAvis/ca
 get isDarkTheme(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:567](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L567)
+Defined in: [src/stores/AppStore/AppStore.ts:567](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L567)
 
 ##### Returns
 
@@ -1073,7 +1073,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:567](https://github.com/CARTAvis/ca
 get isFrameLockedToContour(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3626](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3626)
+Defined in: [src/stores/AppStore/AppStore.ts:3626](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3626)
 
 ##### Returns
 
@@ -1089,7 +1089,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3626](https://github.com/CARTAvis/c
 get isOpenFileDisabled(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:593](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L593)
+Defined in: [src/stores/AppStore/AppStore.ts:593](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L593)
 
 Whether the session is in no state to be asked to open a file.
 
@@ -1111,7 +1111,7 @@ long run of opens and closes of its own, and the keyboard reaches past the dialo
 get isReadOnly(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:602](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L602)
+Defined in: [src/stores/AppStore/AppStore.ts:602](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L602)
 
 Whether the backend refuses to write files on the server, such as images and region files.
 
@@ -1129,7 +1129,7 @@ Whether the backend refuses to write files on the server, such as images and reg
 get isWorkspaceStorageReadOnly(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:610](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L610)
+Defined in: [src/stores/AppStore/AppStore.ts:610](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L610)
 
 Whether the server says that it stores workspaces but does not accept changes to them. A server that does not
 report `database` gets the changes, and decides itself.
@@ -1148,7 +1148,7 @@ report `database` gets the changes, and decides itself.
 get modifierString(): "ctrl + " | "cmd +" | "alt + ";
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:550](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L550)
+Defined in: [src/stores/AppStore/AppStore.ts:550](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L550)
 
 ##### Returns
 
@@ -1164,7 +1164,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:550](https://github.com/CARTAvis/ca
 get pixelRatio(): number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:744](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L744)
+Defined in: [src/stores/AppStore/AppStore.ts:744](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L744)
 
 This is devicePixelRatio \* imageRatio, which is used to make image rendering consistent across different devices.
 
@@ -1182,7 +1182,7 @@ This is devicePixelRatio \* imageRatio, which is used to make image rendering co
 get spatialAndSpectalMatchedFileIds(): number[];
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:694](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L694)
+Defined in: [src/stores/AppStore/AppStore.ts:694](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L694)
 
 ##### Returns
 
@@ -1198,7 +1198,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:694](https://github.com/CARTAvis/ca
 get vectorOverlayFrames(): Map<FrameStore, FrameStore[]>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:732](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L732)
+Defined in: [src/stores/AppStore/AppStore.ts:732](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L732)
 
 ##### Returns
 
@@ -1214,7 +1214,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:732](https://github.com/CARTAvis/ca
 get workspaceSaveBlocker(): string | undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3336](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3336)
+Defined in: [src/stores/AppStore/AppStore.ts:3336](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3336)
 
 Returns why the session cannot be saved as a workspace now, or undefined when it can. The
 Workspace dialog shows the reason before the user saves.
@@ -1233,7 +1233,7 @@ Workspace dialog shows the reason before the user saves.
 get static Instance(): AppStore;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L252)
+Defined in: [src/stores/AppStore/AppStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L252)
 
 ##### Returns
 
@@ -1255,7 +1255,7 @@ addFrame(
 ): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:760](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L760)
+Defined in: [src/stores/AppStore/AppStore.ts:760](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L760)
 
 Adds a frame to the frame array based on the provided parameters.
 
@@ -1323,7 +1323,7 @@ addPreviewFrame(
 ): FrameStore | undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:856](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L856)
+Defined in: [src/stores/AppStore/AppStore.ts:856](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L856)
 
 #### Parameters
 
@@ -1365,7 +1365,7 @@ addRegionsInBatch(
 ): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1575](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1575)
+Defined in: [src/stores/AppStore/AppStore.ts:1575](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1575)
 
 #### Parameters
 
@@ -1406,7 +1406,7 @@ appendCatalog(
 ): Generator<Promise<number | undefined>, number | undefined, number | undefined>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1439](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1439)
+Defined in: [src/stores/AppStore/AppStore.ts:1439](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1439)
 
 #### Parameters
 
@@ -1442,7 +1442,7 @@ appendConcatFile(
 ): Promise<any>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1055](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1055)
+Defined in: [src/stores/AppStore/AppStore.ts:1055](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1055)
 
 #### Parameters
 
@@ -1477,7 +1477,7 @@ appendFile(
 ): Generator<Generator<Promise<$Properties>, FrameStore | null | undefined, unknown>, any, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1082](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1082)
+Defined in: [src/stores/AppStore/AppStore.ts:1082](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1082)
 
 Appends a file at the given path to the list of existing open files.
 
@@ -1540,7 +1540,7 @@ const file = await appendFile("/path/to/directory", "example.fits");
 cancelCubeHistogramRequest(fileId?): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1710](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1710)
+Defined in: [src/stores/AppStore/AppStore.ts:1710](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1710)
 
 #### Parameters
 
@@ -1560,7 +1560,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:1710](https://github.com/CARTAvis/c
 cancelLoadingWorkspace(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3308](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3308)
+Defined in: [src/stores/AppStore/AppStore.ts:3308](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3308)
 
 Stop the workspace load that is running, and close everything that it has opened so far. The
 session is then empty.
@@ -1580,7 +1580,7 @@ keeps the images that the user has open.
 cancelRequestingMoment(fileId?): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1818](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1818)
+Defined in: [src/stores/AppStore/AppStore.ts:1818](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1818)
 
 #### Parameters
 
@@ -1600,7 +1600,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:1818](https://github.com/CARTAvis/c
 cancelRequestingPV(fileId?, previewId?): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1963](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1963)
+Defined in: [src/stores/AppStore/AppStore.ts:1963](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1963)
 
 #### Parameters
 
@@ -1624,7 +1624,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:1963](https://github.com/CARTAvis/c
 clearRasterScalingReference(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4062](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4062)
+Defined in: [src/stores/AppStore/AppStore.ts:4062](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4062)
 
 #### Returns
 
@@ -1638,7 +1638,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4062](https://github.com/CARTAvis/c
 clearSpatialReference(shouldMoveRegions?): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3853](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3853)
+Defined in: [src/stores/AppStore/AppStore.ts:3853](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3853)
 
 Stops matching every image to the spatial reference.
 
@@ -1664,7 +1664,7 @@ closed next.
 clearSpectralReference(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3968](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3968)
+Defined in: [src/stores/AppStore/AppStore.ts:3968](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3968)
 
 #### Returns
 
@@ -1678,7 +1678,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3968](https://github.com/CARTAvis/c
 closeCurrentFile(shouldConfirmClose?): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1178](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1178)
+Defined in: [src/stores/AppStore/AppStore.ts:1178](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1178)
 
 Closes the currently active image if the active image is not a PV preview.
 
@@ -1702,7 +1702,7 @@ Flag indicating whether to display a confirmation dialog before closing.
 closeFile(frame, shouldConfirmClose?): Generator<Promise<boolean>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1149](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1149)
+Defined in: [src/stores/AppStore/AppStore.ts:1149](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1149)
 
 Closes a loaded image.
 
@@ -1732,7 +1732,7 @@ Flag indicating whether to display a confirmation dialog before closing.
 closeImage(image, shouldConfirmClose?): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1136](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1136)
+Defined in: [src/stores/AppStore/AppStore.ts:1136](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1136)
 
 Closes a loaded image or a color blended image.
 
@@ -1762,7 +1762,7 @@ Flag indicating whether to display a confirmation dialog before closing.
 closeOtherFiles(frame, shouldConfirmClose?): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1201](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1201)
+Defined in: [src/stores/AppStore/AppStore.ts:1201](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1201)
 
 Closes all the loaded image except the provided one.
 
@@ -1792,7 +1792,7 @@ Flag indicating whether to display a confirmation dialog before closing.
 closeOtherImages(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1188](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1188)
+Defined in: [src/stores/AppStore/AppStore.ts:1188](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1188)
 
 Closes all the images except the provided loaded image.
 
@@ -1816,7 +1816,7 @@ A loaded image.
 closeWorkspace(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3457](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3457)
+Defined in: [src/stores/AppStore/AppStore.ts:3457](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3457)
 
 #### Returns
 
@@ -1830,7 +1830,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3457](https://github.com/CARTAvis/c
 closeWorkspaceRestoreReport(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3286](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3286)
+Defined in: [src/stores/AppStore/AppStore.ts:3286](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3286)
 
 #### Returns
 
@@ -1844,7 +1844,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3286](https://github.com/CARTAvis/c
 copySelectedRegion(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3671](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3671)
+Defined in: [src/stores/AppStore/AppStore.ts:3671](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3671)
 
 #### Returns
 
@@ -1858,7 +1858,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3671](https://github.com/CARTAvis/c
 decreaseImageRatio(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4155](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4155)
+Defined in: [src/stores/AppStore/AppStore.ts:4155](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4155)
 
 #### Returns
 
@@ -1872,7 +1872,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4155](https://github.com/CARTAvis/c
 delay(time): Promise<unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4172](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4172)
+Defined in: [src/stores/AppStore/AppStore.ts:4172](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4172)
 
 #### Parameters
 
@@ -1892,7 +1892,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4172](https://github.com/CARTAvis/c
 deleteAllAnnotations(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1669](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1669)
+Defined in: [src/stores/AppStore/AppStore.ts:1669](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1669)
 
 Deletes all annotations.
 
@@ -1908,7 +1908,7 @@ Deletes all annotations.
 deleteAllRegions(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1661](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1661)
+Defined in: [src/stores/AppStore/AppStore.ts:1661](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1661)
 
 Deletes all regions including annotations.
 
@@ -1924,7 +1924,7 @@ Deletes all regions including annotations.
 deleteAllRegularRegions(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1676](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1676)
+Defined in: [src/stores/AppStore/AppStore.ts:1676](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1676)
 
 Deletes all regular regions.
 
@@ -1940,7 +1940,7 @@ Deletes all regular regions.
 deleteRegion(region): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3787](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3787)
+Defined in: [src/stores/AppStore/AppStore.ts:3787](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3787)
 
 #### Parameters
 
@@ -1960,7 +1960,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3787](https://github.com/CARTAvis/c
 deleteSelectedRegions(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3756](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3756)
+Defined in: [src/stores/AppStore/AppStore.ts:3756](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3756)
 
 #### Returns
 
@@ -1974,7 +1974,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3756](https://github.com/CARTAvis/c
 deleteWorkspaces(names): Promise<void>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3427](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3427)
+Defined in: [src/stores/AppStore/AppStore.ts:3427](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3427)
 
 Deletes the workspaces one at a time. Shows one toast for the workspaces that are deleted, and
 one alert for the workspaces that could not be deleted.
@@ -1997,7 +1997,7 @@ one alert for the workspaces that could not be deleted.
 endFileLoading(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:537](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L537)
+Defined in: [src/stores/AppStore/AppStore.ts:537](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L537)
 
 #### Returns
 
@@ -2011,7 +2011,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:537](https://github.com/CARTAvis/ca
 endFileSaving(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:545](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L545)
+Defined in: [src/stores/AppStore/AppStore.ts:545](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L545)
 
 #### Returns
 
@@ -2025,7 +2025,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:545](https://github.com/CARTAvis/ca
 exportImage(imageRatio): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4112](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4112)
+Defined in: [src/stores/AppStore/AppStore.ts:4112](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4112)
 
 #### Parameters
 
@@ -2053,7 +2053,7 @@ exportRegions(
 ): Generator<Promise<$Properties>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1612](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1612)
+Defined in: [src/stores/AppStore/AppStore.ts:1612](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1612)
 
 Exports specified regions and saves a region file to the provided directory.
 
@@ -2113,7 +2113,7 @@ The target frame containing the regions. If not provided, the active frame is us
 fetchParameter(val): any;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4215](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4215)
+Defined in: [src/stores/AppStore/AppStore.ts:4215](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4215)
 
 #### Parameters
 
@@ -2133,7 +2133,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4215](https://github.com/CARTAvis/c
 getAppContainer(): HTMLElement | null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:332](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L332)
+Defined in: [src/stores/AppStore/AppStore.ts:332](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L332)
 
 #### Returns
 
@@ -2147,7 +2147,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:332](https://github.com/CARTAvis/ca
 getFileList(directory): Promise<$Properties>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4222](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4222)
+Defined in: [src/stores/AppStore/AppStore.ts:4222](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4222)
 
 #### Parameters
 
@@ -2167,7 +2167,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4222](https://github.com/CARTAvis/c
 getFrame(fileId): FrameStore | null | undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3652](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3652)
+Defined in: [src/stores/AppStore/AppStore.ts:3652](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3652)
 
 #### Parameters
 
@@ -2187,7 +2187,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3652](https://github.com/CARTAvis/c
 getFrameIndex(fileId): number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3663](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3663)
+Defined in: [src/stores/AppStore/AppStore.ts:3663](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3663)
 
 #### Parameters
 
@@ -2207,7 +2207,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3663](https://github.com/CARTAvis/c
 getFrameName(fileId): string | undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3659](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3659)
+Defined in: [src/stores/AppStore/AppStore.ts:3659](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3659)
 
 #### Parameters
 
@@ -2227,7 +2227,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3659](https://github.com/CARTAvis/c
 getImageDataUrl(backgroundColor): string | null;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4162](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4162)
+Defined in: [src/stores/AppStore/AppStore.ts:4162](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4162)
 
 #### Parameters
 
@@ -2247,7 +2247,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4162](https://github.com/CARTAvis/c
 handleCatalogFilterStream(stream): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2820](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2820)
+Defined in: [src/stores/AppStore/AppStore.ts:2820](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2820)
 
 #### Parameters
 
@@ -2267,7 +2267,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2820](https://github.com/CARTAvis/c
 handleContourImageStream(contourImageData): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2813](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2813)
+Defined in: [src/stores/AppStore/AppStore.ts:2813](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2813)
 
 #### Parameters
 
@@ -2287,7 +2287,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2813](https://github.com/CARTAvis/c
 handleErrorStream(errorData): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2883](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2883)
+Defined in: [src/stores/AppStore/AppStore.ts:2883](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2883)
 
 #### Parameters
 
@@ -2307,7 +2307,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2883](https://github.com/CARTAvis/c
 handleFileProgressStream(fileProgress): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2835](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2835)
+Defined in: [src/stores/AppStore/AppStore.ts:2835](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2835)
 
 #### Parameters
 
@@ -2327,7 +2327,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2835](https://github.com/CARTAvis/c
 handleFittingProgressStream(fittingProgress): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2868](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2868)
+Defined in: [src/stores/AppStore/AppStore.ts:2868](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2868)
 
 #### Parameters
 
@@ -2347,7 +2347,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2868](https://github.com/CARTAvis/c
 handleMomentProgressStream(momentProgress): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2824](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2824)
+Defined in: [src/stores/AppStore/AppStore.ts:2824](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2824)
 
 #### Parameters
 
@@ -2367,7 +2367,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2824](https://github.com/CARTAvis/c
 handlePvPreviewStream(pvPreviewData): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2844](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2844)
+Defined in: [src/stores/AppStore/AppStore.ts:2844](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2844)
 
 #### Parameters
 
@@ -2387,7 +2387,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2844](https://github.com/CARTAvis/c
 handlePvProgressStream(pvProgress): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2857](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2857)
+Defined in: [src/stores/AppStore/AppStore.ts:2857](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2857)
 
 #### Parameters
 
@@ -2407,7 +2407,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2857](https://github.com/CARTAvis/c
 handleRegionHistogramStream(regionHistogramData): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2681](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2681)
+Defined in: [src/stores/AppStore/AppStore.ts:2681](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2681)
 
 #### Parameters
 
@@ -2427,7 +2427,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2681](https://github.com/CARTAvis/c
 handleRegionStatsStream(regionStatsData): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2793](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2793)
+Defined in: [src/stores/AppStore/AppStore.ts:2793](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2793)
 
 #### Parameters
 
@@ -2447,7 +2447,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2793](https://github.com/CARTAvis/c
 handleScriptingRequest(request): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2908](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2908)
+Defined in: [src/stores/AppStore/AppStore.ts:2908](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2908)
 
 #### Parameters
 
@@ -2467,7 +2467,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2908](https://github.com/CARTAvis/c
 handleSpatialProfileStream(spatialProfileData): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2637](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2637)
+Defined in: [src/stores/AppStore/AppStore.ts:2637](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2637)
 
 #### Parameters
 
@@ -2487,7 +2487,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2637](https://github.com/CARTAvis/c
 handleSpectralProfileStream(spectralProfileData): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2654](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2654)
+Defined in: [src/stores/AppStore/AppStore.ts:2654](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2654)
 
 #### Parameters
 
@@ -2507,7 +2507,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2654](https://github.com/CARTAvis/c
 handleThemeChange(isDarkMode): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:479](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L479)
+Defined in: [src/stores/AppStore/AppStore.ts:479](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L479)
 
 #### Parameters
 
@@ -2527,7 +2527,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:479](https://github.com/CARTAvis/ca
 handleTileStream(tileStreamDetails): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2728](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2728)
+Defined in: [src/stores/AppStore/AppStore.ts:2728](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2728)
 
 #### Parameters
 
@@ -2547,7 +2547,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2728](https://github.com/CARTAvis/c
 handleVectorTileStream(vectorTileData): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2876](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2876)
+Defined in: [src/stores/AppStore/AppStore.ts:2876](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2876)
 
 #### Parameters
 
@@ -2567,7 +2567,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2876](https://github.com/CARTAvis/c
 hideSplashScreen(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:345](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L345)
+Defined in: [src/stores/AppStore/AppStore.ts:345](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L345)
 
 #### Returns
 
@@ -2586,7 +2586,7 @@ importRegion(
 ): Generator<Promise<$Properties>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1533](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1533)
+Defined in: [src/stores/AppStore/AppStore.ts:1533](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1533)
 
 Imports a region file to the active frame or a specified frame.
 Supported file types are CRTF and DS9.
@@ -2629,7 +2629,7 @@ The frame to which the regions should be imported. If not provided, the active f
 isActiveImage(image): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3594](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3594)
+Defined in: [src/stores/AppStore/AppStore.ts:3594](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3594)
 
 Checks if the given image is the active image.
 
@@ -2659,7 +2659,7 @@ loadConcatStokes(
 ): Promise<any>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1026](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1026)
+Defined in: [src/stores/AppStore/AppStore.ts:1026](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1026)
 
 #### Parameters
 
@@ -2689,7 +2689,7 @@ loadDefaultFiles(): Generator<
 | Generator<Promise<unknown>, boolean, any>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:428](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L428)
+Defined in: [src/stores/AppStore/AppStore.ts:428](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L428)
 
 #### Returns
 
@@ -2712,7 +2712,7 @@ loadFile(
 ): Generator<Promise<$Properties>, FrameStore | null | undefined, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:924](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L924)
+Defined in: [src/stores/AppStore/AppStore.ts:924](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L924)
 
 Loads a file at the given path and adds it as a frame to the application.
 
@@ -2772,7 +2772,7 @@ If there is an error loading the file.
 loadRemoteFile(remoteRequest): Generator<Promise<$Properties>, FrameStore | undefined, any>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:985](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L985)
+Defined in: [src/stores/AppStore/AppStore.ts:985](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L985)
 
 Loads a file by HiPS data queries and adds it as a frame.
 
@@ -2807,7 +2807,7 @@ loadWorkspace(
 ): Generator<Promise<unknown>, boolean, any>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3110](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3110)
+Defined in: [src/stores/AppStore/AppStore.ts:3110](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3110)
 
 #### Parameters
 
@@ -2847,7 +2847,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3110](https://github.com/CARTAvis/c
 matchAllRasterScaling(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4089](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4089)
+Defined in: [src/stores/AppStore/AppStore.ts:4089](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4089)
 
 #### Returns
 
@@ -2863,7 +2863,7 @@ matchAllSpatial(): Generator<
 | Generator<Promise<boolean>, void, unknown>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3916](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3916)
+Defined in: [src/stores/AppStore/AppStore.ts:3916](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3916)
 
 #### Returns
 
@@ -2879,7 +2879,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3916](https://github.com/CARTAvis/c
 matchAllSpectral(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3997](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3997)
+Defined in: [src/stores/AppStore/AppStore.ts:3997](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3997)
 
 #### Returns
 
@@ -2893,7 +2893,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3997](https://github.com/CARTAvis/c
 nextImage(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1428](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1428)
+Defined in: [src/stores/AppStore/AppStore.ts:1428](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1428)
 
 Shifts the active image to the next image. If the active image is a PV preview, the shift doesn't occur.
 
@@ -2909,7 +2909,7 @@ Shifts the active image to the next image. If the active image is a PV preview, 
 onReconnectAlertClosed(): Promise<void>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2914](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2914)
+Defined in: [src/stores/AppStore/AppStore.ts:2914](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2914)
 
 #### Returns
 
@@ -2927,7 +2927,7 @@ openConcatFile(
 ): Promise<any>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1061](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1061)
+Defined in: [src/stores/AppStore/AppStore.ts:1061](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1061)
 
 #### Parameters
 
@@ -2961,7 +2961,7 @@ openFile(
 ): Generator<Generator<Promise<$Properties>, FrameStore | null | undefined, unknown>, any, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1103](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1103)
+Defined in: [src/stores/AppStore/AppStore.ts:1103](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1103)
 
 Closes all existing files and opens a file at the given path.
 
@@ -3018,7 +3018,7 @@ const openedFile = await openFile("/path/to/directory", "example.fits");
 pasteRegion(): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3707](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3707)
+Defined in: [src/stores/AppStore/AppStore.ts:3707](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3707)
 
 #### Returns
 
@@ -3032,7 +3032,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3707](https://github.com/CARTAvis/c
 prevImage(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1433](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1433)
+Defined in: [src/stores/AppStore/AppStore.ts:1433](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1433)
 
 Shifts the active image to the previous image. If the active image is a PV preview, the shift doesn't occur.
 
@@ -3048,7 +3048,7 @@ Shifts the active image to the previous image. If the active image is a PV previ
 recalculateRequirements(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4235](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4235)
+Defined in: [src/stores/AppStore/AppStore.ts:4235](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4235)
 
 #### Returns
 
@@ -3062,7 +3062,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4235](https://github.com/CARTAvis/c
 removeAllFrames(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1350](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1350)
+Defined in: [src/stores/AppStore/AppStore.ts:1350](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1350)
 
 Closes all the images in the image view widget.
 
@@ -3078,7 +3078,7 @@ Closes all the images in the image view widget.
 removePreviewFrame(previewId): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1401](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1401)
+Defined in: [src/stores/AppStore/AppStore.ts:1401](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1401)
 
 Closes a PV preview.
 
@@ -3106,7 +3106,7 @@ reorderFrame(
 ): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1478](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1478)
+Defined in: [src/stores/AppStore/AppStore.ts:1478](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1478)
 
 Reorders images in the image list.
 
@@ -3142,7 +3142,7 @@ The length of the images to move.
 requestCubeHistogram(fileId?, coordinate?): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1701](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1701)
+Defined in: [src/stores/AppStore/AppStore.ts:1701](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1701)
 
 Ask the backend for the cube histogram of an image.
 
@@ -3178,7 +3178,7 @@ requestFitting(
 ): Generator<Promise<$Properties>, FrameStore[], unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1984](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1984)
+Defined in: [src/stores/AppStore/AppStore.ts:1984](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1984)
 
 Request an image fitting.
 
@@ -3225,7 +3225,7 @@ requestMoment(
 ): Generator<Promise<$Properties>, FrameStore[], unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1728](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1728)
+Defined in: [src/stores/AppStore/AppStore.ts:1728](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1728)
 
 Request moment images of an image.
 
@@ -3268,7 +3268,7 @@ requestPreviewPV(
 ): Generator<Promise<$Properties>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1922](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1922)
+Defined in: [src/stores/AppStore/AppStore.ts:1922](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1922)
 
 #### Parameters
 
@@ -3301,7 +3301,7 @@ requestPV(
 ): Generator<Promise<$Properties>, FrameStore | undefined, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1840](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1840)
+Defined in: [src/stores/AppStore/AppStore.ts:1840](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1840)
 
 Request a PV image of an image.
 
@@ -3345,7 +3345,7 @@ the backend only when the error is not thrown.
 resetCursorRegionSpectralProfileProgress(fileId): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4339](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4339)
+Defined in: [src/stores/AppStore/AppStore.ts:4339](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4339)
 
 #### Parameters
 
@@ -3365,7 +3365,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4339](https://github.com/CARTAvis/c
 resetImageRatio(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4149](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4149)
+Defined in: [src/stores/AppStore/AppStore.ts:4149](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4149)
 
 #### Returns
 
@@ -3379,7 +3379,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4149](https://github.com/CARTAvis/c
 resetRegionSpectralProfileProgress(regionId): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4343](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4343)
+Defined in: [src/stores/AppStore/AppStore.ts:4343](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4343)
 
 #### Parameters
 
@@ -3399,7 +3399,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4343](https://github.com/CARTAvis/c
 restartTaskProgress(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:510](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L510)
+Defined in: [src/stores/AppStore/AppStore.ts:510](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L510)
 
 #### Returns
 
@@ -3423,7 +3423,7 @@ saveFile(
 ): Generator<Promise<$Properties>, any, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1110](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1110)
+Defined in: [src/stores/AppStore/AppStore.ts:1110](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1110)
 
 #### Parameters
 
@@ -3477,7 +3477,7 @@ saveWorkspace(name): Generator<
 | Promise<string | false | undefined>, boolean, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3392](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3392)
+Defined in: [src/stores/AppStore/AppStore.ts:3392](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3392)
 
 #### Parameters
 
@@ -3499,7 +3499,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3392](https://github.com/CARTAvis/c
 setActiveImage(activeImage): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3561](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3561)
+Defined in: [src/stores/AppStore/AppStore.ts:3561](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3561)
 
 Sets the active image.
 
@@ -3523,7 +3523,7 @@ The image to set as the active image.
 setActiveImageById(type, id): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3517](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3517)
+Defined in: [src/stores/AppStore/AppStore.ts:3517](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3517)
 
 Sets the active image by its type and stable store id.
 
@@ -3563,7 +3563,7 @@ The stable store id for that type.
 setActiveImageByIndex(index): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3546](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3546)
+Defined in: [src/stores/AppStore/AppStore.ts:3546](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3546)
 
 Sets the active image based on the image list index.
 
@@ -3587,7 +3587,7 @@ The image list index.
 setAllReferences(frame): Generator<Generator<Promise<boolean>, void, unknown>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4045](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4045)
+Defined in: [src/stores/AppStore/AppStore.ts:4045](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4045)
 
 #### Parameters
 
@@ -3607,7 +3607,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4045](https://github.com/CARTAvis/c
 setAppContainer(container): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:336](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L336)
+Defined in: [src/stores/AppStore/AppStore.ts:336](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L336)
 
 #### Parameters
 
@@ -3627,7 +3627,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:336](https://github.com/CARTAvis/ca
 setAstReady(isReady): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2102](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2102)
+Defined in: [src/stores/AppStore/AppStore.ts:2102](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2102)
 
 #### Parameters
 
@@ -3647,7 +3647,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2102](https://github.com/CARTAvis/c
 setAutoTheme(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2114](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2114)
+Defined in: [src/stores/AppStore/AppStore.ts:2114](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2114)
 
 #### Returns
 
@@ -3661,7 +3661,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2114](https://github.com/CARTAvis/c
 setCanvasUpdated(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4209](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4209)
+Defined in: [src/stores/AppStore/AppStore.ts:4209](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4209)
 
 #### Returns
 
@@ -3675,7 +3675,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4209](https://github.com/CARTAvis/c
 setChannelsByFrame(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2230](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2230)
+Defined in: [src/stores/AppStore/AppStore.ts:2230](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2230)
 
 #### Parameters
 
@@ -3695,7 +3695,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2230](https://github.com/CARTAvis/c
 setContourDataSource(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3605](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3605)
+Defined in: [src/stores/AppStore/AppStore.ts:3605](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3605)
 
 #### Parameters
 
@@ -3715,7 +3715,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3605](https://github.com/CARTAvis/c
 setContourDataSourceUnlocked(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3634](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3634)
+Defined in: [src/stores/AppStore/AppStore.ts:3634](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3634)
 
 Sets whether the Contour dialog follows the active image, and the image it shows when it does
 not. Setting the image does not change the active image.
@@ -3738,7 +3738,7 @@ not. Setting the image does not change the active image.
 setCursorFrozen(isFrozen): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2145](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2145)
+Defined in: [src/stores/AppStore/AppStore.ts:2145](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2145)
 
 #### Parameters
 
@@ -3758,7 +3758,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2145](https://github.com/CARTAvis/c
 setDarkTheme(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2106](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2106)
+Defined in: [src/stores/AppStore/AppStore.ts:2106](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2106)
 
 #### Returns
 
@@ -3772,7 +3772,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2106](https://github.com/CARTAvis/c
 setHoveredFrame(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3598](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3598)
+Defined in: [src/stores/AppStore/AppStore.ts:3598](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3598)
 
 #### Parameters
 
@@ -3792,7 +3792,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3598](https://github.com/CARTAvis/c
 setImageRatio(val): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2169](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2169)
+Defined in: [src/stores/AppStore/AppStore.ts:2169](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2169)
 
 #### Parameters
 
@@ -3812,7 +3812,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2169](https://github.com/CARTAvis/c
 setImageViewDimensions(w, h): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:353](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L353)
+Defined in: [src/stores/AppStore/AppStore.ts:353](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L353)
 
 #### Parameters
 
@@ -3836,7 +3836,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:353](https://github.com/CARTAvis/ca
 setIsCanvasUpdated(isUpdated): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2184](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2184)
+Defined in: [src/stores/AppStore/AppStore.ts:2184](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2184)
 
 #### Parameters
 
@@ -3856,7 +3856,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2184](https://github.com/CARTAvis/c
 setIsExportingImage(isExporting): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2180](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2180)
+Defined in: [src/stores/AppStore/AppStore.ts:2180](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2180)
 
 #### Parameters
 
@@ -3876,7 +3876,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2180](https://github.com/CARTAvis/c
 setLightTheme(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2110](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2110)
+Defined in: [src/stores/AppStore/AppStore.ts:2110](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2110)
 
 #### Returns
 
@@ -3890,7 +3890,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2110](https://github.com/CARTAvis/c
 setLoadingMultipleFiles(isLoadingMultipleFiles): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:366](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L366)
+Defined in: [src/stores/AppStore/AppStore.ts:366](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L366)
 
 #### Parameters
 
@@ -3910,7 +3910,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:366](https://github.com/CARTAvis/ca
 setMatchingEnabled(isSpatial, isSpectral): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4101](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4101)
+Defined in: [src/stores/AppStore/AppStore.ts:4101](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4101)
 
 #### Parameters
 
@@ -3934,7 +3934,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4101](https://github.com/CARTAvis/c
 setRasterScalingMatchingEnabled(frame, isEnabled): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4069](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4069)
+Defined in: [src/stores/AppStore/AppStore.ts:4069](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4069)
 
 #### Parameters
 
@@ -3958,7 +3958,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4069](https://github.com/CARTAvis/c
 setRasterScalingReference(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4018](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4018)
+Defined in: [src/stores/AppStore/AppStore.ts:4018](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4018)
 
 #### Parameters
 
@@ -3978,7 +3978,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4018](https://github.com/CARTAvis/c
 setShowNewRelease(shouldShow): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:373](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L373)
+Defined in: [src/stores/AppStore/AppStore.ts:373](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L373)
 
 #### Parameters
 
@@ -3998,7 +3998,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:373](https://github.com/CARTAvis/ca
 setSpatialMatchingEnabled(frame, isEnabled): Generator<Promise<boolean>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3865](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3865)
+Defined in: [src/stores/AppStore/AppStore.ts:3865](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3865)
 
 Sets the spatial matching for a frame.
 
@@ -4028,7 +4028,7 @@ Whether to enable or disable spatial matching.
 setSpatialReference(frame, shouldShowColorBlendingAlert?): Generator<Promise<boolean>, void, unknown>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3812](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3812)
+Defined in: [src/stores/AppStore/AppStore.ts:3812](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3812)
 
 Sets the spatial reference frame.
 
@@ -4058,7 +4058,7 @@ Whether to show an alert when layers will be removed from color blended images.
 setSpectralMatchingEnabled(frame, isEnabled): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3975](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3975)
+Defined in: [src/stores/AppStore/AppStore.ts:3975](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3975)
 
 #### Parameters
 
@@ -4082,7 +4082,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3975](https://github.com/CARTAvis/c
 setSpectralMatchingType(spectralMatchingType): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4009](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4009)
+Defined in: [src/stores/AppStore/AppStore.ts:4009](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4009)
 
 #### Parameters
 
@@ -4102,7 +4102,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4009](https://github.com/CARTAvis/c
 setSpectralReference(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3941](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3941)
+Defined in: [src/stores/AppStore/AppStore.ts:3941](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3941)
 
 #### Parameters
 
@@ -4122,7 +4122,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3941](https://github.com/CARTAvis/c
 setTheme(theme): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2118](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2118)
+Defined in: [src/stores/AppStore/AppStore.ts:2118](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2118)
 
 #### Parameters
 
@@ -4142,7 +4142,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2118](https://github.com/CARTAvis/c
 setTimeSeriesMember(frame, isMember): boolean;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1487](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1487)
+Defined in: [src/stores/AppStore/AppStore.ts:1487](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1487)
 
 #### Parameters
 
@@ -4166,7 +4166,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:1487](https://github.com/CARTAvis/c
 setTimeSeriesMembers(frames, isMember): number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1493](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1493)
+Defined in: [src/stores/AppStore/AppStore.ts:1493](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1493)
 
 #### Parameters
 
@@ -4190,7 +4190,7 @@ readonly [`FrameStore`](https://cartavis.org/carta-frontend/next/api/stores/clas
 setToolbarExpanded(isExpanded): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2157](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2157)
+Defined in: [src/stores/AppStore/AppStore.ts:2157](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2157)
 
 #### Parameters
 
@@ -4210,7 +4210,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2157](https://github.com/CARTAvis/c
 setUsername(username): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:360](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L360)
+Defined in: [src/stores/AppStore/AppStore.ts:360](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L360)
 
 #### Parameters
 
@@ -4230,7 +4230,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:360](https://github.com/CARTAvis/ca
 setWorkspaceLoadingStep(step): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3328](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3328)
+Defined in: [src/stores/AppStore/AppStore.ts:3328](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3328)
 
 Set the step that a workspace load is waiting for. Pass undefined when the load no longer waits for anything.
 
@@ -4253,7 +4253,7 @@ Set the step that a workspace load is waiting for. Pass undefined when the load 
 setWorkspaceRecovery(recovery): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3201](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3201)
+Defined in: [src/stores/AppStore/AppStore.ts:3201](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3201)
 
 #### Parameters
 
@@ -4273,7 +4273,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3201](https://github.com/CARTAvis/c
 setWorkspaceRestoreProgress(progress): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3291](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3291)
+Defined in: [src/stores/AppStore/AppStore.ts:3291](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3291)
 
 Set the stage that a workspace restore is in.
 
@@ -4296,7 +4296,7 @@ Set the stage that a workspace restore is in.
 showSplashScreen(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:342](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L342)
+Defined in: [src/stores/AppStore/AppStore.ts:342](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L342)
 
 #### Returns
 
@@ -4310,7 +4310,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:342](https://github.com/CARTAvis/ca
 sortImagesByTime(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1483](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1483)
+Defined in: [src/stores/AppStore/AppStore.ts:1483](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1483)
 
 Sorts the image list by ascending observation time; images without a valid time keep their relative order at the end.
 
@@ -4326,7 +4326,7 @@ Sorts the image list by ascending observation time; images without a valid time 
 startFileLoading(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:533](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L533)
+Defined in: [src/stores/AppStore/AppStore.ts:533](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L533)
 
 #### Returns
 
@@ -4340,7 +4340,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:533](https://github.com/CARTAvis/ca
 startFileSaving(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:541](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L541)
+Defined in: [src/stores/AppStore/AppStore.ts:541](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L541)
 
 #### Returns
 
@@ -4354,7 +4354,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:541](https://github.com/CARTAvis/ca
 statsRequirementsOf(fileId, regionId): any;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4243](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4243)
+Defined in: [src/stores/AppStore/AppStore.ts:4243](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4243)
 
 Returns the statistics that the widgets ask for of a region, as last sent to the backend.
 
@@ -4380,7 +4380,7 @@ Returns the statistics that the widgets ask for of a region, as last sent to the
 toggleActiveLayer(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2165](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2165)
+Defined in: [src/stores/AppStore/AppStore.ts:2165](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2165)
 
 #### Returns
 
@@ -4394,7 +4394,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2165](https://github.com/CARTAvis/c
 toggleAllEligibleTimeSeriesMembers(anchor): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1505](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1505)
+Defined in: [src/stores/AppStore/AppStore.ts:1505](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1505)
 
 #### Parameters
 
@@ -4414,7 +4414,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:1505](https://github.com/CARTAvis/c
 toggleCursorFrozen(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2141](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2141)
+Defined in: [src/stores/AppStore/AppStore.ts:2141](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2141)
 
 #### Returns
 
@@ -4428,7 +4428,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2141](https://github.com/CARTAvis/c
 toggleCursorMirror(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2149](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2149)
+Defined in: [src/stores/AppStore/AppStore.ts:2149](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2149)
 
 #### Returns
 
@@ -4442,7 +4442,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2149](https://github.com/CARTAvis/c
 toggleFrameContourLock(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3641](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3641)
+Defined in: [src/stores/AppStore/AppStore.ts:3641](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3641)
 
 #### Returns
 
@@ -4456,7 +4456,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3641](https://github.com/CARTAvis/c
 toggleMomentToMatch(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4108](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4108)
+Defined in: [src/stores/AppStore/AppStore.ts:4108](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4108)
 
 #### Returns
 
@@ -4470,7 +4470,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4108](https://github.com/CARTAvis/c
 toggleRasterScalingMatching(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4081](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4081)
+Defined in: [src/stores/AppStore/AppStore.ts:4081](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4081)
 
 #### Parameters
 
@@ -4490,7 +4490,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4081](https://github.com/CARTAvis/c
 toggleSpatialMatching(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3908](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3908)
+Defined in: [src/stores/AppStore/AppStore.ts:3908](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3908)
 
 #### Parameters
 
@@ -4510,7 +4510,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3908](https://github.com/CARTAvis/c
 toggleSpectralMatching(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3989](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3989)
+Defined in: [src/stores/AppStore/AppStore.ts:3989](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3989)
 
 #### Parameters
 
@@ -4530,7 +4530,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:3989](https://github.com/CARTAvis/c
 toggleTimeSeriesMember(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:1499](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L1499)
+Defined in: [src/stores/AppStore/AppStore.ts:1499](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L1499)
 
 #### Parameters
 
@@ -4550,7 +4550,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:1499](https://github.com/CARTAvis/c
 toggleToolbarExpanded(): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2153](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2153)
+Defined in: [src/stores/AppStore/AppStore.ts:2153](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2153)
 
 #### Returns
 
@@ -4564,7 +4564,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2153](https://github.com/CARTAvis/c
 updateActiveImage(image): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3467](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3467)
+Defined in: [src/stores/AppStore/AppStore.ts:3467](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3467)
 
 Sets the active image. Ignores when animating.
 
@@ -4588,7 +4588,7 @@ The image to set as the active image.
 updateActiveImageByFrame(frame): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3484](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3484)
+Defined in: [src/stores/AppStore/AppStore.ts:3484](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3484)
 
 Sets the active image with a loaded image or a PV preview. Ignores when animating.
 
@@ -4612,7 +4612,7 @@ The loaded image or the PV preview.
 updateActiveLayer(layer): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2161](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2161)
+Defined in: [src/stores/AppStore/AppStore.ts:2161](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2161)
 
 #### Parameters
 
@@ -4632,7 +4632,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2161](https://github.com/CARTAvis/c
 updateChannels(updates): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2200](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2200)
+Defined in: [src/stores/AppStore/AppStore.ts:2200](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2200)
 
 #### Parameters
 
@@ -4656,7 +4656,7 @@ updateHistogram(
 ): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:2763](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L2763)
+Defined in: [src/stores/AppStore/AppStore.ts:2763](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L2763)
 
 #### Parameters
 
@@ -4684,7 +4684,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:2763](https://github.com/CARTAvis/c
 updateLayerPixelRatio(layerRef): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4142](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4142)
+Defined in: [src/stores/AppStore/AppStore.ts:4142](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4142)
 
 #### Parameters
 
@@ -4704,7 +4704,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4142](https://github.com/CARTAvis/c
 updateTaskProgress(progress): void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:515](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L515)
+Defined in: [src/stores/AppStore/AppStore.ts:515](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L515)
 
 #### Parameters
 
@@ -4724,7 +4724,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:515](https://github.com/CARTAvis/ca
 waitForImageData(): Promise<void>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:4182](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L4182)
+Defined in: [src/stores/AppStore/AppStore.ts:4182](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L4182)
 
 #### Returns
 
@@ -4738,7 +4738,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:4182](https://github.com/CARTAvis/c
 writeBackRepointedLocations(): Generator<Promise<WorkspaceSourceWriteResult>, boolean, WorkspaceSourceWriteResult>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3216](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3216)
+Defined in: [src/stores/AppStore/AppStore.ts:3216](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3216)
 
 Write the files that the user chose during the last restore to the stored workspace. Change
 only the sources of those images and catalogs, and keep everything else that is stored. A
@@ -4756,7 +4756,7 @@ restore never does this by itself.
 writeWorkspaceSourceChanges(storedName, changes): Promise<WorkspaceSourceWriteResult>;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:3248](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L3248)
+Defined in: [src/stores/AppStore/AppStore.ts:3248](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L3248)
 
 Write new locations and mirrors to a stored workspace. Change only those sources and mirrors,
 and keep everything else that is stored. A workspace written by an earlier version is not
@@ -4793,7 +4793,7 @@ static startingWorkspace():
   | undefined;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:416](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/AppStore/AppStore.ts#L416)
+Defined in: [src/stores/AppStore/AppStore.ts:416](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/AppStore/AppStore.ts#L416)
 
 The workspace this session was opened with, if any. `checkWindowSize` is true when the address
 asks the restore to check the size of the browser window.

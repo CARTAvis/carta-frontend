@@ -2,7 +2,7 @@
 
 # Interface: TelemetryMessage
 
-Defined in: [src/services/TelemetryService.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TelemetryService.ts#L13)
+Defined in: [src/services/TelemetryService.ts:13](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/TelemetryService.ts#L13)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/TelemetryService.ts:13](https://github.com/CARTAvis/ca
 action: TelemetryAction;
 ```
 
-Defined in: [src/services/TelemetryService.ts:18](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TelemetryService.ts#L18)
+Defined in: [src/services/TelemetryService.ts:18](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/TelemetryService.ts#L18)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/TelemetryService.ts:18](https://github.com/CARTAvis/ca
 details?: any;
 ```
 
-Defined in: [src/services/TelemetryService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TelemetryService.ts#L20)
+Defined in: [src/services/TelemetryService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/TelemetryService.ts#L20)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/services/TelemetryService.ts:20](https://github.com/CARTAvis/ca
 id: string;
 ```
 
-Defined in: [src/services/TelemetryService.ts:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TelemetryService.ts#L15)
+Defined in: [src/services/TelemetryService.ts:15](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/TelemetryService.ts#L15)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/services/TelemetryService.ts:15](https://github.com/CARTAvis/ca
 sessionId: string;
 ```
 
-Defined in: [src/services/TelemetryService.ts:16](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TelemetryService.ts#L16)
+Defined in: [src/services/TelemetryService.ts:16](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/TelemetryService.ts#L16)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/services/TelemetryService.ts:16](https://github.com/CARTAvis/ca
 timestamp: number;
 ```
 
-Defined in: [src/services/TelemetryService.ts:14](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TelemetryService.ts#L14)
+Defined in: [src/services/TelemetryService.ts:14](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/TelemetryService.ts#L14)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/services/TelemetryService.ts:14](https://github.com/CARTAvis/ca
 usageEntry?: boolean;
 ```
 
-Defined in: [src/services/TelemetryService.ts:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TelemetryService.ts#L17)
+Defined in: [src/services/TelemetryService.ts:17](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/TelemetryService.ts#L17)
 
 ***
 
@@ -72,4 +72,4 @@ Defined in: [src/services/TelemetryService.ts:17](https://github.com/CARTAvis/ca
 version: string;
 ```
 
-Defined in: [src/services/TelemetryService.ts:19](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TelemetryService.ts#L19)
+Defined in: [src/services/TelemetryService.ts:19](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/TelemetryService.ts#L19)

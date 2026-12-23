@@ -2,7 +2,7 @@
 
 # Enumeration: TelemetryMode
 
-Defined in: [src/enums/telemetry.ts:1](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/telemetry.ts#L1)
+Defined in: [src/enums/telemetry.ts:1](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/telemetry.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/telemetry.ts:1](https://github.com/CARTAvis/carta-fronten
 Minimal: "minimal";
 ```
 
-Defined in: [src/enums/telemetry.ts:3](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/telemetry.ts#L3)
+Defined in: [src/enums/telemetry.ts:3](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/telemetry.ts#L3)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/telemetry.ts:3](https://github.com/CARTAvis/carta-fronten
 None: "none";
 ```
 
-Defined in: [src/enums/telemetry.ts:2](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/telemetry.ts#L2)
+Defined in: [src/enums/telemetry.ts:2](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/telemetry.ts#L2)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/telemetry.ts:2](https://github.com/CARTAvis/carta-fronten
 Usage: "usage";
 ```
 
-Defined in: [src/enums/telemetry.ts:4](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/telemetry.ts#L4)
+Defined in: [src/enums/telemetry.ts:4](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/telemetry.ts#L4)

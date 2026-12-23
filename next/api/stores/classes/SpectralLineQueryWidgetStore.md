@@ -2,7 +2,7 @@
 
 # Class: SpectralLineQueryWidgetStore
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:117](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L117)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:117](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L117)
 
 A widget store that keeps more settings in the layout copy of a workspace than in a regular
 layout. `toWorkspaceLayoutConfig` returns the settings of a regular layout and the extra
@@ -21,7 +21,7 @@ settings. `applyWorkspaceLayoutConfig` applies them.
 new SpectralLineQueryWidgetStore(): SpectralLineQueryWidgetStore;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:830](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L830)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:830](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L830)
 
 #### Returns
 
@@ -35,7 +35,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 columnHeaders: $Properties[] = [];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L131)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L131)
 
 ***
 
@@ -45,7 +45,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 controlHeader: Map<string, ControlHeader>;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:142](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L142)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:142](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L142)
 
 ***
 
@@ -55,7 +55,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 filteredRowIndexes: number[] = [];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:137](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L137)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:137](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L137)
 
 ***
 
@@ -65,7 +65,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 filterResult: Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L136)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L136)
 
 ***
 
@@ -75,7 +75,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 headerTableColumnWidths: number[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L145)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L145)
 
 ***
 
@@ -85,7 +85,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 intensityLimitValue: number = -5;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L129)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L129)
 
 ***
 
@@ -95,7 +95,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 isIntensityLimitEnabled: boolean = true;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L128)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L128)
 
 ***
 
@@ -105,7 +105,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 isQuerying: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L130)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L130)
 
 ***
 
@@ -115,7 +115,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 numDataRows: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:140](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L140)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:140](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L140)
 
 ***
 
@@ -125,7 +125,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 query: any;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:300](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L300)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:300](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L300)
 
 ***
 
@@ -135,7 +135,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 queryRange: NumberRange;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L125)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L125)
 
 ***
 
@@ -145,7 +145,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 queryRangeByCenter: NumberRange;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:126](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L126)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:126](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L126)
 
 ***
 
@@ -155,7 +155,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 queryRangeType: SpectralLineQueryRangeType = SpectralLineQueryRangeType.Range;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L124)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L124)
 
 ***
 
@@ -165,7 +165,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 queryResultTableRef: any = undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L134)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L134)
 
 ***
 
@@ -175,7 +175,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 queryUnit: SpectralLineQueryUnit = SpectralLineQueryUnit.MHz;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:127](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L127)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:127](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L127)
 
 ***
 
@@ -185,7 +185,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 redshiftInput: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L133)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L133)
 
 ***
 
@@ -195,7 +195,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 redshiftType: RedshiftType = RedshiftType.V;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L132)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L132)
 
 ***
 
@@ -205,7 +205,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 resultTableHeight: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:150](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L150)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:150](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L150)
 
 The height of the result table, in percent of the area below the query settings. The widget records it when the user moves
 the separator. It is undefined while the separator is where it starts.
@@ -218,7 +218,7 @@ the separator. It is undefined while the separator is where it starts.
 resultTableRestoreCount: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:152](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L152)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:152](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L152)
 
 Changes when a workspace restore sets the height of the result table, so that the widget takes it.
 
@@ -230,7 +230,7 @@ Changes when a workspace restore sets the height of the result table, so that th
 selectedSpectralProfilerID: string | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L141)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L141)
 
 ***
 
@@ -240,7 +240,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 sortedIndexMap: number[] = [];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:144](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L144)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:144](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L144)
 
 ***
 
@@ -250,7 +250,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 sortingInfo: object;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:143](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L143)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:143](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L143)
 
 #### columnName
 
@@ -272,7 +272,7 @@ sortingType: any;
 widgetId: string = "";
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:123](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L123)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:123](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L123)
 
 #### Implementation of
 
@@ -286,7 +286,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 readonly static RESULT_TABLE_HEIGHT_DEFAULT: 60 = 60;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L121)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L121)
 
 The height of the result table when the widget opens, in percent of the area below the query settings.
 
@@ -298,7 +298,7 @@ The height of the result table when the widget opens, in percent of the area bel
 readonly static RESULT_TABLE_HEIGHT_MIN: 5 = 5;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L119)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L119)
 
 The smallest height of the result table, in percent of the area below the query settings.
 
@@ -312,7 +312,7 @@ The smallest height of the result table, in percent of the area below the query 
 get displayedColumnHeaders(): $Properties[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:482](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L482)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:482](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L482)
 
 ##### Returns
 
@@ -328,7 +328,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get filters(): string[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:502](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L502)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:502](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L502)
 
 ##### Returns
 
@@ -344,7 +344,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get fullRowIndexes(): number[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:459](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L459)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:459](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L459)
 
 ##### Returns
 
@@ -360,7 +360,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get hasFilter(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:455](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L455)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:455](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L455)
 
 ##### Returns
 
@@ -376,7 +376,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get isRedshiftInputDisabled(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:471](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L471)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:471](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L471)
 
 ##### Returns
 
@@ -392,7 +392,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get isXAxisRestFrameActive(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:467](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L467)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:467](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L467)
 
 ##### Returns
 
@@ -408,7 +408,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get numSelectedLines(): number;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:492](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L492)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:492](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L492)
 
 ##### Returns
 
@@ -424,7 +424,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get numVisibleRows(): number;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:463](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L463)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:463](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L463)
 
 ##### Returns
 
@@ -440,7 +440,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get observedFrequencyFactor(): number;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:475](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L475)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:475](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L475)
 
 ##### Returns
 
@@ -456,7 +456,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get resultTableColumnWidths(): (number | null | undefined)[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:519](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L519)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:519](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L519)
 
 ##### Returns
 
@@ -472,7 +472,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 get resultTableInfo(): string;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:512](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L512)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:512](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L512)
 
 ##### Returns
 
@@ -486,7 +486,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 applyWorkspaceBinding(): string[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:711](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L711)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:711](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L711)
 
 #### Returns
 
@@ -504,7 +504,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 applyWorkspaceConfig(config): string[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:714](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L714)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:714](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L714)
 
 Applies the saved query settings. A value that is not valid keeps its default. [restoreWorkspaceResult](#restoreworkspaceresult) queries again.
 
@@ -530,7 +530,7 @@ Applies the saved query settings. A value that is not valid keeps its default. [
 applyWorkspaceLayoutConfig(widgetSettings): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:661](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L661)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:661](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L661)
 
 #### Parameters
 
@@ -554,7 +554,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 applyWorkspaceView(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:764](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L764)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:764](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L764)
 
 #### Returns
 
@@ -572,7 +572,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 dispose(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:852](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L852)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:852](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L852)
 
 #### Returns
 
@@ -586,7 +586,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 filter(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:384](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L384)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:384](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L384)
 
 #### Returns
 
@@ -600,7 +600,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 getSelectedLines(): SpectralLine[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:529](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L529)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:529](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L529)
 
 #### Returns
 
@@ -614,7 +614,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 initSortedIndexMap(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:451](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L451)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:451](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L451)
 
 #### Returns
 
@@ -628,7 +628,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 isValidRedshiftInput(input): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L206)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L206)
 
 #### Parameters
 
@@ -648,7 +648,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 resetFilter(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:418](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L418)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:418](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L418)
 
 #### Returns
 
@@ -662,7 +662,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 restoreWorkspaceResult(config, isWanted?): Promise<string[]>;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:774](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L774)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:774](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L774)
 
 Runs the saved query again, and applies the saved column settings, filters, sorting and
 selected lines to the new result. The result comes from Splatalogue, so it can differ from
@@ -697,7 +697,7 @@ the problems, as sentences about the widget.
 selectSingleLine(rowIndex): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:232](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L232)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:232](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L232)
 
 #### Parameters
 
@@ -717,7 +717,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setColumnFilter(filterInput, columnName): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:369](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L369)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:369](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L369)
 
 #### Parameters
 
@@ -741,7 +741,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setHeaderDisplay(isDisplayed, columnName): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:184](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L184)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:184](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L184)
 
 #### Parameters
 
@@ -765,7 +765,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setHeaderTableColumnWidth(index, width): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:436](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L436)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:436](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L436)
 
 #### Parameters
 
@@ -789,7 +789,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setIntensityLimitValue(intensityLimitValue): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:180](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L180)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:180](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L180)
 
 #### Parameters
 
@@ -809,7 +809,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setQueryRange(queryRange): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:164](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L164)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:164](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L164)
 
 #### Parameters
 
@@ -829,7 +829,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setQueryRangeByCenter(queryRange): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:168](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L168)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:168](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L168)
 
 #### Parameters
 
@@ -849,7 +849,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setQueryRangeType(queryRangeType): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:160](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L160)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:160](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L160)
 
 #### Parameters
 
@@ -869,7 +869,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setQueryResultTableRef(ref): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:228](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L228)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:228](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L228)
 
 #### Parameters
 
@@ -889,7 +889,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setQueryUnit(queryUnit): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L172)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L172)
 
 #### Parameters
 
@@ -909,7 +909,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setRedshiftInput(input): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:199](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L199)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:199](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L199)
 
 #### Parameters
 
@@ -929,7 +929,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setRedshiftType(redshiftType): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L191)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L191)
 
 #### Parameters
 
@@ -949,7 +949,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setResultTableColumnWidth(width, columnName): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:429](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L429)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:429](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L429)
 
 #### Parameters
 
@@ -973,7 +973,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setSelectedSpectralProfiler(widgetID): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L250)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L250)
 
 #### Parameters
 
@@ -993,7 +993,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 setSortingInfo(columnName, sortingType): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:442](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L442)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:442](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L442)
 
 #### Parameters
 
@@ -1017,7 +1017,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 toggleIntensityLimit(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L176)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L176)
 
 #### Returns
 
@@ -1031,7 +1031,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 toWorkspaceConfig(): WorkspaceSpectralLineQueryWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:692](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L692)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:692](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L692)
 
 Returns the query settings and the result table that a workspace saves. The spectral profiler is named by its widget ID, which stays the same after a restore.
 
@@ -1051,7 +1051,7 @@ Returns the query settings and the result table that a workspace saves. The spec
 toWorkspaceLayoutConfig(): SpectralLineQueryWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:667](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L667)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:667](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L667)
 
 #### Returns
 
@@ -1069,7 +1069,7 @@ Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWi
 updateSortedIndexMap(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:447](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L447)
+Defined in: [src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:447](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts#L447)
 
 #### Returns
 

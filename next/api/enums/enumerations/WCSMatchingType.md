@@ -2,7 +2,7 @@
 
 # Enumeration: WCSMatchingType
 
-Defined in: [src/enums/imageView.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/imageView.ts#L22)
+Defined in: [src/enums/imageView.ts:22](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/imageView.ts#L22)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/imageView.ts:22](https://github.com/CARTAvis/carta-fronte
 NONE: 0;
 ```
 
-Defined in: [src/enums/imageView.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/imageView.ts#L23)
+Defined in: [src/enums/imageView.ts:23](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/imageView.ts#L23)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/imageView.ts:23](https://github.com/CARTAvis/carta-fronte
 RASTER: 4;
 ```
 
-Defined in: [src/enums/imageView.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/imageView.ts#L26)
+Defined in: [src/enums/imageView.ts:26](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/imageView.ts#L26)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/imageView.ts:26](https://github.com/CARTAvis/carta-fronte
 SPATIAL: 1;
 ```
 
-Defined in: [src/enums/imageView.ts:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/imageView.ts#L24)
+Defined in: [src/enums/imageView.ts:24](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/imageView.ts#L24)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/imageView.ts:24](https://github.com/CARTAvis/carta-fronte
 SPECTRAL: 2;
 ```
 
-Defined in: [src/enums/imageView.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/imageView.ts#L25)
+Defined in: [src/enums/imageView.ts:25](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/imageView.ts#L25)

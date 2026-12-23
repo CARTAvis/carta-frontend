@@ -2,7 +2,7 @@
 
 # Interface: CatalogWidgetRegularLayoutSettings
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L11)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L11)
 
 What a regular layout keeps for a catalog widget: the session file ID of
 the catalog that the widget shows, how its sources are drawn, and where the table is split.
@@ -19,7 +19,7 @@ the catalog that the widget shows, how its sources are drawn, and where the tabl
 catalogColor?: string;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/CatalogDisplayStore.ts#L124)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/CatalogDisplayStore.ts#L124)
 
 #### Inherited from
 
@@ -33,7 +33,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:124](https://github.com/C
 catalogFileId?: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L12)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L12)
 
 ***
 
@@ -43,7 +43,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:12](https://
 catalogShape?: CatalogOverlayShape;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/CatalogDisplayStore.ts#L128)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/CatalogDisplayStore.ts#L128)
 
 #### Inherited from
 
@@ -57,7 +57,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:128](https://github.com/C
 catalogSize?: number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:127](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/CatalogDisplayStore.ts#L127)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:127](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/CatalogDisplayStore.ts#L127)
 
 The size of the sources as they are drawn, in pixels. It is the size that the settings show, multiplied by the pixel size factor.
 
@@ -73,7 +73,7 @@ The size of the sources as they are drawn, in pixels. It is the size that the se
 highlightColor?: string;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/CatalogDisplayStore.ts#L125)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/CatalogDisplayStore.ts#L125)
 
 #### Inherited from
 
@@ -87,7 +87,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:125](https://github.com/C
 tableSeparatorPosition?: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L13)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts#L13)
 
 ***
 
@@ -97,7 +97,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogWidgetStore.ts:13](https://
 thickness?: number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/CatalogDisplayStore.ts#L129)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/CatalogDisplayStore.ts#L129)
 
 #### Inherited from
 

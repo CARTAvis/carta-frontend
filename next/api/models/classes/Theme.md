@@ -2,7 +2,7 @@
 
 # Class: Theme
 
-Defined in: [src/models/Theme/Theme.ts:1](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Theme/Theme.ts#L1)
+Defined in: [src/models/Theme/Theme.ts:1](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Theme/Theme.ts#L1)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new Theme(): Theme;
 readonly static AUTO: "auto" = "auto";
 ```
 
-Defined in: [src/models/Theme/Theme.ts:4](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Theme/Theme.ts#L4)
+Defined in: [src/models/Theme/Theme.ts:4](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Theme/Theme.ts#L4)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Theme/Theme.ts:4](https://github.com/CARTAvis/carta-fron
 readonly static DARK: "dark" = "dark";
 ```
 
-Defined in: [src/models/Theme/Theme.ts:3](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Theme/Theme.ts#L3)
+Defined in: [src/models/Theme/Theme.ts:3](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Theme/Theme.ts#L3)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Theme/Theme.ts:3](https://github.com/CARTAvis/carta-fron
 readonly static LIGHT: "light" = "light";
 ```
 
-Defined in: [src/models/Theme/Theme.ts:2](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Theme/Theme.ts#L2)
+Defined in: [src/models/Theme/Theme.ts:2](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Theme/Theme.ts#L2)
 
 ## Methods
 
@@ -54,7 +54,7 @@ Defined in: [src/models/Theme/Theme.ts:2](https://github.com/CARTAvis/carta-fron
 static isValid(theme): boolean;
 ```
 
-Defined in: [src/models/Theme/Theme.ts:6](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Theme/Theme.ts#L6)
+Defined in: [src/models/Theme/Theme.ts:6](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Theme/Theme.ts#L6)
 
 #### Parameters
 

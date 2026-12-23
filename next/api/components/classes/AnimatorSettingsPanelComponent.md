@@ -2,7 +2,7 @@
 
 # Class: AnimatorSettingsPanelComponent
 
-Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:93](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Animator/AnimatorSettingsPanelComponent.tsx#L93)
+Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:93](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Animator/AnimatorSettingsPanelComponent.tsx#L93)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new AnimatorSettingsPanelComponent(): AnimatorSettingsPanelComponent;
 state: AnimatorSettingsPanelState;
 ```
 
-Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:116](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Animator/AnimatorSettingsPanelComponent.tsx#L116)
+Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:116](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Animator/AnimatorSettingsPanelComponent.tsx#L116)
 
 ## Accessors
 
@@ -44,7 +44,7 @@ Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:116](htt
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:94](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Animator/AnimatorSettingsPanelComponent.tsx#L94)
+Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:94](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Animator/AnimatorSettingsPanelComponent.tsx#L94)
 
 ##### Returns
 
@@ -58,7 +58,7 @@ Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:94](http
 render(): any;
 ```
 
-Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:226](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Animator/AnimatorSettingsPanelComponent.tsx#L226)
+Defined in: [src/components/Animator/AnimatorSettingsPanelComponent.tsx:226](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Animator/AnimatorSettingsPanelComponent.tsx#L226)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceDialog
 
-Defined in: [src/models/Workspace.ts:1194](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1194)
+Defined in: [src/models/Workspace.ts:1194](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1194)
 
 Where an open analysis dialog was and the tab that it showed.
 
@@ -14,7 +14,7 @@ Where an open analysis dialog was and the tab that it showed.
 height?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1199](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1199)
+Defined in: [src/models/Workspace.ts:1199](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1199)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/models/Workspace.ts:1199](https://github.com/CARTAvis/carta-fro
 search?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1203](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1203)
+Defined in: [src/models/Workspace.ts:1203](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1203)
 
 The File Info dialog: the text of the header search. Left out when the search was closed.
 
@@ -36,7 +36,7 @@ The File Info dialog: the text of the header search. Left out when the search wa
 settingsHeight?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1205](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1205)
+Defined in: [src/models/Workspace.ts:1205](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1205)
 
 The Image Fitting dialog: the height of the fitting settings, in percent of the area below the data source. Left out while the separator was where it starts.
 
@@ -48,7 +48,7 @@ The Image Fitting dialog: the height of the fitting settings, in percent of the 
 tab?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1201](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1201)
+Defined in: [src/models/Workspace.ts:1201](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1201)
 
 The name of the tab that the dialog showed, such as "Styling". Left out when the user did not choose a tab.
 
@@ -60,7 +60,7 @@ The name of the tab that the dialog showed, such as "Styling". Left out when the
 widgetsBelow?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1210](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1210)
+Defined in: [src/models/Workspace.ts:1210](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1210)
 
 How many floating widgets and settings panels were below the dialog. The dialogs and the
 floating widgets share one stacking order, so a restore puts the dialog back between them.
@@ -73,7 +73,7 @@ floating widgets share one stacking order, so a restore puts the dialog back bet
 width?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1198](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1198)
+Defined in: [src/models/Workspace.ts:1198](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1198)
 
 ***
 
@@ -83,7 +83,7 @@ Defined in: [src/models/Workspace.ts:1198](https://github.com/CARTAvis/carta-fro
 x?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1196](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1196)
+Defined in: [src/models/Workspace.ts:1196](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1196)
 
 Where the dialog was, in pixels of the browser window. Left out when it was in the middle of the window, where it opens.
 
@@ -95,4 +95,4 @@ Where the dialog was, in pixels of the browser window. Left out when it was in t
 y?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1197](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1197)
+Defined in: [src/models/Workspace.ts:1197](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L1197)

@@ -2,7 +2,7 @@
 
 # Enumeration: PlotType
 
-Defined in: [src/enums/plot.ts:52](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L52)
+Defined in: [src/enums/plot.ts:52](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L52)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:52](https://github.com/CARTAvis/carta-frontend/bl
 LINES: "Lines";
 ```
 
-Defined in: [src/enums/plot.ts:54](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L54)
+Defined in: [src/enums/plot.ts:54](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L54)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:54](https://github.com/CARTAvis/carta-frontend/bl
 POINTS: "Points";
 ```
 
-Defined in: [src/enums/plot.ts:55](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L55)
+Defined in: [src/enums/plot.ts:55](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L55)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/plot.ts:55](https://github.com/CARTAvis/carta-frontend/bl
 STEPS: "Steps";
 ```
 
-Defined in: [src/enums/plot.ts:53](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L53)
+Defined in: [src/enums/plot.ts:53](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L53)

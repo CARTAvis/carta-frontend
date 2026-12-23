@@ -2,7 +2,7 @@
 
 # Class: ApiService
 
-Defined in: [src/services/ApiService.ts:32](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L32)
+Defined in: [src/services/ApiService.ts:32](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L32)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/services/ApiService.ts:32](https://github.com/CARTAvis/carta-fr
 new ApiService(): ApiService;
 ```
 
-Defined in: [src/services/ApiService.ts:130](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L130)
+Defined in: [src/services/ApiService.ts:130](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L130)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/services/ApiService.ts:130](https://github.com/CARTAvis/carta-f
 static runtimeConfig: RuntimeConfig = {};
 ```
 
-Defined in: [src/services/ApiService.ts:42](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L42)
+Defined in: [src/services/ApiService.ts:42](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L42)
 
 ## Accessors
 
@@ -38,7 +38,7 @@ Defined in: [src/services/ApiService.ts:42](https://github.com/CARTAvis/carta-fr
 get accessToken(): string | undefined;
 ```
 
-Defined in: [src/services/ApiService.ts:112](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L112)
+Defined in: [src/services/ApiService.ts:112](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L112)
 
 ##### Returns
 
@@ -54,7 +54,7 @@ Defined in: [src/services/ApiService.ts:112](https://github.com/CARTAvis/carta-f
 get authenticated(): boolean | "" | undefined;
 ```
 
-Defined in: [src/services/ApiService.ts:126](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L126)
+Defined in: [src/services/ApiService.ts:126](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L126)
 
 ##### Returns
 
@@ -70,7 +70,7 @@ Defined in: [src/services/ApiService.ts:126](https://github.com/CARTAvis/carta-f
 get tokenLifetime(): number;
 ```
 
-Defined in: [src/services/ApiService.ts:116](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L116)
+Defined in: [src/services/ApiService.ts:116](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L116)
 
 ##### Returns
 
@@ -86,7 +86,7 @@ Defined in: [src/services/ApiService.ts:116](https://github.com/CARTAvis/carta-f
 get static Instance(): ApiService;
 ```
 
-Defined in: [src/services/ApiService.ts:35](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L35)
+Defined in: [src/services/ApiService.ts:35](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L35)
 
 ##### Returns
 
@@ -102,7 +102,7 @@ Defined in: [src/services/ApiService.ts:35](https://github.com/CARTAvis/carta-fr
 get static isUserDataOnServer(): boolean;
 ```
 
-Defined in: [src/services/ApiService.ts:48](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L48)
+Defined in: [src/services/ApiService.ts:48](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L48)
 
 Whether user data goes to the server. Otherwise the frontend keeps it in the browser's local storage. A missing
 `database` counts as readWrite when there is an `apiAddress`. An unknown `database` counts as none.
@@ -121,7 +121,7 @@ Whether user data goes to the server. Otherwise the frontend keeps it in the bro
 get static isUserDataReadOnly(): boolean;
 ```
 
-Defined in: [src/services/ApiService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L54)
+Defined in: [src/services/ApiService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L54)
 
 Whether the server stores user data but does not accept changes to it. The browser's local storage always accepts them.
 
@@ -137,7 +137,7 @@ Whether the server stores user data but does not accept changes to it. The brows
 clearLayout(layoutName): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:501](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L501)
+Defined in: [src/services/ApiService.ts:501](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L501)
 
 #### Parameters
 
@@ -157,7 +157,7 @@ Defined in: [src/services/ApiService.ts:501](https://github.com/CARTAvis/carta-f
 clearPreferences(keys): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:407](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L407)
+Defined in: [src/services/ApiService.ts:407](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L407)
 
 #### Parameters
 
@@ -177,7 +177,7 @@ Defined in: [src/services/ApiService.ts:407](https://github.com/CARTAvis/carta-f
 clearSnippet(snippetName): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:592](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L592)
+Defined in: [src/services/ApiService.ts:592](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L592)
 
 #### Parameters
 
@@ -197,7 +197,7 @@ Defined in: [src/services/ApiService.ts:592](https://github.com/CARTAvis/carta-f
 clearWorkspace(workspaceName): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:789](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L789)
+Defined in: [src/services/ApiService.ts:789](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L789)
 
 #### Parameters
 
@@ -217,7 +217,7 @@ Defined in: [src/services/ApiService.ts:789](https://github.com/CARTAvis/carta-f
 dispose(): void;
 ```
 
-Defined in: [src/services/ApiService.ts:155](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L155)
+Defined in: [src/services/ApiService.ts:155](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L155)
 
 #### Returns
 
@@ -234,7 +234,7 @@ getLayouts(): Promise<
 | undefined>;
 ```
 
-Defined in: [src/services/ApiService.ts:432](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L432)
+Defined in: [src/services/ApiService.ts:432](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L432)
 
 #### Returns
 
@@ -251,7 +251,7 @@ Defined in: [src/services/ApiService.ts:432](https://github.com/CARTAvis/carta-f
 getPreferences(): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:213](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L213)
+Defined in: [src/services/ApiService.ts:213](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L213)
 
 #### Returns
 
@@ -265,7 +265,7 @@ Defined in: [src/services/ApiService.ts:213](https://github.com/CARTAvis/carta-f
 getSharedWorkspaceKey(workspaceId): Promise<string | undefined>;
 ```
 
-Defined in: [src/services/ApiService.ts:774](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L774)
+Defined in: [src/services/ApiService.ts:774](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L774)
 
 #### Parameters
 
@@ -287,7 +287,7 @@ getSnippets(): Promise<
 | undefined>;
 ```
 
-Defined in: [src/services/ApiService.ts:524](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L524)
+Defined in: [src/services/ApiService.ts:524](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L524)
 
 #### Returns
 
@@ -303,7 +303,7 @@ Defined in: [src/services/ApiService.ts:524](https://github.com/CARTAvis/carta-f
 getStoredWorkspace(name): Promise<Workspace | undefined>;
 ```
 
-Defined in: [src/services/ApiService.ts:698](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L698)
+Defined in: [src/services/ApiService.ts:698](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L698)
 
 Returns a workspace as it is stored, not upgraded to the form that a restore reads. When a
 caller changes it and writes it back, the write changes only what the caller changed.
@@ -327,7 +327,7 @@ Returns undefined when the server answers with a workspace of another name.
 getWorkspace(name, isKey?): Promise<Workspace | undefined>;
 ```
 
-Defined in: [src/services/ApiService.ts:665](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L665)
+Defined in: [src/services/ApiService.ts:665](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L665)
 
 Reads a workspace and upgrades it to the form that a restore reads. Returns undefined when the
 workspace cannot be read or is not valid.
@@ -359,7 +359,7 @@ saved it.
 getWorkspaceList(): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:615](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L615)
+Defined in: [src/services/ApiService.ts:615](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L615)
 
 #### Returns
 
@@ -373,7 +373,7 @@ Defined in: [src/services/ApiService.ts:615](https://github.com/CARTAvis/carta-f
 logout(): Promise<void>;
 ```
 
-Defined in: [src/services/ApiService.ts:194](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L194)
+Defined in: [src/services/ApiService.ts:194](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L194)
 
 #### Returns
 
@@ -387,7 +387,7 @@ Defined in: [src/services/ApiService.ts:194](https://github.com/CARTAvis/carta-f
 setLayout(layoutName, layout): Promise<boolean>;
 ```
 
-Defined in: [src/services/ApiService.ts:473](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L473)
+Defined in: [src/services/ApiService.ts:473](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L473)
 
 #### Parameters
 
@@ -411,7 +411,7 @@ Defined in: [src/services/ApiService.ts:473](https://github.com/CARTAvis/carta-f
 setPreference(key, value): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:354](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L354)
+Defined in: [src/services/ApiService.ts:354](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L354)
 
 #### Parameters
 
@@ -435,7 +435,7 @@ Defined in: [src/services/ApiService.ts:354](https://github.com/CARTAvis/carta-f
 setPreferences(preferences): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:360](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L360)
+Defined in: [src/services/ApiService.ts:360](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L360)
 
 #### Parameters
 
@@ -455,7 +455,7 @@ Defined in: [src/services/ApiService.ts:360](https://github.com/CARTAvis/carta-f
 setSnippet(snippetName, snippet): Promise<any>;
 ```
 
-Defined in: [src/services/ApiService.ts:564](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L564)
+Defined in: [src/services/ApiService.ts:564](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L564)
 
 #### Parameters
 
@@ -479,7 +479,7 @@ Defined in: [src/services/ApiService.ts:564](https://github.com/CARTAvis/carta-f
 setToken(tokenString, tokenLifetime?): boolean;
 ```
 
-Defined in: [src/services/ApiService.ts:95](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L95)
+Defined in: [src/services/ApiService.ts:95](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L95)
 
 #### Parameters
 
@@ -503,7 +503,7 @@ Defined in: [src/services/ApiService.ts:95](https://github.com/CARTAvis/carta-fr
 setWorkspace(workspaceName, workspace): Promise<Workspace | undefined>;
 ```
 
-Defined in: [src/services/ApiService.ts:717](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L717)
+Defined in: [src/services/ApiService.ts:717](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L717)
 
 #### Parameters
 
@@ -527,7 +527,7 @@ Defined in: [src/services/ApiService.ts:717](https://github.com/CARTAvis/carta-f
 stopServer(): Promise<void>;
 ```
 
-Defined in: [src/services/ApiService.ts:201](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L201)
+Defined in: [src/services/ApiService.ts:201](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L201)
 
 #### Returns
 
@@ -541,7 +541,7 @@ Defined in: [src/services/ApiService.ts:201](https://github.com/CARTAvis/carta-f
 static setRuntimeConfig(data): void;
 ```
 
-Defined in: [src/services/ApiService.ts:69](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ApiService.ts#L69)
+Defined in: [src/services/ApiService.ts:69](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/ApiService.ts#L69)
 
 #### Parameters
 

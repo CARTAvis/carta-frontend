@@ -2,7 +2,7 @@
 
 # Enumeration: RegionOpacity
 
-Defined in: [src/enums/region.ts:6](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/region.ts#L6)
+Defined in: [src/enums/region.ts:6](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/region.ts#L6)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/region.ts:6](https://github.com/CARTAvis/carta-frontend/b
 Invisible: 0;
 ```
 
-Defined in: [src/enums/region.ts:9](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/region.ts#L9)
+Defined in: [src/enums/region.ts:9](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/region.ts#L9)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/region.ts:9](https://github.com/CARTAvis/carta-frontend/b
 SemiTransparent: 0.5;
 ```
 
-Defined in: [src/enums/region.ts:8](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/region.ts#L8)
+Defined in: [src/enums/region.ts:8](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/region.ts#L8)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/region.ts:8](https://github.com/CARTAvis/carta-frontend/b
 Visible: 1;
 ```
 
-Defined in: [src/enums/region.ts:7](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/region.ts#L7)
+Defined in: [src/enums/region.ts:7](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/region.ts#L7)

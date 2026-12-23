@@ -2,7 +2,7 @@
 
 # Enumeration: SelectionType
 
-Defined in: [src/enums/region.ts:12](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/region.ts#L12)
+Defined in: [src/enums/region.ts:12](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/region.ts#L12)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/region.ts:12](https://github.com/CARTAvis/carta-frontend/
 Active: "active";
 ```
 
-Defined in: [src/enums/region.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/region.ts#L13)
+Defined in: [src/enums/region.ts:13](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/region.ts#L13)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/region.ts:13](https://github.com/CARTAvis/carta-frontend/
 Secondary: "secondary";
 ```
 
-Defined in: [src/enums/region.ts:14](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/region.ts#L14)
+Defined in: [src/enums/region.ts:14](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/region.ts#L14)

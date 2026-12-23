@@ -2,7 +2,7 @@
 
 # Interface: TimeLabelValue
 
-Defined in: [src/utilities/time/time.ts:16](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L16)
+Defined in: [src/utilities/time/time.ts:16](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/time/time.ts#L16)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/time/time.ts:16](https://github.com/CARTAvis/carta-fr
 isoUtc: string;
 ```
 
-Defined in: [src/utilities/time/time.ts:18](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L18)
+Defined in: [src/utilities/time/time.ts:18](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/time/time.ts#L18)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/utilities/time/time.ts:18](https://github.com/CARTAvis/carta-fr
 mjdUtc: number;
 ```
 
-Defined in: [src/utilities/time/time.ts:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L17)
+Defined in: [src/utilities/time/time.ts:17](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/time/time.ts#L17)

@@ -2,7 +2,7 @@
 
 # Enumeration: RelativeTimeReference
 
-Defined in: [src/enums/time.ts:34](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/time.ts#L34)
+Defined in: [src/enums/time.ts:34](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/time.ts#L34)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/time.ts:34](https://github.com/CARTAvis/carta-frontend/bl
 CUSTOM: "custom";
 ```
 
-Defined in: [src/enums/time.ts:37](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/time.ts#L37)
+Defined in: [src/enums/time.ts:37](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/time.ts#L37)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/time.ts:37](https://github.com/CARTAvis/carta-frontend/bl
 FIRST: "first";
 ```
 
-Defined in: [src/enums/time.ts:35](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/time.ts#L35)
+Defined in: [src/enums/time.ts:35](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/time.ts#L35)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/time.ts:35](https://github.com/CARTAvis/carta-frontend/bl
 IMAGE: "image";
 ```
 
-Defined in: [src/enums/time.ts:36](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/time.ts#L36)
+Defined in: [src/enums/time.ts:36](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/time.ts#L36)

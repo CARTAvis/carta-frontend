@@ -2,7 +2,7 @@
 
 # Enumeration: SmoothingType
 
-Defined in: [src/enums/plot.ts:58](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L58)
+Defined in: [src/enums/plot.ts:58](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L58)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:58](https://github.com/CARTAvis/carta-frontend/bl
 BINNING: "Binning";
 ```
 
-Defined in: [src/enums/plot.ts:64](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L64)
+Defined in: [src/enums/plot.ts:64](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L64)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:64](https://github.com/CARTAvis/carta-frontend/bl
 BOXCAR: "Boxcar";
 ```
 
-Defined in: [src/enums/plot.ts:61](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L61)
+Defined in: [src/enums/plot.ts:61](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L61)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/plot.ts:61](https://github.com/CARTAvis/carta-frontend/bl
 DECIMATION: "Decimation";
 ```
 
-Defined in: [src/enums/plot.ts:63](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L63)
+Defined in: [src/enums/plot.ts:63](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L63)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/plot.ts:63](https://github.com/CARTAvis/carta-frontend/bl
 GAUSSIAN: "Gaussian";
 ```
 
-Defined in: [src/enums/plot.ts:62](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L62)
+Defined in: [src/enums/plot.ts:62](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L62)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/plot.ts:62](https://github.com/CARTAvis/carta-frontend/bl
 HANNING: "Hanning";
 ```
 
-Defined in: [src/enums/plot.ts:60](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L60)
+Defined in: [src/enums/plot.ts:60](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L60)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/plot.ts:60](https://github.com/CARTAvis/carta-frontend/bl
 NONE: "None";
 ```
 
-Defined in: [src/enums/plot.ts:59](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L59)
+Defined in: [src/enums/plot.ts:59](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L59)
 
 ***
 
@@ -72,4 +72,4 @@ Defined in: [src/enums/plot.ts:59](https://github.com/CARTAvis/carta-frontend/bl
 SAVITZKY_GOLAY: "Savitzky-Golay";
 ```
 
-Defined in: [src/enums/plot.ts:65](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/plot.ts#L65)
+Defined in: [src/enums/plot.ts:65](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/plot.ts#L65)

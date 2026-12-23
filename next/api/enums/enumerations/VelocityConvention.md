@@ -2,7 +2,7 @@
 
 # Enumeration: VelocityConvention
 
-Defined in: [src/enums/spectral.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/spectral.ts#L23)
+Defined in: [src/enums/spectral.ts:23](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/spectral.ts#L23)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:23](https://github.com/CARTAvis/carta-fronten
 OPTICAL: "optical";
 ```
 
-Defined in: [src/enums/spectral.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/spectral.ts#L25)
+Defined in: [src/enums/spectral.ts:25](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/spectral.ts#L25)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/spectral.ts:25](https://github.com/CARTAvis/carta-fronten
 RADIO: "radio";
 ```
 
-Defined in: [src/enums/spectral.ts:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/spectral.ts#L24)
+Defined in: [src/enums/spectral.ts:24](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/spectral.ts#L24)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/spectral.ts:24](https://github.com/CARTAvis/carta-fronten
 RELATIVISTIC: "relativistic";
 ```
 
-Defined in: [src/enums/spectral.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/spectral.ts#L26)
+Defined in: [src/enums/spectral.ts:26](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/spectral.ts#L26)

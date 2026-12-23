@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceOnlineCatalogQuery
 
-Defined in: [src/models/Workspace.ts:978](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L978)
+Defined in: [src/models/Workspace.ts:978](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L978)
 
 The fields of the online catalog query dialog. The results of a query are saved with each catalog.
 
@@ -14,7 +14,7 @@ The fields of the online catalog query dialog. The results of a query are saved 
 center: object;
 ```
 
-Defined in: [src/models/Workspace.ts:981](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L981)
+Defined in: [src/models/Workspace.ts:981](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L981)
 
 The center, in the pixels of the image in front, as the dialog keeps it.
 
@@ -38,7 +38,7 @@ y?: string;
 coordinateFormat: NumberFormatType;
 ```
 
-Defined in: [src/models/Workspace.ts:983](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L983)
+Defined in: [src/models/Workspace.ts:983](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L983)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [src/models/Workspace.ts:983](https://github.com/CARTAvis/carta-fron
 coordinateSystem: CatalogSystemType;
 ```
 
-Defined in: [src/models/Workspace.ts:982](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L982)
+Defined in: [src/models/Workspace.ts:982](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L982)
 
 ***
 
@@ -58,7 +58,7 @@ Defined in: [src/models/Workspace.ts:982](https://github.com/CARTAvis/carta-fron
 database: CatalogDatabase;
 ```
 
-Defined in: [src/models/Workspace.ts:979](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L979)
+Defined in: [src/models/Workspace.ts:979](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L979)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [src/models/Workspace.ts:979](https://github.com/CARTAvis/carta-fron
 maxObjects: number;
 ```
 
-Defined in: [src/models/Workspace.ts:986](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L986)
+Defined in: [src/models/Workspace.ts:986](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L986)
 
 ***
 
@@ -78,7 +78,7 @@ Defined in: [src/models/Workspace.ts:986](https://github.com/CARTAvis/carta-fron
 objectName: string;
 ```
 
-Defined in: [src/models/Workspace.ts:987](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L987)
+Defined in: [src/models/Workspace.ts:987](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L987)
 
 ***
 
@@ -88,7 +88,7 @@ Defined in: [src/models/Workspace.ts:987](https://github.com/CARTAvis/carta-fron
 radius: number;
 ```
 
-Defined in: [src/models/Workspace.ts:984](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L984)
+Defined in: [src/models/Workspace.ts:984](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L984)
 
 ***
 
@@ -98,7 +98,7 @@ Defined in: [src/models/Workspace.ts:984](https://github.com/CARTAvis/carta-fron
 radiusUnits: RadiusUnits;
 ```
 
-Defined in: [src/models/Workspace.ts:985](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L985)
+Defined in: [src/models/Workspace.ts:985](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L985)
 
 ***
 
@@ -108,7 +108,7 @@ Defined in: [src/models/Workspace.ts:985](https://github.com/CARTAvis/carta-fron
 vizierKeywords: string;
 ```
 
-Defined in: [src/models/Workspace.ts:988](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L988)
+Defined in: [src/models/Workspace.ts:988](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L988)
 
 ***
 
@@ -118,7 +118,7 @@ Defined in: [src/models/Workspace.ts:988](https://github.com/CARTAvis/carta-fron
 vizierSelectedTables?: string[];
 ```
 
-Defined in: [src/models/Workspace.ts:995](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L995)
+Defined in: [src/models/Workspace.ts:995](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L995)
 
 The names of the VizieR tables that are selected in the list.
 
@@ -130,7 +130,7 @@ The names of the VizieR tables that are selected in the list.
 vizierTables?: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:993](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L993)
+Defined in: [src/models/Workspace.ts:993](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L993)
 
 The VizieR tables that the last query listed, with their descriptions. Left out when no list is
 shown. A restore shows the list again without a query. Loading a table queries it by its name.

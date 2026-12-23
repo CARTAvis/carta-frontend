@@ -2,7 +2,7 @@
 
 # Class: SplatalogueService
 
-Defined in: [src/services/SplatalogueService.ts:12](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/SplatalogueService.ts#L12)
+Defined in: [src/services/SplatalogueService.ts:12](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/SplatalogueService.ts#L12)
 
 ## Accessors
 
@@ -14,7 +14,7 @@ Defined in: [src/services/SplatalogueService.ts:12](https://github.com/CARTAvis/
 get static Instance(): SplatalogueService;
 ```
 
-Defined in: [src/services/SplatalogueService.ts:62](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/SplatalogueService.ts#L62)
+Defined in: [src/services/SplatalogueService.ts:62](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/SplatalogueService.ts#L62)
 
 ##### Returns
 
@@ -32,7 +32,7 @@ query(
 ): Promise<SpectralLineResponse>;
 ```
 
-Defined in: [src/services/SplatalogueService.ts:73](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/SplatalogueService.ts#L73)
+Defined in: [src/services/SplatalogueService.ts:73](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/services/SplatalogueService.ts#L73)
 
 #### Parameters
 

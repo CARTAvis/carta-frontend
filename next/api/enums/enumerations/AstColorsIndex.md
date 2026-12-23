@@ -2,7 +2,7 @@
 
 # Enumeration: AstColorsIndex
 
-Defined in: [src/enums/overlay.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L22)
+Defined in: [src/enums/overlay.ts:22](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L22)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/overlay.ts:22](https://github.com/CARTAvis/carta-frontend
 AXIS: 5;
 ```
 
-Defined in: [src/enums/overlay.ts:28](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L28)
+Defined in: [src/enums/overlay.ts:28](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L28)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/overlay.ts:28](https://github.com/CARTAvis/carta-frontend
 BORDER: 3;
 ```
 
-Defined in: [src/enums/overlay.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L26)
+Defined in: [src/enums/overlay.ts:26](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L26)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/overlay.ts:26](https://github.com/CARTAvis/carta-frontend
 DISTANCE_MEASURE: 8;
 ```
 
-Defined in: [src/enums/overlay.ts:31](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L31)
+Defined in: [src/enums/overlay.ts:31](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L31)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/overlay.ts:31](https://github.com/CARTAvis/carta-frontend
 GLOBAL: 0;
 ```
 
-Defined in: [src/enums/overlay.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L23)
+Defined in: [src/enums/overlay.ts:23](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L23)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/overlay.ts:23](https://github.com/CARTAvis/carta-frontend
 GRID: 2;
 ```
 
-Defined in: [src/enums/overlay.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L25)
+Defined in: [src/enums/overlay.ts:25](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L25)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/overlay.ts:25](https://github.com/CARTAvis/carta-frontend
 LABEL: 7;
 ```
 
-Defined in: [src/enums/overlay.ts:30](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L30)
+Defined in: [src/enums/overlay.ts:30](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L30)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/overlay.ts:30](https://github.com/CARTAvis/carta-frontend
 NUMBER: 6;
 ```
 
-Defined in: [src/enums/overlay.ts:29](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L29)
+Defined in: [src/enums/overlay.ts:29](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L29)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/overlay.ts:29](https://github.com/CARTAvis/carta-frontend
 TICK: 4;
 ```
 
-Defined in: [src/enums/overlay.ts:27](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L27)
+Defined in: [src/enums/overlay.ts:27](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L27)
 
 ***
 
@@ -92,4 +92,4 @@ Defined in: [src/enums/overlay.ts:27](https://github.com/CARTAvis/carta-frontend
 TITLE: 1;
 ```
 
-Defined in: [src/enums/overlay.ts:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/overlay.ts#L24)
+Defined in: [src/enums/overlay.ts:24](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/overlay.ts#L24)

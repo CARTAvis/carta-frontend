@@ -2,7 +2,7 @@
 
 # Interface: VectorOverlayTile
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L8)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L8)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:8](https:
 numVertices: number;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L10)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L10)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:10](https
 texture: WebGLTexture | null;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L9)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L9)

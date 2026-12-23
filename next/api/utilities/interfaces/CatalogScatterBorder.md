@@ -2,7 +2,7 @@
 
 # Interface: CatalogScatterBorder
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:5](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/catalog/catalogScatter.ts#L5)
+Defined in: [src/utilities/catalog/catalogScatter.ts:5](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/catalog/catalogScatter.ts#L5)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/catalog/catalogScatter.ts:5](https://github.com/CARTA
 xMax: number;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:7](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/catalog/catalogScatter.ts#L7)
+Defined in: [src/utilities/catalog/catalogScatter.ts:7](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/catalog/catalogScatter.ts#L7)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/utilities/catalog/catalogScatter.ts:7](https://github.com/CARTA
 xMin: number;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:6](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/catalog/catalogScatter.ts#L6)
+Defined in: [src/utilities/catalog/catalogScatter.ts:6](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/catalog/catalogScatter.ts#L6)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/catalog/catalogScatter.ts:6](https://github.com/CARTA
 yMax: number;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:9](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/catalog/catalogScatter.ts#L9)
+Defined in: [src/utilities/catalog/catalogScatter.ts:9](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/catalog/catalogScatter.ts#L9)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/utilities/catalog/catalogScatter.ts:9](https://github.com/CARTA
 yMin: number;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:8](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/catalog/catalogScatter.ts#L8)
+Defined in: [src/utilities/catalog/catalogScatter.ts:8](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/catalog/catalogScatter.ts#L8)

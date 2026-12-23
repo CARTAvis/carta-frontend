@@ -2,7 +2,7 @@
 
 # Interface: WidgetButtonProps
 
-Defined in: [src/models/Widget/WidgetButton.ts:66](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/WidgetButton.ts#L66)
+Defined in: [src/models/Widget/WidgetButton.ts:66](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/WidgetButton.ts#L66)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:66](https://github.com/CARTAvis/c
 buttonKey: string;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:67](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/WidgetButton.ts#L67)
+Defined in: [src/models/Widget/WidgetButton.ts:67](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/WidgetButton.ts#L67)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:67](https://github.com/CARTAvis/c
 iconClassName: string;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:68](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/WidgetButton.ts#L68)
+Defined in: [src/models/Widget/WidgetButton.ts:68](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/WidgetButton.ts#L68)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:68](https://github.com/CARTAvis/c
 isDarkTheme: boolean;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:69](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/WidgetButton.ts#L69)
+Defined in: [src/models/Widget/WidgetButton.ts:69](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/WidgetButton.ts#L69)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:69](https://github.com/CARTAvis/c
 isDisabled?: boolean;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:73](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/WidgetButton.ts#L73)
+Defined in: [src/models/Widget/WidgetButton.ts:73](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/WidgetButton.ts#L73)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:73](https://github.com/CARTAvis/c
 onClick: (event) => void;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:70](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/WidgetButton.ts#L70)
+Defined in: [src/models/Widget/WidgetButton.ts:70](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/WidgetButton.ts#L70)
 
 #### Parameters
 
@@ -72,7 +72,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:70](https://github.com/CARTAvis/c
 testId: string;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:71](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/WidgetButton.ts#L71)
+Defined in: [src/models/Widget/WidgetButton.ts:71](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/WidgetButton.ts#L71)
 
 ***
 
@@ -82,4 +82,4 @@ Defined in: [src/models/Widget/WidgetButton.ts:71](https://github.com/CARTAvis/c
 title: string;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:72](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/WidgetButton.ts#L72)
+Defined in: [src/models/Widget/WidgetButton.ts:72](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/WidgetButton.ts#L72)

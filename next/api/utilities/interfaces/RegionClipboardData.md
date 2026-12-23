@@ -2,7 +2,7 @@
 
 # Interface: RegionClipboardData
 
-Defined in: [src/utilities/region/region.ts:70](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/region/region.ts#L70)
+Defined in: [src/utilities/region/region.ts:70](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/region/region.ts#L70)
 
 Serialisable region data stored on the clipboard for copy-paste operations.
 
@@ -14,7 +14,7 @@ Serialisable region data stored on the clipboard for copy-paste operations.
 focusedRegionIndex: number;
 ```
 
-Defined in: [src/utilities/region/region.ts:73](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/region/region.ts#L73)
+Defined in: [src/utilities/region/region.ts:73](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/region/region.ts#L73)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/utilities/region/region.ts:73](https://github.com/CARTAvis/cart
 regions: RegionClipboardItem[];
 ```
 
-Defined in: [src/utilities/region/region.ts:72](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/region/region.ts#L72)
+Defined in: [src/utilities/region/region.ts:72](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/region/region.ts#L72)
 
 ***
 
@@ -34,4 +34,4 @@ Defined in: [src/utilities/region/region.ts:72](https://github.com/CARTAvis/cart
 sourceFileId: number;
 ```
 
-Defined in: [src/utilities/region/region.ts:71](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/region/region.ts#L71)
+Defined in: [src/utilities/region/region.ts:71](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/region/region.ts#L71)

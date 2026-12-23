@@ -2,7 +2,7 @@
 
 # Interface: DefaultWidgetConfig
 
-Defined in: [src/models/Widget/Widget.ts:53](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L53)
+Defined in: [src/models/Widget/Widget.ts:53](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L53)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Widget/Widget.ts:53](https://github.com/CARTAvis/carta-f
 componentId?: string;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:67](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L67)
+Defined in: [src/models/Widget/Widget.ts:67](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L67)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Widget/Widget.ts:67](https://github.com/CARTAvis/carta-f
 defaultHeight: number;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:59](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L59)
+Defined in: [src/models/Widget/Widget.ts:59](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L59)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/Widget/Widget.ts:59](https://github.com/CARTAvis/carta-f
 defaultWidth: number;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:58](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L58)
+Defined in: [src/models/Widget/Widget.ts:58](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L58)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/models/Widget/Widget.ts:58](https://github.com/CARTAvis/carta-f
 defaultX?: number;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:60](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L60)
+Defined in: [src/models/Widget/Widget.ts:60](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L60)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/models/Widget/Widget.ts:60](https://github.com/CARTAvis/carta-f
 defaultY?: number;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:61](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L61)
+Defined in: [src/models/Widget/Widget.ts:61](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L61)
 
 ***
 
@@ -64,7 +64,7 @@ helpType?:
   | HelpType[];
 ```
 
-Defined in: [src/models/Widget/Widget.ts:66](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L66)
+Defined in: [src/models/Widget/Widget.ts:66](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L66)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/models/Widget/Widget.ts:66](https://github.com/CARTAvis/carta-f
 id: string;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:54](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L54)
+Defined in: [src/models/Widget/Widget.ts:54](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L54)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/models/Widget/Widget.ts:54](https://github.com/CARTAvis/carta-f
 isCloseable: boolean;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:62](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L62)
+Defined in: [src/models/Widget/Widget.ts:62](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L62)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/models/Widget/Widget.ts:62](https://github.com/CARTAvis/carta-f
 minHeight: number;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:57](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L57)
+Defined in: [src/models/Widget/Widget.ts:57](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L57)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/models/Widget/Widget.ts:57](https://github.com/CARTAvis/carta-f
 minWidth: number;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:56](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L56)
+Defined in: [src/models/Widget/Widget.ts:56](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L56)
 
 ***
 
@@ -114,7 +114,7 @@ Defined in: [src/models/Widget/Widget.ts:56](https://github.com/CARTAvis/carta-f
 parentId?: string;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:64](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L64)
+Defined in: [src/models/Widget/Widget.ts:64](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L64)
 
 ***
 
@@ -124,7 +124,7 @@ Defined in: [src/models/Widget/Widget.ts:64](https://github.com/CARTAvis/carta-f
 parentType?: string;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:65](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L65)
+Defined in: [src/models/Widget/Widget.ts:65](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L65)
 
 ***
 
@@ -134,7 +134,7 @@ Defined in: [src/models/Widget/Widget.ts:65](https://github.com/CARTAvis/carta-f
 title?: string;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:63](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L63)
+Defined in: [src/models/Widget/Widget.ts:63](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L63)
 
 ***
 
@@ -144,4 +144,4 @@ Defined in: [src/models/Widget/Widget.ts:63](https://github.com/CARTAvis/carta-f
 type: string;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:55](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Widget/Widget.ts#L55)
+Defined in: [src/models/Widget/Widget.ts:55](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Widget/Widget.ts#L55)

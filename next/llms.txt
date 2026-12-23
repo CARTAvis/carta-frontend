@@ -88,7 +88,7 @@
 - [components/Shared](https://cartavis.org/carta-frontend/next/api/components/Shared/index.md)
 - [Class: AutoColorPickerComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/AutoColorPickerComponent.md): Defined in: src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:27
 - [Class: BiasContrastSelectComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/BiasContrastSelectComponent.md): Defined in: src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:30
-- [Class: ClearableNumericInputComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ClearableNumericInputComponent.md): Defined in: src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:30
+- [Class: ClearableNumericInputComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ClearableNumericInputComponent.md): Defined in: src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:35
 - [Class: ColorPickerComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ColorPickerComponent.md): Defined in: src/components/Shared/ColorPicker/ColorPickerComponent.tsx:23
 - [Class: CoordinateComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/CoordinateComponent.md): Defined in: src/components/Shared/CoordinateComponent/CoordinateComponent.tsx:17
 - [Class: ExportImageMenuComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ExportImageMenuComponent.md): Defined in: src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx:8

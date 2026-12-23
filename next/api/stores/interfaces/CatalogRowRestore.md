@@ -2,7 +2,7 @@
 
 # Interface: CatalogRowRestore
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:34](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L34)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:34](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/RowSource/CatalogRowSource.ts#L34)
 
 How far a file catalog's restore has to reach, beyond the rows a table would show on its own.
 
@@ -14,7 +14,7 @@ How far a file catalog's restore has to reach, beyond the rows a table would sho
 columnIndices: number[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:36](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L36)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:36](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/RowSource/CatalogRowSource.ts#L36)
 
 The columns to ask for, including any the table does not show.
 
@@ -26,7 +26,7 @@ The columns to ask for, including any the table does not show.
 isForOverlay: boolean;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:40](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L40)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:40](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/RowSource/CatalogRowSource.ts#L40)
 
 Whether the rows are to be drawn over an image as well as shown in the table.
 
@@ -38,6 +38,6 @@ Whether the rows are to be drawn over an image as well as shown in the table.
 minRows: number;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:38](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L38)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:38](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Catalog/RowSource/CatalogRowSource.ts#L38)
 
 The fewest rows to ask for.

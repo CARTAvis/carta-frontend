@@ -2,7 +2,7 @@
 
 # Class: ResizableDialogComponentProps
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L14)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L14)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new ResizableDialogComponentProps(): ResizableDialogComponentProps;
 children?: any;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L24)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L24)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 defaultHeight: number;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L17)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L17)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 defaultWidth: number;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L16)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L16)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 dialogId: string;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L23)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L23)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 dialogProps: DialogProps;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L15)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L15)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 helpType?: HelpType;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L21)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L21)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 isResizingEnabled: boolean;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L20)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L20)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 minHeight?: number;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L19)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L19)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 minWidth?: number;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L18)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L18)
 
 ***
 
@@ -114,7 +114,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 onResizeStop?: (newWidth, newHeight) => void;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L22)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L22)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Interface: ScalingParameters
 
-Defined in: [src/utilities/scaling/scaling.ts:67](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/scaling/scaling.ts#L67)
+Defined in: [src/utilities/scaling/scaling.ts:67](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/scaling/scaling.ts#L67)
 
 A set of scaling parameters in serialisable form, one entry per scaling that takes a parameter.
 
@@ -14,7 +14,7 @@ A set of scaling parameters in serialisable form, one entry per scaling that tak
 asinh?: number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:72](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/scaling/scaling.ts#L72)
+Defined in: [src/utilities/scaling/scaling.ts:72](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/scaling/scaling.ts#L72)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/utilities/scaling/scaling.ts:72](https://github.com/CARTAvis/ca
 gamma?: number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:69](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/scaling/scaling.ts#L69)
+Defined in: [src/utilities/scaling/scaling.ts:69](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/scaling/scaling.ts#L69)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/utilities/scaling/scaling.ts:69](https://github.com/CARTAvis/ca
 log?: number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:68](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/scaling/scaling.ts#L68)
+Defined in: [src/utilities/scaling/scaling.ts:68](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/scaling/scaling.ts#L68)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/utilities/scaling/scaling.ts:68](https://github.com/CARTAvis/ca
 power?: number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:70](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/scaling/scaling.ts#L70)
+Defined in: [src/utilities/scaling/scaling.ts:70](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/scaling/scaling.ts#L70)
 
 ***
 
@@ -54,4 +54,4 @@ Defined in: [src/utilities/scaling/scaling.ts:70](https://github.com/CARTAvis/ca
 sinh?: number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:71](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/scaling/scaling.ts#L71)
+Defined in: [src/utilities/scaling/scaling.ts:71](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/scaling/scaling.ts#L71)

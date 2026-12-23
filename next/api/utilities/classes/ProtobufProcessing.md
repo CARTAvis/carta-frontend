@@ -2,7 +2,7 @@
 
 # Class: ProtobufProcessing
 
-Defined in: [src/utilities/Processed/Processed.ts:36](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L36)
+Defined in: [src/utilities/Processed/Processed.ts:36](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/Processed/Processed.ts#L36)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new ProtobufProcessing(): ProtobufProcessing;
 static getProcessedData(column): ProcessedColumnData;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:123](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L123)
+Defined in: [src/utilities/Processed/Processed.ts:123](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/Processed/Processed.ts#L123)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [src/utilities/Processed/Processed.ts:123](https://github.com/CARTAv
 static processCatalogData(catalogData): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:171](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L171)
+Defined in: [src/utilities/Processed/Processed.ts:171](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/Processed/Processed.ts#L171)
 
 #### Parameters
 
@@ -66,7 +66,7 @@ Defined in: [src/utilities/Processed/Processed.ts:171](https://github.com/CARTAv
 static processContourData(contourData): ProcessedContourData;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:112](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L112)
+Defined in: [src/utilities/Processed/Processed.ts:112](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/Processed/Processed.ts#L112)
 
 #### Parameters
 
@@ -86,7 +86,7 @@ Defined in: [src/utilities/Processed/Processed.ts:112](https://github.com/CARTAv
 static processContourSet(contourSet): ProcessedContourSet;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:84](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L84)
+Defined in: [src/utilities/Processed/Processed.ts:84](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/Processed/Processed.ts#L84)
 
 #### Parameters
 
@@ -106,7 +106,7 @@ Defined in: [src/utilities/Processed/Processed.ts:84](https://github.com/CARTAvi
 static processSpatialProfile(profile): ProcessedSpatialProfile;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:37](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L37)
+Defined in: [src/utilities/Processed/Processed.ts:37](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/Processed/Processed.ts#L37)
 
 #### Parameters
 
@@ -126,7 +126,7 @@ Defined in: [src/utilities/Processed/Processed.ts:37](https://github.com/CARTAvi
 static processSpectralProfile(profile, progress): ProcessedSpectralProfile;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:59](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L59)
+Defined in: [src/utilities/Processed/Processed.ts:59](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/Processed/Processed.ts#L59)
 
 #### Parameters
 

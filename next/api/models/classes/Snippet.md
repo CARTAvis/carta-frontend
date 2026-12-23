@@ -2,7 +2,7 @@
 
 # Class: Snippet
 
-Defined in: [src/models/Snippet/Snippet.ts:4](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L4)
+Defined in: [src/models/Snippet/Snippet.ts:4](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L4)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new Snippet(): Snippet;
 categories: string[];
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:10](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L10)
+Defined in: [src/models/Snippet/Snippet.ts:10](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L10)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Snippet/Snippet.ts:10](https://github.com/CARTAvis/carta
 code: string;
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:5](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L5)
+Defined in: [src/models/Snippet/Snippet.ts:5](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L5)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Snippet/Snippet.ts:5](https://github.com/CARTAvis/carta-
 description?: string;
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:8](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L8)
+Defined in: [src/models/Snippet/Snippet.ts:8](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L8)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/models/Snippet/Snippet.ts:8](https://github.com/CARTAvis/carta-
 frontendVersion: string;
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:7](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L7)
+Defined in: [src/models/Snippet/Snippet.ts:7](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L7)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/models/Snippet/Snippet.ts:7](https://github.com/CARTAvis/carta-
 requires?: string[];
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:11](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L11)
+Defined in: [src/models/Snippet/Snippet.ts:11](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L11)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/models/Snippet/Snippet.ts:11](https://github.com/CARTAvis/carta
 snippetVersion: number;
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:6](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L6)
+Defined in: [src/models/Snippet/Snippet.ts:6](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L6)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/models/Snippet/Snippet.ts:6](https://github.com/CARTAvis/carta-
 tags?: string[];
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:9](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L9)
+Defined in: [src/models/Snippet/Snippet.ts:9](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L9)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/models/Snippet/Snippet.ts:9](https://github.com/CARTAvis/carta-
 readonly static FRONTEND_VERSION: any = version;
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L13)
+Defined in: [src/models/Snippet/Snippet.ts:13](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L13)
 
 ***
 
@@ -104,4 +104,4 @@ Defined in: [src/models/Snippet/Snippet.ts:13](https://github.com/CARTAvis/carta
 readonly static SNIPPET_VERSION: 1 = 1;
 ```
 
-Defined in: [src/models/Snippet/Snippet.ts:14](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Snippet/Snippet.ts#L14)
+Defined in: [src/models/Snippet/Snippet.ts:14](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Snippet/Snippet.ts#L14)

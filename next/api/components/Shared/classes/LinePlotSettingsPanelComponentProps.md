@@ -2,7 +2,7 @@
 
 # Class: LinePlotSettingsPanelComponentProps
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L12)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L12)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new LinePlotSettingsPanelComponentProps(): LinePlotSettingsPanelComponentProps;
 clearXYBounds?: () => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L39)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L39)
 
 #### Returns
 
@@ -38,7 +38,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleCoordinateChanged?: (changeEvent) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L40)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L40)
 
 #### Parameters
 
@@ -58,7 +58,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleLogScaleChanged?: (changeEvent) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L42)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L42)
 
 #### Parameters
 
@@ -78,7 +78,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleMarkerTextChanged?: (changeEvent) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L43)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L43)
 
 #### Parameters
 
@@ -98,7 +98,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleMeanRmsChanged?: (changeEvent) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L38)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L38)
 
 #### Parameters
 
@@ -118,7 +118,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleWcsAxisChanged?: (changeEvent) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L41)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L41)
 
 #### Parameters
 
@@ -138,7 +138,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleWcsValuesChanged?: (changeEvent) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L37)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L37)
 
 #### Parameters
 
@@ -158,7 +158,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleXMaxChange?: (ev) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L45)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L45)
 
 #### Parameters
 
@@ -178,7 +178,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleXMinChange?: (ev) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:44](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L44)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:44](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L44)
 
 #### Parameters
 
@@ -198,7 +198,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleYMaxChange?: (ev) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L47)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L47)
 
 #### Parameters
 
@@ -218,7 +218,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 handleYMinChange?: (ev) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L46)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L46)
 
 #### Parameters
 
@@ -238,7 +238,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 isAutoScaledX?: boolean;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L23)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L23)
 
 ***
 
@@ -248,7 +248,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 isAutoScaledY?: boolean;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L24)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L24)
 
 ***
 
@@ -258,7 +258,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 isLogScaleY?: boolean;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L27)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L27)
 
 ***
 
@@ -268,7 +268,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 isMarkerTextVisible?: boolean;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L28)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L28)
 
 ***
 
@@ -278,7 +278,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 isMeanRmsVisible?: boolean;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L22)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L22)
 
 ***
 
@@ -288,7 +288,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 isShowWCSAxisDisabled?: boolean;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L21)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L21)
 
 ***
 
@@ -298,7 +298,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 lineColorMap: Map<LineKey, string>;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L13)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L13)
 
 ***
 
@@ -308,7 +308,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 lineOptions?: LineOption[];
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L15)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L15)
 
 ***
 
@@ -318,7 +318,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 lineOrderedKeys?: LineKey[];
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L14)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L14)
 
 ***
 
@@ -328,7 +328,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 linePlotPointSize: number;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L18)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L18)
 
 ***
 
@@ -338,7 +338,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 lineWidth: number;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L16)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L16)
 
 ***
 
@@ -348,7 +348,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 plotType: PlotType;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L17)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L17)
 
 ***
 
@@ -358,7 +358,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 profileCoordinateOptions?: any;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L26)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L26)
 
 ***
 
@@ -368,7 +368,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 setLineColor: (lineKey, color) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L33)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L33)
 
 #### Parameters
 
@@ -392,7 +392,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 setLinePlotPointSize: (val) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L35)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L35)
 
 #### Parameters
 
@@ -412,7 +412,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 setLineWidth: (val) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L34)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L34)
 
 #### Parameters
 
@@ -432,7 +432,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 setPlotType: (val) => void;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L36)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L36)
 
 #### Parameters
 
@@ -452,7 +452,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 shouldShowWCSAxis?: boolean;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L20)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L20)
 
 ***
 
@@ -462,7 +462,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 shouldUseWcsValues?: boolean;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L19)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L19)
 
 ***
 
@@ -472,7 +472,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 userSelectedCoordinate?: string;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L25)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L25)
 
 ***
 
@@ -482,7 +482,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 xMaxVal?: number;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L30)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L30)
 
 ***
 
@@ -492,7 +492,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 xMinVal?: number;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L29)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L29)
 
 ***
 
@@ -502,7 +502,7 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 yMaxVal?: number;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L32)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L32)
 
 ***
 
@@ -512,4 +512,4 @@ Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelCo
 yMinVal?: number;
 ```
 
-Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L31)
+Defined in: [src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/Shared/LinePlot/PlotSettings/LinePlotSettingsPanelComponent.tsx#L31)

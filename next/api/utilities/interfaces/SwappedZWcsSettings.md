@@ -2,7 +2,7 @@
 
 # Interface: SwappedZWcsSettings
 
-Defined in: [src/utilities/wcs/wcs.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L23)
+Defined in: [src/utilities/wcs/wcs.ts:23](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L23)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/wcs/wcs.ts:23](https://github.com/CARTAvis/carta-fron
 dirAxis: number;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L24)
+Defined in: [src/utilities/wcs/wcs.ts:24](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L24)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/utilities/wcs/wcs.ts:24](https://github.com/CARTAvis/carta-fron
 dirAxisFormat: string;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L25)
+Defined in: [src/utilities/wcs/wcs.ts:25](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L25)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/wcs/wcs.ts:25](https://github.com/CARTAvis/carta-fron
 dirX: number;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:31](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L31)
+Defined in: [src/utilities/wcs/wcs.ts:31](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L31)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/utilities/wcs/wcs.ts:31](https://github.com/CARTAvis/carta-fron
 dirXLabel: string;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:32](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L32)
+Defined in: [src/utilities/wcs/wcs.ts:32](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L32)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/utilities/wcs/wcs.ts:32](https://github.com/CARTAvis/carta-fron
 dirY: number;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:33](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L33)
+Defined in: [src/utilities/wcs/wcs.ts:33](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L33)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/utilities/wcs/wcs.ts:33](https://github.com/CARTAvis/carta-fron
 dirYLabel: string;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:34](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L34)
+Defined in: [src/utilities/wcs/wcs.ts:34](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L34)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/utilities/wcs/wcs.ts:34](https://github.com/CARTAvis/carta-fron
 restFreqInHz: number | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:30](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L30)
+Defined in: [src/utilities/wcs/wcs.ts:30](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L30)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/utilities/wcs/wcs.ts:30](https://github.com/CARTAvis/carta-fron
 spectralAxis: number;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L26)
+Defined in: [src/utilities/wcs/wcs.ts:26](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L26)
 
 ***
 
@@ -95,7 +95,7 @@ spectralSystem:
   | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:29](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L29)
+Defined in: [src/utilities/wcs/wcs.ts:29](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L29)
 
 ***
 
@@ -108,7 +108,7 @@ spectralType:
   | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:27](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L27)
+Defined in: [src/utilities/wcs/wcs.ts:27](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L27)
 
 ***
 
@@ -121,4 +121,4 @@ spectralUnit:
   | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:28](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/wcs/wcs.ts#L28)
+Defined in: [src/utilities/wcs/wcs.ts:28](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/utilities/wcs/wcs.ts#L28)

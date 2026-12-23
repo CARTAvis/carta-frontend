@@ -2,7 +2,7 @@
 
 # Interface: ChannelInfo
 
-Defined in: [src/models/ChannelInfo/ChannelInfo.ts:1](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/ChannelInfo/ChannelInfo.ts#L1)
+Defined in: [src/models/ChannelInfo/ChannelInfo.ts:1](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/ChannelInfo/ChannelInfo.ts#L1)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/ChannelInfo/ChannelInfo.ts:1](https://github.com/CARTAvi
 fromWCS: boolean;
 ```
 
-Defined in: [src/models/ChannelInfo/ChannelInfo.ts:2](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/ChannelInfo/ChannelInfo.ts#L2)
+Defined in: [src/models/ChannelInfo/ChannelInfo.ts:2](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/ChannelInfo/ChannelInfo.ts#L2)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/ChannelInfo/ChannelInfo.ts:2](https://github.com/CARTAvi
 getChannelIndexSimple: (x) => number;
 ```
 
-Defined in: [src/models/ChannelInfo/ChannelInfo.ts:6](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/ChannelInfo/ChannelInfo.ts#L6)
+Defined in: [src/models/ChannelInfo/ChannelInfo.ts:6](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/ChannelInfo/ChannelInfo.ts#L6)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/models/ChannelInfo/ChannelInfo.ts:6](https://github.com/CARTAvi
 getChannelIndexWCS: (x) => number;
 ```
 
-Defined in: [src/models/ChannelInfo/ChannelInfo.ts:5](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/ChannelInfo/ChannelInfo.ts#L5)
+Defined in: [src/models/ChannelInfo/ChannelInfo.ts:5](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/ChannelInfo/ChannelInfo.ts#L5)
 
 #### Parameters
 
@@ -62,7 +62,7 @@ Defined in: [src/models/ChannelInfo/ChannelInfo.ts:5](https://github.com/CARTAvi
 indexes: number[];
 ```
 
-Defined in: [src/models/ChannelInfo/ChannelInfo.ts:3](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/ChannelInfo/ChannelInfo.ts#L3)
+Defined in: [src/models/ChannelInfo/ChannelInfo.ts:3](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/ChannelInfo/ChannelInfo.ts#L3)
 
 ***
 
@@ -72,4 +72,4 @@ Defined in: [src/models/ChannelInfo/ChannelInfo.ts:3](https://github.com/CARTAvi
 values: number[];
 ```
 
-Defined in: [src/models/ChannelInfo/ChannelInfo.ts:4](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/ChannelInfo/ChannelInfo.ts#L4)
+Defined in: [src/models/ChannelInfo/ChannelInfo.ts:4](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/ChannelInfo/ChannelInfo.ts#L4)

@@ -2,7 +2,7 @@
 
 # Class: VectorOverlayStore
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L13)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L13)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:13](https
 new VectorOverlayStore(frame): VectorOverlayStore;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L22)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L22)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:22](https
 intensityMax: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L17)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L17)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:17](https
 intensityMin: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L16)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L16)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:16](https
 progress: number;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L14)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L14)
 
 ***
 
@@ -62,9 +62,40 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:14](https
 tiles: VectorOverlayTile[] = [];
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L15)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L15)
 
 ## Accessors
+
+### intensityRange
+
+#### Get Signature
+
+```ts
+get intensityRange(): object;
+```
+
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L36)
+
+The intensity range that maps intensities to line lengths. A limit that the user set wins. A limit
+that the user left empty follows the streamed data, so it changes when new data arrives.
+
+##### Returns
+
+`object`
+
+###### max
+
+```ts
+max: number | undefined;
+```
+
+###### min
+
+```ts
+min: number | undefined;
+```
+
+***
 
 ### isComplete
 
@@ -74,7 +105,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:15](https
 get isComplete(): boolean;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L28)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L28)
 
 ##### Returns
 
@@ -92,7 +123,7 @@ addData(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L51)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L63)
 
 #### Parameters
 
@@ -120,7 +151,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:51](https
 clearData(): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L32)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L44)
 
 #### Returns
 
@@ -138,7 +169,7 @@ setData(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L46)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L58)
 
 #### Parameters
 

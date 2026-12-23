@@ -2,7 +2,7 @@
 
 # Interface: MomentJobSettings
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L42)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L42)
 
 The settings of a job that makes moment images.
 
@@ -18,7 +18,7 @@ The settings of a job that makes moment images.
 channels?: object;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L37)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L37)
 
 The first and last channel, as channel indices.
 
@@ -46,7 +46,7 @@ min: number;
 keep?: boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L51)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L51)
 
 Whether to keep the moment images made before. The default is false, as in the GUI.
 
@@ -58,7 +58,7 @@ Whether to keep the moment images made before. The default is false, as in the G
 mask?: any;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L47)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L47)
 
 How the pixel range masks the cube. The default is no mask.
 
@@ -70,7 +70,7 @@ How the pixel range masks the cube. The default is no mask.
 moments: Moment[];
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L43)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L43)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:43](https://g
 pixelRange?: object;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L49)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L49)
 
 The pixel range of the mask. It is needed when `mask` is not `None`.
 
@@ -104,7 +104,7 @@ min: number;
 regionId?: number;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L45)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L45)
 
 The closed region that the moments are made over. The default is the whole image.
 
@@ -116,7 +116,7 @@ The closed region that the moments are made over. The default is the whole image
 spectralRange?: SpectralRangeSettings;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L38)
+Defined in: [src/stores/ImageGeneration/ImageGenerationJobStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/ImageGeneration/ImageGenerationJobStore.ts#L38)
 
 #### Inherited from
 

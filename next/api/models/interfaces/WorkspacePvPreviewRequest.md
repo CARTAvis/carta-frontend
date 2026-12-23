@@ -2,7 +2,7 @@
 
 # Interface: WorkspacePvPreviewRequest
 
-Defined in: [src/models/Workspace.ts:953](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L953)
+Defined in: [src/models/Workspace.ts:953](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L953)
 
 The request that made a PV preview. A restore asks for the preview with it.
 
@@ -14,7 +14,7 @@ The request that made a PV preview. A restore asks for the preview with it.
 channels?: [number, number];
 ```
 
-Defined in: [src/models/Workspace.ts:961](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L961)
+Defined in: [src/models/Workspace.ts:961](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L961)
 
 The first and the last channel. Left out for the whole spectral axis.
 
@@ -26,7 +26,7 @@ The first and the last channel. Left out for the whole spectral axis.
 imageId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:955](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L955)
+Defined in: [src/models/Workspace.ts:955](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L955)
 
 The cube, by its workspace ID.
 
@@ -38,7 +38,7 @@ The cube, by its workspace ID.
 plane?: WorkspaceImagePlane;
 ```
 
-Defined in: [src/models/Workspace.ts:968](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L968)
+Defined in: [src/models/Workspace.ts:968](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L968)
 
 The plane of the cube when the preview was requested. Left out by earlier versions.
 
@@ -50,7 +50,7 @@ The plane of the cube when the preview was requested. Left out by earlier versio
 previewRegionId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:964](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L964)
+Defined in: [src/models/Workspace.ts:964](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L964)
 
 The region that bounds the preview, by the ID that the workspace saved it with. -1 is the whole image.
 
@@ -62,7 +62,7 @@ The region that bounds the preview, by the ID that the workspace saved it with. 
 regionId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:957](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L957)
+Defined in: [src/models/Workspace.ts:957](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L957)
 
 The line region of the cut, by the ID that the workspace saved it with.
 
@@ -74,7 +74,7 @@ The line region of the cut, by the ID that the workspace saved it with.
 reverse: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:962](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L962)
+Defined in: [src/models/Workspace.ts:962](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L962)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/models/Workspace.ts:962](https://github.com/CARTAvis/carta-fron
 width: number;
 ```
 
-Defined in: [src/models/Workspace.ts:959](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L959)
+Defined in: [src/models/Workspace.ts:959](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L959)
 
 The width of the cut, in pixels.
 
@@ -96,7 +96,7 @@ The width of the cut, in pixels.
 xyRebin: number;
 ```
 
-Defined in: [src/models/Workspace.ts:965](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L965)
+Defined in: [src/models/Workspace.ts:965](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L965)
 
 ***
 
@@ -106,4 +106,4 @@ Defined in: [src/models/Workspace.ts:965](https://github.com/CARTAvis/carta-fron
 zRebin: number;
 ```
 
-Defined in: [src/models/Workspace.ts:966](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L966)
+Defined in: [src/models/Workspace.ts:966](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L966)

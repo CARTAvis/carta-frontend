@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogFileSource
 
-Defined in: [src/models/Workspace.ts:701](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L701)
+Defined in: [src/models/Workspace.ts:701](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L701)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:701](https://github.com/CARTAvis/carta-fron
 directory?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:703](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L703)
+Defined in: [src/models/Workspace.ts:703](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L703)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Workspace.ts:703](https://github.com/CARTAvis/carta-fron
 filename: string;
 ```
 
-Defined in: [src/models/Workspace.ts:704](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L704)
+Defined in: [src/models/Workspace.ts:704](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L704)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/models/Workspace.ts:704](https://github.com/CARTAvis/carta-fron
 type: "file";
 ```
 
-Defined in: [src/models/Workspace.ts:702](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L702)
+Defined in: [src/models/Workspace.ts:702](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/models/Workspace.ts#L702)
