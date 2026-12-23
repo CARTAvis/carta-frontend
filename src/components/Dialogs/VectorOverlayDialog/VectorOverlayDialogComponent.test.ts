@@ -10,11 +10,12 @@ rs.mock("components/Shared", () => ({
 }));
 rs.mock("icons/CustomIcons", () => ({CustomIcon: {}}));
 rs.mock("stores", () => ({AppStore: {Instance: {activeFrame: null, dialogStore: {registerSettingsHandler: rs.fn(() => () => {})}}}}));
-rs.mock("utilities", () => ({SWATCH_COLORS: []}));
+rs.mock("utilities", () => ({SWATCH_COLORS: [], toExponential: (value: number) => value.toExponential(3)}));
 
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
+import {ClearableNumericInputComponent, type ClearableNumericInputProps} from "components/Shared/ClearableNumericInput/ClearableNumericInputComponent";
 import {VectorOverlaySource} from "enums";
 import {AppStore} from "stores";
 import {type VectorOverlayConfigStore} from "stores/Frame";
@@ -173,5 +174,80 @@ describe("VectorOverlayDialogComponent settings that are not applied", () => {
         dialog.applyUnappliedSettings({frame: createFrame(), values: {pixelAveraging: 16}});
         expect(dialog.pixelAveraging).toBe(4);
         dialog.componentWillUnmount();
+    });
+});
+
+describe("VectorOverlayDialogComponent intensity range", () => {
+    // The automatic range of the data, as the inputs show it when the user set no limits.
+    const dataRange = {min: 0.8, max: 6.6};
+
+    function renderIntensityInputs() {
+        const config = {
+            intensityMin: undefined as number | undefined,
+            intensityMax: undefined as number | undefined,
+            isFractionalIntensity: false,
+            setIntensityRange: rs.fn((min: number | undefined, max: number | undefined) => {
+                config.intensityMin = min;
+                config.intensityMax = max;
+            })
+        };
+        (AppStore.Instance as any).activeFrame = {vectorOverlayConfig: config, vectorOverlayStore: {intensityRange: dataRange}, headerUnit: ""};
+        const element = (Object.create(VectorOverlayDialogComponent.prototype) as any).renderIntensityParameters();
+        (AppStore.Instance as any).activeFrame = null;
+
+        const inputs: Record<string, ClearableNumericInputProps> = {};
+        const visit = (node: any) => {
+            if (!node?.props) {
+                return;
+            }
+            if (node.props.label === "Min" || node.props.label === "Max") {
+                inputs[node.props.label] = node.props;
+            }
+            [node.props.children].flat().forEach(visit);
+        };
+        visit(element);
+        return {config, min: inputs["Min"], max: inputs["Max"]};
+    }
+
+    test("leaving an input without editing it keeps the automatic limit automatic", () => {
+        const {config, min, max} = renderIntensityInputs();
+        expect(min.value).toBe(dataRange.min);
+        expect(max.value).toBe(dataRange.max);
+
+        for (const props of [min, max]) {
+            const input = new ClearableNumericInputComponent(props);
+            input.handleChange({type: "blur", currentTarget: {value: String(props.value)}});
+        }
+
+        expect(config.setIntensityRange).not.toHaveBeenCalled();
+        expect(config.intensityMin).toBeUndefined();
+        expect(config.intensityMax).toBeUndefined();
+    });
+
+    test("retyping the automatic limit pins it until reset", () => {
+        const {config, min, max} = renderIntensityInputs();
+        for (const props of [min, max]) {
+            const input = new ClearableNumericInputComponent(props);
+            const numeric = input.render().props.children[0];
+            numeric.props.onValueChange?.(props.value, String(props.value), null);
+            input.handleChange({type: "keydown", key: "Enter", currentTarget: {value: String(props.value)}});
+        }
+        expect(config.intensityMin).toBe(dataRange.min);
+        expect(config.intensityMax).toBe(dataRange.max);
+        min.onValueCleared();
+        expect(config.intensityMin).toBeUndefined();
+        expect(config.intensityMax).toBe(dataRange.max);
+    });
+
+    test("an edited value sets that limit and keeps the other", () => {
+        const {config, min, max} = renderIntensityInputs();
+
+        max.onValueChanged(5);
+        expect(config.intensityMin).toBeUndefined();
+        expect(config.intensityMax).toBe(5);
+
+        min.onValueChanged(1);
+        expect(config.intensityMin).toBe(1);
+        expect(config.intensityMax).toBe(5);
     });
 });
