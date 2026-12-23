@@ -3,10 +3,13 @@ import {Classes, NumericInput, type NumericInputProps} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 
+import {numericInputIncrement, numericInputStep} from "../numericInputStep";
+
 export interface SafeNumericInputProps extends NumericInputProps {
     intOnly?: boolean;
     onBlur?(ev: React.FocusEvent<HTMLInputElement>): void;
     onKeyDown?(ev: React.KeyboardEvent<HTMLInputElement>): void;
+    onKeyDownCapture?(ev: React.KeyboardEvent<HTMLInputElement>): void;
 }
 
 interface SafeNumericInputState {
@@ -19,7 +22,6 @@ interface SafeNumericInputState {
 
 @observer
 export class SafeNumericInput extends React.Component<SafeNumericInputProps, SafeNumericInputState> {
-    private static minorStepSize = 0.001;
     private static toValueString = (value: SafeNumericInputProps["value"]): string => value?.toString() ?? "";
     private inputRef = React.createRef<HTMLInputElement>();
 
@@ -97,16 +99,56 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
         }
     };
 
+    private get displayedValue() {
+        return this.props.onBlur || this.props.onKeyDown ? this.props.value : this.state.valueString;
+    }
+
+    private get configuredMinorStepSize(): number {
+        return this.props.minorStepSize || (this.props.intOnly ? 1 : 0.001);
+    }
+
+    // Blueprint uses the minor step both as the Alt+Arrow step and to round the value, so a field without step buttons gets a finer
+    // minor step when the configured one would round away digits of the value.
+    private get effectiveMinorStepSize(): number {
+        const minorStepSize = this.configuredMinorStepSize;
+        return !this.props.intOnly && this.props.buttonPosition === "none" ? numericInputStep(this.displayedValue, minorStepSize, this.props.stepSize) : minorStepSize;
+    }
+
+    // Blueprint handles arrow keys before calling onKeyDown, so step Alt+Arrow in the capture phase. Only when the minor step was made
+    // finer: Alt+Arrow then steps by the configured minor step, keeping the digits of the value.
+    handleKeyDownCapture = (ev: React.KeyboardEvent<HTMLInputElement>) => {
+        this.props.onKeyDownCapture?.(ev);
+        const direction = ev.key === "ArrowUp" ? 1 : ev.key === "ArrowDown" ? -1 : 0;
+        if (!direction || !ev.altKey || ev.shiftKey || ev.isPropagationStopped() || this.props.disabled || this.props.readOnly) {
+            return;
+        }
+        const stepSize = this.props.stepSize;
+        const configuredStep = stepSize !== undefined && stepSize > 0 ? Math.min(this.configuredMinorStepSize, stepSize) : this.configuredMinorStepSize;
+        const effectiveStep = this.effectiveMinorStepSize;
+        if (!(effectiveStep < configuredStep)) {
+            return;
+        }
+        ev.preventDefault();
+        ev.stopPropagation();
+        const nextValue = numericInputIncrement(this.displayedValue, direction * configuredStep, effectiveStep, this.props.min, this.props.max);
+        if (nextValue !== undefined) {
+            this.safeHandleValueChanged(nextValue, nextValue.toString(), ev.currentTarget);
+        }
+        this.props.onKeyDown?.(ev);
+    };
+
     render() {
-        const {onBlur, intOnly: isIntOnly, ...otherProps} = this.props;
+        const {onBlur, ...otherProps} = this.props;
+        delete otherProps.intOnly;
 
         return (
             <NumericInput
                 {...otherProps}
                 asyncControl={true}
-                minorStepSize={this.props.minorStepSize ? this.props.minorStepSize : isIntOnly ? 1 : SafeNumericInput.minorStepSize}
+                minorStepSize={this.effectiveMinorStepSize}
+                onKeyDownCapture={this.handleKeyDownCapture}
                 onValueChange={this.safeHandleValueChanged}
-                value={onBlur || this.props.onKeyDown ? this.props.value : this.state.valueString}
+                value={this.displayedValue}
                 onBlur={onBlur ?? this.handleOnBlur}
                 onFocus={this.handleOnFocus}
                 inputRef={this.inputRef}

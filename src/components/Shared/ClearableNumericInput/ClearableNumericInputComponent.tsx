@@ -5,6 +5,8 @@ import {observer} from "mobx-react";
 
 import {toExponential} from "utilities";
 
+import {numericInputStep} from "../numericInputStep";
+
 export interface ClearableNumericInputProps extends NumericInputProps {
     label: string;
     labelInfo?: string | React.ReactNode;
@@ -42,7 +44,6 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
         }
     }
 
-    private static minorStepSize = 0.001;
     private inputRef = React.createRef<any>();
 
     @observable private isFocused: boolean = false;
@@ -109,7 +110,7 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
                     asyncControl={true}
                     stepSize={this.props.stepSize}
                     value={value}
-                    minorStepSize={this.props.minorStepSize ?? ClearableNumericInputComponent.minorStepSize}
+                    minorStepSize={numericInputStep(value, this.props.minorStepSize ?? undefined, this.props.stepSize)}
                     onFocus={this.handleOnFocus}
                     onBlur={this.handleOnBlur}
                     onKeyDown={this.handleChange}
