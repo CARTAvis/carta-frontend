@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for saving the WCS overlay settings, with the number formats that the workspace showed, in workspaces ([#3043](https://github.com/CARTAvis/carta-frontend/issues/3043)).
 * Added support for saving the preferences that set up new regions, images, contours and overlays in workspaces. Opening a workspace uses them for that session only, and the Preferences dialog offers to use your own preferences instead ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Added support for making moment and PV images from scripts, with their status, progress and cancel ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
+* Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
 * Fixed the top WCS axis of the Spatial Profiler sometimes labelling every tick, so the labels ran together ([#3123](https://github.com/CARTAvis/carta-frontend/issues/3123)).
@@ -82,6 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed workspaces putting moment, PV, HiPS and image fitting images at the end of the image list ([#3039](https://github.com/CARTAvis/carta-frontend/issues/3039)).
 * Fixed online SIMBAD and VizieR queries waiting forever for a mirror that does not respond; they now stop after 60 seconds ([#3058](https://github.com/CARTAvis/carta-frontend/issues/3058)).
 * Fixed spectral profile fitting guesses being cleared while the profile streams in or when the fitting settings open ([#3042](https://github.com/CARTAvis/carta-frontend/issues/3042)).
+* Fixed switching the unit of the PV preview cube size limit in the Preferences dialog changing the saved limit to the smallest or largest allowed size ([#3133](https://github.com/CARTAvis/carta-frontend/issues/3133)).
+* Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
@@ -92,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Changed the Workspace dialog to check the files and catalog mirrors of a workspace before it opens, so that missing files can be located and saved to the workspace, or left out. Before a save, the dialog lists what the workspace cannot keep. Several workspaces can be deleted together, and a workspace can be saved while images are matched in image coordinates ([#3069](https://github.com/CARTAvis/carta-frontend/issues/3069)).
 * Changed workspaces to restore the same field of view in an image view of another size, and to show in the Open Workspace dialog the browser window that a workspace was saved in, with a button that opens the workspace in a new window of that size ([#3071](https://github.com/CARTAvis/carta-frontend/issues/3071)).
 * Rebuilt the documentation website with Rspress, which moves the Online Tutorial and the API reference to new addresses. Old addresses redirect to the new pages ([#3139](https://github.com/CARTAvis/carta-frontend/issues/3139)).
+* Changed the settings button of a widget to bring its open settings panel to the front, or to select its tab when it is docked ([#2966](https://github.com/CARTAvis/carta-frontend/issues/2966)).
 
 ## [6.0.1]
 

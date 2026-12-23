@@ -51,6 +51,17 @@ describe("ClearableNumericInputComponent that commits only edits", () => {
         expect(onValueChanged.mock.calls).toEqual([[1.25]]);
     });
 
+    test("preserves precise edits when the automatic value changes", () => {
+        const {input, onValueChanged, setValue} = renderInput(0.123456);
+        fireEvent.focus(input);
+        expect(input).toHaveValue("0.123456");
+        fireEvent.change(input, {target: {value: "0.23456789"}});
+        setValue(0.345678);
+        expect(input).toHaveValue("0.23456789");
+        fireEvent.blur(input);
+        expect(onValueChanged.mock.calls).toEqual([[0.23456789]]);
+    });
+
     test("commits an emptied input as NaN", () => {
         const {input, onValueChanged} = renderInput(0.25);
         fireEvent.focus(input);
