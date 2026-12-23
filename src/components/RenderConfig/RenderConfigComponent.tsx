@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps} from "@blueprintjs/core";
+import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps, Tooltip} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import {action, autorun, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
@@ -164,6 +164,15 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
 
     setCustomPercentileRank = () => {
         AppStore.Instance.activeFrame?.renderConfig.setPercentileRank(-1);
+    };
+
+    handleAutoScalingClick = () => {
+        const appStore = AppStore.Instance;
+        if (appStore.activeFrame && !appStore.activeFrame.renderConfig.applyAutoScaling()) {
+            const message = "Couldn't find the optimal scaling from the histogram";
+            appStore.alertStore.showAlert(message);
+            appStore.logStore.addError(message, ["render"]);
+        }
     };
 
     handleCubeHistogramSelected = () => {
@@ -379,9 +388,16 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             }
         }
 
-        const percentileButtonCutoff = 600;
+        const percentileButtonCutoff = 750;
         const histogramCutoff = 430;
         const shouldDisplayRankButtons = this.width > percentileButtonCutoff;
+        const autoButton = (
+            <Tooltip content="Find the scaling function, its parameter and the clip range that show faint structure best">
+                <Button size="small" onClick={this.handleAutoScalingClick} data-testid="auto-scaling-button">
+                    Auto
+                </Button>
+            </Tooltip>
+        );
         let percentileButtonsDiv, percentileSelectDiv;
         if (shouldDisplayRankButtons) {
             const percentileRankButtons = RenderConfigStore.PERCENTILE_RANKS.map(rank => (
@@ -397,6 +413,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             percentileButtonsDiv = (
                 <div className="percentile-buttons">
                     <ButtonGroup fill={true}>{percentileRankButtons}</ButtonGroup>
+                    {autoButton}
                 </div>
             );
         } else {
@@ -407,6 +424,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                     <FormGroup label="Clip Percentile" inline={true}>
                         <HTMLSelect options={percentileRankOptions} value={frame.renderConfig.selectedPercentileVal} onChange={this.handlePercentileRankSelectChanged} />
                     </FormGroup>
+                    {autoButton}
                 </div>
             );
         }

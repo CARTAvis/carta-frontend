@@ -102,11 +102,18 @@
 }
 
 .percentile-buttons {
+    display: flex;
+    gap: 5px;
     margin: 5px auto auto 5px;
     height: 30px;
+    .#{$ns}-popover-target > .#{$ns}-button {
+        height: 100%;
+    }
 }
 
 .percentile-select {
+    display: flex;
+    align-items: center;
     margin: 5px auto auto 5px;
     .#{$ns}-form-group {
         margin: 0;

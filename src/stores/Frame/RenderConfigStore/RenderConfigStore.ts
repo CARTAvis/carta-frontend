@@ -5,7 +5,20 @@ import type {ConfigurableStore, WorkspaceRenderConfig} from "models";
 import {FrameScaling, PreferenceKeys} from "enums";
 import {AppStore, type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {clamp, COLOR_MAPS_ALL, COLOR_MAPS_MONO, COLOR_MAPS_SELECTED, getColorsForValues, getColorsFromHex, getPercentiles, isSupportedFrameScaling, sanitizeScalingParameter, scaleValueInverse, SUPPORTED_SCALING_TYPES} from "utilities";
+import {
+    clamp,
+    COLOR_MAPS_ALL,
+    COLOR_MAPS_MONO,
+    COLOR_MAPS_SELECTED,
+    findAutoScaling,
+    getColorsForValues,
+    getColorsFromHex,
+    getPercentiles,
+    isSupportedFrameScaling,
+    sanitizeScalingParameter,
+    scaleValueInverse,
+    SUPPORTED_SCALING_TYPES
+} from "utilities";
 
 export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfig> {
     public static readonly SCALING_TYPES = SUPPORTED_SCALING_TYPES;
@@ -356,6 +369,25 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
         this.selectedPercentile[this.stokesIndex] = -1;
         this.updateSiblings();
+    };
+
+    /**
+     * Set the scaling type, its parameter, and the minimum and maximum values of the scaling to those
+     * that show the faint structure of the image best, estimated from the histogram.
+     *
+     * @returns False if there is no usable histogram. Then nothing is changed.
+     */
+    @action applyAutoScaling = (): boolean => {
+        const result = findAutoScaling(this.histogram);
+        if (!result) {
+            return false;
+        }
+        this.setScaling(result.scaling);
+        if (result.alpha !== undefined) {
+            this.setScalingParameter(result.scaling, result.alpha);
+        }
+        this.setCustomScale(result.min, result.max);
+        return true;
     };
 
     /**

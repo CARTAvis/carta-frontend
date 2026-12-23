@@ -7,6 +7,7 @@ rs.mock("components/Shared", () => ({
 import {FrameScaling} from "enums";
 import {type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {findAutoScaling} from "utilities/scaling/autoScaling";
 
 import {RenderConfigStore} from "./RenderConfigStore";
 
@@ -273,5 +274,45 @@ describe("RenderConfigStore workspace restore", () => {
 
         expect(renderConfig.selectedPercentileVal).toBe(-1);
         expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([2, 3]);
+    });
+});
+
+describe("RenderConfigStore auto scaling", () => {
+    // A faint background with a long bright tail
+    const histogram = {bins: Array.from({length: 1000}, (_, i) => Math.round(1e6 * Math.exp(-(((i - 20) / 8) ** 2)) + 1e5 / (i + 1))), binWidth: 0.1, firstBinCenter: -1.95};
+
+    test("applies the scaling, its parameter and the range from the histogram as a custom range", () => {
+        const renderConfig = createRenderConfig();
+        renderConfig.updateChannelHistogram(histogram);
+
+        expect(renderConfig.applyAutoScaling()).toBe(true);
+
+        const expected = findAutoScaling(histogram)!;
+        expect(expected.scaling).toBe(FrameScaling.ASINH);
+        expect(renderConfig.scaling).toBe(expected.scaling);
+        expect(renderConfig.alpha).toBe(expected.alpha);
+        expect(renderConfig.scaleMinVal).toBe(expected.min);
+        expect(renderConfig.scaleMaxVal).toBe(expected.max);
+        expect(renderConfig.selectedPercentileVal).toBe(-1);
+    });
+
+    test("uses the cube histogram when it is the one in use", () => {
+        const renderConfig = createRenderConfig();
+        const cubeHistogram = {...histogram, firstBinCenter: 100};
+        renderConfig.updateChannelHistogram(histogram);
+        renderConfig.updateCubeHistogram(cubeHistogram, 1);
+        renderConfig.setUseCubeHistogram(true);
+
+        renderConfig.applyAutoScaling();
+
+        expect(renderConfig.scaleMinVal).toBe(findAutoScaling(cubeHistogram)!.min);
+    });
+
+    test("changes nothing without a histogram", () => {
+        const renderConfig = createRenderConfig();
+        const config = JSON.stringify(renderConfig.toConfig());
+
+        expect(renderConfig.applyAutoScaling()).toBe(false);
+        expect(JSON.stringify(renderConfig.toConfig())).toBe(config);
     });
 });
