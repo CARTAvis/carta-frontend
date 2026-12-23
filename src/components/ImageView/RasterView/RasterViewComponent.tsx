@@ -7,7 +7,7 @@ import tinycolor from "tinycolor2";
 
 import {ImageType} from "enums";
 import {type FrameView, type ImageItem, type Point2D, TileCoordinate} from "models";
-import {PreviewWebGLService, type RasterTile, TEXTURE_SIZE, TILE_SIZE, TileService, TileWebGLService} from "services";
+import {PreviewWebGLService, type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, smoothStep} from "utilities";
@@ -432,7 +432,6 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                 this.gl.texParameteri(GL2.TEXTURE_2D, GL2.TEXTURE_MAG_FILTER, GL2.NEAREST);
                 this.gl.uniform2f(shaderUniforms.TileTextureOffset, 0, 0);
                 this.gl.uniform2f(shaderUniforms.TileTextureSize, rasterTile.width, rasterTile.height);
-                this.gl.uniform2f(shaderUniforms.TextureSize, rasterTile.width, rasterTile.height);
             }
         } else {
             const textureParameters = tileService?.getTileTextureParameters(rasterTile);
@@ -442,7 +441,6 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                 this.gl.texParameteri(GL2.TEXTURE_2D, GL2.TEXTURE_MAG_FILTER, GL2.NEAREST);
                 this.gl.uniform2f(shaderUniforms.TileTextureOffset, textureParameters.offset.x, textureParameters.offset.y);
                 this.gl.uniform2f(shaderUniforms.TileTextureSize, TILE_SIZE, TILE_SIZE);
-                this.gl.uniform2f(shaderUniforms.TextureSize, TEXTURE_SIZE, TEXTURE_SIZE);
             }
         }
 
