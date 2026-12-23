@@ -72,14 +72,13 @@ int astGLine(int n, const float* x, const float* y)
     {
         return 1;
     }
-    EM_ASM_({
-        Module.gridContext.beginPath();
-        Module.gridContext.moveTo($0, $1);
-    }, x[0], y[0]);
+    EM_ASM(Module.gridContext.beginPath(););
 
     if (lineThickness <= 1)
     {
-        // Round coordinates to the nearest pixel center for sharp lines
+        // Round coordinates to the nearest pixel center for sharp lines. The start point must be rounded too: otherwise
+        // the path starts with a short slanted segment, which browsers can draw outside the border.
+        EM_ASM_({Module.gridContext.moveTo(Math.floor($0)+0.5, Math.floor($1)+0.5);}, x[0], y[0]);
         for (int i = 0; i < n; i++)
         {
             EM_ASM_({Module.gridContext.lineTo(Math.floor($0)+0.5, Math.floor($1)+0.5);}, x[i], y[i]);
@@ -87,6 +86,7 @@ int astGLine(int n, const float* x, const float* y)
     }
     else
     {
+        EM_ASM_({Module.gridContext.moveTo($0, $1);}, x[0], y[0]);
         for (int i = 0; i < n; i++)
         {
             EM_ASM_({Module.gridContext.lineTo($0, $1);}, x[i], y[i]);
