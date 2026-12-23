@@ -4177,7 +4177,7 @@ export class AppStore {
         this.setIsExportingImage(true);
         try {
             // A higher resolution cannot help a view that is too large to draw at 100%. The state is read again after the next redraw, which may clear it.
-            this.setImageRatio(this.isRasterCanvasTooLarge && imageRatio > 1 ? 1 : imageRatio);
+            this.setImageRatio(this.isVisibleRasterTooLarge && imageRatio > 1 ? 1 : imageRatio);
             await this.waitForImageData();
             if (this.activeFrame) {
                 this.checkExportSize();
@@ -4277,6 +4277,14 @@ export class AppStore {
     };
 
     /**
+     * Whether the image view draws a raster that is too large for the browser.
+     * `isRasterCanvasTooLarge` changes only when a raster is drawn, so it is out of date while every visible raster is hidden.
+     */
+    @computed private get isVisibleRasterTooLarge(): boolean {
+        return this.isRasterCanvasTooLarge && this.imageViewConfigStore.visibleImages.some(image => image && (image.type !== ImageType.COLOR_BLENDING || image.store?.isRasterVisible));
+    }
+
+    /**
      * Checks that the browser can draw the image view of the active image for an export.
      * @throws Error when the image view or one of its panels is empty, or when the view is too large for the browser to draw
      */
@@ -4294,7 +4302,7 @@ export class AppStore {
             const isMultiPanel = this.imageViewConfigStore.numImageColumns * this.imageViewConfigStore.numImageRows > 1;
             throw new Error(isMultiPanel ? `Each image panel (${panelWidth} × ${panelHeight} pixels) is empty. Make the image view larger, or use fewer panels.` : `The image view (${panelWidth} × ${panelHeight} pixels) is empty.`);
         }
-        if (this.isRasterCanvasTooLarge) {
+        if (this.isVisibleRasterTooLarge) {
             throw new Error(RASTER_CANVAS_TOO_LARGE_MESSAGE);
         }
     };

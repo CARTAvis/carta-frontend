@@ -152,6 +152,9 @@ describe("AppStore image export size limits", () => {
         zoomLevel: 1
     };
 
+    const makeBlendedImage = (isRasterVisible: boolean) => ({type: ImageType.COLOR_BLENDING, store: {baseFrame: frame, isRasterVisible}});
+    const setVisibleImages = (visibleImages: object[]) => Object.assign(appStore.imageViewConfigStore, {visibleImages});
+
     const waitForImageData = appStore.waitForImageData;
     const imageViewConfigStore = appStore.imageViewConfigStore;
 
@@ -168,6 +171,7 @@ describe("AppStore image export size limits", () => {
                 frames: [frame],
                 numImageColumns: 1,
                 numImageRows: 1,
+                visibleImages: [{type: ImageType.FRAME, store: frame}],
                 // The active image keeps an observable copy of the frame
                 get visibleFrames() {
                     return [appStore.activeFrame];
@@ -250,6 +254,25 @@ describe("AppStore image export size limits", () => {
 
             expect(() => appStore.getImageDataUrl("white")).toThrow(RASTER_CANVAS_TOO_LARGE_MESSAGE);
             expect(getImageViewCanvas).not.toHaveBeenCalled();
+        });
+
+        test("ignores an earlier raster that was too large when every visible raster is hidden", () => {
+            // The raster was hidden while the view was too large, so no redraw cleared the state
+            setRasterCanvasTooLarge(true);
+            setVisibleImages([makeBlendedImage(false), makeBlendedImage(false)]);
+            rs.mocked(getImageViewCanvas).mockReturnValue(MakeCanvas(600, 400, "data:image/png;base64,AAAA", null) as any);
+
+            expect(appStore.getImageDataUrl("white")).toBe("data:image/png;base64,AAAA");
+        });
+
+        test.each([
+            ["a color-blended image", () => makeBlendedImage(true)],
+            ["an ordinary image", () => ({type: ImageType.FRAME, store: frame})]
+        ])("throws an error when %s next to a hidden raster is too large", (_, makeImage) => {
+            setRasterCanvasTooLarge(true);
+            setVisibleImages([makeBlendedImage(false), makeImage()]);
+
+            expect(() => appStore.getImageDataUrl("white")).toThrow(RASTER_CANVAS_TOO_LARGE_MESSAGE);
         });
     });
 
@@ -353,6 +376,22 @@ describe("AppStore image export size limits", () => {
             expect(ShownToasts("danger")).toEqual([`Failed to export the image as PNG: ${RASTER_CANVAS_TOO_LARGE_MESSAGE}`]);
             expect(ShownToasts("warning")).toEqual([]);
             expect(appStore.isExportingImage).toBe(false);
+        });
+
+        test("keeps the requested resolution when every visible raster is hidden", async () => {
+            setRasterCanvasTooLarge(true);
+            setVisibleImages([makeBlendedImage(false)]);
+            let exportRatio = 0;
+            rs.mocked(getImageViewCanvas).mockImplementation(() => {
+                exportRatio = appStore.imageRatio;
+                return MakeCanvas(1200, 800, "data:image/png;base64,AAAA", new Blob(["png"])) as any;
+            });
+
+            expect(await exportImageAndWait(2)).toBeUndefined();
+
+            expect(exportRatio).toBe(2);
+            expect(downloadBlob).toHaveBeenCalled();
+            expect(AppToaster.show).not.toHaveBeenCalled();
         });
 
         test("exports when the redraw finds that the view fits again", async () => {
