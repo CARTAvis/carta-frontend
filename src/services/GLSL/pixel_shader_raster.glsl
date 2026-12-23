@@ -1,9 +1,11 @@
 precision highp float;
+precision highp int;
 
 in vec2 vUV;
 out vec4 outColor;
 // Textures
-uniform sampler2D uDataTexture;
+// Preserve FP32 raster values, including the -FLT_MAX placeholder for NaNs.
+uniform highp sampler2D uDataTexture;
 uniform sampler2D uCmapTexture;
 // Render parameters
 uniform int uNumCmaps;

@@ -3,15 +3,19 @@ import {RASTER_SHADERS} from "./RasterShaders";
 describe("RASTER_SHADERS", () => {
     const fragmentShader = RASTER_SHADERS.fragmentShader;
 
+    test("uses high precision for FP32 data and integer texel coordinates", () => {
+        expect(fragmentShader).toContain("uniform highp sampler2D uDataTexture;");
+        expect(fragmentShader).toContain("precision highp int;");
+    });
+
     test("samples uDataTexture with WebGL2 texelFetch instead of normalized texture lookup", () => {
         expect(fragmentShader).toContain("#version 300 es");
         expect(fragmentShader).toContain("texelFetch(uDataTexture, texCoordsPixel, 0).r");
         expect(fragmentShader).not.toContain("texture(uDataTexture,");
     });
 
-    test("does not normalize by uTextureSize or clamp both axes to the max dimension", () => {
-        expect(fragmentShader).not.toContain("uTextureSize");
-        expect(fragmentShader).not.toContain("max(uTileTextureSize.x, uTileTextureSize.y)");
+    test("bounds each axis by the actual tile size, including partial atlas tiles", () => {
+        expect(fragmentShader).toContain("maxTilePixel = max(min(ivec2(uTileSize), ivec2(uTileTextureSize)) - 1, ivec2(0))");
     });
 
     test("floors tile coordinates before adding uTileTextureOffset to preserve high-zoom precision", () => {
