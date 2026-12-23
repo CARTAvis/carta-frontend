@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogColumnConfig
 
-Defined in: [src/models/Workspace.ts:201](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L201)
+Defined in: [src/models/Workspace.ts:201](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L201)
 
 Per-column table state that is independent of whether the column is displayed.
 
@@ -14,7 +14,7 @@ Per-column table state that is independent of whether the column is displayed.
 filter?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:202](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L202)
+Defined in: [src/models/Workspace.ts:202](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L202)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/models/Workspace.ts:202](https://github.com/CARTAvis/carta-fron
 width?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:203](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L203)
+Defined in: [src/models/Workspace.ts:203](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L203)

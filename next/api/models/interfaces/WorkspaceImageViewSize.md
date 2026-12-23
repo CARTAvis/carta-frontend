@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceImageViewSize
 
-Defined in: [src/models/Workspace.ts:1396](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1396)
+Defined in: [src/models/Workspace.ts:1396](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1396)
 
 The size of the image view when the workspace was saved. All sizes are in CSS pixels.
 
@@ -19,7 +19,7 @@ the workspace, and can also match the device pixel ratio to get images of the sa
 devicePixelRatio: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1402](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1402)
+Defined in: [src/models/Workspace.ts:1402](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1402)
 
 The device pixel ratio of the screen. The zoom counts screen pixels, so the restore compares sizes in screen pixels.
 
@@ -31,7 +31,7 @@ The device pixel ratio of the screen. The zoom counts screen pixels, so the rest
 fullHeight?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1405](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1405)
+Defined in: [src/models/Workspace.ts:1405](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1405)
 
 ***
 
@@ -41,7 +41,7 @@ Defined in: [src/models/Workspace.ts:1405](https://github.com/CARTAvis/carta-fro
 fullWidth?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1404](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1404)
+Defined in: [src/models/Workspace.ts:1404](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1404)
 
 The size of the whole image view, with the padding and all panels. A script sets it with `set_view_area` in carta-python.
 
@@ -53,7 +53,7 @@ The size of the whole image view, with the padding and all panels. A script sets
 height: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1400](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1400)
+Defined in: [src/models/Workspace.ts:1400](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1400)
 
 The height of that area.
 
@@ -65,7 +65,7 @@ The height of that area.
 viewport?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:1407](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1407)
+Defined in: [src/models/Workspace.ts:1407](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1407)
 
 The size of the browser viewport, from `window.innerWidth` and `window.innerHeight`.
 
@@ -89,6 +89,6 @@ width: number;
 width: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1398](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L1398)
+Defined in: [src/models/Workspace.ts:1398](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1398)
 
 The width of the area of one image panel that images are drawn in, without the padding around the axes. In channel map mode it is the area of one channel.

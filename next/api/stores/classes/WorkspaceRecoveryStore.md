@@ -2,7 +2,7 @@
 
 # Class: WorkspaceRecoveryStore
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L54)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L54)
 
 The items of one restore stage that failed, and the choice that the user makes for each item.
 
@@ -18,7 +18,7 @@ starts. Then every item is skipped, and the restore sees that it no longer owns 
 new WorkspaceRecoveryStore(stage, items): WorkspaceRecoveryStore;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L61)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L61)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ readonly [`WorkspaceRecoveryItem`](https://cartavis.org/carta-frontend/next/api/
 readonly decided: Promise<WorkspaceRecoveryChoice[]>;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L57)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L57)
 
 Resolves with the choice for each item, in the order of `items`.
 
@@ -56,7 +56,7 @@ Resolves with the choice for each item, in the order of `items`.
 readonly items: readonly WorkspaceRecoveryItem[];
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L64)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L64)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:64](https://github.c
 readonly stage: string;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L63)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L63)
 
 The stage that the items belong to, such as "Opening images".
 
@@ -80,7 +80,7 @@ The stage that the items belong to, such as "Opening images".
 get canContinue(): boolean;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L82)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L82)
 
 Whether every item has a choice. Then the user can continue.
 
@@ -96,7 +96,7 @@ Whether every item has a choice. Then the user can continue.
 abandon(): void;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:99](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L99)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:99](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L99)
 
 End the wait without the user. A restore that is cancelled or superseded uses this.
 
@@ -114,7 +114,7 @@ choiceOf(index):
   | undefined;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L71)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L71)
 
 Returns the choice made for the item at `index`, or undefined when there is none yet.
 
@@ -137,7 +137,7 @@ Returns the choice made for the item at `index`, or undefined when there is none
 continue(): void;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L87)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L87)
 
 Continue the stage, with the choice made for each item.
 
@@ -153,7 +153,7 @@ Continue the stage, with the choice made for each item.
 setChoice(index, choice): void;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L75)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L75)
 
 #### Parameters
 
@@ -177,7 +177,7 @@ Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:75](https://github.c
 skipAll(): void;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Workspace/WorkspaceRecoveryStore.ts#L94)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L94)
 
 Skip every item, whatever was chosen for it, and continue the stage.
 

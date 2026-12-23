@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceLelImageSource
 
-Defined in: [src/models/Workspace.ts:327](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L327)
+Defined in: [src/models/Workspace.ts:327](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L327)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:327](https://github.com/CARTAvis/carta-fron
 directory?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:329](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L329)
+Defined in: [src/models/Workspace.ts:329](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L329)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Workspace.ts:329](https://github.com/CARTAvis/carta-fron
 expression: string;
 ```
 
-Defined in: [src/models/Workspace.ts:330](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L330)
+Defined in: [src/models/Workspace.ts:330](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L330)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/models/Workspace.ts:330](https://github.com/CARTAvis/carta-fron
 type: "lel";
 ```
 
-Defined in: [src/models/Workspace.ts:328](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L328)
+Defined in: [src/models/Workspace.ts:328](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L328)

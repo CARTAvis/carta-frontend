@@ -2,7 +2,7 @@
 
 # Class: SpatialProfileWidgetStore
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L53)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L53)
 
 A store whose state can be saved as a config and applied again.
 
@@ -28,7 +28,7 @@ validates the config.
 new SpatialProfileWidgetStore(coordinate?): SpatialProfileWidgetStore;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:161](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L161)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:161](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L161)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 coordinate: string = "x";
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L59)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L59)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 cursorX: number = 0;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L65)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L65)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 fileId: number = ACTIVE_FILE_ID;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L23)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L23)
 
 #### Inherited from
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:23](https
 isMarkerTextVisible: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L66)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L66)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 isMeanRmsVisible: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L72)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L72)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 isMouseMoveIntoLinePlots: boolean = false;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L67)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L67)
 
 ***
 
@@ -116,7 +116,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 isWcsAxisVisible: boolean = true;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:70](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L70)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:70](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L70)
 
 ***
 
@@ -126,7 +126,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 linePlotInitXYBoundaries: object;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L76)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L76)
 
 #### maxXVal
 
@@ -160,7 +160,7 @@ minYVal: number;
 linePlotPointSize: number = 1.5;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L75)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L75)
 
 ***
 
@@ -170,7 +170,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 lineWidth: number = 1;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L74)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L74)
 
 ***
 
@@ -180,7 +180,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 maxX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L62)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L62)
 
 ***
 
@@ -190,7 +190,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 maxY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L64)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L64)
 
 ***
 
@@ -200,7 +200,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 minX: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L61)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L61)
 
 ***
 
@@ -210,7 +210,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 minY: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L63)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L63)
 
 ***
 
@@ -220,7 +220,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 plotType: PlotType = PlotType.STEPS;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L71)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L71)
 
 ***
 
@@ -230,7 +230,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 primaryLineColor: string = "auto-blue";
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L73)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L73)
 
 ***
 
@@ -240,7 +240,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 regionIdMap: Map<number, number>;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L24)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L24)
 
 #### Inherited from
 
@@ -254,7 +254,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:24](https
 selectedStokes: string = DEFAULT_STOKES;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L60)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L60)
 
 ***
 
@@ -264,7 +264,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 settingsTabId: SpatialProfilerSettingsTabs = SpatialProfilerSettingsTabs.STYLING;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L78)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L78)
 
 ***
 
@@ -274,7 +274,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 readonly smoothingStore: ProfileSmoothingStore;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L77)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L77)
 
 ***
 
@@ -284,7 +284,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 type: RegionsType;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L25)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L25)
 
 #### Inherited from
 
@@ -298,7 +298,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:25](https
 widgetId: string = "";
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L58)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L58)
 
 #### Implementation of
 
@@ -314,7 +314,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 get effectiveFrame(): FrameStore | null | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L118)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L118)
 
 ##### Returns
 
@@ -336,7 +336,7 @@ get effectivePolarization():
   | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:223](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L223)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:223](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L223)
 
 ##### Returns
 
@@ -353,7 +353,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 get effectiveRegion(): RegionStore | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L172)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L172)
 
 ##### Returns
 
@@ -373,7 +373,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:172](http
 get effectiveRegionId(): number | null;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L132)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L132)
 
 ##### Returns
 
@@ -393,7 +393,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:132](http
 get effectiveRegionInfo(): string | undefined;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L176)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L176)
 
 ##### Returns
 
@@ -413,7 +413,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:176](http
 get frameOptions(): OptionProps[];
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L200)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L200)
 
 ##### Returns
 
@@ -433,7 +433,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:200](http
 get fullCoordinate(): string;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L203)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L203)
 
 ##### Returns
 
@@ -449,7 +449,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 get isAutoScaledX(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L187)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L187)
 
 ##### Returns
 
@@ -465,7 +465,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 get isAutoScaledY(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L191)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L191)
 
 ##### Returns
 
@@ -481,7 +481,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 get isEffectiveFrameEqualToActiveFrame(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L125)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L125)
 
 ##### Returns
 
@@ -501,7 +501,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:125](http
 get isLineOrPolyline(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:219](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L219)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:219](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L219)
 
 ##### Returns
 
@@ -517,7 +517,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 get isMatchingSelectedRegion(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L187)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L187)
 
 ##### Returns
 
@@ -537,7 +537,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:187](http
 get isXProfile(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L183)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:183](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L183)
 
 ##### Returns
 
@@ -553,7 +553,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 get stokesOptions(): LineOption[];
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L195)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L195)
 
 ##### Returns
 
@@ -569,7 +569,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 get tabTitle(): string;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:213](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L213)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:213](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L213)
 
 The title of the widget's tab, when it depends on the image or region that the widget shows.
 A tab that is not shown is not mounted, so the restore names it from this title.
@@ -593,7 +593,7 @@ A tab that is not shown is not mounted, so the restore names it from this title.
 applyConfig(widgetSettings): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:417](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L417)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:417](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L417)
 
 Applies the settings of a regular layout.
 
@@ -619,7 +619,7 @@ Applies the settings of a regular layout.
 applyWorkspaceBinding(config, ids): string[];
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:396](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L396)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:396](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L396)
 
 #### Parameters
 
@@ -647,7 +647,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 applyWorkspaceConfig(config): string[];
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:398](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L398)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:398](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L398)
 
 #### Parameters
 
@@ -671,7 +671,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 applyWorkspaceLayoutConfig(widgetSettings): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:429](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L429)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:429](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L429)
 
 Applies the settings in the layout copy of a workspace. The range of the data is not applied.
 The workspace restores the range that the widget was zoomed to.
@@ -698,7 +698,7 @@ The workspace restores the range that the widget was zoomed to.
 applyWorkspaceView(config): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:410](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L410)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:410](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L410)
 
 #### Parameters
 
@@ -722,7 +722,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 clearFrameEntry(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L35)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L35)
 
 #### Parameters
 
@@ -746,7 +746,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:35](https
 clearRegionMap(): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L39)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L39)
 
 #### Returns
 
@@ -764,7 +764,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:39](https
 clearXBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L100)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L100)
 
 #### Returns
 
@@ -778,7 +778,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 clearXYBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L122)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L122)
 
 #### Returns
 
@@ -792,7 +792,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 clearYBounds(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L110)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L110)
 
 #### Returns
 
@@ -806,7 +806,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 dispose(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L178)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L178)
 
 #### Returns
 
@@ -825,7 +825,7 @@ initXYBoundaries(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:382](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L382)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:382](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L382)
 
 #### Parameters
 
@@ -857,7 +857,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setCoordinate(coordinate): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L87)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L87)
 
 #### Parameters
 
@@ -877,7 +877,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setCursor(cursorVal): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L145)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L145)
 
 #### Parameters
 
@@ -897,7 +897,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setFileId(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L47)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L47)
 
 #### Parameters
 
@@ -921,7 +921,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:47](https
 setLinePlotPointSize(val): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L376)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L376)
 
 #### Parameters
 
@@ -941,7 +941,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setLineRegionSampleWidth(val): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:157](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L157)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:157](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L157)
 
 #### Parameters
 
@@ -961,7 +961,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setLineWidth(val): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:370](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L370)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:370](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L370)
 
 #### Parameters
 
@@ -981,7 +981,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setMarkerTextVisible(isMarkerTextVisible): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L129)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L129)
 
 #### Parameters
 
@@ -1001,7 +1001,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setMeanRmsVisible(isMeanRmsVisible): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L133)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L133)
 
 #### Parameters
 
@@ -1021,7 +1021,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setMouseMoveIntoLinePlots(isMouseMoveIntoLinePlots): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:149](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L149)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:149](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L149)
 
 #### Parameters
 
@@ -1041,7 +1041,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setPlotType(val): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L141)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L141)
 
 #### Parameters
 
@@ -1061,7 +1061,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setPrimaryLineColor(color): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:366](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L366)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:366](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L366)
 
 #### Parameters
 
@@ -1081,7 +1081,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setRegionId(fileId, regionId): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L82)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L82)
 
 #### Parameters
 
@@ -1109,7 +1109,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setSelectedStokes(stokes): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:386](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L386)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:386](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L386)
 
 #### Parameters
 
@@ -1129,7 +1129,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setSettingsTabId(val): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:153](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L153)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:153](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L153)
 
 #### Parameters
 
@@ -1149,7 +1149,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setWcsAxisVisible(isWcsAxisVisible): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:137](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L137)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:137](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L137)
 
 #### Parameters
 
@@ -1169,7 +1169,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setXBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L95)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L95)
 
 #### Parameters
 
@@ -1198,7 +1198,7 @@ setXYBounds(
 ): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:115](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L115)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:115](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L115)
 
 #### Parameters
 
@@ -1230,7 +1230,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 setYBounds(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:105](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L105)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:105](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L105)
 
 #### Parameters
 
@@ -1254,7 +1254,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 toConfig(): SpatialProfileWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:473](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L473)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:473](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L473)
 
 Returns the settings of a regular layout.
 
@@ -1274,7 +1274,7 @@ Returns the settings of a regular layout.
 toWorkspaceConfig(ids): WorkspaceSpatialProfileWidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:390](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L390)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:390](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L390)
 
 #### Parameters
 
@@ -1298,7 +1298,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 toWorkspaceLayoutConfig(): SpatialProfileWorkspaceLayoutConfig;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:490](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L490)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:490](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L490)
 
 Returns the settings in the layout copy of a workspace. It keeps no range of the data.
 
@@ -1318,7 +1318,7 @@ Returns the settings in the layout copy of a workspace. It keeps no range of the
 static calculateRequirementsArray(widgetsMap): Map<number, number[]>;
 ```
 
-Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L204)
+Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts#L204)
 
 #### Parameters
 
@@ -1342,7 +1342,7 @@ Defined in: [src/stores/Widgets/RegionWidgetStore/RegionWidgetStore.ts:204](http
 static calculateRequirementsMap(widgetsMap): Map<number, Map<number, SetSpatialRequirements>>;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:256](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L256)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:256](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L256)
 
 #### Parameters
 
@@ -1362,7 +1362,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 static diffSpatialRequirements(originalRequirements, updatedRequirements): SetSpatialRequirements[];
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L302)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L302)
 
 #### Parameters
 

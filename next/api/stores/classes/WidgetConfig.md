@@ -2,7 +2,7 @@
 
 # Class: WidgetConfig
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L76)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L76)
 
 ## Implements
 
@@ -16,7 +16,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:76](https://github.com/CARTAvis/
 new WidgetConfig(id, defaultConfig): WidgetConfig;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L110)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L110)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:110](https://github.com/CARTAvis
 componentId?: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:98](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L98)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:98](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L98)
 
 #### Implementation of
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:98](https://github.com/CARTAvis/
 defaultHeight: number;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L90)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L90)
 
 #### Implementation of
 
@@ -68,7 +68,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:90](https://github.com/CARTAvis/
 defaultWidth: number;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L89)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L89)
 
 #### Implementation of
 
@@ -82,7 +82,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:89](https://github.com/CARTAvis/
 defaultX?: number;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L91)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L91)
 
 #### Implementation of
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:91](https://github.com/CARTAvis/
 defaultY?: number;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L92)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L92)
 
 #### Implementation of
 
@@ -112,7 +112,7 @@ helpType?:
   | HelpType[];
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L97)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L97)
 
 #### Implementation of
 
@@ -126,7 +126,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:97](https://github.com/CARTAvis/
 id: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L79)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L79)
 
 #### Implementation of
 
@@ -140,7 +140,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:79](https://github.com/CARTAvis/
 readonly isCloseable: boolean;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L93)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L93)
 
 #### Implementation of
 
@@ -154,7 +154,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:93](https://github.com/CARTAvis/
 readonly minHeight: number;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L88)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L88)
 
 #### Implementation of
 
@@ -168,7 +168,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:88](https://github.com/CARTAvis/
 readonly minWidth: number;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L87)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L87)
 
 #### Implementation of
 
@@ -182,7 +182,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:87](https://github.com/CARTAvis/
 parentId?: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L95)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L95)
 
 #### Implementation of
 
@@ -196,7 +196,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:95](https://github.com/CARTAvis/
 parentType?: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L96)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L96)
 
 #### Implementation of
 
@@ -210,7 +210,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:96](https://github.com/CARTAvis/
 readonly renderKey: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:85](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L85)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:85](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L85)
 
 A key that is unique to this config. A layout replaces each widget and its store, and keeps
 the same widget ID. A floating widget uses this key, so the widget is mounted again and its
@@ -224,7 +224,7 @@ component uses the new store.
 title?: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L94)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L94)
 
 #### Implementation of
 
@@ -238,7 +238,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:94](https://github.com/CARTAvis/
 readonly type: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L86)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L86)
 
 #### Implementation of
 
@@ -252,7 +252,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:86](https://github.com/CARTAvis/
 setDefaultPosition(x, y): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L100)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L100)
 
 #### Parameters
 
@@ -276,7 +276,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:100](https://github.com/CARTAvis
 setDefaultSize(w, h): void;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:105](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/WidgetsStore.ts#L105)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:105](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/WidgetsStore.ts#L105)
 
 #### Parameters
 

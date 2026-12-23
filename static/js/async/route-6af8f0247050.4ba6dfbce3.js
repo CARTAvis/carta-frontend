@@ -1,0 +1,164 @@
+"use strict";(globalThis.rspackChunkcarta_frontend_docs||=[]).push([[20],{Zy(e,r,s){s.N(r);var n=s.r("X1"),a=s.r("l");function i(e){let r={a:"a",code:"code",h1:"h1",h2:"h2",h3:"h3",h4:"h4",h5:"h5",hr:"hr",p:"p",pre:"pre",span:"span",...a.R(),...e.components};return(0,n.jsxs)(n.Fragment,{children:[(0,n.jsxs)(r.h1,{id:"class-pendingrequesttrackertkey",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#class-pendingrequesttrackertkey",children:"#"}),"Class: PendingRequestTracker<TKey>"]}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L44",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:44"})]}),`
+`,(0,n.jsx)(r.p,{children:"Keeps track of requests whose answer arrives as a stream rather than as a reply."}),`
+`,(0,n.jsx)(r.p,{children:`A streamed answer is not one message but a run of them, so there is no single point at which the
+request is done: something has to notice the last one, notice when nothing arrives at all, and
+notice when a later request for the same subject has taken over. That bookkeeping is the same
+whatever is being asked for, so it lives here rather than in each store that asks.`}),`
+`,(0,n.jsx)(r.p,{children:`Requests are keyed by their subject — the catalog, image or region being loaded — because only
+one request per subject is in flight at a time, and a caller waiting for one is waiting for that
+subject rather than for a particular message.`}),`
+`,(0,n.jsxs)(r.h2,{id:"type-parameters",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#type-parameters",children:"#"}),"Type Parameters"]}),`
+`,(0,n.jsxs)(r.h3,{id:"tkey",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#tkey",children:"#"}),"TKey"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsx)(r.p,{children:"what a request is about, as the caller identifies it."}),`
+`,(0,n.jsxs)(r.h2,{id:"constructors",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#constructors",children:"#"}),"Constructors"]}),`
+`,(0,n.jsxs)(r.h3,{id:"constructor",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#constructor",children:"#"}),"Constructor"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"new"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:" PendingRequestTracker"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"<"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"TKey"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:">(options): PendingRequestTracker"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"<"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"TKey"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:">"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L55",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:55"})]}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"options",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#options",children:"#"}),"options"]}),`
+`,(0,n.jsxs)(r.p,{children:[(0,n.jsx)(r.a,{href:"/next/api/utilities/interfaces/PendingRequestTrackerOptions.html",children:(0,n.jsx)(r.code,{children:"PendingRequestTrackerOptions"})}),"<",(0,n.jsx)(r.code,{children:"TKey"}),">"]}),`
+`,(0,n.jsxs)(r.h4,{id:"returns",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns",children:"#"}),"Returns"]}),`
+`,(0,n.jsxs)(r.p,{children:[(0,n.jsx)(r.code,{children:"PendingRequestTracker"}),"<",(0,n.jsx)(r.code,{children:"TKey"}),">"]}),`
+`,(0,n.jsxs)(r.h2,{id:"methods",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#methods",children:"#"}),"Methods"]}),`
+`,(0,n.jsxs)(r.h3,{id:"accepts",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#accepts",children:"#"}),"accepts()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"accepts"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(key"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-punctuation)"},children:","}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:" requestId"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"?"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:")"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:":"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:" boolean;"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L114",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:114"})]}),`
+`,(0,n.jsx)(r.p,{children:"Whether a response should be acted on."}),`
+`,(0,n.jsx)(r.p,{children:`A response is acted on only if it answers the latest request for the subject. A response with
+no request ID, or with ID 0, is always acted on.`}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-1",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-1",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h5,{id:"requestid",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#requestid",children:"#"}),"requestId?"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"number"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-1",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-1",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"boolean"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"attach",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#attach",children:"#"}),"attach()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"attach"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(key"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-punctuation)"},children:","}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:" requestId): "}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"void"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L92",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:92"})]}),`
+`,(0,n.jsx)(r.p,{children:"Say which backend request is answering for a subject."}),`
+`,(0,n.jsx)(r.p,{children:`The first one to be sent is the one being waited on; a second means something else has asked
+about the same subject, which the wait cannot outlive.`}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-2",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-2",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key-1",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key-1",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h5,{id:"requestid-1",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#requestid-1",children:"#"}),"requestId"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"number"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-2",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-2",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"void"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"complete",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#complete",children:"#"}),"complete()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"complete"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(key"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-punctuation)"},children:","}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:" requestId"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"?"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:")"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:":"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:" void"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L130",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:130"})]}),`
+`,(0,n.jsx)(r.p,{children:"End the wait for a subject because the request answering it has run to completion."}),`
+`,(0,n.jsxs)(r.p,{children:["Told which request finished, unlike ",(0,n.jsx)(r.a,{href:"#finish",children:"finish"}),`, so that a stream belonging to no request
+of ours, or to one that has already been superseded, does not end the one still going.`]}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-3",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-3",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key-2",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key-2",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h5,{id:"requestid-2",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#requestid-2",children:"#"}),"requestId?"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"number"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-3",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-3",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"void"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"failall",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#failall",children:"#"}),"failAll()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"failAll"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(message): "}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"void"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L192",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:192"})]}),`
+`,(0,n.jsx)(r.p,{children:"Give up on every request, for a session that is not going to answer them."}),`
+`,(0,n.jsx)(r.p,{children:`That is every subject still being answered, not only those someone is waiting for: most
+requests are sent without a wait, and nothing else will put back what they are holding.`}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-4",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-4",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"message",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#message",children:"#"}),"message"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"string"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-4",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-4",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"void"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"finish",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#finish",children:"#"}),"finish()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsxs)(r.code,{children:[(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"finish"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"("})]}),`
+`,(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"   key"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-punctuation)"},children:","}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:" "})]}),`
+`,(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"   isSuccess"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-punctuation)"},children:","}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:" "})]}),`
+`,(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"   message"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"?"})]}),`
+`,(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:")"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:":"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:" void"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})]})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L160",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:160"})]}),`
+`,(0,n.jsx)(r.p,{children:`End the request answering a subject, with success or failure, and end the wait for it if
+there is one.`}),`
+`,(0,n.jsxs)(r.p,{children:["On failure, call ",(0,n.jsx)(r.code,{children:"onFailure"}),` whether or not anyone was waiting. Most requests are sent without
+a wait, and the store they were sent for stays marked as loading until something says the
+request is over. Nothing else will, because the subject stops being answered here. The
+responses that would have said so are no longer read.`]}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-5",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-5",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key-3",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key-3",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h5,{id:"issuccess",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#issuccess",children:"#"}),"isSuccess"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"boolean"})}),`
+`,(0,n.jsxs)(r.h5,{id:"message-1",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#message-1",children:"#"}),"message?"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"string"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-5",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-5",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"void"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"forget",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#forget",children:"#"}),"forget()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"forget"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(key): "}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"void"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L211",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:211"})]}),`
+`,(0,n.jsxs)(r.p,{children:["Forget the latest request for a subject. This does not end a wait for the subject. Call ",(0,n.jsx)(r.code,{children:"finish"})," for that."]}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-6",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-6",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key-4",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key-4",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-6",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-6",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"void"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"ispending",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#ispending",children:"#"}),"isPending()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"isPending"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(key): boolean;"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L77",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:77"})]}),`
+`,(0,n.jsx)(r.p,{children:"Whether an answer about one subject is still being waited for."}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-7",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-7",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key-5",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key-5",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-7",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-7",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"boolean"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"noteprogress",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#noteprogress",children:"#"}),"noteProgress()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"noteProgress"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(key): "}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"void"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L142",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:142"})]}),`
+`,(0,n.jsx)(r.p,{children:"Note that an answer is still coming, so that the wait is not given up on."}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-8",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-8",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key-6",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key-6",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-8",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-8",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"void"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"reset",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#reset",children:"#"}),"reset()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"reset"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(message): "}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"void"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L205",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:205"})]}),`
+`,(0,n.jsx)(r.p,{children:"End every wait and forget every request, for a connection that has gone away."}),`
+`,(0,n.jsx)(r.p,{children:`A request ID only means anything on the connection it was sent on: a closed connection has no
+more responses to discard, and the next one starts counting its requests from the beginning,
+so an ID kept from the old one would be taken for the answer to an unrelated later request.`}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-9",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-9",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"message-2",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#message-2",children:"#"}),"message"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"string"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-9",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-9",children:"#"}),"Returns"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"void"})}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"start",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#start",children:"#"}),"start()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"start"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(key): "}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-constant)"},children:"Promise"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"<"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"RequestOutcome"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:">"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L62",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:62"})]}),`
+`,(0,n.jsx)(r.p,{children:"Start waiting for an answer about one subject, taking over from whatever was waiting before."}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-10",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-10",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key-7",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key-7",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-10",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-10",children:"#"}),"Returns"]}),`
+`,(0,n.jsxs)(r.p,{children:[(0,n.jsx)(r.code,{children:"Promise"}),"<",(0,n.jsx)(r.a,{href:"/next/api/utilities/interfaces/RequestOutcome.html",children:(0,n.jsx)(r.code,{children:"RequestOutcome"})}),">"]}),`
+`,(0,n.jsx)(r.p,{children:"how it ends, once it does."}),`
+`,(0,n.jsx)(r.hr,{}),`
+`,(0,n.jsxs)(r.h3,{id:"wait",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#wait",children:"#"}),"wait()"]}),`
+`,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,n.jsx)(r.code,{children:(0,n.jsxs)(r.span,{className:"line",children:[(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:"wait"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(key): "}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-constant)"},children:"Promise"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"<"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"RequestOutcome"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:">"}),(0,n.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:";"})]})})})}),`
+`,(0,n.jsxs)(r.p,{children:["Defined in: ",(0,n.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/requests/PendingRequestTracker.ts#L82",rel:"noopener noreferrer",target:"_blank",children:"src/utilities/requests/PendingRequestTracker.ts:82"})]}),`
+`,(0,n.jsx)(r.p,{children:"How the wait for one subject ends. Resolves as success at once when nothing is waiting, even if a request is still in flight."}),`
+`,(0,n.jsxs)(r.h4,{id:"parameters-11",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters-11",children:"#"}),"Parameters"]}),`
+`,(0,n.jsxs)(r.h5,{id:"key-8",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#key-8",children:"#"}),"key"]}),`
+`,(0,n.jsx)(r.p,{children:(0,n.jsx)(r.code,{children:"TKey"})}),`
+`,(0,n.jsxs)(r.h4,{id:"returns-11",children:[(0,n.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns-11",children:"#"}),"Returns"]}),`
+`,(0,n.jsxs)(r.p,{children:[(0,n.jsx)(r.code,{children:"Promise"}),"<",(0,n.jsx)(r.a,{href:"/next/api/utilities/interfaces/RequestOutcome.html",children:(0,n.jsx)(r.code,{children:"RequestOutcome"})}),">"]})]})}function t(e={}){let{wrapper:r}={...a.R(),...e.components};return r?(0,n.jsx)(r,{...e,children:(0,n.jsx)(i,{...e})}):i(e)}t.__RSPRESS_PAGE_META={},t.__RSPRESS_PAGE_META["next%2Fapi%2Futilities%2Fclasses%2FPendingRequestTracker.md"]={toc:[{id:"type-parameters",text:"Type Parameters",depth:2},{id:"tkey",text:"TKey",depth:3},{id:"constructors",text:"Constructors",depth:2},{id:"constructor",text:"Constructor",depth:3},{id:"parameters",text:"Parameters",depth:4},{id:"returns",text:"Returns",depth:4},{id:"methods",text:"Methods",depth:2},{id:"accepts",text:"accepts()",depth:3},{id:"parameters-1",text:"Parameters",depth:4},{id:"returns-1",text:"Returns",depth:4},{id:"attach",text:"attach()",depth:3},{id:"parameters-2",text:"Parameters",depth:4},{id:"returns-2",text:"Returns",depth:4},{id:"complete",text:"complete()",depth:3},{id:"parameters-3",text:"Parameters",depth:4},{id:"returns-3",text:"Returns",depth:4},{id:"failall",text:"failAll()",depth:3},{id:"parameters-4",text:"Parameters",depth:4},{id:"returns-4",text:"Returns",depth:4},{id:"finish",text:"finish()",depth:3},{id:"parameters-5",text:"Parameters",depth:4},{id:"returns-5",text:"Returns",depth:4},{id:"forget",text:"forget()",depth:3},{id:"parameters-6",text:"Parameters",depth:4},{id:"returns-6",text:"Returns",depth:4},{id:"ispending",text:"isPending()",depth:3},{id:"parameters-7",text:"Parameters",depth:4},{id:"returns-7",text:"Returns",depth:4},{id:"noteprogress",text:"noteProgress()",depth:3},{id:"parameters-8",text:"Parameters",depth:4},{id:"returns-8",text:"Returns",depth:4},{id:"reset",text:"reset()",depth:3},{id:"parameters-9",text:"Parameters",depth:4},{id:"returns-9",text:"Returns",depth:4},{id:"start",text:"start()",depth:3},{id:"parameters-10",text:"Parameters",depth:4},{id:"returns-10",text:"Returns",depth:4},{id:"wait",text:"wait()",depth:3},{id:"parameters-11",text:"Parameters",depth:4},{id:"returns-11",text:"Returns",depth:4}],title:"Class: PendingRequestTracker<TKey>",headingTitle:"Class: PendingRequestTracker<TKey>",frontmatter:{}},s.d(r,{},{default:t})}}]);

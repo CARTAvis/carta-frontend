@@ -2,7 +2,7 @@
 
 # Interface: SpatialProfileWorkspaceLayoutConfig
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L45)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L45)
 
 What a spatial profiler widget saves in the layout copy of a workspace.
 
@@ -18,7 +18,7 @@ What a spatial profiler widget saves in the layout copy of a workspace.
 coordinate: string;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L30)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L30)
 
 #### Inherited from
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 linePlotPointSize: number;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L33)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L33)
 
 #### Inherited from
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 lineWidth: number;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L32)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L32)
 
 #### Inherited from
 
@@ -60,7 +60,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 markerTextVisible: boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L48)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L48)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 meanRmsVisible: boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L35)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L35)
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 plotType: PlotType;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L36)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L36)
 
 #### Inherited from
 
@@ -98,7 +98,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 primaryLineColor: string;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L31)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L31)
 
 #### Inherited from
 
@@ -112,7 +112,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 settingsTabId: SpatialProfilerSettingsTabs;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L49)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L49)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 smoothing: ProfileSmoothingConfig;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L50)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L50)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 wcsAxisVisible: boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L34)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L34)
 
 #### Inherited from
 
@@ -146,6 +146,6 @@ Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetSt
 widgetId: string;
 ```
 
-Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L47)
+Defined in: [src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts#L47)
 
 The own ID of the widget. It stays the same in every session that restores the workspace.

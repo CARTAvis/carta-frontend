@@ -2,7 +2,7 @@
 
 # Class: PreferenceStore
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L178)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L200)
 
 The store manages the preference setting
 
@@ -14,7 +14,7 @@ The store manages the preference setting
 hasAipsBeamSupportForRestore: boolean | undefined = undefined;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:795](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L795)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:845](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L845)
 
 The AIPS beam support that a workspace restore opens an image with, in place of the preference. It is undefined while no
 restore opens an image. The preference stays as it is.
@@ -27,7 +27,7 @@ restore opens an image. The preference stays as it is.
 isCodeSnippetsEnabledForSession: boolean = false;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:363](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L363)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:385](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L385)
 
 Whether code snippets are on for this session only, while the preference is off. A workspace
 restore turns this on when the workspace has the Snippet dialog open. A change of the
@@ -41,7 +41,7 @@ preference turns it off again.
 isPreferenceReady: boolean = false;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:276](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L276)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:298](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L298)
 
 Whether the preference data is initialized from the preference file or localStorage.
 
@@ -53,7 +53,7 @@ Whether the preference data is initialized from the preference file or localStor
 preferences: Map<PreferenceKeys, any>;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:188](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L188)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:210](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L210)
 
 ***
 
@@ -63,7 +63,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:188](https://github.c
 sessionPreferences: Map<PreferenceKeys, unknown>;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:195](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L195)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:217](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L217)
 
 The values that a workspace restore applied for this session only, by key. Each value wins over
 the stored preference, and the stored preferences do not change. When the user sets or resets a
@@ -79,7 +79,7 @@ preference, its session value is removed.
 get animationCompressionQuality(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:650](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L650)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:672](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L672)
 
 ##### Returns
 
@@ -95,7 +95,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:650](https://github.c
 get annotationColor(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:621](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L621)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:643](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L643)
 
 ##### Returns
 
@@ -111,7 +111,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:621](https://github.c
 get annotationDashLength(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:629](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L629)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:651](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L651)
 
 ##### Returns
 
@@ -127,7 +127,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:629](https://github.c
 get annotationLineWidth(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:625](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L625)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:647](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L647)
 
 ##### Returns
 
@@ -143,7 +143,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:625](https://github.c
 get areCodeSnippetsShown(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:370](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L370)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:392](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L392)
 
 Whether the menus offer code snippets: when the preference is on, or when they are on for this session.
 
@@ -161,7 +161,7 @@ Whether the menus offer code snippets: when the preference is on, or when they a
 get astColor(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:531](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L531)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:553](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L553)
 
 ##### Returns
 
@@ -177,7 +177,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:531](https://github.c
 get autoWCSMatching(): WCSMatchingType;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:319](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L319)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:341](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L341)
 
 ##### Returns
 
@@ -193,7 +193,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:319](https://github.c
 get beamColor(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:575](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L575)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:597](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L597)
 
 ##### Returns
 
@@ -209,7 +209,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:575](https://github.c
 get beamType(): BeamType;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:579](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L579)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:601](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L601)
 
 ##### Returns
 
@@ -225,7 +225,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:579](https://github.c
 get beamWidth(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:583](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L583)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:605](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L605)
 
 ##### Returns
 
@@ -241,7 +241,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:583](https://github.c
 get catalogDisplayedColumnSize(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:721](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L721)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:743](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L743)
 
 ##### Returns
 
@@ -257,7 +257,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:721](https://github.c
 get catalogTableSeparatorPosition(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:725](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L725)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:747](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L747)
 
 ##### Returns
 
@@ -273,7 +273,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:725](https://github.c
 get colorbarPosition(): "right" | "top" | "bottom";
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:555](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L555)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:577](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L577)
 
 ##### Returns
 
@@ -289,7 +289,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:555](https://github.c
 get colorbarTicksDensity(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:563](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L563)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:585](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L585)
 
 ##### Returns
 
@@ -305,7 +305,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:563](https://github.c
 get colorbarWidth(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:559](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L559)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:581](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L581)
 
 ##### Returns
 
@@ -321,7 +321,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:559](https://github.c
 get colormap(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:388](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L388)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:410](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L410)
 
 ##### Returns
 
@@ -337,7 +337,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:388](https://github.c
 get colormapHex(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:396](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L396)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:418](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L418)
 
 ##### Returns
 
@@ -353,7 +353,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:396](https://github.c
 get colormapHexStart(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:400](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L400)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:422](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L422)
 
 ##### Returns
 
@@ -369,7 +369,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:400](https://github.c
 get contourChunkSize(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:497](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L497)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:519](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L519)
 
 ##### Returns
 
@@ -385,7 +385,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:497](https://github.c
 get contourColor(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:469](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L469)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:491](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L491)
 
 ##### Returns
 
@@ -401,7 +401,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:469](https://github.c
 get contourColormap(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:465](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L465)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:487](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L487)
 
 ##### Returns
 
@@ -417,7 +417,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:465](https://github.c
 get contourCompressionLevel(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:493](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L493)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:515](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L515)
 
 ##### Returns
 
@@ -433,7 +433,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:493](https://github.c
 get contourControlMapWidth(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:662](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L662)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:684](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L684)
 
 ##### Returns
 
@@ -449,7 +449,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:662](https://github.c
 get contourDecimation(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:489](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L489)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:511](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L511)
 
 ##### Returns
 
@@ -465,7 +465,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:489](https://github.c
 get contourGeneratorType(): ContourGeneratorType;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:453](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L453)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:475](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L475)
 
 ##### Returns
 
@@ -481,7 +481,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:453](https://github.c
 get contourNumLevels(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:481](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L481)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:503](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L503)
 
 ##### Returns
 
@@ -497,7 +497,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:481](https://github.c
 get contourSmoothingFactor(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:477](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L477)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:499](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L499)
 
 ##### Returns
 
@@ -513,7 +513,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:477](https://github.c
 get contourSmoothingMode(): SmoothingMode;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:473](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L473)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:495](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L495)
 
 ##### Returns
 
@@ -529,7 +529,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:473](https://github.c
 get contourThickness(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:485](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L485)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:507](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L507)
 
 ##### Returns
 
@@ -545,7 +545,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:485](https://github.c
 get cursorInfoVisible(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:587](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L587)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:609](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L609)
 
 ##### Returns
 
@@ -561,7 +561,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:587](https://github.c
 get cursorPosition(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L299)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:321](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L321)
 
 ##### Returns
 
@@ -577,7 +577,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:299](https://github.c
 get enabledLoggingEventNames(): string[];
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:717](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L717)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:739](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L739)
 
 ##### Returns
 
@@ -593,11 +593,29 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:717](https://github.c
 get existLayoutMapping(): object;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:821](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L821)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:871](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L871)
 
 ##### Returns
 
 `object`
+
+***
+
+### extraStatistics
+
+#### Get Signature
+
+```ts
+get extraStatistics(): StatsType[];
+```
+
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:792](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L792)
+
+The selected extra statistics, in the order of EXTRA_STATISTICS_TYPES. A group is selected when any of its types is saved.
+
+##### Returns
+
+`StatsType`\[]
 
 ***
 
@@ -609,7 +627,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:821](https://github.c
 get fileFilteringType(): FileFilteringType;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L295)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L317)
 
 ##### Returns
 
@@ -625,7 +643,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:295](https://github.c
 get fileFilterMode(): FileFilterMode;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:287](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L287)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:309](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L309)
 
 ##### Returns
 
@@ -641,7 +659,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:287](https://github.c
 get fileSortingString(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:291](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L291)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:313](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L313)
 
 ##### Returns
 
@@ -657,7 +675,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:291](https://github.c
 get gpuTileCache(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:654](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L654)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:676](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L676)
 
 ##### Returns
 
@@ -673,7 +691,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:654](https://github.c
 get hasAipsBeamSupport(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:787](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L787)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:837](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L837)
 
 ##### Returns
 
@@ -689,7 +707,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:787](https://github.c
 get hasSessionPreferences(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L203)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:225](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L225)
 
 Whether some preferences have a value for this session only.
 
@@ -707,7 +725,7 @@ Whether some preferences have a value for this session only.
 get hasTelemetryConsentShown(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:770](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L770)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:820](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L820)
 
 ##### Returns
 
@@ -723,7 +741,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:770](https://github.c
 get hasTransparentImageBackground(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:350](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L350)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:372](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L372)
 
 ##### Returns
 
@@ -739,7 +757,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:350](https://github.c
 get imageCompressionQuality(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:646](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L646)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:668](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L668)
 
 ##### Returns
 
@@ -755,7 +773,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:646](https://github.c
 get imagePanelColumns(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:753](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L753)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:775](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L775)
 
 ##### Returns
 
@@ -771,7 +789,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:753](https://github.c
 get imagePanelMode(): ImagePanelMode;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:749](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L749)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:771](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L771)
 
 ##### Returns
 
@@ -787,7 +805,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:749](https://github.c
 get imagePanelRows(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:757](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L757)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:779](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L779)
 
 ##### Returns
 
@@ -803,7 +821,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:757](https://github.c
 get imageViewRestFrameShiftMode(): RestFrameShiftMode;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:323](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L323)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:345](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L345)
 
 ##### Returns
 
@@ -819,7 +837,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:323](https://github.c
 get imageViewRestFrameVelocityConvention(): VelocityConvention;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:328](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L328)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:350](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L350)
 
 ##### Returns
 
@@ -835,7 +853,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:328](https://github.c
 get isAstGridVisible(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:535](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L535)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:557](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L557)
 
 ##### Returns
 
@@ -851,7 +869,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:535](https://github.c
 get isAstLabelsVisible(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:539](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L539)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:561](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L561)
 
 ##### Returns
 
@@ -867,7 +885,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:539](https://github.c
 get isBeamVisible(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:571](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L571)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:593](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L593)
 
 ##### Returns
 
@@ -883,7 +901,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:571](https://github.c
 get isCodeSnippetsEnabled(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:354](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L354)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L376)
 
 ##### Returns
 
@@ -899,7 +917,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:354](https://github.c
 get isColorbarInteractive(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:551](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L551)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:573](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L573)
 
 ##### Returns
 
@@ -915,7 +933,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:551](https://github.c
 get isColorbarLabelVisible(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:567](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L567)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:589](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L589)
 
 ##### Returns
 
@@ -931,7 +949,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:567](https://github.c
 get isColorbarVisible(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:547](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L547)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:569](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L569)
 
 ##### Returns
 
@@ -947,7 +965,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:547](https://github.c
 get isColormapInverted(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:392](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L392)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:414](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L414)
 
 ##### Returns
 
@@ -963,7 +981,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:392](https://github.c
 get isContourColormapEnabled(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:457](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L457)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:479](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L479)
 
 ##### Returns
 
@@ -979,7 +997,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:457](https://github.c
 get isContourColormapInverted(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:461](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L461)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:483](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L483)
 
 ##### Returns
 
@@ -995,7 +1013,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:461](https://github.c
 get isCursorFrozen(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:713](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L713)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:735](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L735)
 
 ##### Returns
 
@@ -1011,7 +1029,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:713](https://github.c
 get isDragPanning(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:311](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L311)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L333)
 
 ##### Returns
 
@@ -1027,7 +1045,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:311](https://github.c
 get isDynamicLayoutEnabled(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:811](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L811)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:861](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L861)
 
 ##### Returns
 
@@ -1043,7 +1061,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:811](https://github.c
 get isHighDimPriority(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:816](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L816)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:866](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L866)
 
 ##### Returns
 
@@ -1059,7 +1077,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:816](https://github.c
 get isImageMultiPanelEnabled(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:745](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L745)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:767](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L767)
 
 ##### Returns
 
@@ -1075,7 +1093,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:745](https://github.c
 get isLowBandwidthMode(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:670](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L670)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:692](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L692)
 
 ##### Returns
 
@@ -1091,7 +1109,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:670](https://github.c
 get isPixelGridVisible(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:733](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L733)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:755](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L755)
 
 ##### Returns
 
@@ -1107,7 +1125,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:733](https://github.c
 get isPVAxesOrderReverse(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:682](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L682)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:704](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L704)
 
 ##### Returns
 
@@ -1123,7 +1141,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:682](https://github.c
 get isRegionCornerMode(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:709](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L709)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:731](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L731)
 
 ##### Returns
 
@@ -1139,7 +1157,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:709](https://github.c
 get isSelectingAllLogEvents(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:686](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L686)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:708](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L708)
 
 ##### Returns
 
@@ -1155,7 +1173,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:686](https://github.c
 get isSelectingIndeterminateLogEvents(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:690](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L690)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:712](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L712)
 
 ##### Returns
 
@@ -1171,7 +1189,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:690](https://github.c
 get isStatsPanelEnabled(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:761](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L761)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:783](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L783)
 
 ##### Returns
 
@@ -1187,7 +1205,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:761](https://github.c
 get isTelemetryLogging(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:778](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L778)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:828](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L828)
 
 ##### Returns
 
@@ -1203,7 +1221,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:778](https://github.c
 get isVectorOverlayColormapEnabled(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:514](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L514)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:536](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L536)
 
 ##### Returns
 
@@ -1219,7 +1237,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:514](https://github.c
 get isVectorOverlayColormapInverted(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:518](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L518)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:540](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L540)
 
 ##### Returns
 
@@ -1235,7 +1253,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:518](https://github.c
 get isVectorOverlayFractionalIntensity(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:506](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L506)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:528](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L528)
 
 ##### Returns
 
@@ -1251,7 +1269,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:506](https://github.c
 get isZoomRAWMode(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:705](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L705)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:727](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L727)
 
 ##### Returns
 
@@ -1267,7 +1285,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:705](https://github.c
 get lastUsedFolder(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:378](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L378)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:400](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L400)
 
 ##### Returns
 
@@ -1283,7 +1301,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:378](https://github.c
 get latestRelease(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:802](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L802)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:852](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L852)
 
 ##### Returns
 
@@ -1299,7 +1317,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:802](https://github.c
 get layout(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:806](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L806)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:856](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L856)
 
 ##### Returns
 
@@ -1315,7 +1333,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:806](https://github.c
 get nanColorHex(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:444](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L444)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:466](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L466)
 
 ##### Returns
 
@@ -1331,7 +1349,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:444](https://github.c
 get percentile(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:404](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L404)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:426](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L426)
 
 ##### Returns
 
@@ -1347,7 +1365,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:404](https://github.c
 get pixelGridColor(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:737](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L737)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:759](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L759)
 
 ##### Returns
 
@@ -1363,7 +1381,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:737](https://github.c
 get pointAnnotationShape(): PointAnnotationShape;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:633](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L633)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:655](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L655)
 
 ##### Returns
 
@@ -1379,7 +1397,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:633](https://github.c
 get pointAnnotationWidth(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:637](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L637)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:659](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L659)
 
 ##### Returns
 
@@ -1395,7 +1413,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:637](https://github.c
 get pvPreviewCubeSizeLimit(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:678](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L678)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:700](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L700)
 
 ##### Returns
 
@@ -1411,7 +1429,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:678](https://github.c
 get regionColor(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:592](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L592)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:614](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L614)
 
 ##### Returns
 
@@ -1427,7 +1445,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:592](https://github.c
 get regionCreationMode(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:608](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L608)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:630](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L630)
 
 ##### Returns
 
@@ -1443,7 +1461,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:608](https://github.c
 get regionDashLength(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:600](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L600)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:622](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L622)
 
 ##### Returns
 
@@ -1459,7 +1477,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:600](https://github.c
 get regionLineWidth(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:596](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L596)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:618](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L618)
 
 ##### Returns
 
@@ -1475,7 +1493,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:596](https://github.c
 get regionPasteOffsetUnit(): PasteOffsetUnit;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:616](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L616)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:638](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L638)
 
 ##### Returns
 
@@ -1491,7 +1509,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:616](https://github.c
 get regionSize(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:612](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L612)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:634](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L634)
 
 ##### Returns
 
@@ -1507,7 +1525,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:612](https://github.c
 get regionType(): RegionType;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:604](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L604)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:626](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L626)
 
 ##### Returns
 
@@ -1523,7 +1541,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:604](https://github.c
 get scaling(): FrameScaling;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:383](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L383)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:405](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L405)
 
 ##### Returns
 
@@ -1539,7 +1557,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:383](https://github.c
 get scalingAlphaAsinh(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:420](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L420)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:442](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L442)
 
 ##### Returns
 
@@ -1555,7 +1573,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:420](https://github.c
 get scalingAlphaLog(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:408](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L408)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:430](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L430)
 
 ##### Returns
 
@@ -1571,7 +1589,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:408](https://github.c
 get scalingAlphaPower(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:412](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L412)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:434](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L434)
 
 ##### Returns
 
@@ -1587,7 +1605,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:412](https://github.c
 get scalingAlphaSinh(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:416](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L416)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:438](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L438)
 
 ##### Returns
 
@@ -1603,7 +1621,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:416](https://github.c
 get scalingGamma(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:424](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L424)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:446](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L446)
 
 ##### Returns
 
@@ -1619,7 +1637,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:424](https://github.c
 get shouldAutoLaunch(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:283](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L283)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:305](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L305)
 
 ##### Returns
 
@@ -1635,7 +1653,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:283](https://github.c
 get shouldAutoSelectImageOverlayCoordinateColumns(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:729](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L729)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:751](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L751)
 
 ##### Returns
 
@@ -1651,7 +1669,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:729](https://github.c
 get shouldCheckNewRelease(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:798](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L798)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:848](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L848)
 
 ##### Returns
 
@@ -1667,7 +1685,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:798](https://github.c
 get shouldKeepLastUsedFolder(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:374](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L374)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:396](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L396)
 
 ##### Returns
 
@@ -1683,7 +1701,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:374](https://github.c
 get shouldLimitOverlayRedraw(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:741](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L741)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:763](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L763)
 
 ##### Returns
 
@@ -1699,7 +1717,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:741](https://github.c
 get shouldStreamContoursWhileZooming(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:666](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L666)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:688](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L688)
 
 ##### Returns
 
@@ -1715,7 +1733,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:666](https://github.c
 get shouldUseSmoothedBiasContrast(): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:448](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L448)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:470](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L470)
 
 ##### Returns
 
@@ -1731,7 +1749,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:448](https://github.c
 get spectralMatchingType(): SpectralType;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L315)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:337](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L337)
 
 ##### Returns
 
@@ -1747,7 +1765,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:315](https://github.c
 get spectralProfilerRestFrameShiftMode(): RestFrameShiftMode;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L333)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:355](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L355)
 
 ##### Returns
 
@@ -1763,11 +1781,29 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:333](https://github.c
 get spectralProfilerRestFrameVelocityConvention(): VelocityConvention;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:338](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L338)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:360](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L360)
 
 ##### Returns
 
 [`VelocityConvention`](https://cartavis.org/carta-frontend/next/api/enums/enumerations/VelocityConvention.md)
+
+***
+
+### statistics
+
+#### Get Signature
+
+```ts
+get statistics(): any[];
+```
+
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:802](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L802)
+
+The standard statistics followed by the selected extra statistics
+
+##### Returns
+
+`any`\[]
 
 ***
 
@@ -1779,7 +1815,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:338](https://github.c
 get statsPanelMode(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:765](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L765)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:787](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L787)
 
 ##### Returns
 
@@ -1795,7 +1831,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:765](https://github.c
 get stopAnimationPlaybackMinutes(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:674](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L674)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:696](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L696)
 
 ##### Returns
 
@@ -1811,7 +1847,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:674](https://github.c
 get systemTileCache(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:658](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L658)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:680](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L680)
 
 ##### Returns
 
@@ -1827,7 +1863,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:658](https://github.c
 get telemetryMode(): TelemetryMode;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:774](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L774)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:824](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L824)
 
 ##### Returns
 
@@ -1843,7 +1879,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:774](https://github.c
 get telemetryUuid(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:782](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L782)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:832](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L832)
 
 ##### Returns
 
@@ -1859,7 +1895,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:782](https://github.c
 get textAnnotationLineWidth(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:641](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L641)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:663](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L663)
 
 ##### Returns
 
@@ -1875,7 +1911,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:641](https://github.c
 get theme(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:279](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L279)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:301](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L301)
 
 ##### Returns
 
@@ -1891,7 +1927,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:279](https://github.c
 get vectorOverlayColor(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:522](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L522)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:544](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L544)
 
 ##### Returns
 
@@ -1907,7 +1943,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:522](https://github.c
 get vectorOverlayColormap(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:526](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L526)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:548](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L548)
 
 ##### Returns
 
@@ -1923,7 +1959,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:526](https://github.c
 get vectorOverlayPixelAveraging(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:502](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L502)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:524](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L524)
 
 ##### Returns
 
@@ -1939,7 +1975,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:502](https://github.c
 get vectorOverlayThickness(): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:510](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L510)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:532](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L532)
 
 ##### Returns
 
@@ -1955,7 +1991,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:510](https://github.c
 get wcsType(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:543](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L543)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:565](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L565)
 
 ##### Returns
 
@@ -1971,7 +2007,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:543](https://github.c
 get zoomMode(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:303](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L303)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:325](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L325)
 
 ##### Returns
 
@@ -1987,7 +2023,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:303](https://github.c
 get zoomPoint(): string;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:307](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L307)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:329](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L329)
 
 ##### Returns
 
@@ -2003,7 +2039,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:307](https://github.c
 get static Instance(): PreferenceStore;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:181](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L181)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L203)
 
 ##### Returns
 
@@ -2017,7 +2053,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:181](https://github.c
 applySessionPreferences(values): object;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:216](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L216)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:238](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L238)
 
 Applies the preferences that a workspace saved, for this session only, in place of the session
 values that a previous workspace applied. Only a value that differs from the user's own value
@@ -2052,7 +2088,7 @@ rejectedKeys: string[];
 clearPreferences(keys): Generator<Promise<any>, void, unknown>;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:884](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L884)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:934](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L934)
 
 Clear the preference setting of the selecting key
 
@@ -2076,7 +2112,7 @@ keys of [PreferenceKeys](https://cartavis.org/carta-frontend/next/api/enums/enum
 clearSessionPreferences(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L250)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:272](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L272)
 
 Removes every session value, so that the user's own preferences are in effect again.
 
@@ -2092,7 +2128,7 @@ Removes every session value, so that the user's own preferences are in effect ag
 clearSessionValues(keys): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:255](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L255)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L277)
 
 Removes the session values of the given keys, so that the user's own values are in effect for them.
 
@@ -2114,7 +2150,7 @@ Removes the session values of the given keys, so that the user's own values are 
 fetchPreferences(): Generator<Promise<any>, void, unknown>;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1113](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1113)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1167](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1167)
 
 Fetch the values of the preference keys
 
@@ -2130,7 +2166,7 @@ Fetch the values of the preference keys
 getMaxConstraint(key): number | undefined;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:269](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L269)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:291](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L291)
 
 Get the maximum constraint from the schema for a preference key
 
@@ -2152,7 +2188,7 @@ Get the maximum constraint from the schema for a preference key
 getMinConstraint(key): number | undefined;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:262](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L262)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L284)
 
 Get the minimum constraint from the schema for a preference key
 
@@ -2174,7 +2210,7 @@ Get the minimum constraint from the schema for a preference key
 getScalingParameter(scaling): number;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:428](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L428)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:450](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L450)
 
 #### Parameters
 
@@ -2194,7 +2230,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:428](https://github.c
 isEventLoggingEnabled(eventType): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:695](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L695)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:717](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L717)
 
 #### Parameters
 
@@ -2208,13 +2244,33 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:695](https://github.c
 
 ***
 
+### isExtraStatisticsGroupSelected()
+
+```ts
+isExtraStatisticsGroupSelected(types): boolean;
+```
+
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:807](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L807)
+
+#### Parameters
+
+##### types
+
+`StatsType`\[]
+
+#### Returns
+
+`boolean`
+
+***
+
 ### isWCSMatchingEnabled()
 
 ```ts
 isWCSMatchingEnabled(matchingType): boolean;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:343](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L343)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:365](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L365)
 
 #### Parameters
 
@@ -2234,7 +2290,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:343](https://github.c
 resetAnnotationSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1039](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1039)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1089](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1089)
 
 Reset the annotation settings
 
@@ -2250,7 +2306,7 @@ Reset the annotation settings
 resetCatalogSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1099](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1099)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1149](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1149)
 
 Reset the catalog settings
 
@@ -2266,7 +2322,7 @@ Reset the catalog settings
 resetCompatibilitySettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1074](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1074)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1124](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1124)
 
 Reset the compatibility settings
 
@@ -2282,7 +2338,7 @@ Reset the compatibility settings
 resetContourConfigSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:962](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L962)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1012](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1012)
 
 Reset the contour configuration settings
 
@@ -2298,7 +2354,7 @@ Reset the contour configuration settings
 resetGlobalSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:919](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L919)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:969](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L969)
 
 Reset the Global preference settings
 
@@ -2314,7 +2370,7 @@ Reset the Global preference settings
 resetLayoutSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1017](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1017)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1067](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1067)
 
 Reset the layout settings
 
@@ -2330,7 +2386,7 @@ Reset the layout settings
 resetLogEventSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1092](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1092)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1142](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1142)
 
 Reset the log event setting
 
@@ -2346,7 +2402,7 @@ Reset the log event setting
 resetOverlayConfigSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:994](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L994)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1044](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1044)
 
 Reset the overlay configuration settings
 
@@ -2362,7 +2418,7 @@ Reset the overlay configuration settings
 resetPerformanceSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1053](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1053)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1103](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1103)
 
 Reset the preference settings
 
@@ -2378,7 +2434,7 @@ Reset the preference settings
 resetRegionSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1024](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1024)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1074](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1074)
 
 Reset the region settings
 
@@ -2394,7 +2450,7 @@ Reset the region settings
 resetRenderConfigSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:940](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L940)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:990](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L990)
 
 Reset the render configuration settings
 
@@ -2410,9 +2466,23 @@ Reset the render configuration settings
 resetSilentSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:898](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L898)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:948](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L948)
 
 Reset the Silent preference settings
+
+#### Returns
+
+`void`
+
+***
+
+### resetStatisticsSettings()
+
+```ts
+resetStatisticsSettings(): void;
+```
+
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1153](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1153)
 
 #### Returns
 
@@ -2426,7 +2496,7 @@ Reset the Silent preference settings
 resetTelemetrySettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1106](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1106)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1160](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1160)
 
 Reset the telemetry settings
 
@@ -2442,7 +2512,7 @@ Reset the telemetry settings
 resetVectorOverlayConfigSettings(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:979](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L979)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1029](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1029)
 
 Reset the vector overlay configuration settings
 
@@ -2458,7 +2528,7 @@ Reset the vector overlay configuration settings
 selectAllLogEvents(): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1081](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L1081)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:1131](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L1131)
 
 Reset the all log events
 
@@ -2474,7 +2544,7 @@ Reset the all log events
 setCodeSnippetsEnabledForSession(isEnabled): void;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:365](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L365)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:387](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L387)
 
 #### Parameters
 
@@ -2494,7 +2564,7 @@ Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:365](https://github.c
 setPreference(key, value): Generator<Promise<any>, any, unknown>;
 ```
 
-Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:833](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/PreferenceStore/PreferenceStore.ts#L833)
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:883](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L883)
 
 Sets the preference parameter
 
@@ -2517,3 +2587,23 @@ The given value to the preference key except [PreferenceKeys.LOG_EVENT](https://
 `Generator`\<`Promise`\<`any`>, `any`, `unknown`>
 
 false if the key or value is not valid; yield a result using [ApiService.Instance.setPreference](https://cartavis.org/carta-frontend/next/api/services/classes/ApiService.md#setpreference)
+
+***
+
+### toggleExtraStatisticsGroup()
+
+```ts
+toggleExtraStatisticsGroup(types): void;
+```
+
+Defined in: [src/stores/PreferenceStore/PreferenceStore.ts:811](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/PreferenceStore/PreferenceStore.ts#L811)
+
+#### Parameters
+
+##### types
+
+`StatsType`\[]
+
+#### Returns
+
+`void`

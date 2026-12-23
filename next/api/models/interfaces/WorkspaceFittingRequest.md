@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceFittingRequest
 
-Defined in: [src/models/Workspace.ts:504](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L504)
+Defined in: [src/models/Workspace.ts:504](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L504)
 
 An image fitting that made a model image, a residual image or both. The request names its image
 and region by their workspace IDs.
@@ -15,7 +15,7 @@ and region by their workspace IDs.
 components: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:512](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L512)
+Defined in: [src/models/Workspace.ts:512](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L512)
 
 The initial values of each component.
 
@@ -75,7 +75,7 @@ pa: WorkspaceFittingGuess;
 fixedParams: boolean[];
 ```
 
-Defined in: [src/models/Workspace.ts:514](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L514)
+Defined in: [src/models/Workspace.ts:514](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L514)
 
 Whether each value is fixed: six values for each component, in the order center x, center y, amplitude, FWHM x, FWHM y and P.A., and then the background offset.
 
@@ -87,7 +87,7 @@ Whether each value is fixed: six values for each component, in the order center 
 fov?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:510](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L510)
+Defined in: [src/models/Workspace.ts:510](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L510)
 
 The field of view that was fitted, as a rectangle in the pixels of the source image.
 
@@ -117,7 +117,7 @@ size: Point2D;
 offset: number;
 ```
 
-Defined in: [src/models/Workspace.ts:516](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L516)
+Defined in: [src/models/Workspace.ts:516](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L516)
 
 The initial background offset.
 
@@ -129,7 +129,7 @@ The initial background offset.
 plane?: WorkspaceImagePlane;
 ```
 
-Defined in: [src/models/Workspace.ts:521](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L521)
+Defined in: [src/models/Workspace.ts:521](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L521)
 
 The plane of the source image when the fit was requested. Left out by earlier versions.
 
@@ -141,7 +141,7 @@ The plane of the source image when the fit was requested. Left out by earlier ve
 regionId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:508](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L508)
+Defined in: [src/models/Workspace.ts:508](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L508)
 
 The region of the fit, by the ID that the region was saved with. 0 is the field of view in `fov`, and -1 is the whole image.
 
@@ -153,7 +153,7 @@ The region of the fit, by the ID that the region was saved with. 0 is the field 
 regionShape?: WorkspaceRegionShape;
 ```
 
-Defined in: [src/models/Workspace.ts:519](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L519)
+Defined in: [src/models/Workspace.ts:519](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L519)
 
 The shape of the region when it was fitted. Left out for the field of view and the whole image.
 
@@ -165,7 +165,7 @@ The shape of the region when it was fitted. Left out for the field of view and t
 solver: FittingSolverType;
 ```
 
-Defined in: [src/models/Workspace.ts:517](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L517)
+Defined in: [src/models/Workspace.ts:517](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L517)
 
 ***
 
@@ -175,7 +175,7 @@ Defined in: [src/models/Workspace.ts:517](https://github.com/CARTAvis/carta-fron
 sourceImageId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:506](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L506)
+Defined in: [src/models/Workspace.ts:506](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L506)
 
 ***
 
@@ -185,4 +185,4 @@ Defined in: [src/models/Workspace.ts:506](https://github.com/CARTAvis/carta-fron
 type: "fitting";
 ```
 
-Defined in: [src/models/Workspace.ts:505](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L505)
+Defined in: [src/models/Workspace.ts:505](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L505)

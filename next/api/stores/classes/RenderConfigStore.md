@@ -2,7 +2,7 @@
 
 # Class: RenderConfigStore
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L10)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L10)
 
 A store whose state can be saved as a config and applied again.
 
@@ -22,7 +22,7 @@ validates the config.
 new RenderConfigStore(preference, frame): RenderConfigStore;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L66)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L66)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:66](https:/
 alphaAsinh: number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L42)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L42)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:42](https:/
 alphaLog: number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L39)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L39)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:39](https:/
 alphaPower: number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L40)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L40)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:40](https:/
 alphaSinh: number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L41)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L41)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:41](https:/
 bias: number = 0;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L36)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L36)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:36](https:/
 channelHistogram: any = undefined;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L44)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L44)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:44](https:/
 colorMapIndex: number = 0;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L35)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L35)
 
 ***
 
@@ -116,7 +116,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:35](https:/
 contrast: number = 1;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L37)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L37)
 
 ***
 
@@ -126,7 +126,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:37](https:/
 cubeHistogram: any = null;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L45)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L45)
 
 ***
 
@@ -136,7 +136,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:45](https:/
 cubeHistogramProgress: number = 0;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L48)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L48)
 
 ***
 
@@ -146,7 +146,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:48](https:/
 customColormapHexEnd: string;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L59)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L59)
 
 ***
 
@@ -156,7 +156,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:59](https:/
 customColormapHexStart: string;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L60)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L60)
 
 ***
 
@@ -166,7 +166,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:60](https:/
 gamma: number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L38)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L38)
 
 ***
 
@@ -176,7 +176,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:38](https:/
 histChannel: number = 0;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L52)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L52)
 
 ***
 
@@ -186,7 +186,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:52](https:/
 isCubeHistogramRequested: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L50)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L50)
 
 Whether the cube histogram was requested after it was last cleared. Without a request, its progress means nothing.
 
@@ -198,7 +198,7 @@ Whether the cube histogram was requested after it was last cleared. Without a re
 isInverted: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L43)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L43)
 
 ***
 
@@ -208,7 +208,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:43](https:/
 isUsingCubeHistogram: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L46)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L46)
 
 ***
 
@@ -218,7 +218,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:46](https:/
 isUsingCubeHistogramContours: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L47)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L47)
 
 ***
 
@@ -228,7 +228,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:47](https:/
 isVisible: boolean = true;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L56)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L56)
 
 ***
 
@@ -238,7 +238,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:56](https:/
 readonly preference: PreferenceStore;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L67)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L67)
 
 ***
 
@@ -248,7 +248,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:67](https:/
 previewHistogramMax: number | null = null;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L57)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L57)
 
 ***
 
@@ -258,7 +258,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:57](https:/
 previewHistogramMin: number | null = null;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L58)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L58)
 
 ***
 
@@ -268,7 +268,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:58](https:/
 scaleMax: number[];
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L55)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L55)
 
 ***
 
@@ -278,7 +278,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:55](https:/
 scaleMin: number[];
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L54)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L54)
 
 ***
 
@@ -288,7 +288,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:54](https:/
 scaling: FrameScaling;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L34)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L34)
 
 ***
 
@@ -298,7 +298,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:34](https:/
 selectedPercentile: number[];
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L51)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L51)
 
 ***
 
@@ -308,7 +308,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:51](https:/
 stokesIndex: number = 0;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L53)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L53)
 
 ***
 
@@ -318,7 +318,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:53](https:/
 readonly static COLOR_MAPS_CUSTOM: "custom" = "custom";
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L14)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L14)
 
 ***
 
@@ -328,7 +328,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:14](https:/
 readonly static COLOR_MAPS_PANEL: "color_panel" = "color_panel";
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L15)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L15)
 
 ***
 
@@ -338,7 +338,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:15](https:/
 readonly static CUSTOM_COLOR_MAP_INDEX: -1 = -1;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L13)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L13)
 
 ***
 
@@ -348,7 +348,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:13](https:/
 readonly static PERCENTILE_RANKS: number[];
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L17)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L17)
 
 ***
 
@@ -358,7 +358,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:17](https:/
 readonly static SCALING_TYPES: ReadonlyMap<FrameScaling, string> = SUPPORTED_SCALING_TYPES;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L11)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L11)
 
 ## Accessors
 
@@ -370,7 +370,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:11](https:/
 get alpha(): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:101](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L101)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:101](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L101)
 
 ##### Returns
 
@@ -386,7 +386,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:101](https:
 get colorMap(): string;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L131)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L131)
 
 ##### Returns
 
@@ -402,7 +402,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:131](https:
 get colorscaleArray(): (string | number)[];
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L145)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:145](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L145)
 
 ##### Returns
 
@@ -418,7 +418,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:145](https:
 get contourHistogram(): any;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:209](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L209)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:209](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L209)
 
 ##### Returns
 
@@ -434,7 +434,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:209](https:
 get customColorGradient(): object;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L141)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L141)
 
 ##### Returns
 
@@ -462,7 +462,7 @@ size: number;
 get histogram(): any;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:201](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L201)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:201](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L201)
 
 ##### Returns
 
@@ -478,7 +478,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:201](https:
 get histogramMax(): any;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L277)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L277)
 
 ##### Returns
 
@@ -494,7 +494,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:277](https:
 get histogramMin(): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:270](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L270)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:270](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L270)
 
 ##### Returns
 
@@ -510,7 +510,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:270](https:
 get monoColormapHex(): string | undefined;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:405](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L405)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:405](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L405)
 
 ##### Returns
 
@@ -526,7 +526,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:405](https:
 get scaleMaxVal(): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L221)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L221)
 
 ##### Returns
 
@@ -542,7 +542,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:221](https:
 get scaleMinVal(): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:217](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L217)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:217](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L217)
 
 ##### Returns
 
@@ -558,7 +558,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:217](https:
 get scalingName(): string;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:192](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L192)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:192](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L192)
 
 ##### Returns
 
@@ -574,7 +574,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:192](https:
 get selectedPercentileVal(): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:225](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L225)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:225](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L225)
 
 ##### Returns
 
@@ -590,7 +590,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:225](https:
 get static BIAS_MAX(): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L23)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L23)
 
 ##### Returns
 
@@ -606,7 +606,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:23](https:/
 get static BIAS_MIN(): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L20)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L20)
 
 ##### Returns
 
@@ -622,7 +622,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:20](https:/
 get static CONTRAST_MAX(): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L29)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L29)
 
 ##### Returns
 
@@ -638,7 +638,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:29](https:/
 get static CONTRAST_MIN(): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L26)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L26)
 
 ##### Returns
 
@@ -652,7 +652,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:26](https:/
 applyConfig(config): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:578](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L578)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:578](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L578)
 
 #### Parameters
 
@@ -676,7 +676,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:578](https:
 awaitCompleteCubeHistogram(): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:617](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L617)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:617](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L617)
 
 Keep the range as it is until the cube histogram is complete. Then take the percentile from the
 histogram.
@@ -696,7 +696,7 @@ histogram will give.
 getScalingParameter(scaling): number;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L116)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L116)
 
 #### Parameters
 
@@ -716,7 +716,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:116](https:
 keepRangeWithoutCubeHistogram(stokesIndex?): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:629](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L629)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:629](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L629)
 
 Stop waiting for the cube histogram, and keep the range as a custom range. Then the range no
 longer follows a histogram that will not come.
@@ -743,7 +743,7 @@ view, the store may still have another Stokes.
 markCubeHistogramRequested(): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:606](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L606)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:606](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L606)
 
 Record that the cube histogram has been asked for.
 
@@ -759,7 +759,7 @@ Record that the cube histogram has been asked for.
 resetBias(): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:480](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L480)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:480](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L480)
 
 Set the bias to be default value 0.
 
@@ -775,7 +775,7 @@ Set the bias to be default value 0.
 resetContrast(): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:510](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L510)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:510](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L510)
 
 Set the contrast to be default value 1.
 
@@ -791,7 +791,7 @@ Set the contrast to be default value 1.
 setAlpha(alpha): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:435](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L435)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:435](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L435)
 
 Set the alpha value for the current scaling type.
 
@@ -815,7 +815,7 @@ The alpha value.
 setBias(bias): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:472](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L472)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:472](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L472)
 
 Set the bias value.
 
@@ -839,7 +839,7 @@ The bias value of the colormap.
 setBiasContrast(bias, contrast): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:501](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L501)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:501](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L501)
 
 Set bias and contrast together.
 
@@ -869,7 +869,7 @@ The contrast value of the colormap.
 setColorMap(colormap): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L376)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L376)
 
 Set the colormap.
 
@@ -893,7 +893,7 @@ The colormap name in [COLOR_MAPS_ALL](https://cartavis.org/carta-frontend/next/a
 setColorMapIndex(index): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:366](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L366)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:366](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L366)
 
 Set index of the colormap.
 
@@ -917,7 +917,7 @@ The colormap index between -1 and array [COLOR_MAPS_ALL](https://cartavis.org/ca
 setContrast(contrast): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:490](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L490)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:490](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L490)
 
 Set the contrast value.
 
@@ -941,7 +941,7 @@ The contrast value of the colormap.
 setCustomHexEnd(colorHex): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:390](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L390)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:390](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L390)
 
 Set Hex to generate the custom colormap.
 
@@ -965,7 +965,7 @@ The Hex string.
 setCustomHexStart(colorHex): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:400](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L400)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:400](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L400)
 
 Set starting Hex to generate the custom colormap. The default color is black.
 
@@ -989,7 +989,7 @@ The Hex string.
 setCustomScale(minVal, maxVal): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:353](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L353)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:353](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L353)
 
 Set minimum and maximum values of the scaling.
 
@@ -1019,7 +1019,7 @@ The maximum scaling value.
 setGamma(gamma): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:426](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L426)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:426](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L426)
 
 Set the gamma value for the scaling type Gamma.
 
@@ -1043,7 +1043,7 @@ The gamma value of the scaling type Gamma.
 setHistChannel(val): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:234](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L234)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:234](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L234)
 
 Set the channel number for the histogram.
 
@@ -1067,7 +1067,7 @@ The channel number.
 setInverted(isInverted): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:520](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L520)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:520](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L520)
 
 Invert the colormap.
 
@@ -1091,7 +1091,7 @@ True for inverting colormap.
 setPercentileRank(rank): boolean;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:290](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L290)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:290](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L290)
 
 Set the included histogram fraction for the colormap.
 
@@ -1117,7 +1117,7 @@ A boolean for the checking purpose.
 setPreviewHistogramMax(histogramMax): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:534](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L534)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:534](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L534)
 
 Set the upper boundary of the histogram in the preview image.
 
@@ -1141,7 +1141,7 @@ The upper cut of the histogram.
 setPreviewHistogramMin(histogramMin): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:543](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L543)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:543](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L543)
 
 Set the lower boundary of the histogram in the preview image.
 
@@ -1165,7 +1165,7 @@ The lower cut of the histogram.
 setScaling(newScaling): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:414](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L414)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:414](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L414)
 
 Set the colormap scaling type.
 
@@ -1189,7 +1189,7 @@ The colormap scaling type in [SUPPORTED_SCALING_TYPES](https://cartavis.org/cart
 setScalingParameter(scaling, value): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:439](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L439)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:439](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L439)
 
 #### Parameters
 
@@ -1213,7 +1213,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:439](https:
 setStokesIndex(val): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:243](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L243)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:243](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L243)
 
 Set the polarization index for the histogram.
 
@@ -1237,7 +1237,7 @@ The polarization index from 0 to maximum 8 (depending on data).
 setUseCubeHistogram(isUsingCubeHistogram): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L252)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L252)
 
 Use cube data instead of per channel data for the histogram.
 
@@ -1261,7 +1261,7 @@ True for using the cube data.
 setUseCubeHistogramContours(isUsingCubeHistogramContours): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L266)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L266)
 
 Use cube data instead of per channel data for the contour.
 
@@ -1285,7 +1285,7 @@ True for using the cube data.
 setVisible(isVisible): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:525](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L525)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:525](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L525)
 
 #### Parameters
 
@@ -1305,7 +1305,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:525](https:
 toConfig(): WorkspaceRenderConfig;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:637](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L637)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:637](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L637)
 
 #### Returns
 
@@ -1323,7 +1323,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:637](https:
 toggleVisibility(): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:547](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L547)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:547](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L547)
 
 #### Returns
 
@@ -1337,7 +1337,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:547](https:
 updateChannelHistogram(histogram): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:323](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L323)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:323](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L323)
 
 #### Parameters
 
@@ -1357,7 +1357,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:323](https:
 updateCubeHistogram(histogram, progress): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:330](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L330)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:330](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L330)
 
 #### Parameters
 
@@ -1381,7 +1381,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:330](https:
 updateFrom(other): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:560](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L560)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:560](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L560)
 
 #### Parameters
 
@@ -1401,7 +1401,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:560](https:
 updateSiblings(): void;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:551](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L551)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:551](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L551)
 
 #### Returns
 
@@ -1415,7 +1415,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:551](https:
 static isColormapValid(colormap): boolean;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L93)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L93)
 
 #### Parameters
 
@@ -1435,7 +1435,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:93](https:/
 static isPercentileValid(percentile): boolean;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L97)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:97](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L97)
 
 #### Parameters
 
@@ -1455,7 +1455,7 @@ Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:97](https:/
 static isScalingValid(scaling): boolean;
 ```
 
-Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L89)
+Defined in: [src/stores/Frame/RenderConfigStore/RenderConfigStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Frame/RenderConfigStore/RenderConfigStore.ts#L89)
 
 #### Parameters
 

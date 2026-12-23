@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceLayoutConfigurable\<TConfig>
 
-Defined in: [src/models/Config/ConfigurableStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Config/ConfigurableStore.ts#L42)
+Defined in: [src/models/Config/ConfigurableStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Config/ConfigurableStore.ts#L42)
 
 A widget store that keeps more settings in the layout copy of a workspace than in a regular
 layout. `toWorkspaceLayoutConfig` returns the settings of a regular layout and the extra
@@ -22,7 +22,7 @@ settings. `applyWorkspaceLayoutConfig` applies them.
 applyWorkspaceLayoutConfig(config): void;
 ```
 
-Defined in: [src/models/Config/ConfigurableStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Config/ConfigurableStore.ts#L44)
+Defined in: [src/models/Config/ConfigurableStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Config/ConfigurableStore.ts#L44)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/models/Config/ConfigurableStore.ts:44](https://github.com/CARTA
 toWorkspaceLayoutConfig(): TConfig;
 ```
 
-Defined in: [src/models/Config/ConfigurableStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Config/ConfigurableStore.ts#L43)
+Defined in: [src/models/Config/ConfigurableStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Config/ConfigurableStore.ts#L43)
 
 #### Returns
 

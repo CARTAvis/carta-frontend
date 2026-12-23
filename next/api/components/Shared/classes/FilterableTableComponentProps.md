@@ -2,7 +2,7 @@
 
 # Class: FilterableTableComponentProps
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L19)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L19)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new FilterableTableComponentProps(): FilterableTableComponentProps;
 applyFilterWithEnter?: () => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L43)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L43)
 
 #### Returns
 
@@ -38,7 +38,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:43](https
 catalogType?: CatalogType;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L42)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L42)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:42](https
 columnHeaders: $Properties[];
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L22)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L22)
 
 ***
 
@@ -58,7 +58,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:22](https
 columnWidths?: number[];
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L24)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L24)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:24](https
 dataset: Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L20)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L20)
 
 ***
 
@@ -78,7 +78,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:20](https
 filter?: Map<string, ControlHeader>;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L21)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L21)
 
 ***
 
@@ -88,7 +88,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:21](https
 flipRowSelection?: (rowIndex) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L35)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L35)
 
 #### Parameters
 
@@ -108,7 +108,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:35](https
 isLoadingCell?: boolean;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L25)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L25)
 
 ***
 
@@ -118,7 +118,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:25](https
 numVisibleRows: number;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L23)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L23)
 
 ***
 
@@ -128,7 +128,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:23](https
 onCompleteRender?: () => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L41)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L41)
 
 #### Returns
 
@@ -142,7 +142,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:41](https
 onViewportChange?: () => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L31)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L31)
 
 #### Returns
 
@@ -156,7 +156,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:31](https
 selectedDataIndex?: number[];
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L26)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L26)
 
 ***
 
@@ -166,7 +166,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:26](https
 shouldDisableSort?: boolean;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L37)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L37)
 
 ***
 
@@ -176,7 +176,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:37](https
 shouldShowSelectedData?: boolean;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L27)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L27)
 
 ***
 
@@ -186,7 +186,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:27](https
 sortedIndexMap?: number[];
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L39)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L39)
 
 ***
 
@@ -196,7 +196,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:39](https
 sortedIndices?: number[];
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L40)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L40)
 
 ***
 
@@ -206,7 +206,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:40](https
 sortingInfo?: object;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L36)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L36)
 
 #### columnName
 
@@ -228,7 +228,7 @@ sortingType: any;
 tableHeaders?: $Properties[];
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L38)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L38)
 
 ***
 
@@ -238,7 +238,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:38](https
 updateByInfiniteScroll?: (rowIndexEnd) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L30)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L30)
 
 #### Parameters
 
@@ -258,7 +258,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:30](https
 updateColumnFilter?: (value, columnName) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L29)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L29)
 
 #### Parameters
 
@@ -282,7 +282,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:29](https
 updateSelectedRow?: (dataIndex) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L33)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L33)
 
 #### Parameters
 
@@ -302,7 +302,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:33](https
 updateSortRequest?: (columnName, sortingType) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L34)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L34)
 
 #### Parameters
 
@@ -326,7 +326,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:34](https
 updateTableColumnWidth?: (width, columnName) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L32)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L32)
 
 #### Parameters
 
@@ -350,7 +350,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:32](https
 updateTableRef?: (ref) => void;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/Shared/Tables/FilterableTableComponent.tsx#L28)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/Tables/FilterableTableComponent.tsx#L28)
 
 #### Parameters
 

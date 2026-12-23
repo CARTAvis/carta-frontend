@@ -2,7 +2,7 @@
 
 # Class: CatalogApiService
 
-Defined in: [src/services/CatalogApiService.ts:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L28)
+Defined in: [src/services/CatalogApiService.ts:28](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L28)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/services/CatalogApiService.ts:28](https://github.com/CARTAvis/c
 new CatalogApiService(): CatalogApiService;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L54)
+Defined in: [src/services/CatalogApiService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L54)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/services/CatalogApiService.ts:54](https://github.com/CARTAvis/c
 readonly static ADS_ABSTRACT_URL: "https://ui.adsabs.harvard.edu/abs/" = "https://ui.adsabs.harvard.edu/abs/";
 ```
 
-Defined in: [src/services/CatalogApiService.ts:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L29)
+Defined in: [src/services/CatalogApiService.ts:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L29)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/services/CatalogApiService.ts:29](https://github.com/CARTAvis/c
 readonly static QUERY_TIMEOUT_MS: 60000 = 60000;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:37](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L37)
+Defined in: [src/services/CatalogApiService.ts:37](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L37)
 
 How long a SIMBAD or VizieR request waits for the mirror to answer, in milliseconds.
 
@@ -50,7 +50,7 @@ How long a SIMBAD or VizieR request waits for the mirror to answer, in milliseco
 get static Instance(): CatalogApiService;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L47)
+Defined in: [src/services/CatalogApiService.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L47)
 
 ##### Returns
 
@@ -69,7 +69,7 @@ benchmarkMirror(
 ): Promise<number | null>;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:200](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L200)
+Defined in: [src/services/CatalogApiService.ts:200](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L200)
 
 #### Parameters
 
@@ -101,7 +101,7 @@ Defined in: [src/services/CatalogApiService.ts:200](https://github.com/CARTAvis/
 cancelPendingQueries(reason): void;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:193](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L193)
+Defined in: [src/services/CatalogApiService.ts:193](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L193)
 
 Give up on every online query in flight, for a session that is not the one that asked.
 
@@ -130,7 +130,7 @@ for its own catalogs are not issued against a token that has already been cancel
 cancelQuery(type, reason?): void;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:175](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L175)
+Defined in: [src/services/CatalogApiService.ts:175](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L175)
 
 #### Parameters
 
@@ -154,7 +154,7 @@ Defined in: [src/services/CatalogApiService.ts:175](https://github.com/CARTAvis/
 getSimbadCatalog(query): Promise<AxiosResponse<any>>;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:140](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L140)
+Defined in: [src/services/CatalogApiService.ts:140](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L140)
 
 #### Parameters
 
@@ -174,7 +174,7 @@ Defined in: [src/services/CatalogApiService.ts:140](https://github.com/CARTAvis/
 getSimbadObjectBaseUrl(): string;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:150](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L150)
+Defined in: [src/services/CatalogApiService.ts:150](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L150)
 
 Returns the start of a SIMBAD object page link on the active SIMBAD mirror, or on the first
 SIMBAD mirror when no mirror is available. Pass it to `getSimbadObjectUrl` with the object
@@ -195,7 +195,7 @@ loadSimbadCatalog(source, targetFrameId?): Promise<{
 }>;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:113](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L113)
+Defined in: [src/services/CatalogApiService.ts:113](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L113)
 
 Load a SIMBAD catalog from the parameters captured when the request was made.
 
@@ -228,7 +228,7 @@ loadVizierCatalogs(
 ): Promise<number[]>;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:126](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L126)
+Defined in: [src/services/CatalogApiService.ts:126](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L126)
 
 Load selected VizieR tables without reading mutable query-dialog state after dispatch.
 
@@ -264,7 +264,7 @@ queryVizierSource(
 ): Promise<Map<string, VizierResource>>;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:386](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L386)
+Defined in: [src/services/CatalogApiService.ts:386](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L386)
 
 #### Parameters
 
@@ -305,7 +305,7 @@ queryVizierTableName(
 ): Promise<Map<string, VizierResource>>;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:354](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L354)
+Defined in: [src/services/CatalogApiService.ts:354](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L354)
 
 #### Parameters
 
@@ -337,7 +337,7 @@ Defined in: [src/services/CatalogApiService.ts:354](https://github.com/CARTAvis/
 rememberTimedOutMirrors(): () => void;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:227](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L227)
+Defined in: [src/services/CatalogApiService.ts:227](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L227)
 
 Remember the mirrors that time out, until the returned function is called. While a mirror is
 remembered, a request to it fails at once with the timeout error, and does not wait again.
@@ -358,7 +358,7 @@ unavailable: the next restore or query tries it again.
 resetCancelTokenSource(type): void;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:454](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L454)
+Defined in: [src/services/CatalogApiService.ts:454](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L454)
 
 #### Parameters
 
@@ -380,7 +380,7 @@ static captureQuery(type):
   | undefined;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:73](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L73)
+Defined in: [src/services/CatalogApiService.ts:73](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L73)
 
 The query the dialog currently describes. Capture this before sending a request: the dialog
 can be closed and the image changed while one is in flight, and the parameters read afterwards
@@ -408,7 +408,7 @@ rather than described with a number that is not one.
 static getSimbadObjectUrl(baseUrl, mainId): string;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L32)
+Defined in: [src/services/CatalogApiService.ts:32](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L32)
 
 Returns the SIMBAD page of an object, from a base URL given by `getSimbadObjectBaseUrl`.
 
@@ -434,7 +434,7 @@ Returns the SIMBAD page of an object, from a base URL given by `getSimbadObjectB
 static showQueryError(error): void;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:163](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/CatalogApiService.ts#L163)
+Defined in: [src/services/CatalogApiService.ts:163](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/CatalogApiService.ts#L163)
 
 Tell the user why an online catalog query failed. A cancelled query shows its reason as a
 warning.

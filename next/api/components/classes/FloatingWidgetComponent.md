@@ -2,7 +2,7 @@
 
 # Class: FloatingWidgetComponent
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L29)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L29)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new FloatingWidgetComponent(): FloatingWidgetComponent;
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L34)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L34)
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:34](https
 componentDidUpdate(prevProps): void;
 ```
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L38)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L38)
 
 #### Parameters
 
@@ -66,7 +66,7 @@ Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:38](https
 render(): any;
 ```
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:160](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L160)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:160](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L160)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Class: LayoutConfig
 
-Defined in: [src/models/Layout/LayoutConfig.ts:12](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L12)
+Defined in: [src/models/Layout/LayoutConfig.ts:12](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L12)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new LayoutConfig(): LayoutConfig;
 static currentSchemaVersion: number = 2;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:16](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L16)
+Defined in: [src/models/Layout/LayoutConfig.ts:16](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L16)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Layout/LayoutConfig.ts:16](https://github.com/CARTAvis/c
 static layoutValidator: any;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:13](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L13)
+Defined in: [src/models/Layout/LayoutConfig.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L13)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Layout/LayoutConfig.ts:13](https://github.com/CARTAvis/c
 static workspaceLayoutValidator: any;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:15](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L15)
+Defined in: [src/models/Layout/LayoutConfig.ts:15](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L15)
 
 Validates the layout copy of a workspace, by the definition of the layout in the workspace schema.
 
@@ -61,7 +61,7 @@ static createConfigToApply(
 ): void;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:318](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L318)
+Defined in: [src/models/Layout/LayoutConfig.ts:318](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L318)
 
 Legacy compatibility: Collects component configs from abstract layout tree.
 Used when applying a layout to initialize widget stores before creating the FlexLayout model.
@@ -111,7 +111,7 @@ static createConfigToSave(
   | null;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:208](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L208)
+Defined in: [src/models/Layout/LayoutConfig.ts:208](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L208)
 
 Creates the abstract config from the current FlexLayout model for saving. It names none of the
 session's images.
@@ -161,7 +161,7 @@ static createFlexLayoutModelJson(
 ): IJsonModel;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:147](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L147)
+Defined in: [src/models/Layout/LayoutConfig.ts:147](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L147)
 
 Converts the app's abstract layout config into a FlexLayout IJsonModel.
 Also collects component configs for initializing widget stores.
@@ -203,7 +203,7 @@ static getPresetConfig(presetName):
   | null;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:18](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L18)
+Defined in: [src/models/Layout/LayoutConfig.ts:18](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L18)
 
 #### Parameters
 
@@ -231,7 +231,7 @@ Defined in: [src/models/Layout/LayoutConfig.ts:18](https://github.com/CARTAvis/c
 static isUserLayoutValid(layoutName, layoutConfig): boolean;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:123](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L123)
+Defined in: [src/models/Layout/LayoutConfig.ts:123](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L123)
 
 #### Parameters
 
@@ -255,7 +255,7 @@ Defined in: [src/models/Layout/LayoutConfig.ts:123](https://github.com/CARTAvis/
 static prepareLayout(layout, persistence): any;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:98](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L98)
+Defined in: [src/models/Layout/LayoutConfig.ts:98](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L98)
 
 Prepares a layout that is about to replace the live layout.
 
@@ -297,7 +297,7 @@ the layout to apply, or undefined when there is none or the layout copy of a wor
 static upgradeLayout(layout): void;
 ```
 
-Defined in: [src/models/Layout/LayoutConfig.ts:55](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Layout/LayoutConfig.ts#L55)
+Defined in: [src/models/Layout/LayoutConfig.ts:55](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Layout/LayoutConfig.ts#L55)
 
 #### Parameters
 

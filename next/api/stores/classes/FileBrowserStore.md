@@ -2,7 +2,7 @@
 
 # Class: FileBrowserStore
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L32)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L32)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:32](https://github.
 new FileBrowserStore(): FileBrowserStore;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L84)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L84)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:84](https://github.
 browserMode: BrowserMode = BrowserMode.File;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L44)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L44)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:44](https://github.
 catalogFileInfo: any = null;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:68](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L68)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:68](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L68)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:68](https://github.
 catalogFileList: BrowserFileList | null = null;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L66)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L66)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:66](https://github.
 catalogHeaders: $Properties[] = [];
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:69](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L69)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:69](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L69)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:69](https://github.
 exportCoordinateType: CoordinateType = CARTA.CoordinateType.WORLD;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L61)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:61](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L61)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:61](https://github.
 exportFilename: string | null | undefined = undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L60)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L60)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:60](https://github.
 exportFileType: any = CARTA.FileType.CRTF;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L62)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L62)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:62](https://github.
 exportRegionIndexes: number[] = [];
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L63)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L63)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:63](https://github.
 fileList: any = null;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L46)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L46)
 
 ***
 
@@ -122,7 +122,7 @@ filePick:
   | undefined = undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L122)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L122)
 
 The file that a workspace restore asks the user to choose, while the file browser is open for
 it. The browser then returns the chosen file, and does not open it.
@@ -135,7 +135,7 @@ it. The browser then returns the chosen file, and does not open it.
 hasReceivedImportRegionAck: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L54)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L54)
 
 ***
 
@@ -149,7 +149,7 @@ HDUfileInfoExtended:
   | null = null;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L49)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L49)
 
 ***
 
@@ -159,7 +159,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:49](https://github.
 isAppendingFrame: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L45)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L45)
 
 ***
 
@@ -169,7 +169,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:45](https://github.
 isExtendedLoading: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L55)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L55)
 
 ***
 
@@ -179,7 +179,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:55](https://github.
 isFileInfoResp: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L57)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L57)
 
 ***
 
@@ -189,7 +189,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:57](https://github.
 isImportingRegions: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L53)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L53)
 
 ***
 
@@ -199,7 +199,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:53](https://github.
 isLoadingDialogOpen: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:105](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L105)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:105](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L105)
 
 ***
 
@@ -209,7 +209,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:105](https://github
 isLoadingInfo: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L56)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L56)
 
 ***
 
@@ -219,7 +219,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:56](https://github.
 isLoadingList: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L52)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L52)
 
 ***
 
@@ -229,7 +229,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:52](https://github.
 loadingCheckedCount: number = 0;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L107)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L107)
 
 ***
 
@@ -239,7 +239,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:107](https://github
 loadingProgress: number = 0;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:106](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L106)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:106](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L106)
 
 ***
 
@@ -249,7 +249,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:106](https://github
 loadingTotalCount: number = 0;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L108)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:108](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L108)
 
 ***
 
@@ -259,7 +259,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:108](https://github
 regionFileInfo: string[] | null = null;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L50)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L50)
 
 ***
 
@@ -269,7 +269,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:50](https://github.
 responseErrorMessage: string = "";
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L58)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L58)
 
 ***
 
@@ -279,7 +279,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:58](https://github.
 saveFilename: string | null | undefined = "";
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L72)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:72](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L72)
 
 ***
 
@@ -289,7 +289,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:72](https://github.
 saveFileType: FileType = CARTA.FileType.CASA;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L73)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L73)
 
 ***
 
@@ -299,7 +299,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:73](https://github.
 saveRegionId: number = 0;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L78)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L78)
 
 ***
 
@@ -309,7 +309,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:78](https://github.
 saveRestFreq: Freq;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L79)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L79)
 
 ***
 
@@ -319,7 +319,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:79](https://github.
 saveSpectralEnd: number = 0;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L75)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L75)
 
 ***
 
@@ -329,7 +329,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:75](https://github.
 saveSpectralStart: number = 0;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L74)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L74)
 
 ***
 
@@ -339,7 +339,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:74](https://github.
 saveSpectralStride: number = 1;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L76)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L76)
 
 ***
 
@@ -349,7 +349,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:76](https://github.
 saveStokesOption: number = 0;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L77)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L77)
 
 ***
 
@@ -359,7 +359,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:77](https://github.
 selectedCatalogFile: any = undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L67)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L67)
 
 ***
 
@@ -369,7 +369,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:67](https://github.
 selectedFile: any = undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L47)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L47)
 
 ***
 
@@ -379,7 +379,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:47](https://github.
 selectedFiles: ISelectedFile[] = [];
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:103](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L103)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:103](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L103)
 
 ***
 
@@ -389,7 +389,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:103](https://github
 selectedFilesCtypes: object;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L64)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L64)
 
 #### ctype
 
@@ -411,7 +411,7 @@ rank: number[];
 selectedHDU: string | null = null;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L48)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L48)
 
 ***
 
@@ -421,7 +421,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:48](https://github.
 selectedTab: TabId = FileInfoType.IMAGE_FILE;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L51)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L51)
 
 ***
 
@@ -431,7 +431,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:51](https://github.
 shouldDropDegenerateAxes: boolean = false;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L80)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L80)
 
 ***
 
@@ -441,7 +441,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:80](https://github.
 startingDirectory: string | null | undefined = "$BASE";
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L59)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L59)
 
 ## Accessors
 
@@ -453,7 +453,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:59](https://github.
 get annotationOptionNum(): number;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1011](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L1011)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1011](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L1011)
 
 ##### Returns
 
@@ -469,7 +469,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1011](https://githu
 get catalogHeaderDataset(): object;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:929](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L929)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:929](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L929)
 
 ##### Returns
 
@@ -497,7 +497,7 @@ columnsData: Map<number, ProcessedColumnData>;
 get exportAnnotationNum(): number;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1027](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L1027)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1027](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L1027)
 
 ##### Returns
 
@@ -513,7 +513,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1027](https://githu
 get exportRegionNum(): number;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1023](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L1023)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1023](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L1023)
 
 ##### Returns
 
@@ -529,7 +529,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1023](https://githu
 get exportRegionOptions(): LineOption[];
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:985](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L985)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:985](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L985)
 
 ##### Returns
 
@@ -545,7 +545,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:985](https://github
 get fileInfo(): string;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:874](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L874)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:874](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L874)
 
 ##### Returns
 
@@ -561,7 +561,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:874](https://github
 get fileInfoExtended(): any;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:865](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L865)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:865](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L865)
 
 ##### Returns
 
@@ -577,7 +577,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:865](https://github
 get getBrowserMode(): FileInfoType;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:914](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L914)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:914](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L914)
 
 ##### Returns
 
@@ -593,7 +593,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:914](https://github
 get getfileListByMode(): BrowserFileList | null;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:898](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L898)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:898](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L898)
 
 ##### Returns
 
@@ -609,7 +609,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:898](https://github
 get hasAnnotation(): boolean;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1015](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L1015)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1015](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L1015)
 
 ##### Returns
 
@@ -625,7 +625,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1015](https://githu
 get hasRegion(): boolean;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1019](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L1019)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1019](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L1019)
 
 ##### Returns
 
@@ -641,7 +641,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1019](https://githu
 get HDUList(): OptionProps[] | null;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:849](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L849)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:849](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L849)
 
 ##### Returns
 
@@ -657,7 +657,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:849](https://github
 get headers(): string;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:884](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L884)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:884](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L884)
 
 ##### Returns
 
@@ -673,7 +673,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:884](https://github
 get isComplexImage(): boolean;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:869](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L869)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:869](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L869)
 
 ##### Returns
 
@@ -689,7 +689,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:869](https://github
 get regionOptionNum(): number;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1007](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L1007)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1007](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L1007)
 
 ##### Returns
 
@@ -705,7 +705,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:1007](https://githu
 get saveRestFreqInHz(): number | undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:842](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L842)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:842](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L842)
 
 ##### Returns
 
@@ -721,7 +721,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:842](https://github
 get saveStokesRange(): number[];
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:965](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L965)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:965](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L965)
 
 ##### Returns
 
@@ -737,7 +737,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:965](https://github
 get static Instance(): FileBrowserStore;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L35)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L35)
 
 ##### Returns
 
@@ -751,7 +751,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:35](https://github.
 addExportRegionIndex(regionIndex): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:680](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L680)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:680](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L680)
 
 #### Parameters
 
@@ -771,7 +771,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:680](https://github
 cancelFilePick(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L174)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L174)
 
 End a pick without a file, and close the browser that is open for it. A restore that ends uses this.
 
@@ -787,7 +787,7 @@ End a pick without a file, and close the browser that is open for it. A restore 
 cancelRequestingFileList(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:778](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L778)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:778](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L778)
 
 #### Returns
 
@@ -801,7 +801,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:778](https://github
 choosePickedFile(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:155](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L155)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:155](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L155)
 
 Return the selected file to the restore that asked for it, and close the browser.
 
@@ -817,7 +817,7 @@ Return the selected file to the restore that asked for it, and close the browser
 clearExportRegionIndexes(mode): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:659](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L659)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:659](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L659)
 
 #### Parameters
 
@@ -837,7 +837,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:659](https://github
 deleteExportRegionIndex(regionIndex): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:686](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L686)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:686](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L686)
 
 #### Parameters
 
@@ -857,7 +857,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:686](https://github
 getCatalogFileInfo(directory, filename): Generator<Promise<$Properties>, void, unknown>;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:400](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L400)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:400](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L400)
 
 #### Parameters
 
@@ -885,7 +885,7 @@ getFileInfo(
 ): Generator<Promise<$Properties>, void, unknown>;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:347](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L347)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:347](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L347)
 
 #### Parameters
 
@@ -913,7 +913,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:347](https://github
 getFileList(directory?): Generator<Promise<$Properties>, void, unknown>;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L266)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L266)
 
 #### Parameters
 
@@ -933,7 +933,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:266](https://github
 getRegionFileInfo(directory, file): Generator<Promise<$Properties>, void, unknown>;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L376)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L376)
 
 #### Parameters
 
@@ -961,7 +961,7 @@ getStokesFile(
 ): Promise<any>;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:460](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L460)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:460](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L460)
 
 Retrieves Stokes file information from a given directory, file, and HDU.
 
@@ -999,7 +999,7 @@ A promise resolving to the Stokes file information.
 hideFileBrowser(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:235](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L235)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:235](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L235)
 
 #### Returns
 
@@ -1013,7 +1013,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:235](https://github
 initialSaveSpectralRange(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:444](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L444)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:444](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L444)
 
 #### Returns
 
@@ -1029,7 +1029,7 @@ pickFile(kind): Promise<
 | undefined>;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L131)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L131)
 
 Open the file browser for the user to choose an image or a catalog file, and do not open the
 file. A workspace restore uses this. So the browser opens during a restore, when the other
@@ -1057,7 +1057,7 @@ the chosen file, or undefined when the user closes the browser without one.
 resetExportRegionIndexes(mode): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:639](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L639)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:639](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L639)
 
 #### Parameters
 
@@ -1077,7 +1077,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:639](https://github
 resetLoadingStates(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:770](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L770)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:770](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L770)
 
 #### Returns
 
@@ -1091,7 +1091,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:770](https://github
 resetSaveRestFreq(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:835](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L835)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:835](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L835)
 
 #### Returns
 
@@ -1105,7 +1105,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:835](https://github
 restoreStartingDirectory(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:616](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L616)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:616](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L616)
 
 #### Returns
 
@@ -1119,7 +1119,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:616](https://github
 saveStartingDirectory(directory?): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:594](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L594)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:594](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L594)
 
 #### Parameters
 
@@ -1142,7 +1142,7 @@ selectedFilesCtypeInfo(): Generator<Promise<$Properties>, {
 }, unknown>;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:736](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L736)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:736](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L736)
 
 #### Returns
 
@@ -1159,7 +1159,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:736](https://github
 selectFile(file): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:538](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L538)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:538](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L538)
 
 #### Parameters
 
@@ -1179,7 +1179,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:538](https://github
 selectFolder(folder, isAbsolutePath?): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:559](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L559)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:559](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L559)
 
 #### Parameters
 
@@ -1203,7 +1203,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:559](https://github
 selectHDU(hdu): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:584](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L584)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:584](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L584)
 
 #### Parameters
 
@@ -1223,7 +1223,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:584](https://github
 selectParent(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:577](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L577)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:577](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L577)
 
 #### Returns
 
@@ -1237,7 +1237,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:577](https://github
 setCatalogFileList(fileListResponse): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:244](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L244)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:244](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L244)
 
 #### Parameters
 
@@ -1257,7 +1257,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:244](https://github
 setExportCoordinateType(coordType): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:631](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L631)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:631](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L631)
 
 #### Parameters
 
@@ -1277,7 +1277,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:631](https://github
 setExportFilename(filename): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:627](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L627)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:627](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L627)
 
 #### Parameters
 
@@ -1297,7 +1297,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:627](https://github
 setExportFileType(fileType): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:635](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L635)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:635](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L635)
 
 #### Parameters
 
@@ -1317,7 +1317,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:635](https://github
 setFileList(fileListResponse): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:240](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L240)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:240](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L240)
 
 #### Parameters
 
@@ -1337,7 +1337,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:240](https://github
 setHasReceivedImportRegionAck(hasReceivedImportRegionAck): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L114)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L114)
 
 #### Parameters
 
@@ -1357,7 +1357,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:114](https://github
 setImportingRegions(isImportingRegions): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L110)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L110)
 
 #### Parameters
 
@@ -1377,7 +1377,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:110](https://github
 setSaveFilename(filename): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:699](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L699)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:699](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L699)
 
 #### Parameters
 
@@ -1397,7 +1397,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:699](https://github
 setSaveFileType(fileType): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:703](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L703)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:703](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L703)
 
 #### Parameters
 
@@ -1417,7 +1417,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:703](https://github
 setSaveRegionId(regionId): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:712](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L712)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:712](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L712)
 
 #### Parameters
 
@@ -1437,7 +1437,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:712](https://github
 setSaveRestFreq(freq): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:831](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L831)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:831](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L831)
 
 #### Parameters
 
@@ -1457,7 +1457,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:831](https://github
 setSaveRestFreqUnit(unit): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:827](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L827)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:827](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L827)
 
 #### Parameters
 
@@ -1477,7 +1477,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:827](https://github
 setSaveRestFreqVal(val): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:823](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L823)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:823](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L823)
 
 #### Parameters
 
@@ -1497,7 +1497,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:823](https://github
 setSaveSpectralEnd(end): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:722](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L722)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:722](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L722)
 
 #### Parameters
 
@@ -1517,7 +1517,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:722](https://github
 setSaveSpectralStart(start): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:718](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L718)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:718](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L718)
 
 #### Parameters
 
@@ -1543,7 +1543,7 @@ setSelectedFiles(selection): Generator<Generator<Promise<$Properties>, {
 }>;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:726](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L726)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:726](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L726)
 
 #### Parameters
 
@@ -1569,7 +1569,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:726](https://github
 setSelectedTab(newId): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:590](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L590)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:590](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L590)
 
 #### Parameters
 
@@ -1589,7 +1589,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:590](https://github
 setSortingConfig(columnName, direction): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:707](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L707)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:707](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L707)
 
 #### Parameters
 
@@ -1613,7 +1613,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:707](https://github
 setStartingDirectory(directory?): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:604](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L604)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:604](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L604)
 
 #### Parameters
 
@@ -1633,7 +1633,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:604](https://github
 showExportRegions(regionId?): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:789](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L789)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:789](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L789)
 
 #### Parameters
 
@@ -1653,7 +1653,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:789](https://github
 showExportSelectedRegions(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:806](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L806)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:806](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L806)
 
 #### Returns
 
@@ -1667,7 +1667,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:806](https://github
 showFileBrowser(mode, shouldAppend?): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L187)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:187](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L187)
 
 #### Parameters
 
@@ -1691,7 +1691,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:187](https://github
 showLoadingDialog(): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:760](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L760)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:760](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L760)
 
 #### Returns
 
@@ -1705,7 +1705,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:760](https://github
 updateExportRegionIndexes(exportRegionIndexes): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:695](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L695)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:695](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L695)
 
 #### Parameters
 
@@ -1729,7 +1729,7 @@ updateLoadingState(
 ): void;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:764](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/FileBrowserStore/FileBrowserStore.ts#L764)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:764](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/FileBrowserStore/FileBrowserStore.ts#L764)
 
 #### Parameters
 

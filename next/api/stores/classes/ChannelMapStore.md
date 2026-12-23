@@ -2,7 +2,7 @@
 
 # Class: ChannelMapStore
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L9)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L9)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:9](https://github.com
 new ChannelMapStore(): ChannelMapStore;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L22)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L22)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:22](https://github.co
 color: string = ChannelMapStore.DEFAULT_LABEL_COLOR;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L93)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:93](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L93)
 
 The custom color used for rendering the channel map label.
 
@@ -38,7 +38,7 @@ The custom color used for rendering the channel map label.
 font: number = 0;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L87)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:87](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L87)
 
 Font index used for rendering the channel map label.
 
@@ -50,7 +50,7 @@ Font index used for rendering the channel map label.
 fontSize: number = 12;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L89)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:89](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L89)
 
 Font size in pixels used for rendering the channel map label.
 
@@ -62,7 +62,7 @@ Font size in pixels used for rendering the channel map label.
 hasCustomColor: boolean = false;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L91)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L91)
 
 Indicates whether to use a custom color for rendering the channel map label.
 
@@ -74,7 +74,7 @@ Indicates whether to use a custom color for rendering the channel map label.
 isChannelMapEnabled: boolean = false;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L75)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L75)
 
 Indicates whether the channel map mode is enabled.
 
@@ -86,7 +86,7 @@ Indicates whether the channel map mode is enabled.
 numColumns: number = 2;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L71)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L71)
 
 The number of columns in the image view.
 
@@ -98,7 +98,7 @@ The number of columns in the image view.
 numRows: number = 2;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L73)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L73)
 
 The number of rows in the image view.
 
@@ -110,7 +110,7 @@ The number of rows in the image view.
 pixelHighlightValue: number = NaN;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L67)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L67)
 
 The threshold value below which pixels are displayed in grayscale.
 
@@ -122,7 +122,7 @@ The threshold value below which pixels are displayed in grayscale.
 shouldShowChannelString: boolean = false;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L77)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L77)
 
 Indicates whether to show the channel string.
 
@@ -134,7 +134,7 @@ Indicates whether to show the channel string.
 shouldShowFrequencyString: boolean = false;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L79)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L79)
 
 Indicates whether to show the frequency string.
 
@@ -146,7 +146,7 @@ Indicates whether to show the frequency string.
 shouldShowFrequencyStringUnit: boolean = true;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L83)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L83)
 
 Indicates whether to show the unit of the frequency string.
 
@@ -158,7 +158,7 @@ Indicates whether to show the unit of the frequency string.
 shouldShowVelocityString: boolean = false;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:81](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L81)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:81](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L81)
 
 Indicates whether to show the velocity string.
 
@@ -170,7 +170,7 @@ Indicates whether to show the velocity string.
 shouldShowVelocityStringUnit: boolean = true;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:85](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L85)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:85](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L85)
 
 Indicates whether to show the unit of the velocity string.
 
@@ -182,7 +182,7 @@ Indicates whether to show the unit of the velocity string.
 startChannel: number = 0;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:69](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L69)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:69](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L69)
 
 The first channel at the top-left corner.
 
@@ -194,7 +194,7 @@ The first channel at the top-left corner.
 readonly static DEFAULT_LABEL_COLOR: "auto-light_gray" = "auto-light_gray";
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L20)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L20)
 
 The default color used for rendering the channel map label.
 
@@ -208,7 +208,7 @@ The default color used for rendering the channel map label.
 get channelArray(): number[];
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:300](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L300)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:300](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L300)
 
 The displayed channels in the image view.
 
@@ -226,7 +226,7 @@ The displayed channels in the image view.
 get displayedFrame(): FrameStore | null;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:269](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L269)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:269](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L269)
 
 The frame of the displayed image in the image view.
 
@@ -244,7 +244,7 @@ The frame of the displayed image in the image view.
 get displayedImage(): ImageViewItem | null;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:263](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L263)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:263](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L263)
 
 The displayed image in the image view.
 
@@ -262,7 +262,7 @@ The displayed image in the image view.
 get endChannel(): number;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L295)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L295)
 
 The last channel in the image view.
 
@@ -280,7 +280,7 @@ The last channel in the image view.
 get numChannels(): number;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:290](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L290)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:290](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L290)
 
 The number of panels in the image view.
 
@@ -298,7 +298,7 @@ The number of panels in the image view.
 get totalChannelNum(): number;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:285](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L285)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:285](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L285)
 
 The number of channels of the displayed image. Returns 1 if the information is unavailable.
 
@@ -316,7 +316,7 @@ The number of channels of the displayed image. Returns 1 if the information is u
 get static Instance(): ChannelMapStore;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L12)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L12)
 
 ##### Returns
 
@@ -330,7 +330,7 @@ Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:12](https://github.co
 handlePolarizationChanged(frame): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:102](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L102)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:102](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L102)
 
 Clears the cache and requests new tiles when the polarization changes.
 
@@ -354,7 +354,7 @@ the frame to request tiles for.
 setChannelMapEnabled(isEnabled): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L116)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L116)
 
 Enables or disables the channel map mode.
 
@@ -378,7 +378,7 @@ Whether to enable the channel map mode.
 setColor(color): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L258)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L258)
 
 Sets the color used for rendering the channel map label.
 
@@ -402,7 +402,7 @@ The custom color.
 setCustomColor(hasCustomColor): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L250)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L250)
 
 Sets whether to use a custom color for rendering the channel map label.
 
@@ -426,7 +426,7 @@ True to use a custom color, false to use the default color.
 setFont(font): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:234](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L234)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:234](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L234)
 
 Sets the font index used for rendering the channel map label.
 
@@ -450,7 +450,7 @@ Font index.
 setFontSize(fontSize): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:242](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L242)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:242](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L242)
 
 Sets the font size in pixels used for rendering the channel map label.
 
@@ -474,7 +474,7 @@ Font size in pixels.
 setNextChannel(): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:138](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L138)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:138](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L138)
 
 Sets the first channel at the top-left corner to the next channel.
 
@@ -490,7 +490,7 @@ Sets the first channel at the top-left corner to the next channel.
 setNextPage(): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:152](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L152)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:152](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L152)
 
 Moves to the next page of channels.
 
@@ -506,7 +506,7 @@ Moves to the next page of channels.
 setNumColumns(numColumns): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:164](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L164)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:164](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L164)
 
 Sets the number of columns in the image view.
 
@@ -530,7 +530,7 @@ The number of columns in the image view.
 setNumRows(numRows): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L174)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L174)
 
 Sets the number of rows in the image view.
 
@@ -554,7 +554,7 @@ The number of rows in the image view.
 setPixelHighlightValue(val): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:184](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L184)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:184](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L184)
 
 Sets the threshold value below which pixels are displayed in grayscale.
 
@@ -578,7 +578,7 @@ Threshold value.
 setPrevChannel(): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L133)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L133)
 
 Sets the first channel at the top-left corner to the previous channel.
 
@@ -594,7 +594,7 @@ Sets the first channel at the top-left corner to the previous channel.
 setPrevPage(): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:143](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L143)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:143](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L143)
 
 Moves to the previous page of channels.
 
@@ -610,7 +610,7 @@ Moves to the previous page of channels.
 setShowChannelString(shouldShow): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:194](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L194)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:194](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L194)
 
 Show or hide the channel string.
 
@@ -634,7 +634,7 @@ True to show, false to hide.
 setShowFrequencyString(shouldShow): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:202](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L202)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:202](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L202)
 
 Show or hide the frequency string.
 
@@ -658,7 +658,7 @@ True to show, false to hide.
 setShowFrequencyStringUnit(shouldShow): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:218](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L218)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:218](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L218)
 
 Show or hide the unit of the frequency string.
 
@@ -682,7 +682,7 @@ True to show, false to hide.
 setShowVelocityString(shouldShow): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:210](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L210)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:210](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L210)
 
 Show or hide the velocity string.
 
@@ -706,7 +706,7 @@ True to show, false to hide.
 setShowVelocityStringUnit(shouldShow): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:226](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L226)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:226](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L226)
 
 Show or hide the unit of the velocity string.
 
@@ -730,7 +730,7 @@ True to show, false to hide.
 setStartChannel(startChannel): void;
 ```
 
-Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/ChannelMapStore/ChannelMapStore.ts#L124)
+Defined in: [src/stores/ChannelMapStore/ChannelMapStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ChannelMapStore/ChannelMapStore.ts#L124)
 
 Sets the first channel at the top-left corner. Skips when the channel is out of range.
 

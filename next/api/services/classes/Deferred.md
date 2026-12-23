@@ -2,7 +2,7 @@
 
 # Class: Deferred\<T>
 
-Defined in: [src/services/BackendService.ts:43](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/BackendService.ts#L43)
+Defined in: [src/services/BackendService.ts:43](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/BackendService.ts#L43)
 
 ## Type Parameters
 
@@ -32,7 +32,7 @@ new Deferred<T>(): Deferred<T>;
 get promise(): Promise<T>;
 ```
 
-Defined in: [src/services/BackendService.ts:52](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/BackendService.ts#L52)
+Defined in: [src/services/BackendService.ts:52](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/BackendService.ts#L52)
 
 ##### Returns
 
@@ -46,7 +46,7 @@ Defined in: [src/services/BackendService.ts:52](https://github.com/CARTAvis/cart
 reject(reason): void;
 ```
 
-Defined in: [src/services/BackendService.ts:60](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/BackendService.ts#L60)
+Defined in: [src/services/BackendService.ts:60](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/BackendService.ts#L60)
 
 #### Parameters
 
@@ -66,7 +66,7 @@ Defined in: [src/services/BackendService.ts:60](https://github.com/CARTAvis/cart
 resolve(value): void;
 ```
 
-Defined in: [src/services/BackendService.ts:56](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/services/BackendService.ts#L56)
+Defined in: [src/services/BackendService.ts:56](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/BackendService.ts#L56)
 
 #### Parameters
 

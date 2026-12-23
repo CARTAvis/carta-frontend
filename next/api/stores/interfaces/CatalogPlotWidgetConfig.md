@@ -2,7 +2,7 @@
 
 # Interface: CatalogPlotWidgetConfig
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L27)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L27)
 
 What a Workspace keeps for a plot: what it is drawn from, which means nothing against another catalog.
 
@@ -14,7 +14,7 @@ What a Workspace keeps for a plot: what it is drawn from, which means nothing ag
 cursor?: Point2D;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L34)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L34)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:34](http
 isFittingEnabled?: boolean;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L33)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L33)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:33](http
 isLogScaleY?: boolean;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L31)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L31)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:31](http
 nBinX?: number;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L32)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L32)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:32](http
 statisticColumnName?: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L30)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L30)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:30](http
 xColumnName: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L28)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L28)
 
 ***
 
@@ -74,4 +74,4 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:28](http
 yColumnName?: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L29)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L29)

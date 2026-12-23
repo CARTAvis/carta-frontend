@@ -2,7 +2,7 @@
 
 # Interface: StokesAnalysisWidgetConfig
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L51)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L51)
 
 What a Stokes analysis widget saves of its plots in a regular layout.
 
@@ -18,7 +18,7 @@ What a Stokes analysis widget saves of its plots in a regular layout.
 colorMap: string;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L57)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L57)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 equalAxes: boolean;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L60)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L60)
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 linePlotPointSize: number;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L55)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:55](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L55)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 lineWidth: number;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L54)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L54)
 
 ***
 
@@ -58,7 +58,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 plotType: PlotType;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L56)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L56)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 pointTransparency: number;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L59)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L59)
 
 ***
 
@@ -78,7 +78,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 primaryLineColor: string;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L52)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L52)
 
 ***
 
@@ -88,7 +88,7 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 scatterPlotPointSize: number;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L58)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L58)
 
 ***
 
@@ -98,4 +98,4 @@ Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetSt
 secondaryLineColor: string;
 ```
 
-Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L53)
+Defined in: [src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts:53](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/StokesAnalysisWidgetStore/StokesAnalysisWidgetStore.ts#L53)

@@ -2,7 +2,7 @@
 
 # Class: RenderConfigComponent
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L27)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L27)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:27](https://g
 new RenderConfigComponent(props): RenderConfigComponent;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:61](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L61)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:61](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L61)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:61](https://g
 height: number = 225;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L49)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:49](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L49)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:49](https://g
 onGraphCursorMoved: any;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:205](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L205)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:205](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L205)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:205](https://
 width: number = 650;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:48](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L48)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:48](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L48)
 
 ## Accessors
 
@@ -74,7 +74,7 @@ get plotData():
   | null;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L55)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L55)
 
 ##### Returns
 
@@ -91,7 +91,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:55](https://g
 get widgetStore(): RenderConfigWidgetStore;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L51)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L51)
 
 ##### Returns
 
@@ -107,7 +107,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:51](https://g
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L30)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L30)
 
 ##### Returns
 
@@ -121,7 +121,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:30](https://g
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:107](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L107)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:107](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L107)
 
 #### Returns
 
@@ -135,7 +135,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:107](https://
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:119](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L119)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:119](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L119)
 
 #### Returns
 
@@ -149,7 +149,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:119](https://
 handleCubeHistogramCancelled(): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:180](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L180)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:180](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L180)
 
 #### Returns
 
@@ -163,7 +163,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:180](https://
 handleCubeHistogramSelected(): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:169](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L169)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:169](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L169)
 
 #### Returns
 
@@ -177,7 +177,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:169](https://
 handlePercentileRankClick(value): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L153)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L153)
 
 #### Parameters
 
@@ -197,7 +197,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:153](https://
 handlePercentileRankSelectChanged(event): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:161](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L161)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:161](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L161)
 
 #### Parameters
 
@@ -217,7 +217,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:161](https://
 handleScaleMaxChange(ev): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:136](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L136)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:136](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L136)
 
 #### Parameters
 
@@ -237,7 +237,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:136](https://
 handleScaleMinChange(ev): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:124](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L124)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:124](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L124)
 
 #### Parameters
 
@@ -257,7 +257,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:124](https://
 onMaxMoved(x): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:197](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L197)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:197](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L197)
 
 #### Parameters
 
@@ -277,7 +277,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:197](https://
 onMinMoved(x): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:189](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L189)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:189](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L189)
 
 #### Parameters
 
@@ -297,7 +297,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:189](https://
 onResize(width, height): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:148](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L148)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:148](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L148)
 
 #### Parameters
 
@@ -321,7 +321,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:148](https://
 render(): any;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:230](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L230)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:230](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L230)
 
 #### Returns
 
@@ -335,7 +335,7 @@ Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:230](https://
 setCustomPercentileRank(): void;
 ```
 
-Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:165](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/components/RenderConfig/RenderConfigComponent.tsx#L165)
+Defined in: [src/components/RenderConfig/RenderConfigComponent.tsx:165](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/RenderConfig/RenderConfigComponent.tsx#L165)
 
 #### Returns
 

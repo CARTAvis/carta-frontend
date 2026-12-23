@@ -57,9 +57,9 @@
 - [Class: SpectralLineQueryComponent](https://cartavis.org/carta-frontend/next/api/components/classes/SpectralLineQueryComponent.md): Defined in: src/components/SpectralLineQuery/SpectralLineQueryComponent.tsx:20
 - [Class: SpectralProfilerComponent](https://cartavis.org/carta-frontend/next/api/components/classes/SpectralProfilerComponent.md): Defined in: src/components/SpectralProfiler/SpectralProfilerComponent.tsx:26
 - [Class: SpectralProfilerSettingsPanelComponent](https://cartavis.org/carta-frontend/next/api/components/classes/SpectralProfilerSettingsPanelComponent.md): Defined in: src/components/SpectralProfiler/SpectralProfilerSettingsPanelComponent/SpectralProfilerSettingsPanelComponent.tsx:18
-- [Class: SpectralProfilerToolbarComponent](https://cartavis.org/carta-frontend/next/api/components/classes/SpectralProfilerToolbarComponent.md): Defined in: src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx:277
+- [Class: SpectralProfilerToolbarComponent](https://cartavis.org/carta-frontend/next/api/components/classes/SpectralProfilerToolbarComponent.md): Defined in: src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx:287
 - [Class: SplashScreenComponent](https://cartavis.org/carta-frontend/next/api/components/classes/SplashScreenComponent.md): Defined in: src/components/SplashScreen/SplashScreenComponent.tsx:13
-- [Class: StatsComponent](https://cartavis.org/carta-frontend/next/api/components/classes/StatsComponent.md): Defined in: src/components/Stats/StatsComponent.tsx:26
+- [Class: StatsComponent](https://cartavis.org/carta-frontend/next/api/components/classes/StatsComponent.md): Defined in: src/components/Stats/StatsComponent.tsx:22
 - [Class: StokesAnalysisComponent](https://cartavis.org/carta-frontend/next/api/components/classes/StokesAnalysisComponent.md): Defined in: src/components/StokesAnalysis/StokesAnalysisComponent.tsx:50
 - [Class: StokesAnalysisSettingsPanelComponent](https://cartavis.org/carta-frontend/next/api/components/classes/StokesAnalysisSettingsPanelComponent.md): Defined in: src/components/StokesAnalysis/StokesAnalysisSettingsPanelComponent/StokesAnalysisSettingsPanelComponent.tsx:23
 - [Class: ToolbarMenuComponent](https://cartavis.org/carta-frontend/next/api/components/classes/ToolbarMenuComponent.md): Defined in: src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:18
@@ -143,20 +143,20 @@
 - [Enumeration: ComparisonOperator](https://cartavis.org/carta-frontend/next/api/enums/enumerations/ComparisonOperator.md): Defined in: src/enums/table.ts:1
 - [Enumeration: ConnectionStatus](https://cartavis.org/carta-frontend/next/api/enums/enumerations/ConnectionStatus.md): Defined in: src/enums/connection.ts:1
 - [Enumeration: ContourDashMode](https://cartavis.org/carta-frontend/next/api/enums/enumerations/ContourDashMode.md): Defined in: src/enums/contour.ts:8
-- [Enumeration: ContourDialogTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/ContourDialogTabs.md): Defined in: src/enums/tab.ts:84
+- [Enumeration: ContourDialogTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/ContourDialogTabs.md): Defined in: src/enums/tab.ts:85
 - [Enumeration: ContourGeneratorType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/ContourGeneratorType.md): Defined in: src/enums/contour.ts:1
 - [Enumeration: ConvertToGB](https://cartavis.org/carta-frontend/next/api/enums/enumerations/ConvertToGB.md): Defined in: src/enums/dataSizeConverter.ts:1
 - [Enumeration: CoordinateMode](https://cartavis.org/carta-frontend/next/api/enums/enumerations/CoordinateMode.md): Defined in: src/enums/imageView.ts:42
-- [Enumeration: CursorInfoVisibility](https://cartavis.org/carta-frontend/next/api/enums/enumerations/CursorInfoVisibility.md): Defined in: src/enums/preference.ts:139
+- [Enumeration: CursorInfoVisibility](https://cartavis.org/carta-frontend/next/api/enums/enumerations/CursorInfoVisibility.md): Defined in: src/enums/preference.ts:141
 - [Enumeration: DataType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/DataType.md): Defined in: src/enums/catalog.ts:28
 - [Enumeration: DialogId](https://cartavis.org/carta-frontend/next/api/enums/enumerations/DialogId.md): Defined in: src/enums/dialog.ts:4
 - [Enumeration: DragMode](https://cartavis.org/carta-frontend/next/api/enums/enumerations/DragMode.md): Defined in: src/enums/plot.ts:8
 - [Enumeration: FileFilteringType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FileFilteringType.md): Defined in: src/enums/fileBrowser.ts:9
-- [Enumeration: FileFilterMode](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FileFilterMode.md): Defined in: src/enums/preference.ts:146
+- [Enumeration: FileFilterMode](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FileFilterMode.md): Defined in: src/enums/preference.ts:148
 - [Enumeration: FileInfoType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FileInfoType.md): Defined in: src/enums/fileBrowser.ts:21
 - [Enumeration: FittingContinuum](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FittingContinuum.md): Defined in: src/enums/plot.ts:73
 - [Enumeration: FittingFunction](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FittingFunction.md): Defined in: src/enums/plot.ts:68
-- [Enumeration: FittingResultTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FittingResultTabs.md): Defined in: src/enums/tab.ts:95
+- [Enumeration: FittingResultTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FittingResultTabs.md): Defined in: src/enums/tab.ts:96
 - [Enumeration: Font](https://cartavis.org/carta-frontend/next/api/enums/enumerations/Font.md): Defined in: src/enums/region.ts:50
 - [Enumeration: FontStyle](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FontStyle.md): Defined in: src/enums/region.ts:43
 - [Enumeration: FrameScaling](https://cartavis.org/carta-frontend/next/api/enums/enumerations/FrameScaling.md): Defined in: src/enums/imageView.ts:29
@@ -185,8 +185,8 @@
 - [Enumeration: MultiProfileCategory](https://cartavis.org/carta-frontend/next/api/enums/enumerations/MultiProfileCategory.md): Defined in: src/enums/spectral.ts:71
 - [Enumeration: NumberFormatType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/NumberFormatType.md): Defined in: src/enums/overlay.ts:16
 - [Enumeration: NumericInputType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/NumericInputType.md): Defined in: src/enums/animation.ts:16
-- [Enumeration: OnlineDataQueryDialogTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/OnlineDataQueryDialogTabs.md): Defined in: src/enums/tab.ts:79
-- [Enumeration: PasteOffsetUnit](https://cartavis.org/carta-frontend/next/api/enums/enumerations/PasteOffsetUnit.md): Defined in: src/enums/preference.ts:152
+- [Enumeration: OnlineDataQueryDialogTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/OnlineDataQueryDialogTabs.md): Defined in: src/enums/tab.ts:80
+- [Enumeration: PasteOffsetUnit](https://cartavis.org/carta-frontend/next/api/enums/enumerations/PasteOffsetUnit.md): Defined in: src/enums/preference.ts:154
 - [Enumeration: PlayMode](https://cartavis.org/carta-frontend/next/api/enums/enumerations/PlayMode.md): Defined in: src/enums/animation.ts:9
 - [Enumeration: PlotType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/PlotType.md): Defined in: src/enums/plot.ts:52
 - [Enumeration: Polarizations](https://cartavis.org/carta-frontend/next/api/enums/enumerations/Polarizations.md): Defined in: src/enums/polarization.ts:1
@@ -195,7 +195,7 @@
 - [Enumeration: PVAxis](https://cartavis.org/carta-frontend/next/api/enums/enumerations/PVAxis.md): Defined in: src/enums/pv.ts:1
 - [Enumeration: RadiusUnits](https://cartavis.org/carta-frontend/next/api/enums/enumerations/RadiusUnits.md): Defined in: src/enums/unit.ts:16
 - [Enumeration: RedshiftType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/RedshiftType.md): Defined in: src/enums/lineQuery.ts:36
-- [Enumeration: RegionDialogTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/RegionDialogTabs.md): Defined in: src/enums/tab.ts:90
+- [Enumeration: RegionDialogTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/RegionDialogTabs.md): Defined in: src/enums/tab.ts:91
 - [Enumeration: RegionId](https://cartavis.org/carta-frontend/next/api/enums/enumerations/RegionId.md): Defined in: src/enums/region.ts:17
 - [Enumeration: RegionMode](https://cartavis.org/carta-frontend/next/api/enums/enumerations/RegionMode.md): Defined in: src/enums/region.ts:1
 - [Enumeration: RegionOpacity](https://cartavis.org/carta-frontend/next/api/enums/enumerations/RegionOpacity.md): Defined in: src/enums/region.ts:6
@@ -230,7 +230,7 @@
 - [Enumeration: TimeScale](https://cartavis.org/carta-frontend/next/api/enums/enumerations/TimeScale.md): Defined in: src/enums/time.ts:15
 - [Enumeration: TimeZoneMode](https://cartavis.org/carta-frontend/next/api/enums/enumerations/TimeZoneMode.md): Defined in: src/enums/time.ts:9
 - [Enumeration: ValueClip](https://cartavis.org/carta-frontend/next/api/enums/enumerations/ValueClip.md): Defined in: src/enums/catalog.ts:129
-- [Enumeration: VectorOverlayDialogTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/VectorOverlayDialogTabs.md): Defined in: src/enums/tab.ts:74
+- [Enumeration: VectorOverlayDialogTabs](https://cartavis.org/carta-frontend/next/api/enums/enumerations/VectorOverlayDialogTabs.md): Defined in: src/enums/tab.ts:75
 - [Enumeration: VectorOverlaySource](https://cartavis.org/carta-frontend/next/api/enums/enumerations/VectorOverlaySource.md): Defined in: src/enums/vector.ts:1
 - [Enumeration: VelocityConvention](https://cartavis.org/carta-frontend/next/api/enums/enumerations/VelocityConvention.md): Defined in: src/enums/spectral.ts:23
 - [Enumeration: VizierMirror](https://cartavis.org/carta-frontend/next/api/enums/enumerations/VizierMirror.md): Defined in: src/enums/catalog.ts:18
@@ -437,7 +437,7 @@
 - [Class: OverlayTitleSettings](https://cartavis.org/carta-frontend/next/api/stores/classes/OverlayTitleSettings.md): Defined in: src/stores/OverlayStore/OverlayStore.ts:399
 - [Class: Padding](https://cartavis.org/carta-frontend/next/api/stores/classes/Padding.md): Defined in: src/stores/OverlayStore/OverlayStore.ts:256
 - [Class: PointAnnotationStore](https://cartavis.org/carta-frontend/next/api/stores/classes/PointAnnotationStore.md): Defined in: src/stores/Frame/AnnotationStore.ts:17
-- [Class: PreferenceStore](https://cartavis.org/carta-frontend/next/api/stores/classes/PreferenceStore.md): Defined in: src/stores/PreferenceStore/PreferenceStore.ts:178 The store manages the preference setting
+- [Class: PreferenceStore](https://cartavis.org/carta-frontend/next/api/stores/classes/PreferenceStore.md): Defined in: src/stores/PreferenceStore/PreferenceStore.ts:200 The store manages the preference setting
 - [Class: ProfileFittingIndividualStore](https://cartavis.org/carta-frontend/next/api/stores/classes/ProfileFittingIndividualStore.md): Defined in: src/stores/ProfileFittingStore/ProfileFittingStore.ts:652
 - [Class: ProfileFittingStore](https://cartavis.org/carta-frontend/next/api/stores/classes/ProfileFittingStore.md): Defined in: src/stores/ProfileFittingStore/ProfileFittingStore.ts:10
 - [Class: ProfileSmoothingStore](https://cartavis.org/carta-frontend/next/api/stores/classes/ProfileSmoothingStore.md): Defined in: src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:37 A store whose state can be saved as a config and applied again. TInput is the type that ConfigurableStore.applyConfig accepts. It is the config itself when the config is validated before it reaches the store. It is Persisted when the store validates the config.
@@ -454,7 +454,7 @@
 - [Class: SpatialProfileStore](https://cartavis.org/carta-frontend/next/api/stores/classes/SpatialProfileStore.md): Defined in: src/stores/SpatialProfileStore/SpatialProfileStore.ts:8
 - [Class: SpatialProfileWidgetStore](https://cartavis.org/carta-frontend/next/api/stores/classes/SpatialProfileWidgetStore.md): Defined in: src/stores/Widgets/SpatialProfileWidgetStore/SpatialProfileWidgetStore.ts:53 A store whose state can be saved as a config and applied again. TInput is the type that ConfigurableStore.applyConfig accepts. It is the config itself when the config is validated before it reaches the store. It is Persisted when the store validates the config.
 - [Class: SpectralLineQueryWidgetStore](https://cartavis.org/carta-frontend/next/api/stores/classes/SpectralLineQueryWidgetStore.md): Defined in: src/stores/Widgets/SpectralLineQueryWidgetStore/SpectralLineQueryWidgetStore.ts:117 A widget store that keeps more settings in the layout copy of a workspace than in a regular layout. toWorkspaceLayoutConfig returns the settings of a regular layout and the extra settings. applyWorkspaceLayoutConfig applies them.
-- [Class: SpectralProfileSelectionStore](https://cartavis.org/carta-frontend/next/api/stores/classes/SpectralProfileSelectionStore.md): Defined in: src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:81
+- [Class: SpectralProfileSelectionStore](https://cartavis.org/carta-frontend/next/api/stores/classes/SpectralProfileSelectionStore.md): Defined in: src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:71
 - [Class: SpectralProfileStore](https://cartavis.org/carta-frontend/next/api/stores/classes/SpectralProfileStore.md): Defined in: src/stores/SpectralProfileStore/SpectralProfileStore.ts:7
 - [Class: SpectralProfileWidgetStore](https://cartavis.org/carta-frontend/next/api/stores/classes/SpectralProfileWidgetStore.md): Defined in: src/stores/Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts:128 A store whose state can be saved as a config and applied again. TInput is the type that ConfigurableStore.applyConfig accepts. It is the config itself when the config is validated before it reaches the store. It is Persisted when the store validates the config.
 - [Class: StatsWidgetStore](https://cartavis.org/carta-frontend/next/api/stores/classes/StatsWidgetStore.md): Defined in: src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts:15 A widget store that keeps more settings in the layout copy of a workspace than in a regular layout. toWorkspaceLayoutConfig returns the settings of a regular layout and the extra settings. applyWorkspaceLayoutConfig applies them.

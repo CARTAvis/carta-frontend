@@ -2,7 +2,7 @@
 
 # Interface: LelFileName
 
-Defined in: [src/models/Workspace.ts:569](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L569)
+Defined in: [src/models/Workspace.ts:569](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L569)
 
 An image that an image arithmetic (LEL) expression reads.
 
@@ -14,7 +14,7 @@ An image that an image arithmetic (LEL) expression reads.
 canBeRegion: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:577](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L577)
+Defined in: [src/models/Workspace.ts:577](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L577)
 
 Whether the name may be the name of a region instead. casacore reads a single name inside
 brackets, as in `cube.fits[centre]`, as an image when the file exists, and otherwise as a
@@ -28,6 +28,6 @@ region that the image keeps.
 name: string;
 ```
 
-Defined in: [src/models/Workspace.ts:571](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L571)
+Defined in: [src/models/Workspace.ts:571](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L571)
 
 The file name, relative to the folder of the expression.

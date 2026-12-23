@@ -2,7 +2,7 @@
 
 # Interface: SpectralInfo
 
-Defined in: [src/models/Spectral/SpectralInfo.ts:1](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Spectral/SpectralInfo.ts#L1)
+Defined in: [src/models/Spectral/SpectralInfo.ts:1](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Spectral/SpectralInfo.ts#L1)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Spectral/SpectralInfo.ts:1](https://github.com/CARTAvis/
 channel: number;
 ```
 
-Defined in: [src/models/Spectral/SpectralInfo.ts:2](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Spectral/SpectralInfo.ts#L2)
+Defined in: [src/models/Spectral/SpectralInfo.ts:2](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Spectral/SpectralInfo.ts#L2)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Spectral/SpectralInfo.ts:2](https://github.com/CARTAvis/
 freqString?: string;
 ```
 
-Defined in: [src/models/Spectral/SpectralInfo.ts:4](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Spectral/SpectralInfo.ts#L4)
+Defined in: [src/models/Spectral/SpectralInfo.ts:4](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Spectral/SpectralInfo.ts#L4)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/Spectral/SpectralInfo.ts:4](https://github.com/CARTAvis/
 spectralString: string;
 ```
 
-Defined in: [src/models/Spectral/SpectralInfo.ts:3](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Spectral/SpectralInfo.ts#L3)
+Defined in: [src/models/Spectral/SpectralInfo.ts:3](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Spectral/SpectralInfo.ts#L3)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/models/Spectral/SpectralInfo.ts:3](https://github.com/CARTAvis/
 velocityString?: string;
 ```
 
-Defined in: [src/models/Spectral/SpectralInfo.ts:5](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Spectral/SpectralInfo.ts#L5)
+Defined in: [src/models/Spectral/SpectralInfo.ts:5](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Spectral/SpectralInfo.ts#L5)

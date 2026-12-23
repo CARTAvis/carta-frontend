@@ -2,7 +2,7 @@
 
 # Enumeration: ImageViewSettingsPanelTabs
 
-Defined in: [src/enums/tab.ts:43](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L43)
+Defined in: [src/enums/tab.ts:43](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L43)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/tab.ts:43](https://github.com/CARTAvis/carta-frontend/blo
 AXES: "Axes";
 ```
 
-Defined in: [src/enums/tab.ts:50](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L50)
+Defined in: [src/enums/tab.ts:50](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L50)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/tab.ts:50](https://github.com/CARTAvis/carta-frontend/blo
 BEAM: "Beam";
 ```
 
-Defined in: [src/enums/tab.ts:53](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L53)
+Defined in: [src/enums/tab.ts:53](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L53)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/tab.ts:53](https://github.com/CARTAvis/carta-frontend/blo
 BORDER: "Border";
 ```
 
-Defined in: [src/enums/tab.ts:49](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L49)
+Defined in: [src/enums/tab.ts:49](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L49)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/tab.ts:49](https://github.com/CARTAvis/carta-frontend/blo
 COLORBAR: "Colorbar";
 ```
 
-Defined in: [src/enums/tab.ts:54](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L54)
+Defined in: [src/enums/tab.ts:54](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L54)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/tab.ts:54](https://github.com/CARTAvis/carta-frontend/blo
 CONVERSION: "Conversion";
 ```
 
-Defined in: [src/enums/tab.ts:55](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L55)
+Defined in: [src/enums/tab.ts:55](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L55)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/tab.ts:55](https://github.com/CARTAvis/carta-frontend/blo
 GLOBAL: "Global";
 ```
 
-Defined in: [src/enums/tab.ts:45](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L45)
+Defined in: [src/enums/tab.ts:45](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L45)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/tab.ts:45](https://github.com/CARTAvis/carta-frontend/blo
 GRIDS: "Grids";
 ```
 
-Defined in: [src/enums/tab.ts:48](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L48)
+Defined in: [src/enums/tab.ts:48](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L48)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/tab.ts:48](https://github.com/CARTAvis/carta-frontend/blo
 LABELS: "Labels";
 ```
 
-Defined in: [src/enums/tab.ts:52](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L52)
+Defined in: [src/enums/tab.ts:52](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L52)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/enums/tab.ts:52](https://github.com/CARTAvis/carta-frontend/blo
 NUMBERS: "Numbers";
 ```
 
-Defined in: [src/enums/tab.ts:51](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L51)
+Defined in: [src/enums/tab.ts:51](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L51)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/enums/tab.ts:51](https://github.com/CARTAvis/carta-frontend/blo
 PAN_AND_ZOOM: "Pan and Zoom";
 ```
 
-Defined in: [src/enums/tab.ts:44](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L44)
+Defined in: [src/enums/tab.ts:44](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L44)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/enums/tab.ts:44](https://github.com/CARTAvis/carta-frontend/blo
 TICKS: "Ticks";
 ```
 
-Defined in: [src/enums/tab.ts:47](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L47)
+Defined in: [src/enums/tab.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L47)
 
 ***
 
@@ -122,4 +122,4 @@ Defined in: [src/enums/tab.ts:47](https://github.com/CARTAvis/carta-frontend/blo
 TITLE: "Title";
 ```
 
-Defined in: [src/enums/tab.ts:46](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/enums/tab.ts#L46)
+Defined in: [src/enums/tab.ts:46](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/tab.ts#L46)

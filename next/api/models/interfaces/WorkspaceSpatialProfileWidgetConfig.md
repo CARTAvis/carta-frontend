@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSpatialProfileWidgetConfig
 
-Defined in: [src/models/Workspace.ts:795](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L795)
+Defined in: [src/models/Workspace.ts:795](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L795)
 
 The image and region that a widget shows, by their IDs in the workspace. When the image is left out, the widget shows the active image.
 
@@ -19,7 +19,7 @@ The image and region that a widget shows, by their IDs in the workspace. When th
 imageId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:777](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L777)
+Defined in: [src/models/Workspace.ts:777](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L777)
 
 The Workspace ID of the image that the widget shows. Left out when the widget shows the active image, or an image that the workspace does not save.
 
@@ -35,7 +35,7 @@ The Workspace ID of the image that the widget shows. Left out when the widget sh
 maxX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L785)
+Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L785)
 
 #### Inherited from
 
@@ -49,7 +49,7 @@ Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-fron
 maxY?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L787)
+Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L787)
 
 #### Inherited from
 
@@ -63,7 +63,7 @@ Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-fron
 minX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L784)
+Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L784)
 
 #### Inherited from
 
@@ -77,7 +77,7 @@ Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-fron
 minY?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L786)
+Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L786)
 
 #### Inherited from
 
@@ -91,7 +91,7 @@ Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-fron
 regions?: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:779](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L779)
+Defined in: [src/models/Workspace.ts:779](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L779)
 
 The region that the widget shows, by the ID that the region was saved with.
 
@@ -119,6 +119,6 @@ regionId: number;
 stokes?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:797](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/models/Workspace.ts#L797)
+Defined in: [src/models/Workspace.ts:797](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L797)
 
 The Stokes of the profile, such as `"Q"`. Left out when the profile uses the current Stokes of the image.

@@ -2,7 +2,7 @@
 
 # Interface: RegionClipboardItem
 
-Defined in: [src/utilities/region/region.ts:58](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L58)
+Defined in: [src/utilities/region/region.ts:58](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L58)
 
 Serialisable geometry and style data for one copied region.
 
@@ -14,7 +14,7 @@ Serialisable geometry and style data for one copied region.
 annotationStyles?: any;
 ```
 
-Defined in: [src/utilities/region/region.ts:66](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L66)
+Defined in: [src/utilities/region/region.ts:66](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L66)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/utilities/region/region.ts:66](https://github.com/CARTAvis/cart
 color: string;
 ```
 
-Defined in: [src/utilities/region/region.ts:63](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L63)
+Defined in: [src/utilities/region/region.ts:63](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L63)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/utilities/region/region.ts:63](https://github.com/CARTAvis/cart
 controlPoints: Point2D[];
 ```
 
-Defined in: [src/utilities/region/region.ts:60](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L60)
+Defined in: [src/utilities/region/region.ts:60](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L60)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/utilities/region/region.ts:60](https://github.com/CARTAvis/cart
 dashLength: number;
 ```
 
-Defined in: [src/utilities/region/region.ts:65](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L65)
+Defined in: [src/utilities/region/region.ts:65](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L65)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/utilities/region/region.ts:65](https://github.com/CARTAvis/cart
 lineWidth: number;
 ```
 
-Defined in: [src/utilities/region/region.ts:64](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L64)
+Defined in: [src/utilities/region/region.ts:64](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L64)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/utilities/region/region.ts:64](https://github.com/CARTAvis/cart
 name: string;
 ```
 
-Defined in: [src/utilities/region/region.ts:62](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L62)
+Defined in: [src/utilities/region/region.ts:62](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L62)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/utilities/region/region.ts:62](https://github.com/CARTAvis/cart
 regionType: RegionType;
 ```
 
-Defined in: [src/utilities/region/region.ts:59](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L59)
+Defined in: [src/utilities/region/region.ts:59](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L59)
 
 ***
 
@@ -84,4 +84,4 @@ Defined in: [src/utilities/region/region.ts:59](https://github.com/CARTAvis/cart
 rotation: number;
 ```
 
-Defined in: [src/utilities/region/region.ts:61](https://github.com/CARTAvis/carta-frontend/blob/23c4f482d264947b9232a0301e9fdc3a0abb2ce7/src/utilities/region/region.ts#L61)
+Defined in: [src/utilities/region/region.ts:61](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/region/region.ts#L61)
