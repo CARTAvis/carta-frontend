@@ -2,13 +2,13 @@ import {type Mock} from "@rstest/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 
-import {RegionId} from "enums";
+import {Polarizations, RegionId} from "enums";
 import {type FrameStore} from "stores/Frame";
 
 // Load the stores in dependency order before importing one of them directly
 import "stores";
 
-import {isLineInOnePixel, isLineOnImage, isRegionShape, isSameRegionShape, momentProblemOf, pvProblemOf, regionShapeOf} from "./ImageGenerationRequests";
+import {isLineInOnePixel, isLineOnImage, isRegionShape, isSameRegionShape, momentProblemOf, planeProblemOf, pvProblemOf, regionShapeOf} from "./ImageGenerationRequests";
 
 const NONLINEAR_SPECTRAL_AXIS_MESSAGE = "Not available for nonlinear spectral axes";
 
@@ -359,5 +359,38 @@ describe("the shape of the region of a generated image", () => {
         ["nothing", undefined, false]
     ])("is read from a workspace only when it is %s", (_name, value, isValid) => {
         expect(isRegionShape(value)).toBe(isValid);
+    });
+});
+
+describe("the plane of a request", () => {
+    const sourceOf = (numChannels: number, stokes: number) => ({numChannels, frameInfo: {fileInfoExtended: {stokes}}}) as unknown as FrameStore;
+
+    test.each([
+        ["moment", 10, 1, undefined],
+        ["pv", 10, 1, undefined],
+        ["fitting", 1, 1, undefined],
+        ["moment", 10, 4, "polarization"],
+        ["pv", 10, 4, "polarization"],
+        ["fitting", 10, 1, "channel"],
+        ["fitting", 1, 4, "polarization"],
+        ["fitting", 10, 4, "channel and polarization"]
+    ] as const)("has a problem for a %s request of an image with %i channels and %i Stokes only when it matters", (type, numChannels, stokes, planeText) => {
+        const source = sourceOf(numChannels, stokes);
+
+        expect(planeProblemOf(source, type, {channel: numChannels - 1, stokes: stokes - 1})).toBeUndefined();
+        expect(planeProblemOf(source, type, null)).toBe(planeText && `the workspace does not say which ${planeText} it was made from`);
+    });
+
+    test.each([
+        ["moment", {channel: 0, stokes: 4}, "polarization"],
+        ["moment", {channel: 0, stokes: -1}, "polarization"],
+        ["pv", {channel: 0, stokes: Polarizations.Ptotal}, "polarization"],
+        ["pv", {channel: 0, stokes: Polarizations.Plinear}, undefined],
+        ["pv", {channel: 10, stokes: 0}, undefined],
+        ["fitting", {channel: 10, stokes: 0}, "channel"]
+    ] as const)("has a problem for a %s request when the image does not have the plane %o", (type, savedPlane, planeText) => {
+        const source = Object.assign(sourceOf(10, 4), {polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.Plinear]});
+
+        expect(planeProblemOf(source, type, savedPlane)).toBe(planeText && `the image does not have the ${planeText} it was made from`);
     });
 });

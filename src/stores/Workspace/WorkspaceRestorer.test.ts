@@ -77,7 +77,7 @@ let frameOverrides: Record<string, unknown> = {};
 /** What the restorer needs of an image it has opened. */
 function createFrame(fileId: number) {
     const frame = {
-        frameInfo: {fileId, fileInfoExtended: {width: 100, height: 100}},
+        frameInfo: {fileId, fileInfoExtended: {width: 100, height: 100, stokes: frameOverrides.stokes}},
         center: {x: 0, y: 0},
         isAxisZoomable: false,
         zoomLevel: 1,
@@ -2922,8 +2922,9 @@ describe("WorkspaceRestorer", () => {
         });
 
         describe("the plane that a request recorded", () => {
-            test("is passed on to a moment request and an image fitting, so that the images made again record the saved plane", async () => {
+            test("is passed on to a moment request and an image fitting", async () => {
                 const {requestMoment, requestFitting} = createGeneratingSession();
+                frameOverrides = {...frameOverrides, stokes: 4};
                 const plane = {channel: 2, stokes: 1};
                 const fitting = {
                     type: "fitting" as const,
@@ -2951,16 +2952,31 @@ describe("WorkspaceRestorer", () => {
             });
 
             test.each([
+                ["no plane", undefined, "the workspace does not say which polarization it was made from"],
+                ["a plane", {channel: 2, stokes: 1}, undefined]
+            ])("decides whether moment images of a cube with several Stokes are made again, when the workspace has %s", async (_name, plane, reason) => {
+                const {requestMoment} = createGeneratingSession();
+                frameOverrides = {...frameOverrides, stokes: 4};
+                const request = {...momentRequest, regionId: RegionId.IMAGE, ...(plane ? {plane} : {})};
+
+                const problems = await restore(createWorkspace({generatedImages: [{request, images: [{id: 2, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]}]}));
+
+                expect(requestMoment).toHaveBeenCalledTimes(reason ? 0 : 1);
+                expect(problems).toEqual(reason ? [expect.stringContaining(reason)] : []);
+            });
+
+            test.each([
                 [
                     {channel: 2, stokes: 1},
                     {channel: 2, stokes: 1}
                 ],
                 [
-                    {channel: 0, stokes: -1},
-                    {channel: 0, stokes: -1}
+                    {channel: 0, stokes: 14},
+                    {channel: 0, stokes: 14}
                 ],
                 [undefined, null],
                 [{channel: -1, stokes: 0}, null],
+                [{channel: 0, stokes: -1}, null],
                 [{channel: 1.5, stokes: 0}, null],
                 [{channel: "1", stokes: 0}, null],
                 [{channel: 1}, null]
