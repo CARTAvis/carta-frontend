@@ -2,7 +2,7 @@
 
 # Class: LayoutStore
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L12)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L12)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:12](https://github.com/CARTAv
 currentLayoutName: string;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L31)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L31)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:31](https://github.com/CARTAv
 hasServerSupport: boolean = false;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L33)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L33)
 
 ***
 
@@ -34,7 +34,7 @@ layoutDialogMode:
   | undefined = LayoutDialogMode.Layout;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L34)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L34)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:34](https://github.com/CARTAv
 layoutModel: any = null;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L25)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L25)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:25](https://github.com/CARTAv
 layoutRef: RefObject<any>;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L37)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L37)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:37](https://github.com/CARTAv
 readonly static TOASTER_TIMEOUT: 1500 = 1500;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L22)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L22)
 
 ## Accessors
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:22](https://github.com/CARTAv
 get allLayoutNames(): string[];
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L75)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L75)
 
 ##### Returns
 
@@ -92,7 +92,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:75](https://github.com/CARTAv
 get hasPopoutWidget(): boolean;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L92)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L92)
 
 ##### Returns
 
@@ -108,7 +108,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:92](https://github.com/CARTAv
 get numSavedLayouts(): number;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L88)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L88)
 
 ##### Returns
 
@@ -124,7 +124,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:88](https://github.com/CARTAv
 get orderedLayoutNames(): string[];
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L83)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L83)
 
 ##### Returns
 
@@ -140,7 +140,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:83](https://github.com/CARTAv
 get userLayoutNames(): string[];
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L79)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L79)
 
 ##### Returns
 
@@ -156,7 +156,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:79](https://github.com/CARTAv
 get static Instance(): LayoutStore;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L15)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L15)
 
 ##### Returns
 
@@ -170,7 +170,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:15](https://github.com/CARTAv
 applyLayout(layoutName): boolean;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L114)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L114)
 
 #### Parameters
 
@@ -195,7 +195,7 @@ applyLayoutConfig(
 ): boolean;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:135](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L135)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:135](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L135)
 
 Put a layout config in place, replacing every widget the session is showing.
 
@@ -254,7 +254,7 @@ currentLayoutConfig(persistence?):
   | undefined;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:213](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L213)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:213](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L213)
 
 The layout the session is showing.
 
@@ -283,7 +283,7 @@ the kind of layout to write. A workspace writes its own copy of the layout.
 deleteLayout(layoutName): Generator<void | Promise<any>, void, unknown>;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:350](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L350)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:350](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L350)
 
 #### Parameters
 
@@ -306,7 +306,7 @@ fetchLayouts(): Generator<Promise<
 | undefined>, void, unknown>;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L52)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L52)
 
 #### Returns
 
@@ -323,7 +323,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:52](https://github.com/CARTAv
 isComponentHidden(component): boolean;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:185](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L185)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:185](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L185)
 
 Returns whether the layout shows no widget of the kind `component`, for example when the widget
 is closed, behind another tab, in a closed border, or hidden by another maximized tab set.
@@ -348,7 +348,7 @@ selected tab of each tab set as shown when it draws it, so call this after the l
 layoutExists(layoutName): boolean;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L44)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L44)
 
 #### Parameters
 
@@ -368,7 +368,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:44](https://github.com/CARTAv
 renameLayout(oldName, newName): Generator<void | Promise<any>, void, unknown>;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:288](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L288)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:288](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L288)
 
 #### Parameters
 
@@ -392,7 +392,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:288](https://github.com/CARTA
 saveLayout(): Generator<Promise<boolean>, void, unknown>;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L221)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L221)
 
 #### Returns
 
@@ -406,7 +406,7 @@ Defined in: [src/stores/LayoutStore/LayoutStore.ts:221](https://github.com/CARTA
 setLayoutToBeSaved(layoutName): void;
 ```
 
-Defined in: [src/stores/LayoutStore/LayoutStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/LayoutStore/LayoutStore.ts#L48)
+Defined in: [src/stores/LayoutStore/LayoutStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/LayoutStore/LayoutStore.ts#L48)
 
 #### Parameters
 

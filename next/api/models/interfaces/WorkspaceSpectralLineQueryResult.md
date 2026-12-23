@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSpectralLineQueryResult
 
-Defined in: [src/models/Workspace.ts:890](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L890)
+Defined in: [src/models/Workspace.ts:890](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L890)
 
 The result table of a spectral line query. The lines themselves are not saved.
 
@@ -18,7 +18,7 @@ columns: Record<string, {
 }>;
 ```
 
-Defined in: [src/models/Workspace.ts:898](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L898)
+Defined in: [src/models/Workspace.ts:898](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L898)
 
 Whether each column is shown, its filter text and its width, by the column name.
 
@@ -30,7 +30,7 @@ Whether each column is shown, its filter text and its width, by the column name.
 filtered: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:900](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L900)
+Defined in: [src/models/Workspace.ts:900](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L900)
 
 Whether the filters were applied. A filter text can be typed without being applied.
 
@@ -42,7 +42,7 @@ Whether the filters were applied. A filter text can be typed without being appli
 frequencyRange: [number, number];
 ```
 
-Defined in: [src/models/Workspace.ts:892](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L892)
+Defined in: [src/models/Workspace.ts:892](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L892)
 
 The frequency range of the query, in MHz.
 
@@ -54,7 +54,7 @@ The frequency range of the query, in MHz.
 intensityLimit?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:894](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L894)
+Defined in: [src/models/Workspace.ts:894](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L894)
 
 The lowest intensity of the query. Left out when the query had no intensity limit.
 
@@ -66,7 +66,7 @@ The lowest intensity of the query. Left out when the query had no intensity limi
 rowCount: number;
 ```
 
-Defined in: [src/models/Workspace.ts:896](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L896)
+Defined in: [src/models/Workspace.ts:896](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L896)
 
 The number of lines that the query returned.
 
@@ -78,7 +78,7 @@ The number of lines that the query returned.
 selectedRowRanges: [number, number][];
 ```
 
-Defined in: [src/models/Workspace.ts:903](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L903)
+Defined in: [src/models/Workspace.ts:903](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L903)
 
 The selected lines, by their row in the result of the query.
 
@@ -90,7 +90,7 @@ The selected lines, by their row in the result of the query.
 sort?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:901](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L901)
+Defined in: [src/models/Workspace.ts:901](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L901)
 
 #### columnName
 

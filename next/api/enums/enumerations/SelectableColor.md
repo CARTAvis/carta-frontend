@@ -2,7 +2,7 @@
 
 # Enumeration: SelectableColor
 
-Defined in: [src/enums/color.ts:1](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L1)
+Defined in: [src/enums/color.ts:1](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/color.ts:1](https://github.com/CARTAvis/carta-frontend/bl
 Blue: "blue";
 ```
 
-Defined in: [src/enums/color.ts:2](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L2)
+Defined in: [src/enums/color.ts:2](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L2)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/color.ts:2](https://github.com/CARTAvis/carta-frontend/bl
 Cerulean: "cerulean";
 ```
 
-Defined in: [src/enums/color.ts:14](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L14)
+Defined in: [src/enums/color.ts:14](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L14)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/color.ts:14](https://github.com/CARTAvis/carta-frontend/b
 DarkGray: "dark_gray";
 ```
 
-Defined in: [src/enums/color.ts:18](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L18)
+Defined in: [src/enums/color.ts:18](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L18)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/color.ts:18](https://github.com/CARTAvis/carta-frontend/b
 Forest: "forest";
 ```
 
-Defined in: [src/enums/color.ts:12](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L12)
+Defined in: [src/enums/color.ts:12](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L12)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/color.ts:12](https://github.com/CARTAvis/carta-frontend/b
 Gold: "gold";
 ```
 
-Defined in: [src/enums/color.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L13)
+Defined in: [src/enums/color.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L13)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/color.ts:13](https://github.com/CARTAvis/carta-frontend/b
 Gray: "gray";
 ```
 
-Defined in: [src/enums/color.ts:9](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L9)
+Defined in: [src/enums/color.ts:9](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L9)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/color.ts:9](https://github.com/CARTAvis/carta-frontend/bl
 Green: "green";
 ```
 
-Defined in: [src/enums/color.ts:4](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L4)
+Defined in: [src/enums/color.ts:4](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L4)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/color.ts:4](https://github.com/CARTAvis/carta-frontend/bl
 Indigo: "indigo";
 ```
 
-Defined in: [src/enums/color.ts:8](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L8)
+Defined in: [src/enums/color.ts:8](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L8)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/enums/color.ts:8](https://github.com/CARTAvis/carta-frontend/bl
 LightGray: "light_gray";
 ```
 
-Defined in: [src/enums/color.ts:17](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L17)
+Defined in: [src/enums/color.ts:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L17)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/enums/color.ts:17](https://github.com/CARTAvis/carta-frontend/b
 Lime: "lime";
 ```
 
-Defined in: [src/enums/color.ts:10](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L10)
+Defined in: [src/enums/color.ts:10](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L10)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/enums/color.ts:10](https://github.com/CARTAvis/carta-frontend/b
 Orange: "orange";
 ```
 
-Defined in: [src/enums/color.ts:3](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L3)
+Defined in: [src/enums/color.ts:3](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L3)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/enums/color.ts:3](https://github.com/CARTAvis/carta-frontend/bl
 Red: "red";
 ```
 
-Defined in: [src/enums/color.ts:5](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L5)
+Defined in: [src/enums/color.ts:5](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L5)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/enums/color.ts:5](https://github.com/CARTAvis/carta-frontend/bl
 Rose: "rose";
 ```
 
-Defined in: [src/enums/color.ts:15](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L15)
+Defined in: [src/enums/color.ts:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L15)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/enums/color.ts:15](https://github.com/CARTAvis/carta-frontend/b
 Sepia: "sepia";
 ```
 
-Defined in: [src/enums/color.ts:7](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L7)
+Defined in: [src/enums/color.ts:7](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L7)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/enums/color.ts:7](https://github.com/CARTAvis/carta-frontend/bl
 Turquoise: "turquoise";
 ```
 
-Defined in: [src/enums/color.ts:11](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L11)
+Defined in: [src/enums/color.ts:11](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L11)
 
 ***
 
@@ -162,7 +162,7 @@ Defined in: [src/enums/color.ts:11](https://github.com/CARTAvis/carta-frontend/b
 Vermilion: "vermilion";
 ```
 
-Defined in: [src/enums/color.ts:16](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L16)
+Defined in: [src/enums/color.ts:16](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L16)
 
 ***
 
@@ -172,4 +172,4 @@ Defined in: [src/enums/color.ts:16](https://github.com/CARTAvis/carta-frontend/b
 Violet: "violet";
 ```
 
-Defined in: [src/enums/color.ts:6](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L6)
+Defined in: [src/enums/color.ts:6](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L6)

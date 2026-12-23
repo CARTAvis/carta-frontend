@@ -31,7 +31,7 @@
 const LayoutMappingComponent: any;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:341](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L341)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:341](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L341)
 
 ***
 
@@ -41,7 +41,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:341](
 const OnlineDataQueryDialogComponent: any;
 ```
 
-Defined in: [src/components/Dialogs/OnlineDataQueryDialog/OnlineDataQueryDialogComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Dialogs/OnlineDataQueryDialog/OnlineDataQueryDialogComponent.tsx#L19)
+Defined in: [src/components/Dialogs/OnlineDataQueryDialog/OnlineDataQueryDialogComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/OnlineDataQueryDialog/OnlineDataQueryDialogComponent.tsx#L19)
 
 ***
 
@@ -51,7 +51,7 @@ Defined in: [src/components/Dialogs/OnlineDataQueryDialog/OnlineDataQueryDialogC
 const ShareWorkspaceDialogComponent: any;
 ```
 
-Defined in: [src/components/Dialogs/ShareWorkspaceDialog/ShareWorkspaceDialogComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Dialogs/ShareWorkspaceDialog/ShareWorkspaceDialogComponent.tsx#L13)
+Defined in: [src/components/Dialogs/ShareWorkspaceDialog/ShareWorkspaceDialogComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/ShareWorkspaceDialog/ShareWorkspaceDialogComponent.tsx#L13)
 
 ***
 
@@ -61,7 +61,7 @@ Defined in: [src/components/Dialogs/ShareWorkspaceDialog/ShareWorkspaceDialogCom
 const WorkspaceDialogComponent: any;
 ```
 
-Defined in: [src/components/Dialogs/WorkspaceDialog/WorkspaceDialogComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Dialogs/WorkspaceDialog/WorkspaceDialogComponent.tsx#L38)
+Defined in: [src/components/Dialogs/WorkspaceDialog/WorkspaceDialogComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/WorkspaceDialog/WorkspaceDialogComponent.tsx#L38)
 
 ***
 
@@ -71,7 +71,7 @@ Defined in: [src/components/Dialogs/WorkspaceDialog/WorkspaceDialogComponent.tsx
 const WorkspaceRestoreDialogComponent: any;
 ```
 
-Defined in: [src/components/Dialogs/WorkspaceRestoreDialog/WorkspaceRestoreDialogComponent.tsx:49](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Dialogs/WorkspaceRestoreDialog/WorkspaceRestoreDialogComponent.tsx#L49)
+Defined in: [src/components/Dialogs/WorkspaceRestoreDialog/WorkspaceRestoreDialogComponent.tsx:49](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/WorkspaceRestoreDialog/WorkspaceRestoreDialogComponent.tsx#L49)
 
 Shows the progress of a workspace restore: the stage, the item of the stage, and what the restore
 waits for. When a stage has items that failed, it shows them instead, with a choice for each, until
@@ -89,7 +89,7 @@ cover the file browser.
 const WorkspaceRestoreReportDialogComponent: any;
 ```
 
-Defined in: [src/components/Dialogs/WorkspaceRestoreReportDialog/WorkspaceRestoreReportDialogComponent.tsx:90](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Dialogs/WorkspaceRestoreReportDialog/WorkspaceRestoreReportDialogComponent.tsx#L90)
+Defined in: [src/components/Dialogs/WorkspaceRestoreReportDialog/WorkspaceRestoreReportDialogComponent.tsx:90](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Dialogs/WorkspaceRestoreReportDialog/WorkspaceRestoreReportDialogComponent.tsx#L90)
 
 Lists what the last workspace restore could not bring back as saved, in three groups:
 

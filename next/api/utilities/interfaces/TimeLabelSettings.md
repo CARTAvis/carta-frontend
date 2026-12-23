@@ -2,7 +2,7 @@
 
 # Interface: TimeLabelSettings
 
-Defined in: [src/utilities/time/time.ts:21](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L21)
+Defined in: [src/utilities/time/time.ts:21](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L21)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/time/time.ts:21](https://github.com/CARTAvis/carta-fr
 ianaTimeZone?: string | null;
 ```
 
-Defined in: [src/utilities/time/time.ts:24](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L24)
+Defined in: [src/utilities/time/time.ts:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L24)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/utilities/time/time.ts:24](https://github.com/CARTAvis/carta-fr
 isoTimePrecision?: IsoTimePrecision;
 ```
 
-Defined in: [src/utilities/time/time.ts:26](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L26)
+Defined in: [src/utilities/time/time.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L26)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/time/time.ts:26](https://github.com/CARTAvis/carta-fr
 numericTimePrecision?: number | null;
 ```
 
-Defined in: [src/utilities/time/time.ts:27](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L27)
+Defined in: [src/utilities/time/time.ts:27](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L27)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/utilities/time/time.ts:27](https://github.com/CARTAvis/carta-fr
 relativeReferenceMjdUtc?: number | null;
 ```
 
-Defined in: [src/utilities/time/time.ts:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L29)
+Defined in: [src/utilities/time/time.ts:29](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L29)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/utilities/time/time.ts:29](https://github.com/CARTAvis/carta-fr
 relativeTimeReference?: RelativeTimeReference;
 ```
 
-Defined in: [src/utilities/time/time.ts:28](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L28)
+Defined in: [src/utilities/time/time.ts:28](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L28)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/utilities/time/time.ts:28](https://github.com/CARTAvis/carta-fr
 relativeTimeUnit: RelativeTimeUnit;
 ```
 
-Defined in: [src/utilities/time/time.ts:30](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L30)
+Defined in: [src/utilities/time/time.ts:30](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L30)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/utilities/time/time.ts:30](https://github.com/CARTAvis/carta-fr
 timeLabelFormat: TimeLabelFormat;
 ```
 
-Defined in: [src/utilities/time/time.ts:22](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L22)
+Defined in: [src/utilities/time/time.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L22)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/utilities/time/time.ts:22](https://github.com/CARTAvis/carta-fr
 timeScale?: TimeScale;
 ```
 
-Defined in: [src/utilities/time/time.ts:25](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L25)
+Defined in: [src/utilities/time/time.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L25)
 
 ***
 
@@ -92,4 +92,4 @@ Defined in: [src/utilities/time/time.ts:25](https://github.com/CARTAvis/carta-fr
 timeZoneMode: TimeZoneMode;
 ```
 
-Defined in: [src/utilities/time/time.ts:23](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/time/time.ts#L23)
+Defined in: [src/utilities/time/time.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/time/time.ts#L23)

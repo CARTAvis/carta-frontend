@@ -1,0 +1,22 @@
+"use strict";(globalThis.rspackChunkcarta_frontend_docs||=[]).push([["ign"],{Y2(e,r,s){s.N(r);var a=s.r("X1"),d=s.r("l");function t(e){let r={a:"a",code:"code",h1:"h1",h2:"h2",h3:"h3",h4:"h4",h5:"h5",li:"li",p:"p",pre:"pre",span:"span",ul:"ul",...d.R(),...e.components};return(0,a.jsxs)(a.Fragment,{children:[(0,a.jsxs)(r.h1,{id:"class-userdatawriteerror",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#class-userdatawriteerror",children:"#"}),"Class: UserDataWriteError"]}),`
+`,(0,a.jsxs)(r.p,{children:["Defined in: ",(0,a.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L67",rel:"noopener noreferrer",target:"_blank",children:"src/models/Workspace.ts:67"})]}),`
+`,(0,a.jsx)(r.p,{children:"A save or a delete of a workspace, layout or snippet that the storage refused. The message says why, for the user."}),`
+`,(0,a.jsxs)(r.h2,{id:"extends",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#extends",children:"#"}),"Extends"]}),`
+`,(0,a.jsxs)(r.ul,{children:[`
+`,(0,a.jsx)(r.li,{children:(0,a.jsx)(r.code,{children:"Error"})}),`
+`]}),`
+`,(0,a.jsxs)(r.h2,{id:"extended-by",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#extended-by",children:"#"}),"Extended by"]}),`
+`,(0,a.jsxs)(r.ul,{children:[`
+`,(0,a.jsx)(r.li,{children:(0,a.jsx)(r.a,{href:"/next/api/models/classes/WorkspaceWriteError.html",children:(0,a.jsx)(r.code,{children:"WorkspaceWriteError"})})}),`
+`]}),`
+`,(0,a.jsxs)(r.h2,{id:"constructors",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#constructors",children:"#"}),"Constructors"]}),`
+`,(0,a.jsxs)(r.h3,{id:"constructor",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#constructor",children:"#"}),"Constructor"]}),`
+`,(0,a.jsx)(a.Fragment,{children:(0,a.jsx)(r.pre,{className:"shiki css-variables",style:{backgroundColor:"var(--shiki-background)",color:"var(--shiki-foreground)"},tabIndex:"0",lang:"ts",children:(0,a.jsx)(r.code,{children:(0,a.jsxs)(r.span,{className:"line",children:[(0,a.jsx)(r.span,{style:{color:"var(--shiki-token-keyword)"},children:"new"}),(0,a.jsx)(r.span,{style:{color:"var(--shiki-token-function)"},children:" UserDataWriteError"}),(0,a.jsx)(r.span,{style:{color:"var(--shiki-foreground)"},children:"(message): UserDataWriteError;"})]})})})}),`
+`,(0,a.jsxs)(r.p,{children:["Defined in: ",(0,a.jsx)(r.a,{href:"https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L68",rel:"noopener noreferrer",target:"_blank",children:"src/models/Workspace.ts:68"})]}),`
+`,(0,a.jsxs)(r.h4,{id:"parameters",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#parameters",children:"#"}),"Parameters"]}),`
+`,(0,a.jsxs)(r.h5,{id:"message",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#message",children:"#"}),"message"]}),`
+`,(0,a.jsx)(r.p,{children:(0,a.jsx)(r.code,{children:"string"})}),`
+`,(0,a.jsxs)(r.h4,{id:"returns",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#returns",children:"#"}),"Returns"]}),`
+`,(0,a.jsx)(r.p,{children:(0,a.jsx)(r.code,{children:"UserDataWriteError"})}),`
+`,(0,a.jsxs)(r.h4,{id:"overrides",children:[(0,a.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#overrides",children:"#"}),"Overrides"]}),`
+`,(0,a.jsx)(r.p,{children:(0,a.jsx)(r.code,{children:"Error.constructor"})})]})}function n(e={}){let{wrapper:r}={...d.R(),...e.components};return r?(0,a.jsx)(r,{...e,children:(0,a.jsx)(t,{...e})}):t(e)}n.__RSPRESS_PAGE_META={},n.__RSPRESS_PAGE_META["next%2Fapi%2Fmodels%2Fclasses%2FUserDataWriteError.md"]={toc:[{id:"extends",text:"Extends",depth:2},{id:"extended-by",text:"Extended by",depth:2},{id:"constructors",text:"Constructors",depth:2},{id:"constructor",text:"Constructor",depth:3},{id:"parameters",text:"Parameters",depth:4},{id:"returns",text:"Returns",depth:4},{id:"overrides",text:"Overrides",depth:4}],title:"Class: UserDataWriteError",headingTitle:"Class: UserDataWriteError",frontmatter:{}},s.d(r,{},{default:n})}}]);

@@ -2,7 +2,7 @@
 
 # Enumeration: CatalogDisplayMode
 
-Defined in: [src/enums/catalog.ts:112](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L112)
+Defined in: [src/enums/catalog.ts:112](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L112)
 
 Display catalog sources with single or mapped sizes (Canvas) or their angular sizes (World)
 
@@ -14,7 +14,7 @@ Display catalog sources with single or mapped sizes (Canvas) or their angular si
 CANVAS: "Custom";
 ```
 
-Defined in: [src/enums/catalog.ts:113](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L113)
+Defined in: [src/enums/catalog.ts:113](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L113)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/enums/catalog.ts:113](https://github.com/CARTAvis/carta-fronten
 WORLD: "Angular size";
 ```
 
-Defined in: [src/enums/catalog.ts:114](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L114)
+Defined in: [src/enums/catalog.ts:114](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L114)

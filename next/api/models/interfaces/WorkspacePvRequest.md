@@ -2,7 +2,7 @@
 
 # Interface: WorkspacePvRequest
 
-Defined in: [src/models/Workspace.ts:463](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L463)
+Defined in: [src/models/Workspace.ts:463](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L463)
 
 A request for a PV image. The request names its image and cut by their workspace IDs.
 
@@ -14,7 +14,7 @@ A request for a PV image. The request names its image and cut by their workspace
 channelRange?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:471](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L471)
+Defined in: [src/models/Workspace.ts:471](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L471)
 
 The channels that the PV image covers, as channel indices. Left out when the PV image covers all channels.
 
@@ -38,7 +38,7 @@ min: number;
 plane?: WorkspaceImagePlane;
 ```
 
-Defined in: [src/models/Workspace.ts:477](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L477)
+Defined in: [src/models/Workspace.ts:477](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L477)
 
 The plane of the source image when the PV image was requested. Left out by earlier versions.
 
@@ -50,7 +50,7 @@ The plane of the source image when the PV image was requested. Left out by earli
 regionId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:467](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L467)
+Defined in: [src/models/Workspace.ts:467](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L467)
 
 The line or polyline region the cut follows, by the ID it was saved with.
 
@@ -62,7 +62,7 @@ The line or polyline region the cut follows, by the ID it was saved with.
 regionShape?: WorkspaceRegionShape;
 ```
 
-Defined in: [src/models/Workspace.ts:475](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L475)
+Defined in: [src/models/Workspace.ts:475](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L475)
 
 The shape of the line or polyline when the PV image was made.
 
@@ -74,7 +74,7 @@ The shape of the line or polyline when the PV image was made.
 reverse: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:473](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L473)
+Defined in: [src/models/Workspace.ts:473](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L473)
 
 Whether the position axis is drawn vertically.
 
@@ -86,7 +86,7 @@ Whether the position axis is drawn vertically.
 sourceImageId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:465](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L465)
+Defined in: [src/models/Workspace.ts:465](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L465)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/models/Workspace.ts:465](https://github.com/CARTAvis/carta-fron
 type: "pv";
 ```
 
-Defined in: [src/models/Workspace.ts:464](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L464)
+Defined in: [src/models/Workspace.ts:464](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L464)
 
 ***
 
@@ -106,6 +106,6 @@ Defined in: [src/models/Workspace.ts:464](https://github.com/CARTAvis/carta-fron
 width: number;
 ```
 
-Defined in: [src/models/Workspace.ts:469](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L469)
+Defined in: [src/models/Workspace.ts:469](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L469)
 
 How many pixels wide the cut is averaged over.

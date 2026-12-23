@@ -2,7 +2,7 @@
 
 # Enumeration: ColormapSet
 
-Defined in: [src/enums/color.ts:111](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L111)
+Defined in: [src/enums/color.ts:111](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L111)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/color.ts:111](https://github.com/CARTAvis/carta-frontend/
 CMY: "CMY";
 ```
 
-Defined in: [src/enums/color.ts:113](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L113)
+Defined in: [src/enums/color.ts:113](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L113)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/color.ts:113](https://github.com/CARTAvis/carta-frontend/
 Rainbow: "Rainbow";
 ```
 
-Defined in: [src/enums/color.ts:114](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L114)
+Defined in: [src/enums/color.ts:114](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L114)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/color.ts:114](https://github.com/CARTAvis/carta-frontend/
 RGB: "RGB";
 ```
 
-Defined in: [src/enums/color.ts:112](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/color.ts#L112)
+Defined in: [src/enums/color.ts:112](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/color.ts#L112)

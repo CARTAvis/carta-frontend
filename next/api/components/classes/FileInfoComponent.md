@@ -2,7 +2,7 @@
 
 # Class: FileInfoComponent
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L19)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L19)
 
 ## Extends
 
@@ -34,7 +34,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:19](https://github.co
 new FileInfoComponent(props): FileInfoComponent;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:205](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L205)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:205](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L205)
 
 #### Parameters
 
@@ -58,7 +58,7 @@ React.Component\<\{ infoTypes: FileInfoType\[]; HDUOptions?: \{HDUList: OptionPr
 isMouseEntered: boolean = false;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L39)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L39)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:39](https://github.co
 matchedIter: number = 0;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L38)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L38)
 
 ***
 
@@ -78,7 +78,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:38](https://github.co
 searchString: string = "";
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L37)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L37)
 
 ## Methods
 
@@ -88,7 +88,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:37](https://github.co
 addMatchedIter(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:79](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L79)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:79](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L79)
 
 #### Returns
 
@@ -102,7 +102,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:79](https://github.co
 addMatchedTotal(inputNum): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:103](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L103)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:103](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L103)
 
 #### Parameters
 
@@ -122,7 +122,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:103](https://github.c
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:212](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L212)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:212](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L212)
 
 #### Returns
 
@@ -136,7 +136,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:212](https://github.c
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:219](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L219)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:219](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L219)
 
 #### Returns
 
@@ -150,7 +150,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:219](https://github.c
 initMatchedIter(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:99](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L99)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:99](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L99)
 
 #### Returns
 
@@ -164,7 +164,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:99](https://github.co
 minusMatchedIter(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:89](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L89)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:89](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L89)
 
 #### Returns
 
@@ -178,7 +178,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:89](https://github.co
 onMouseEnter(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:59](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L59)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:59](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L59)
 
 #### Returns
 
@@ -192,7 +192,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:59](https://github.co
 onMouseLeave(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:63](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L63)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:63](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L63)
 
 #### Returns
 
@@ -206,7 +206,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:63](https://github.co
 render(): any;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:499](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L499)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:499](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L499)
 
 #### Returns
 
@@ -220,7 +220,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:499](https://github.c
 resetMatchedIter(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:75](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L75)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:75](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L75)
 
 #### Returns
 
@@ -234,7 +234,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:75](https://github.co
 resetSearchString(): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:67](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L67)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:67](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L67)
 
 #### Returns
 
@@ -248,7 +248,7 @@ Defined in: [src/components/FileInfo/FileInfoComponent.tsx:67](https://github.co
 setSearchString(inputSearchString): void;
 ```
 
-Defined in: [src/components/FileInfo/FileInfoComponent.tsx:71](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/FileInfo/FileInfoComponent.tsx#L71)
+Defined in: [src/components/FileInfo/FileInfoComponent.tsx:71](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/FileInfo/FileInfoComponent.tsx#L71)
 
 #### Parameters
 

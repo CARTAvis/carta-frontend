@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogConfig
 
-Defined in: [src/models/Workspace.ts:243](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L243)
+Defined in: [src/models/Workspace.ts:243](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L243)
 
 How one catalog is drawn. Holds only what the user authored: the state a widget keeps for its
 own presentation, and the values recomputed from the catalog data, are deliberately absent.
@@ -16,7 +16,7 @@ Which rows the catalog holds is not part of this; that is [WorkspaceCatalogTable
 canvasSizeUnit?: CatalogSizeUnits;
 ```
 
-Defined in: [src/models/Workspace.ts:253](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L253)
+Defined in: [src/models/Workspace.ts:253](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L253)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [src/models/Workspace.ts:253](https://github.com/CARTAvis/carta-fron
 color?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:246](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L246)
+Defined in: [src/models/Workspace.ts:246](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L246)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/models/Workspace.ts:246](https://github.com/CARTAvis/carta-fron
 colorAxis?: WorkspaceCatalogColorAxisConfig;
 ```
 
-Defined in: [src/models/Workspace.ts:263](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L263)
+Defined in: [src/models/Workspace.ts:263](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L263)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/models/Workspace.ts:263](https://github.com/CARTAvis/carta-fron
 displayMode?: CatalogDisplayMode;
 ```
 
-Defined in: [src/models/Workspace.ts:252](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L252)
+Defined in: [src/models/Workspace.ts:252](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L252)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/models/Workspace.ts:252](https://github.com/CARTAvis/carta-fron
 highlightColor?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:247](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L247)
+Defined in: [src/models/Workspace.ts:247](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L247)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/models/Workspace.ts:247](https://github.com/CARTAvis/carta-fron
 imageOverlay?: WorkspaceCatalogImageOverlay;
 ```
 
-Defined in: [src/models/Workspace.ts:260](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L260)
+Defined in: [src/models/Workspace.ts:260](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L260)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/models/Workspace.ts:260](https://github.com/CARTAvis/carta-fron
 orientationAxis?: WorkspaceCatalogOrientationAxisConfig;
 ```
 
-Defined in: [src/models/Workspace.ts:264](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L264)
+Defined in: [src/models/Workspace.ts:264](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L264)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/models/Workspace.ts:264](https://github.com/CARTAvis/carta-fron
 plotType?: CatalogPlotType;
 ```
 
-Defined in: [src/models/Workspace.ts:257](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L257)
+Defined in: [src/models/Workspace.ts:257](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L257)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/models/Workspace.ts:257](https://github.com/CARTAvis/carta-fron
 shape?: CatalogOverlayShape;
 ```
 
-Defined in: [src/models/Workspace.ts:248](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L248)
+Defined in: [src/models/Workspace.ts:248](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L248)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/models/Workspace.ts:248](https://github.com/CARTAvis/carta-fron
 size?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:250](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L250)
+Defined in: [src/models/Workspace.ts:250](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L250)
 
 Source size in the current size unit, as entered by the user.
 
@@ -118,7 +118,7 @@ Source size in the current size unit, as entered by the user.
 sizeAxis?: WorkspaceCatalogSizeAxisConfig;
 ```
 
-Defined in: [src/models/Workspace.ts:261](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L261)
+Defined in: [src/models/Workspace.ts:261](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L261)
 
 ***
 
@@ -128,7 +128,7 @@ Defined in: [src/models/Workspace.ts:261](https://github.com/CARTAvis/carta-fron
 sizeAxisTab?: "minor";
 ```
 
-Defined in: [src/models/Workspace.ts:245](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L245)
+Defined in: [src/models/Workspace.ts:245](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L245)
 
 The size tab of the catalog settings, when it is the minor axis of an ellipse. Left out for the major axis.
 
@@ -140,7 +140,7 @@ The size tab of the catalog settings, when it is the minor axis of an ellipse. L
 sizeMinorAxis?: WorkspaceCatalogSizeAxisConfig;
 ```
 
-Defined in: [src/models/Workspace.ts:262](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L262)
+Defined in: [src/models/Workspace.ts:262](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L262)
 
 ***
 
@@ -150,7 +150,7 @@ Defined in: [src/models/Workspace.ts:262](https://github.com/CARTAvis/carta-fron
 sourceRadiusType?: CatalogSourceRadiusMode;
 ```
 
-Defined in: [src/models/Workspace.ts:256](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L256)
+Defined in: [src/models/Workspace.ts:256](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L256)
 
 Whether an authored angular size is the source's radius or its full diameter.
 
@@ -162,7 +162,7 @@ Whether an authored angular size is the source's radius or its full diameter.
 thickness?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:251](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L251)
+Defined in: [src/models/Workspace.ts:251](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L251)
 
 ***
 
@@ -172,7 +172,7 @@ Defined in: [src/models/Workspace.ts:251](https://github.com/CARTAvis/carta-fron
 worldSizeUnit?: AngularSizeUnit;
 ```
 
-Defined in: [src/models/Workspace.ts:254](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L254)
+Defined in: [src/models/Workspace.ts:254](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L254)
 
 ***
 
@@ -182,7 +182,7 @@ Defined in: [src/models/Workspace.ts:254](https://github.com/CARTAvis/carta-fron
 xAxis?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:258](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L258)
+Defined in: [src/models/Workspace.ts:258](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L258)
 
 ***
 
@@ -192,4 +192,4 @@ Defined in: [src/models/Workspace.ts:258](https://github.com/CARTAvis/carta-fron
 yAxis?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:259](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L259)
+Defined in: [src/models/Workspace.ts:259](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L259)

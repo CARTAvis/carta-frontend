@@ -2,7 +2,7 @@
 
 # Interface: OverlayTickConfig
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:159](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L159)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:159](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L159)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:159](https://github.com/CAR
 color: string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:165](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L165)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:165](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L165)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:165](https://github.com/CAR
 densityX: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:162](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L162)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:162](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L162)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:162](https://github.com/CAR
 densityY: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:163](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L163)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:163](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L163)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:163](https://github.com/CAR
 hasCustomColor: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:164](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L164)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:164](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L164)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:164](https://github.com/CAR
 hasCustomDensity: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:161](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L161)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:161](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L161)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:161](https://github.com/CAR
 length: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:168](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L168)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:168](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L168)
 
 The length of the minor ticks, in percent.
 
@@ -74,7 +74,7 @@ The length of the minor ticks, in percent.
 majorLength: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:170](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L170)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:170](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L170)
 
 The length of the major ticks, in percent.
 
@@ -86,7 +86,7 @@ The length of the major ticks, in percent.
 shouldDrawAll: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:160](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L160)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:160](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L160)
 
 ***
 
@@ -96,4 +96,4 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:160](https://github.com/CAR
 width: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:166](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L166)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:166](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L166)

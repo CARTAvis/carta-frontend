@@ -2,7 +2,7 @@
 
 # Interface: CatalogPlotLayoutSettings
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L17)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L17)
 
 What a Layout keeps for a plot: what would still make sense against any catalog.
 
@@ -14,7 +14,7 @@ What a Layout keeps for a plot: what would still make sense against any catalog.
 dragMode?: false | DragMode;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L21)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L21)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:21](http
 histogramBorder?: XBorder;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L23)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L23)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:23](http
 plotType: CatalogPlotType;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L20)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L20)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:20](http
 scatterBorder?: Border;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L22)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L22)
 
 ***
 
@@ -54,6 +54,6 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:22](http
 widgetId?: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L19)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L19)
 
 The plot's own identity, stable across the sessions a workspace spans.

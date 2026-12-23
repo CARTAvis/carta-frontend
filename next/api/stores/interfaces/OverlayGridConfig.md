@@ -2,7 +2,7 @@
 
 # Interface: OverlayGridConfig
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L134)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L134)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:134](https://github.com/CAR
 color: string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:138](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L138)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:138](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L138)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:138](https://github.com/CAR
 gapX: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L141)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L141)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:141](https://github.com/CAR
 gapY: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:142](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L142)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:142](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L142)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:142](https://github.com/CAR
 hasCustomColor: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:137](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L137)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:137](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L137)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:137](https://github.com/CAR
 hasCustomGap: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:140](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L140)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:140](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L140)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:140](https://github.com/CAR
 isVisible: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L136)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L136)
 
 The visibility has a preference. A new session starts with the visibility of the preferences.
 
@@ -74,4 +74,4 @@ The visibility has a preference. A new session starts with the visibility of the
 width: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/OverlayStore/OverlayStore.ts#L139)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/OverlayStore/OverlayStore.ts#L139)

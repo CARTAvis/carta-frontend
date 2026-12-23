@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogPlotConfig
 
-Defined in: [src/models/Workspace.ts:758](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L758)
+Defined in: [src/models/Workspace.ts:758](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L758)
 
 What one catalog plot widget shows, and the columns that it plots.
 
@@ -14,7 +14,7 @@ What one catalog plot widget shows, and the columns that it plots.
 catalogId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:760](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L760)
+Defined in: [src/models/Workspace.ts:760](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L760)
 
 Workspace ID of the catalog the widget shows.
 
@@ -26,7 +26,7 @@ Workspace ID of the catalog the widget shows.
 cursor?: Point2D;
 ```
 
-Defined in: [src/models/Workspace.ts:769](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L769)
+Defined in: [src/models/Workspace.ts:769](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L769)
 
 The values the cursor last read off the plot: a scatter point, or a histogram bin's center and count.
 
@@ -38,7 +38,7 @@ The values the cursor last read off the plot: a scatter point, or a histogram bi
 isFittingEnabled?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:767](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L767)
+Defined in: [src/models/Workspace.ts:767](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L767)
 
 Whether a linear fit is drawn. The fit itself is recomputed from the rows the plot shows.
 
@@ -50,7 +50,7 @@ Whether a linear fit is drawn. The fit itself is recomputed from the rows the pl
 isLogScaleY?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:764](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L764)
+Defined in: [src/models/Workspace.ts:764](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L764)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/models/Workspace.ts:764](https://github.com/CARTAvis/carta-fron
 nBinX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:765](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L765)
+Defined in: [src/models/Workspace.ts:765](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L765)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/models/Workspace.ts:765](https://github.com/CARTAvis/carta-fron
 otherPlots?: Record<string, Omit<WorkspaceCatalogPlotConfig, "catalogId" | "otherPlots">>;
 ```
 
-Defined in: [src/models/Workspace.ts:771](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L771)
+Defined in: [src/models/Workspace.ts:771](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L771)
 
 The plot that the tab keeps for each other catalog it has shown, by the Workspace ID of that catalog.
 
@@ -82,7 +82,7 @@ The plot that the tab keeps for each other catalog it has shown, by the Workspac
 statisticColumnName?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:763](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L763)
+Defined in: [src/models/Workspace.ts:763](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L763)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/models/Workspace.ts:763](https://github.com/CARTAvis/carta-fron
 xColumnName?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:761](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L761)
+Defined in: [src/models/Workspace.ts:761](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L761)
 
 ***
 
@@ -102,4 +102,4 @@ Defined in: [src/models/Workspace.ts:761](https://github.com/CARTAvis/carta-fron
 yColumnName?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:762](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L762)
+Defined in: [src/models/Workspace.ts:762](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L762)

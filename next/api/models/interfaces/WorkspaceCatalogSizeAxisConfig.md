@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogSizeAxisConfig
 
-Defined in: [src/models/Workspace.ts:168](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L168)
+Defined in: [src/models/Workspace.ts:168](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L168)
 
 One catalog size axis: the major axis, or the minor axis of an ellipse.
 
@@ -18,7 +18,7 @@ One catalog size axis: the major axis, or the minor axis of an ellipse.
 areaMode?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:171](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L171)
+Defined in: [src/models/Workspace.ts:171](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L171)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [src/models/Workspace.ts:171](https://github.com/CARTAvis/carta-fron
 columnMaxClip?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:162](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L162)
+Defined in: [src/models/Workspace.ts:162](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L162)
 
 Upper end of the mapped data range, as clipped by the user. Absent while it follows the data.
 
@@ -44,7 +44,7 @@ Upper end of the mapped data range, as clipped by the user. Absent while it foll
 columnMaxLocked?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:175](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L175)
+Defined in: [src/models/Workspace.ts:175](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L175)
 
 Whether the other size axis follows this axis at the upper end.
 
@@ -56,7 +56,7 @@ Whether the other size axis follows this axis at the upper end.
 columnMinClip?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:160](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L160)
+Defined in: [src/models/Workspace.ts:160](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L160)
 
 Lower end of the mapped data range, as clipped by the user. Absent while it follows the data.
 
@@ -72,7 +72,7 @@ Lower end of the mapped data range, as clipped by the user. Absent while it foll
 columnMinLocked?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:173](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L173)
+Defined in: [src/models/Workspace.ts:173](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L173)
 
 Whether the other size axis follows this axis at the lower end.
 
@@ -84,7 +84,7 @@ Whether the other size axis follows this axis at the lower end.
 mapColumn?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L158)
+Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L158)
 
 #### Inherited from
 
@@ -98,7 +98,7 @@ Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-fron
 max?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:170](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L170)
+Defined in: [src/models/Workspace.ts:170](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L170)
 
 #### area
 
@@ -120,7 +120,7 @@ diameter: number;
 min?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:169](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L169)
+Defined in: [src/models/Workspace.ts:169](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L169)
 
 #### area
 
@@ -142,7 +142,7 @@ diameter: number;
 scalingParameters?: ScalingParameters;
 ```
 
-Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L164)
+Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L164)
 
 #### Inherited from
 
@@ -156,7 +156,7 @@ Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-fron
 scalingType?: FrameScaling;
 ```
 
-Defined in: [src/models/Workspace.ts:163](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L163)
+Defined in: [src/models/Workspace.ts:163](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L163)
 
 #### Inherited from
 

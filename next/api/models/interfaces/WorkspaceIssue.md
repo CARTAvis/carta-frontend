@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceIssue
 
-Defined in: [src/models/Workspace.ts:1417](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1417)
+Defined in: [src/models/Workspace.ts:1417](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1417)
 
 One item a workspace could not be saved with, or could not be brought back as it was saved.
 
@@ -18,7 +18,7 @@ message says on purpose: the message has to stand on its own in a log.
 catalogIds?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:1443](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1443)
+Defined in: [src/models/Workspace.ts:1443](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1443)
 
 The Workspace IDs of the saved catalogs that are not in the session because of this item.
 
@@ -30,7 +30,7 @@ The Workspace IDs of the saved catalogs that are not in the session because of t
 causeCatalogId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1445](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1445)
+Defined in: [src/models/Workspace.ts:1445](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1445)
 
 The Workspace ID of the saved catalog that caused this issue. For example, the catalog is not in the session, or it is the first query to a mirror that timed out.
 
@@ -42,7 +42,7 @@ The Workspace ID of the saved catalog that caused this issue. For example, the c
 causeImageId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1441](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1441)
+Defined in: [src/models/Workspace.ts:1441](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1441)
 
 The Workspace ID of the saved image that caused this issue. The issue happened because this image is not in the session.
 
@@ -54,7 +54,7 @@ The Workspace ID of the saved image that caused this issue. The issue happened b
 effect?: WorkspaceIssueEffect;
 ```
 
-Defined in: [src/models/Workspace.ts:1447](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1447)
+Defined in: [src/models/Workspace.ts:1447](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1447)
 
 How a widget differs from the workspace. The report groups the widgets with the same effect.
 
@@ -66,7 +66,7 @@ How a widget differs from the workspace. The report groups the widgets with the 
 effectDetail?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1452](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1452)
+Defined in: [src/models/Workspace.ts:1452](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1452)
 
 What the widget shows now, when it differs between widgets with the same effect, such as "the
 catalog sources.vot" for a catalog widget. The report groups the widgets with the same detail.
@@ -79,7 +79,7 @@ catalog sources.vot" for a catalog widget. The report groups the widgets with th
 hint?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1424](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1424)
+Defined in: [src/models/Workspace.ts:1424](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1424)
 
 What the user can do before saving, so that the item is saved. Only a save sets it.
 
@@ -91,7 +91,7 @@ What the user can do before saving, so that the item is saved. Only a save sets 
 imageIds?: number[];
 ```
 
-Defined in: [src/models/Workspace.ts:1439](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1439)
+Defined in: [src/models/Workspace.ts:1439](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1439)
 
 The Workspace IDs of the saved images that are not in the session because of this item.
 
@@ -103,7 +103,7 @@ The Workspace IDs of the saved images that are not in the session because of thi
 kind: WorkspaceItemKind;
 ```
 
-Defined in: [src/models/Workspace.ts:1418](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1418)
+Defined in: [src/models/Workspace.ts:1418](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1418)
 
 ***
 
@@ -113,7 +113,7 @@ Defined in: [src/models/Workspace.ts:1418](https://github.com/CARTAvis/carta-fro
 label?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1435](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1435)
+Defined in: [src/models/Workspace.ts:1435](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1435)
 
 How the restore report names the item, such as "The image cube.fits". The report shows the
 label next to the outcome tag. So the label does not need to say "Skipped" or "Could not".
@@ -127,7 +127,7 @@ The report names a widget by its title instead.
 message: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1422](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1422)
+Defined in: [src/models/Workspace.ts:1422](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1422)
 
 What happened, as a whole sentence naming the subject.
 
@@ -139,7 +139,7 @@ What happened, as a whole sentence naming the subject.
 outcome?: WorkspaceIssueOutcome;
 ```
 
-Defined in: [src/models/Workspace.ts:1429](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1429)
+Defined in: [src/models/Workspace.ts:1429](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1429)
 
 Set by a restore when the item is not in the session, so a save of the session leaves the
 item out. Undefined when the item is in the session, but not as it was saved.
@@ -152,7 +152,7 @@ item out. Undefined when the item is in the session, but not as it was saved.
 reason?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1437](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1437)
+Defined in: [src/models/Workspace.ts:1437](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1437)
 
 Why the item is not restored as saved, without the name of the item. The report shows it after the label.
 
@@ -164,6 +164,6 @@ Why the item is not restored as saved, without the name of the item. The report 
 subject: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1420](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1420)
+Defined in: [src/models/Workspace.ts:1420](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1420)
 
 How the item is named to the user: a filename, a query, or a widget ID.

@@ -2,7 +2,7 @@
 
 # Class: ClearableNumericInputComponent
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L28)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L30)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputCo
 new ClearableNumericInputComponent(props): ClearableNumericInputComponent;
 ```
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L50)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L51)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputCo
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L29)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L31)
 
 #### Returns
 
@@ -54,7 +54,7 @@ Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputCo
 componentDidUpdate(): void;
 ```
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L37)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L39)
 
 #### Returns
 
@@ -68,7 +68,7 @@ Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputCo
 handleChange(ev): void;
 ```
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:59](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L59)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L60)
 
 #### Parameters
 
@@ -88,7 +88,7 @@ Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputCo
 handleOnBlur(ev): void;
 ```
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:73](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L73)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L74)
 
 #### Parameters
 
@@ -108,7 +108,7 @@ Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputCo
 handleOnFocus(): void;
 ```
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:67](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L67)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:68](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L68)
 
 #### Returns
 
@@ -122,7 +122,7 @@ Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputCo
 render(): any;
 ```
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:100](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L100)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:101](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L101)
 
 #### Returns
 
@@ -136,7 +136,7 @@ Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputCo
 setFocused(isFocused): void;
 ```
 
-Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L55)
+Defined in: [src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:56](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx#L56)
 
 #### Parameters
 

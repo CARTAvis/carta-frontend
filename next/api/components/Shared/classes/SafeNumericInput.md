@@ -2,45 +2,37 @@
 
 # Class: SafeNumericInput
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L14)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L24)
 
 ## Extends
 
-- `unknown`\<[`SafeNumericInputProps`](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/SafeNumericInputProps.md)>
+- `unknown`\<[`SafeNumericInputProps`](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/SafeNumericInputProps.md), `SafeNumericInputState`>
 
 ## Constructors
 
 ### Constructor
 
 ```ts
-new SafeNumericInput(props): SafeNumericInput;
+new SafeNumericInput(): SafeNumericInput;
 ```
-
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L39)
-
-#### Parameters
-
-##### props
-
-`any`
 
 #### Returns
 
 `SafeNumericInput`
 
-#### Overrides
+#### Inherited from
 
-`React.Component<SafeNumericInputProps>.constructor`
+`React.Component<SafeNumericInputProps, SafeNumericInputState>.constructor`
 
 ## Properties
 
-### valueString
+### state
 
 ```ts
-valueString: string;
+state: SafeNumericInputState;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L17)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L28)
 
 ## Methods
 
@@ -50,7 +42,7 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:17](htt
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L20)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L55)
 
 #### Returns
 
@@ -58,19 +50,19 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:20](htt
 
 ***
 
-### componentDidUpdate()
+### handleKeyDownCapture()
 
 ```ts
-componentDidUpdate(prevProps): void;
+handleKeyDownCapture(ev): void;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:44](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L44)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:119](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L119)
 
 #### Parameters
 
-##### prevProps
+##### ev
 
-[`SafeNumericInputProps`](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/SafeNumericInputProps.md)
+`KeyboardEvent`\<`HTMLInputElement`>
 
 #### Returns
 
@@ -84,7 +76,7 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:44](htt
 handleOnBlur(): void;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:59](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L59)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:78](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L78)
 
 #### Returns
 
@@ -98,7 +90,7 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:59](htt
 handleOnFocus(): void;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L55)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L74)
 
 #### Returns
 
@@ -112,7 +104,7 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:55](htt
 render(): any;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:87](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L87)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:140](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L140)
 
 #### Returns
 
@@ -130,7 +122,7 @@ safeHandleValueChanged(
 ): void;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:67](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L67)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L82)
 
 #### Parameters
 
@@ -152,40 +144,24 @@ Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:67](htt
 
 ***
 
-### setFocused()
+### getDerivedStateFromProps()
 
 ```ts
-setFocused(isFocused): void;
+static getDerivedStateFromProps(props, state): Partial<SafeNumericInputState> | null;
 ```
 
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L51)
+Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L39)
 
 #### Parameters
 
-##### isFocused
+##### props
 
-`boolean`
+[`SafeNumericInputProps`](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/SafeNumericInputProps.md)
 
-#### Returns
+##### state
 
-`void`
-
-***
-
-### setValueString()
-
-```ts
-setValueString(valueString): void;
-```
-
-Defined in: [src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:63](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/components/Shared/SafeNumericInput/SafeNumericInput.tsx#L63)
-
-#### Parameters
-
-##### valueString
-
-`string`
+`SafeNumericInputState`
 
 #### Returns
 
-`void`
+`Partial`\<`SafeNumericInputState`> | `null`

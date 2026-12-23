@@ -2,7 +2,7 @@
 
 # Enumeration: SpectralLineHeaders
 
-Defined in: [src/enums/lineQuery.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L13)
+Defined in: [src/enums/lineQuery.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L13)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/lineQuery.ts:13](https://github.com/CARTAvis/carta-fronte
 ChemicalName: "Chemical Name";
 ```
 
-Defined in: [src/enums/lineQuery.ts:16](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L16)
+Defined in: [src/enums/lineQuery.ts:16](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L16)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/lineQuery.ts:16](https://github.com/CARTAvis/carta-fronte
 EnergyLowerCM: "E_L (cm^-1)";
 ```
 
-Defined in: [src/enums/lineQuery.ts:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L29)
+Defined in: [src/enums/lineQuery.ts:29](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L29)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/lineQuery.ts:29](https://github.com/CARTAvis/carta-fronte
 EnergyLowerK: "E_L (K)";
 ```
 
-Defined in: [src/enums/lineQuery.ts:30](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L30)
+Defined in: [src/enums/lineQuery.ts:30](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L30)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/lineQuery.ts:30](https://github.com/CARTAvis/carta-fronte
 EnergyUpperCM: "E_U (cm^-1)";
 ```
 
-Defined in: [src/enums/lineQuery.ts:31](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L31)
+Defined in: [src/enums/lineQuery.ts:31](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L31)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/lineQuery.ts:31](https://github.com/CARTAvis/carta-fronte
 EnergyUpperK: "E_U (K)";
 ```
 
-Defined in: [src/enums/lineQuery.ts:32](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L32)
+Defined in: [src/enums/lineQuery.ts:32](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L32)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/lineQuery.ts:32](https://github.com/CARTAvis/carta-fronte
 IntensityAij: "Log10(Aij)";
 ```
 
-Defined in: [src/enums/lineQuery.ts:27](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L27)
+Defined in: [src/enums/lineQuery.ts:27](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L27)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/lineQuery.ts:27](https://github.com/CARTAvis/carta-fronte
 IntensityCDMS: "CDMS/JPL Intensity";
 ```
 
-Defined in: [src/enums/lineQuery.ts:24](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L24)
+Defined in: [src/enums/lineQuery.ts:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L24)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/lineQuery.ts:24](https://github.com/CARTAvis/carta-fronte
 IntensityLovas: "Lovas/AST Intensity";
 ```
 
-Defined in: [src/enums/lineQuery.ts:28](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L28)
+Defined in: [src/enums/lineQuery.ts:28](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L28)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [src/enums/lineQuery.ts:28](https://github.com/CARTAvis/carta-fronte
 IntensitySij: "Sij";
 ```
 
-Defined in: [src/enums/lineQuery.ts:26](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L26)
+Defined in: [src/enums/lineQuery.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L26)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/enums/lineQuery.ts:26](https://github.com/CARTAvis/carta-fronte
 IntensitySijm2: "Sij μ^2";
 ```
 
-Defined in: [src/enums/lineQuery.ts:25](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L25)
+Defined in: [src/enums/lineQuery.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L25)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/enums/lineQuery.ts:25](https://github.com/CARTAvis/carta-fronte
 LineList: "Linelist";
 ```
 
-Defined in: [src/enums/lineQuery.ts:33](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L33)
+Defined in: [src/enums/lineQuery.ts:33](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L33)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: [src/enums/lineQuery.ts:33](https://github.com/CARTAvis/carta-fronte
 LineSelection: "Line selection";
 ```
 
-Defined in: [src/enums/lineQuery.ts:14](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L14)
+Defined in: [src/enums/lineQuery.ts:14](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L14)
 
 ***
 
@@ -132,7 +132,7 @@ Defined in: [src/enums/lineQuery.ts:14](https://github.com/CARTAvis/carta-fronte
 MeasuredFrequency: "Measured Frequency";
 ```
 
-Defined in: [src/enums/lineQuery.ts:20](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L20)
+Defined in: [src/enums/lineQuery.ts:20](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L20)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/enums/lineQuery.ts:20](https://github.com/CARTAvis/carta-fronte
 MeasuredFrequencyErr: "Measured Frequency Error";
 ```
 
-Defined in: [src/enums/lineQuery.ts:21](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L21)
+Defined in: [src/enums/lineQuery.ts:21](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L21)
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: [src/enums/lineQuery.ts:21](https://github.com/CARTAvis/carta-fronte
 ResolvedQN: "Resolved QNs";
 ```
 
-Defined in: [src/enums/lineQuery.ts:22](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L22)
+Defined in: [src/enums/lineQuery.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L22)
 
 ***
 
@@ -162,7 +162,7 @@ Defined in: [src/enums/lineQuery.ts:22](https://github.com/CARTAvis/carta-fronte
 RestFrequency: "Rest Frequency";
 ```
 
-Defined in: [src/enums/lineQuery.ts:18](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L18)
+Defined in: [src/enums/lineQuery.ts:18](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L18)
 
 ***
 
@@ -172,7 +172,7 @@ Defined in: [src/enums/lineQuery.ts:18](https://github.com/CARTAvis/carta-fronte
 RestFrequencyErr: "Rest Frequency Error";
 ```
 
-Defined in: [src/enums/lineQuery.ts:19](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L19)
+Defined in: [src/enums/lineQuery.ts:19](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L19)
 
 ***
 
@@ -182,7 +182,7 @@ Defined in: [src/enums/lineQuery.ts:19](https://github.com/CARTAvis/carta-fronte
 ShiftedFrequency: "Shifted Frequency";
 ```
 
-Defined in: [src/enums/lineQuery.ts:17](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L17)
+Defined in: [src/enums/lineQuery.ts:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L17)
 
 ***
 
@@ -192,7 +192,7 @@ Defined in: [src/enums/lineQuery.ts:17](https://github.com/CARTAvis/carta-fronte
 Species: "Species";
 ```
 
-Defined in: [src/enums/lineQuery.ts:15](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L15)
+Defined in: [src/enums/lineQuery.ts:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L15)
 
 ***
 
@@ -202,4 +202,4 @@ Defined in: [src/enums/lineQuery.ts:15](https://github.com/CARTAvis/carta-fronte
 UnresolvedQN: "Unresolved QNs";
 ```
 
-Defined in: [src/enums/lineQuery.ts:23](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/lineQuery.ts#L23)
+Defined in: [src/enums/lineQuery.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/lineQuery.ts#L23)

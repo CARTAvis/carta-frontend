@@ -2,7 +2,7 @@
 
 # Interface: ProcessedSpectralProfile
 
-Defined in: [src/utilities/Processed/Processed.ts:11](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/Processed/Processed.ts#L11)
+Defined in: [src/utilities/Processed/Processed.ts:11](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L11)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/utilities/Processed/Processed.ts:11](https://github.com/CARTAvi
 progress: number;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/Processed/Processed.ts#L13)
+Defined in: [src/utilities/Processed/Processed.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L13)
 
 ***
 
@@ -29,4 +29,4 @@ values:
   | null;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:12](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/utilities/Processed/Processed.ts#L12)
+Defined in: [src/utilities/Processed/Processed.ts:12](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/utilities/Processed/Processed.ts#L12)

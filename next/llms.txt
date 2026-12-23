@@ -88,7 +88,7 @@
 - [components/Shared](https://cartavis.org/carta-frontend/next/api/components/Shared/index.md)
 - [Class: AutoColorPickerComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/AutoColorPickerComponent.md): Defined in: src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:27
 - [Class: BiasContrastSelectComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/BiasContrastSelectComponent.md): Defined in: src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:30
-- [Class: ClearableNumericInputComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ClearableNumericInputComponent.md): Defined in: src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:28
+- [Class: ClearableNumericInputComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ClearableNumericInputComponent.md): Defined in: src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:30
 - [Class: ColorPickerComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ColorPickerComponent.md): Defined in: src/components/Shared/ColorPicker/ColorPickerComponent.tsx:23
 - [Class: CoordinateComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/CoordinateComponent.md): Defined in: src/components/Shared/CoordinateComponent/CoordinateComponent.tsx:17
 - [Class: ExportImageMenuComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ExportImageMenuComponent.md): Defined in: src/components/Shared/ExportImageMenu/ExportImageMenuComponent.tsx:8
@@ -102,7 +102,7 @@
 - [Class: PlotTypeSelectorComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/PlotTypeSelectorComponent.md): Defined in: src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx:12
 - [Class: PopoverSettingsComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/PopoverSettingsComponent.md): Defined in: src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:14
 - [Class: RegionSelectorComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/RegionSelectorComponent.md): Defined in: src/components/Shared/RegionSelector/RegionSelectorComponent.tsx:14
-- [Class: SafeNumericInput](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/SafeNumericInput.md): Defined in: src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:14
+- [Class: SafeNumericInput](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/SafeNumericInput.md): Defined in: src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:24
 - [Class: ScatterPlotComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ScatterPlotComponent.md): Defined in: src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:100
 - [Class: ScatterPlotComponentProps](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ScatterPlotComponentProps.md): Defined in: src/components/Shared/ScatterPlot/ScatterPlotComponent.tsx:20
 - [Class: ScatterPlotSettingsPanelComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/ScatterPlotSettingsPanelComponent.md): Defined in: src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:33
@@ -111,12 +111,12 @@
 - [Class: SimpleTableComponentProps](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/SimpleTableComponentProps.md): Defined in: src/components/Shared/Tables/SimpleTableComponent.tsx:7
 - [Class: SmoothingSettingsComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/SmoothingSettingsComponent.md): Defined in: src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx:13
 - [Class: SpectralSettingsComponent](https://cartavis.org/carta-frontend/next/api/components/Shared/classes/SpectralSettingsComponent.md): Defined in: src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx:10
-- [Interface: ClearableNumericInputProps](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/ClearableNumericInputProps.md): Defined in: src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:8
+- [Interface: ClearableNumericInputProps](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/ClearableNumericInputProps.md): Defined in: src/components/Shared/ClearableNumericInput/ClearableNumericInputComponent.tsx:10
 - [Interface: LineMarker](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/LineMarker.md): Defined in: src/components/Shared/LinePlot/LinePlotComponent.tsx:21
 - [Interface: LinePlotInsideBoxMarker](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/LinePlotInsideBoxMarker.md): Defined in: src/components/Shared/LinePlot/LinePlotComponent.tsx:50
 - [Interface: LinePlotInsideTextMarker](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/LinePlotInsideTextMarker.md): Defined in: src/components/Shared/LinePlot/LinePlotComponent.tsx:58
 - [Interface: PopoverSettingsComponentProps](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/PopoverSettingsComponentProps.md): Defined in: src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:6
-- [Interface: SafeNumericInputProps](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/SafeNumericInputProps.md): Defined in: src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:7
+- [Interface: SafeNumericInputProps](https://cartavis.org/carta-frontend/next/api/components/Shared/interfaces/SafeNumericInputProps.md): Defined in: src/components/Shared/SafeNumericInput/SafeNumericInput.tsx:8
 - [enums](https://cartavis.org/carta-frontend/next/api/enums/index.md)
 - [Enumeration: AlertType](https://cartavis.org/carta-frontend/next/api/enums/enumerations/AlertType.md): Defined in: src/enums/alert.ts:1
 - [Enumeration: AngularSizeUnit](https://cartavis.org/carta-frontend/next/api/enums/enumerations/AngularSizeUnit.md): Defined in: src/enums/unit.ts:9

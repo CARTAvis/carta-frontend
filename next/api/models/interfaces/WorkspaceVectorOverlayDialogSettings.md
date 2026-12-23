@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceVectorOverlayDialogSettings
 
-Defined in: [src/models/Workspace.ts:1254](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1254)
+Defined in: [src/models/Workspace.ts:1254](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1254)
 
 The settings that the Vector Overlay dialog shows for the active image but that are not applied to it.
 
@@ -14,7 +14,7 @@ The settings that the Vector Overlay dialog shows for the active image but that 
 angularSource: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1257](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1257)
+Defined in: [src/models/Workspace.ts:1257](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1257)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/models/Workspace.ts:1257](https://github.com/CARTAvis/carta-fro
 debiasing: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1263](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1263)
+Defined in: [src/models/Workspace.ts:1263](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1263)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Workspace.ts:1263](https://github.com/CARTAvis/carta-fro
 fractionalIntensity: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1260](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1260)
+Defined in: [src/models/Workspace.ts:1260](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1260)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Workspace.ts:1260](https://github.com/CARTAvis/carta-fro
 imageId: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1256](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1256)
+Defined in: [src/models/Workspace.ts:1256](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1256)
 
 The image that the dialog shows the settings of.
 
@@ -56,7 +56,7 @@ The image that the dialog shows the settings of.
 intensitySource: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1258](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1258)
+Defined in: [src/models/Workspace.ts:1258](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1258)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/models/Workspace.ts:1258](https://github.com/CARTAvis/carta-fro
 pixelAveraging: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1259](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1259)
+Defined in: [src/models/Workspace.ts:1259](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1259)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/models/Workspace.ts:1259](https://github.com/CARTAvis/carta-fro
 qError: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1264](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1264)
+Defined in: [src/models/Workspace.ts:1264](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1264)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/models/Workspace.ts:1264](https://github.com/CARTAvis/carta-fro
 threshold: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1262](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1262)
+Defined in: [src/models/Workspace.ts:1262](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1262)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/models/Workspace.ts:1262](https://github.com/CARTAvis/carta-fro
 thresholdEnabled: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1261](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1261)
+Defined in: [src/models/Workspace.ts:1261](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1261)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/models/Workspace.ts:1261](https://github.com/CARTAvis/carta-fro
 thresholdOption: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1266](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1266)
+Defined in: [src/models/Workspace.ts:1266](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1266)
 
 ***
 
@@ -116,4 +116,4 @@ Defined in: [src/models/Workspace.ts:1266](https://github.com/CARTAvis/carta-fro
 uError: number;
 ```
 
-Defined in: [src/models/Workspace.ts:1265](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L1265)
+Defined in: [src/models/Workspace.ts:1265](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L1265)

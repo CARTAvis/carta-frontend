@@ -2,7 +2,7 @@
 
 # Class: WorkspaceIdRegistry
 
-Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:26](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceIdRegistry.ts#L26)
+Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceIdRegistry.ts#L26)
 
 The IDs a workspace knows this session's images and catalogs by.
 
@@ -26,7 +26,7 @@ its items, so those IDs are adopted rather than allocated.
 get static Instance(): WorkspaceIdRegistry;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:29](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceIdRegistry.ts#L29)
+Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:29](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceIdRegistry.ts#L29)
 
 ##### Returns
 
@@ -44,7 +44,7 @@ adopt(
 ): void;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:76](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceIdRegistry.ts#L76)
+Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:76](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceIdRegistry.ts#L76)
 
 Take the ID a workspace already knows an item by, for an item that has just been restored
 from it. Whatever else held that ID gives it up: the workspace being restored is the
@@ -76,7 +76,7 @@ authority on which item it names.
 clear(kind): void;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:106](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceIdRegistry.ts#L106)
+Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:106](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceIdRegistry.ts#L106)
 
 Forget the ID of every loaded item of one kind, for a session that is being emptied.
 
@@ -98,7 +98,7 @@ Forget the ID of every loaded item of one kind, for a session that is being empt
 register(kind, sessionId): number;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:56](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceIdRegistry.ts#L56)
+Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:56](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceIdRegistry.ts#L56)
 
 Give a newly opened item the ID a workspace will know it by, or return the one it already has.
 
@@ -126,7 +126,7 @@ the item's workspace ID.
 release(kind, sessionId): void;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:86](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceIdRegistry.ts#L86)
+Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:86](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceIdRegistry.ts#L86)
 
 Give up the ID an item held, now that it is closed.
 
@@ -152,7 +152,7 @@ Give up the ID an item held, now that it is closed.
 sessionIdOf(kind, workspaceId): number | undefined;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:101](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceIdRegistry.ts#L101)
+Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:101](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceIdRegistry.ts#L101)
 
 The session file ID a workspace ID now refers to, if that item is loaded.
 
@@ -178,7 +178,7 @@ The session file ID a workspace ID now refers to, if that item is loaded.
 workspaceIdOf(kind, sessionId): number | undefined;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:96](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceIdRegistry.ts#L96)
+Defined in: [src/stores/Workspace/WorkspaceIdRegistry.ts:96](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceIdRegistry.ts#L96)
 
 The ID a workspace knows a loaded item by, if it has one.
 

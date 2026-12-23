@@ -38,7 +38,7 @@
 const APP_STORE_MACRO: "@app" = "@app";
 ```
 
-Defined in: [src/services/ScriptingService.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/ScriptingService.ts#L13)
+Defined in: [src/services/ScriptingService.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/ScriptingService.ts#L13)
 
 A macro with this variable and an empty target gives the AppStore itself. It has no "$", because
 "$" in the parameters starts a macro in the string form. Only fetchParameter with a list or dict
@@ -52,7 +52,7 @@ return path may use it, so that a response never holds the whole AppStore.
 const INVALID_ANIMATION_ID: -1 = -1;
 ```
 
-Defined in: [src/services/BackendService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/BackendService.ts#L20)
+Defined in: [src/services/BackendService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/BackendService.ts#L20)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/services/BackendService.ts:20](https://github.com/CARTAvis/cart
 const MAX_TEXTURES: 8 = 8;
 ```
 
-Defined in: [src/services/TileService.ts:36](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/TileService.ts#L36)
+Defined in: [src/services/TileService.ts:36](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TileService.ts#L36)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/services/TileService.ts:36](https://github.com/CARTAvis/carta-f
 const TEXTURE_SIZE: 4096 = 4096;
 ```
 
-Defined in: [src/services/TileService.ts:34](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/TileService.ts#L34)
+Defined in: [src/services/TileService.ts:34](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TileService.ts#L34)
 
 ***
 
@@ -82,4 +82,4 @@ Defined in: [src/services/TileService.ts:34](https://github.com/CARTAvis/carta-f
 const TILE_SIZE: 256 = 256;
 ```
 
-Defined in: [src/services/TileService.ts:35](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/services/TileService.ts#L35)
+Defined in: [src/services/TileService.ts:35](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/services/TileService.ts#L35)

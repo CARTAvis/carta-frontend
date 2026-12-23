@@ -2,7 +2,7 @@
 
 # Class: ProfileSmoothingStore
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L37)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L37)
 
 A store whose state can be saved as a config and applied again.
 
@@ -22,7 +22,7 @@ validates the config.
 new ProfileSmoothingStore(): ProfileSmoothingStore;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L54)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L54)
 
 #### Returns
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:54](https
 binWidth: number = 2;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L49)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L49)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:49](https
 boxcarSize: number = 2;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L45)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L45)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:45](https
 colorMap: Map<string, string>;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L52)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L52)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:52](https
 decimationWidth: number = 3;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L48)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L48)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:48](https
 gaussianSigma: number = 1.0;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L46)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L46)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:46](https
 hanningSize: number = 3;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L47)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:47](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L47)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:47](https
 isOverlayOn: boolean = false;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L44)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L44)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:44](https
 lineColor: string = "auto-rose";
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L39)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L39)
 
 ***
 
@@ -116,7 +116,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:39](https
 lineType: PlotType = PlotType.STEPS;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L41)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L41)
 
 ***
 
@@ -126,7 +126,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:41](https
 lineWidth: number = 1;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L42)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L42)
 
 ***
 
@@ -136,7 +136,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:42](https
 pointRadius: number = 1;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L43)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L43)
 
 ***
 
@@ -146,7 +146,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:43](https
 savitzkyGolayOrder: number = 0;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L51)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L51)
 
 ***
 
@@ -156,7 +156,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:51](https
 savitzkyGolaySize: number = 5;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L50)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L50)
 
 ***
 
@@ -166,7 +166,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:50](https
 selectedLine: string = "";
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L40)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L40)
 
 ***
 
@@ -176,7 +176,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:40](https
 type: SmoothingType = SmoothingType.NONE;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L38)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L38)
 
 ## Accessors
 
@@ -188,7 +188,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:38](https
 get comments(): string[];
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:216](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L216)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:216](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L216)
 
 ##### Returns
 
@@ -204,7 +204,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:216](http
 get exportData(): Map<string, string>;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:196](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L196)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:196](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L196)
 
 ##### Returns
 
@@ -220,7 +220,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:196](http
 get gaussianAlpha(): number;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:234](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L234)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:234](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L234)
 
 ##### Returns
 
@@ -236,7 +236,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:234](http
 get gaussianKernel(): number;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:222](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L222)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:222](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L222)
 
 ##### Returns
 
@@ -250,7 +250,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:222](http
 applyConfig(config): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L141)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L141)
 
 Applies each setting from a layout that the smoothing controls accept. Keeps the current value of every other setting.
 
@@ -282,7 +282,7 @@ getDecimatedPoint2DArray(
 ): Point2D[];
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:350](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L350)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:350](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L350)
 
 #### Parameters
 
@@ -323,7 +323,7 @@ getSmoothingPoint2DArray(
 ): Point2D[];
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L333)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:333](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L333)
 
 #### Parameters
 
@@ -360,7 +360,7 @@ getSmoothingValues(
 ): object;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:263](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L263)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:263](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L263)
 
 #### Parameters
 
@@ -407,7 +407,7 @@ y:
 setBinWidth(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:106](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L106)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:106](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L106)
 
 #### Parameters
 
@@ -427,7 +427,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:106](http
 setBoxcarSize(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L90)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L90)
 
 #### Parameters
 
@@ -447,7 +447,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:90](https
 setColorMap(key, color): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L118)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L118)
 
 #### Parameters
 
@@ -471,7 +471,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:118](http
 setDecimationWidth(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:102](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L102)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:102](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L102)
 
 #### Parameters
 
@@ -491,7 +491,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:102](http
 setGaussianSigma(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L94)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L94)
 
 #### Parameters
 
@@ -511,7 +511,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:94](https
 setHanningSize(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:98](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L98)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:98](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L98)
 
 #### Parameters
 
@@ -531,7 +531,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:98](https
 setIsOverlayOn(isOverlayOn): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L86)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L86)
 
 #### Parameters
 
@@ -551,7 +551,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:86](https
 setLineColor(color): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L62)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L62)
 
 #### Parameters
 
@@ -571,7 +571,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:62](https
 setLineType(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:70](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L70)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:70](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L70)
 
 #### Parameters
 
@@ -591,7 +591,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:70](https
 setLineWidth(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L74)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L74)
 
 #### Parameters
 
@@ -611,7 +611,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:74](https
 setPointRadius(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L80)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:80](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L80)
 
 #### Parameters
 
@@ -631,7 +631,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:80](https
 setSavitzkyGolayOrder(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L114)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L114)
 
 #### Parameters
 
@@ -651,7 +651,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:114](http
 setSavitzkyGolaySize(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L110)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:110](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L110)
 
 #### Parameters
 
@@ -671,7 +671,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:110](http
 setSelectedLine(key): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L66)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L66)
 
 #### Parameters
 
@@ -691,7 +691,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:66](https
 setType(val): void;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L58)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L58)
 
 #### Parameters
 
@@ -711,7 +711,7 @@ Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:58](https
 toConfig(): ProfileSmoothingConfig;
 ```
 
-Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L122)
+Defined in: [src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/ProfileSmoothingStore/ProfileSmoothingStore.ts#L122)
 
 #### Returns
 

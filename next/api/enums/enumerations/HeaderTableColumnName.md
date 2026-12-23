@@ -2,7 +2,7 @@
 
 # Enumeration: HeaderTableColumnName
 
-Defined in: [src/enums/catalog.ts:136](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L136)
+Defined in: [src/enums/catalog.ts:136](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L136)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:136](https://github.com/CARTAvis/carta-fronten
 Description: "Description";
 ```
 
-Defined in: [src/enums/catalog.ts:141](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L141)
+Defined in: [src/enums/catalog.ts:141](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L141)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:141](https://github.com/CARTAvis/carta-fronten
 Display: "Display";
 ```
 
-Defined in: [src/enums/catalog.ts:140](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L140)
+Defined in: [src/enums/catalog.ts:140](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L140)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/catalog.ts:140](https://github.com/CARTAvis/carta-fronten
 Name: "Name";
 ```
 
-Defined in: [src/enums/catalog.ts:137](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L137)
+Defined in: [src/enums/catalog.ts:137](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L137)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/catalog.ts:137](https://github.com/CARTAvis/carta-fronten
 Type: "Type";
 ```
 
-Defined in: [src/enums/catalog.ts:139](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L139)
+Defined in: [src/enums/catalog.ts:139](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L139)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/enums/catalog.ts:139](https://github.com/CARTAvis/carta-fronten
 Unit: "Unit";
 ```
 
-Defined in: [src/enums/catalog.ts:138](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/enums/catalog.ts#L138)
+Defined in: [src/enums/catalog.ts:138](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/enums/catalog.ts#L138)

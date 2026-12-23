@@ -2,7 +2,7 @@
 
 # Enumeration: WorkspaceRecoveryAction
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L13)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceRecoveryStore.ts#L13)
 
 What the user can do with an item that a restore could not open or make.
 
@@ -14,7 +14,7 @@ What the user can do with an item that a restore could not open or make.
 Repoint: "repoint";
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L17)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceRecoveryStore.ts#L17)
 
 Open the item from a file that the user chooses.
 
@@ -26,7 +26,7 @@ Open the item from a file that the user chooses.
 Retry: "retry";
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L15)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceRecoveryStore.ts#L15)
 
 Open the item again, as it is saved.
 
@@ -38,6 +38,6 @@ Open the item again, as it is saved.
 Skip: "skip";
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Workspace/WorkspaceRecoveryStore.ts#L19)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Workspace/WorkspaceRecoveryStore.ts#L19)
 
 Leave the item out, with everything that depends on it.

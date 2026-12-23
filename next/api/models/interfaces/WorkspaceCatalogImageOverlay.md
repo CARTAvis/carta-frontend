@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogImageOverlay
 
-Defined in: [src/models/Workspace.ts:192](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L192)
+Defined in: [src/models/Workspace.ts:192](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L192)
 
 The overlay a catalog actually has drawn over its image, which the widget's current plot controls
 can be changed away from without taking it down.
@@ -15,7 +15,7 @@ can be changed away from without taking it down.
 maxRows?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:197](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L197)
+Defined in: [src/models/Workspace.ts:197](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L197)
 
 The row limit the overlay was drawn under. Fewer rows may have reached the image, since one whose position columns cannot be read is dropped.
 
@@ -27,7 +27,7 @@ The row limit the overlay was drawn under. Fewer rows may have reached the image
 system: CatalogSystemType;
 ```
 
-Defined in: [src/models/Workspace.ts:195](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L195)
+Defined in: [src/models/Workspace.ts:195](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L195)
 
 ***
 
@@ -37,7 +37,7 @@ Defined in: [src/models/Workspace.ts:195](https://github.com/CARTAvis/carta-fron
 xAxis: string;
 ```
 
-Defined in: [src/models/Workspace.ts:193](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L193)
+Defined in: [src/models/Workspace.ts:193](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L193)
 
 ***
 
@@ -47,4 +47,4 @@ Defined in: [src/models/Workspace.ts:193](https://github.com/CARTAvis/carta-fron
 yAxis: string;
 ```
 
-Defined in: [src/models/Workspace.ts:194](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L194)
+Defined in: [src/models/Workspace.ts:194](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L194)

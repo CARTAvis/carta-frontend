@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogQuerySource
 
-Defined in: [src/models/Workspace.ts:709](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L709)
+Defined in: [src/models/Workspace.ts:709](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L709)
 
 The parameters an online query is re-run from. The center is in degrees, so that it does not
 depend on the image the query was originally centered on.
@@ -15,7 +15,7 @@ depend on the image the query was originally centered on.
 center: Point2D;
 ```
 
-Defined in: [src/models/Workspace.ts:711](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L711)
+Defined in: [src/models/Workspace.ts:711](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L711)
 
 ***
 
@@ -25,7 +25,7 @@ Defined in: [src/models/Workspace.ts:711](https://github.com/CARTAvis/carta-fron
 keywords?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:719](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L719)
+Defined in: [src/models/Workspace.ts:719](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L719)
 
 VizieR only: the keywords the table search was narrowed by.
 
@@ -37,7 +37,7 @@ VizieR only: the keywords the table search was narrowed by.
 maxObjects: number;
 ```
 
-Defined in: [src/models/Workspace.ts:715](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L715)
+Defined in: [src/models/Workspace.ts:715](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L715)
 
 ***
 
@@ -47,7 +47,7 @@ Defined in: [src/models/Workspace.ts:715](https://github.com/CARTAvis/carta-fron
 radius: number;
 ```
 
-Defined in: [src/models/Workspace.ts:713](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L713)
+Defined in: [src/models/Workspace.ts:713](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L713)
 
 ***
 
@@ -57,7 +57,7 @@ Defined in: [src/models/Workspace.ts:713](https://github.com/CARTAvis/carta-fron
 radiusUnits: RadiusUnits;
 ```
 
-Defined in: [src/models/Workspace.ts:714](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L714)
+Defined in: [src/models/Workspace.ts:714](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L714)
 
 ***
 
@@ -67,7 +67,7 @@ Defined in: [src/models/Workspace.ts:714](https://github.com/CARTAvis/carta-fron
 system: CatalogSystemType;
 ```
 
-Defined in: [src/models/Workspace.ts:712](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L712)
+Defined in: [src/models/Workspace.ts:712](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L712)
 
 ***
 
@@ -77,7 +77,7 @@ Defined in: [src/models/Workspace.ts:712](https://github.com/CARTAvis/carta-fron
 table?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:717](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L717)
+Defined in: [src/models/Workspace.ts:717](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L717)
 
 VizieR only: the table this catalog came from.
 
@@ -89,4 +89,4 @@ VizieR only: the table this catalog came from.
 type: "simbad" | "vizier";
 ```
 
-Defined in: [src/models/Workspace.ts:710](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/models/Workspace.ts#L710)
+Defined in: [src/models/Workspace.ts:710](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/models/Workspace.ts#L710)

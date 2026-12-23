@@ -2,7 +2,7 @@
 
 # Interface: CatalogActiveQuery
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:23](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Catalog/RowSource/CatalogRowSource.ts#L23)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L23)
 
 The filters and sort order a catalog's rows currently reflect. Filter text still being edited in
 the table is not part of it.
@@ -15,7 +15,7 @@ the table is not part of it.
 readonly filters: CatalogRowFilters;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:24](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Catalog/RowSource/CatalogRowSource.ts#L24)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:24](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L24)
 
 ***
 
@@ -25,7 +25,7 @@ Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:24](https://github
 readonly overlayAxes: CatalogOverlayAxes | undefined;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:27](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Catalog/RowSource/CatalogRowSource.ts#L27)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:27](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L27)
 
 ***
 
@@ -35,7 +35,7 @@ Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:27](https://github
 readonly sortColumn: string | null;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:25](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Catalog/RowSource/CatalogRowSource.ts#L25)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:25](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L25)
 
 ***
 
@@ -45,4 +45,4 @@ Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:25](https://github
 readonly sortingType: any;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:26](https://github.com/CARTAvis/carta-frontend/blob/5cb799414be41374225e583d9990b63a946227e6/src/stores/Catalog/RowSource/CatalogRowSource.ts#L26)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:26](https://github.com/CARTAvis/carta-frontend/blob/7238dc1610624e75e9b601987d5b0de7824264cb/src/stores/Catalog/RowSource/CatalogRowSource.ts#L26)
