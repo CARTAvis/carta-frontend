@@ -183,6 +183,11 @@ const SPECTRAL_CTYPE_PATTERN = /freq|vrad|vopt|wave|awav|velo/i;
 export type ZoomAxis = "x" | "y";
 type BeamProperties = {x: number; y: number; majorAxis: number; minorAxis: number; angle: number; beamAreaPixels: number; beamArea: number; overlayBeamSettings: OverlayBeamStore};
 
+/** Whether two encoded messages are the same bytes, and so the same message for the backend. */
+function isSameMessage(message: Uint8Array, other: Uint8Array | undefined): boolean {
+    return other !== undefined && message.length === other.length && message.every((byte, index) => byte === other[index]);
+}
+
 export class FrameStore {
     private static readonly CursorInfoMaxPrecision = 25;
     private static readonly ZoomInertiaDuration = 250;
@@ -193,6 +198,18 @@ export class FrameStore {
     private readonly catalogControlMaps: Map<FrameStore, CatalogControlMap> = new Map<FrameStore, CatalogControlMap>();
     private readonly framePixelRatio: number = 1.0;
     private readonly backendService: BackendService;
+    /**
+     * The encoded vector overlay parameters last sent to the backend, which ignores the same parameters sent again.
+     * They are compared encoded, as the backend reads them: an integer field reads 4.5 as 4, for example.
+     */
+    private sentVectorOverlayParameters?: Uint8Array;
+    /** The encoded contour parameters last sent to the backend, compared as the vector overlay parameters are. */
+    private sentContourParameters?: Uint8Array;
+    /**
+     * The contour levels that the last apply asked for and that have not received data yet. Their stores
+     * still hold the previous contours, which stay on the screen until the new ones arrive.
+     */
+    @observable private pendingContourLevels = new Set<number>();
     private readonly logStore: LogStore;
     private readonly initialCenter: Point2D;
     public readonly pixelUnitSizeArcsec: Point2D | null;
@@ -1359,7 +1376,7 @@ export class FrameStore {
 
         let totalProgress = 0;
         this.contourStores.forEach((contourStore, level) => {
-            if (this.contourConfig.levels.indexOf(level) !== -1) {
+            if (this.contourConfig.levels.indexOf(level) !== -1 && !this.pendingContourLevels.has(level)) {
                 totalProgress += contourStore.progress; // need to be updated
             }
         });
@@ -3191,6 +3208,7 @@ export class FrameStore {
 
         for (const contourSet of processedData.contourSets ?? []) {
             if (contourSet.level != null) {
+                this.pendingContourLevels.delete(contourSet.level);
                 let contourStore = this.contourStores.get(contourSet.level);
                 if (!contourStore) {
                     contourStore = new ContourStore();
@@ -3608,7 +3626,8 @@ export class FrameStore {
             fileId: this.frameInfo.fileId,
             referenceFileId: this.frameInfo.fileId,
             smoothingMode: this.contourConfig.smoothingMode,
-            smoothingFactor: this.contourConfig.smoothingFactor,
+            // An int32. A script or a workspace may set a fraction, which the encoding would cut anyway.
+            smoothingFactor: Math.trunc(this.contourConfig.smoothingFactor),
             levels: this.contourConfig.levels,
             imageBounds: {
                 xMin: 0,
@@ -3620,13 +3639,26 @@ export class FrameStore {
             compressionLevel: preferenceStore.contourCompressionLevel,
             contourChunkSize: preferenceStore.contourChunkSize
         };
-        this.backendService.setContourParameters(contourParameters);
+        // The backend sends no new contours for the same parameters, so there is nothing to wait for.
+        const encoded = CARTA.SetContourParameters.encode(contourParameters).finish();
+        if (isSameMessage(encoded, this.sentContourParameters)) {
+            return;
+        }
+        // Nothing arrives after a failed send, so the contours on the screen stay complete.
+        if (!this.backendService.setContourParameters(contourParameters)) {
+            return;
+        }
+        // Until the new contours arrive, the stores hold the previous ones, which an export must not use.
+        this.pendingContourLevels = new Set(this.contourConfig.levels);
+        this.sentContourParameters = encoded;
     };
 
     @action clearContours = (shouldUpdateBackend: boolean = true) => {
         // Clear up GPU resources
         this.contourStores.forEach(contourStore => contourStore.clearData());
         this.contourStores.clear();
+        this.pendingContourLevels = new Set();
+        this.sentContourParameters = undefined;
         if (shouldUpdateBackend) {
             // Send empty contour parameter message to the backend, to prevent contours from being automatically updated
             const contourParameters: CARTA.SetContourParameters.$Properties = {
@@ -3660,19 +3692,32 @@ export class FrameStore {
             threshold: config.isThresholdEnabled ? config.threshold : NaN,
             thresholdOption: config.isThresholdEnabled ? config.thresholdOption : NaN,
             debiasing: config.isDebiasing,
-            qError: config.qError,
-            uError: config.uError,
+            // The backend ignores the errors without debiasing, so they must not make the parameters differ.
+            qError: config.isDebiasing ? config.qError : 0,
+            uError: config.isDebiasing ? config.uError : 0,
             stokesIntensity: config.intensitySource,
             stokesAngle: config.angularSource,
             compressionType: CARTA.CompressionType.NONE,
             compressionQuality: preferenceStore.contourCompressionLevel
         };
-        this.backendService.setVectorOverlayParameters(parameters);
+        // The backend sends no new data for the same parameters, such as when a script applies the overlay
+        // again to change its style. Keep the data then, so that the overlay stays on the screen and complete.
+        const encoded = CARTA.SetVectorOverlayParameters.encode(parameters).finish();
+        if (isSameMessage(encoded, this.sentVectorOverlayParameters)) {
+            return;
+        }
+        // Nothing arrives after a failed send, so keep the overlay on the screen.
+        if (!this.backendService.setVectorOverlayParameters(parameters)) {
+            return;
+        }
+        this.vectorOverlayStore.startLoading();
+        this.sentVectorOverlayParameters = encoded;
     };
 
     @action clearVectorOverlay = (shouldUpdateBackend: boolean = true) => {
         // Clear up GPU resources
         this.vectorOverlayStore.clearData();
+        this.sentVectorOverlayParameters = undefined;
 
         if (shouldUpdateBackend) {
             // Send clearing vector overlay parameter message to the backend, to prevent overlay from being automatically updated

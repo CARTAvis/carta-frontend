@@ -2,8 +2,9 @@
     position: absolute;
     left: 0;
 
+    // Above contours and vectors, which come before it, and below regions.
     &.docked {
-        z-index: 2;
+        z-index: 3;
     }
 
     &.active {

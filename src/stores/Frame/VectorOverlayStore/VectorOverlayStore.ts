@@ -1,32 +1,100 @@
 import {type CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {VectorOverlayWebGLService} from "services";
+import {TILE_SIZE, VectorOverlayWebGLService} from "services";
 import {type FrameStore} from "stores/Frame";
 import {createTextureFromArray, equalIfBothFinite} from "utilities";
 
 export interface VectorOverlayTile {
     texture: WebGLTexture | null;
     numVertices: number;
+    vertexData?: Float32Array;
+    sourceIntensityData?: Float32Array;
+    sourceAngleData?: Float32Array;
+    sourceWidth?: number;
+    sourceHeight?: number;
+    sourceMip?: number;
+    sourceX?: number;
+    sourceY?: number;
+}
+
+function getVectorTileOffset(mip: number, tileX: number, tileY: number) {
+    return {
+        x: mip * (tileX * TILE_SIZE + 0.5) - 0.5,
+        y: mip * (tileY * TILE_SIZE + 0.5) - 0.5
+    };
 }
 
 export class VectorOverlayStore {
-    @observable progress: number;
+    // Initialized, so that the field exists for makeObservable: the export waits on isComplete.
+    @observable progress: number = -1;
     @observable tiles: VectorOverlayTile[] = [];
     @observable intensityMin: number | undefined = undefined;
     @observable intensityMax: number | undefined = undefined;
 
     private readonly gl: WebGL2RenderingContext | null;
     private readonly frame: FrameStore;
+    /** Whether an export can read the vertices back from the float textures, so that they need no copy on the CPU. */
+    private readonly canReadTextures: boolean;
 
     constructor(frame: FrameStore) {
         makeObservable(this);
         this.gl = VectorOverlayWebGLService.Instance.gl;
         this.frame = frame;
+        this.canReadTextures = Boolean(this.gl?.getExtension("EXT_color_buffer_float"));
     }
 
     @computed get isComplete() {
         return this.progress >= 1.0;
+    }
+
+    getExportVertexData = (tile: VectorOverlayTile): Float32Array => {
+        if (tile.vertexData) return tile.vertexData;
+        if (!tile.sourceIntensityData && tile.texture) return this.readTextureVertexData(tile.texture, tile.numVertices);
+        const {sourceIntensityData, sourceAngleData, sourceWidth, sourceHeight, sourceMip = 1, sourceX = 0, sourceY = 0} = tile;
+        if (!sourceIntensityData || !sourceAngleData || sourceWidth === undefined || sourceHeight === undefined) return new Float32Array();
+
+        const vertexData = new Float32Array(tile.numVertices * 4);
+        const {x: offsetX, y: offsetY} = getVectorTileOffset(sourceMip, sourceX, sourceY);
+        let numVertices = 0;
+        for (let y = 0; y < sourceHeight; y++) {
+            for (let x = 0; x < sourceWidth; x++) {
+                const index = x + sourceWidth * y;
+                const intensity = sourceIntensityData[index];
+                const angle = sourceAngleData[index];
+                if (!isFinite(intensity) || !isFinite(angle)) continue;
+                const offset = numVertices++ * 4;
+                vertexData[offset] = x * sourceMip + offsetX;
+                vertexData[offset + 1] = y * sourceMip + offsetY;
+                vertexData[offset + 2] = intensity;
+                vertexData[offset + 3] = angle;
+            }
+        }
+        return vertexData;
+    };
+
+    /** Reads the interleaved vertices of a tile back from its texture, laid out as createTextureFromArray lays them out. */
+    private readTextureVertexData(texture: WebGLTexture, numVertices: number): Float32Array {
+        const gl = this.gl;
+        if (!gl || !numVertices) return new Float32Array();
+        const width = Math.ceil(Math.sqrt(numVertices));
+        const height = Math.ceil(numVertices / width);
+        const vertexData = new Float32Array(width * height * 4);
+        const previousFramebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+        const framebuffer = gl.createFramebuffer();
+        try {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+            // Fail the export, which shows a message, rather than leave out the vectors.
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+                throw new Error("Could not read the vector overlay back from the GPU.");
+            }
+            gl.readPixels(0, 0, width, height, gl.RGBA, gl.FLOAT, vertexData);
+        } finally {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, previousFramebuffer);
+            gl.deleteFramebuffer(framebuffer);
+        }
+        return vertexData.subarray(0, numVertices * 4);
     }
 
     /**
@@ -53,6 +121,15 @@ export class VectorOverlayStore {
         this.tiles = [];
         this.intensityMin = undefined;
         this.intensityMax = undefined;
+    };
+
+    /**
+     * Clears the data of the previous overlay and marks the new one as loading. A cleared overlay keeps
+     * its last progress, 1, which would let an export treat the new overlay as complete.
+     */
+    @action startLoading = () => {
+        this.clearData();
+        this.progress = 0;
     };
 
     @action setData = (intensityTiles: CARTA.TileData.$Properties[], angleTiles: CARTA.TileData.$Properties[], progress: number) => {
@@ -107,19 +184,18 @@ export class VectorOverlayStore {
             if (intensityTile?.imageData) {
                 intensityData = new Float32Array(intensityTile.imageData.buffer.slice(intensityTile.imageData.byteOffset, intensityTile.imageData.byteOffset + intensityTile.imageData.byteLength));
             } else {
-                intensityData = new Float32Array(tileWidth * tileHeight * 4);
+                intensityData = new Float32Array(tileWidth * tileHeight);
             }
             if (angleTile?.imageData?.length) {
                 angleData = new Float32Array(angleTile.imageData.buffer.slice(angleTile.imageData.byteOffset, angleTile.imageData.byteOffset + angleTile.imageData.byteLength));
             } else {
-                angleData = new Float32Array(tileWidth * tileHeight * 4);
+                angleData = new Float32Array(tileWidth * tileHeight);
             }
 
             let vertexData = new Float32Array(tileWidth * tileHeight * 4);
             let numVertices = 0;
             // Vertex offsets: Tile offset + half of the block averaging size, and move to middle of the pixel;
-            const offsetX = (tileMip ?? 1) * ((tileX ?? 0) * 256 + 0.5) - 0.5;
-            const offsetY = (tileMip ?? 1) * ((tileY ?? 0) * 256 + 0.5) - 0.5;
+            const {x: offsetX, y: offsetY} = getVectorTileOffset(tileMip ?? 1, tileX ?? 0, tileY ?? 0);
             for (let j = 0; j < tileHeight; j++) {
                 for (let i = 0; i < tileWidth; i++) {
                     const index = i + tileWidth * j;
@@ -137,14 +213,29 @@ export class VectorOverlayStore {
                 }
             }
             // Resize vertex data before creating a texture
-            vertexData = new Float32Array(vertexData.buffer, 0, numVertices * 4);
+            if (numVertices * 4 < vertexData.length) vertexData = vertexData.slice(0, numVertices * 4);
             const texture = this.gl ? createTextureFromArray(this.gl, vertexData, WebGLRenderingContext.TEXTURE0, 4) : null;
             if (!this.tiles) {
                 this.tiles = [];
             }
+            // An export reads the vertices back from the texture. Without that, keep a copy here.
+            if (texture && this.canReadTextures) {
+                this.tiles.push({texture, numVertices});
+                continue;
+            }
+            // Dense tiles cost half as much to retain as the interleaved export vertices.
+            const isRetainingSource = numVertices * 4 > intensityData.length + angleData.length;
             this.tiles.push({
                 texture,
-                numVertices
+                numVertices,
+                vertexData: isRetainingSource ? undefined : vertexData,
+                sourceIntensityData: isRetainingSource ? intensityData : undefined,
+                sourceAngleData: isRetainingSource ? angleData : undefined,
+                sourceWidth: isRetainingSource ? tileWidth : undefined,
+                sourceHeight: isRetainingSource ? tileHeight : undefined,
+                sourceMip: isRetainingSource ? (tileMip ?? 1) : undefined,
+                sourceX: isRetainingSource ? (tileX ?? 0) : undefined,
+                sourceY: isRetainingSource ? (tileY ?? 0) : undefined
             });
         }
 

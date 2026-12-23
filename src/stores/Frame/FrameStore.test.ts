@@ -7,6 +7,7 @@ import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShif
 import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
 import {TileService} from "../../services";
+import {ProtobufProcessing} from "../../utilities";
 import {AppStore, type FrameInfo, FrameStore, PreferenceStore} from "../index";
 
 const STOKES_CUBEFRAME_INFO: FrameInfo = {
@@ -186,6 +187,216 @@ describe("FrameStore", () => {
         new FrameStore(STOKES_CUBEFRAME_INFO);
 
         expect(overlay.grid.isVisible).toBe(isGridVisible);
+    });
+
+    describe("contours", () => {
+        // Decoded contour data with only the progress of each level, as the stores keep it.
+        const receive = (frame: FrameStore, levels: number[], progress: number) => {
+            const decode = rs
+                .spyOn(ProtobufProcessing, "processContourData")
+                .mockReturnValue({fileId: 0, channel: 0, stokes: 0, progress, contourSets: levels.map(level => ({level, indexOffsets: new Int32Array(), coordinates: undefined}))});
+            frame.updateFromContourData({} as CARTA.ContourImageData);
+            decode.mockRestore();
+        };
+
+        test("are incomplete until each level of a new apply arrives, and the same parameters are not sent again", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const send = rs.spyOn((frame as any).backendService, "setContourParameters").mockReturnValue(true);
+            try {
+                frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.GaussianBlur, 4);
+                frame.applyContours();
+                receive(frame, [1, 2], 1);
+                expect(frame.contourProgress).toBe(1);
+
+                // A new smoothing factor: the contours on the screen are the old ones until new data arrives.
+                frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.GaussianBlur, 6);
+                frame.applyContours();
+                expect(frame.contourProgress).toBe(0);
+                receive(frame, [1], 1);
+                expect(frame.contourProgress).toBe(0.5);
+                receive(frame, [2], 1);
+                expect(frame.contourProgress).toBe(1);
+
+                // The backend ignores the same parameters, so they are not sent, and nothing waits for them.
+                frame.applyContours();
+                expect(frame.contourProgress).toBe(1);
+                expect(send).toHaveBeenCalledTimes(2);
+
+                // After a clear, the same parameters are sent again.
+                frame.clearContours();
+                frame.applyContours();
+                expect(send.mock.calls.map(([parameters]) => (parameters as {smoothingFactor?: number}).smoothingFactor)).toEqual([4, 6, undefined, 6]);
+            } finally {
+                send.mockRestore();
+            }
+        });
+
+        // The smoothing factor is an int32, so the backend gets the same message for 4 and 4.5.
+        test("are complete when they are applied again with a smoothing factor that the backend reads as the same", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const send = rs.spyOn((frame as any).backendService, "setContourParameters").mockReturnValue(true);
+            try {
+                frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.GaussianBlur, 4);
+                frame.applyContours();
+                receive(frame, [1, 2], 1);
+
+                frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.GaussianBlur, 4.5);
+                frame.applyContours();
+                expect(frame.contourProgress).toBe(1);
+                expect(send).toHaveBeenCalledOnce();
+
+                // A script or a workspace may set a fraction, which is sent as an integer.
+                frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.GaussianBlur, 6.5);
+                frame.applyContours();
+                expect(send.mock.calls.map(([parameters]) => (parameters as {smoothingFactor?: number}).smoothingFactor)).toEqual([4, 6]);
+            } finally {
+                send.mockRestore();
+            }
+        });
+
+        test("are sent again and stay complete when a send fails", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const send = rs.spyOn((frame as any).backendService, "setContourParameters").mockReturnValue(true);
+            try {
+                frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.GaussianBlur, 4);
+                frame.applyContours();
+                receive(frame, [1, 2], 1);
+
+                send.mockReturnValue(false);
+                frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.GaussianBlur, 6);
+                frame.applyContours();
+                // Nothing will arrive, so an export uses the contours on the screen.
+                expect(frame.contourProgress).toBe(1);
+
+                send.mockReturnValue(true);
+                frame.applyContours();
+                expect(send).toHaveBeenCalledTimes(3);
+                expect(frame.contourProgress).toBe(0);
+            } finally {
+                send.mockRestore();
+            }
+        });
+    });
+
+    describe("vector overlay", () => {
+        const tile = (values: number[]) => ({x: 0, y: 0, layer: 0, mip: 1, width: values.length, height: 1, imageData: new Uint8Array(new Float32Array(values).buffer)});
+        const data = (values: number[], progress: number) => ({fileId: 0, progress, intensityTiles: values.length ? [tile(values)] : [], angleTiles: values.length ? [tile(values)] : []});
+
+        // The backend ignores the Stokes errors when debiasing is off.
+        test("keeps its data when only the Stokes errors change with debiasing off", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const send = rs.spyOn((frame as any).backendService, "setVectorOverlayParameters").mockReturnValue(true);
+            try {
+                runInAction(() => {
+                    frame.vectorOverlayConfig.isThresholdEnabled = true;
+                    frame.vectorOverlayConfig.threshold = 0.1;
+                    frame.vectorOverlayConfig.isDebiasing = false;
+                });
+                frame.applyVectorOverlay();
+                frame.updateFromVectorOverlayData(data([1, 2, 3], 1));
+
+                runInAction(() => {
+                    frame.vectorOverlayConfig.qError = 0.2;
+                    frame.vectorOverlayConfig.uError = 0.3;
+                });
+                frame.applyVectorOverlay();
+                expect(send).toHaveBeenCalledOnce();
+                expect(send.mock.calls[0][0]).toMatchObject({debiasing: false, qError: 0, uError: 0});
+                expect(frame.vectorOverlayStore.isComplete).toBe(true);
+                expect(frame.vectorOverlayStore.tiles).toHaveLength(1);
+
+                // With debiasing, the errors are sent.
+                runInAction(() => {
+                    frame.vectorOverlayConfig.isDebiasing = true;
+                });
+                frame.applyVectorOverlay();
+                expect(send.mock.calls[1][0]).toMatchObject({debiasing: true, qError: 0.2, uError: 0.3});
+            } finally {
+                send.mockRestore();
+            }
+        });
+
+        test("keeps its data and is sent again when a send fails", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const send = rs.spyOn((frame as any).backendService, "setVectorOverlayParameters").mockReturnValue(true);
+            try {
+                frame.applyVectorOverlay();
+                frame.updateFromVectorOverlayData(data([1, 2, 3], 1));
+
+                send.mockReturnValue(false);
+                runInAction(() => {
+                    frame.vectorOverlayConfig.pixelAveraging = 8;
+                });
+                frame.applyVectorOverlay();
+                // Nothing will arrive, so the overlay on the screen stays, and an export uses it.
+                expect(frame.vectorOverlayStore.isComplete).toBe(true);
+                expect(frame.vectorOverlayStore.tiles).toHaveLength(1);
+
+                send.mockReturnValue(true);
+                frame.applyVectorOverlay();
+                expect(send).toHaveBeenCalledTimes(3);
+                expect(frame.vectorOverlayStore.progress).toBe(0);
+            } finally {
+                send.mockRestore();
+            }
+        });
+
+        // A script may apply the overlay again to change only its style. The backend ignores
+        // parameters that have not changed, so no new data would arrive.
+        test("keeps its data when it is applied again with the same parameters", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const send = rs.spyOn((frame as any).backendService, "setVectorOverlayParameters").mockReturnValue(true);
+            try {
+                runInAction(() => {
+                    frame.vectorOverlayConfig.isThresholdEnabled = true;
+                    frame.vectorOverlayConfig.threshold = 0.1;
+                });
+                frame.applyVectorOverlay();
+                frame.updateFromVectorOverlayData(data([1, 2, 3], 1));
+
+                frame.vectorOverlayConfig.setThickness(2);
+                frame.applyVectorOverlay();
+
+                expect(send).toHaveBeenCalledOnce();
+                expect(frame.vectorOverlayStore.isComplete).toBe(true);
+                expect(frame.vectorOverlayStore.tiles).toHaveLength(1);
+
+                // New parameters, or the same ones after a clear, are sent again.
+                runInAction(() => {
+                    frame.vectorOverlayConfig.threshold = 0.2;
+                });
+                frame.applyVectorOverlay();
+                frame.clearVectorOverlay();
+                frame.applyVectorOverlay();
+                expect(send.mock.calls.map(([parameters]) => (parameters as {threshold?: number}).threshold)).toEqual([0.1, 0.2, undefined, 0.2]);
+            } finally {
+                send.mockRestore();
+            }
+        });
+
+        test("is incomplete again when it is applied again after it was cleared", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const send = rs.spyOn((frame as any).backendService, "setVectorOverlayParameters").mockReturnValue(true);
+            try {
+                frame.applyVectorOverlay();
+                frame.updateFromVectorOverlayData(data([1, 2, 3], 1));
+                frame.clearVectorOverlay();
+                // The backend answers a clear with an empty message at progress 1.
+                frame.updateFromVectorOverlayData(data([], 1));
+
+                frame.applyVectorOverlay();
+
+                // An export waits for the new overlay.
+                expect(frame.vectorOverlayStore.isComplete).toBe(false);
+                frame.updateFromVectorOverlayData(data([4], 0.5));
+                frame.updateFromVectorOverlayData(data([5, 6], 1));
+                expect(frame.vectorOverlayStore.isComplete).toBe(true);
+                // Only the vectors of the new overlay.
+                expect(frame.vectorOverlayStore.tiles.reduce((sum, stored) => sum + stored.numVertices, 0)).toBe(3);
+            } finally {
+                send.mockRestore();
+            }
+        });
     });
 
     describe("offset coordinates", () => {

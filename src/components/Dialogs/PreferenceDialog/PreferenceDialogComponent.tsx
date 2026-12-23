@@ -21,7 +21,22 @@ import {
     ScalingSelectComponent,
     ScrollShadow
 } from "components/Shared";
-import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
+import {
+    BeamType,
+    ContourGeneratorType,
+    ConvertToGB,
+    CursorInfoVisibility,
+    DialogId,
+    ExportBackgroundColor,
+    FileFilterMode,
+    FrameScaling,
+    HelpType,
+    PasteOffsetUnit,
+    PreferenceDialogTabs,
+    PreferenceKeys,
+    TelemetryMode,
+    VectorGraphicFormat
+} from "enums";
 import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
@@ -322,7 +337,7 @@ export class PreferenceDialogComponent extends React.Component {
                         ))}
                     </HTMLSelect>
                 </FormGroup>
-                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.GLOBAL, "Transparent image background", PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND)}>
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.GLOBAL, "Transparent plot background", PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND)}>
                     <Switch checked={preference.hasTransparentImageBackground} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_TRANSPARENT_IMAGE_BACKGROUND, ev.currentTarget.checked)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Save last used directory">
@@ -389,6 +404,20 @@ export class PreferenceDialogComponent extends React.Component {
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Smoothed bias/contrast", PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST)}>
                     <Switch checked={preference.shouldUseSmoothedBiasContrast} onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST, ev.currentTarget.checked)} />
                 </FormGroup>
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Export background", PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR)}>
+                    <HTMLSelect value={preference.exportBackgroundColor} onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_EXPORT_BACKGROUND_COLOR, ev.currentTarget.value)}>
+                        <option value={ExportBackgroundColor.AUTO}>Auto</option>
+                        <option value={ExportBackgroundColor.BLACK}>Black</option>
+                        <option value={ExportBackgroundColor.WHITE}>White</option>
+                        <option value={ExportBackgroundColor.TRANSPARENT}>Transparent</option>
+                    </HTMLSelect>
+                </FormGroup>
+                <FormGroup inline={true} label="Vector graphic format">
+                    <HTMLSelect value={preference.vectorGraphicFormat} onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT, ev.currentTarget.value)}>
+                        <option value={VectorGraphicFormat.SVG}>SVG</option>
+                        <option value={VectorGraphicFormat.PDF}>PDF</option>
+                    </HTMLSelect>
+                </FormGroup>
             </React.Fragment>
         );
 
@@ -417,6 +446,7 @@ export class PreferenceDialogComponent extends React.Component {
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.CONTOUR_CONFIG, "Default smoothing factor", PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR)}>
                     <SafeNumericInput
                         placeholder="Default smoothing factor"
+                        intOnly={true}
                         min={preference.getMinConstraint(PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR) ?? 1}
                         max={preference.getMaxConstraint(PreferenceKeys.CONTOUR_CONFIG_SMOOTHING_FACTOR) ?? 33}
                         value={preference.contourSmoothingFactor}

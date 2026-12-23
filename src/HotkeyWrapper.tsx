@@ -11,6 +11,9 @@ import {getNextRegionOpacity} from "utilities";
 
 import "./HotkeyWrapper.scss";
 
+const DEFAULT_EXPORT_IMAGE_RATIO = 1;
+const ExportImageAtDefaultResolution = () => AppStore.Instance.exportImage(DEFAULT_EXPORT_IMAGE_RATIO).catch(console.error);
+
 @observer
 export class HotkeyService extends React.Component<{}> {
     public render() {
@@ -538,7 +541,7 @@ export class HotkeyService extends React.Component<{}> {
             {combo: `${modString}W`, label: "Close image", onKeyDown: () => appStore.closeCurrentFile(true)},
             {combo: `${modString}S`, label: "Save image", onKeyDown: () => appStore.fileBrowserStore.showFileBrowser(BrowserMode.SaveFile, false)},
             {combo: `${modString}G`, label: "Import catalog", onKeyDown: () => appStore.fileBrowserStore.showFileBrowser(BrowserMode.Catalog, false)},
-            {combo: `${modString}E`, label: "Export image", onKeyDown: () => appStore.exportImage(1)}
+            {combo: `${modString}E`, label: "Export image", onKeyDown: ExportImageAtDefaultResolution}
         ];
         return items.map(item => ({...base, ...item}));
     }
@@ -617,11 +620,22 @@ export const HotkeysRegistrar = () => {
 
     useHotkeys(hotkeys);
 
-    // Directly handle Shift+? to open custom hotkeys dialog
+    // Handle global fallback shortcuts that need physical-key matching.
     React.useEffect(() => {
+        // macOS may report Option+E as a dead key or accent, so match the physical key that types "e"
+        // in the current layout. Browsers without the Keyboard API fall back to its QWERTY position.
+        let exportKeyCode = "KeyE";
+        let isDisposed = false;
+        getLayoutKeyCode("e").then(code => {
+            if (code && !isDisposed) exportKeyCode = code;
+        });
+
         const onKeyDown = (event: KeyboardEvent) => {
-            // Only handle if not in an editable element
-            if (isEditableTarget(event.target)) {
+            if (isEditableTarget(event.target)) return;
+            if (AppStore.Instance.modifierString.trim() === "alt +" && event.code === exportKeyCode && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                event.preventDefault();
+                event.stopPropagation();
+                ExportImageAtDefaultResolution();
                 return;
             }
 
@@ -636,11 +650,35 @@ export const HotkeysRegistrar = () => {
         };
 
         document.addEventListener("keydown", onKeyDown, true);
-        return () => document.removeEventListener("keydown", onKeyDown, true);
+        return () => {
+            isDisposed = true;
+            document.removeEventListener("keydown", onKeyDown, true);
+        };
     }, []);
 
     return null;
 };
+
+interface KeyboardLayoutApi {
+    getLayoutMap: () => Promise<ReadonlyMap<string, string>>;
+}
+
+/**
+ * Returns the code of the physical key that types the given character in the current keyboard layout,
+ * or undefined when the browser does not tell, as Firefox and Safari do not.
+ */
+async function getLayoutKeyCode(character: string): Promise<string | undefined> {
+    const keyboard = (navigator as Navigator & {keyboard?: KeyboardLayoutApi}).keyboard;
+    try {
+        const layout = await keyboard?.getLayoutMap?.();
+        for (const [code, key] of layout ?? []) {
+            if (key === character) return code;
+        }
+    } catch {
+        // The Keyboard API may be unavailable, such as in an iframe without permission.
+    }
+    return undefined;
+}
 
 function getForwardedKeyboardEventInit(event: KeyboardEvent): KeyboardEventInit {
     return {
@@ -660,7 +698,21 @@ function getForwardedKeyboardEventInit(event: KeyboardEvent): KeyboardEventInit 
 
 function isEditableTarget(target: EventTarget | null): boolean {
     const element = target as Element | null;
-    return Boolean(element && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element.closest?.("input, textarea, [contenteditable]")));
+    if ((element as HTMLElement | null)?.isContentEditable) return true;
+    const editable = element?.closest?.("input, textarea, [contenteditable]") as HTMLElement | null;
+    if (!editable) {
+        return false;
+    }
+    if (editable.getAttribute("contenteditable")?.toLowerCase() === "false") return false;
+
+    if (editable.tagName.toLowerCase() === "input") {
+        const inputType = editable.getAttribute("type")?.toLowerCase();
+        if (inputType === "checkbox" || inputType === "radio") {
+            return false;
+        }
+    }
+
+    return !("readOnly" in editable && Boolean((editable as HTMLInputElement | HTMLTextAreaElement).readOnly));
 }
 
 export const PopoutKeyboardForwarder = ({popoutWindow}: {popoutWindow: Window}) => {

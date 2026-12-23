@@ -1,8 +1,28 @@
-import {Classes} from "@blueprintjs/core";
+import {Classes, Colors} from "@blueprintjs/core";
 import html2canvas from "html2canvas-pro";
 import moment from "moment";
 
-import {WORKSPACE_DIALOGS} from "enums";
+import {ExportBackgroundColor, WORKSPACE_DIALOGS} from "enums";
+
+/**
+ * Returns the CSS colour behind an exported image. Auto follows the theme,
+ * unless NaN pixels are transparent: then the background shows through them,
+ * so it is transparent too.
+ */
+export const GetExportBackgroundColor = (backgroundColor: ExportBackgroundColor, isDarkTheme: boolean, isNanTransparent = false): string => {
+    switch (backgroundColor) {
+        case ExportBackgroundColor.AUTO:
+            if (isNanTransparent) return "rgba(255, 255, 255, 0)";
+            return isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
+        case ExportBackgroundColor.WHITE:
+            return Colors.WHITE;
+        case ExportBackgroundColor.TRANSPARENT:
+            return "rgba(255, 255, 255, 0)";
+        case ExportBackgroundColor.BLACK:
+        default:
+            return "rgba(0, 0, 0, 1)";
+    }
+};
 
 export function getTimestamp(format: string = "YYYY-MM-DD-HH-mm-ss") {
     return moment(new Date()).format(format);
