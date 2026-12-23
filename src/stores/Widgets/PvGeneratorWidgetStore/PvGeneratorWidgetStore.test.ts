@@ -471,7 +471,9 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         const {store, appStore} = createSession(1);
         const cube = appStore.activeFrame as unknown as {requiredChannel: number; requiredStokes: number};
         Object.assign(cube, {requiredChannel: 4, requiredStokes: 1});
+        Object.assign(appStore.activeFrame.frameInfo.fileInfoExtended, {stokes: 4});
         await store.requestPV(true, "pv-generator-0");
+        expect((appStore.requestPreviewPV.mock.calls[0] as unknown[])[0]).toMatchObject({stokes: 1});
         // The cube shows another plane by the time the workspace is saved.
         Object.assign(cube, {requiredChannel: 0, requiredStokes: 0});
         const ids = {imageIdOf: (fileId: number) => (fileId === 3 ? 1 : undefined)};
@@ -490,12 +492,23 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-0", restored);
         const reader = {fileIdOf: (imageId: number) => (imageId === 1 ? 3 : undefined), regionIdOf: (_imageId: number | undefined, regionId: number) => regionId, wasActiveImageRestored: () => true};
         restored.applyWorkspaceConfig(config, reader as never);
+        appStore.requestPreviewPV.mockClear();
         await restored.restoreWorkspaceResult(config);
+        expect((appStore.requestPreviewPV.mock.calls[0] as unknown[])[0]).toMatchObject({stokes: 1});
         restored.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
         expect(JSON.parse(JSON.stringify(restored.toWorkspaceConfig(ids))).preview.request.plane).toEqual({channel: 4, stokes: 1});
 
+        // The preview of a cube with several Stokes needs the saved plane.
+        appStore.requestPreviewPV.mockClear();
+        const configWithoutPlane = JSON.parse(JSON.stringify(config));
+        delete configWithoutPlane.preview.request.plane;
+        restored.applyWorkspaceConfig(configWithoutPlane, reader as never);
+        expect(await restored.restoreWorkspaceResult(configWithoutPlane)).toEqual(["the workspace does not say which polarization it was made from, so the PV preview was not made again"]);
+        expect(appStore.requestPreviewPV).not.toHaveBeenCalled();
+        Object.assign(appStore.activeFrame.frameInfo.fileInfoExtended, {stokes: 1});
+
         // A saved request without a plane, or with a plane that is not valid, is made again without one.
-        for (const plane of [undefined, {channel: -1, stokes: 0}]) {
+        for (const plane of [undefined, {channel: -1, stokes: 0}, {channel: 0, stokes: -1}]) {
             const other = new PvGeneratorWidgetStore();
             appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-0", other);
             const saved = {...config, preview: {...config.preview, request: {...config.preview.request, plane}}};

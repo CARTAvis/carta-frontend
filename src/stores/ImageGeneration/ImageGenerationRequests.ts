@@ -1,7 +1,17 @@
 import {CARTA} from "carta-protobuf";
 import {comparer, reaction} from "mobx";
 
-import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceImagePlane, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
+import {
+    COMPUTED_POLARIZATIONS,
+    MOMENT_TEXT,
+    NONLINEAR_SPECTRAL_AXIS_MESSAGE,
+    NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS,
+    type Point2D,
+    type WorkspaceImagePlane,
+    type WorkspaceMomentRequest,
+    type WorkspacePvRequest,
+    type WorkspaceRegionShape
+} from "models";
 import {BackendService} from "services";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {transformPoint} from "utilities/wcs/wcs";
@@ -311,9 +321,9 @@ export interface ImageRequestOptions {
     /** The image that the region of `regionShape` belongs to, in whose pixels the shape is. */
     regionShapeOwner?: FrameStore;
     /**
-     * The plane that the made images record. When it is left out, the images record the plane that
-     * the source shows when the request is sent. A workspace restore passes the saved plane, or null
-     * when the saved request has none.
+     * The plane of the source that the images are made from. When it is left out, this is the plane
+     * that the source shows when the request is sent. A workspace restore passes the saved plane, or
+     * null when the saved request has none. Then the backend uses the first plane.
      */
     plane?: WorkspaceImagePlane | null;
 }
@@ -327,12 +337,8 @@ export class ImageRequestCancelledError extends Error {
 }
 
 /**
- * Returns the shape of a region of an image, to record with an image made over the region. Returns
- * nothing for an ID that is not a region of its own, such as the whole image or the field of view.
- */
-/**
- * Returns the plane that images made by a request record: the given plane, none for null, or the
- * plane that the source shows now when it is left out.
+ * Returns the plane that a request asks for: the given plane, none for null, or the plane that the
+ * source shows now when it is left out.
  */
 export function requestPlaneOf(frame: FrameStore | null | undefined, plane?: WorkspaceImagePlane | null): WorkspaceImagePlane | undefined {
     if (plane !== undefined) {
@@ -341,6 +347,36 @@ export function requestPlaneOf(frame: FrameStore | null | undefined, plane?: Wor
     return frame ? {channel: frame.requiredChannel, stokes: frame.requiredStokes} : undefined;
 }
 
+/**
+ * Returns why a restore cannot make images of `source` again from the plane that they were first
+ * made from, or nothing when it can. An image with only one plane to choose from needs no saved
+ * plane.
+ *
+ * @param type - the type of the request. Only an image fitting uses the channel of the plane.
+ * @param plane - the saved plane, or null when the workspace has none.
+ */
+export function planeProblemOf(source: FrameStore, type: "moment" | "pv" | "fitting", plane: WorkspaceImagePlane | null | undefined): string | undefined {
+    const numStokes = source.frameInfo.fileInfoExtended?.stokes || 1;
+    if (plane) {
+        // The file can be another one than when the workspace was saved.
+        if (COMPUTED_POLARIZATIONS.has(plane.stokes) ? !source.polarizations.includes(plane.stokes) : plane.stokes < 0 || plane.stokes >= numStokes) {
+            return "the image does not have the polarization it was made from";
+        }
+        return type === "fitting" && plane.channel >= source.numChannels ? "the image does not have the channel it was made from" : undefined;
+    }
+    const hasOtherStokes = numStokes > 1;
+    const hasOtherChannels = type === "fitting" && source.numChannels > 1;
+    if (!hasOtherStokes && !hasOtherChannels) {
+        return undefined;
+    }
+    const planeText = hasOtherStokes && hasOtherChannels ? "channel and polarization" : hasOtherStokes ? "polarization" : "channel";
+    return `the workspace does not say which ${planeText} it was made from`;
+}
+
+/**
+ * Returns the shape of a region of an image, to record with an image made over the region. Returns
+ * nothing for an ID that is not a region of its own, such as the whole image or the field of view.
+ */
 export function regionShapeOf(frame: FrameStore | null | undefined, regionId: number): WorkspaceRegionShape | undefined {
     const region = regionId > 0 ? frame?.getRegion(regionId) : undefined;
     return region ? {regionType: region.regionType, controlPoints: region.controlPoints.map(({x, y}) => ({x, y})), rotation: region.rotation} : undefined;

@@ -430,9 +430,8 @@ export interface WorkspaceRegionShape {
 }
 
 /**
- * The channel and the Stokes that the source image showed when a request was sent, as the indices
- * that the frontend sends to the backend. The backend does not take the plane from the request yet
- * (CARTAvis/carta-frontend#3150), so this is the plane that the request was meant for.
+ * The channel and the Stokes of the source image that a request used, as the indices that the
+ * frontend sends to the backend.
  */
 export interface WorkspaceImagePlane {
     channel: number;

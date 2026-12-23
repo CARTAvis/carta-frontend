@@ -75,7 +75,7 @@ import {
     type WorkspaceLoadingStep
 } from "stores";
 import {type FrameStore, getWorkspaceAnnotationStyles, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN, RegionStore} from "stores/Frame";
-import {isRegionShape, isSameRegionShape, momentMessageOf, momentProblemOf, pvMessageOf, pvProblemOf, waitForRegionData} from "stores/ImageGeneration/ImageGenerationRequests";
+import {isRegionShape, isSameRegionShape, momentMessageOf, momentProblemOf, planeProblemOf, pvMessageOf, pvProblemOf, waitForRegionData} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitForStableSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -1903,6 +1903,13 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         const subject = this.subjectOf(request);
         const details = {label: capitalized(subject), imageIds: generated.images.map(image => image.id), causeImageId: request.sourceImageId};
 
+        const plane = WorkspaceRestorer.savedPlaneOf(request);
+        const planeProblem = planeProblemOf(source, request.type, plane);
+        if (planeProblem) {
+            this.reportProblem(subject, planeProblem, details);
+            return [];
+        }
+
         let outcome: FrameStore[] | "skipped" | undefined;
         let reason: string | undefined;
         if (request.type === "moment") {
@@ -1935,7 +1942,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                         isStillWanted: () => !waiting.isSkipped && this.isCurrent,
                         regionShape: regionShape?.shape,
                         regionShapeOwner: regionShape?.owner,
-                        plane: WorkspaceRestorer.savedPlaneOf(request)
+                        plane
                     }) as unknown as Promise<FrameStore[] | undefined>
                 ).then(frames => frames ?? []);
                 try {
@@ -1961,7 +1968,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 fittingStore.setIsFitting(true);
                 fittingStore.setIsCancelling(false);
                 const waiting = {isSkipped: false};
-                const made = (this.appStore.requestFitting(message, () => !waiting.isSkipped && this.isCurrent, WorkspaceRestorer.savedPlaneOf(request)) as unknown as Promise<FrameStore[] | undefined>).then(frames => frames ?? []);
+                const made = (this.appStore.requestFitting(message, () => !waiting.isSkipped && this.isCurrent, plane) as unknown as Promise<FrameStore[] | undefined>).then(frames => frames ?? []);
                 try {
                     outcome = yield* awaited(
                         this.waitForRequest(
@@ -1993,7 +2000,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                         isStillWanted: () => !waiting.isSkipped && this.isCurrent,
                         regionShape: regionShape?.shape,
                         regionShapeOwner: regionShape?.owner,
-                        plane: WorkspaceRestorer.savedPlaneOf(request)
+                        plane
                     }) as unknown as Promise<FrameStore | undefined>
                 ).then(frame => (frame ? [frame] : []));
                 try {
@@ -2034,7 +2041,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     }
 
     /**
-     * Reports a saved moment or PV request that the rules of `momentProblemOf` and `pvProblemOf`
+     * Reports a saved request that the rules of `momentProblemOf`, `pvProblemOf` and `planeProblemOf`
      * do not allow. A retry would fail the same way, so the request is not offered in Recovery.
      */
     private reportProblem(subject: string, problem: string, details: {label: string; imageIds: number[]}) {
@@ -2073,23 +2080,22 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     }
 
     /**
-     * Returns the request that a saved image fitting makes, or nothing when this version cannot make
-     * it. The request makes only the model and residual images that the workspace saves.
-     */
-    /**
-     * Returns the plane that a saved request records, for the images that a restore makes again to
-     * record in turn. Returns null when the request has none or its plane is not valid, so that the
-     * images do not record the plane that the source shows during the restore.
+     * Returns the plane that a saved request was made from. Returns null when the request has none or
+     * its plane is not valid.
      */
     static savedPlaneOf(request: {plane?: unknown}): WorkspaceImagePlane | null {
         const plane = request.plane as Partial<WorkspaceImagePlane> | undefined;
-        // The Stokes index of a computed polarization is not one of the Stokes of the image, so any integer is kept.
-        if (plane && Number.isInteger(plane.channel) && plane.channel! >= 0 && Number.isInteger(plane.stokes)) {
+        // The Stokes index of a computed polarization is higher than the Stokes of the image, so there is no upper limit.
+        if (plane && Number.isInteger(plane.channel) && plane.channel! >= 0 && Number.isInteger(plane.stokes) && plane.stokes! >= 0) {
             return {channel: plane.channel!, stokes: plane.stokes!};
         }
         return null;
     }
 
+    /**
+     * Returns the request that a saved image fitting makes, or nothing when this version cannot make
+     * it. The request makes only the model and residual images that the workspace saves.
+     */
     private static fittingMessageOf(request: WorkspaceFittingRequest, source: FrameStore, regionId: number, images: WorkspaceGeneratedFile[]): CARTA.FittingRequest.$Properties | undefined {
         const {components, fixedParams, fov} = request;
         const isNumber = (value: unknown): value is number => typeof value === "number" && isFinite(value);

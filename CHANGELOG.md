@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed saving a layout or snippet that the server refuses: the alert now says why, and a layout that was not saved no longer shows in the list ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Fixed the cursor information in the image view and the Cursor Info widget keeping the old coordinates after the coordinate system or number format changed, until the cursor moved ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Fixed workspace saving and deleting, and region exports, being offered in read-only mode ([#3084](https://github.com/CARTAvis/carta-frontend/issues/3084)).
+* Fixed moment, PV and fitting images, and the PV preview, being made again from the wrong channel or polarization when a workspace is opened ([#3150](https://github.com/CARTAvis/carta-frontend/issues/3150)).
 * Fixed preferences, layouts, snippets and workspaces not being loaded or saved when the server does not store them, such as a backend run with `no_database`. They are now kept in the browser ([#3099](https://github.com/CARTAvis/carta-frontend/issues/3099)).
 * Fixed the streaming indicator staying on after a workspace with images on other channels is opened ([#3086](https://github.com/CARTAvis/carta-frontend/issues/3086)).
 * Fixed an image opened after closing an image with a ruler annotation being shown without world coordinates ([#3081](https://github.com/CARTAvis/carta-frontend/issues/3081)).
@@ -96,6 +97,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Changed workspaces to restore the same field of view in an image view of another size, and to show in the Open Workspace dialog the browser window that a workspace was saved in, with a button that opens the workspace in a new window of that size ([#3071](https://github.com/CARTAvis/carta-frontend/issues/3071)).
 * Rebuilt the documentation website with Rspress, which moves the Online Tutorial and the API reference to new addresses. Old addresses redirect to the new pages ([#3139](https://github.com/CARTAvis/carta-frontend/issues/3139)).
 * Changed the settings button of a widget to bring its open settings panel to the front, or to select its tab when it is docked ([#2966](https://github.com/CARTAvis/carta-frontend/issues/2966)).
+* Disabled image fitting while an animation plays, as for moment and PV images ([#3150](https://github.com/CARTAvis/carta-frontend/issues/3150)).
 
 ## [6.0.1]
 

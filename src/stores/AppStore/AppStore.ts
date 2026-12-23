@@ -1755,7 +1755,7 @@ export class AppStore {
 
         const momentImages: FrameStore[] = [];
         try {
-            const ack = yield this.backendService.requestMoment(message);
+            const ack = yield this.backendService.requestMoment({...message, stokes: plane?.stokes});
             if (ack.cancel && options.shouldThrow) {
                 throw new ImageRequestCancelledError();
             }
@@ -1865,7 +1865,7 @@ export class AppStore {
 
         let pvImage: FrameStore | undefined;
         try {
-            const ack = yield this.backendService.requestPV(message);
+            const ack = yield this.backendService.requestPV({...message, stokes: plane?.stokes});
             if (ack.cancel && options.shouldThrow) {
                 throw new ImageRequestCancelledError();
             }
@@ -1975,7 +1975,7 @@ export class AppStore {
      *
      * @param isStillWanted - called when the fit is done. When it returns false, the model and
      *                        residual images are closed on the backend, and the result is not shown.
-     * @param requestPlane - the plane that the images record, as `ImageRequestOptions.plane`.
+     * @param requestPlane - the plane to fit, as `ImageRequestOptions.plane`.
      * @returns the model and residual images added to the session.
      * @throws The error of the backend, or why the fit did not succeed, during a workspace restore
      *         only. The restore lists it in its report, so no toast shows it.
@@ -2006,7 +2006,7 @@ export class AppStore {
         const fittingImages: FrameStore[] = [];
         let failure: unknown;
         try {
-            const ack = yield this.backendService.requestFitting(message);
+            const ack = yield this.backendService.requestFitting({...message, channel: plane?.channel, stokes: plane?.stokes});
             if (!ack.success && isRestoring) {
                 throw new Error(ack.message || "the fit did not succeed");
             }

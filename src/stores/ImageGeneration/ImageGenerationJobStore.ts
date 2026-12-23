@@ -4,7 +4,7 @@ import {action, comparer, computed, makeObservable, observable, reaction} from "
 import {ConnectionStatus, RegionId, type SpectralSystem, SpectralType, type SpectralUnit} from "enums";
 import {type AppStore, PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf, waitForRegionData} from "stores/ImageGeneration/ImageGenerationRequests";
+import {ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf, requestPlaneOf, waitForRegionData} from "stores/ImageGeneration/ImageGenerationRequests";
 
 /** The kind of images that a job makes. */
 export type ImageGenerationJobKind = "moment" | "pv";
@@ -300,6 +300,8 @@ export class ImageGenerationJobStore {
         if (!message) {
             throw new Error("The moment settings are not valid");
         }
+        // Take the plane now. The user can change it while the job waits for the region data.
+        const plane = requestPlaneOf(frame);
         const job = this.addJob("moment", frame, {
             regionId,
             moments: [...moments],
@@ -313,7 +315,7 @@ export class ImageGenerationJobStore {
         frame.resetMomentRequestState();
         frame.setIsRequestingMoments(true);
         void this.run(job, regionId, regionId > RegionId.CURSOR, async () => {
-            const made = this.appStore.requestMoment(message, frame, {isStillWanted: () => job.isRunning, shouldThrow: true}) as unknown as Promise<FrameStore[] | undefined>;
+            const made = this.appStore.requestMoment(message, frame, {isStillWanted: () => job.isRunning, shouldThrow: true, plane}) as unknown as Promise<FrameStore[] | undefined>;
             return (await made) ?? [];
         });
         return job.id;
