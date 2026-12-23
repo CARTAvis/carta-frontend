@@ -2,7 +2,7 @@ import * as React from "react";
 import {Scatter} from "react-chartjs-2";
 import {Colors} from "@blueprintjs/core";
 import {Chart, type ChartArea, type ChartDataset, type ChartOptions, type FontSpec, Legend, LinearScale, LineElement, LogarithmicScale, type Plugin, PointElement, type Scale, type Tick} from "chart.js";
-import {toFont} from "chart.js/helpers";
+import {clipArea, toFont, unclipArea} from "chart.js/helpers";
 import Annotation from "chartjs-plugin-annotation";
 import * as _ from "lodash";
 import tinycolor from "tinycolor2";
@@ -71,6 +71,89 @@ export class MultiPlotProps {
     followingData?: string[];
     shouldNotExport?: boolean;
 }
+
+function* isolatedSampleIndices(line: LineElement) {
+    if (!line.options.segment) {
+        // Reuse the cached segments for ordinary profiles, including long ones.
+        for (const {start, end} of line.segments) {
+            if (start === end) {
+                yield start;
+            }
+        }
+        return;
+    }
+
+    // Chart.js drops singletons when splitting segments by color (Stokes plots).
+    const points = line.points as PointElement[];
+    for (let i = 0; i < points.length; i++) {
+        if (!points[i].skip && (i === 0 || points[i - 1].skip) && (i === points.length - 1 || points[i + 1].skip)) {
+            yield i;
+        }
+    }
+}
+
+// Chart.js splits lines at missing values. A single-point segment has no
+// stroke, so draw it separately without changing the data or bridging gaps.
+const ISOLATED_SAMPLES: Plugin = {
+    id: "isolatedSamples",
+    afterDatasetDraw({ctx, chartArea, data}, {meta, index}) {
+        const line = meta.dataset;
+        if (!(line instanceof LineElement) || !line.options.borderWidth) {
+            // Point plots use a zero-width line and already draw their markers.
+            return;
+        }
+
+        const {borderWidth, borderColor, stepped} = line.options;
+        const segment = (data.datasets[index] as ChartDataset<"scatter">).segment;
+        const segmentColor = typeof segment === "object" ? segment.borderColor : undefined;
+        const points = line.points as PointElement[];
+        // Chart.js can leave points outside the X range at old pixel positions after a resize,
+        // so take the positions from the current scale instead of from the points.
+        const parsed = meta._parsed as {x: number}[];
+        const getPixelX = (i: number) => (parsed[i] ? meta.xScale!.getPixelForValue(parsed[i].x) : NaN);
+        let isClipped = false;
+        for (const i of isolatedSampleIndices(line)) {
+            const point = points[i];
+            const x = getPixelX(i);
+            const y = point.y;
+            if (point.skip || !Number.isFinite(x) || !Number.isFinite(y)) {
+                continue;
+            }
+
+            if (!isClipped) {
+                clipArea(ctx, chartArea);
+                isClipped = true;
+            }
+            // Use the same color callback as a segment starting at this sample.
+            let color = borderColor;
+            if (typeof segmentColor === "function") {
+                color = segmentColor({type: "segment", p0: point, p1: point, p0DataIndex: i, p1DataIndex: i, datasetIndex: index}, line.options) ?? borderColor;
+            }
+            const previous = getPixelX(i - 1);
+            const next = getPixelX(i + 1);
+            ctx.beginPath();
+            if (stepped === "middle" && (Number.isFinite(previous) || Number.isFinite(next))) {
+                // Match Chart.js midpoint steps, mirroring the spacing at an endpoint.
+                const start = Number.isFinite(previous) ? (previous + x) / 2 : x - (next - x) / 2;
+                const end = Number.isFinite(next) ? (x + next) / 2 : x + (x - previous) / 2;
+                // At low zoom a subpixel stroke can disappear into the background.
+                const isSubpixel = Math.abs(end - start) < 1;
+                ctx.moveTo(isSubpixel ? x - 0.5 : start, y);
+                ctx.lineTo(isSubpixel ? x + 0.5 : end, y);
+                ctx.lineWidth = borderWidth;
+                ctx.strokeStyle = color;
+                ctx.stroke();
+            } else {
+                ctx.arc(x, y, Math.max(2, borderWidth), 0, 2 * Math.PI);
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+        }
+        if (isClipped) {
+            unclipArea(ctx);
+        }
+    }
+};
 
 export class PlotContainerComponent extends React.Component<PlotContainerProps> {
     private plotRef: Chart;
@@ -651,7 +734,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             {
                 id: "afterLayout",
                 afterLayout: this.afterChartLayout
-            }
+            },
+            ISOLATED_SAMPLES
         ];
 
         // https://github.com/reactchartjs/react-chartjs-2/issues/734 fixed in v3.1.1
