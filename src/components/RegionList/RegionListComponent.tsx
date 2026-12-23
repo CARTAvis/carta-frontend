@@ -513,7 +513,7 @@ export class RegionListComponent extends React.Component<WidgetProps> {
                         Type
                     </div>
                     <div className="cell" style={{width: RegionListComponent.CenterColumnDefaultWidth}}>
-                        {frame.isValidWcs ? "Center" : "Pixel Center"}
+                        {frame.isValidWcs || !frame.isNormalImage ? "Center" : "Pixel Center"}
                     </div>
                     {shouldShowSizeColumn && (
                         <div className="cell" style={{width: RegionListComponent.SizeColumnDefaultWidth}}>
@@ -538,20 +538,9 @@ export class RegionListComponent extends React.Component<WidgetProps> {
             const isSecondarySelected = !isActive && regionSet.selectedRegionIds.has(region.regionId);
             const className = classNames("row", {[Classes.DARK]: isDarkTheme, active: isActive, selected: isSecondarySelected});
 
-            let centerContent: React.ReactNode;
-            if (isFinite(region.center.x) && isFinite(region.center.y)) {
-                if (frame.isValidWcs) {
-                    if (frame.spatialReference?.regionSet.regions.find(r => r.modifiedTimestamp === region.modifiedTimestamp)) {
-                        centerContent = <RegionWcsCenter region={region} frame={frame.spatialReference} />;
-                    } else {
-                        centerContent = <RegionWcsCenter region={region} frame={frame} />;
-                    }
-                } else {
-                    centerContent = <RegionPixelCenter region={region} />;
-                }
-            } else {
-                centerContent = "Invalid";
-            }
+            // Regions shared with a matched image are shown in the coordinates of its spatial reference
+            const isSharedRegion = frame.isValidWcs && frame.spatialReference?.regionSet.regions.some(r => r.modifiedTimestamp === region.modifiedTimestamp);
+            const centerContent = <RegionCenter region={region} frame={isSharedRegion && frame.spatialReference ? frame.spatialReference : frame} />;
             const centerEntry = (
                 <div className="cell" style={{width: RegionListComponent.CenterColumnDefaultWidth}}>
                     {centerContent}
@@ -760,20 +749,12 @@ export class RegionListComponent extends React.Component<WidgetProps> {
     }
 }
 
-// Re-renders by itself when the center moves, such as the cursor region of an image without celestial coordinates
+/**
+ * The center of a region in the Region List. It re-renders by itself when the center or the cursor moves.
+ * It shows world coordinates when the image has them, and pixel coordinates otherwise.
+ */
 @observer
-export class RegionPixelCenter extends React.Component<{region: RegionStore}> {
-    public render() {
-        const center = this.props.region?.center;
-        if (!center || !(isFinite(center.x) && isFinite(center.y))) {
-            return "Invalid";
-        }
-        return `(${toFixed(center.x, 1)}, ${toFixed(center.y, 1)})`;
-    }
-}
-
-@observer
-export class RegionWcsCenter extends React.Component<{region: RegionStore; frame: FrameStore}> {
+export class RegionCenter extends React.Component<{region: RegionStore; frame: FrameStore}> {
     public render() {
         // dummy variables related to wcs to trigger re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -782,33 +763,30 @@ export class RegionWcsCenter extends React.Component<{region: RegionStore; frame
         const formatY = AppStore.Instance.overlaySettings.numbers.formatTypeY;
         /* eslint-enable @typescript-eslint/no-unused-vars */
 
-        const frame = this.props.frame;
-        const region = this.props.region;
-        if (!region || !region.center || !(isFinite(region.center.x) && isFinite(region.center.y) && this.props.frame.isValidWcs)) {
+        const {region, frame} = this.props;
+        const center = region.center;
+        if (!center || !(isFinite(center.x) && isFinite(center.y))) {
+            return "Invalid";
+        }
+
+        // The cursor info also has the world coordinates of images without celestial coordinates, such as PV images and previews
+        const cursorWCSPoint = region.regionId === CURSOR_REGION_ID ? frame.cursorInfo?.infoWCS : null;
+        if (!cursorWCSPoint && !frame.isValidWcs) {
+            const pixelCenter = `(${toFixed(center.x, 1)}, ${toFixed(center.y, 1)})`;
+            // The cursor row of these images is in world coordinates, so the unit tells the other rows apart
+            return frame.isNormalImage ? pixelCenter : `${pixelCenter} px`;
+        }
+
+        const centerWCSPoint = cursorWCSPoint ?? getFormattedWCSPoint(frame.wcsInfoForTransformation, center);
+        if (!centerWCSPoint) {
             return null;
         }
-
-        if (region.regionId === 0 && frame.cursorInfo?.infoWCS) {
-            return (
-                <React.Fragment>
-                    {frame.cursorInfo.infoWCS.x}
-                    <br />
-                    {frame.cursorInfo.infoWCS.y}
-                </React.Fragment>
-            );
-        }
-
-        const centerWCSPoint = getFormattedWCSPoint(this.props.frame.wcsInfoForTransformation, region.center);
-        if (centerWCSPoint) {
-            return (
-                <React.Fragment>
-                    {centerWCSPoint.x}
-                    <br />
-                    {centerWCSPoint.y}
-                </React.Fragment>
-            );
-        }
-
-        return null;
+        return (
+            <React.Fragment>
+                {centerWCSPoint.x}
+                <br />
+                {centerWCSPoint.y}
+            </React.Fragment>
+        );
     }
 }
