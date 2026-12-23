@@ -10,6 +10,55 @@ import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
+test("resuming a session cancels channel-map tile requests before requesting them again", async () => {
+    const app = AppStore.Instance as any;
+    const calls: string[] = [];
+    const spies = [
+        rs.spyOn(app.tileService, "cancelChannelMapRequests").mockImplementation(() => calls.push("cancel")),
+        rs.spyOn(app.backendService, "resumeSession").mockImplementation(() => {
+            calls.push("resume");
+            return Promise.resolve();
+        }),
+        rs.spyOn(app.channelMapStore, "requestTilesAfterSessionResume").mockImplementation(() => calls.push("request"))
+    ];
+    try {
+        await app["resumeSession"]();
+        expect(calls).toEqual(["cancel", "resume", "request"]);
+    } finally {
+        spies.forEach(spy => spy.mockRestore());
+    }
+});
+
+test("channel-map histograms follow the secondary layer's requested selection", () => {
+    const app = AppStore.Instance;
+    const frame = {
+        frameInfo: {fileId: 9244},
+        polarizations: [],
+        channel: 7,
+        stokes: 1,
+        requiredChannel: 7,
+        requiredStokes: 1,
+        renderConfig: {setStokesIndex: rs.fn(), setHistChannel: rs.fn(), updateChannelHistogram: rs.fn()}
+    };
+    const getFrame = rs.spyOn(app, "getFrame").mockReturnValue(frame as any);
+    const isPreviouslyEnabled = app.channelMapStore.isChannelMapEnabled;
+    runInAction(() => (app.channelMapStore.isChannelMapEnabled = true));
+    try {
+        const message = {fileId: 9244, regionId: -1, channel: 7, histograms: {}};
+        app.handleRegionHistogramStream(CARTA.RegionHistogramData.create({...message, stokes: 0}));
+        app.handleRegionHistogramStream(CARTA.RegionHistogramData.create({...message, stokes: 1, channel: 6}));
+        expect(frame.renderConfig.setStokesIndex).not.toHaveBeenCalled();
+        expect([frame.channel, frame.stokes]).toEqual([7, 1]);
+
+        app.handleRegionHistogramStream(CARTA.RegionHistogramData.create({...message, stokes: 1}));
+        expect(frame.renderConfig.setStokesIndex).toHaveBeenCalledWith(1);
+    } finally {
+        runInAction(() => (app.channelMapStore.isChannelMapEnabled = isPreviouslyEnabled));
+        runInAction(() => app.regionHistograms.delete(9244));
+        getFrame.mockRestore();
+    }
+});
+
 describe("AppStore.handleCatalogFilterStream", () => {
     const appStore = AppStore.Instance;
     const catalogStore = appStore.catalogStore;
@@ -1153,10 +1202,11 @@ describe("AppStore channel histogram of an image that no view shows", () => {
             }
         });
 
-        test("applies every histogram in the channel map", () => {
+        test("applies only the histogram requested for the image in the channel map", () => {
             runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
             try {
-                expect(arrive(histogramOf(40), 40).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
+                expect(arrive(histogramOf(40), 40).renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+                expect(arrive(histogramOf(32), 32).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
             } finally {
                 runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
             }

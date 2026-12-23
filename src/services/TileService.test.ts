@@ -9,6 +9,7 @@ rs.mock("services", () => ({
 rs.mock("stores", () => ({AppStore: {Instance: {}}, PREVIEW_PV_FILEID: -2}));
 
 import {TileCoordinate} from "models";
+import {AppStore} from "stores";
 
 import {type RasterTile, TileService} from "./TileService";
 
@@ -85,5 +86,24 @@ describe("TileService pending requests of a file", () => {
 
         expect(service.remainingTiles).toBe(1);
         expect(internals.pendingRequests.get("10_0_0")?.size).toBe(1);
+    });
+
+    test("a tile dropped as stale during channel map no longer counts as pending", () => {
+        const appStore = AppStore.Instance as {channelMapStore?: {isChannelMapEnabled: boolean}};
+        // File 10 is shown beside the channel map; its tile arrives but is not part of the channel map.
+        internals.channelMap.set(10, {channel: 0, stokes: 0});
+        appStore.channelMapStore = {isChannelMapEnabled: true};
+        try {
+            (service as unknown as {handleStreamedTiles: (message: object) => void}).handleStreamedTiles({fileId: 10, channel: 0, stokes: 0, tiles: [{x: 0, y: 0, layer: 0}]});
+            // Tile 7 of file 10 stays pending; the arriving tile was not one of its requests.
+            expect(service.remainingTiles).toBe(3);
+            internals.pendingRequests.set("10_0_0", new Map([[TileCoordinate.encode(0, 0, 0), true]]));
+            service.updateRemainingTileCount();
+            (service as unknown as {handleStreamedTiles: (message: object) => void}).handleStreamedTiles({fileId: 10, channel: 0, stokes: 0, tiles: [{x: 0, y: 0, layer: 0}]});
+            expect(internals.pendingRequests.get("10_0_0")?.size).toBe(0);
+            expect(service.remainingTiles).toBe(2);
+        } finally {
+            delete appStore.channelMapStore;
+        }
     });
 });
