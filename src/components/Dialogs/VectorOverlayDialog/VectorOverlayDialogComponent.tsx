@@ -1,6 +1,5 @@
 import * as React from "react";
-import {AnchorButton, Button, Classes, type DialogProps, FormGroup, HTMLSelect, Intent, MenuItem, NonIdealState, Radio, RadioGroup, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
-import {Select} from "@blueprintjs/select";
+import {AnchorButton, Classes, type DialogProps, FormGroup, HTMLSelect, Intent, NonIdealState, Radio, RadioGroup, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
 import type {ColorResult} from "@uiw/react-color";
 import {CARTA} from "carta-protobuf";
 import classNames from "classnames";
@@ -8,18 +7,15 @@ import {action, computed, type IReactionDisposer, makeObservable, observable, re
 import {observer} from "mobx-react";
 
 import {DraggableDialogComponent} from "components/Dialogs";
-import {ClearableNumericInputComponent, ColormapComponent, ColorPickerComponent, SafeNumericInput, ScrollShadow} from "components/Shared";
+import {ClearableNumericInputComponent, ColormapComponent, ColorPickerComponent, DataSourceSelectComponent, SafeNumericInput, ScrollShadow} from "components/Shared";
 import {DialogId, HelpType, Polarizations, VectorOverlayDialogTabs, VectorOverlaySource} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
 import {type WorkspaceVectorOverlayDialogSettings} from "models";
 import {AppStore, type DialogSettings} from "stores";
-import {type FrameStore, type VectorOverlayConfigStore} from "stores/Frame";
+import {type VectorOverlayConfigStore} from "stores/Frame";
 import {SWATCH_COLORS} from "utilities";
 
 import "./VectorOverlayDialogComponent.scss";
-
-// eslint-disable-next-line @typescript-eslint/naming-convention
-const DataSourceSelect = Select<FrameStore>;
 
 interface ColormapPreviewSession {
     config: VectorOverlayConfigStore;
@@ -258,13 +254,6 @@ export class VectorOverlayDialogComponent extends React.Component {
         }
         return false;
     }
-
-    private renderDataSourceSelectItem = (frame: FrameStore, {handleClick, modifiers, query}) => {
-        if (!frame) {
-            return null;
-        }
-        return <MenuItem text={frame.filename} onClick={handleClick} key={frame.frameInfo.fileId} />;
-    };
 
     private handleApplyOverlay = () => {
         const dataSource = AppStore.Instance.activeFrame;
@@ -630,18 +619,7 @@ export class VectorOverlayDialogComponent extends React.Component {
                 <div className={Classes.DIALOG_BODY}>
                     <ScrollShadow>
                         <FormGroup inline={true} label="Data source">
-                            <DataSourceSelect
-                                activeItem={dataSource}
-                                onItemSelect={appStore.updateActiveImageByFrame}
-                                popoverProps={{minimal: true, position: "bottom"}}
-                                filterable={false}
-                                items={appStore.frames}
-                                itemRenderer={this.renderDataSourceSelectItem}
-                                disabled={appStore.animatorStore.isAnimationActive}
-                                fill={true}
-                            >
-                                <Button text={dataSource.filename} endIcon="double-caret-vertical" alignText={"right"} disabled={appStore.animatorStore.isAnimationActive} />
-                            </DataSourceSelect>
+                            <DataSourceSelectComponent frame={dataSource} onSelect={appStore.updateActiveImageByFrame} disabled={appStore.animatorStore.isAnimationActive} fill={true} data-testid="vector-field-data-source-dropdown" />
                         </FormGroup>
                         <Tabs
                             selectedTabId={appStore.dialogStore.selectedTabOf(DialogId.Vector) ?? VectorOverlayDialogTabs.Configuration}

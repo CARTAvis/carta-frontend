@@ -92,6 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Changed the Workspace dialog to check the files and catalog mirrors of a workspace before it opens, so that missing files can be located and saved to the workspace, or left out. Before a save, the dialog lists what the workspace cannot keep. Several workspaces can be deleted together, and a workspace can be saved while images are matched in image coordinates ([#3069](https://github.com/CARTAvis/carta-frontend/issues/3069)).
 * Changed workspaces to restore the same field of view in an image view of another size, and to show in the Open Workspace dialog the browser window that a workspace was saved in, with a button that opens the workspace in a new window of that size ([#3071](https://github.com/CARTAvis/carta-frontend/issues/3071)).
 * Rebuilt the documentation website with Rspress, which moves the Online Tutorial and the API reference to new addresses. Old addresses redirect to the new pages ([#3139](https://github.com/CARTAvis/carta-frontend/issues/3139)).
+* Unified the Data source dropdowns of the contour, vector overlay and profile fitting to show images as `index: filename` ([#2309](https://github.com/CARTAvis/carta-frontend/issues/2309)).
 * Changed the settings button of a widget to bring its open settings panel to the front, or to select its tab when it is docked ([#2966](https://github.com/CARTAvis/carta-frontend/issues/2966)).
 
 ## [6.0.1]
