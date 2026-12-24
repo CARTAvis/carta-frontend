@@ -46,7 +46,7 @@ import {
     type WorkspaceLayoutConfigurable,
     type WorkspacePlotWidgetConfig
 } from "models";
-import {canPopoutWidget} from "models/Layout/FlexLayoutModelFactory";
+import {canPopoutWidget, hasPopoutButton} from "models/Layout/FlexLayoutModelFactory";
 import {AppStore, CatalogStore, HelpStore, LayoutStore} from "stores";
 import {
     ACTIVE_FILE_ID,
@@ -1640,6 +1640,45 @@ export class WidgetsStore {
         this.beingUnpinned.delete(id);
     };
 
+    /**
+     * Moves an open widget to its own browser window, or brings its window to the front. Only the image viewer has a
+     * button for it: code snippets and scripts call this function by name for the other widgets, so keep the name.
+     *
+     * @param idOrType - the ID of a widget, such as "stats-0", or a type, such as "stats", for the first widget of it
+     * @returns whether the widget is in its own window
+     */
+    @action popOutWidget = (idOrType: string): boolean => {
+        const layoutModel = LayoutStore.Instance.layoutModel;
+        if (!layoutModel) {
+            return false;
+        }
+        const tabs: TabNode[] = [];
+        layoutModel.visitNodes(node => {
+            if (node.getType() === "tab") {
+                tabs.push(node as TabNode);
+            }
+        });
+        const widget =
+            tabs.find(tab => tab.getId() === idOrType) ?? this.floatingWidgets.find(config => config.id === idOrType) ?? tabs.find(tab => tab.getComponent() === idOrType) ?? this.floatingWidgets.find(config => config.type === idOrType);
+        if (!widget) {
+            return false;
+        }
+        if (widget instanceof WidgetConfig) {
+            this.popoutFloatingWidget(widget);
+            return (layoutModel.getNodeById(widget.id) as TabNode | undefined)?.isPoppedOut() ?? false;
+        }
+        if (widget.isPoppedOut()) {
+            widget.getLayout().getWindow()?.focus();
+            return true;
+        }
+        // The same path as the button of FlexLayout, which keeps the place of the widget.
+        const popoutAction = this.onAction(Actions.popoutTab(widget.getId()));
+        if (popoutAction) {
+            layoutModel.doAction(popoutAction);
+        }
+        return widget.isPoppedOut();
+    };
+
     @action popoutFloatingWidget = (widgetConfig: WidgetConfig) => {
         const layoutModel = LayoutStore.Instance.layoutModel;
         if (!layoutModel) {
@@ -1650,14 +1689,13 @@ export class WidgetsStore {
         }
 
         const id = widgetConfig.id;
-        const canPopout = canPopoutWidget(widgetConfig.type);
         const tabJson: any = {
             type: "tab",
             component: widgetConfig.type,
             name: widgetConfig.title || widgetConfig.type,
             id,
-            enablePopout: canPopout,
-            enablePopoutIcon: canPopout
+            enablePopout: true,
+            enablePopoutIcon: hasPopoutButton(widgetConfig.type)
         };
 
         if (widgetConfig.type === PlaceholderComponent.WidgetConfig.type) {

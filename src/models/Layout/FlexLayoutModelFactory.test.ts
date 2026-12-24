@@ -194,7 +194,7 @@ describe("FlexLayoutModelFactory", () => {
         expect(tabs.map(tab => tab.name)).toEqual(["Log", undefined, undefined, undefined, undefined]);
     });
 
-    test("every widget except the placeholder enables popout", () => {
+    test("every widget except the placeholder can pop out, and only the image viewer has a button for it", () => {
         expect(canPopoutWidget("image-view")).toBe(true);
         expect(canPopoutWidget("stats")).toBe(true);
         expect(canPopoutWidget("placeholder")).toBe(false);
@@ -202,7 +202,7 @@ describe("FlexLayoutModelFactory", () => {
         expect(getComponentTabJson("image-view")?.enablePopout).toBe(true);
         expect(getComponentTabJson("image-view")?.enablePopoutIcon).toBe(true);
         expect(getComponentTabJson("stats")?.enablePopout).toBe(true);
-        expect(getComponentTabJson("stats")?.enablePopoutIcon).toBe(true);
+        expect(getComponentTabJson("stats")?.enablePopoutIcon).toBe(false);
         expect(getComponentTabJson("placeholder")?.enablePopout).toBe(false);
         expect(getComponentTabJson("placeholder")?.enablePopoutIcon).toBe(false);
     });
@@ -225,7 +225,7 @@ describe("FlexLayoutModelFactory", () => {
         expect(modelJson.global.tabEnablePopout).toBe(false);
         expect(modelJson.global.tabEnablePopoutIcon).toBe(false);
         expect(statsTab?.enablePopout).toBe(true);
-        expect(statsTab?.enablePopoutIcon).toBe(true);
+        expect(statsTab?.enablePopoutIcon).not.toBe(true);
         expect(imageViewTab?.enablePopout).toBe(true);
         expect(imageViewTab?.enablePopoutIcon).toBe(true);
     });

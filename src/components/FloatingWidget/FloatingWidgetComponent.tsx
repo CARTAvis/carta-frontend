@@ -7,7 +7,7 @@ import {observer} from "mobx-react";
 import {PlaceholderComponent, PvPreviewComponent, RenderConfigComponent} from "components";
 import {HelpType, ImageType} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
-import {canPopoutWidget} from "models/Layout/FlexLayoutModelFactory";
+import {canPopoutWidget, hasPopoutButton} from "models/Layout/FlexLayoutModelFactory";
 import {AppStore, HelpStore, LayoutStore, type WidgetConfig} from "stores";
 
 import "./FloatingWidgetComponent.scss";
@@ -60,14 +60,13 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
         const widgetConfig = this.props.widgetConfig;
 
         if (layoutRef?.current) {
-            const canPopout = canPopoutWidget(widgetConfig.type);
             const tabJson: any = {
                 type: "tab",
                 component: widgetConfig.type,
                 name: widgetConfig.title || widgetConfig.type,
                 id: widgetConfig.id,
-                enablePopout: canPopout,
-                enablePopoutIcon: canPopout
+                enablePopout: canPopoutWidget(widgetConfig.type),
+                enablePopoutIcon: hasPopoutButton(widgetConfig.type)
             };
 
             if (widgetConfig.type === PlaceholderComponent.WidgetConfig.type) {

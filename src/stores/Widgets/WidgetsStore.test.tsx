@@ -161,6 +161,27 @@ describe("WidgetsStore PV preview test ids", () => {
             ]);
         });
 
+        test("pops out a docked or a floating widget by a command, by its ID or its type", () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            const model = createModel();
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, zIndexManager: new FloatingObjzIndexManager()} as any);
+
+            expect(widgetsStore.popOutWidget("stats")).toBe(true);
+            expect((model.getNodeById("stats-0") as any).isPoppedOut()).toBe(true);
+            expect(widgetsStore.popOutWidget("stats-0")).toBe(true);
+            expect(model.getLayouts().size).toBe(2);
+            closePopout(widgetsStore, model);
+            expect(weights(model).map(([id]) => id)).toEqual(["image-view", "stats-0", "histogram-0"]);
+
+            expect(widgetsStore.popOutWidget("log")).toBe(false);
+            widgetsStore.addFloatingWidget(new WidgetConfig("log-0", getWidgetMap().get("log")!.config));
+            expect(widgetsStore.popOutWidget("log")).toBe(true);
+            expect((model.getNodeById("log-0") as any).isEnablePopoutIcon()).toBe(false);
+            closePopout(widgetsStore, model);
+            expect(widgetsStore.floatingWidgets.map(widget => widget.id)).toEqual(["log-0"]);
+        });
+
         const setUpImageViewer = () => {
             const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
             const model = createModel();

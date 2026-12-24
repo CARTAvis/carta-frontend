@@ -43,6 +43,11 @@ export function canPopoutWidget(widgetType: string): boolean {
     return widgetType !== "placeholder" && COMPONENT_CONFIG.has(widgetType);
 }
 
+/** Returns whether a widget shows a button that pops it out. The other widgets pop out only by a command. */
+export function hasPopoutButton(widgetType: string): boolean {
+    return widgetType === "image-view";
+}
+
 /**
  * Gets the default FlexLayout tab JSON for a widget type.
  * Returns a shallow copy so callers can modify it safely.
@@ -53,8 +58,7 @@ export function getComponentTabJson(widgetType: string): IJsonTabNode | undefine
         return undefined;
     }
 
-    const canPopout = canPopoutWidget(widgetType);
-    return {...config, enablePopout: canPopout, enablePopoutIcon: canPopout};
+    return {...config, enablePopout: canPopoutWidget(widgetType), enablePopoutIcon: hasPopoutButton(widgetType)};
 }
 
 /**
