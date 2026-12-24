@@ -199,6 +199,8 @@ export class FrameStore {
 
     private spectralTransformAST: AST.FrameSet | null = null;
     private cachedTransformedWcsInfo: AST.FrameSet = -1;
+    /** The image that the zoom was last fitted to, which can be a matched image, and the zoom of that fit. */
+    private lastFit: {frame: FrameStore; zoom: number} | undefined;
     private zoomTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
 
     private dirAxis: number = -1;
@@ -1661,6 +1663,7 @@ export class FrameStore {
         const initialZoom = preferenceStore.isZoomRAWMode ? 1.0 : this.zoomLevelForFit;
         this.zoomLevel = initialZoom;
         this.axisZoomLevel = {x: initialZoom, y: initialZoom};
+        this.lastFit = preferenceStore.isZoomRAWMode ? undefined : {frame: this, zoom: initialZoom};
         const pixelSizesArcsec = getPixelSizes(this, 6);
         this.pixelUnitSizeArcsec = this.isNormalImage && isFinite(pixelSizesArcsec.x) && isFinite(pixelSizesArcsec.y) ? pixelSizesArcsec : null;
 
@@ -3568,10 +3571,12 @@ export class FrameStore {
             const zoom = Math.min(zoomX, zoomY);
             this.spatialReference.setZoom(zoom, true);
             this.spatialReference.axisZoomLevel = {x: zoom, y: zoom};
+            this.spatialReference.lastFit = {frame: this, zoom};
             return zoom;
         } else {
             this.zoomLevel = this.zoomLevelForFit;
             this.axisZoomLevel = {x: this.zoomLevel, y: this.zoomLevel};
+            this.lastFit = {frame: this, zoom: this.zoomLevel};
             this.initCenter();
             for (const frame of this.secondarySpatialImages) {
                 if (frame.spatialTransform) {
@@ -3581,6 +3586,19 @@ export class FrameStore {
             }
             return this.zoomLevel;
         }
+    };
+
+    /**
+     * Fits the zoom again after the size of the view changes, to the same image as the last time. Keeps a zoom that was
+     * set after the last fit. Does nothing for a matched image, because it follows its reference.
+     */
+    @action refitZoom = () => {
+        const {x, y} = this.effectiveZoomLevel;
+        if (this.spatialReference || !this.lastFit || x !== this.lastFit.zoom || y !== this.lastFit.zoom) {
+            return;
+        }
+        const {frame} = this.lastFit;
+        (frame.spatialReference === this ? frame : this).fitZoom();
     };
 
     @action setAnimationRange = (range: NumberRange) => {

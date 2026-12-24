@@ -351,8 +351,14 @@ export class AppStore {
     @observable fullViewHeight: number = 1;
 
     @action setImageViewDimensions = (w: number, h: number) => {
+        const isFirstSize = this.fullViewWidth <= 1 && this.fullViewHeight <= 1;
         this.fullViewWidth = w;
         this.fullViewHeight = h;
+        // In a background tab, images can load before the browser reports the size of the view. Fit them again when the
+        // size arrives, but keep a zoom that a workspace or a script has set.
+        if (isFirstSize) {
+            this.frames.forEach(frame => frame.refitZoom());
+        }
     };
 
     // Auth

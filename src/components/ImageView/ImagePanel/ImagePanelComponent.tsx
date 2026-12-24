@@ -63,7 +63,7 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
         }
     };
 
-    public fitZoomFrameAndRegion = () => {
+    private fitZoomFrameAndRegion = () => {
         if (this.frame) {
             const zoom = this.frame.fitZoom();
             if (zoom) {
