@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {observable, reaction, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
-import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItemKind} from "enums";
+import {AnimationMode, CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItemKind} from "enums";
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
@@ -496,8 +496,8 @@ describe("AppStore.saveWorkspace", () => {
         expect(saveSpy).not.toHaveBeenCalled();
         expect(appStore.alertStore.isAlertVisible).toBe(true);
         // The alert names the catalog that is holding the save up, and only that one.
-        expect(appStore.alertStore.alertText).toContain("streaming.vot");
-        expect(appStore.alertStore.alertText).not.toContain("loaded.vot");
+        expect(appStore.workspaceSaveBlocker).toContain("streaming.vot");
+        expect(appStore.workspaceSaveBlocker).not.toContain("loaded.vot");
         appStore.alertStore.dismissAlert();
     });
 
@@ -896,6 +896,7 @@ describe("AppStore.saveWorkspace", () => {
         const images = [image(true), image(false)];
         images.forEach(frame => appStore.imageViewConfigStore.addFrame(frame));
 
+        rs.spyOn(appStore as any, "requestUnreceivedTilesAfterSessionResume").mockImplementation(() => {});
         (appStore as any).onSessionResumed();
 
         images.forEach(frame => {
@@ -915,6 +916,7 @@ describe("AppStore.saveWorkspace", () => {
         appStore.appendCatalog("folder", "catalog.xml", 50, 0).catch(() => {});
         expect(appStore.workspaceSaveBlocker).toBeDefined();
 
+        rs.spyOn(appStore as any, "requestUnreceivedTilesAfterSessionResume").mockImplementation(() => {});
         (appStore as any).onSessionResumed();
 
         expect(appStore.workspaceSaveBlocker).toBeUndefined();
@@ -1018,7 +1020,7 @@ describe("AppStore.fetchParameter", () => {
 describe("AppStore.updateView", () => {
     const appStore = AppStore.Instance;
     const tiles = [{x: 0, y: 0, layer: 0}] as any[];
-    const updateView = (fileId: number) => (appStore as any).updateView(tiles, fileId, 0, 0, {x: 0, y: 0}, "");
+    const updateView = (fileId: number) => (appStore as any).updateView(tiles, {frameInfo: {fileId}, channel: 0, stokes: 0}, 0, 0, {x: 0, y: 0});
 
     afterEach(() => {
         rs.restoreAllMocks();
@@ -1030,7 +1032,7 @@ describe("AppStore.updateView", () => {
 
         updateView(3);
 
-        expect(requestTiles).toHaveBeenCalledWith(tiles, 3, 0, 0, {x: 0, y: 0}, expect.any(Number));
+        expect(requestTiles).toHaveBeenCalledWith(tiles, 3, 0, 0, {x: 0, y: 0}, expect.any(Number), false, false);
     });
 
     test("does not request tiles for an image that is closed", () => {
@@ -1118,11 +1120,11 @@ describe("AppStore channel histogram of an image that no view shows", () => {
             expect([frame.channel, frame.stokes]).toEqual([3, 0]);
         });
 
-        test("drops a skipped histogram, so that it is not applied when the image returns to its channel", () => {
+        test("retains a skipped histogram for when the image returns to its channel", () => {
             const frame = arrive(histogramOf(0), 0);
             Object.assign(frame, {channel: 0, requiredChannel: 0});
             appStore.updateHistogram(7, 0, 0);
-            expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+            expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalled();
         });
 
         test("applies the histogram of the channel that the image shows, such as a channel passed while dragging the slider", () => {
@@ -1153,10 +1155,11 @@ describe("AppStore channel histogram of an image that no view shows", () => {
             }
         });
 
-        test("applies every histogram in the channel map", () => {
+        test("applies only the displayed channel histogram in the channel map", () => {
             runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
             try {
-                expect(arrive(histogramOf(40), 40).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
+                expect(arrive(histogramOf(40), 40).renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+                expect(arrive(histogramOf(3), 3).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
             } finally {
                 runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
             }
@@ -1309,5 +1312,293 @@ describe("AppStore.startingWorkspace", () => {
 
         window.history.replaceState(null, "", "/?workspace=view");
         expect(AppStore.startingWorkspace()).toEqual({name: "view", isKey: false, checkWindowSize: false});
+    });
+});
+
+describe("AppStore.updateHistogram", () => {
+    const appStore = AppStore.Instance;
+    const pendingChannelHistograms = (appStore as unknown as {pendingChannelHistograms: Map<string, CARTA.RegionHistogramData.$Properties>}).pendingChannelHistograms;
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+        pendingChannelHistograms.clear();
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
+    });
+
+    test("ignores non-active channel-map histograms", () => {
+        const frame = {
+            frameInfo: {fileId: 1},
+            channel: 0,
+            stokes: 0,
+            polarizations: [],
+            renderConfig: {
+                setStokesIndex: rs.fn(),
+                setHistChannel: rs.fn(),
+                updateChannelHistogram: rs.fn()
+            }
+        };
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
+        pendingChannelHistograms.set("1_0_1", {fileId: 1, stokes: 0, channel: 1, histograms: {}});
+
+        appStore.updateHistogram(1, 0, 1);
+
+        expect(frame.channel).toBe(0);
+        expect(frame.stokes).toBe(0);
+        expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+    });
+
+    test("applies the active channel-map histogram", () => {
+        const frame = {
+            frameInfo: {fileId: 1},
+            channel: 0,
+            stokes: 0,
+            polarizations: [],
+            renderConfig: {
+                setStokesIndex: rs.fn(),
+                setHistChannel: rs.fn(),
+                updateChannelHistogram: rs.fn()
+            }
+        };
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
+        pendingChannelHistograms.set("1_0_0", {fileId: 1, stokes: 0, channel: 0, histograms: {}});
+
+        appStore.updateHistogram(1, 0, 0);
+
+        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(0);
+        expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalled();
+    });
+
+    test("applies the current normal-view histogram without waiting for new tiles", () => {
+        const frame = {frameInfo: {fileId: 1}, channel: 1, stokes: 0, requiredChannel: 1, requiredStokes: 0, renderConfig: {setStokesIndex: rs.fn(), setHistChannel: rs.fn(), updateChannelHistogram: rs.fn()}};
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+
+        appStore.handleRegionHistogramStream({fileId: 1, regionId: -1, channel: 1, stokes: 0, histograms: {}} as CARTA.RegionHistogramData);
+
+        expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalled();
+    });
+
+    test("keeps a histogram received during a quick channel change", () => {
+        const frame = {frameInfo: {fileId: 1}, channel: 5, stokes: 0, requiredChannel: 7, requiredStokes: 0};
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        rs.spyOn(appStore as any, "applyHiddenFrameHistogram").mockImplementation(() => {});
+        appStore.handleRegionHistogramStream({fileId: 1, regionId: -1, channel: 6, stokes: 0, histograms: {}} as CARTA.RegionHistogramData);
+        appStore.handleTileStream({tileCount: 1, fileId: 1, channel: 6, stokes: 0, animationId: 0});
+        expect(pendingChannelHistograms.has("1_0_6")).toBe(true);
+    });
+
+    test("waits for the histogram before presenting a ready channel", () => {
+        const frame = {
+            frameInfo: {fileId: 1},
+            channel: 5,
+            stokes: 0,
+            requiredChannel: 6,
+            requiredStokes: 0,
+            polarizations: [],
+            renderConfig: {isUsingCubeHistogram: false, setStokesIndex: rs.fn(), setHistChannel: rs.fn(), updateChannelHistogram: rs.fn()}
+        };
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        rs.spyOn(appStore.tileService, "getNormalViewRemainingTiles").mockReturnValue(0);
+        rs.spyOn(appStore as any, "applyHiddenFrameHistogram").mockImplementation(() => {});
+
+        appStore.handleTileStream({tileCount: 1, fileId: 1, channel: 6, stokes: 0, animationId: 0});
+        expect(frame.channel).toBe(5);
+        appStore.handleRegionHistogramStream({fileId: 1, regionId: -1, channel: 6, stokes: 0, histograms: {}} as CARTA.RegionHistogramData);
+        expect(frame.channel).toBe(6);
+        expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalled();
+    });
+
+    test("keeps the previous normal-view channel until the requested viewport is ready", () => {
+        const frame = {
+            frameInfo: {fileId: 1},
+            channel: 0,
+            stokes: 0,
+            requiredChannel: 2,
+            requiredStokes: 1,
+            polarizations: [],
+            renderConfig: {
+                setStokesIndex: rs.fn(),
+                setHistChannel: rs.fn(),
+                updateChannelHistogram: rs.fn()
+            }
+        };
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        rs.spyOn(appStore as any, "applyHiddenFrameHistogram").mockImplementation(() => {});
+
+        appStore.handleRegionHistogramStream({fileId: 1, regionId: -1, channel: 1, stokes: 0, histograms: {}} as CARTA.RegionHistogramData);
+        appStore.handleRegionHistogramStream({fileId: 1, regionId: -1, channel: 2, stokes: 1, histograms: {}} as CARTA.RegionHistogramData);
+        expect(frame.channel).toBe(0);
+
+        appStore.handleTileStream({tileCount: 1, fileId: 1, channel: 1, stokes: 0, animationId: 0});
+        expect(frame.channel).toBe(0);
+        expect(frame.stokes).toBe(0);
+        expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+        expect(pendingChannelHistograms.has("1_0_1")).toBe(true);
+
+        const remainingTiles = rs.spyOn(appStore.tileService, "getNormalViewRemainingTiles").mockReturnValue(1);
+        appStore.handleTileStream({tileCount: 1, fileId: 1, channel: 2, stokes: 1, animationId: 0});
+        expect(frame.channel).toBe(0);
+        expect(pendingChannelHistograms.has("1_1_2")).toBe(true);
+
+        remainingTiles.mockReturnValue(0);
+        appStore.handleTileStream({tileCount: 1, fileId: 1, channel: 2, stokes: 1, animationId: 0});
+
+        expect(frame.channel).toBe(2);
+        expect(frame.stokes).toBe(1);
+        expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalled();
+    });
+
+    test("updates channel and stokes for animated sibling frames without sending flow control", () => {
+        const frame = {
+            frameInfo: {fileId: 1},
+            channel: 0,
+            stokes: 0,
+            requiredChannel: 0,
+            requiredStokes: 0,
+            polarizations: [],
+            setChannels: rs.fn((channel: number, stokes: number) => {
+                frame.requiredChannel = channel;
+                frame.requiredStokes = stokes;
+            }),
+            renderConfig: {
+                setStokesIndex: rs.fn(),
+                setHistChannel: rs.fn(),
+                updateChannelHistogram: rs.fn()
+            }
+        };
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        const sendFlowControl = rs.spyOn(appStore.backendService, "sendAnimationFlowControl").mockImplementation();
+        const previousAnimationId = appStore.backendService.animationId;
+        const previousAnimationMode = appStore.animatorStore.animationMode;
+        const isAnimationPreviouslyActive = appStore.animatorStore.isAnimationActive;
+        runInAction(() => {
+            appStore.animatorStore.animationMode = AnimationMode.CHANNEL;
+            appStore.animatorStore.isAnimationActive = true;
+        });
+
+        try {
+            appStore.handleTileStream({tileCount: 1, fileId: 2, channel: 5, stokes: 1, animationId: 0});
+            expect(frame.setChannels).not.toHaveBeenCalled();
+            expect(frame.channel).toBe(0);
+
+            runInAction(() => (appStore.backendService.animationId = 5));
+            appStore.handleTileStream({tileCount: 1, fileId: 2, channel: 5, stokes: 1, animationId: 4});
+            expect(frame.setChannels).not.toHaveBeenCalled();
+
+            appStore.handleTileStream({tileCount: 1, fileId: 2, channel: 5, stokes: 1, animationId: 5});
+
+            expect(sendFlowControl).not.toHaveBeenCalled();
+            expect(frame.setChannels).toHaveBeenCalledWith(5, 1, false);
+            expect(frame.channel).toBe(5);
+            expect(frame.stokes).toBe(1);
+        } finally {
+            runInAction(() => {
+                appStore.backendService.animationId = previousAnimationId;
+                appStore.animatorStore.animationMode = previousAnimationMode;
+                appStore.animatorStore.isAnimationActive = isAnimationPreviouslyActive;
+            });
+        }
+    });
+});
+
+describe("AppStore channel-map data streams", () => {
+    const appStore = AppStore.Instance;
+    const frame = {frameInfo: {fileId: 1}, channel: 0, stokes: 0, setCursorValue: rs.fn()};
+
+    beforeEach(() => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        frame.setCursorValue.mockClear();
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
+        appStore.spatialProfiles.clear();
+        appStore.regionStats.clear();
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
+    });
+
+    test("ignores spatial profiles from a non-active channel", () => {
+        appStore.handleSpatialProfileStream({fileId: 1, regionId: 0, channel: 1, stokes: 0});
+
+        expect(appStore.spatialProfiles.size).toBe(0);
+        expect(frame.setCursorValue).not.toHaveBeenCalled();
+    });
+
+    test("ignores statistics from a non-active channel", () => {
+        appStore.handleRegionStatsStream({fileId: 1, regionId: -1, channel: 1, stokes: 0, statistics: []} as CARTA.RegionStatsData);
+
+        expect(appStore.regionStats.size).toBe(0);
+    });
+
+    test("accepts widget data for another polarization of the displayed channel", () => {
+        appStore.regionHistograms.clear();
+        appStore.handleRegionStatsStream({fileId: 1, regionId: 2, channel: 0, stokes: 1, statistics: []} as CARTA.RegionStatsData);
+        appStore.handleRegionHistogramStream({fileId: 1, regionId: 2, channel: 0, stokes: 1, histograms: {}} as CARTA.RegionHistogramData);
+        expect(appStore.regionStats.get(1)?.get(2)?.has(1)).toBe(true);
+        expect(appStore.regionHistograms.get(1)?.get(2)?.has(1)).toBe(true);
+    });
+
+    test("ignores region histograms from a non-active channel", () => {
+        appStore.regionHistograms.clear();
+
+        appStore.handleRegionHistogramStream({fileId: 1, regionId: -1, channel: 1, stokes: 0, histograms: {}} as CARTA.RegionHistogramData);
+
+        expect(appStore.regionHistograms.size).toBe(0);
+    });
+});
+
+describe("AppStore channel update scheduling", () => {
+    test("keeps the last animation view when a visible image moves out of view", () => {
+        const appStore = AppStore.Instance;
+        const frame = {frameInfo: {fileId: 999}};
+        const send = rs.spyOn(appStore.backendService, "addRequiredTiles").mockReturnValue(1);
+        const config = appStore.imageViewConfigStore as any;
+        const previousImages = config.imageList;
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as FrameStore);
+        const previousMode = appStore.animatorStore.animationMode;
+        runInAction(() => {
+            appStore.animatorStore.animationMode = AnimationMode.CHANNEL;
+            appStore.animatorStore.isAnimationActive = true;
+            config.imageList = [{type: ImageType.FRAME, store: frame}];
+        });
+        try {
+            const visibleFrame = config.visibleFrames[0];
+            (appStore as any).updateView([], visibleFrame, 0, 0, {x: 0, y: 0});
+            expect(send).not.toHaveBeenCalled();
+            runInAction(() => (config.imageList = []));
+            (appStore as any).updateView([], visibleFrame, 0, 0, {x: 0, y: 0});
+            expect(send).toHaveBeenCalledWith(999, [], expect.anything());
+        } finally {
+            runInAction(() => {
+                appStore.animatorStore.isAnimationActive = false;
+                appStore.animatorStore.animationMode = previousMode;
+                config.imageList = previousImages;
+            });
+            rs.restoreAllMocks();
+        }
+    });
+
+    test("retains pending updates for separate images within the throttle interval", () => {
+        const appStore = AppStore.Instance;
+        const frame = (fileId: number, requiredChannel: number) => ({frameInfo: {fileId}, channel: 0, stokes: 0, requiredChannel, requiredStokes: 0});
+        const first = {frame: frame(991, 1), channel: 1, stokes: 0};
+        const second = {frame: frame(992, 2), channel: 2, stokes: 0};
+        const third = {frame: frame(993, 3), channel: 3, stokes: 0};
+        rs.useFakeTimers();
+        try {
+            (appStore as any).throttledSetChannels([first]);
+            (appStore as any).throttledSetChannels([second]);
+            (appStore as any).throttledSetChannels([third]);
+            rs.advanceTimersByTime(500);
+            expect(second.frame.channel).toBe(2);
+            expect(third.frame.channel).toBe(3);
+        } finally {
+            rs.useRealTimers();
+            for (const id of [991, 992, 993]) {
+                (appStore.tileService as any).fileStateMap.delete(id);
+            }
+        }
     });
 });

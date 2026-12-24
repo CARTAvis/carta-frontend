@@ -98,6 +98,7 @@ rs.mock("stores", () => ({
     ImageFittingStore: {Instance: MockMakeStore()},
     ImageViewConfigStore: {Instance: MockMakeStore({frames: [], visibleFrames: []})},
     LayoutStore: {Instance: MockMakeStore()},
+    LoadingStateStore: rs.requireActual("stores/LoadingStateStore/LoadingStateStore").LoadingStateStore,
     LogStore: {Instance: MockMakeStore({addDebug: rs.fn(), addInfo: rs.fn()})},
     OverlaySettings: {Instance: MockMakeStore()},
     PreferenceStore: {Instance: MockMakeStore({autoLaunch: false})},
