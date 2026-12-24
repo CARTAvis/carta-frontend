@@ -491,7 +491,7 @@ describe("ScriptingService", () => {
         });
 
         test("reads each property along a return path once", async () => {
-            const readValue = rs.fn(() => undefined);
+            const readValue = rs.fn((): unknown => undefined);
             const readNested = rs.fn(() =>
                 Object.create({
                     get value() {

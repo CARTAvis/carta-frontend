@@ -3263,8 +3263,9 @@ export class FrameStore {
                 this.vectorOverlayChannel === channel &&
                 !this.vectorOverlayStore.isComplete &&
                 vectorOverlayData.progress > 0 &&
-                // Progress only rises within a stream, so a lower value means that the stream started again.
-                vectorOverlayData.progress >= this.vectorOverlayStore.progress;
+                // The backend sends one tile for each progress step, so progress rises strictly within a stream.
+                // An equal or lower value means that the stream started again, such as after a Stokes or settings change.
+                vectorOverlayData.progress > this.vectorOverlayStore.progress;
             if (isSameStream) {
                 this.vectorOverlayStore.addData(vectorOverlayData.intensityTiles, vectorOverlayData.angleTiles, vectorOverlayData.progress);
             } else {

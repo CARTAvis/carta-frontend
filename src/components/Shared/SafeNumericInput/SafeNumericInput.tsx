@@ -1,21 +1,56 @@
 import * as React from "react";
 import {Classes, NumericInput, type NumericInputProps} from "@blueprintjs/core";
 import classNames from "classnames";
-import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
+
+import {numericInputIncrement, numericInputStep} from "../numericInputStep";
 
 export interface SafeNumericInputProps extends NumericInputProps {
     intOnly?: boolean;
     onBlur?(ev: React.FocusEvent<HTMLInputElement>): void;
     onKeyDown?(ev: React.KeyboardEvent<HTMLInputElement>): void;
+    onKeyDownCapture?(ev: React.KeyboardEvent<HTMLInputElement>): void;
+}
+
+interface SafeNumericInputState {
+    valueString: string;
+    prevValue: SafeNumericInputProps["value"];
+    prevMin: number | undefined;
+    prevMax: number | undefined;
+    isFocused: boolean;
 }
 
 @observer
-export class SafeNumericInput extends React.Component<SafeNumericInputProps> {
-    private static minorStepSize = 0.001;
+export class SafeNumericInput extends React.Component<SafeNumericInputProps, SafeNumericInputState> {
+    private static toValueString = (value: SafeNumericInputProps["value"]): string => value?.toString() ?? "";
     private inputRef = React.createRef<HTMLInputElement>();
-    @observable valueString: string = this.props.value?.toString() ?? "";
-    @observable private isFocused: boolean = false;
+
+    state: SafeNumericInputState = {
+        valueString: SafeNumericInput.toValueString(this.props.value),
+        prevValue: this.props.value,
+        prevMin: this.props.min,
+        prevMax: this.props.max,
+        isFocused: false
+    };
+
+    // Sync the text with props.value before rendering, not after. Blueprint's NumericInput clamps its value whenever min or max change,
+    // and reports the clamped value through onValueChange. If the parent changes value and bounds together (e.g. a unit switch),
+    // passing the old text with the new bounds would clamp and save the old number in the new unit.
+    static getDerivedStateFromProps(props: SafeNumericInputProps, state: SafeNumericInputState): Partial<SafeNumericInputState> | null {
+        const didBoundsChange = props.min !== state.prevMin || props.max !== state.prevMax;
+        const didValueChange = !Object.is(props.value, state.prevValue);
+        if (!didValueChange && !didBoundsChange) {
+            return null;
+        }
+        // Preserve edits during ordinary value updates, but never carry them into a new unit.
+        const shouldSyncValue = didValueChange && (!state.isFocused || didBoundsChange);
+        return {
+            prevValue: props.value,
+            prevMin: props.min,
+            prevMax: props.max,
+            valueString: shouldSyncValue ? SafeNumericInput.toValueString(props.value) : state.valueString
+        };
+    }
 
     componentDidMount() {
         if (this.props["data-testid"]) {
@@ -36,32 +71,12 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps> {
         }
     }
 
-    constructor(props) {
-        super(props);
-        makeObservable(this);
-    }
-
-    componentDidUpdate(prevProps: SafeNumericInputProps) {
-        // Update valueString when props.value changes and component is not focused
-        if (prevProps.value !== this.props.value && !this.isFocused) {
-            this.setValueString(this.props.value?.toString() ?? "");
-        }
-    }
-
-    @action setFocused(isFocused: boolean) {
-        this.isFocused = isFocused;
-    }
-
     handleOnFocus = () => {
-        this.setFocused(true);
+        this.setState({isFocused: true});
     };
 
     handleOnBlur = () => {
-        this.setFocused(false);
-    };
-
-    @action setValueString = (valueString: string) => {
-        this.valueString = valueString;
+        this.setState({isFocused: false});
     };
 
     safeHandleValueChanged = (valueAsNumber: number, valueAsString: string, inputElement: HTMLInputElement) => {
@@ -73,20 +88,60 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps> {
                 inputElement.value = valueAsString;
             }
             onValueChange(value, valueAsString, inputElement);
-            this.setValueString(valueAsString);
+            this.setState({valueString: valueAsString});
         }
     };
 
+    private get displayedValue() {
+        return this.props.onBlur || this.props.onKeyDown ? this.props.value : this.state.valueString;
+    }
+
+    private get configuredMinorStepSize(): number {
+        return this.props.minorStepSize || (this.props.intOnly ? 1 : 0.001);
+    }
+
+    // Blueprint uses the minor step both as the Alt+Arrow step and to round the value, so a field without step buttons gets a finer
+    // minor step when the configured one would round away digits of the value.
+    private get effectiveMinorStepSize(): number {
+        const minorStepSize = this.configuredMinorStepSize;
+        return !this.props.intOnly && this.props.buttonPosition === "none" ? numericInputStep(this.displayedValue, minorStepSize, this.props.stepSize) : minorStepSize;
+    }
+
+    // Blueprint handles arrow keys before calling onKeyDown, so step Alt+Arrow in the capture phase. Only when the minor step was made
+    // finer: Alt+Arrow then steps by the configured minor step, keeping the digits of the value.
+    handleKeyDownCapture = (ev: React.KeyboardEvent<HTMLInputElement>) => {
+        this.props.onKeyDownCapture?.(ev);
+        const direction = ev.key === "ArrowUp" ? 1 : ev.key === "ArrowDown" ? -1 : 0;
+        if (!direction || !ev.altKey || ev.shiftKey || ev.isPropagationStopped() || this.props.disabled || this.props.readOnly) {
+            return;
+        }
+        const stepSize = this.props.stepSize;
+        const configuredStep = stepSize !== undefined && stepSize > 0 ? Math.min(this.configuredMinorStepSize, stepSize) : this.configuredMinorStepSize;
+        const effectiveStep = this.effectiveMinorStepSize;
+        if (!(effectiveStep < configuredStep)) {
+            return;
+        }
+        ev.preventDefault();
+        ev.stopPropagation();
+        const nextValue = numericInputIncrement(this.displayedValue, direction * configuredStep, effectiveStep, this.props.min, this.props.max);
+        if (nextValue !== undefined) {
+            this.safeHandleValueChanged(nextValue, nextValue.toString(), ev.currentTarget);
+        }
+        this.props.onKeyDown?.(ev);
+    };
+
     render() {
-        const {onBlur, intOnly: isIntOnly, ...otherProps} = this.props;
+        const {onBlur, ...otherProps} = this.props;
+        delete otherProps.intOnly;
 
         return (
             <NumericInput
                 {...otherProps}
                 asyncControl={true}
-                minorStepSize={this.props.minorStepSize ? this.props.minorStepSize : isIntOnly ? 1 : SafeNumericInput.minorStepSize}
+                minorStepSize={this.effectiveMinorStepSize}
+                onKeyDownCapture={this.handleKeyDownCapture}
                 onValueChange={this.safeHandleValueChanged}
-                value={onBlur || this.props.onKeyDown ? this.props.value : this.valueString}
+                value={this.displayedValue}
                 onBlur={onBlur ?? this.handleOnBlur}
                 onFocus={this.handleOnFocus}
                 inputRef={this.inputRef}

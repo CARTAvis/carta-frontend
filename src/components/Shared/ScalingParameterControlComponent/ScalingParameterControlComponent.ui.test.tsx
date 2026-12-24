@@ -19,13 +19,7 @@ describe("ScalingParameterControlComponent parameter isolation", () => {
         [FrameScaling.SINH, 0.5, 1 / 3, "0.333333"],
         [FrameScaling.GAMMA, 0.3, 0.123456789, "0.123457"]
     ])("displays scaling %s with at most six decimal places", (scaling, initialValue, value, expected) => {
-        const originalWarn = console.warn.bind(console);
-        const consoleWarn = rs.spyOn(console, "warn").mockImplementation((...args) => {
-            // This precision test intentionally supplies a value outside NumericInput's step constraints.
-            if (args[0] !== "[Blueprint] <NumericInput> controlled value prop does not adhere to stepSize, min, and/or max constraints.") {
-                originalWarn(...args);
-            }
-        });
+        const consoleWarn = rs.spyOn(console, "warn");
 
         try {
             const onValueChange = rs.fn();
@@ -34,6 +28,7 @@ describe("ScalingParameterControlComponent parameter isolation", () => {
             rerender(<ScalingParameterControlComponent scaling={scaling} min={0.01} max={10} value={value} onValueChange={onValueChange} />);
 
             expect((screen.getByRole("spinbutton") as HTMLInputElement).value).toBe(expected);
+            expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining("[Blueprint] <NumericInput> controlled value"));
         } finally {
             consoleWarn.mockRestore();
         }

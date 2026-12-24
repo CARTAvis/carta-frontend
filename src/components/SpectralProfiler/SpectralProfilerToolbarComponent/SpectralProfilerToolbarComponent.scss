@@ -57,4 +57,15 @@
 .spectral-profiler-dropdown {
     max-height: 500px;
     overflow-y: auto;
+
+    .#{$ns}-menu-item.#{$ns}-disabled {
+        position: relative;
+    }
+
+    // Extend the tooltip target across the disabled row, including its icon and padding.
+    .disabled-statistic-tooltip::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+    }
 }

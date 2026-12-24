@@ -1199,11 +1199,12 @@ export class SpectralProfileWidgetStore
                     regionRequirements.spectralProfiles = [];
                 }
                 const existingSpectralConfig = regionRequirements.spectralProfiles.find(profiles => profiles.coordinate === spectralConfig.coordinate);
+                const statsTypes = spectralConfig.statsTypes ?? [];
                 if (!existingSpectralConfig) {
                     // create new spectral config
-                    regionRequirements.spectralProfiles.push({coordinate: spectralConfig.coordinate, statsTypes: spectralConfig.statsTypes});
+                    regionRequirements.spectralProfiles.push({coordinate: spectralConfig.coordinate, statsTypes: [...statsTypes]});
                 } else {
-                    spectralConfig.statsTypes?.forEach(statsType => {
+                    statsTypes.forEach(statsType => {
                         if (!existingSpectralConfig?.statsTypes?.includes(statsType)) {
                             // add to the stats type array
                             existingSpectralConfig?.statsTypes?.push(statsType);
@@ -1266,8 +1267,8 @@ export class SpectralProfileWidgetStore
                         if (configCount === 0) {
                             return;
                         }
-                        const sortedUpdatedConfigs = updatedRegionRequirements.spectralProfiles.sort((a, b) => ((a.coordinate ?? NaN) > (b.coordinate ?? NaN) ? 1 : -1));
-                        const sortedConfigs = regionRequirements.spectralProfiles.sort((a, b) => ((a.coordinate ?? NaN) > (b.coordinate ?? NaN) ? 1 : -1));
+                        const sortedUpdatedConfigs = [...updatedRegionRequirements.spectralProfiles].sort((a, b) => (a.coordinate ?? "").localeCompare(b.coordinate ?? ""));
+                        const sortedConfigs = [...regionRequirements.spectralProfiles].sort((a, b) => (a.coordinate ?? "").localeCompare(b.coordinate ?? ""));
 
                         for (let i = 0; i < updatedConfigCount; i++) {
                             const updatedConfig = sortedUpdatedConfigs[i];
@@ -1289,8 +1290,8 @@ export class SpectralProfileWidgetStore
                                 return;
                             }
 
-                            const sortedUpdatedStats = updatedConfig.statsTypes?.sort();
-                            const sortedStats = config.statsTypes?.sort();
+                            const sortedUpdatedStats = [...(updatedConfig.statsTypes ?? [])].sort((a, b) => a - b);
+                            const sortedStats = [...(config.statsTypes ?? [])].sort((a, b) => a - b);
                             for (let j = 0; j < updatedStatsCount; j++) {
                                 if (sortedUpdatedStats?.[j] !== sortedStats?.[j]) {
                                     diffList.push(updatedRegionRequirements);
