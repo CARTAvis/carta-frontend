@@ -84,6 +84,7 @@ import {
     getPasteRegionOffset,
     GetRequiredTiles,
     isBetaVersion,
+    isNewerVersion,
     mapToObject,
     markAsScriptingMap,
     type NewReleases,
@@ -386,10 +387,10 @@ export class AppStore {
 
     /** Closes the notice of new releases, and saves the releases that it showed, so that they are not announced again. */
     @action dismissNewReleases = () => {
-        const {latestRelease, setPreference} = this.preferenceStore;
+        const {latestRelease, latestBetaRelease, setPreference} = this.preferenceStore;
         if (this.newBetaRelease) {
             setPreference(PreferenceKeys.LATEST_BETA_RELEASE, this.newBetaRelease);
-        } else if (this.newRelease && this.preferenceStore.preferences.has(PreferenceKeys.LATEST_RELEASE) && isBetaVersion(latestRelease)) {
+        } else if (this.newRelease && this.preferenceStore.preferences.has(PreferenceKeys.LATEST_RELEASE) && isBetaVersion(latestRelease) && isNewerVersion(latestRelease, latestBetaRelease)) {
             // An older CARTA version saved a dismissed beta release here. Keep it before the stable release replaces it.
             setPreference(PreferenceKeys.LATEST_BETA_RELEASE, latestRelease);
         }
@@ -2329,7 +2330,7 @@ export class AppStore {
         try {
             const response = await axios("https://api.github.com/repos/CARTAvis/carta/releases", {headers: {Accept: "application/vnd.github+json"}});
             const {latestRelease, latestBetaRelease} = this.preferenceStore;
-            this.updateNewReleases(findNewReleases(response?.data ?? [], CARTA_INFO.version, [latestRelease, latestBetaRelease]));
+            this.updateNewReleases(findNewReleases(response?.data ?? [], CARTA_INFO.version, {stable: latestRelease, beta: latestBetaRelease}));
         } catch (err) {
             console.error("Failed to check new releases: ", err);
         }

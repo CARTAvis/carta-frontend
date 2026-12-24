@@ -58,4 +58,23 @@ describe("AppStore release notice", () => {
         expect([preferenceStore.latestRelease, preferenceStore.latestBetaRelease]).toEqual(["v99.0.0", "v99.1.0-beta.1"]);
         expect(await check("v99.1.0-beta.1", "v99.0.0")).toEqual([false, "", ""]);
     });
+
+    test("does not replace a newer dismissed beta with one that an older version saved", async () => {
+        await preferenceStore.setPreference(PreferenceKeys.LATEST_RELEASE, "v99.1.0-beta.1");
+        await preferenceStore.setPreference(PreferenceKeys.LATEST_BETA_RELEASE, "v99.1.0-beta.2");
+        expect(await check("v99.1.0-beta.2", "v99.0.0")).toEqual([true, "v99.0.0", ""]);
+
+        appStore.dismissNewReleases();
+
+        expect(preferenceStore.latestBetaRelease).toBe("v99.1.0-beta.2");
+        expect(await check("v99.1.0-beta.2", "v99.0.0")).toEqual([false, "", ""]);
+    });
+
+    test("announces stable releases after a pre-release without a suffix is dismissed", async () => {
+        await preferenceStore.setPreference(PreferenceKeys.LATEST_BETA_RELEASE, "v99.2.0");
+
+        expect(await check("v99.1.1")).toEqual([true, "v99.1.1", ""]);
+        // The same version, now a stable release.
+        expect(await check("v99.2.0")).toEqual([true, "v99.2.0", ""]);
+    });
 });

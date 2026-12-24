@@ -30,20 +30,22 @@ describe("findNewReleases", () => {
     });
 
     test("does not hide a stable release behind a dismissed beta", () => {
-        expect(findNewReleases(RELEASES, "6.0.0-beta.1", ["v6.1.0-beta.1"])).toEqual({stable: "v6.0.1", beta: undefined});
-        expect(findNewReleases(RELEASES, "6.0.0", ["v6.1.0-beta.1"])).toEqual({stable: "v6.0.1", beta: undefined});
+        expect(findNewReleases(RELEASES, "6.0.0-beta.1", {beta: "v6.1.0-beta.1"})).toEqual({stable: "v6.0.1", beta: undefined});
+        // An older CARTA version saved any dismissed release as the stable one.
+        expect(findNewReleases(RELEASES, "6.0.0-beta.1", {stable: "v6.1.0-beta.1"})).toEqual({stable: "v6.0.1", beta: undefined});
+        expect(findNewReleases(RELEASES, "6.0.0", {stable: "v6.1.0-beta.1"})).toEqual({stable: "v6.0.1", beta: undefined});
     });
 
     test("does not hide a newer beta behind a dismissed stable release", () => {
-        expect(findNewReleases(RELEASES, "6.0.0-beta.1", ["v6.0.1"])).toEqual({stable: undefined, beta: "v6.1.0-beta.1"});
+        expect(findNewReleases(RELEASES, "6.0.0-beta.1", {stable: "v6.0.1"})).toEqual({stable: undefined, beta: "v6.1.0-beta.1"});
     });
 
     test("does not announce the running version after an older release was dismissed", () => {
-        expect(findNewReleases([createRelease("v6.0.1")], "6.0.1", ["v6.0.0"])).toEqual({stable: undefined, beta: undefined});
+        expect(findNewReleases([createRelease("v6.0.1")], "6.0.1", {stable: "v6.0.0"})).toEqual({stable: undefined, beta: undefined});
     });
 
     test("uses the pre-release flag of GitHub, and leaves out drafts and tags that are not versions", () => {
         const releases = [createRelease("nightly"), createRelease("v7.0.0", {draft: true}), createRelease("v6.2.0", {prerelease: true}), createRelease("v6.0.1")];
-        expect(findNewReleases(releases, "6.0.0-beta.1", ["not a version"])).toEqual({stable: "v6.0.1", beta: "v6.2.0"});
+        expect(findNewReleases(releases, "6.0.0-beta.1", {stable: "not a version", beta: "not a version"})).toEqual({stable: "v6.0.1", beta: "v6.2.0"});
     });
 });
