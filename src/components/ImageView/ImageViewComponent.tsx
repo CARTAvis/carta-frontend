@@ -5,7 +5,7 @@ import {observer} from "mobx-react";
 
 import {ResizeDetector} from "components/Shared";
 import {HelpType, ImageType} from "enums";
-import {type Point2D, Zoom} from "models";
+import {type Point2D} from "models";
 import {AppStore, type DefaultWidgetConfig, type Padding, type WidgetProps} from "stores";
 import {LayoutStore} from "stores";
 import {toFixed} from "utilities";
@@ -212,7 +212,6 @@ export class ImageViewComponent extends React.Component<WidgetProps> {
         };
     }
 
-    private imagePanelRefs: any[];
     private ratioIndicatorTimeoutHandle: ReturnType<typeof setTimeout> | undefined;
     private cachedImageSize: Point2D;
     private cachedGridSize: Point2D;
@@ -222,12 +221,7 @@ export class ImageViewComponent extends React.Component<WidgetProps> {
 
     onResize = (width: number, height: number) => {
         if (width > 0 && height > 0) {
-            const appStore = AppStore.Instance;
-            const isAutoFitRequired = appStore.preferenceStore.zoomMode === Zoom.FIT && appStore.fullViewWidth <= 1 && appStore.fullViewHeight <= 1;
-            appStore.setImageViewDimensions(width, height);
-            if (isAutoFitRequired) {
-                this.imagePanelRefs?.forEach(imagePanelRef => imagePanelRef?.fitZoomFrameAndRegion());
-            }
+            AppStore.Instance.setImageViewDimensions(width, height);
         }
     };
 
@@ -238,8 +232,6 @@ export class ImageViewComponent extends React.Component<WidgetProps> {
     constructor(props: WidgetProps) {
         super(props);
         makeObservable(this);
-
-        this.imagePanelRefs = [];
 
         const appStore = AppStore.Instance;
 
@@ -279,15 +271,10 @@ export class ImageViewComponent extends React.Component<WidgetProps> {
         this.ratioIndicatorTimeoutHandle = undefined;
     }
 
-    private collectImagePanelRef = ref => {
-        this.imagePanelRefs.push(ref);
-    };
-
     get panels() {
         const appStore = AppStore.Instance;
         const config = appStore.imageViewConfigStore;
         const visibleImages = config.visibleImages;
-        this.imagePanelRefs = [];
         if (!visibleImages) {
             return [];
         }
@@ -298,7 +285,7 @@ export class ImageViewComponent extends React.Component<WidgetProps> {
                   const column = index % config.numImageColumns;
                   const row = Math.floor(index / config.numImageColumns);
 
-                  return <ImagePanelComponent ref={this.collectImagePanelRef} key={`${image?.type}-${image?.store?.id}`} docked={this.props.docked} image={image} row={row} column={column} />;
+                  return <ImagePanelComponent key={`${image?.type}-${image?.store?.id}`} docked={this.props.docked} image={image} row={row} column={column} />;
               });
     }
 

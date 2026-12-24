@@ -1328,6 +1328,11 @@ export class FrameStore {
         return Math.min(this.calculateZoomX, this.calculateZoomY);
     }
 
+    /** Whether the zoom level is the one that fits the image in the current view. */
+    get isZoomedToFit() {
+        return this.zoomLevel === this.zoomLevelForFit;
+    }
+
     @computed
     private get calculateZoomX() {
         const imageWidth = this.frameInfo.fileInfoExtended.width;
