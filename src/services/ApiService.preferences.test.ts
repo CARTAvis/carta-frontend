@@ -10,8 +10,12 @@ import {AppStore} from "stores";
 describe("ApiService.getPreferences", () => {
     beforeEach(() => {
         rs.spyOn(ApiService.Instance, "clearPreferences").mockResolvedValue(true);
-        // Store construction can leave an unrelated alert behind
-        runInAction(() => (AppStore.Instance.alertStore.alertText = ""));
+        // Store construction can leave unrelated alerts behind. A new alert waits in the queue until they are dismissed.
+        const alertStore = AppStore.Instance.alertStore;
+        while (alertStore.isAlertVisible) {
+            alertStore.dismissAlert();
+        }
+        runInAction(() => (alertStore.alertText = ""));
     });
 
     afterEach(() => {
