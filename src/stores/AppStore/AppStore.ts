@@ -39,7 +39,7 @@ import {
     type WorkspaceIssue,
     WorkspaceWriteError
 } from "models";
-import {ApiService, BackendService, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
+import {ApiService, BackendService, type ContourDataEvent, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
 import {
     AlertStore,
     AnimatorStore,
@@ -47,6 +47,7 @@ import {
     CatalogProfileStore,
     CatalogStore,
     ChannelMapStore,
+    ContourRequestStore,
     DialogStore,
     DynamicLayoutStore,
     FileBrowserStore,
@@ -275,6 +276,7 @@ export class AppStore {
     /** Management of the virtual time-series axis. */
     readonly timeSeriesStore: TimeSeriesStore;
     readonly loadingStateStore: LoadingStateStore;
+    readonly contourRequestStore: ContourRequestStore;
     /** Management of HiPS data queries. */
     readonly hipsQueryStore = HipsQueryStore.Instance;
     /** Configuration of the images in the image view widget. */
@@ -1256,6 +1258,7 @@ export class AppStore {
                 }
             }
 
+            this.contourRequestStore.forget(fileId);
             this.tileService.handleFileClosed(fileId);
             this.telemetryService.addFileCloseEntry(fileId);
 
@@ -1363,6 +1366,7 @@ export class AppStore {
         this.activeWorkspace = undefined;
         // The preferences of a workspace belong to its images. A restore applies its own after this.
         this.preferenceStore.clearSessionPreferences();
+        this.contourRequestStore.forget();
         if (this.backendService.closeFile(-1)) {
             this.readyNormalViews.clear();
             this.pendingChannelHistograms.clear();
@@ -2227,7 +2231,7 @@ export class AppStore {
             } else {
                 frame.channel = update.channel;
                 frame.stokes = update.stokes;
-                this.tileService.updateHiddenFileChannels(frame.frameInfo.fileId, frame.channel, frame.stokes);
+                this.tileService.updateHiddenFileChannels(frame.frameInfo.fileId, frame.channel, frame.stokes, this.contourRequestStore.isChannelMapContourFile(frame.frameInfo.fileId));
             }
         }
     };
@@ -2378,8 +2382,10 @@ export class AppStore {
             this.tileService,
             this.channelMapStore,
             () => this.activeFrame,
-            () => this.imageViewConfigStore.visibleFrames
+            () => this.imageViewConfigStore.visibleFrames,
+            frame => this.contourRequestStore.getContourProgress(frame)
         );
+        this.contourRequestStore = ContourRequestStore.Instance;
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
@@ -2868,10 +2874,10 @@ export class AppStore {
         regionStatsMap.set(regionStatsData.stokes, regionStatsData);
     };
 
-    handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
-        const updatedFrame = this.getFrame(contourImageData.fileId);
-        if (updatedFrame) {
-            updatedFrame.updateFromContourData(contourImageData);
+    handleContourImageStream = ({eventId, contourData}: ContourDataEvent) => {
+        const updatedFrame = this.getFrame(contourData.fileId);
+        if (updatedFrame && this.contourRequestStore.acceptsContourData(eventId, contourData)) {
+            updatedFrame.updateFromContourData(contourData);
         }
     };
 
@@ -2989,6 +2995,8 @@ export class AppStore {
         // Some things should be reset when the user reconnects
         this.animatorStore.stopAnimation();
         this.tileService.resetPendingRasterWork();
+        // The backend drops the requests that were waiting for an answer. The contours already received are kept.
+        this.contourRequestStore.reset();
 
         // Ignore & remove generated in-memory images
         const inMemoryImages = this.frames.filter(frame => frame?.frameInfo?.generated);
@@ -3099,6 +3107,7 @@ export class AppStore {
         this.isResumingSession = false;
         this.backendService.hasConnectionDropped = false;
         this.requestUnreceivedTilesAfterSessionResume();
+        this.contourRequestStore.resumeChannelMap();
 
         // The backend service drops the requests that wait for an answer when it reconnects, so an
         // image or a catalog that was being opened then is never opened. Forget it. Otherwise it

@@ -45,6 +45,38 @@ export class ChannelMapStore {
             }
         );
 
+        // Requests the channel map contours when what the map shows changes. Outside the mode, the key is empty, so
+        // the reaction runs only once when the mode is turned off, and reads no contour state of the normal view.
+        reaction(
+            () => {
+                const frame = this.displayedFrame;
+                if (!this.isChannelMapEnabled || !frame) {
+                    return "";
+                }
+                const appStore = AppStore.Instance;
+                const contours = (appStore.contourFrames?.get(frame) ?? [])
+                    .map(
+                        contourFrame =>
+                            `${contourFrame.frameInfo.fileId}:${contourFrame.requiredChannel}:${contourFrame.requiredStokes}:${contourFrame.spectralReference?.frameInfo.fileId ?? ""}:${contourFrame.contourConfig.levels.join(",")}`
+                    )
+                    .join("|");
+                return [frame.frameInfo.fileId, contours, this.channelArray.join(","), appStore.spectralMatchingType].join(";");
+            },
+            key => {
+                const contourRequestStore = AppStore.Instance.contourRequestStore;
+                if (!contourRequestStore) {
+                    return;
+                }
+                const frame = this.displayedFrame;
+                if (key && frame) {
+                    contourRequestStore.throttledRequestContours(frame);
+                } else {
+                    contourRequestStore.throttledRequestContours.cancel();
+                    contourRequestStore.leaveChannelMap();
+                }
+            }
+        );
+
         reaction(
             () => [this.displayedFrame?.requiredChannel, this.totalChannelNum] as const,
             ([channel]) => this.alignStartChannel(channel)
@@ -159,6 +191,8 @@ export class ChannelMapStore {
             this.throttledRequestChannels.cancel();
             this.debouncedSetActiveChannel.cancel();
             TileService.Instance.cancelChannelMapRequests();
+            AppStore.Instance.contourRequestStore?.throttledRequestContours.cancel();
+            AppStore.Instance.contourRequestStore?.reset();
             const updates = AppStore.Instance.imageViewConfigStore.visibleFrames.map(frame => ({frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}));
             AppStore.Instance.updateChannels(updates);
         }

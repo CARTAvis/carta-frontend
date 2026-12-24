@@ -226,6 +226,52 @@ describe("FrameStore", () => {
                 channelMapStore.setChannelMapEnabled(false);
             }
         });
+
+        test("requests the contours of an image outside the channel map as in the normal view", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
+            const channelMapStore = AppStore.Instance.channelMapStore;
+            const setContourParameters = rs.spyOn(AppStore.Instance.backendService, "setContourParameters").mockReturnValue(1);
+            channelMapStore.setChannelMapEnabled(true);
+
+            try {
+                // The image is not displayed in the channel map, such as one in another panel.
+                frame.applyContours();
+
+                expect(setContourParameters).toHaveBeenCalledWith(expect.objectContaining({fileId: 0, levels: [1]}));
+                expect(setContourParameters.mock.calls[0][0].channelMapTarget).toBeUndefined();
+            } finally {
+                channelMapStore.setChannelMapEnabled(false);
+                setContourParameters.mockRestore();
+            }
+        });
+
+        test("marks an empty channel contour response complete", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
+            frame.setChannel(2);
+
+            frame.updateFromContourData(CARTA.ContourImageData.create({fileId: 0, channel: 2, stokes: 0, progress: 1}));
+
+            expect(frame.contourStores.get(1)?.progress[2]).toBe(1);
+        });
+
+        test("frees the contour data of a level that is no longer in the settings", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.NoSmoothing, 1);
+            frame.updateFromContourData(CARTA.ContourImageData.create({fileId: 0, channel: 0, stokes: 0, progress: 1}));
+            const removedStore = frame.contourStores.get(2)!;
+            const keptStore = frame.contourStores.get(1)!;
+            expect(removedStore.progress).toEqual({0: 1});
+
+            frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
+            frame.updateFromContourData(CARTA.ContourImageData.create({fileId: 0, channel: 0, stokes: 0, progress: 1}));
+
+            expect(frame.contourStores.has(2)).toBe(false);
+            // Clearing the data also deletes its WebGL buffers.
+            expect(removedStore.progress).toEqual({});
+            expect(keptStore.progress).toEqual({0: 1});
+        });
     });
 
     test("keeps new overlays hidden until the raster shows their channel", () => {
@@ -319,7 +365,7 @@ describe("FrameStore", () => {
         frame.updateFromContourData(contourChunk(0.75));
         frame.updateFromVectorOverlayData(vectorChunk(0.75));
 
-        expect(frame.contourStores.get(1)?.chunkCount).toBe(2);
+        expect(frame.contourStores.get(1)?.chunkCount[0]).toBe(2);
         expect(frame.vectorOverlayStore.tiles).toHaveLength(2);
 
         // The backend did change to channel 1 and back, so the channel 0 stream starts again.
@@ -328,8 +374,8 @@ describe("FrameStore", () => {
         frame.updateFromContourData(contourChunk(0.25));
         frame.updateFromVectorOverlayData(vectorChunk(0.25));
 
-        expect(frame.contourStores.get(1)?.chunkCount).toBe(1);
-        expect(frame.contourStores.get(1)?.progress).toBe(0.25);
+        expect(frame.contourStores.get(1)?.chunkCount[0]).toBe(1);
+        expect(frame.contourStores.get(1)?.progress[0]).toBe(0.25);
         expect(frame.vectorOverlayStore.tiles).toHaveLength(1);
         expect(frame.vectorOverlayStore.progress).toBe(0.25);
     });

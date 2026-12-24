@@ -43,6 +43,7 @@ type TestTileService = {
     clearGPUCache: Mock;
     getCompressedCache: Mock;
     getTile: TileService["getTile"];
+    hasPendingChannelMapRequests: TileService["hasPendingChannelMapRequests"];
     getRequiredRequestTiles: Mock;
     handleChannelMapFlowControl: (eventId: number, message: CARTA.ChannelMapFlowControl.$Properties) => void;
     getNormalViewRemainingTiles: TileService["getNormalViewRemainingTiles"];
@@ -147,6 +148,17 @@ describe("TileService channel map request queue", () => {
         rs.useFakeTimers();
         MockDismissInteractiveAlert.mockReset();
         MockShowInteractiveAlert.mockReset();
+    });
+
+    test("reports whether channel-map raster requests are pending", () => {
+        const service = CreateService();
+        expect(service.hasPendingChannelMapRequests()).toBe(false);
+
+        service.channelMapStates.set(1, {queue: [MakeRequest(1)]});
+        expect(service.hasPendingChannelMapRequests()).toBe(true);
+
+        service.channelMapStates.set(1, {queue: [], activeRequest: {channel: 1, requestId: 1}});
+        expect(service.hasPendingChannelMapRequests()).toBe(true);
     });
 
     afterEach(() => {
@@ -992,6 +1004,16 @@ describe("TileService channel map request queue", () => {
         expect(service.clearCompressedCache).not.toHaveBeenCalled();
         expect(service.clearGPUCache).not.toHaveBeenCalled();
         expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 2, 0, {});
+    });
+
+    test("marks the channel change of an image whose contours the channel map shows", () => {
+        const service = CreateService();
+        service.fileStateMap.set(1, {channel: 1, stokes: 0});
+
+        service.updateHiddenFileChannels(1, 2, 0, true);
+
+        // The backend then sends no contours for the channel: the channel map requests them one channel at a time.
+        expect(service.backendService.setChannels).toHaveBeenCalledWith(1, 2, 0, {}, true);
     });
 
     test("retries a pending tile when a hidden-file selection superseded its request", () => {

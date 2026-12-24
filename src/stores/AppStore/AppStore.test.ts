@@ -906,6 +906,20 @@ describe("AppStore.saveWorkspace", () => {
         appStore.imageViewConfigStore.removeAllImages();
     });
 
+    test("stops the channel map contour requests when the connection drops, and requests the missing contours when the session resumes", async () => {
+        const reset = rs.spyOn(appStore.contourRequestStore, "reset").mockImplementation(() => {});
+        const resumeChannelMap = rs.spyOn(appStore.contourRequestStore, "resumeChannelMap").mockImplementation(() => {});
+        rs.spyOn(appStore.backendService, "resumeSession").mockResolvedValue(undefined as never);
+        rs.spyOn(appStore as any, "requestUnreceivedTilesAfterSessionResume").mockImplementation(() => {});
+
+        await (appStore as any).resumeSession();
+
+        expect(reset).toHaveBeenCalledTimes(1);
+        expect(resumeChannelMap).toHaveBeenCalledTimes(1);
+        expect(reset.mock.invocationCallOrder[0]).toBeLessThan(resumeChannelMap.mock.invocationCallOrder[0]);
+        rs.restoreAllMocks();
+    });
+
     test("forgets the images and catalogs that were being opened when the connection dropped, so that they do not refuse saves after the session resumes", () => {
         rs.spyOn(appStore.backendService, "loadFile").mockReturnValue(new Promise(() => {}) as never);
         rs.spyOn(appStore.backendService, "loadCatalogFile").mockReturnValue(new Promise(() => {}) as never);
@@ -1560,6 +1574,23 @@ describe("AppStore channel-map data streams", () => {
 });
 
 describe("AppStore channel update scheduling", () => {
+    test("marks the channel change of an image matched into the channel map, so that the backend sends no contours for it", () => {
+        const appStore = AppStore.Instance;
+        const matched = {frameInfo: {fileId: 998}, channel: 1, stokes: 0, requiredChannel: 2, requiredStokes: 0, isDisposed: false};
+        const isChannelMapContourFile = rs.spyOn(appStore.contourRequestStore, "isChannelMapContourFile").mockImplementation(fileId => fileId === 998);
+        const updateHidden = rs.spyOn(appStore.tileService, "updateHiddenFileChannels").mockImplementation(() => {});
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
+        try {
+            appStore.updateChannels([{frame: matched as unknown as FrameStore, channel: 2, stokes: 0}]);
+
+            expect(updateHidden).toHaveBeenCalledWith(998, 2, 0, true);
+        } finally {
+            runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
+            isChannelMapContourFile.mockRestore();
+            updateHidden.mockRestore();
+        }
+    });
+
     test("keeps the last animation view when a visible image moves out of view", () => {
         const appStore = AppStore.Instance;
         const frame = {frameInfo: {fileId: 999}};
