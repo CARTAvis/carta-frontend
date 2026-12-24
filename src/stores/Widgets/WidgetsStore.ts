@@ -69,7 +69,7 @@ import {
     type StatsWidgetStore,
     type StokesAnalysisWidgetStore
 } from "stores/Widgets";
-import {acceptPopoutElements, smoothStepOffset} from "utilities";
+import {acceptPopoutElements, applyPopoutTheme, copyStylesToPopoutWindow, smoothStepOffset} from "utilities";
 
 export type {DefaultWidgetConfig} from "models";
 
@@ -641,20 +641,6 @@ export class WidgetsStore {
         return typeof configurable?.toWorkspaceLayoutConfig === "function" && typeof configurable?.applyWorkspaceLayoutConfig === "function";
     };
 
-    private static copyStylesToPopoutWindow(popoutWindow: Window): void {
-        const popoutDoc = popoutWindow.document;
-        // Guard: only copy once per popout window
-        if (popoutDoc.documentElement.dataset.stylesCopied === "true") {
-            return;
-        }
-        // Copy all <style> and <link rel="stylesheet"> from main document
-        const nodes = document.head.querySelectorAll("style, link[rel='stylesheet']");
-        nodes.forEach(node => {
-            popoutDoc.head.appendChild(node.cloneNode(true));
-        });
-        popoutDoc.documentElement.dataset.stylesCopied = "true";
-    }
-
     public removeWidget = (widgetId: string, widgetType: string) => {
         this.tabTitleDisposers.get(widgetId)?.();
         this.tabTitleDisposers.delete(widgetId);
@@ -1073,14 +1059,8 @@ export class WidgetsStore {
             const popoutWindow = node.getLayout().getWindow();
             if (popoutWindow) {
                 const popoutBody = popoutWindow.document.body;
-                // Apply theme classes to popout body so CSS selectors match
-                if (AppStore.Instance.isDarkTheme) {
-                    popoutBody.classList.add(Classes.DARK, "layout-container", "dark-theme");
-                } else {
-                    popoutBody.classList.remove(Classes.DARK, "dark-theme");
-                    popoutBody.classList.add("layout-container");
-                }
-                WidgetsStore.copyStylesToPopoutWindow(popoutWindow);
+                applyPopoutTheme(popoutWindow, AppStore.Instance.isDarkTheme);
+                copyStylesToPopoutWindow(popoutWindow);
                 acceptPopoutElements();
                 return React.createElement(
                     PortalProvider,

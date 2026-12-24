@@ -1,3 +1,5 @@
+import {Classes} from "@blueprintjs/core";
+
 /** The open pop-out windows, with the number of users of each. A window can show more than one widget. */
 const POPOUT_WINDOWS = new Map<Window, {users: number; disconnect: () => void}>();
 
@@ -39,6 +41,37 @@ export function getFocusedWindow(): Window {
         }
     }
     return window;
+}
+
+/** Copies the styles of the main window to a pop-out window once, and waits until its style sheets have loaded. */
+export async function copyStylesToPopoutWindow(popoutWindow: Window): Promise<void> {
+    const popoutDocument = popoutWindow.document;
+    if (popoutDocument.documentElement.dataset.stylesCopied === "true") {
+        return;
+    }
+    popoutDocument.documentElement.dataset.stylesCopied = "true";
+    const loads: Promise<void>[] = [];
+    document.head.querySelectorAll("style, link[rel='stylesheet']").forEach(node => {
+        const copy = node.cloneNode(true);
+        if (node.nodeName === "LINK") {
+            loads.push(
+                new Promise(resolve => {
+                    copy.addEventListener("load", () => resolve());
+                    copy.addEventListener("error", () => resolve());
+                })
+            );
+        }
+        popoutDocument.head.appendChild(copy);
+    });
+    await Promise.all(loads);
+}
+
+/** Gives the page of a pop-out window the classes of the theme, so that the style rules of the app match. */
+export function applyPopoutTheme(popoutWindow: Window, isDarkTheme: boolean) {
+    const {classList} = popoutWindow.document.body;
+    classList.add("layout-container");
+    classList.toggle(Classes.DARK, isDarkTheme);
+    classList.toggle("dark-theme", isDarkTheme);
 }
 
 let isAcceptingPopoutElements = false;

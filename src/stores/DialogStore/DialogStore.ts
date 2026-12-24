@@ -1,10 +1,12 @@
 import type {TabId} from "@blueprintjs/core";
 import {action, makeObservable, observable} from "mobx";
 
+import {AppToaster, WarningToast} from "components/Shared";
 import {DialogId, FileInfoType, WorkspaceDialogMode} from "enums";
 import {type Snippet} from "models";
 import {AppStore, SnippetStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {acceptPopoutElements, copyStylesToPopoutWindow} from "utilities";
 
 /** Where a dialog is and how large it is, in pixels of the browser window. */
 export interface DialogGeometry {
@@ -72,6 +74,8 @@ export class DialogStore {
     fittingSettingsHeight: number | undefined = undefined;
     /** Changes when a workspace restore sets the height of the fitting settings, so that an open Image Fitting dialog takes it. */
     @observable fittingSettingsRestoreCount: number = 0;
+    /** The windows of the dialogs that are popped out, by dialog ID. */
+    @observable.shallow popoutWindows: Map<string, Window> = new Map();
     private readonly settingsHandlers = new Map<string, DialogSettingsHandler>();
 
     constructor() {
@@ -79,6 +83,8 @@ export class DialogStore {
         Object.values(DialogId).forEach(w => {
             this.dialogVisible.set(w, false);
         });
+        // The main window draws the dialogs in their windows, so none of them can stay without it.
+        window.addEventListener("pagehide", () => this.popoutWindows.forEach(popoutWindow => popoutWindow.close()));
     }
 
     public static get Instance() {
@@ -90,7 +96,83 @@ export class DialogStore {
 
     zIndexManager = AppStore.Instance.zIndexManager;
 
+    private isDialogOpen = (id: string): boolean => {
+        return id === DialogId.Workspace ? this.workspaceDialogMode !== WorkspaceDialogMode.Hidden : !!this.dialogVisible.get(id);
+    };
+
+    /** Returns where an open dialog is on the screen, once it is drawn. */
+    private screenAreaOf = async (id: string): Promise<DialogGeometry> => {
+        for (let i = 0; i < 20; i++) {
+            const element = document.querySelector<HTMLElement>(`[data-dialog-id="${id}"] > *`);
+            if (element?.offsetWidth) {
+                const {left, top} = element.getBoundingClientRect();
+                return {x: window.screenX + left, y: window.screenY + window.outerHeight - window.innerHeight + top, width: element.offsetWidth, height: element.offsetHeight};
+            }
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        return {x: window.screenX, y: window.screenY, width: 800, height: 600};
+    };
+
+    /**
+     * Moves an open dialog to its own browser window. Closing that window closes the dialog. The user interface has no
+     * button for it: code snippets and scripts call it by name, so keep the name.
+     *
+     * @param id - the ID of the dialog, such as "contour-dialog"
+     * @returns whether the dialog is in its own window
+     */
+    popOutDialog = async (id: string): Promise<boolean> => {
+        if (!this.isDialogOpen(id)) {
+            return false;
+        }
+        if (this.popoutWindows.has(id)) {
+            this.popoutWindows.get(id)?.focus();
+            return true;
+        }
+        const {x, y, width, height} = await this.screenAreaOf(id);
+        const popoutWindow = window.open("popout.html", "_blank", `popup,left=${Math.round(x)},top=${Math.round(y)},width=${Math.round(width)},height=${Math.round(height)}`);
+        if (!popoutWindow) {
+            AppToaster.show(WarningToast("The browser blocked the new window. Allow pop-ups for CARTA, and try again."));
+            return false;
+        }
+        await new Promise<void>(resolve => {
+            const timer = setInterval(() => popoutWindow.closed && finish(), 200);
+            const finish = () => {
+                clearInterval(timer);
+                resolve();
+            };
+            popoutWindow.addEventListener("load", finish);
+        });
+        if (!popoutWindow.closed) {
+            acceptPopoutElements();
+            await copyStylesToPopoutWindow(popoutWindow);
+        }
+        this.showInPopoutWindow(id, popoutWindow);
+        return this.popoutWindows.has(id);
+    };
+
+    @action private showInPopoutWindow = (id: string, popoutWindow: Window) => {
+        // While the window loads, it or the dialog can close, or a second call can open another window.
+        if (popoutWindow.closed || !this.isDialogOpen(id) || this.popoutWindows.has(id)) {
+            popoutWindow.close();
+            return;
+        }
+        this.popoutWindows.set(id, popoutWindow);
+        popoutWindow.addEventListener("pagehide", () => {
+            if (this.popoutWindows.get(id) === popoutWindow) {
+                this.hideDialog(id);
+            }
+        });
+    };
+
+    /** Moves a popped-out dialog back to the main window, where it was before. */
+    @action putBackDialog = (id: string) => {
+        const popoutWindow = this.popoutWindows.get(id);
+        this.popoutWindows.delete(id);
+        popoutWindow?.close();
+    };
+
     @action showDialog = (id: string, options?: ShowDialogOptions) => {
+        this.popoutWindows.get(id)?.focus();
         if (id === DialogId.Snippet) {
             if (options?.newSnippet) {
                 SnippetStore.Instance.clearActiveSnippet();
@@ -142,6 +224,7 @@ export class DialogStore {
     };
 
     @action hideDialog = (id: string) => {
+        this.putBackDialog(id);
         if (id === DialogId.Workspace) {
             this.workspaceDialogMode = WorkspaceDialogMode.Hidden;
         } else {

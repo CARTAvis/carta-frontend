@@ -9,6 +9,8 @@ import {observer} from "mobx-react";
 import {type HelpType} from "enums";
 import {AppStore, type DialogGeometry, HelpStore} from "stores";
 
+import {DialogPopout} from "./DialogPopout";
+
 import "./DraggableDialogComponent.scss";
 
 export class ResizableDialogComponentProps {
@@ -135,6 +137,23 @@ export class DraggableDialogComponent extends React.Component<ResizableDialogCom
         this.saveGeometry(data.node);
     };
 
+    /** Adds a button to the header of the open dialog, to the left of the buttons that are there. */
+    private addHeaderButton = (className: string, button: React.ReactElement) => {
+        const header = this.dd.current?.getElementsByClassName(Classes.DIALOG_HEADER)[0];
+        if (!header || header.getElementsByClassName(className).length > 0) {
+            return;
+        }
+        const container = document.createElement("div");
+        container.className = className;
+        createRoot(container).render(button);
+        const closeButton = header.getElementsByClassName(Classes.DIALOG_CLOSE_BUTTON)[0];
+        if (closeButton) {
+            closeButton.before(container);
+        } else {
+            header.append(container);
+        }
+    };
+
     private onOpening = () => {
         if (!this.dd.current) {
             return;
@@ -149,21 +168,16 @@ export class DraggableDialogComponent extends React.Component<ResizableDialogCom
         }
 
         // add help button in dialog header
-        const header = this.dd.current.getElementsByClassName(Classes.DIALOG_HEADER);
-        if (this.props.helpType && header?.length > 0 && this.dd.current.getElementsByClassName("help-button").length === 0) {
-            const helpButton = <Button icon="help" variant="minimal" onClick={this.onClickHelpButton} />;
-            const helpButtonDiv = document.createElement("div") as HTMLDivElement;
-            helpButtonDiv.setAttribute("class", "help-button");
+        if (this.props.helpType) {
+            this.addHeaderButton("help-button", <Button icon="help" variant="minimal" onClick={this.onClickHelpButton} />);
+        }
 
-            const root = createRoot(helpButtonDiv);
-            root.render(helpButton);
-
-            const closeButton = this.dd.current.getElementsByClassName(Classes.DIALOG_CLOSE_BUTTON);
-            if (closeButton.length > 0) {
-                closeButton[0].before(helpButtonDiv);
-            } else {
-                header[0].append(helpButtonDiv);
-            }
+        const {dialogId} = this.props;
+        if (AppStore.Instance.dialogStore.popoutWindows.has(dialogId)) {
+            this.addHeaderButton(
+                "popout-button",
+                <Button icon="pin" variant="minimal" title="Put the dialog back in the main window" data-testid={`${dialogId}-header-close-popout-button`} onClick={() => AppStore.Instance.dialogStore.putBackDialog(dialogId)} />
+            );
         }
 
         const dialog = this.dd.current.getElementsByClassName(Classes.DIALOG)?.[0];
@@ -183,8 +197,9 @@ export class DraggableDialogComponent extends React.Component<ResizableDialogCom
     };
 
     private onClickHelpButton = () => {
-        if (this.props.helpType && this.rnd) {
-            const centerX = (this.rnd.draggable.state as any).x + this.rnd.resizable.size.width * 0.5;
+        if (this.props.helpType) {
+            // The help of a popped-out dialog shows in the main window, as the help of a popped-out widget does.
+            const centerX = this.rnd ? (this.rnd.draggable.state as any).x + this.rnd.resizable.size.width * 0.5 : window.innerWidth * 0.5;
             HelpStore.Instance.showHelpDrawer(this.props.helpType, centerX);
         }
     };
@@ -213,6 +228,32 @@ export class DraggableDialogComponent extends React.Component<ResizableDialogCom
 
         const appStore = AppStore.Instance;
         const zIndexManager = appStore.zIndexManager;
+        const popoutWindow = appStore.dialogStore.popoutWindows.get(this.props.dialogId);
+
+        const dialog = (
+            <Dialog
+                portalClassName="dialog-portal"
+                usePortal={false}
+                enforceFocus={false}
+                autoFocus={true}
+                {...this.props.dialogProps}
+                // A click in the main window must not close a dialog that has its own window.
+                canOutsideClickClose={!popoutWindow && this.props.dialogProps.canOutsideClickClose}
+                children={this.props.children}
+                onClose={() => appStore.dialogStore.hideDialog(this.props.dialogId)}
+                onOpening={this.onOpening}
+            />
+        );
+
+        if (popoutWindow) {
+            return (
+                <DialogPopout popoutWindow={popoutWindow} title={this.props.dialogProps.title}>
+                    <div className="draggable-dialog popped-out" data-dialog-id={this.props.dialogId} ref={this.dd}>
+                        {this.props.dialogProps.isOpen && dialog}
+                    </div>
+                </DialogPopout>
+            );
+        }
 
         return (
             <div className={"draggable-dialog"} data-dialog-id={this.props.dialogId} ref={this.dd}>
@@ -237,16 +278,7 @@ export class DraggableDialogComponent extends React.Component<ResizableDialogCom
                         style={{zIndex: zIndexManager.findIndex(this.props.dialogId)}}
                         onMouseDown={() => zIndexManager.updateIndexOnSelect(this.props.dialogId)}
                     >
-                        <Dialog
-                            portalClassName="dialog-portal"
-                            usePortal={false}
-                            enforceFocus={false}
-                            autoFocus={true}
-                            {...this.props.dialogProps}
-                            children={this.props.children}
-                            onClose={() => appStore.dialogStore.hideDialog(this.props.dialogId)}
-                            onOpening={this.onOpening}
-                        />
+                        {dialog}
                     </Rnd>
                 )}
             </div>
