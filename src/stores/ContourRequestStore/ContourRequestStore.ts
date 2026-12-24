@@ -74,11 +74,13 @@ export class ContourRequestStore {
         };
     }
 
-    /** Identifies the Stokes and settings of a channel's contours. Contours with another key are out of date. */
+    /**
+     * Identifies the Stokes and settings of a channel's contours. Contours with another key are out of date.
+     * The contour preferences are left out: as in the normal view, a change of them applies from the next request.
+     */
     private contourKey(frame: FrameStore): string {
-        const preferenceStore = AppStore.Instance.preferenceStore;
         const config = frame.contourConfig;
-        return [frame.requiredStokes, config.smoothingMode, config.smoothingFactor, config.levels.join(","), preferenceStore.contourDecimation, preferenceStore.contourCompressionLevel, preferenceStore.contourChunkSize].join(";");
+        return [frame.requiredStokes, config.smoothingMode, config.smoothingFactor, config.levels.join(",")].join(";");
     }
 
     private channelState(fileId: number, channel: number): ChannelState | undefined {

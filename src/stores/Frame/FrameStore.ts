@@ -3247,6 +3247,8 @@ export class FrameStore {
         // Clear up stale contour levels by checking against the config, and update total contour progress
         this.contourStores.forEach((contourStore, level) => {
             if (this.contourConfig.levels.indexOf(level) === -1) {
+                // Free the WebGL buffers of all channels
+                contourStore.clearData();
                 this.contourStores.delete(level);
             }
         });

@@ -308,6 +308,29 @@ describe("ContourRequestStore", () => {
         expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({channelMapTarget: {channel: 3, stokes: 2}}));
     });
 
+    test("keeps the loaded contours after a change of a contour preference, and uses it for the next request", () => {
+        const preferences = appStore.preferenceStore;
+        const previousPreferences = {...preferences};
+        store.requestContours(frame as any);
+        complete(firstRequestId, 3);
+        complete(firstRequestId + 1, 1);
+        complete(firstRequestId + 2, 5);
+
+        try {
+            Object.assign(preferences, {contourChunkSize: 200, contourCompressionLevel: 2, contourDecimation: 8});
+
+            expect(store.getContourProgress(frame as any)).toBe(1);
+            expect(store.isChannelCurrent(frame as any, 3)).toBe(true);
+
+            appStore.channelMapStore.channelArray = [3, 5, 7];
+            store.requestContours(frame as any);
+            expect(mockSetContourParameters).toHaveBeenCalledTimes(4);
+            expect(mockSetContourParameters).toHaveBeenLastCalledWith(expect.objectContaining({channelMapTarget: {channel: 7, stokes: 1}, contourChunkSize: 200, compressionLevel: 2, decimationFactor: 8}));
+        } finally {
+            Object.assign(preferences, previousPreferences);
+        }
+    });
+
     test("keeps the contours of an image outside the channel map", () => {
         store.requestContours(frame as any);
 

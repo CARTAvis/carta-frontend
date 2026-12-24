@@ -255,6 +255,23 @@ describe("FrameStore", () => {
 
             expect(frame.contourStores.get(1)?.progress[2]).toBe(1);
         });
+
+        test("frees the contour data of a level that is no longer in the settings", () => {
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.NoSmoothing, 1);
+            frame.updateFromContourData(CARTA.ContourImageData.create({fileId: 0, channel: 0, stokes: 0, progress: 1}));
+            const removedStore = frame.contourStores.get(2)!;
+            const keptStore = frame.contourStores.get(1)!;
+            expect(removedStore.progress).toEqual({0: 1});
+
+            frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.NoSmoothing, 1);
+            frame.updateFromContourData(CARTA.ContourImageData.create({fileId: 0, channel: 0, stokes: 0, progress: 1}));
+
+            expect(frame.contourStores.has(2)).toBe(false);
+            // Clearing the data also deletes its WebGL buffers.
+            expect(removedStore.progress).toEqual({});
+            expect(keptStore.progress).toEqual({0: 1});
+        });
     });
 
     test("keeps new overlays hidden until the raster shows their channel", () => {
