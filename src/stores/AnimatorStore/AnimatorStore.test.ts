@@ -22,7 +22,7 @@ const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
 
 rs.mock("stores", () => ({
     AppStore: {Instance: MOCK_APP_STORE},
-    PreferenceStore: {Instance: {}},
+    PreferenceStore: {Instance: {stopAnimationPlaybackMinutes: 5}},
     TimeSeriesStore: {Instance: MOCK_TIME_SERIES_STORE}
 }));
 rs.mock("models", () => AnimationPlayback);
@@ -220,10 +220,29 @@ describe("AnimatorStore frame rate and step", () => {
         const store = new AnimatorStore();
 
         store.setFrameRate(2.5);
+        store.setStep(3);
         store.setStep(3.2);
         expect([store.frameRate, store.step]).toEqual([3, 3]);
         store.setFrameRate(NaN);
         store.setStep(NaN);
         expect([store.frameRate, store.step]).toEqual([3, 3]);
+    });
+});
+
+describe("AnimatorStore setStep", () => {
+    test("accepts valid integer steps within bounds and rejects invalid values", () => {
+        const store = new AnimatorStore();
+
+        store.setStep(5);
+        expect(store.step).toBe(5);
+
+        store.setStep(0);
+        expect(store.step).toBe(5);
+
+        store.setStep(51);
+        expect(store.step).toBe(5);
+
+        store.setStep(2.5);
+        expect(store.step).toBe(5);
     });
 });
