@@ -182,6 +182,52 @@ describe("WidgetsStore PV preview test ids", () => {
             expect(widgetsStore.floatingWidgets.map(widget => widget.id)).toEqual(["log-0"]);
         });
 
+        test("pops out the settings of a widget by a command, and closes their window with the widget", async () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: createModel()} as any);
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, zIndexManager: new FloatingObjzIndexManager()} as any);
+            const panel = document.createElement("div");
+            panel.className = "floating-widget";
+            panel.innerHTML = '<div data-testid="histogram-0-floating-settings-0-content"></div>';
+            Object.defineProperty(panel, "offsetWidth", {value: 300});
+            document.body.append(panel);
+            /** Runs the command, with a window that loads at once. */
+            const popOutSettings = async (idOrType: string) => {
+                const popoutWindow = Object.assign(new EventTarget(), {document: document.implementation.createHTMLDocument(), closed: false, focus: rs.fn(), close: rs.fn()});
+                const open = rs.spyOn(window, "open").mockReturnValue(popoutWindow as unknown as Window);
+                open.mockClear();
+                const result = widgetsStore.popOutSettings(idOrType);
+                await new Promise(resolve => setTimeout(resolve));
+                popoutWindow.dispatchEvent(new Event("load"));
+                return {result: await result, popoutWindow, open};
+            };
+
+            // A widget without settings, and one that is not open
+            expect((await popOutSettings("stats")).result).toBe(false);
+            expect((await popOutSettings("stokes")).result).toBe(false);
+            expect(widgetsStore.floatingWidgets).toHaveLength(0);
+
+            const first = await popOutSettings("histogram");
+            const [{id}] = widgetsStore.floatingWidgets;
+            expect(first.result).toBe(true);
+            expect(widgetsStore.settingsPopoutWindows.get(id)).toBe(first.popoutWindow);
+
+            const again = await popOutSettings("histogram-0");
+            expect(again.result).toBe(true);
+            expect(again.open).not.toHaveBeenCalled();
+            expect(first.popoutWindow.focus).toHaveBeenCalledTimes(1);
+
+            first.popoutWindow.dispatchEvent(new Event("pagehide"));
+            expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
+            expect(widgetsStore.floatingWidgets.map(widget => widget.id)).toEqual([id]);
+
+            const second = await popOutSettings("histogram");
+            widgetsStore.removeFloatingWidget(id);
+            expect(second.popoutWindow.close).toHaveBeenCalledTimes(1);
+            expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
+            panel.remove();
+        });
+
         const setUpImageViewer = () => {
             const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
             const model = createModel();

@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for making moment and PV images from scripts, with their status, progress and cancel ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 * Added a button that closes the window of a popped-out image viewer and puts the viewer back. The other widgets keep their sizes while the image viewer is popped out.
-* Added scripting commands that move an open widget, `app.widgetsStore.popOutWidget`, or an open dialog, `app.dialogStore.popOutDialog`, to its own window.
+* Added scripting commands that move an open widget, `app.widgetsStore.popOutWidget`, the settings of an open widget, `app.widgetsStore.popOutSettings`, or an open dialog, `app.dialogStore.popOutDialog`, to its own window.
 ### Fixed
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
 * Fixed the top WCS axis of the Spatial Profiler sometimes labelling every tick, so the labels ran together ([#3123](https://github.com/CARTAvis/carta-frontend/issues/3123)).

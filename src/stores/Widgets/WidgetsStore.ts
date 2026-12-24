@@ -27,6 +27,7 @@ import {
     StokesAnalysisComponent
 } from "components";
 import {PopoutConnection} from "components/PopoutConnection";
+import {AppToaster, WarningToast} from "components/Shared";
 import {CatalogPlotType, HelpType, ImagePanelMode, ImageType, WidgetType, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
 import {
     type ConfigurableStore,
@@ -69,7 +70,7 @@ import {
     type StatsWidgetStore,
     type StokesAnalysisWidgetStore
 } from "stores/Widgets";
-import {acceptPopoutElements, applyPopoutTheme, copyStylesToPopoutWindow, smoothStepOffset} from "utilities";
+import {acceptPopoutElements, applyPopoutTheme, copyStylesToPopoutWindow, openPopoutWindow, POPOUT_BLOCKED_MESSAGE, smoothStepOffset} from "utilities";
 
 export type {DefaultWidgetConfig} from "models";
 
@@ -177,6 +178,8 @@ export class WidgetsStore {
     @observable channelMapControlWidgets: Map<string, EmptyWidgetStore> = new Map<string, EmptyWidgetStore>();
     @observable stokesAnalysisWidgets: Map<string, StokesAnalysisWidgetStore> = new Map<string, StokesAnalysisWidgetStore>();
     @observable floatingSettingsWidgets: Map<string, string> = new Map<string, string>();
+    /** The windows of the settings panels that are popped out, by the ID of the panel. The panels stay in `floatingWidgets`. */
+    @observable.shallow settingsPopoutWindows: Map<string, Window> = new Map();
     // Widget state is keyed by the catalog overlay component, not by the catalog file.
     @observable catalogWidgets: Map<string, CatalogWidgetStore> = new Map<string, CatalogWidgetStore>();
     @observable catalogPlotWidgets: Map<string, CatalogPlotWidgetStore> = new Map<string, CatalogPlotWidgetStore>();
@@ -413,6 +416,14 @@ export class WidgetsStore {
         this.defaultFloatingWidgetOffset = 100;
 
         reaction(() => this.imageViewWidgetTitle, this.updateImageWidgetTitle);
+
+        // A settings panel closes with its widget, or with its layout, and its window must not stay.
+        reaction(
+            () => this.floatingWidgets.map(widget => widget.id),
+            ids => [...this.settingsPopoutWindows.keys()].filter(id => !ids.includes(id)).forEach(this.putBackSettings)
+        );
+        // The main window draws the panels in their windows, so none of them can stay without it.
+        window.addEventListener("pagehide", () => this.settingsPopoutWindows.forEach(popoutWindow => popoutWindow.close()));
     }
 
     private getNextId = (defaultId: string) => {
@@ -1640,6 +1651,77 @@ export class WidgetsStore {
         this.beingUnpinned.delete(id);
     };
 
+    /** Finds an open widget by its ID, or else the first one of a type: the tab of a docked one, or the config of a floating one. */
+    private findOpenWidget = (idOrType: string): TabNode | WidgetConfig | undefined => {
+        const tabs: TabNode[] = [];
+        LayoutStore.Instance.layoutModel?.visitNodes(node => {
+            if (node.getType() === "tab") {
+                tabs.push(node as TabNode);
+            }
+        });
+        return tabs.find(tab => tab.getId() === idOrType) ?? this.floatingWidgets.find(config => config.id === idOrType) ?? tabs.find(tab => tab.getComponent() === idOrType) ?? this.floatingWidgets.find(config => config.type === idOrType);
+    };
+
+    /**
+     * Shows the settings of an open widget in their own browser window, or brings that window to the front. Closing the
+     * window puts the settings back in the main window. The user interface has no button for it: code snippets and
+     * scripts call this function by name, so keep the name.
+     *
+     * @param idOrType - the ID of the widget, such as "spectral-profiler-0", or its type, as for `popOutWidget`
+     * @returns whether the settings are in their own window
+     */
+    popOutSettings = async (idOrType: string): Promise<boolean> => {
+        const widget = this.findOpenWidget(idOrType);
+        if (!widget) {
+            return false;
+        }
+        const isFloating = widget instanceof WidgetConfig;
+        const parentId = isFloating ? widget.id : widget.getId();
+        const parentType = (isFloating ? widget.type : widget.getComponent()) ?? "";
+        // The same widgets that show the button of the settings
+        if (!WidgetsStore.ShowCogWidgets.includes(parentType) || (parentType === RenderConfigComponent.WidgetConfig.type && AppStore.Instance.activeImage?.type === ImageType.COLOR_BLENDING)) {
+            return false;
+        }
+        const title = isFloating ? widget.title : widget.getName();
+        this.createFloatingSettingsWidget(parentType === ImageViewComponent.WidgetConfig.type ? "Image View" : (title ?? ""), parentId, parentType);
+
+        const id = this.floatingWidgets.find(config => config.parentId === parentId && this.floatingSettingsWidgets.has(config.id))?.id;
+        if (!id) {
+            return false;
+        }
+        if (this.settingsPopoutWindows.has(id)) {
+            return true;
+        }
+        const popoutWindow = await openPopoutWindow(() => document.querySelector(`[data-testid="${id}-content"]`)?.closest<HTMLElement>(".floating-widget"));
+        if (!popoutWindow) {
+            AppToaster.show(WarningToast(POPOUT_BLOCKED_MESSAGE));
+            return false;
+        }
+        this.showSettingsInPopoutWindow(id, popoutWindow);
+        return this.settingsPopoutWindows.has(id);
+    };
+
+    @action private showSettingsInPopoutWindow = (id: string, popoutWindow: Window) => {
+        // While the window loads, it or the panel can close, or a second call can open another window.
+        if (popoutWindow.closed || !this.floatingWidgets.some(config => config.id === id) || this.settingsPopoutWindows.has(id)) {
+            popoutWindow.close();
+            return;
+        }
+        this.settingsPopoutWindows.set(id, popoutWindow);
+        popoutWindow.addEventListener("pagehide", () => {
+            if (this.settingsPopoutWindows.get(id) === popoutWindow) {
+                this.putBackSettings(id);
+            }
+        });
+    };
+
+    /** Moves a popped-out settings panel back to the main window, where it was before. */
+    @action putBackSettings = (id: string) => {
+        const popoutWindow = this.settingsPopoutWindows.get(id);
+        this.settingsPopoutWindows.delete(id);
+        popoutWindow?.close();
+    };
+
     /**
      * Moves an open widget to its own browser window, or brings its window to the front. Only the image viewer has a
      * button for it: code snippets and scripts call this function by name for the other widgets, so keep the name.
@@ -1649,18 +1731,8 @@ export class WidgetsStore {
      */
     @action popOutWidget = (idOrType: string): boolean => {
         const layoutModel = LayoutStore.Instance.layoutModel;
-        if (!layoutModel) {
-            return false;
-        }
-        const tabs: TabNode[] = [];
-        layoutModel.visitNodes(node => {
-            if (node.getType() === "tab") {
-                tabs.push(node as TabNode);
-            }
-        });
-        const widget =
-            tabs.find(tab => tab.getId() === idOrType) ?? this.floatingWidgets.find(config => config.id === idOrType) ?? tabs.find(tab => tab.getComponent() === idOrType) ?? this.floatingWidgets.find(config => config.type === idOrType);
-        if (!widget) {
+        const widget = this.findOpenWidget(idOrType);
+        if (!layoutModel || !widget) {
             return false;
         }
         if (widget instanceof WidgetConfig) {
@@ -2135,6 +2207,7 @@ export class WidgetsStore {
         }
         const floatingWidget = this.floatingWidgets.find(w => w.id === settingsId);
         if (floatingWidget) {
+            this.settingsPopoutWindows.get(settingsId)?.focus();
             AppStore.Instance.zIndexManager.updateIndexOnSelect(floatingWidget.componentId || floatingWidget.id);
             return true;
         }

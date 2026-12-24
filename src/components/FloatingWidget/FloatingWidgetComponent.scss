@@ -28,6 +28,17 @@ $shadow-color: rgba($blue2, 0.1);
     overflow: hidden;
     user-select: none;
 
+    &.popped-out {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        .floating-header .floating-title {
+            cursor: default;
+        }
+    }
+
     .floating-header {
         width: 100%;
         height: $title-height;

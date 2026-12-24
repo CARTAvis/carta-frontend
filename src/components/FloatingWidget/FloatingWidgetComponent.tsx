@@ -5,6 +5,7 @@ import classNames from "classnames";
 import {observer} from "mobx-react";
 
 import {PlaceholderComponent, PvPreviewComponent, RenderConfigComponent} from "components";
+import {PopoutPortal} from "components/PopoutPortal";
 import {HelpType, ImageType} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
 import {canPopoutWidget, hasPopoutButton} from "models/Layout/FlexLayoutModelFactory";
@@ -16,6 +17,8 @@ class FloatingWidgetComponentProps {
     widgetConfig: WidgetConfig;
     shouldShowPinButton: boolean;
     canPopout?: boolean;
+    /** The window that shows the settings panel, if it is popped out. */
+    popoutWindow?: Window;
     shouldShowFloatingSettingsButton?: boolean;
     children?: any;
     zIndex?: number;
@@ -135,10 +138,8 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
     };
 
     private onClickHelpButton = () => {
-        if (!this.rnd) {
-            return;
-        }
-        const centerX = (this.rnd.draggable.state as any).x + this.rnd.resizable.size.width * 0.5;
+        // The help of a popped-out panel shows in the main window, as the help of a popped-out widget does.
+        const centerX = this.rnd ? (this.rnd.draggable.state as any).x + this.rnd.resizable.size.width * 0.5 : window.innerWidth * 0.5;
         const helpStore = HelpStore.Instance;
         const helpType = this.getHelpType();
         if (!helpType) {
@@ -164,7 +165,78 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
         const buttonClass = classNames("floating-header-button", {[Classes.DARK]: appStore.isDarkTheme});
         const floatingContentClassName = classNames("floating-content", {[Classes.DARK]: appStore.isDarkTheme, "floating-settings-content": !this.props.shouldShowPinButton});
 
-        const widgetConfig = this.props.widgetConfig;
+        const {widgetConfig, popoutWindow} = this.props;
+
+        const content = (
+            <>
+                <div className={titleClass}>
+                    <div className={"floating-title"} data-testid={this.props.widgetConfig?.id + "-header-title"}>
+                        {widgetConfig.title}
+                    </div>
+                    {this.props.shouldShowFloatingSettingsButton && (
+                        <div
+                            className={buttonClass}
+                            onClick={() => appStore.widgetsStore.createFloatingSettingsWidget(widgetConfig.title ?? "", widgetConfig.id ?? "", widgetConfig.type)}
+                            data-testid={this.props.widgetConfig?.id + "-header-settings-button"}
+                        >
+                            <Tooltip content="Settings" position={Position.BOTTOM_RIGHT}>
+                                <span>
+                                    <Icon icon={"cog"} />
+                                </span>
+                            </Tooltip>
+                        </div>
+                    )}
+                    {widgetConfig.helpType && (
+                        <div className={buttonClass} onClick={this.onClickHelpButton} data-testid={this.props.widgetConfig?.id + "-header-help-button"}>
+                            <Tooltip content="Help" position={Position.BOTTOM_RIGHT}>
+                                <span>
+                                    <Icon icon={"help"} />
+                                </span>
+                            </Tooltip>
+                        </div>
+                    )}
+                    {popoutWindow && (
+                        <div className={buttonClass} onClick={() => popoutWindow.close()} data-testid={widgetConfig.id + "-header-close-popout-button"}>
+                            <Tooltip content="Close window and put the settings back" position={Position.BOTTOM_RIGHT}>
+                                <Icon icon="cross" />
+                            </Tooltip>
+                        </div>
+                    )}
+                    {this.props.shouldShowPinButton && this.props.canPopout && (
+                        <div className={buttonClass} onClick={this.handlePopout} data-testid={this.props.widgetConfig?.id + "-header-popout-button"}>
+                            <Tooltip content="Pop out to a new window" position={Position.BOTTOM_RIGHT}>
+                                <CustomIcon icon="popout" viewBox="1 1.5 16 16" />
+                            </Tooltip>
+                        </div>
+                    )}
+                    {this.props.shouldShowPinButton && (
+                        <div className={buttonClass} draggable onDragStart={this.handlePinDragStart} data-testid={this.props.widgetConfig?.id + "-header-dock-button"}>
+                            <Tooltip content="Drag pin to dock this widget" position={Position.BOTTOM_RIGHT}>
+                                <span>
+                                    <Icon icon={"pin"} />
+                                </span>
+                            </Tooltip>
+                        </div>
+                    )}
+                    {widgetConfig.isCloseable && !popoutWindow && (
+                        <div onMouseDown={this.props.onClosed} className={buttonClass} data-testid={this.props.widgetConfig?.id + "-header-close-button"}>
+                            <Icon icon={"cross"} />
+                        </div>
+                    )}
+                </div>
+                <div className={floatingContentClassName} data-testid={this.props.widgetConfig?.id + "-content"}>
+                    {this.props.children}
+                </div>
+            </>
+        );
+
+        if (popoutWindow) {
+            return (
+                <PopoutPortal popoutWindow={popoutWindow} title={widgetConfig.title}>
+                    <div className={classNames(className, "popped-out")}>{content}</div>
+                </PopoutPortal>
+            );
+        }
 
         return (
             <Rnd
@@ -197,57 +269,7 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
                     widgetConfig.setDefaultSize(widgetConfig.defaultWidth + delta.width, widgetConfig.defaultHeight + delta.height);
                 }}
             >
-                <div className={titleClass}>
-                    <div className={"floating-title"} data-testid={this.props.widgetConfig?.id + "-header-title"}>
-                        {widgetConfig.title}
-                    </div>
-                    {this.props.shouldShowFloatingSettingsButton && (
-                        <div
-                            className={buttonClass}
-                            onClick={() => appStore.widgetsStore.createFloatingSettingsWidget(widgetConfig.title ?? "", widgetConfig.id ?? "", widgetConfig.type)}
-                            data-testid={this.props.widgetConfig?.id + "-header-settings-button"}
-                        >
-                            <Tooltip content="Settings" position={Position.BOTTOM_RIGHT}>
-                                <span>
-                                    <Icon icon={"cog"} />
-                                </span>
-                            </Tooltip>
-                        </div>
-                    )}
-                    {widgetConfig.helpType && (
-                        <div className={buttonClass} onClick={this.onClickHelpButton} data-testid={this.props.widgetConfig?.id + "-header-help-button"}>
-                            <Tooltip content="Help" position={Position.BOTTOM_RIGHT}>
-                                <span>
-                                    <Icon icon={"help"} />
-                                </span>
-                            </Tooltip>
-                        </div>
-                    )}
-                    {this.props.shouldShowPinButton && this.props.canPopout && (
-                        <div className={buttonClass} onClick={this.handlePopout} data-testid={this.props.widgetConfig?.id + "-header-popout-button"}>
-                            <Tooltip content="Pop out to a new window" position={Position.BOTTOM_RIGHT}>
-                                <CustomIcon icon="popout" viewBox="1 1.5 16 16" />
-                            </Tooltip>
-                        </div>
-                    )}
-                    {this.props.shouldShowPinButton && (
-                        <div className={buttonClass} draggable onDragStart={this.handlePinDragStart} data-testid={this.props.widgetConfig?.id + "-header-dock-button"}>
-                            <Tooltip content="Drag pin to dock this widget" position={Position.BOTTOM_RIGHT}>
-                                <span>
-                                    <Icon icon={"pin"} />
-                                </span>
-                            </Tooltip>
-                        </div>
-                    )}
-                    {widgetConfig.isCloseable && (
-                        <div onMouseDown={this.props.onClosed} className={buttonClass} data-testid={this.props.widgetConfig?.id + "-header-close-button"}>
-                            <Icon icon={"cross"} />
-                        </div>
-                    )}
-                </div>
-                <div className={floatingContentClassName} data-testid={this.props.widgetConfig?.id + "-content"}>
-                    {this.props.children}
-                </div>
+                {content}
             </Rnd>
         );
     }

@@ -6,7 +6,7 @@ import {DialogId, FileInfoType, WorkspaceDialogMode} from "enums";
 import {type Snippet} from "models";
 import {AppStore, SnippetStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {acceptPopoutElements, copyStylesToPopoutWindow} from "utilities";
+import {openPopoutWindow, POPOUT_BLOCKED_MESSAGE} from "utilities";
 
 /** Where a dialog is and how large it is, in pixels of the browser window. */
 export interface DialogGeometry {
@@ -100,19 +100,6 @@ export class DialogStore {
         return id === DialogId.Workspace ? this.workspaceDialogMode !== WorkspaceDialogMode.Hidden : !!this.dialogVisible.get(id);
     };
 
-    /** Returns where an open dialog is on the screen, once it is drawn. */
-    private screenAreaOf = async (id: string): Promise<DialogGeometry> => {
-        for (let i = 0; i < 20; i++) {
-            const element = document.querySelector<HTMLElement>(`[data-dialog-id="${id}"] > *`);
-            if (element?.offsetWidth) {
-                const {left, top} = element.getBoundingClientRect();
-                return {x: window.screenX + left, y: window.screenY + window.outerHeight - window.innerHeight + top, width: element.offsetWidth, height: element.offsetHeight};
-            }
-            await new Promise(resolve => setTimeout(resolve, 50));
-        }
-        return {x: window.screenX, y: window.screenY, width: 800, height: 600};
-    };
-
     /**
      * Moves an open dialog to its own browser window. Closing that window closes the dialog. The user interface has no
      * button for it: code snippets and scripts call it by name, so keep the name.
@@ -128,23 +115,10 @@ export class DialogStore {
             this.popoutWindows.get(id)?.focus();
             return true;
         }
-        const {x, y, width, height} = await this.screenAreaOf(id);
-        const popoutWindow = window.open("popout.html", "_blank", `popup,left=${Math.round(x)},top=${Math.round(y)},width=${Math.round(width)},height=${Math.round(height)}`);
+        const popoutWindow = await openPopoutWindow(() => document.querySelector<HTMLElement>(`[data-dialog-id="${id}"] > *`));
         if (!popoutWindow) {
-            AppToaster.show(WarningToast("The browser blocked the new window. Allow pop-ups for CARTA, and try again."));
+            AppToaster.show(WarningToast(POPOUT_BLOCKED_MESSAGE));
             return false;
-        }
-        await new Promise<void>(resolve => {
-            const timer = setInterval(() => popoutWindow.closed && finish(), 200);
-            const finish = () => {
-                clearInterval(timer);
-                resolve();
-            };
-            popoutWindow.addEventListener("load", finish);
-        });
-        if (!popoutWindow.closed) {
-            acceptPopoutElements();
-            await copyStylesToPopoutWindow(popoutWindow);
         }
         this.showInPopoutWindow(id, popoutWindow);
         return this.popoutWindows.has(id);

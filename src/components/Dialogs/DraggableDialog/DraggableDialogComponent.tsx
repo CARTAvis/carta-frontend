@@ -6,10 +6,9 @@ import {Button, Classes, Dialog, type DialogProps} from "@blueprintjs/core";
 import {type IReactionDisposer, reaction} from "mobx";
 import {observer} from "mobx-react";
 
+import {PopoutPortal} from "components/PopoutPortal";
 import {type HelpType} from "enums";
 import {AppStore, type DialogGeometry, HelpStore} from "stores";
-
-import {DialogPopout} from "./DialogPopout";
 
 import "./DraggableDialogComponent.scss";
 
@@ -247,11 +246,11 @@ export class DraggableDialogComponent extends React.Component<ResizableDialogCom
 
         if (popoutWindow) {
             return (
-                <DialogPopout popoutWindow={popoutWindow} title={this.props.dialogProps.title}>
+                <PopoutPortal popoutWindow={popoutWindow} title={this.props.dialogProps.title}>
                     <div className="draggable-dialog popped-out" data-dialog-id={this.props.dialogId} ref={this.dd}>
                         {this.props.dialogProps.isOpen && dialog}
                     </div>
-                </DialogPopout>
+                </PopoutPortal>
             );
         }
 

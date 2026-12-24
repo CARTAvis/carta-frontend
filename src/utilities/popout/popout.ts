@@ -74,6 +74,46 @@ export function applyPopoutTheme(popoutWindow: Window, isDarkTheme: boolean) {
     classList.toggle("dark-theme", isDarkTheme);
 }
 
+/** What to tell the user when `openPopoutWindow` gives back undefined. */
+export const POPOUT_BLOCKED_MESSAGE = "The browser blocked the new window. Allow pop-ups for CARTA, and try again.";
+
+/**
+ * Opens a browser window where an element of the main window is, at the size of the element, with the styles of the app.
+ *
+ * @param getElement - finds the element. A dialog or a panel that has just opened takes a moment to be drawn.
+ * @returns the window, which the user can have closed already, or undefined when the browser blocked it
+ */
+export async function openPopoutWindow(getElement: () => HTMLElement | null | undefined): Promise<Window | undefined> {
+    let area = {x: window.screenX, y: window.screenY, width: 800, height: 600};
+    for (let i = 0; i < 20; i++) {
+        const element = getElement();
+        if (element?.offsetWidth) {
+            const {left, top} = element.getBoundingClientRect();
+            area = {x: window.screenX + left, y: window.screenY + window.outerHeight - window.innerHeight + top, width: element.offsetWidth, height: element.offsetHeight};
+            break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+
+    const popoutWindow = window.open("popout.html", "_blank", `popup,left=${Math.round(area.x)},top=${Math.round(area.y)},width=${Math.round(area.width)},height=${Math.round(area.height)}`);
+    if (!popoutWindow) {
+        return undefined;
+    }
+    await new Promise<void>(resolve => {
+        const timer = setInterval(() => popoutWindow.closed && finish(), 200);
+        const finish = () => {
+            clearInterval(timer);
+            resolve();
+        };
+        popoutWindow.addEventListener("load", finish);
+    });
+    if (!popoutWindow.closed) {
+        acceptPopoutElements();
+        await copyStylesToPopoutWindow(popoutWindow);
+    }
+    return popoutWindow;
+}
+
 let isAcceptingPopoutElements = false;
 
 /**

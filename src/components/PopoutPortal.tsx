@@ -7,14 +7,14 @@ import {PopoutConnection} from "components/PopoutConnection";
 import {AppStore} from "stores";
 import {applyPopoutTheme} from "utilities";
 
-interface DialogPopoutProps {
+interface PopoutPortalProps {
     popoutWindow: Window;
     title: React.ReactNode;
     children: React.ReactNode;
 }
 
-/** Shows a dialog in its own browser window. Its popovers and the dialogs that it opens show there too. */
-export const DialogPopout = observer(({popoutWindow, title, children}: DialogPopoutProps) => {
+/** Shows a dialog or a settings panel in its own browser window. Its popovers and the dialogs that it opens show there too. */
+export const PopoutPortal = observer(({popoutWindow, title, children}: PopoutPortalProps) => {
     const {isDarkTheme} = AppStore.Instance;
     React.useLayoutEffect(() => applyPopoutTheme(popoutWindow, isDarkTheme), [popoutWindow, isDarkTheme]);
     React.useEffect(() => {

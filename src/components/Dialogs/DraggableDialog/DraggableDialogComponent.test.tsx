@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 
 const MOCK_DIALOG_STORE = rs.hoisted(() => ({dialogGeometries: new Map<string, {x: number; y: number; width: number; height: number}>(), setDialogGeometry: rs.fn()}));
 // The connection of a pop-out window imports the whole app.
-rs.mock("./DialogPopout", () => ({DialogPopout: rs.fn()}));
+rs.mock("components/PopoutPortal", () => ({PopoutPortal: rs.fn()}));
 rs.mock("stores", () => ({
     AppStore: {Instance: {dialogStore: MOCK_DIALOG_STORE, zIndexManager: {findIndex: rs.fn(), updateIndexOnSelect: rs.fn()}}},
     HelpStore: {Instance: {}}
