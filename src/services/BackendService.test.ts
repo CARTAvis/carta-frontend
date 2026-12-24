@@ -1,5 +1,6 @@
 import {CARTA} from "carta-protobuf";
 
+import {ConnectionStatus} from "enums";
 import {AppStore} from "stores";
 
 import {BackendService} from "./BackendService";
@@ -38,4 +39,15 @@ describe("BackendService guards for a nonlinear spectral axis", () => {
         mockFrame(false);
         await expect(BackendService.Instance.saveFile(fileId, "/tmp", "out.fits", CARTA.FileType.FITS)).rejects.toThrow("Not connected");
     });
+});
+
+test("names the type of the list when a file list is cancelled", () => {
+    const send = rs.fn();
+    const service = BackendService.Instance;
+    Object.assign(service, {connection: {readyState: WebSocket.OPEN, send}, connectionStatus: ConnectionStatus.ACTIVE});
+
+    service.cancelRequestingFileList(CARTA.FileListType.Catalog);
+
+    const payload = send.mock.calls[0][0].subarray(8);
+    expect(CARTA.StopFileList.decode(payload).fileListType).toBe(CARTA.FileListType.Catalog);
 });
