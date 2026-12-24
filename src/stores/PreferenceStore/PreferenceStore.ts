@@ -61,6 +61,7 @@ const DEFAULTS = {
         imagePanelRows: 2,
         checkNewRelease: true,
         latestRelease: "v" + CARTA_INFO.version,
+        latestBetaRelease: "v" + CARTA_INFO.version,
         pvAxesOrderReverse: false,
         imageViewRestFrameShiftMode: RestFrameShiftMode.RADIAL_VELOCITY,
         imageViewRestFrameVelocityConvention: VelocityConvention.RADIO,
@@ -849,8 +850,14 @@ export class PreferenceStore {
         return this.valueInEffect(PreferenceKeys.CHECK_NEW_RELEASE) ?? DEFAULTS.SILENT.checkNewRelease;
     }
 
+    /** The newest stable release that the user dismissed. An older CARTA version may have saved a beta release here. */
     @computed get latestRelease(): string {
         return this.valueInEffect(PreferenceKeys.LATEST_RELEASE) ?? DEFAULTS.SILENT.latestRelease;
+    }
+
+    /** The newest beta release that the user dismissed. */
+    @computed get latestBetaRelease(): string {
+        return this.valueInEffect(PreferenceKeys.LATEST_BETA_RELEASE) ?? DEFAULTS.SILENT.latestBetaRelease;
     }
 
     @computed get layout(): string {
