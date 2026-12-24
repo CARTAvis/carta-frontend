@@ -87,6 +87,7 @@ export class App extends React.Component {
                             factory={widgetsStore.renderWidgetFactory}
                             onRenderTab={widgetsStore.onRenderTab}
                             onRenderTabSet={widgetsStore.onRenderTabSet}
+                            onTabSetPlaceHolder={widgetsStore.onTabSetPlaceHolder}
                             onAction={widgetsStore.onAction}
                             supportsPopout={true}
                         />

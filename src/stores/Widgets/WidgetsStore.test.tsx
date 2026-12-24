@@ -161,6 +161,54 @@ describe("WidgetsStore PV preview test ids", () => {
             ]);
         });
 
+        const setUpImageViewer = () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            const model = createModel();
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
+            const sizes = () =>
+                model
+                    .getRootRow()
+                    .getChildren()
+                    .map(node => [node.getId(), Math.round((node as any).getWeight())]);
+            return {widgetsStore, model, sizes, before: sizes(), json: JSON.stringify(model.toJson())};
+        };
+
+        test("keeps the space of a popped-out image viewer, and docks the viewer back in it", () => {
+            const {widgetsStore, model, sizes, before, json} = setUpImageViewer();
+            const tabset = model.getNodeById("image-view-tabset") as any;
+
+            run(widgetsStore, model, Actions.popoutTab("image-view"));
+            expect(sizes()).toEqual(before);
+            expect(widgetsStore.onTabSetPlaceHolder(tabset)).not.toBeNull();
+            expect(widgetsStore.onTabSetPlaceHolder(model.getNodeById("stats-0-tabset") as any)).toBeNull();
+
+            closePopout(widgetsStore, model);
+            expect(sizes()).toEqual(before);
+            expect(model.getNodeById("image-view")?.getParent()?.getId()).toBe("image-view-tabset");
+            // Nothing of it stays in a saved layout, apart from the tabset that was used last.
+            expect(JSON.parse(JSON.stringify(model.toJson()).replace(/,"active":true/g, ""))).toEqual(JSON.parse(json.replace(/,"active":true/g, "")));
+        });
+
+        test("shows the other widgets when a maximized image viewer pops out", () => {
+            const {widgetsStore, model, sizes, before} = setUpImageViewer();
+            model.doAction(Actions.maximizeToggle("image-view-tabset"));
+
+            run(widgetsStore, model, Actions.popoutTab("image-view"));
+            expect(model.getMaximizedTabset(model.getRootRow().getLayoutId())).toBeUndefined();
+            expect(sizes()).toEqual(before);
+        });
+
+        test("removes the kept space when the image viewer is dragged from its window to another place", () => {
+            const {widgetsStore, model} = setUpImageViewer();
+            run(widgetsStore, model, Actions.popoutTab("image-view"));
+
+            run(widgetsStore, model, Actions.moveNode("histogram-0", "stats-0-tabset", DockLocation.CENTER, -1));
+            expect(model.getNodeById("image-view-tabset")).toBeDefined();
+            run(widgetsStore, model, Actions.moveNode("image-view", "stats-0-tabset", DockLocation.CENTER, -1));
+            expect(model.getNodeById("image-view-tabset")).toBeUndefined();
+            expect(model.getNodeById("image-view")?.getParent()?.getId()).toBe("stats-0-tabset");
+        });
+
         test("floats a widget that popped out from floating again, with its last title, and docks it once it was docked", () => {
             const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
             const model = createModel();

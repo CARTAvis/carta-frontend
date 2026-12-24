@@ -1,6 +1,7 @@
 import * as React from "react";
 import {Classes, HotkeysProvider, OverlaysProvider, PortalProvider} from "@blueprintjs/core";
-import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, type Model, Orientation, type TabNode, type TabSetNode} from "flexlayout-react";
+import classNames from "classnames";
+import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, type Model, type Node as LayoutNode, Orientation, type TabNode, type TabSetNode} from "flexlayout-react";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {Observer} from "mobx-react";
 
@@ -896,6 +897,33 @@ export class WidgetsStore {
         }
     };
 
+    /** Keeps the tabset of the image viewer while the viewer is popped out, so that the widgets around it keep their sizes. */
+    private keepImageViewerSpace = (layoutModel: Model, tabNode: TabNode, tabsetNode: TabSetNode) => {
+        if (tabNode.getComponent() !== ImageViewComponent.WidgetConfig.type || tabNode.isPoppedOut() || tabsetNode.getChildren().length !== 1) {
+            return;
+        }
+        // An empty maximized tabset would cover the other widgets.
+        if (tabsetNode.isMaximized()) {
+            layoutModel.doAction(Actions.maximizeToggle(tabsetNode.getId()));
+        }
+        layoutModel.doAction(Actions.updateNodeAttributes(tabsetNode.getId(), {enableDeleteWhenEmpty: false}));
+    };
+
+    /** Lets FlexLayout remove the tabset of the image viewer again when it is empty. */
+    private releaseImageViewerSpace = (layoutModel: Model, tabsetId: string) => {
+        if (layoutModel.getNodeById(tabsetId)) {
+            layoutModel.doAction(Actions.updateNodeAttributes(tabsetId, {enableDeleteWhenEmpty: undefined}));
+        }
+    };
+
+    /** Fills the space that a popped-out image viewer keeps in the main window. */
+    onTabSetPlaceHolder = (tabSetNode: TabSetNode): React.ReactNode => {
+        if (this.popoutPositions.get(ImageViewComponent.WidgetConfig.type)?.parentTabsetId !== tabSetNode.getId()) {
+            return null;
+        }
+        return React.createElement("div", {className: classNames("popout-placeholder", Classes.TEXT_MUTED), "data-testid": "image-view-placeholder"}, "The image viewer is in its own window");
+    };
+
     /**
      * Returns the type of the widget to create. A regular layout keeps the type of a catalog plot
      * beside its settings, and only that type is used. The layout copy of a
@@ -1230,6 +1258,7 @@ export class WidgetsStore {
                     const parent = tabNode.getParent();
                     if (parent && parent.getType() === "tabset") {
                         this.savePopoutPosition(tabNode, parent as TabSetNode);
+                        this.keepImageViewerSpace(layoutModel, tabNode, parent as TabSetNode);
                     }
                 }
             }
@@ -1248,6 +1277,23 @@ export class WidgetsStore {
                     for (const child of childTabs) {
                         this.savePopoutPosition(child as TabNode, tabsetNode);
                     }
+                }
+            }
+        }
+
+        if (action.type === Actions.MOVE_NODE) {
+            // The user drags the image viewer from its window to a place in the main window.
+            const viewer = layoutModel.getNodeById(ImageViewComponent.WidgetConfig.type) as TabNode | undefined;
+            const savedPos = this.popoutPositions.get(ImageViewComponent.WidgetConfig.type);
+            const target = layoutModel.getNodeById(action.data?.toNode) as TabSetNode | undefined;
+            if (savedPos && viewer?.isPoppedOut() && target?.getLayout().isMainLayout()) {
+                let node: LayoutNode | undefined = viewer;
+                while (node && node.getId() !== action.data.fromNode) {
+                    node = node.getParent();
+                }
+                if (node) {
+                    this.releaseImageViewerSpace(layoutModel, savedPos.parentTabsetId);
+                    this.popoutPositions.delete(viewer.getId());
                 }
             }
         }
@@ -1304,6 +1350,14 @@ export class WidgetsStore {
                     for (const tabNode of remainingTabs) {
                         const tabId = tabNode.getId();
                         const savedPos = this.popoutPositions.get(tabId)!;
+
+                        // The image viewer goes back to the space that was kept for it.
+                        if (tabId === ImageViewComponent.WidgetConfig.type && savedPos.wasAlone && layoutModel.getNodeById(savedPos.parentTabsetId)) {
+                            layoutModel.doAction(Actions.moveNode(tabId, savedPos.parentTabsetId, DockLocation.CENTER, 0));
+                            this.releaseImageViewerSpace(layoutModel, savedPos.parentTabsetId);
+                            this.popoutPositions.delete(tabId);
+                            continue;
+                        }
 
                         if (!savedPos.wasAlone) {
                             // Check if another tab from the same tabset already recreated it
@@ -1386,9 +1440,9 @@ export class WidgetsStore {
 
                     newTabsetPositions.forEach((savedPos, tabId) => this.restoreRowWeights(layoutModel, tabId, savedPos));
 
-                    // Ensure image-view tabset occupies 68% of its parent row when it returns
+                    // Ensure image-view tabset occupies 68% of its parent row when it returns in a new tabset
                     const imageViewNode = layoutModel.getNodeById(ImageViewComponent.WidgetConfig.type);
-                    if (imageViewNode && remainingTabs.some(tab => tab.getId() === imageViewNode.getId())) {
+                    if (imageViewNode && newTabsetPositions.has(imageViewNode.getId())) {
                         const imageTabset = imageViewNode.getParent();
                         if (imageTabset && imageTabset.getType() === "tabset") {
                             const row = imageTabset.getParent();
