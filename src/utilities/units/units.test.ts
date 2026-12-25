@@ -49,6 +49,10 @@ describe("pixelToFluxDensityUnit", () => {
         expect(pixelToFluxDensityUnit("mK")).toBe("mK*arcsec^2");
     });
 
+    it("converts pixel unit uK to uK*arcsec^2", () => {
+        expect(pixelToFluxDensityUnit("uK")).toBe("uK*arcsec^2");
+    });
+
     it("returns the original unit string for other units", () => {
         expect(pixelToFluxDensityUnit("Jy")).toBe("Jy");
     });
