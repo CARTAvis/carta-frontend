@@ -85,6 +85,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed spectral profile fitting guesses being cleared while the profile streams in or when the fitting settings open ([#3042](https://github.com/CARTAvis/carta-frontend/issues/3042)).
 * Fixed switching the unit of the PV preview cube size limit in the Preferences dialog changing the saved limit to the smallest or largest allowed size ([#3133](https://github.com/CARTAvis/carta-frontend/issues/3133)).
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
+* Fixed regions having the wrong size and rotation after they move to another reference image ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed a stack overflow when the spatial reference changes to an image matched to the old one ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed the center of offset coordinates being reset when images are matched ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed a closed image staying in the shared color scale of the matched images ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed the Contour dialog keeping a closed image as its source after all images are closed ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed a spectral matching option, Native, that did not match images. A saved preference of it now falls back to the default ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed an image continuing to be dragged after the active image changes during the drag ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed the zoom jumping when a matched image is pinched ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed the field of view for image fitting being wrong for images with unequal zoom on the two axes ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed the ellipses of an image fit being misplaced on a spatially matched image ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed the right ascension error of an image fit being too small away from the equator ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
