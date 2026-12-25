@@ -79,6 +79,9 @@ export class FileBrowserStore {
     @observable saveRestFreq: Freq = {value: 0, unit: FrequencyUnit.MHZ};
     @observable shouldDropDegenerateAxes: boolean = false;
 
+    /** Counts the requests for file information. Only the latest one is about the selected file. */
+    private fileInfoRequestCounter = 0;
+
     private extendedDelayHandle: ReturnType<typeof setTimeout> | undefined;
 
     constructor() {
@@ -277,6 +280,9 @@ export class FileBrowserStore {
         this.isLoadingList = true;
         this.setExtendedDelayTimer();
 
+        // Drop the replies about files of the previous folder.
+        this.fileInfoRequestCounter++;
+        this.isLoadingInfo = false;
         this.selectedFile = null;
         this.selectedHDU = null;
         this.HDUfileInfoExtended = null;
@@ -354,6 +360,7 @@ export class FileBrowserStore {
     @flow.bound
     *getFileInfo(directory: string | null | undefined, file: string | null | undefined, hdu: string | undefined) {
         const backendService = BackendService.Instance;
+        const requestId = ++this.fileInfoRequestCounter;
         this.isLoadingInfo = true;
         this.isFileInfoResp = false;
         this.HDUfileInfoExtended = null;
@@ -361,6 +368,9 @@ export class FileBrowserStore {
 
         try {
             const res = yield backendService.getFileInfo(directory, file, hdu);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             if (res.fileInfo && this.selectedFile && res.fileInfo.name === this.selectedFile.name) {
                 this.HDUfileInfoExtended = res.fileInfoExtended;
                 const HDUList = Object.keys(this.HDUfileInfoExtended ?? {});
@@ -373,6 +383,9 @@ export class FileBrowserStore {
             this.isFileInfoResp = true;
         } catch (err) {
             console.error(err);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             this.responseErrorMessage = err;
             this.isFileInfoResp = false;
             this.HDUfileInfoExtended = null;
@@ -383,6 +396,7 @@ export class FileBrowserStore {
     @flow.bound
     *getRegionFileInfo(directory: string | null | undefined, file: string | null | undefined) {
         const backendService = BackendService.Instance;
+        const requestId = ++this.fileInfoRequestCounter;
         this.isLoadingInfo = true;
         this.isFileInfoResp = false;
         this.regionFileInfo = null;
@@ -390,6 +404,9 @@ export class FileBrowserStore {
 
         try {
             const res = yield backendService.getRegionFileInfo(directory, file);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             if (res.fileInfo && this.selectedFile && res.fileInfo.name === this.selectedFile.name) {
                 this.updateFileInfoInFileList(res.fileInfo);
                 this.isLoadingInfo = false;
@@ -398,6 +415,9 @@ export class FileBrowserStore {
             this.isFileInfoResp = true;
         } catch (err) {
             console.error(err);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             this.responseErrorMessage = err;
             this.isFileInfoResp = false;
             this.regionFileInfo = null;
@@ -407,6 +427,7 @@ export class FileBrowserStore {
 
     @flow.bound *getCatalogFileInfo(directory: string | null | undefined, filename: string | null | undefined) {
         const backendService = BackendService.Instance;
+        const requestId = ++this.fileInfoRequestCounter;
         this.isLoadingInfo = true;
         this.isFileInfoResp = false;
         this.catalogFileInfo = null;
@@ -415,6 +436,9 @@ export class FileBrowserStore {
 
         try {
             const res = yield backendService.getCatalogFileInfo(directory, filename);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             if (res.fileInfo && this.selectedFile && res.fileInfo.name === this.selectedFile.name) {
                 this.updateFileInfoInFileList(res.fileInfo);
                 this.isLoadingInfo = false;
@@ -426,6 +450,9 @@ export class FileBrowserStore {
             this.isFileInfoResp = true;
         } catch (err) {
             console.error(err);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             this.responseErrorMessage = err;
             this.isFileInfoResp = false;
             this.catalogFileInfo = null;

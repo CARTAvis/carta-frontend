@@ -416,6 +416,7 @@ export class FileBrowserDialogComponent extends React.Component {
     );
 
     @action clearFilterString = () => {
+        this.setFilterString.cancel();
         this.fileFilterString = "";
         this.debouncedFilterString = "";
     };

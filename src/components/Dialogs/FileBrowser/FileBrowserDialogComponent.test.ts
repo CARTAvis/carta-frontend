@@ -9,6 +9,9 @@ import {FileBrowserDialogComponent} from "./FileBrowserDialogComponent";
 
 interface TestableFileBrowserDialogComponent {
     imageArithmeticString: string;
+    debouncedFilterString: string;
+    handleFilterStringInputChanged: (ev: React.ChangeEvent<HTMLInputElement>) => void;
+    handleFolderClicked: (folderName: string) => void;
     loadSelectedFiles: Mock<() => Promise<FrameStore[]>>;
     loadAsTimeSeries: () => Promise<void>;
     loadFile: (file: ISelectedFile) => Promise<FrameStore | undefined>;
@@ -162,6 +165,24 @@ describe("FileBrowserDialogComponent", () => {
         const component = new FileBrowserDialogComponent({}) as unknown as TestableFileBrowserDialogComponent;
         await expect(component.handleSaveFile()).rejects.toThrow("Not available for nonlinear spectral axes");
         expect(saveFile).not.toHaveBeenCalled();
+    });
+
+    test("opens a folder without the filter that was typed just before", () => {
+        rs.useFakeTimers();
+        try {
+            const selectFolder = rs.fn();
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({fileBrowserStore: {selectFolder}} as unknown as AppStore);
+            const component = new FileBrowserDialogComponent({}) as unknown as TestableFileBrowserDialogComponent;
+
+            component.handleFilterStringInputChanged({target: {value: "sub"}} as React.ChangeEvent<HTMLInputElement>);
+            component.handleFolderClicked("subfolder");
+            rs.runAllTimers();
+
+            expect(selectFolder).toHaveBeenCalledWith("subfolder");
+            expect(component.debouncedFilterString).toBe("");
+        } finally {
+            rs.useRealTimers();
+        }
     });
 
     test("loadAsTimeSeries spatially matches only the newly loaded frames in append mode", async () => {
