@@ -117,7 +117,9 @@ export function numericFiltering(columnData: Array<number>, dataIndexes: number[
 
     const filteredDataIndexes: number[] = [];
     dataIndexes.forEach(dataIndex => {
-        if (dataIndex >= 0 && dataIndex < columnData.length && compareFunction !== undefined && compareFunction(columnData[dataIndex])) {
+        // A comparison reads null as 0. A missing value passes no filter.
+        const value = columnData[dataIndex] ?? undefined;
+        if (value !== undefined && compareFunction?.(value)) {
             filteredDataIndexes.push(dataIndex);
         }
     });

@@ -16,4 +16,8 @@ describe("numericFiltering", () => {
         expect(filter([0, 1, 2, 3, 4], "1...3")).toEqual([1, 2, 3]);
         expect(filter([0, 1, 2, 3, 4], "3...1")).toEqual([1, 2, 3]);
     });
+
+    test.each(["< 5", "== 0", "!= 5", "-1...5"])("leaves out missing values for '%s'", filterString => {
+        expect(filter([null, 0, undefined, 7], filterString)).toEqual(filterString === "!= 5" ? [0, 7] : [0]);
+    });
 });
