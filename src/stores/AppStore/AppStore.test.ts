@@ -1360,4 +1360,17 @@ describe("AppStore.resumeSession", () => {
 
         expect(resumeSession.mock.calls[0][0].images?.[0]).toMatchObject({file: "vis.image", directory: "data", lelExpr: false});
     });
+
+    test("names the image without a vector overlay, so that the overlay of file 0 stays", async () => {
+        const resumeSession = await resume([createFrame(0), createFrame(3)], Promise.resolve());
+
+        const settings = resumeSession.mock.calls[0][0].images?.map(image => {
+            const {fileId, stokesIntensity, stokesAngle} = CARTA.ImageProperties.decode(CARTA.ImageProperties.encode(image).finish()).vectorOverlaySettings;
+            return {fileId, stokesIntensity, stokesAngle};
+        });
+        expect(settings).toEqual([
+            {fileId: 0, stokesIntensity: -1, stokesAngle: -1},
+            {fileId: 3, stokesIntensity: -1, stokesAngle: -1}
+        ]);
+    });
 });

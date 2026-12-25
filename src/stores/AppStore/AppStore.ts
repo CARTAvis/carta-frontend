@@ -11,7 +11,23 @@ import * as Semver from "semver";
 
 import {getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
-import {AnimationMode, BrowserMode, CatalogType, ConnectionStatus, DialogId, ImageType, ImageViewLayer, PreferenceKeys, RegionId as RegionIdType, SpectralType, SystemType, TelemetryAction, WCSMatchingType, WorkspaceItemKind} from "enums";
+import {
+    AnimationMode,
+    BrowserMode,
+    CatalogType,
+    ConnectionStatus,
+    DialogId,
+    ImageType,
+    ImageViewLayer,
+    PreferenceKeys,
+    RegionId as RegionIdType,
+    SpectralType,
+    SystemType,
+    TelemetryAction,
+    VectorOverlaySource,
+    WCSMatchingType,
+    WorkspaceItemKind
+} from "enums";
 import * as Enums from "enums";
 import {
     CARTA_INFO,
@@ -2969,7 +2985,12 @@ export class AppStore {
                 };
             }
 
-            let vectorOverlaySettings: CARTA.SetVectorOverlayParameters.$Properties = {};
+            // The backend reads absent settings as the settings of file 0, so name the image and no source.
+            let vectorOverlaySettings: CARTA.SetVectorOverlayParameters.$Properties = {
+                fileId: frame.frameInfo.fileId,
+                stokesIntensity: VectorOverlaySource.None,
+                stokesAngle: VectorOverlaySource.None
+            };
             if (frame.vectorOverlayConfig.isEnabled) {
                 vectorOverlaySettings = {
                     fileId: frame.frameInfo.fileId,
