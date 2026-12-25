@@ -1,0 +1,32 @@
+import {rs} from "@rstest/core";
+import {observable, runInAction} from "mobx";
+
+import {ImageType} from "enums";
+import {AppStore} from "stores";
+
+import {ChannelMapStore} from "./ChannelMapStore";
+
+rs.mock("stores", () => ({AppStore: {Instance: {}}}));
+
+test("a delayed channel change does not reach the image that the user switches to", () => {
+    rs.useFakeTimers();
+    const createFrame = () => ({channel: 0, frameInfo: {fileInfoExtended: {depth: 12}}, setChannel: rs.fn()});
+    const frames = [createFrame(), createFrame()];
+    const imageViewConfigStore = observable({visibleImages: [{type: ImageType.FRAME, store: frames[0]}]}, {}, {deep: false});
+    Object.assign(AppStore.Instance, {imageViewConfigStore});
+    const store = new ChannelMapStore();
+    store.setChannelMapEnabled(true);
+    store.setNumColumns(1);
+    store.setNumRows(1);
+
+    store.setStartChannel(3);
+    rs.advanceTimersByTime(200);
+    expect(frames[0].setChannel).toHaveBeenCalledWith(3);
+
+    frames[0].setChannel.mockClear();
+    store.setStartChannel(4);
+    runInAction(() => (imageViewConfigStore.visibleImages = [{type: ImageType.FRAME, store: frames[1]}]));
+    rs.advanceTimersByTime(200);
+    frames.forEach(frame => expect(frame.setChannel).not.toHaveBeenCalledWith(4));
+    rs.useRealTimers();
+});
