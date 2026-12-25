@@ -278,7 +278,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         if (!this.histogram || this.histogram.firstBinCenter == null || this.histogram.binWidth == null || !this.histogram.bins) {
             return undefined;
         }
-        return this.histogram.firstBinCenter + (this.histogram.bins.length + 0.5) * this.histogram.binWidth;
+        return this.histogram.firstBinCenter + (this.histogram.bins.length - 0.5) * this.histogram.binWidth;
     }
 
     /**
