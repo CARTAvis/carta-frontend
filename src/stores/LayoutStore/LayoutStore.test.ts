@@ -358,4 +358,21 @@ describe("LayoutStore startup layout", () => {
 
         expect(setPreference.mock.calls).toEqual(calls);
     });
+
+    test.each([
+        {name: "Named", isSaved: true, calls: [[PreferenceKeys.LAYOUT, "Renamed"]]},
+        {name: "Other", isSaved: true, calls: []},
+        {name: "Named", isSaved: false, calls: []}
+    ])("follows the new name of its layout ($name, saved: $isSaved)", async ({name, isSaved, calls}) => {
+        const setLayout = rs.fn().mockResolvedValue(isSaved);
+        Object.assign(MOCK_APP_STORE, {apiService: {setLayout, clearLayout: () => Promise.resolve(true)}});
+        layoutStore.applyLayoutConfig(LayoutConfig.getPresetConfig(PresetLayout.DEFAULT));
+        // The name of an earlier save does not matter.
+        layoutStore.setLayoutToBeSaved(PresetLayout.DEFAULT);
+
+        await layoutStore.renameLayout(name, "Renamed");
+
+        expect(setLayout).toHaveBeenCalledWith("Renamed", {});
+        expect(setPreference.mock.calls).toEqual(calls);
+    });
 });

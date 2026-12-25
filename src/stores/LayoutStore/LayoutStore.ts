@@ -312,26 +312,24 @@ export class LayoutStore {
         // save layout to layouts[] & server/local storage
         const configToSave = this.layouts[oldName];
         this.layouts[newName] = configToSave;
-        if (!PresetLayout.isPreset(this.layoutNameToBeSaved)) {
-            try {
-                const success = yield appStore.apiService.setLayout(newName, configToSave);
+        try {
+            const success = yield appStore.apiService.setLayout(newName, configToSave);
 
+            if (success) {
+                const success = yield appStore.apiService.clearLayout(oldName);
                 if (success) {
-                    const success = yield appStore.apiService.clearLayout(oldName);
-                    if (success) {
-                        delete this.layouts[oldName];
-                    }
-                    this.handleRenameResult(oldName, newName, success);
-                    yield dynamicLayout.modifyLayoutMapping(oldName, newName);
-                } else {
-                    delete this.layouts[newName];
-                    this.handleRenameResult(oldName, newName, false);
+                    delete this.layouts[oldName];
                 }
-            } catch (err) {
-                console.error(err);
+                this.handleRenameResult(oldName, newName, success);
+                yield dynamicLayout.modifyLayoutMapping(oldName, newName);
+            } else {
                 delete this.layouts[newName];
-                this.handleRenameResult(oldName, newName, false, err instanceof UserDataWriteError ? err.message : undefined);
+                this.handleRenameResult(oldName, newName, false);
             }
+        } catch (err) {
+            console.error(err);
+            delete this.layouts[newName];
+            this.handleRenameResult(oldName, newName, false, err instanceof UserDataWriteError ? err.message : undefined);
         }
     }
 
@@ -342,6 +340,7 @@ export class LayoutStore {
             if (oldName === this.currentLayoutName) {
                 this.currentLayoutName = newName;
             }
+            this.replaceStartupLayout(oldName, newName);
         } else {
             AlertStore.Instance.showAlert(reason ? `Renaming user-defined layout failed! ${reason}` : "Renaming user-defined layout failed!");
         }
