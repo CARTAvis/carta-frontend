@@ -223,6 +223,14 @@ export class FileInfoComponent extends React.Component<{
         this.clickMatchedTimer = undefined;
     }
 
+    componentDidUpdate(prevProps: Readonly<{fileInfoExtended: CARTA.FileInfoExtended.$Properties | null}>) {
+        if (this.isSearchOpened && this.searchString !== "" && prevProps.fileInfoExtended !== this.props.fileInfoExtended) {
+            this.search(this.searchString);
+            // The rows show the matches, which are not observable.
+            this.forceUpdate();
+        }
+    }
+
     private renderInfoTabs = () => {
         const infoTypes = this.props.infoTypes;
         const tabEntries = infoTypes.map(infoType => {
@@ -319,7 +327,8 @@ export class FileInfoComponent extends React.Component<{
             return null;
         }
 
-        const splitLength = this.splitLengthArray[index];
+        // A new header has no matches until componentDidUpdate searches it.
+        const splitLength = this.splitLengthArray[index] ?? [];
         const nameValueLength = name.length + 3 + (value?.length ?? 0);
         const highlightedString: React.ReactNode[] = [];
         let keyIter = 0; // add unique keys to span to avoid warning
