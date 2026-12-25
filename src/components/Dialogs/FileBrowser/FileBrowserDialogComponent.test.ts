@@ -113,6 +113,20 @@ describe("FileBrowserDialogComponent", () => {
             expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, [], [], false, 1, shouldOverwrite);
         });
 
+        test.each([
+            {name: "zero velocity alone", start: 0, end: 0, isSpectralChannel: true, expected: [2, 2, 1]},
+            {name: "a range from zero", start: 0, end: 10, isSpectralChannel: true, expected: [2, 4, 1]},
+            {name: "a range up to zero", start: -10, end: 0, isSpectralChannel: true, expected: [0, 2, 1]},
+            {name: "all channels without a spectral axis", start: 0, end: 0, isSpectralChannel: false, expected: [0, 4, 1]}
+        ])("saves $name", async ({start, end, isSpectralChannel, expected}) => {
+            // Five channels from -10 to 10 km/s
+            appStore.activeFrame = {numChannels: 5, headerRestFreq: 2, isSpectralChannel, findChannelIndexByValue: (value: number) => value / 5 + 2} as unknown as FrameStore;
+            Object.assign(fileBrowserStore, {saveSpectralStart: start, saveSpectralEnd: end, saveSpectralStride: 1});
+            await component.handleSaveFile();
+
+            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, expected, [], false, 1, false);
+        });
+
         test.each([false, true])("exports regions with overwrite=%s", async shouldOverwrite => {
             fileBrowserStore.browserMode = BrowserMode.RegionExport;
             if (shouldOverwrite) {

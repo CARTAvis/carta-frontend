@@ -278,13 +278,15 @@ export class FileBrowserDialogComponent extends React.Component {
         }
         const filename = saveFilename.trim();
 
-        const channelStart = fileBrowserStore.saveSpectralStart ? activeFrame.findChannelIndexByValue(fileBrowserStore.saveSpectralStart) : 0;
-        const channelEnd = fileBrowserStore.saveSpectralEnd ? activeFrame.findChannelIndexByValue(fileBrowserStore.saveSpectralEnd) : activeFrame.numChannels - 1;
-
-        const saveChannelStart = Math.min(channelStart || 0, channelEnd || 0);
-        const saveChannelEnd = Math.max(channelStart || 0, channelEnd || 0);
         let saveChannels: number[] = [];
         if (activeFrame.numChannels > 1) {
+            // 0 is a value of the range, such as a velocity of 0 km/s. It means that no range is set only
+            // for a cube without a spectral axis, which has no range to choose.
+            const findChannel = (value: number, defaultChannel: number) => (value || activeFrame.isSpectralChannel ? (activeFrame.findChannelIndexByValue(value) ?? defaultChannel) : defaultChannel);
+            const channelStart = findChannel(fileBrowserStore.saveSpectralStart, 0);
+            const channelEnd = findChannel(fileBrowserStore.saveSpectralEnd, activeFrame.numChannels - 1);
+            const saveChannelStart = Math.min(channelStart, channelEnd);
+            const saveChannelEnd = Math.max(channelStart, channelEnd);
             saveChannels = [Math.max(saveChannelStart, 0), Math.min(saveChannelEnd, activeFrame.numChannels - 1), fileBrowserStore.saveSpectralStride];
         }
         const saveStokes = fileBrowserStore.saveStokesRange;
