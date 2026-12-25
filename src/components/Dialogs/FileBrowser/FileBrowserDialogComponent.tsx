@@ -119,7 +119,7 @@ export class FileBrowserDialogComponent extends React.Component {
 
     private loadSelectedFiles = async (): Promise<FrameStore[]> => {
         const appStore = AppStore.Instance;
-        const {fileBrowserStore, layoutStore, dynamicLayoutStore} = appStore;
+        const {fileBrowserStore, dynamicLayoutStore} = appStore;
         const loadedFrames: FrameStore[] = [];
 
         // A double click during a pick chooses the file. Opening it here would close the images that
@@ -129,9 +129,7 @@ export class FileBrowserDialogComponent extends React.Component {
             return loadedFrames;
         }
 
-        if (PreferenceStore.Instance.isDynamicLayoutEnabled && dynamicLayoutStore.dynamicLayoutName && layoutStore.layoutExists(dynamicLayoutStore.dynamicLayoutName)) {
-            await layoutStore.applyLayout(dynamicLayoutStore.dynamicLayoutName);
-        }
+        dynamicLayoutStore.applyMatchedLayout();
 
         if (fileBrowserStore.selectedFiles.length > 1) {
             appStore.setLoadingMultipleFiles(true);
