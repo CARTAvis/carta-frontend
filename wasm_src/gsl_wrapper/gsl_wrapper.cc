@@ -169,13 +169,9 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
     int status = 0;    /* return value: 0 = success */
 
     gsl_vector_view yIn = gsl_vector_view_array(yInArray, N);
-    double* window = new double[kernel];
-    size_t H;
-    if (kernel % 2 == 0) {
-        H = kernel / 2;
-    } else {
-        H = (kernel - 1) / 2;
-    }
+    // The window is symmetric, so an even kernel takes one more sample.
+    size_t H = kernel / 2;
+    double* window = new double[2 * H + 1];
 
     size_t cNum = order + 1;
 

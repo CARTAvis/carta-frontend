@@ -29,3 +29,26 @@ describe("smoothing with a window wider than the data", () => {
         GSL._free(buffer);
     });
 });
+
+test("filterSavitzkyGolay writes only inside its window with an even kernel", () => {
+    const N = 20;
+    const kernel = 6;
+    const samples = Array.from({length: N}, (_, i) => i + 1);
+    const [x, y, output] = [0, 1, 2].map(() => GSL._malloc(N * 8));
+    GSL.HEAPF64.set(samples, x / 8);
+    GSL.HEAPF64.set(samples, y / 8);
+
+    // The filter takes the memory of the first block again for its window. The header of the second block follows it.
+    const freed = GSL._malloc(kernel * 8);
+    const neighbor = GSL._malloc(kernel * 8);
+    const headerStart = neighbor / 8 - 1;
+    const getHeader = () => Array.from(new Uint32Array(GSL.HEAPF64.buffer, headerStart * 8, 2));
+    // The low bits of the size are the flags of the allocator.
+    const getSize = () => getHeader()[1] >>> 3;
+    const size = getSize();
+    GSL._free(freed);
+
+    GSL.filterSavitzkyGolay(x, y, N, output, kernel, 1);
+
+    expect(getSize()).toBe(size);
+});
