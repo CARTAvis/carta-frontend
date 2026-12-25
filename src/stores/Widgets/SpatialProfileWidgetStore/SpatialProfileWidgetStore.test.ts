@@ -58,6 +58,21 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         ]);
     });
 
+    test.each([
+        [
+            "Stokes I",
+            [
+                {coordinate: "Qy", mip: 1, width: undefined},
+                {coordinate: "x", mip: 1, start: 0, end: 1}
+            ]
+        ],
+        ["Stokes Q", [{coordinate: "Qy", mip: 1, width: undefined}]]
+    ])("requests the cursor value of the displayed polarization, %s, with a Q profile", (requiredPolarizationInfo, expected) => {
+        const frame = {...mockFrame(0, false), hasStokes: true, requiredPolarizationInfo};
+        const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["y", mockWidget(frame, "Qy")]]));
+        expect(requirements.get(0)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual(expected);
+    });
+
     test("requests full-resolution profiles when no matched frame is moving", () => {
         const reference = mockFrame(0, false);
         const other = mockFrame(2, false, reference);

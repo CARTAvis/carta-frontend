@@ -2646,9 +2646,12 @@ export class AppStore {
             }
             profileStore.updateFromStream(spatialProfileData);
 
-            // Update cursor value from profile if it is the cursor data
-            if (spatialProfileData.regionId === CURSOR_REGION_ID) {
-                this.getFrame(spatialProfileData.fileId ?? -1)?.setCursorValue({x: spatialProfileData.x ?? 0, y: spatialProfileData.y ?? 0}, spatialProfileData.channel ?? 0, spatialProfileData.value ?? 0);
+            // The backend sends a cursor value for each polarization that a spatial profiler shows. Use
+            // the one of the displayed polarization. A polarization animation sends it before the image.
+            const frame = this.getFrame(spatialProfileData.fileId ?? -1);
+            const isAnimatingStokes = this.animatorStore.isServerAnimationActive && this.animatorStore.animationMode === AnimationMode.STOKES;
+            if (spatialProfileData.regionId === CURSOR_REGION_ID && (isAnimatingStokes || (spatialProfileData.stokes ?? 0) === frame?.requiredStokes)) {
+                frame?.setCursorValue({x: spatialProfileData.x ?? 0, y: spatialProfileData.y ?? 0}, spatialProfileData.channel ?? 0, spatialProfileData.value ?? 0);
             }
         }
     };

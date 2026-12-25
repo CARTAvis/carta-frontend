@@ -445,6 +445,22 @@ describe("AppStore.handleErrorStream", () => {
     });
 });
 
+describe("AppStore.handleSpatialProfileStream", () => {
+    test("takes the cursor value of the displayed polarization only", () => {
+        rs.restoreAllMocks();
+        const appStore = AppStore.Instance;
+        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: 0}, requiredStokes: 0, setCursorValue: rs.fn()});
+        const {imageList} = appStore.imageViewConfigStore as any;
+        runInAction(() => imageList.replace([{type: ImageType.FRAME, store: frame}]));
+
+        appStore.handleSpatialProfileStream({fileId: 0, regionId: 0, x: 1, y: 2, channel: 3, stokes: 0, value: 1.25});
+        appStore.handleSpatialProfileStream({fileId: 0, regionId: 0, x: 1, y: 2, channel: 3, stokes: 1, value: 2.5});
+
+        expect(frame.setCursorValue.mock.calls).toEqual([[{x: 1, y: 2}, 3, 1.25]]);
+        runInAction(() => imageList.clear());
+    });
+});
+
 describe("AppStore.isOpenFileDisabled", () => {
     const appStore = AppStore.Instance;
 

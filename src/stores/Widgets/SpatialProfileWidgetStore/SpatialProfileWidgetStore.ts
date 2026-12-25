@@ -292,6 +292,16 @@ export class SpatialProfileWidgetStore
                 }
             }
         });
+
+        // With requirements, the backend sends the cursor value only for their polarizations. When none of
+        // them is the displayed one, request its shortest profile to receive the value of the image.
+        widgetsMap.forEach(({effectiveFrame}) => {
+            const configs = effectiveFrame?.hasStokes ? updatedRequirements.get(effectiveFrame.frameInfo.fileId)?.get(RegionId.CURSOR)?.spatialProfiles : undefined;
+            const displayedPolarization = effectiveFrame?.requiredPolarizationInfo?.replace("Stokes ", "");
+            if (configs && !configs.some(({coordinate}) => coordinate === "x" || coordinate?.slice(0, -1) === displayedPolarization)) {
+                configs.push({coordinate: "x", mip: 1, start: 0, end: 1});
+            }
+        });
         return updatedRequirements;
     }
 
