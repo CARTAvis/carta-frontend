@@ -543,7 +543,8 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         if (this.initialPinchDistance > 0) {
             const zoomFactor = distance / this.initialPinchDistance;
             const centerImageSpace = canvasToImagePos(centerCanvasSpace.x, centerCanvasSpace.y, frame.requiredFrameView, this.props.width, this.props.height);
-            frame.zoomToPoint(centerImageSpace.x, centerImageSpace.y, this.initialPinchZoom * zoomFactor);
+            // The initial zoom is the zoom of the spatial reference, so it needs no scaling to it.
+            frame.zoomToPoint(centerImageSpace.x, centerImageSpace.y, this.initialPinchZoom * zoomFactor, true);
         } else {
             this.initialPinchDistance = distance;
             const zoom = getEffectiveZoomLevel(frame);

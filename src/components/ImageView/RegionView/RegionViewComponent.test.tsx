@@ -100,6 +100,18 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
         expect(endMoving).not.toHaveBeenCalled();
     });
 
+    test("pinches a matched image from the zoom of its reference", () => {
+        const zoomToPoint = rs.fn();
+        const requiredFrameView = {xMin: 0, xMax: 800, yMin: 0, yMax: 600, mip: 1};
+        Object.assign((component as any).frame, {spatialReference: {effectiveZoomLevel: {x: 4, y: 4}}, requiredFrameView, zoomToPoint});
+
+        component.handlePinch({x: 100, y: 100}, {x: 200, y: 100});
+        component.handlePinch({x: 50, y: 100}, {x: 250, y: 100});
+
+        // zoomToPoint divides a zoom that is not absolute by the scale between the two images
+        expect(zoomToPoint).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 8, true);
+    });
+
     test("shift+drag box selection suppresses subsequent stage click to prevent clearSelection", () => {
         const stageTarget = {id: () => ""};
         const mouseDownKonvaEvent = {
