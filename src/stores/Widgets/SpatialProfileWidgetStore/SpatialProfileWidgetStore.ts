@@ -224,7 +224,9 @@ export class SpatialProfileWidgetStore
         if (this.selectedStokes === DEFAULT_STOKES) {
             return this.effectiveFrame?.requiredPolarization;
         } else {
-            return Polarizations[this.fullCoordinate.substring(0, this.fullCoordinate.length - 1)];
+            // A profile along a line has no x or y after the polarization.
+            const polarization = this.isLineOrPolyline ? this.fullCoordinate : this.fullCoordinate.slice(0, -1);
+            return Polarizations[polarization];
         }
     }
 
