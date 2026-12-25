@@ -1,9 +1,12 @@
 import {LRUCache} from "mnemonist";
 
 const AddRequiredTiles = rs.fn();
+const SetChannels = rs.fn();
 
 rs.mock("services", () => ({
-    BackendService: {Instance: {addRequiredTiles: (...args: unknown[]) => AddRequiredTiles(...args), rasterTileStream: {subscribe: () => {}}, rasterSyncStream: {subscribe: () => {}}}},
+    BackendService: {
+        Instance: {addRequiredTiles: (...args: unknown[]) => AddRequiredTiles(...args), setChannels: (...args: unknown[]) => SetChannels(...args), rasterTileStream: {subscribe: () => {}}, rasterSyncStream: {subscribe: () => {}}}
+    },
     TileWebGLService: {Instance: {gl: null}}
 }));
 rs.mock("stores", () => ({AppStore: {Instance: {}}, PREVIEW_PV_FILEID: -2}));
@@ -58,6 +61,15 @@ describe("TileService pending requests of a file", () => {
 
         expect(service.remainingTiles).toBe(1);
         expect(internals.pendingRequests.has("1_0_0")).toBe(false);
+    });
+
+    test("sends a changed channel to the backend when the image is out of view", () => {
+        service.requestTiles([], 2, 5, 1, {x: 0, y: 0}, 11, true);
+        expect(SetChannels).toHaveBeenCalledWith(2, 5, 1, expect.objectContaining({fileId: 2, tiles: []}));
+
+        SetChannels.mockClear();
+        service.requestTiles([], 2, 5, 1, {x: 0, y: 0}, 11);
+        expect(SetChannels).not.toHaveBeenCalled();
     });
 
     test("closing a file removes the tiles that it requested", () => {
