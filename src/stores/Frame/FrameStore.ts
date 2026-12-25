@@ -3705,6 +3705,10 @@ export class FrameStore {
             this.spatialReference = null;
             return false;
         }
+        // The new reference can still be matched to this image. Two images that refer to each other pass every change back and forth without end.
+        if (frame.spatialReference === this) {
+            frame.clearSpatialReference();
+        }
         this.spatialReference = frame;
         console.log(`Setting spatial reference for file ${this.frameInfo.fileId} to ${frame.frameInfo.fileId}`);
 
