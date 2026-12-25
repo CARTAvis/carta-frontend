@@ -160,7 +160,9 @@ export class FileBrowserDialogComponent extends React.Component {
         const frames = appStore.frames;
         const fileBrowserStore = appStore.fileBrowserStore;
         let frame: FrameStore;
-        if (fileBrowserStore.filePick) {
+        // Enter in the expression field also gets here, when the button is disabled. Opening closes the
+        // current images before the backend checks the expression.
+        if (fileBrowserStore.filePick || this.isLoadExpressionDisabled) {
             return undefined;
         }
 
@@ -435,6 +437,10 @@ export class FileBrowserDialogComponent extends React.Component {
         return filename && filename.length && !filename.match(forbiddenRegex);
     }
 
+    private get isLoadExpressionDisabled(): boolean {
+        return AppStore.Instance.isFileLoading || !this.imageArithmeticString.trim();
+    }
+
     private renderActionButton(browserMode: BrowserMode, isAppending: boolean) {
         const appStore = AppStore.Instance;
         const fileBrowserStore = appStore.fileBrowserStore;
@@ -467,7 +473,7 @@ export class FileBrowserDialogComponent extends React.Component {
                 let isActionDisabled: boolean;
                 let actionFunction: () => void;
                 if (this.isImageArithmeticEnabled) {
-                    isActionDisabled = appStore.isFileLoading || !this.imageArithmeticString;
+                    isActionDisabled = this.isLoadExpressionDisabled;
                     actionFunction = this.loadExpression;
                 } else {
                     const isFolderSelected = fileBrowserStore.selectedFiles && !fileBrowserStore.selectedFiles.every(file => file.isFile);

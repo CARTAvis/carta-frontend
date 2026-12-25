@@ -93,6 +93,14 @@ describe("FileBrowserDialogComponent", () => {
             expect(appStore.openFile).toHaveBeenCalledWith("", '"image.fits" * 2', "", true);
         });
 
+        test.each(["", "   "])("keeps the open images when the expression is '%s'", async expression => {
+            component.imageArithmeticString = expression;
+            await component.loadExpression();
+
+            expect(appStore.openFile).not.toHaveBeenCalled();
+            expect(fileBrowserStore.saveStartingDirectory).not.toHaveBeenCalled();
+        });
+
         test("loads a complex image", async () => {
             await component.loadComplexImage("image.fits", "AMPLITUDE");
 
