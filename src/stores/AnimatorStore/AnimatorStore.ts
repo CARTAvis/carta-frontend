@@ -190,14 +190,24 @@ export class AnimatorStore {
         };
 
         this.isAnimationActive = true;
+        const playbackId = ++this.lastPlaybackId;
+        // The user can stop the animation, and start another one, before the backend answers.
+        const isStale = () => !this.isAnimationActive || playbackId !== this.lastPlaybackId;
 
         try {
             yield appStore.backendService.startAnimation(animationMessage);
+            if (isStale()) {
+                return;
+            }
             appStore.tileService.setAnimationEnabled(true);
             console.log("Animation started successfully");
         } catch (err) {
             console.error(err);
-            appStore.tileService.setAnimationEnabled(false);
+            if (!isStale()) {
+                this.isAnimationActive = false;
+                appStore.tileService.setAnimationEnabled(false);
+            }
+            return;
         }
         clearTimeout(this.stopHandle);
         this.stopHandle = undefined;
@@ -269,6 +279,7 @@ export class AnimatorStore {
 
     private animateHandle: ReturnType<typeof setInterval> | undefined;
     private stopHandle: ReturnType<typeof setTimeout> | undefined;
+    private lastPlaybackId: number = 0;
     private animationDirection: PlaybackDirection = 1;
 
     constructor() {
