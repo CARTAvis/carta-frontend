@@ -1310,6 +1310,8 @@ export class AppStore {
                         this.clearRasterScalingReference();
                     }
                 }
+                // Choosing a new reference links the old one to it, so unlink the closed image last.
+                frame.clearRasterScalingReference();
 
                 if (!this.frames?.length) {
                     this.activeWorkspace = undefined;

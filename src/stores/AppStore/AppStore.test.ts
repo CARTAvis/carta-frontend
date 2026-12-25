@@ -1279,6 +1279,43 @@ describe("AppStore closing one image", () => {
         expect(closeWith(frame, frame, false)).toBe(4);
     });
 
+    test.each(["a matched image", "the reference"])("removes %s from the images that share a color scale", closedImage => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const rasterFrameOf = (fileId: number) =>
+            new FrameStore({
+                fileId,
+                directory: "",
+                hdu: "",
+                fileInfo: {} as any,
+                fileInfoExtended: {depth: 1, axesNumbers: {spatialX: 1, spatialY: 2, spectral: 0, stokes: 0, depth: 0}, headerEntries: []} as any,
+                fileFeatureFlags: 0,
+                renderMode: 0,
+                beamTable: [],
+                lelExpr: false,
+                generated: false
+            });
+        const [reference, second, third] = [rasterFrameOf(11), rasterFrameOf(12), rasterFrameOf(13)];
+        const imageList = (appStore.imageViewConfigStore as any).imageList;
+        runInAction(() => imageList.replace([reference, second, third].map(store => ({type: ImageType.FRAME, store}))));
+        appStore.setRasterScalingReference(reference);
+        second.setRasterScalingReference(reference);
+        third.setRasterScalingReference(reference);
+
+        const isReferenceClosed = closedImage === "the reference";
+        (appStore as any).removeFrame(isReferenceClosed ? reference : second);
+
+        const newReference = isReferenceClosed ? second : reference;
+        expect(appStore.rasterScalingReference).toBe(newReference);
+        expect(newReference.secondaryRasterScalingImages).toEqual([third]);
+        expect(third.rasterScalingReference).toBe(newReference);
+
+        runInAction(() => imageList.clear());
+        appStore.clearRasterScalingReference();
+        rs.restoreAllMocks();
+    });
+
     test("forgets a PV preview under the mouse when the preview closes", () => {
         const appStore = AppStore.Instance;
         rs.spyOn(appStore.backendService, "closePvPreview").mockReturnValue(true);
