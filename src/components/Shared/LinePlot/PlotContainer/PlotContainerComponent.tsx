@@ -315,20 +315,14 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         }
     }
 
-    // replace log(0) with log(0.5)
+    // replace log(0) with log(0.5) in a copy, because the exports use the same data
     private static convertLogData(data: {x: number; y: number; z?: number}[]) {
         // Skip undefined or empty arrays
         if (!data?.length) {
             return data;
         }
 
-        for (let index = 0; index < data.length; index++) {
-            const point = data[index];
-            if (point.y === 0) {
-                point.y = 0.5;
-            }
-        }
-        return data;
+        return data.map(point => (point.y === 0 ? {...point, y: 0.5} : point));
     }
 
     shouldComponentUpdate(nextProps: PlotContainerProps) {
