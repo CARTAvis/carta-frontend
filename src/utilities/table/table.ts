@@ -99,13 +99,13 @@ export function numericFiltering(columnData: Array<number>, dataIndexes: number[
         compareFunction = (data: number): boolean => {
             return data >= filter.values[0];
         };
-    } else if (filter.operator === CARTA.ComparisonOperator.RangeOpen && filter.values.length === 2) {
+    } else if (filter.operator === CARTA.ComparisonOperator.RangeClosed && filter.values.length === 2) {
         const min = Math.min(filter.values[0], filter.values[1]);
         const max = Math.max(filter.values[0], filter.values[1]);
         compareFunction = (data: number): boolean => {
             return data >= min && data <= max;
         };
-    } else if (filter.operator === CARTA.ComparisonOperator.RangeClosed && filter.values.length === 2) {
+    } else if (filter.operator === CARTA.ComparisonOperator.RangeOpen && filter.values.length === 2) {
         const min = Math.min(filter.values[0], filter.values[1]);
         const max = Math.max(filter.values[0], filter.values[1]);
         compareFunction = (data: number): boolean => {
