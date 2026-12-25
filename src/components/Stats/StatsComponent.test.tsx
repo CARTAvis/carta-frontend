@@ -73,3 +73,37 @@ test("displays and exports only enabled statistics with the image intensity unit
     }
     expect(rows.some(([label]) => label.trim() === "MedAbsDevMed")).toBe(false);
 });
+
+test.each([
+    ["z", "Stokes I"],
+    ["Qz", "Stokes Q"]
+])("exports the polarization of the %s statistics", (coordinate, polarization) => {
+    const frame = {
+        frameInfo: {fileId: 0, fileInfoExtended: {stokes: 2}},
+        filename: "iquv.fits",
+        hasStokes: true,
+        getBeamProperties: () => null,
+        polarizationInfo: ["Stokes I", "Stokes Q"],
+        polarizations: [1, 2],
+        requiredPolarizationInfo: "Stokes I",
+        requiredStokes: 0,
+        coordinateOptionsZ: [
+            {value: "Iz", label: "Stokes I"},
+            {value: "Qz", label: "Stokes Q"}
+        ],
+        regionSet: {regions: []}
+    };
+    const widget = {effectiveFrame: frame, effectiveRegionId: -1, coordinate, setCoordinate: rs.fn()};
+    const statistics = [{statsType: CARTA.StatsType.Mean, value: 1}];
+    const stokesStats = new Map([0, 1].map(stokes => [stokes, {statistics}]));
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        preferenceStore: PreferenceStore.Instance,
+        regionStats: new Map([[0, new Map([[-1, stokesStats]])]]),
+        widgetsStore: {statsWidgets: new Map([["stats", widget]]), setWidgetTitle: rs.fn()}
+    } as unknown as AppStore);
+
+    render(<StatsComponent id="stats" docked />);
+    fireEvent.click(screen.getByRole("button", {name: "Export data"}));
+
+    expect(rs.mocked(exportTsvFile).mock.lastCall?.[2]).toContain(`# stokes: ${polarization}\n`);
+});
