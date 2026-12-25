@@ -29,6 +29,8 @@ rs.mock("stores", () => ({
 }));
 rs.mock("../../Shared", () => ({AppToaster: {show: rs.fn()}, copyToClipboardWithToast: rs.fn(), WarningToast: rs.fn()}));
 
+import {AppToaster} from "../../Shared";
+
 import {ShareWorkspaceDialogComponent} from "./ShareWorkspaceDialogComponent";
 
 describe("ShareWorkspaceDialogComponent", () => {
@@ -69,5 +71,22 @@ describe("ShareWorkspaceDialogComponent", () => {
         });
 
         expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledWith("survey");
+    });
+
+    test.each([
+        {reason: "fails", reply: () => Promise.reject(new Error("503"))},
+        {reason: "returns no key", reply: () => Promise.resolve("")}
+    ])("lets the user try again when the request $reason", async ({reply}) => {
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        MOCK_APP_STORE.apiService.getSharedWorkspaceKey.mockImplementationOnce(reply);
+        render(<ShareWorkspaceDialogComponent />);
+        const clickGenerate = () => act(async () => void fireEvent.click(screen.getByText("Generate link")));
+
+        await clickGenerate();
+        expect(AppToaster.show).toHaveBeenCalledTimes(1);
+        await clickGenerate();
+
+        expect(MOCK_APP_STORE.apiService.getSharedWorkspaceKey).toHaveBeenCalledTimes(2);
+        expect(screen.getByDisplayValue(/key=key/)).toBeTruthy();
     });
 });
