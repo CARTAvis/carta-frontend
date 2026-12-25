@@ -67,8 +67,8 @@ export class CodeSnippetDialogComponent extends React.Component {
         const success = await snippetStore.saveSnippet(snippetName, snippet);
         if (success) {
             this.hideSaveDialog();
+            snippetStore.setActiveSnippet(snippet, snippetName);
         }
-        snippetStore.setActiveSnippet(snippet, snippetName);
     };
 
     handleExecuteClicked = async () => {

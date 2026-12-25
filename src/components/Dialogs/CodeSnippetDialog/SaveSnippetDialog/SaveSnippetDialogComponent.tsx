@@ -1,7 +1,7 @@
 import * as React from "react";
 import {AnchorButton, Classes, Dialog, FormGroup, InputGroup, Intent, TagInput} from "@blueprintjs/core";
 import classNames from "classnames";
-import {action, computed, makeObservable} from "mobx";
+import {action, computed, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
 import {AlertStore, AppStore, SnippetStore} from "stores";
@@ -16,13 +16,30 @@ interface SaveSnippetDialogProps {
 
 @observer
 export class SaveSnippetDialogComponent extends React.Component<SaveSnippetDialogProps> {
+    /** The name to save under. The active snippet, which Delete uses, keeps its name until the save succeeds. */
+    @observable private snippetName: string = "";
+
     constructor(props: any) {
         super(props);
         makeObservable(this);
     }
 
-    @action private handleInput = (ev: React.ChangeEvent<HTMLInputElement>) => {
-        SnippetStore.Instance.activeSnippetName = ev.currentTarget.value;
+    componentDidMount() {
+        this.setSnippetName(SnippetStore.Instance.activeSnippetName);
+    }
+
+    componentDidUpdate(prevProps: SaveSnippetDialogProps) {
+        if (this.props.isOpen && !prevProps.isOpen) {
+            this.setSnippetName(SnippetStore.Instance.activeSnippetName);
+        }
+    }
+
+    @action private setSnippetName = (name: string | undefined) => {
+        this.snippetName = name ?? "";
+    };
+
+    private handleInput = (ev: React.ChangeEvent<HTMLInputElement>) => {
+        this.setSnippetName(ev.currentTarget.value);
     };
 
     @action private handleCategoriesAdded = (newCategories?: string[]) => {
@@ -45,30 +62,31 @@ export class SaveSnippetDialogComponent extends React.Component<SaveSnippetDialo
     };
 
     private handleKeyDown = ev => {
-        if (ev.key === "Enter" && SnippetStore.Instance.activeSnippetName?.length) {
+        if (ev.key === "Enter" && this.snippetName.length) {
             this.saveSnippet();
         }
     };
 
     @computed get validInput() {
         const snippetStore = SnippetStore.Instance;
-        return (snippetStore.activeSnippetName?.length ?? 0) > 0 && snippetStore.activeSnippet?.categories;
+        return this.snippetName.length > 0 && snippetStore.activeSnippet?.categories;
     }
 
     saveSnippet = async () => {
         const snippetStore = SnippetStore.Instance;
+        const name = this.snippetName;
 
-        if (!snippetStore.activeSnippetName || !snippetStore.activeSnippet?.categories) {
+        if (!name || !snippetStore.activeSnippet?.categories) {
             return;
         }
 
-        if (snippetStore.snippets.has(snippetStore.activeSnippetName)) {
-            const isConfirmed = await AlertStore.Instance.showInteractiveAlert(`Are you sure to overwrite the existing snippet ${snippetStore.activeSnippetName}?`);
+        if (snippetStore.snippets.has(name)) {
+            const isConfirmed = await AlertStore.Instance.showInteractiveAlert(`Are you sure to overwrite the existing snippet ${name}?`);
             if (!isConfirmed) {
                 return;
             }
         }
-        this.props.onSaveClicked(snippetStore.activeSnippetName, snippetStore.activeSnippet.categories);
+        this.props.onSaveClicked(name, snippetStore.activeSnippet.categories);
     };
 
     render() {
@@ -91,7 +109,7 @@ export class SaveSnippetDialogComponent extends React.Component<SaveSnippetDialo
             >
                 <div className={Classes.DIALOG_BODY}>
                     <FormGroup inline={true} label="Name" className="snippet-save-dialog-formgroup">
-                        <InputGroup className="snippet-name-input" fill={true} placeholder="Enter snippet name" value={snippetStore.activeSnippetName} autoFocus={true} onChange={this.handleInput} onKeyDown={this.handleKeyDown} />
+                        <InputGroup className="snippet-name-input" fill={true} placeholder="Enter snippet name" value={this.snippetName} autoFocus={true} onChange={this.handleInput} onKeyDown={this.handleKeyDown} />
                     </FormGroup>
                     <FormGroup inline={true} label="Categories" className="snippet-save-dialog-formgroup">
                         <TagInput
