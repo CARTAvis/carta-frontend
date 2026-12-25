@@ -45,9 +45,17 @@ export function getSortedIndexMap(
                 console.log("Data type is not supported");
                 break;
             default:
+                // `Number` gives 0 for null. A missing value has no place in the order, so it goes last.
+                const getNumber = (index: number) => Number(queryColumn?.data?.[index] ?? NaN);
                 sortedIndexMap.sort((a: number, b: number) => {
-                    const aNumber = Number(queryColumn?.data?.[a]);
-                    const bNumber = Number(queryColumn?.data?.[b]);
+                    const aNumber = getNumber(a);
+                    const bNumber = getNumber(b);
+                    if (isNaN(aNumber) || isNaN(bNumber)) {
+                        return Number(isNaN(aNumber)) - Number(isNaN(bNumber));
+                    }
+                    if (aNumber === bNumber) {
+                        return 0;
+                    }
                     return direction * (aNumber < bNumber ? -1 : 1);
                 });
                 break;
