@@ -1,0 +1,60 @@
+import * as React from "react";
+import {rs} from "@rstest/core";
+
+import {RegionId} from "enums";
+import {AppStore, SpatialProfileStore} from "stores";
+import {SpatialProfileWidgetStore} from "stores/Widgets";
+
+import {SpatialProfilerComponent} from "./SpatialProfilerComponent";
+
+const CreateFrame = (fileId: number, filename: string): any => {
+    const cursorRegion = {regionId: RegionId.CURSOR, center: {x: 2, y: 50}};
+    return {
+        filename,
+        frameInfo: {fileId, fileInfoExtended: {width: 10, height: 100}},
+        requiredFrameView: {xMin: 0, xMax: 10, yMin: 0, yMax: 100},
+        regionSet: {regions: [cursorRegion], focusedRegion: null},
+        getRegion: () => cursorRegion,
+        getRegionProperties: () => [],
+        getCursorInfo: (posImageSpace: {x: number; y: number}) => ({posImageSpace})
+    };
+};
+
+/** Shows the Y profile of cube.fits, which is 10 pixels wide and 100 pixels high, while iquv.fits is the active image. */
+const CreateProfiler = () => {
+    const frames = [CreateFrame(0, "cube.fits"), CreateFrame(1, "iquv.fits")];
+    const widgetStore = new SpatialProfileWidgetStore("y");
+    widgetStore.setFileId(0);
+    const profile = new SpatialProfileStore(0, RegionId.CURSOR);
+    const values = Float32Array.from({length: 100}, (_, index) => index);
+    profile.setProfile("y", {coordinate: "y", start: 0, end: 100, mip: 1, values} as any);
+    Object.assign(profile, {x: 2, y: 50, value: 50});
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        frames,
+        activeFrame: frames[1],
+        getFrame: (fileId: number) => frames[fileId],
+        spatialProfiles: new Map([["0-0", profile]]),
+        widgetsStore: {spatialProfileWidgets: new Map([["profiler", widgetStore]]), setWidgetTitle: rs.fn()}
+    } as unknown as AppStore);
+    return {frames, widgetStore, component: new SpatialProfilerComponent({id: "profiler", docked: true} as any)};
+};
+
+describe("SpatialProfilerComponent", () => {
+    let component: SpatialProfilerComponent | undefined;
+
+    afterEach(() => {
+        component?.componentWillUnmount();
+        rs.restoreAllMocks();
+    });
+
+    test("names the image of the profile in the export, not the active image", () => {
+        component = CreateProfiler().component;
+        const findPlot = (node: React.ReactNode): React.ReactElement<{imageName: string}> | undefined => {
+            if (!React.isValidElement<{children?: React.ReactNode; plotName?: string}>(node)) {
+                return undefined;
+            }
+            return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(findPlot).find(Boolean);
+        };
+        expect(findPlot(component.render())?.props.imageName).toBe("cube.fits");
+    });
+});
