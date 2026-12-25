@@ -75,20 +75,29 @@ export class ProfileFittingStore {
         return null;
     }
 
+    /** The samples of the profile that have a value. One NaN sample makes the whole fit fail. */
     @computed get fittingData(): {x: number[]; y: Float32Array | Float64Array} | null {
-        if (this.widgetStore.plotData?.fittingData) {
-            let x = this.widgetStore.plotData.fittingData.x;
-            let y = this.widgetStore.plotData.fittingData.y;
-            if (y) {
-                const nonNaNIndex = y.findIndex(yi => !isNaN(yi));
-                if (nonNaNIndex > 0) {
-                    x = x.slice(nonNaNIndex, x.length - nonNaNIndex);
-                    y = y.slice(nonNaNIndex, y.length - nonNaNIndex);
-                }
-                return {x, y};
-            }
+        const {x, y} = this.widgetStore.plotData?.fittingData ?? {};
+        if (!x || !y) {
+            return null;
         }
-        return null;
+        const isValidSample = (_value: number, index: number) => isFinite(x[index]) && isFinite(y[index]);
+        return {x: x.filter(isValidSample), y: y.filter(isValidSample)};
+    }
+
+    /** The number of parameters that the fit solves for. */
+    @computed private get freeParameterCount(): number {
+        let count = 0;
+        for (const component of this.components) {
+            count += [component.isLockedCenter, component.isLockedAmp, component.isLockedFwhm].filter(isLocked => !isLocked).length;
+        }
+        if (this.continuum !== FittingContinuum.NONE && !this.isLockedYIntercept) {
+            count++;
+        }
+        if (this.continuum === FittingContinuum.FIRST_ORDER && !this.isLockedSlope) {
+            count++;
+        }
+        return count;
     }
 
     get componentPlottingBoxes(): LinePlotInsideBoxMarker[] {
@@ -197,7 +206,8 @@ export class ProfileFittingStore {
         if (lockedInputCount === this.components.length * 3) {
             return false;
         }
-        return true;
+        // GSL stops with an error when there are fewer samples than parameters.
+        return !this.fittingData || this.fittingData.x.length >= this.freeParameterCount;
     }
 
     @computed get autoDetectResultText(): string {
