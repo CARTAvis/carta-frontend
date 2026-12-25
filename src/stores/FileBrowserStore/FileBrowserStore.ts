@@ -98,6 +98,13 @@ export class FileBrowserStore {
                 this.setSaveRestFreq(Object.assign({}, activeFrame.restFreqStore.customRestFreq));
             }
         });
+
+        // The options depend on the polarizations of the image. The same option means other polarizations,
+        // or none, for another image.
+        reaction(
+            () => AppStore.Instance.activeFrame,
+            () => this.setSaveStokesOption(0)
+        );
     }
 
     @observable selectedFiles: ISelectedFile[] = [];
@@ -229,6 +236,7 @@ export class FileBrowserStore {
         }
         this.initialSaveSpectralRange();
         this.saveRegionId = 0;
+        this.setSaveStokesOption(0);
         this.shouldDropDegenerateAxes = false;
     };
 
@@ -713,6 +721,10 @@ export class FileBrowserStore {
         if (0 <= regionId && isFinite(regionId)) {
             this.saveRegionId = regionId;
         }
+    };
+
+    @action setSaveStokesOption = (option: number) => {
+        this.saveStokesOption = option;
     };
 
     @action setSaveSpectralStart = (start: number) => {
