@@ -4074,7 +4074,7 @@ export class FrameStore {
             this.renderConfig.setPreviewHistogramMin(null);
             this.renderConfig.updateChannelHistogram(previewData.histogram);
         } else {
-            if (previewData.histogramBounds?.max && previewData.histogramBounds?.min) {
+            if (typeof previewData.histogramBounds?.max === "number" && typeof previewData.histogramBounds.min === "number") {
                 this.renderConfig.setPreviewHistogramMax(previewData.histogramBounds.max);
                 this.renderConfig.setPreviewHistogramMin(previewData.histogramBounds.min);
             }

@@ -179,6 +179,19 @@ test("the 100% limits are the outer edges of the first and the last bin", () => 
     expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([0, 4]);
 });
 
+test.each([-1, 0, 1])("applies a preview limit of %s to both ends of the range", limit => {
+    const renderConfig = createRenderConfig();
+    renderConfig.setCustomScale(-5, 5);
+
+    renderConfig.setPreviewHistogramMin(limit);
+    renderConfig.setPreviewHistogramMax(limit);
+    expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([limit, limit]);
+
+    renderConfig.setPreviewHistogramMin(null);
+    renderConfig.setPreviewHistogramMax(null);
+    expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([-5, 5]);
+});
+
 describe("RenderConfigStore workspace restore", () => {
     test("saves the colors of a custom colormap", () => {
         const renderConfig = createRenderConfig();

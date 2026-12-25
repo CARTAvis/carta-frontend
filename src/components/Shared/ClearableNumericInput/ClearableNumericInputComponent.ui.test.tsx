@@ -71,3 +71,17 @@ describe("ClearableNumericInputComponent that commits only edits", () => {
         expect(onValueChanged.mock.calls).toEqual([[NaN]]);
     });
 });
+
+test.each([
+    [{min: 0}, "-1"],
+    [{max: 0}, "1"]
+])("ClearableNumericInputComponent keeps the value inside a limit of zero (%o)", (limits, text) => {
+    const onValueChanged = rs.fn();
+    render(<ClearableNumericInputComponent label="Radius" value={0.5} {...limits} onValueChanged={onValueChanged} onValueCleared={rs.fn()} />);
+    const input = screen.getByRole("spinbutton");
+
+    fireEvent.change(input, {target: {value: text}});
+    fireEvent.blur(input);
+
+    expect(onValueChanged).toHaveBeenLastCalledWith(0);
+});

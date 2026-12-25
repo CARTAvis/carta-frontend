@@ -103,11 +103,11 @@ export class ClearableNumericInputComponent extends React.Component<ClearableNum
             }
         }
 
-        if (this.props.min && valueAsNumber < this.props.min) {
+        if (this.props.min !== undefined && valueAsNumber < this.props.min) {
             valueAsString = this.props.min.toString();
         }
 
-        if (this.props.max && valueAsNumber > this.props.max) {
+        if (this.props.max !== undefined && valueAsNumber > this.props.max) {
             valueAsString = this.props.max.toString();
         }
         return valueAsString;
