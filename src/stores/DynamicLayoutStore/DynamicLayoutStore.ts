@@ -56,6 +56,17 @@ export class DynamicLayoutStore {
         }
     }
 
+    /**
+     * Applies the layout that matches the files being opened, if dynamic layout is on. A layout replaces every widget and
+     * closes the pop-out windows, so the layout stays as it is while a widget is popped out.
+     */
+    applyMatchedLayout = () => {
+        const {layoutStore, preferenceStore} = AppStore.Instance;
+        if (preferenceStore.isDynamicLayoutEnabled && this.dynamicLayoutName && layoutStore.layoutExists(this.dynamicLayoutName) && !layoutStore.hasPopoutWidget) {
+            layoutStore.applyLayout(this.dynamicLayoutName);
+        }
+    };
+
     @flow.bound *saveLayoutMapping(layoutName: string, layoutMappingCtype: string) {
         const appStore = AppStore.Instance;
         const layoutStore = appStore.layoutStore;

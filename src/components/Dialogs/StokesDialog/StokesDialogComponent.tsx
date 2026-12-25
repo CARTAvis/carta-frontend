@@ -218,7 +218,7 @@ export class StokesDialogComponent extends React.Component {
     }
 
     private loadSelectedFiles = async () => {
-        const {dynamicLayoutStore, fileBrowserStore, layoutStore} = AppStore.Instance;
+        const {dynamicLayoutStore, fileBrowserStore} = AppStore.Instance;
 
         const stokesFiles: CARTA.StokesFile.$Properties[] = [];
         this.stokes.forEach(file => {
@@ -228,9 +228,7 @@ export class StokesDialogComponent extends React.Component {
         if (PreferenceStore.Instance.isDynamicLayoutEnabled) {
             const hyperCubeCtype = HyperCubeCtypeTransform(fileBrowserStore.selectedFilesCtypes);
             dynamicLayoutStore.matchLayoutMapping(hyperCubeCtype);
-            if (dynamicLayoutStore.dynamicLayoutName && layoutStore.layoutExists(dynamicLayoutStore.dynamicLayoutName)) {
-                layoutStore.applyLayout(dynamicLayoutStore.dynamicLayoutName);
-            }
+            dynamicLayoutStore.applyMatchedLayout();
         }
 
         await this.loadFile(stokesFiles as CARTA.StokesFile[]).catch(err => console.error(err));
