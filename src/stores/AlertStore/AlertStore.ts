@@ -1,5 +1,5 @@
 import type React from "react";
-import type {MaybeElement} from "@blueprintjs/core";
+import {Classes, type MaybeElement} from "@blueprintjs/core";
 import type {IconName} from "@blueprintjs/icons";
 import {action, makeObservable, observable} from "mobx";
 
@@ -26,8 +26,10 @@ export class AlertStore {
 
     private keyDownHandler = (ev: KeyboardEvent) => {
         const hasNoModifier = !ev.shiftKey && !ev.altKey && !ev.metaKey && !ev.ctrlKey;
-        // Only intercept Enter when interactive or retry alert is visible
-        if (this.isAlertVisible && (this.alertType === AlertType.Interactive || this.alertType === AlertType.Retry) && ev.key === "Enter" && hasNoModifier) {
+        // Only intercept Enter when interactive or retry alert is visible. A focused button of the alert
+        // handles Enter itself, so that Enter on Cancel cancels.
+        const isButtonFocused = !!(ev.target as Element | null)?.closest?.(`.${Classes.ALERT} button`);
+        if (this.isAlertVisible && (this.alertType === AlertType.Interactive || this.alertType === AlertType.Retry) && ev.key === "Enter" && hasNoModifier && !isButtonFocused) {
             ev.preventDefault();
             ev.stopPropagation();
             this.handleInteractiveAlertClosed(true);
