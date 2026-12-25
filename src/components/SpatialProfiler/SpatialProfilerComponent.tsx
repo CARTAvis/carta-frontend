@@ -508,7 +508,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     const imageLabel = `Image: ${toFixed(this.widgetStore.isXProfile ? this.pointInfo.posImageSpace.x : this.pointInfo.posImageSpace.y)} px, `;
                     const valueLabel = `${this.profileStore?.value != null ? formattedExponential(this.profileStore.value, 5) : ""}`;
 
-                    const smoothedProfilerInfo = this.profileStore && this.plotData?.smoothingValues ? this.genSmoothedProfilerInfo(this.plotData.smoothingValues, this.profileStore.x ?? undefined) : null;
+                    const smoothedProfilerInfo =
+                        this.profileStore && this.plotData?.smoothingValues ? this.genSmoothedProfilerInfo(this.plotData.smoothingValues, (this.widgetStore.isXProfile ? this.profileStore.x : this.profileStore.y) ?? undefined) : null;
 
                     if (smoothedProfilerInfo && this.widgetStore.smoothingStore.isOverlayOn) {
                         profilerInfo.push(`Data: (${wcsLabel}${imageLabel}${valueLabel}, Smoothed: ${smoothedProfilerInfo})`);

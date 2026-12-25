@@ -1,7 +1,8 @@
 import * as React from "react";
 import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
 
-import {RegionId} from "enums";
+import {RegionId, SmoothingType} from "enums";
 import {AppStore, SpatialProfileStore} from "stores";
 import {SpatialProfileWidgetStore} from "stores/Widgets";
 
@@ -65,5 +66,20 @@ describe("SpatialProfilerComponent", () => {
         component = profiler.component;
         profiler.widgetStore.setXBounds(40, 90);
         expect(component.plotData).toMatchObject({xMin: 40, xMax: 90});
+    });
+
+    test("shows the smoothed value of a Y profile at the row of a point region", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        Object.assign(profiler.frames[0].regionSet.regions[0], {regionType: CARTA.RegionType.POINT});
+        const {smoothingStore} = profiler.widgetStore;
+        Object.assign(smoothingStore, {
+            getSmoothingPoint2DArray: () => [
+                {x: 2, y: 2},
+                {x: 50, y: 7}
+            ]
+        });
+        smoothingStore.setType(SmoothingType.DECIMATION);
+        expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 7.0)");
     });
 });
