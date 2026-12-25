@@ -1,4 +1,5 @@
-import {rs} from "@rstest/core";
+import {type Mock, rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
@@ -135,5 +136,45 @@ describe("ImageFittingStore field of view", () => {
             {x: 20, y: 30},
             {x: 5, y: 552 / 45}
         ]);
+    });
+});
+
+describe("ImageFittingStore ellipse regions", () => {
+    afterEach(() => {
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: 0, y: 0}));
+        rs.restoreAllMocks();
+    });
+
+    const createRegionOf = async (matching: object) => {
+        const addRegionAsync = rs.fn(async (_type: CARTA.RegionType, _points: {x: number; y: number}[], _rotation: number) => undefined);
+        const fittingResultRegionParams = [
+            {
+                points: [
+                    {x: 4, y: 6},
+                    {x: 2, y: 1}
+                ],
+                rotation: 10
+            }
+        ];
+        const frame = {fittingResultRegionParams, regionSet: {addRegionAsync}, ...matching} as unknown as FrameStore;
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, frames: [frame]} as unknown as AppStore);
+        await new ImageFittingStore().createRegions();
+        const [, [center, size], rotation] = addRegionAsync.mock.calls[0];
+        return {center, size, rotation};
+    };
+
+    test("keep the pixels of an image that is not matched", async () => {
+        expect(await createRegionOf({})).toEqual({center: {x: 4, y: 6}, size: {x: 2, y: 1}, rotation: 10});
+    });
+
+    test("use the pixels of the spatial reference of a matched image", async () => {
+        // The reference shows the image at half the scale, rotated by 90 degrees and moved.
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x: 100 - y / 2, y: 50 + x / 2}));
+
+        const {center, size, rotation} = await createRegionOf({spatialReference: {}, spatialTransformAST: 1});
+
+        expect(center).toEqual({x: 97, y: 52});
+        expect(size).toEqual({x: 1, y: 0.5});
+        expect(rotation).toBeCloseTo(100);
     });
 });

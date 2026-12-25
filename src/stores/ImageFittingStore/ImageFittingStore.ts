@@ -3,11 +3,25 @@ import {action, computed, makeObservable, observable, reaction} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
 import {AngularSizeUnit, CoordinateMode, NumberFormatType} from "enums";
-import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
+import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, Transform2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, WCS_PRECISION} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
-import {angle2D, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, getRegionPixelProperties, getValueFromArcsecString, isWCSStringFormatValid, pointDistance, rotate2D, scale2D, subtract2D, toExponential} from "utilities";
+import {
+    angle2D,
+    formattedArcsec,
+    getFormattedWCSPoint,
+    getPixelValueFromWCS,
+    getRegionPixelProperties,
+    getValueFromArcsecString,
+    isWCSStringFormatValid,
+    pointDistance,
+    rotate2D,
+    scale2D,
+    subtract2D,
+    toExponential,
+    transformPoint
+} from "utilities";
 
 const FOV_REGION_ID = 0;
 const IMAGE_REGION_ID = -1;
@@ -552,7 +566,8 @@ export class ImageFittingStore {
             const newRegions = await Promise.all(
                 params.map((param, index) => {
                     const name = `Fitting result: Component #${index + 1}`;
-                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, param.points.slice(), param.rotation, name);
+                    const {points, rotation} = this.getRegionParamsInReference(frame, param);
+                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, rotation, name);
                 })
             );
             newRegions?.forEach(r => r?.setDashLength(2));
@@ -560,6 +575,19 @@ export class ImageFittingStore {
         } catch (err) {
             console.error(err);
         }
+    };
+
+    /** Converts an ellipse of a matched image to the pixels of its spatial reference, which holds the regions of both. */
+    private getRegionParamsInReference = (frame: FrameStore, params: {points: Point2D[]; rotation: number}): {points: Point2D[]; rotation: number} => {
+        const [center, size] = params.points;
+        if (!frame.spatialReference || !frame.spatialTransformAST) {
+            return {points: [center, size], rotation: params.rotation};
+        }
+        const transform = new Transform2D(frame.spatialTransformAST, center);
+        return {
+            points: [transformPoint(frame.spatialTransformAST, center, true), scale2D(size, transform.scale)],
+            rotation: params.rotation + (transform.rotation * 180) / Math.PI
+        };
     };
 
     private getFovInfo = (): CARTA.RegionInfo.$Properties | null => {
