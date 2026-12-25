@@ -3766,7 +3766,9 @@ export class FrameStore {
         // udpate center position for setting inputs
         this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
         if (this.isOffsetCoord) {
-            this.setOffsetCenter(this.center.x, this.center.y);
+            // Matching keeps the offset center of the reference, and gives this image the same position.
+            const offsetCenter = frame.offsetCenter ?? frame.center;
+            frame.setOffsetCenter(offsetCenter.x, offsetCenter.y);
         }
 
         this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
