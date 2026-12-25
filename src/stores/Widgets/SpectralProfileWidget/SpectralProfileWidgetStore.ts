@@ -896,13 +896,18 @@ export class SpectralProfileWidgetStore
         values: Float32Array | Float64Array | null | undefined,
         intensityConfig: IntensityConfig,
         intensityUnit: string | undefined,
+        statsType: CARTA.StatsType | null | undefined,
         shouldSkipIntensityConversion: boolean = false
     ): Float32Array | Float64Array | null | undefined => {
         if (!values) {
             return values;
         }
         const intensityConversion = shouldSkipIntensityConversion ? undefined : GetIntensityConversion(intensityConfig, intensityUnit);
-        const convertedValues = intensityConversion ? intensityConversion(values) : values;
+        let convertedValues = intensityConversion ? intensityConversion(values) : values;
+        if (intensityConversion && statsType === CARTA.StatsType.SumSq) {
+            // The unit is squared, so the factor applies twice.
+            convertedValues = intensityConversion(convertedValues);
+        }
         const scale = this.yAxisRestFrameScale;
         return scale === 1 ? convertedValues : convertedValues.map(value => value * scale);
     };
@@ -945,7 +950,7 @@ export class SpectralProfileWidgetStore
                 labels.push(profile.label);
                 exportNames.push(profile.exportName);
 
-                const intensityValues = this.getDisplayIntensityValues(profile.data.values, profile.intensityConfig, isMultiProfileActive ? this.intensityUnit : profile.intensityUnit, profile.isFluxDensityDerivedFromSum);
+                const intensityValues = this.getDisplayIntensityValues(profile.data.values, profile.intensityConfig, isMultiProfileActive ? this.intensityUnit : profile.intensityUnit, profile.statsType, profile.isFluxDensityDerivedFromSum);
                 const displayChannelValues = this.convertObservedArrayToDisplay(profile.channelValues);
                 const pointsAndProperties = this.getDataPointsAndProperties(displayChannelValues, intensityValues ?? null, shouldComputeMeanRms);
 
@@ -985,7 +990,13 @@ export class SpectralProfileWidgetStore
         let fittingData: {x: number[]; y: Float32Array | Float64Array | undefined} | undefined;
         if (profiles.length === 1 && dataIndexes.length === 1) {
             let x = this.convertObservedArrayToDisplay(profiles[0].channelValues).slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
-            const intensityValues = this.getDisplayIntensityValues(profiles[0].data?.values, profiles[0].intensityConfig, isMultiProfileActive ? this.intensityUnit : profiles[0].intensityUnit, profiles[0].isFluxDensityDerivedFromSum);
+            const intensityValues = this.getDisplayIntensityValues(
+                profiles[0].data?.values,
+                profiles[0].intensityConfig,
+                isMultiProfileActive ? this.intensityUnit : profiles[0].intensityUnit,
+                profiles[0].statsType,
+                profiles[0].isFluxDensityDerivedFromSum
+            );
             let y: Float32Array | Float64Array | undefined = intensityValues?.slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
             if (this.smoothingStore.type !== SmoothingType.NONE && y) {
                 const smoothedData = this.smoothingStore.getSmoothingValues(x, y);

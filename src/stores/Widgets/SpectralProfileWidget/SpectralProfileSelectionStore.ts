@@ -65,6 +65,8 @@ type Profile = {
     exportName: string;
     intensityConfig: IntensityConfig;
     intensityUnit: string | undefined;
+    /** The statistic that the profile shows. It is the sum for a region without an area. */
+    statsType: CARTA.StatsType;
     isFluxDensityDerivedFromSum: boolean;
 };
 
@@ -250,6 +252,7 @@ export class SpectralProfileSelectionStore {
                 profiles.push({
                     fileId: profileConfig.fileId,
                     regionId: profileConfig.regionId,
+                    statsType: profileConfig.statsType,
                     channelValues: frame.channelValues,
                     channelSecondaryValues: frame.channelSecondaryValues,
                     data,

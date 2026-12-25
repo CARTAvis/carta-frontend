@@ -300,7 +300,8 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         spectralUnitSecondary: SpectralUnit | null = spectralUnit,
         nativeIntensityUnit: string = "Jy/beam",
         displayIntensityUnit: string = nativeIntensityUnit,
-        requiredPolarization: Polarizations = Polarizations.I
+        requiredPolarization: Polarizations = Polarizations.I,
+        region?: {isClosedRegion: boolean; nameString: string}
     ) => {
         const intensityConfig = {nativeIntensityUnit};
         const frame = {
@@ -311,7 +312,7 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             filename: "test.fits",
             frameInfo: {fileId: 7},
             getIntensityConfig: rs.fn(() => intensityConfig),
-            getRegion: rs.fn(),
+            getRegion: rs.fn(() => region),
             hasStokes: false,
             headerUnit: nativeIntensityUnit,
             intensityConfig,
@@ -729,6 +730,24 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         expect(widgetStore.isYAxisRestFrameSupported).toBe(false);
         expect(widgetStore.isYAxisRestFrameActive).toBe(false);
         expect(widgetStore.plotData?.data[0].map(point => point.y)).toEqual([4, 8]);
+    });
+
+    test("converts the sum of squares with the squared factor of the unit", () => {
+        const region = {isClosedRegion: true, nameString: "region"};
+        const {widgetStore} = createWidgetStore(SpectralType.FREQ, SpectralUnit.GHZ, SpectralType.FREQ, SpectralUnit.GHZ, "K", "mK", Polarizations.I, region);
+        const showStatistic = (statsType: CARTA.StatsType) => {
+            widgetStore.profileSelectionStore.selectStatSingleMode(statsType);
+            return [widgetStore.plotData?.data[0].map(point => point.y), Array.from(widgetStore.plotData?.fittingData?.y ?? [])];
+        };
+
+        expect(showStatistic(CARTA.StatsType.Mean)).toEqual([
+            [4e3, 8e3],
+            [4e3, 8e3]
+        ]);
+        expect(showStatistic(CARTA.StatsType.SumSq)).toEqual([
+            [4e6, 8e6],
+            [4e6, 8e6]
+        ]);
     });
 
     test("converts display mask values back to observed values and resets only affected display state", () => {
