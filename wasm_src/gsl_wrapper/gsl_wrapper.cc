@@ -14,6 +14,7 @@
 #include <gsl/gsl_matrix.h>
 #include <gsl/gsl_blas.h>
 #include <gsl/gsl_multifit_nlinear.h>
+#include <algorithm>
 #include <iostream>
 #include <string.h>
 
@@ -60,8 +61,8 @@ int EMSCRIPTEN_KEEPALIVE filterGaussian(double* yInArray, const int N, double* y
 
     gsl_filter_gaussian(GSL_FILTER_END_PADZERO, alpha, 0, &yIn.vector, &yOut.vector, w);
 
-    // set edge values NaN
-    for (size_t i = 0; i < (kernel - 1) / 2; i++) {
+    // set edge values NaN. The half window can be wider than the data.
+    for (int i = 0; i < std::min((kernel - 1) / 2, N); i++) {
         yOutArray[i] = NAN;
         yOutArray[N - 1 - i] = NAN;
     }
@@ -94,8 +95,8 @@ int EMSCRIPTEN_KEEPALIVE filterHanning(double* yInArray, const int N, double* yO
     F.function = hanningWindow;
     gsl_movstat_apply(GSL_MOVSTAT_END_PADZERO, &F, &yIn.vector, &yOut.vector, w);
 
-    // set edge values NaN
-    for (size_t i = 0; i < (kernel - 1) / 2; i++) {
+    // set edge values NaN. The half window can be wider than the data.
+    for (int i = 0; i < std::min((kernel - 1) / 2, N); i++) {
         yOutArray[i] = NAN;
         yOutArray[N - 1 - i] = NAN;
     }
