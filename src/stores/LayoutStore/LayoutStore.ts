@@ -49,6 +49,7 @@ export class LayoutStore {
         this.layoutNameToBeSaved = layoutName ? layoutName : "Empty";
     };
 
+    /** Loads the layouts of the user. Returns whether they could be loaded. */
     @flow.bound *fetchLayouts() {
         try {
             const userLayouts = yield ApiService.Instance.getLayouts();
@@ -57,9 +58,11 @@ export class LayoutStore {
                     this.layouts[name] = userLayouts[name];
                 }
             }
+            return true;
         } catch (err) {
             AlertStore.Instance.showAlert("Loading user-defined layout failed!");
             console.error(err);
+            return false;
         }
     }
 
