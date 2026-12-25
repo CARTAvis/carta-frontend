@@ -94,23 +94,24 @@ export class LayoutDialogComponent extends React.Component {
         const appStore = AppStore.Instance;
         const dyLayoutStore = appStore.dynamicLayoutStore;
 
-        appStore.layoutStore.setLayoutToBeSaved(this.layoutName.trim());
-        if (appStore.layoutStore.layoutExists(this.layoutName)) {
-            if (PresetLayout.isPreset(this.layoutName)) {
+        const layoutName = this.layoutName.trim();
+        appStore.layoutStore.setLayoutToBeSaved(layoutName);
+        if (appStore.layoutStore.layoutExists(layoutName)) {
+            if (PresetLayout.isPreset(layoutName)) {
                 appStore.alertStore.showAlert("Layout name cannot be the same as system presets.");
             } else {
-                const confirmed = yield appStore.alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${this.layoutName}?`);
+                const confirmed = yield appStore.alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`);
                 if (confirmed) {
                     yield appStore.layoutStore.saveLayout();
                     if (this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
-                        yield dyLayoutStore.saveLayoutMapping(this.layoutName, appStore.activeFrame.dynamicLayout.ctype);
+                        yield dyLayoutStore.saveLayoutMapping(layoutName, appStore.activeFrame.dynamicLayout.ctype);
                     }
                 }
             }
         } else {
             yield appStore.layoutStore.saveLayout();
             if (this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
-                yield dyLayoutStore.saveLayoutMapping(this.layoutName, appStore.activeFrame.dynamicLayout.ctype);
+                yield dyLayoutStore.saveLayoutMapping(layoutName, appStore.activeFrame.dynamicLayout.ctype);
             }
         }
         this.clearInput();
