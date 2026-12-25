@@ -76,6 +76,8 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
     private mouseClickDistance: number = 0;
     private isDragPanning: boolean;
     private initialPanPosition: Point2D;
+    /** The image that a drag moves: the spatial reference of a matched image. */
+    private movingFrame: FrameStore | null = null;
     private initialDragCenter: Point2D;
     private initialFrameView: FrameView;
     private initialPinchZoom: number;
@@ -467,6 +469,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                         this.initialDragCenter = frame.center;
                         this.initialFrameView = frame.requiredFrameView;
                         frame.startMoving();
+                        this.movingFrame = frame;
                     }
                 }
             }
@@ -515,11 +518,8 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         // Only handle stage drag events
         if (konvaEvent.target === konvaEvent.currentTarget) {
             this.isDragPanning = false;
-            const frame = this.frame;
-
-            if (frame) {
-                frame.endMoving();
-            }
+            this.movingFrame?.endMoving();
+            this.movingFrame = null;
         }
         this.initialPinchDistance = -1;
         this.initialPinchZoom = -1;

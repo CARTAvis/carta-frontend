@@ -84,6 +84,22 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
         component.componentWillUnmount();
     });
 
+    test("ends the movement of the reference that a drag of a matched image starts", () => {
+        const reference = {center: {x: 0, y: 0}, requiredFrameView: {}, startMoving: rs.fn(), endMoving: rs.fn()};
+        const [startMoving, endMoving] = [rs.fn(), rs.fn()];
+        Object.assign((component as any).frame, {spatialReference: reference, startMoving, endMoving});
+        const stage = {getStage: () => ({getPointerPosition: () => ({x: 1, y: 1})})};
+        const konvaEvent = {evt: {}, target: stage, currentTarget: stage} as any;
+
+        component.handleDragStart(konvaEvent);
+        component.handleDragEnd(konvaEvent);
+
+        expect(reference.startMoving).toHaveBeenCalledTimes(1);
+        expect(reference.endMoving).toHaveBeenCalledTimes(1);
+        expect(startMoving).not.toHaveBeenCalled();
+        expect(endMoving).not.toHaveBeenCalled();
+    });
+
     test("shift+drag box selection suppresses subsequent stage click to prevent clearSelection", () => {
         const stageTarget = {id: () => ""};
         const mouseDownKonvaEvent = {
