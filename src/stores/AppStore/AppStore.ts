@@ -3054,7 +3054,12 @@ export class AppStore {
             this.onSessionResumed();
         } catch (err) {
             console.error(err);
-            this.alertStore.showAlert("Error resuming session");
+            // The progress dialog covers the page and has no cancel button, so close it before the question.
+            this.isResumingSession = false;
+            const shouldRetry: boolean = yield this.alertStore.showInteractiveAlert("Could not resume the session. Do you want to try again?");
+            if (shouldRetry) {
+                yield this.resumeSession();
+            }
         }
     }
 

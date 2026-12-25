@@ -1373,4 +1373,25 @@ describe("AppStore.resumeSession", () => {
             {fileId: 3, stokesIntensity: -1, stokesAngle: -1}
         ]);
     });
+
+    test("closes the progress dialog when it fails, and tries again when the user wants to", async () => {
+        const isResumingStates: boolean[] = [];
+        const ask = rs
+            .spyOn(appStore.alertStore, "showInteractiveAlert")
+            .mockImplementationOnce(() => {
+                isResumingStates.push(appStore.isResumingSession);
+                return Promise.resolve(true);
+            })
+            .mockImplementationOnce(() => {
+                isResumingStates.push(appStore.isResumingSession);
+                return Promise.resolve(false);
+            });
+
+        const resumeSession = await resume([], Promise.reject(new Error("Problem loading files: 0")));
+
+        expect(isResumingStates).toEqual([false, false]);
+        expect(ask).toHaveBeenCalledTimes(2);
+        expect(resumeSession).toHaveBeenCalledTimes(2);
+        expect(appStore.isResumingSession).toBe(false);
+    });
 });
