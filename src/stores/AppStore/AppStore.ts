@@ -1264,6 +1264,8 @@ export class AppStore {
                 frame.clearSpatialReference();
                 frame.clearSpectralReference();
                 frame.clearContours(false);
+                const removedIndex = this.frames.indexOf(frame);
+                this.widgetsStore.layerListWidgets.forEach(widgetStore => widgetStore.handleFrameRemoved(removedIndex));
                 this.imageViewConfigStore.removeFrame(fileId);
                 const firstFrame = this.frames.length ? this.frames[0] : null;
 

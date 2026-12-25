@@ -8,6 +8,7 @@ import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import {LayerListWidgetStore} from "stores/Widgets";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
 describe("AppStore.handleCatalogFilterStream", () => {
@@ -1267,6 +1268,30 @@ describe("AppStore closing one image", () => {
         rs.restoreAllMocks();
         return hoveredFileId;
     };
+
+    test.each([
+        ["the selected image", 2, -1],
+        ["an image before the selected one", 0, 1]
+    ])("updates the image of the rest frequency panel when %s closes", (_name, closedIndex, expected) => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const frames = [0, 1, 2].map(fileId => Object.assign(frameOf(fileId), {updateWcsSystem: rs.fn()}));
+        const layerList = new LayerListWidgetStore();
+        layerList.setSelectedFrameIndex(2);
+        runInAction(() => {
+            (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store})));
+            appStore.widgetsStore.layerListWidgets.set("rest-freq-test", layerList);
+        });
+
+        (appStore as any).removeFrame(frames[closedIndex]);
+
+        expect(layerList.selectedFrameIndex).toBe(expected);
+        runInAction(() => {
+            (appStore.imageViewConfigStore as any).imageList.clear();
+            appStore.widgetsStore.layerListWidgets.delete("rest-freq-test");
+        });
+    });
 
     test("forgets the image under the mouse when that image closes", () => {
         const frame = frameOf(4);

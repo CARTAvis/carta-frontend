@@ -107,8 +107,8 @@ export class LayerListSettingsPanelComponent extends React.Component<WidgetProps
             </div>
         );
 
-        const selectedFrameIndex = this.widgetStore.selectedFrameIndex;
         const frameOptions = this.widgetStore.restFreqFrameOptions;
+        const {selectedFrameIndex} = this.widgetStore;
         let restFreqPanel: React.JSX.Element | null = null;
         if (appStore.frameNum > 10) {
             const fileText = frameOptions.find(option => option.frameIndex === selectedFrameIndex)?.label;
@@ -127,7 +127,7 @@ export class LayerListSettingsPanelComponent extends React.Component<WidgetProps
                             <Button text={fileText} endIcon="double-caret-vertical" alignText={Alignment.START} />
                         </Select>
                     </FormGroup>
-                    {this.renderRestFreqInput(inputFrame)}
+                    {inputFrame && this.renderRestFreqInput(inputFrame)}
                 </div>
             );
         } else {
