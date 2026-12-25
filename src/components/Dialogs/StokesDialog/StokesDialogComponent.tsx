@@ -21,16 +21,21 @@ export class StokesDialogComponent extends React.Component {
     private static readonly MinWidth = 300;
     private static readonly MinHeight = 250;
 
+    /** The files to merge, by file name and HDU. A file can have a polarization in each of its HDUs. */
     @observable stokes: Map<string, CARTA.StokesFile.$Properties> = new Map();
     @observable stokesHeader: Map<string, CARTA.FileInfoExtended.$Properties> = new Map();
     private readonly disposers: IReactionDisposer[] = [];
 
-    @action updateStokesType = (fileName: string, type: CARTA.PolarizationType) => {
-        const currentStoke = this.stokes.get(fileName);
+    private static getKey(file: string | null | undefined, hdu: string | null | undefined): string {
+        return JSON.stringify([file, hdu]);
+    }
+
+    @action updateStokesType = (key: string, type: CARTA.PolarizationType) => {
+        const currentStoke = this.stokes.get(key);
         if (currentStoke && currentStoke.polarizationType !== type) {
-            this.stokes.forEach((stokeFile, stokeFileName) => {
-                if (stokeFileName !== fileName && stokeFile.polarizationType === type) {
-                    const stokesToUpdate = this.stokes.get(stokeFileName);
+            this.stokes.forEach((stokeFile, stokeFileKey) => {
+                if (stokeFileKey !== key && stokeFile.polarizationType === type) {
+                    const stokesToUpdate = this.stokes.get(stokeFileKey);
                     if (stokesToUpdate) {
                         stokesToUpdate.polarizationType = CARTA.PolarizationType.POLARIZATION_TYPE_NONE;
                     }
@@ -42,38 +47,30 @@ export class StokesDialogComponent extends React.Component {
                 hdu: currentStoke.hdu,
                 polarizationType: type
             };
-            this.stokes.set(fileName, stokes);
+            this.stokes.set(key, stokes);
         }
     };
 
-    @action setStokes = (fileName: string, stokes: CARTA.StokesFile.$Properties) => {
-        this.stokes.set(fileName, stokes);
+    @action setStokes = (stokes: CARTA.StokesFile.$Properties) => {
+        this.stokes.set(StokesDialogComponent.getKey(stokes.file, stokes.hdu), stokes);
     };
 
     @action setStokesHeader = (fileName: string, fileInfoExtended: CARTA.FileInfoExtended.$Properties) => {
         this.stokesHeader.set(fileName, fileInfoExtended);
     };
 
+    /** The names to show. The HDU follows the name of a file that is in the table more than once. */
     @computed get fileNames(): string[] {
-        const files: string[] = [];
-        this.stokes.forEach((type, file) => {
-            files.push(file);
-        });
-        return files;
+        const files = Array.from(this.stokes.values());
+        return files.map(({file, hdu}) => (files.filter(other => other.file === file).length > 1 ? `${file}: HDU ${hdu}` : (file ?? "")));
     }
 
     @computed get isStokesDialogVisible(): boolean {
         return AppStore.Instance.dialogStore.dialogVisible.get(DialogId.Stokes) ?? false;
     }
 
-    @computed get isNoneType(): boolean {
-        let shouldLoad = true;
-        this.stokes.forEach(file => {
-            if (file.polarizationType === CARTA.PolarizationType.POLARIZATION_TYPE_NONE) {
-                shouldLoad = false;
-            }
-        });
-        return shouldLoad;
+    @computed get canLoad(): boolean {
+        return this.stokes.size > 0 && Array.from(this.stokes.values()).every(file => file.polarizationType !== CARTA.PolarizationType.POLARIZATION_TYPE_NONE);
     }
 
     constructor(props) {
@@ -91,7 +88,7 @@ export class StokesDialogComponent extends React.Component {
                             if (fileBrowserStore.fileList?.directory != null && file.fileInfo?.name && file.hdu !== undefined) {
                                 const stokes = await fileBrowserStore.getStokesFile(fileBrowserStore.fileList.directory, file.fileInfo.name, file.hdu);
                                 if (stokes) {
-                                    this.setStokes(file.fileInfo.name, stokes);
+                                    this.setStokes(stokes);
                                 }
                             }
                         });
@@ -111,7 +108,7 @@ export class StokesDialogComponent extends React.Component {
         const fileBrowserStore = appStore.fileBrowserStore;
         const className = classNames("stokes-dialog", {[Classes.DARK]: appStore.isDarkTheme});
         const stokesItems = Object.values(CARTA.PolarizationType) as CARTA.PolarizationType[];
-        const files = this.fileNames;
+        const keys = Array.from(this.stokes.keys());
 
         const fileName = (
             <Column
@@ -132,8 +129,8 @@ export class StokesDialogComponent extends React.Component {
                 key={"Stokes"}
                 name={"Polarization"}
                 cellRenderer={rowIndex => {
-                    const file = files[rowIndex];
-                    const stokes = this.stokes.get(file);
+                    const key = keys[rowIndex];
+                    const stokes = this.stokes.get(key);
                     if (!stokes) {
                         return <Cell className="cell-dropdown-menu" key={`cell_drop_down_${rowIndex}`} interactive={true} />;
                     }
@@ -143,7 +140,7 @@ export class StokesDialogComponent extends React.Component {
                                 filterable={false}
                                 items={stokesItems}
                                 activeItem={stokes.polarizationType}
-                                onItemSelect={type => this.updateStokesType(file, type)}
+                                onItemSelect={type => this.updateStokesType(key, type)}
                                 itemRenderer={this.renderPopOver}
                                 popoverProps={{popoverClassName: "catalog-select", minimal: true, position: PopoverPosition.AUTO_END}}
                             >
@@ -206,7 +203,7 @@ export class StokesDialogComponent extends React.Component {
                     <div className={Classes.DIALOG_FOOTER_ACTIONS}>
                         <AnchorButton
                             intent={Intent.PRIMARY}
-                            disabled={appStore.isFileLoading || !fileBrowserStore.selectedFile || !fileBrowserStore.isFileInfoResp || fileBrowserStore.isLoadingInfo || !this.isNoneType}
+                            disabled={appStore.isFileLoading || !fileBrowserStore.selectedFile || !fileBrowserStore.isFileInfoResp || fileBrowserStore.isLoadingInfo || !this.canLoad}
                             onClick={this.loadSelectedFiles}
                             text={"Load"}
                             data-testid="load-hypercube-button"

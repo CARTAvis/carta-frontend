@@ -33,7 +33,7 @@ describe("StokesDialogComponent", () => {
 
         const component = new StokesDialogComponent({});
         try {
-            component.setStokes(stokes.file, stokes);
+            component.setStokes(stokes);
             await component["loadSelectedFiles"]();
 
             expect(isAppendingFrame ? appendConcatFile : openConcatFile).toHaveBeenCalledWith([stokes], "", "0");
@@ -64,7 +64,54 @@ describe("StokesDialogComponent", () => {
             await Promise.resolve();
 
             expect(getStokesFile).toHaveBeenCalledWith(directory, "image.fits", "0");
-            expect(component.stokes.get("image.fits")).toEqual(stokes);
+            expect(Array.from(component.stokes.values())).toEqual([stokes]);
+        } finally {
+            component.componentWillUnmount();
+        }
+    });
+
+    test("keeps a row for each HDU of the same file", async () => {
+        const dialogVisible = observable.map<DialogId, boolean>();
+        const getStokesFile = (directory: string, file: string, hdu: string) => Promise.resolve({directory, file, hdu, polarizationType: hdu === "1" ? CARTA.PolarizationType.I : CARTA.PolarizationType.POLARIZATION_TYPE_NONE});
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            dialogStore: {dialogVisible},
+            fileBrowserStore: {
+                fileList: {directory: ""},
+                selectedFiles: [
+                    {fileInfo: {name: "multi.fits"}, hdu: "1"},
+                    {fileInfo: {name: "multi.fits"}, hdu: "2"},
+                    {fileInfo: {name: "single.fits"}, hdu: "0"}
+                ],
+                getStokesFile
+            }
+        } as unknown as AppStore);
+
+        const component = new StokesDialogComponent({});
+        try {
+            runInAction(() => dialogVisible.set(DialogId.Stokes, true));
+            await Promise.resolve();
+
+            expect(component.fileNames).toEqual(["multi.fits: HDU 1", "multi.fits: HDU 2", "single.fits"]);
+
+            const [firstKey, secondKey, thirdKey] = Array.from(component.stokes.keys());
+            component.updateStokesType(secondKey, CARTA.PolarizationType.Q);
+            component.updateStokesType(thirdKey, CARTA.PolarizationType.U);
+            expect(component.stokes.get(firstKey)?.polarizationType).toBe(CARTA.PolarizationType.I);
+            expect(component.stokes.get(secondKey)?.polarizationType).toBe(CARTA.PolarizationType.Q);
+        } finally {
+            component.componentWillUnmount();
+        }
+    });
+
+    test("loads only files that all have a polarization", () => {
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({dialogStore: {dialogVisible: observable.map<DialogId, boolean>()}} as unknown as AppStore);
+        const component = new StokesDialogComponent({});
+        try {
+            expect(component.canLoad).toBe(false);
+            component.setStokes({directory: "", file: "a.fits", hdu: "0", polarizationType: CARTA.PolarizationType.I});
+            expect(component.canLoad).toBe(true);
+            component.setStokes({directory: "", file: "b.fits", hdu: "0", polarizationType: CARTA.PolarizationType.POLARIZATION_TYPE_NONE});
+            expect(component.canLoad).toBe(false);
         } finally {
             component.componentWillUnmount();
         }
