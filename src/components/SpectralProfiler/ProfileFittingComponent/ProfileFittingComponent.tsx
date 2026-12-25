@@ -221,7 +221,7 @@ export class ProfileFittingComponent extends React.Component<ProfileFittingCompo
                         <div className="profile-fitting-form">
                             <FormGroup label="Data source" inline={true}>
                                 <HTMLSelect
-                                    value={appStore.activeFrameIndex}
+                                    value={appStore.activeFrame?.frameInfo.fileId}
                                     options={appStore.frames.map(frame => {
                                         return {label: frame.filename, value: frame.frameInfo.fileId};
                                     })}
