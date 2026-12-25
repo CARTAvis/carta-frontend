@@ -111,12 +111,10 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     xMin = this.autoScaleHorizontalMin;
                     xMax = this.autoScaleHorizontalMax;
                 } else {
-                    xMin = clamp(this.widgetStore.minX ?? 0, 0, this.frame.frameInfo.fileInfoExtended.width);
-                    xMax = clamp(
-                        this.widgetStore.maxX ?? (this.widgetStore.isXProfile ? this.frame.frameInfo.fileInfoExtended.width : this.frame.frameInfo.fileInfoExtended.height),
-                        0,
-                        this.widgetStore.isXProfile ? this.frame.frameInfo.fileInfoExtended.width : this.frame.frameInfo.fileInfoExtended.height
-                    );
+                    const {width, height} = this.frame.frameInfo.fileInfoExtended;
+                    const size = this.widgetStore.isXProfile ? width : height;
+                    xMin = clamp(this.widgetStore.minX ?? 0, 0, size);
+                    xMax = clamp(this.widgetStore.maxX ?? size, 0, size);
                 }
                 xMin = Math.floor(xMin);
                 xMax = Math.floor(xMax);

@@ -23,19 +23,21 @@ const CreateFrame = (fileId: number, filename: string): any => {
 /** Shows the Y profile of cube.fits, which is 10 pixels wide and 100 pixels high, while iquv.fits is the active image. */
 const CreateProfiler = () => {
     const frames = [CreateFrame(0, "cube.fits"), CreateFrame(1, "iquv.fits")];
-    const widgetStore = new SpatialProfileWidgetStore("y");
-    widgetStore.setFileId(0);
     const profile = new SpatialProfileStore(0, RegionId.CURSOR);
     const values = Float32Array.from({length: 100}, (_, index) => index);
     profile.setProfile("y", {coordinate: "y", start: 0, end: 100, mip: 1, values} as any);
     Object.assign(profile, {x: 2, y: 50, value: 50});
+    const spatialProfileWidgets = new Map<string, SpatialProfileWidgetStore>();
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
         frames,
         activeFrame: frames[1],
         getFrame: (fileId: number) => frames[fileId],
         spatialProfiles: new Map([["0-0", profile]]),
-        widgetsStore: {spatialProfileWidgets: new Map([["profiler", widgetStore]]), setWidgetTitle: rs.fn()}
+        widgetsStore: {spatialProfileWidgets, setWidgetTitle: rs.fn()}
     } as unknown as AppStore);
+    const widgetStore = new SpatialProfileWidgetStore("y");
+    widgetStore.setFileId(0);
+    spatialProfileWidgets.set("profiler", widgetStore);
     return {frames, widgetStore, component: new SpatialProfilerComponent({id: "profiler", docked: true} as any)};
 };
 
@@ -56,5 +58,12 @@ describe("SpatialProfilerComponent", () => {
             return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(findPlot).find(Boolean);
         };
         expect(findPlot(component.render())?.props.imageName).toBe("cube.fits");
+    });
+
+    test("zooms a Y profile past the width of the image", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        profiler.widgetStore.setXBounds(40, 90);
+        expect(component.plotData).toMatchObject({xMin: 40, xMax: 90});
     });
 });
