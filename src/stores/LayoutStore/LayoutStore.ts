@@ -2,7 +2,7 @@ import {Actions, type BorderNode, DockLocation, type DropInfo, type ILayoutApi, 
 import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
-import {LayoutDialogMode} from "enums";
+import {LayoutDialogMode, PreferenceKeys} from "enums";
 import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore, AppStore} from "stores";
@@ -372,12 +372,21 @@ export class LayoutStore {
         }
     }
 
+    /** Keeps the layout that a session starts with valid when that layout is deleted or gets another name. */
+    private replaceStartupLayout = (oldName: string, newName: string) => {
+        const {preferenceStore} = AppStore.Instance;
+        if (preferenceStore.layout === oldName) {
+            preferenceStore.setPreference(PreferenceKeys.LAYOUT, newName);
+        }
+    };
+
     private handleDeleteResult = (layoutName: string, isSuccessful: boolean) => {
         if (isSuccessful) {
             AppToaster.show(SuccessToast("layout-grid", `Layout ${layoutName} deleted successfully.`, LayoutStore.TOASTER_TIMEOUT));
             if (layoutName === this.currentLayoutName) {
                 this.currentLayoutName = "";
             }
+            this.replaceStartupLayout(layoutName, PresetLayout.DEFAULT);
         } else {
             AlertStore.Instance.showAlert("Deleting user-defined layout failed!");
         }

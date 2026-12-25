@@ -28,6 +28,7 @@ rs.mock("flexlayout-react", () => require("../../__mocks__/flexlayout-react"));
 import {Model} from "flexlayout-react";
 import {autorun, runInAction} from "mobx";
 
+import {PreferenceKeys} from "enums";
 import {LayoutConfig, PresetLayout, UserDataWriteError} from "models";
 import {REGULAR_LAYOUT} from "models/Layout/RegularLayout.fixture";
 import {findDeep} from "utilities";
@@ -325,5 +326,36 @@ describe("LayoutStore.saveLayout", () => {
 
         expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Saving user-defined layout failed!");
         expect(savedLayouts()).toEqual({mine: {old: true}});
+    });
+});
+
+describe("LayoutStore startup layout", () => {
+    const layoutStore = LayoutStore.Instance;
+    const setPreference = rs.fn();
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        runInAction(() => {
+            (layoutStore as any).layouts = {Named: {}, Other: {}};
+        });
+        Object.assign(MOCK_APP_STORE, {
+            preferenceStore: {layout: "Named", setPreference},
+            dynamicLayoutStore: {deleteLayoutMappingByLayoutName: rs.fn(), modifyLayoutMapping: rs.fn()}
+        });
+    });
+
+    test.each([
+        {name: "Named", isConfirmed: true, clearLayout: () => Promise.resolve(true), calls: [[PreferenceKeys.LAYOUT, PresetLayout.DEFAULT]]},
+        {name: "Other", isConfirmed: true, clearLayout: () => Promise.resolve(true), calls: []},
+        {name: "Named", isConfirmed: false, clearLayout: () => Promise.resolve(true), calls: []},
+        {name: "Named", isConfirmed: true, clearLayout: () => Promise.reject(new Error("503")), calls: []}
+    ])("changes only when it is deleted ($name, confirmed: $isConfirmed)", async ({name, isConfirmed, clearLayout, calls}) => {
+        Object.assign(MOCK_APP_STORE, {apiService: {clearLayout}});
+        Object.assign(MOCK_APP_STORE.alertStore, {showInteractiveAlert: () => Promise.resolve(isConfirmed)});
+
+        await layoutStore.deleteLayout(name);
+
+        expect(setPreference.mock.calls).toEqual(calls);
     });
 });

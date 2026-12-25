@@ -7,7 +7,7 @@ import {observer} from "mobx-react";
 
 import {DraggableDialogComponent} from "components/Dialogs";
 import {ScrollShadow} from "components/Shared";
-import {DialogId, HelpType, LayoutDialogMode, PreferenceKeys} from "enums";
+import {DialogId, HelpType, LayoutDialogMode} from "enums";
 import {CtypeAbbrToName, PresetLayout} from "models";
 import {AppStore, type FrameStore, INITIAL_LAYOUT_ITEM, PreferenceStore} from "stores";
 
@@ -171,7 +171,6 @@ export class LayoutDialogComponent extends React.Component {
         };
 
         const rows = layoutStore.orderedLayoutNames.map((layoutName, index) => {
-            const appStore = AppStore.Instance;
             const className = classNames("layout-name-input", {active: this.editingLayoutName === layoutName});
 
             const styleProps: CSSProperties = {
@@ -195,16 +194,7 @@ export class LayoutDialogComponent extends React.Component {
                                 disabled={PresetLayout.PRESETS.includes(layoutName)}
                                 active={this.editingLayoutName === layoutName}
                             />
-                            <AnchorButton
-                                icon="trash"
-                                onClick={() => {
-                                    layoutStore.deleteLayout(layoutName);
-                                    if (layoutName === appStore.preferenceStore.layout) {
-                                        appStore.preferenceStore.setPreference(PreferenceKeys.LAYOUT, PresetLayout.DEFAULT);
-                                    }
-                                }}
-                                disabled={PresetLayout.PRESETS.includes(layoutName)}
-                            />
+                            <AnchorButton icon="trash" onClick={() => layoutStore.deleteLayout(layoutName)} disabled={PresetLayout.PRESETS.includes(layoutName)} />
                         </ButtonGroup>
                     </td>
                 </tr>
