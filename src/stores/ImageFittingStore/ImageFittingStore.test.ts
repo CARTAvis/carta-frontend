@@ -111,3 +111,29 @@ describe("ImageFittingStore in a workspace", () => {
         expect([store.solverType, store.backgroundOffset, store.isAutoInitVal, store.isBackgroundOffsetFixed]).toEqual([CARTA.FittingSolverType.Cholesky, 0, true, true]);
     });
 });
+
+describe("ImageFittingStore field of view", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("covers the view of an image with a different zoom on each axis", () => {
+        const frame = {
+            center: {x: 20, y: 30},
+            zoomLevel: 100,
+            effectiveZoomLevel: {x: 100, y: 45},
+            aspectRatio: 1,
+            renderWidth: 500,
+            renderHeight: 552,
+            frameInfo: {fileInfoExtended: {width: 100, height: 100}}
+        } as unknown as FrameStore;
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio: 1, activeFrame: frame, frames: [frame]} as unknown as AppStore);
+
+        const info = (new ImageFittingStore() as unknown as {getFovInfo: () => CARTA.RegionInfo.$Properties}).getFovInfo();
+
+        expect(info.controlPoints).toEqual([
+            {x: 20, y: 30},
+            {x: 5, y: 552 / 45}
+        ]);
+    });
+});
