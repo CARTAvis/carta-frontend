@@ -536,7 +536,8 @@ export class FileBrowserStore {
         const words = fileName?.split(/[._]/);
         words?.forEach(word => {
             const matchedType = CARTA.PolarizationType[word?.toUpperCase()];
-            if (matchedType) {
+            // The enum also maps numbers to names, so a word of digits gives a string.
+            if (typeof matchedType === "number") {
                 type = matchedType;
             }
         });
