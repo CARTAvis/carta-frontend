@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
-import {observable, reaction, runInAction} from "mobx";
+import {configure, observable, reaction, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItemKind} from "enums";
@@ -9,6 +9,9 @@ import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
+
+// Without this, the actions of the store are read-only, and a test cannot spy on them.
+configure({safeDescriptors: false});
 
 describe("AppStore.handleCatalogFilterStream", () => {
     const appStore = AppStore.Instance;
@@ -1309,5 +1312,52 @@ describe("AppStore.startingWorkspace", () => {
 
         window.history.replaceState(null, "", "/?workspace=view");
         expect(AppStore.startingWorkspace()).toEqual({name: "view", isKey: false, checkWindowSize: false});
+    });
+});
+
+describe("AppStore.resumeSession", () => {
+    const appStore = AppStore.Instance;
+    const createFrame = (fileId: number, properties: object = {}) =>
+        Object.assign(Object.create(FrameStore.prototype), {
+            frameInfo: {fileId, directory: "data", lelExpr: false, hdu: "", fileInfo: {name: `image${fileId}.fits`}, fileInfoExtended: {width: 10, height: 10}},
+            frameRegionSet: {regions: []},
+            contourConfig: {isEnabled: false},
+            vectorOverlayConfig: {isEnabled: false},
+            ...properties
+        }) as FrameStore;
+
+    const resume = async (frames: FrameStore[], reply: Promise<unknown>) => {
+        const resumeSession = rs.spyOn(appStore.backendService, "resumeSession").mockReturnValue(reply as any);
+        runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store}))));
+        await (appStore as any).resumeSession();
+        return resumeSession;
+    };
+
+    beforeEach(() => {
+        rs.restoreAllMocks();
+        rs.spyOn(appStore, "onSessionResumed" as any).mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        runInAction(() => {
+            (appStore.imageViewConfigStore as any).imageList.clear();
+            appStore.isResumingSession = false;
+        });
+        rs.restoreAllMocks();
+    });
+
+    test("opens a complex image again by its file name, not by the expression of its amplitude", async () => {
+        rs.spyOn(appStore.backendService, "loadFile").mockResolvedValue({fileId: 0} as any);
+        const frame = createFrame(0);
+        frame.frameInfo.fileInfo.name = "AMPLITUDE(vis.image)";
+        rs.spyOn(appStore, "addFrame").mockImplementation(() => {
+            runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace([{type: ImageType.FRAME, store: frame}]));
+            return true;
+        });
+        await appStore.loadFile("data", "vis.image", "", false);
+
+        const resumeSession = await resume([frame], Promise.resolve());
+
+        expect(resumeSession.mock.calls[0][0].images?.[0]).toMatchObject({file: "vis.image", directory: "data", lelExpr: false});
     });
 });

@@ -958,6 +958,9 @@ export class AppStore {
             const frame = this.getFrame(ack.fileId);
             if (frame) {
                 frame.hasAipsBeamSupport = hasAipsBeamSupport;
+                if (!isImageArithmetic) {
+                    frame.frameInfo.openedFilename = filename;
+                }
             }
             this.endFileLoading();
             this.fileBrowserStore.hideFileBrowser();
@@ -2991,7 +2994,7 @@ export class AppStore {
             }
 
             return {
-                file: info.fileInfo.name,
+                file: info.openedFilename ?? info.fileInfo.name,
                 directory: info.directory,
                 lelExpr: info.lelExpr,
                 hdu: info.hdu,
