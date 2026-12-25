@@ -8,11 +8,13 @@ import {AppStore} from "stores";
 import {type FrameStore, WCS_PRECISION} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {
+    add2D,
     angle2D,
     formattedArcsec,
     getFormattedWCSPoint,
     getPixelValueFromWCS,
     getRegionPixelProperties,
+    getUnformattedWCSPoint,
     getValueFromArcsecString,
     isWCSStringFormatValid,
     pointDistance,
@@ -491,7 +493,7 @@ export class ImageFittingStore {
                 if (formatTypeY === NumberFormatType.Degrees && centerValueWCS) {
                     centerValueWCS.y += " (deg)";
                 }
-                const centerErrorWCS = frame.getWcsSizeInArcsec(error.center as Point2D) ?? {x: NaN, y: NaN};
+                const centerErrorWCS = this.getCenterErrorInArcsec(frame, value.center as Point2D, error.center as Point2D);
                 if (formatTypeX === NumberFormatType.HMS) {
                     centerErrorWCS.x /= 15; // convert from arcsec to sec
                 }
@@ -552,6 +554,29 @@ export class ImageFittingStore {
         frame.setFittingResult(results);
         frame.setFittingLog(log);
         frame.setFittingResultRegionParams(this.getRegionParams(values));
+    };
+
+    /**
+     * Converts the errors of a center from pixels to the errors of its two world coordinates, in
+     * arcsec. One pixel changes the right ascension more at a higher declination, and changes both
+     * coordinates in a rotated image. So take the change of the coordinates around the center.
+     */
+    private getCenterErrorInArcsec = (frame: FrameStore, center: Point2D, error: Point2D): Point2D => {
+        const getChangePerPixel = (step: Point2D): Point2D => {
+            const after = getUnformattedWCSPoint(frame.wcsInfoForTransformation, add2D(center, scale2D(step, 0.5)));
+            const before = getUnformattedWCSPoint(frame.wcsInfoForTransformation, subtract2D(center, scale2D(step, 0.5)));
+            if (!after || !before) {
+                return {x: NaN, y: NaN};
+            }
+            const {x, y} = subtract2D(after, before);
+            const turn = 2 * Math.PI;
+            // The right ascension jumps by a full turn at zero.
+            return {x: x - turn * Math.round(x / turn), y: y - turn * Math.round(y / turn)};
+        };
+        const perPixelX = getChangePerPixel({x: 1, y: 0});
+        const perPixelY = getChangePerPixel({x: 0, y: 1});
+        const errorInRad = {x: Math.hypot(perPixelX.x * error.x, perPixelY.x * error.y), y: Math.hypot(perPixelX.y * error.x, perPixelY.y * error.y)};
+        return scale2D(errorInRad, (180 * 3600) / Math.PI);
     };
 
     /** Creates ellipse regions on the selected image based on the fitting results. */
