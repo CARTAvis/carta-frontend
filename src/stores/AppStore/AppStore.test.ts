@@ -1224,6 +1224,17 @@ describe("AppStore.removeAllFrames", () => {
         rs.restoreAllMocks();
     });
 
+    test("forgets the image that the contour dialog uses", () => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        runInAction(() => (appStore.contourDataSource = {frameInfo: {fileId: 3}} as FrameStore));
+
+        appStore.removeAllFrames();
+
+        expect(appStore.contourDataSource).toBeNull();
+        rs.restoreAllMocks();
+    });
+
     test("keeps the image under the mouse when the backend does not close the images", () => {
         const appStore = AppStore.Instance;
         rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(false);

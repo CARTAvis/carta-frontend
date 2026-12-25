@@ -1377,6 +1377,7 @@ export class AppStore {
             this.setActiveImage(null);
             // Cursor Info shows the image under the mouse. No image is left under it.
             this.hoveredFrame = null;
+            this.contourDataSource = null;
             this.widgetsStore.pvGeneratorWidgets.forEach((value, key) => {
                 this.widgetsStore.removeFloatingWidget(key);
             });
