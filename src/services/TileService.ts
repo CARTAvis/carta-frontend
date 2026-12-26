@@ -731,24 +731,30 @@ export class TileService {
             }
             receivedTiles?.set(encodedCoordinate, nextTile);
 
-            if (this.syncIdMap.has(syncId) && this.syncIdTileCountMap.get(syncId) === receivedTiles?.size) {
+            if (receivedTiles && this.syncIdMap.has(syncId) && this.syncIdTileCountMap.get(syncId) === receivedTiles.size) {
                 this.completedChannels.delete(key);
                 this.pendingDecompressions.get(key)?.delete(syncId);
                 this.syncIdMap.delete(syncId);
                 this.syncIdTileCountMap.delete(syncId);
-                const tileCount = receivedTiles?.size;
                 if (this.isAnimationEnabled) {
                     this.clearCompressedCache(fileId ?? NaN);
                 }
-                receivedTiles?.forEach((tile, coordinate) => {
-                    const gpuCacheCoordinate = TileCoordinate.addFileIdAndChannel(coordinate, fileId ?? NaN, channel ?? NaN);
-                    const oldValue = this.cachedTiles.setpop(gpuCacheCoordinate, tile);
-                    if (oldValue) {
-                        this.clearTile(oldValue.value, oldValue.key);
-                    }
-                    // This needs to be after clearTile to avoid empty textureCoordinateQueue
-                    tile.textureCoordinate = this.textureCoordinateQueue.pop();
-                });
+                // Another group of this channel can still be arriving. Its next tiles are shown one by one, so show the received ones now.
+                const shownGroups = (!this.isAnimationEnabled && this.receivedSynchronisedTiles.get(key)) || new Map([[syncId, receivedTiles]]);
+                let tileCount = 0;
+                for (const [groupSyncId, tiles] of shownGroups) {
+                    tileCount += tiles.size;
+                    tiles.forEach((tile, coordinate) => {
+                        const gpuCacheCoordinate = TileCoordinate.addFileIdAndChannel(coordinate, fileId ?? NaN, channel ?? NaN);
+                        const oldValue = this.cachedTiles.setpop(gpuCacheCoordinate, tile);
+                        if (oldValue) {
+                            this.clearTile(oldValue.value, oldValue.key);
+                        }
+                        // This needs to be after clearTile to avoid empty textureCoordinateQueue
+                        tile.textureCoordinate = this.textureCoordinateQueue.pop();
+                        this.pendingDecompressions.get(key)?.get(groupSyncId)?.delete(coordinate);
+                    });
+                }
                 this.pendingSynchronisedTiles.delete(key);
                 this.receivedSynchronisedTiles.delete(key);
                 this.tileStream.next({tileCount, fileId, channel, stokes, flush: true});
