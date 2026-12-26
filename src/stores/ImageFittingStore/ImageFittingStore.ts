@@ -16,6 +16,7 @@ import {
     getRegionPixelProperties,
     getUnformattedWCSPoint,
     getValueFromArcsecString,
+    isAstBadPoint,
     isWCSStringFormatValid,
     pointDistance,
     rotate2D,
@@ -565,7 +566,7 @@ export class ImageFittingStore {
         const getChangePerPixel = (step: Point2D): Point2D => {
             const after = getUnformattedWCSPoint(frame.wcsInfoForTransformation, add2D(center, scale2D(step, 0.5)));
             const before = getUnformattedWCSPoint(frame.wcsInfoForTransformation, subtract2D(center, scale2D(step, 0.5)));
-            if (!after || !before) {
+            if (!after || !before || isAstBadPoint(after) || isAstBadPoint(before)) {
                 return {x: NaN, y: NaN};
             }
             const {x, y} = subtract2D(after, before);

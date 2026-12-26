@@ -103,13 +103,63 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
     test("pinches a matched image from the zoom of its reference", () => {
         const zoomToPoint = rs.fn();
         const requiredFrameView = {xMin: 0, xMax: 800, yMin: 0, yMax: 600, mip: 1};
-        Object.assign((component as any).frame, {spatialReference: {effectiveZoomLevel: {x: 4, y: 4}}, requiredFrameView, zoomToPoint});
+        Object.assign((component as any).frame, {spatialReference: {effectiveZoomLevel: {x: 4, y: 4}, requiredFrameView}, requiredFrameView, zoomToPoint});
 
         component.handlePinch({x: 100, y: 100}, {x: 200, y: 100});
         component.handlePinch({x: 50, y: 100}, {x: 250, y: 100});
 
         // zoomToPoint divides a zoom that is not absolute by the scale between the two images
         expect(zoomToPoint).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 8, true);
+    });
+
+    test("pinches around the transformed pixel of a rotated matched image", () => {
+        const zoomToPoint = rs.fn();
+        const view = {xMin: -400, xMax: 400, yMin: -300, yMax: 300, mip: 1};
+        Object.assign((component as any).frame, {
+            spatialReference: {effectiveZoomLevel: {x: 4, y: 4}, requiredFrameView: view},
+            spatialTransform: {rotation: Math.PI / 2, scale: 1, transformCoordinate: (p: {x: number; y: number}, isForward: boolean) => (isForward ? {x: -p.y, y: p.x} : {x: p.y, y: -p.x})},
+            requiredFrameView: view,
+            zoomToPoint
+        });
+
+        component.handlePinch({x: 550, y: 300}, {x: 650, y: 300});
+        component.handlePinch({x: 500, y: 300}, {x: 700, y: 300});
+
+        const [x, y, zoom, isAbsolute] = zoomToPoint.mock.calls[0];
+        expect(x).toBeCloseTo(0);
+        expect(y).toBeCloseTo(-200);
+        expect(zoom).toBe(8);
+        expect(isAbsolute).toBe(true);
+    });
+
+    test("continues panning the frame that started the drag if the active frame changes mid-drag", () => {
+        const frameA = {center: {x: 100, y: 100}, requiredFrameView: {xMin: 0, xMax: 200, yMin: 0, yMax: 200, mip: 1}, startMoving: rs.fn(), endMoving: rs.fn(), setCenter: rs.fn()};
+        const frameB = {center: {x: 500, y: 500}, requiredFrameView: {xMin: 400, xMax: 600, yMin: 400, yMax: 600, mip: 1}, startMoving: rs.fn(), endMoving: rs.fn(), setCenter: rs.fn()};
+        (component as any).frame = frameA;
+        const stage = {getStage: () => ({getPointerPosition: () => ({x: 10, y: 10})})};
+        const konvaEvent = {evt: {}, target: stage, currentTarget: stage} as any;
+
+        component.handleDragStart(konvaEvent);
+        (component as any).frame = frameB;
+        component.handlePan({x: 20, y: 10});
+        component.handleDragEnd(konvaEvent);
+
+        expect(frameA.setCenter).toHaveBeenCalledTimes(1);
+        expect(frameB.setCenter).not.toHaveBeenCalled();
+        expect(frameA.endMoving).toHaveBeenCalledTimes(1);
+    });
+
+    test("ends movement on unmount if a drag is in progress", () => {
+        const startMoving = rs.fn();
+        const endMoving = rs.fn();
+        Object.assign((component as any).frame, {center: {x: 0, y: 0}, requiredFrameView: {}, startMoving, endMoving});
+        const stage = {getStage: () => ({getPointerPosition: () => ({x: 1, y: 1})})};
+        const konvaEvent = {evt: {}, target: stage, currentTarget: stage} as any;
+
+        component.handleDragStart(konvaEvent);
+        component.componentWillUnmount();
+
+        expect(endMoving).toHaveBeenCalledTimes(1);
     });
 
     test("shift+drag box selection suppresses subsequent stage click to prevent clearSelection", () => {

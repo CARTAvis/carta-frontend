@@ -228,4 +228,29 @@ describe("ImageFittingStore center errors", () => {
         expect(x).toBeCloseTo(0.24, 4);
         expect(y).toBeCloseTo(3.6, 4);
     });
+
+    test("reports NaN error when AST returns AST__BAD outside the sky projection", () => {
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}));
+        (AST.normalizeCoordinates as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const setFittingResult = rs.fn((_results: string) => {});
+        const frame = {
+            filename: "test.fits",
+            requiredUnit: "K",
+            wcsInfoForTransformation: 1,
+            pixelUnitSizeArcsec: {x: 3.6, y: 3.6},
+            getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * 3.6, y: size.y * 3.6}),
+            setFittingResult,
+            setFittingLog: rs.fn(),
+            setFittingResultRegionParams: rs.fn()
+        } as unknown as FrameStore;
+        const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
+        const value = {center: {x: 0, y: 0}, amp: 1, fwhm: {x: 2, y: 2}, pa: 0};
+
+        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, center: {x: 1, y: 0.5}}], 0, 0, [], [], "");
+
+        const lines = setFittingResult.mock.calls[0][0].split("\n");
+        expect(lines.find(line => line.startsWith("Center X"))).toContain("± NaN");
+        expect(lines.find(line => line.startsWith("Center Y"))).toContain("± NaN");
+    });
 });

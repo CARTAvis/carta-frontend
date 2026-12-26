@@ -151,6 +151,8 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
     }
 
     componentWillUnmount() {
+        this.movingFrame?.endMoving();
+        this.movingFrame = null;
         this.restoreRegionSelectionDragNode();
         this.restoreMiddleClickPan();
         this.disposers.forEach(disposer => disposer());
@@ -542,7 +544,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
 
         if (this.initialPinchDistance > 0) {
             const zoomFactor = distance / this.initialPinchDistance;
-            const centerImageSpace = canvasToImagePos(centerCanvasSpace.x, centerCanvasSpace.y, frame.requiredFrameView, this.props.width, this.props.height);
+            const centerImageSpace = canvasToTransformedImagePos(centerCanvasSpace.x, centerCanvasSpace.y, frame, this.props.width, this.props.height);
             // The initial zoom is the zoom of the spatial reference, so it needs no scaling to it.
             frame.zoomToPoint(centerImageSpace.x, centerImageSpace.y, this.initialPinchZoom * zoomFactor, true);
         } else {
@@ -557,8 +559,8 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         if (!currentPanPosition || !isFinite(currentPanPosition.x) || !isFinite(currentPanPosition.y)) {
             return;
         }
-        if (this.frame) {
-            const frame = this.frame.spatialReference || this.frame;
+        const frame = this.movingFrame ?? (this.frame ? this.frame.spatialReference || this.frame : null);
+        if (frame) {
             const dragOffset = subtract2D(currentPanPosition, this.initialPanPosition);
             const frameView = this.initialFrameView ?? frame.requiredFrameView;
             const initialCenterCanvasSpace = imageToCanvasPos(this.initialDragCenter.x, this.initialDragCenter.y, frameView, this.props.width, this.props.height);
