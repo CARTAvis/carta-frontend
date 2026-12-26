@@ -89,6 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed Savitzky-Golay smoothing writing outside its window memory with an even kernel size ([#3194](https://github.com/CARTAvis/carta-frontend/pull/3194)).
 * Fixed memory use growing each time the transformation of a matched image is made ([#3194](https://github.com/CARTAvis/carta-frontend/pull/3194)).
 * Fixed tiles failing to decompress after a large tile makes the memory of a worker grow ([#3194](https://github.com/CARTAvis/carta-frontend/pull/3194)).
+* Fixed the Gaussian smoothing of profiles being much narrower than the entered sigma. The same sigma now smooths more, and leaves more channels blank at both ends of a profile ([#3204](https://github.com/CARTAvis/carta-frontend/pull/3204)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
