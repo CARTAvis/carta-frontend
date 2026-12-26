@@ -39,7 +39,7 @@ int EMSCRIPTEN_KEEPALIVE filterBoxcar(double* yInArray, const int N, double* yOu
 
     for (size_t i = 0; i < N; ++i) {
         // set edge values NaN
-        if (i < H || i > N - 1 - J) {
+        if (i < H || i + J >= N) {
             yOutArray[i] = NAN;
             continue;
         }
@@ -62,7 +62,7 @@ int EMSCRIPTEN_KEEPALIVE filterGaussian(double* yInArray, const int N, double* y
     gsl_filter_gaussian(GSL_FILTER_END_PADZERO, alpha, 0, &yIn.vector, &yOut.vector, w);
 
     // set edge values NaN. The half window can be wider than the data.
-    for (int i = 0; i < std::min((kernel - 1) / 2, N); i++) {
+    for (int i = 0; i < std::min(kernel / 2, N); i++) {
         yOutArray[i] = NAN;
         yOutArray[N - 1 - i] = NAN;
     }
@@ -96,7 +96,7 @@ int EMSCRIPTEN_KEEPALIVE filterHanning(double* yInArray, const int N, double* yO
     gsl_movstat_apply(GSL_MOVSTAT_END_PADZERO, &F, &yIn.vector, &yOut.vector, w);
 
     // set edge values NaN. The half window can be wider than the data.
-    for (int i = 0; i < std::min((kernel - 1) / 2, N); i++) {
+    for (int i = 0; i < std::min(kernel / 2, N); i++) {
         yOutArray[i] = NAN;
         yOutArray[N - 1 - i] = NAN;
     }
