@@ -33,8 +33,9 @@ rs.mock("stores", () => ({
 import {RegionMode} from "enums";
 
 import {RegionComponents, RegionViewComponent} from "./RegionViewComponent";
+import {adjustPosToUnityStage, transformedImageToCanvasPos} from "./shared";
 
-describe("RegionViewComponent shift+drag box selection click suppression", () => {
+describe("RegionViewComponent", () => {
     let mockFrame: any;
     let mockRegionSet: any;
     let component: RegionViewComponent;
@@ -82,6 +83,43 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
 
     afterEach(() => {
         component.componentWillUnmount();
+    });
+
+    test.each([
+        [1.25, 1, 1200],
+        [0.75, 0.5, 600],
+        [1.25, 2, 1200],
+        [1, 2, 1200]
+    ])("keeps a region centered when resizing with pixel aspect ratio %f at zoom %f to width %i", (aspectRatio, zoom, width) => {
+        const view = component as any;
+        const frame = view.frame;
+        frame.aspectRatio = aspectRatio;
+        frame.effectiveZoomLevel = {x: zoom, y: zoom};
+        let origin = {x: 0, y: 0};
+        const stage = {
+            getPosition: () => origin,
+            position: (point: typeof origin) => {
+                origin = point;
+            },
+            scale: rs.fn(),
+            scaleX: () => zoom,
+            scaleY: () => zoom
+        };
+        view.stageRef.current = stage;
+        view.syncStage(frame.centerMovement, frame.effectiveZoomLevel);
+
+        // React renders the new view against the previous stage transform before componentDidUpdate moves the stage.
+        const previous = component.props;
+        const height = previous.height;
+        view.props = {...previous, width};
+        const halfWidth = width / (2 * zoom * aspectRatio);
+        const halfHeight = height / (2 * zoom);
+        frame.requiredFrameViewForRegionRender = {xMin: -halfWidth, xMax: halfWidth, yMin: -halfHeight, yMax: halfHeight};
+        const local = transformedImageToCanvasPos({x: 0, y: 0}, frame, width, height, stage);
+        component.componentDidUpdate(previous);
+        const rendered = adjustPosToUnityStage(local, stage);
+        expect(rendered.x).toBeCloseTo(width / 2);
+        expect(rendered.y).toBeCloseTo(height / 2);
     });
 
     test("shift+drag box selection suppresses subsequent stage click to prevent clearSelection", () => {

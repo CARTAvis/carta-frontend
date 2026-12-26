@@ -162,15 +162,14 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             this.frame = this.props.frame;
         }
 
-        // Resizing image viewer triggers re-render of region view,
-        // and regions' coordinates change accordingly under the stage's position & scale if zoom =\= 1,
-        // therefore the offset must be saved in order to center the stage correctly.
+        // Regions have already rendered at the new size using the previous stage transform.
+        // Cancel the change in syncStage's origin in stage coordinates so they do not move twice.
         if (prevProps.width !== this.props.width || prevProps.height !== this.props.height) {
             const stage = this.stageRef.current;
             if (stage) {
-                const offset = {x: ((this.props.width - prevProps.width) / 2) * this.frame.aspectRatio, y: (this.props.height - prevProps.height) / 2};
+                const offset = {x: (this.props.width - prevProps.width) / 2, y: (this.props.height - prevProps.height) / 2};
                 const zoom = {x: stage.scaleX(), y: stage.scaleY()};
-                const mutatedOffset = {x: (offset.x * (1 - zoom.x)) / zoom.x, y: (offset.y * (1 - zoom.y)) / zoom.y};
+                const mutatedOffset = {x: (offset.x * (1 - zoom.x * this.frame.aspectRatio)) / zoom.x, y: (offset.y * (1 - zoom.y)) / zoom.y};
                 this.stageResizeOffset = add2D(this.stageResizeOffset, mutatedOffset);
 
                 const frame = this.frame?.spatialReference ?? this.frame;
