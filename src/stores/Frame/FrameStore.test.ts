@@ -1754,6 +1754,20 @@ describe("FrameStore with points outside the sky", () => {
             frame.setCursorPosition({x: 11, y: 0});
             expect(frame.cursorInfo.posImageSpace).toEqual({x: 11, y: 0});
         });
+
+        test("updates its own cursor region when the reference has no such point", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 20, height: 20}});
+            runInAction(() => {
+                frame.spatialReference = reference;
+                frame.spatialTransformAST = 1 as unknown as AST.FrameSet;
+            });
+            const updatePosition = rs.spyOn(frame.frameRegionSet, "updateCursorRegionPosition");
+
+            frame.updateCursorRegion({x: 11, y: 0});
+
+            expect(updatePosition).toHaveBeenCalledWith({x: 11, y: 0});
+        });
     });
 
     test("gives NaN for a channel with no spectral value", () => {

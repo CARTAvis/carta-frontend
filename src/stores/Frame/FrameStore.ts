@@ -3526,6 +3526,9 @@ export class FrameStore {
         if (this.spatialReference && this.spatialTransformAST) {
             const pointRefImage = transformPoint(this.spatialTransformAST, pos, true);
             this.spatialReference.updateCursorRegion(pointRefImage);
+            if (isAstBadPoint(pointRefImage) && isHoverImage) {
+                this.frameRegionSet.updateCursorRegionPosition(pos);
+            }
         } else if (isHoverImage) {
             this.frameRegionSet.updateCursorRegionPosition(pos);
         }
