@@ -154,6 +154,10 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     filteredTicks = ticks.filter(v => Math.abs(Math.log10(v.value) % 1.0) < 0.001);
                 }
             }
+            // A narrow zoom can fall entirely between round ticks. Keep the bounds in that case.
+            if (!filteredTicks.length) {
+                filteredTicks = ticks.length > 1 ? [ticks[0], ticks[ticks.length - 1]] : ticks;
+            }
             axis.ticks = filteredTicks;
         }
     };
