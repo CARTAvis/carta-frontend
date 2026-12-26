@@ -125,6 +125,7 @@ export class AnimatorStore {
         const activeFrame = appStore.activeFrame;
 
         if (this.isFrontendAnimationMode) {
+            this.lastPlaybackId++;
             if (this.animateHandle !== undefined) {
                 clearInterval(this.animateHandle);
                 this.animateHandle = undefined;
@@ -225,6 +226,7 @@ export class AnimatorStore {
 
         // Clear the flag even without an active image, so that it cannot keep blocking a workspace save.
         this.isAnimationActive = false;
+        this.lastPlaybackId++;
         const appStore = AppStore.Instance;
         const frame = appStore.activeFrame;
         if (!frame) {

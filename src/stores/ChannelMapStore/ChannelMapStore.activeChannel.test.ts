@@ -10,7 +10,17 @@ rs.mock("stores", () => ({AppStore: {Instance: {}}}));
 
 test("a delayed channel change does not reach the image that the user switches to", () => {
     rs.useFakeTimers();
-    const createFrame = () => ({channel: 0, frameInfo: {fileInfoExtended: {depth: 12}}, setChannel: rs.fn()});
+    const createFrame = () => {
+        const frame = {
+            channel: 0,
+            requiredChannel: 0,
+            frameInfo: {fileInfoExtended: {depth: 12}},
+            setChannel: rs.fn((channel: number) => {
+                frame.requiredChannel = channel;
+            })
+        };
+        return frame;
+    };
     const frames = [createFrame(), createFrame()];
     const imageViewConfigStore = observable({visibleImages: [{type: ImageType.FRAME, store: frames[0]}]}, {}, {deep: false});
     Object.assign(AppStore.Instance, {imageViewConfigStore});
@@ -39,5 +49,30 @@ test("a delayed channel change does not reach the image that the user switches t
     runInAction(() => (imageViewConfigStore.visibleImages = [{type: ImageType.FRAME, store: frames[1]}]));
     rs.advanceTimersByTime(200);
     frames.forEach(frame => expect(frame.setChannel).not.toHaveBeenCalledWith(4));
+    rs.useRealTimers();
+});
+
+test("a delayed channel change does not overwrite a channel chosen on the new page", () => {
+    rs.useFakeTimers();
+    const frame = {
+        channel: 0,
+        requiredChannel: 0,
+        frameInfo: {fileInfoExtended: {depth: 12}},
+        setChannel: rs.fn((channel: number) => {
+            frame.requiredChannel = channel;
+        })
+    };
+    const imageViewConfigStore = observable({visibleImages: [{type: ImageType.FRAME, store: frame}]}, {}, {deep: false});
+    Object.assign(AppStore.Instance, {imageViewConfigStore});
+    const store = new ChannelMapStore();
+    store.setChannelMapEnabled(true);
+    store.setNumColumns(2);
+    store.setNumRows(2);
+
+    store.setStartChannel(4);
+    frame.requiredChannel = 5;
+    rs.advanceTimersByTime(200);
+
+    expect(frame.setChannel).not.toHaveBeenCalledWith(4);
     rs.useRealTimers();
 });

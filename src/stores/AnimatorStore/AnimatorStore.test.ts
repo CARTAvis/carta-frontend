@@ -214,4 +214,27 @@ describe("AnimatorStore channel playback", () => {
         expect(store.isAnimationActive).toBe(false);
         expect(setAnimationEnabled.mock.calls).toEqual([[false]]);
     });
+
+    test.each(["reject", "resolve"] as const)("ignores a stale server animation %s after switching to frame playback", async outcome => {
+        Object.assign(MOCK_APP_STORE, {
+            activeImageIndex: 0,
+            imageViewConfigStore: {imageNum: 2},
+            setActiveImageByIndex: rs.fn()
+        });
+        const first = store.startAnimation();
+        store.stopAnimation();
+        store.setAnimationMode(AnimationMode.FRAME);
+        await store.startAnimation();
+        setAnimationEnabled.mockClear();
+
+        if (outcome === "reject") {
+            replies[0].reject(new Error("cancelled"));
+        } else {
+            replies[0].resolve();
+        }
+        await first;
+
+        expect(store.isAnimationActive).toBe(true);
+        expect(setAnimationEnabled).not.toHaveBeenCalled();
+    });
 });
