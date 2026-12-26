@@ -60,4 +60,37 @@ describe("RectangularRegionForm corners in world coordinates", () => {
         expect(newSize.x).toBeCloseTo(size.x);
         expect(newSize.y).toBeCloseTo(size.y);
     });
+
+    test.each([
+        ["Width", {x: 400, y: 40}],
+        ["Height", {x: 40, y: 400}]
+    ])("updates text annotation %s when the new image-pixel size equals the stored screen-pixel size", (placeholder, expectedSize) => {
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            imageRatio: 1,
+            overlaySettings: {isImgCoordinates: false, global: {}, numbers: {formatTypeX: NumberFormatType.Degrees, formatTypeY: NumberFormatType.Degrees}}
+        } as unknown as AppStore);
+        const region = {
+            regionType: CARTA.RegionType.ANNTEXT,
+            coordinate: CoordinateMode.Image,
+            isAnnotation: true,
+            name: "",
+            text: "",
+            rotation: 0,
+            center: {x: 10, y: 10},
+            size: {x: 40, y: 40},
+            controlPoints: [
+                {x: 10, y: 10},
+                {x: 40, y: 40}
+            ],
+            setSize: rs.fn()
+        };
+        const frame = {effectiveZoomLevel: {x: 10, y: 10}, hasSquarePixels: true, getWcsSizeInArcsec: () => null};
+        render(<RectangularRegionForm region={region as any} frame={frame as any} wcsInfo={1 as any} />);
+
+        const input = screen.getByPlaceholderText(placeholder);
+        fireEvent.change(input, {target: {value: "40"}});
+        fireEvent.keyDown(input, {key: "Enter"});
+
+        expect(region.setSize).toHaveBeenCalledWith(expectedSize);
+    });
 });

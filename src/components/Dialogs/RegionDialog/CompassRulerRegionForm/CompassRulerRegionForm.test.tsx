@@ -29,7 +29,7 @@ describe("CompassRulerRegionForm compass length", () => {
         const input = screen.getByDisplayValue(String(length));
         fireEvent.change(input, {target: {value}});
         fireEvent.keyDown(input, {key: "Enter"});
-        return {input, region};
+        return {input: screen.getAllByRole("spinbutton")[0], region};
     };
 
     test("sets a positive length", () => {
@@ -49,5 +49,40 @@ describe("CompassRulerRegionForm compass length", () => {
 
         expect(region.setLength).not.toHaveBeenCalled();
         expect(input).toHaveValue("100");
+    });
+
+    test.each([
+        ["-50", 100, "100"],
+        ["0", 100, "100"],
+        ["", 100, "100"],
+        ["0.0002", 0.001, "0.001"]
+    ])("keeps displaying the stored length after focusing, entering '%s', blurring, and refocusing", (value, initialLength, expected) => {
+        const region = {
+            regionType: CARTA.RegionType.ANNCOMPASS,
+            coordinate: CoordinateMode.Image,
+            name: "",
+            northLabel: "N",
+            eastLabel: "E",
+            length: initialLength,
+            controlPoints: [
+                {x: 7, y: 7},
+                {x: initialLength, y: initialLength}
+            ],
+            setLength: rs.fn((next: number) => {
+                region.length = Math.max(0.001, next);
+            })
+        };
+        const {rerender} = render(<CompassRulerRegionForm region={region as any} wcsInfo={0 as any} />);
+        const input = screen.getByDisplayValue(String(initialLength));
+        fireEvent.focus(input);
+        fireEvent.change(input, {target: {value}});
+        fireEvent.blur(input);
+        rerender(<CompassRulerRegionForm region={region as any} wcsInfo={0 as any} />);
+        const lengthInput = screen.getAllByRole("spinbutton")[0];
+        fireEvent.focus(lengthInput);
+
+        expect(lengthInput).toHaveValue(expected);
+        // Verify React's controlled value itself was reset, not only the raw DOM property.
+        expect(lengthInput).toHaveAttribute("value", expected);
     });
 });

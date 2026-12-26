@@ -12,7 +12,9 @@ import {type CompassAnnotationStore, type RegionStore} from "stores/Frame";
 import {getFormattedWCSPoint, getPixelValueFromWCS, isWCSStringFormatValid} from "utilities";
 
 @observer
-export class CompassRulerRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet}> {
+export class CompassRulerRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet}, {lengthResetCount: number}> {
+    state = {lengthResetCount: 0};
+
     private handleNameChange = (formEvent: React.ChangeEvent<HTMLInputElement>) => {
         this.props.region.setName(formEvent.currentTarget.value);
     };
@@ -22,12 +24,18 @@ export class CompassRulerRegionForm extends React.Component<{region: RegionStore
             return;
         }
         const compass = this.props.region as CompassAnnotationStore;
-        const length = Number(ev.currentTarget.value);
+        const prevLength = compass.length;
+        const rawValue = ev.currentTarget.value;
+        const length = Number(rawValue);
         if (isFinite(length) && length > 0) {
             compass.setLength(length);
         }
+        const storedValue = String(compass.length);
         // A rejected or clamped edit can leave the stored length unchanged, so React may not render again.
-        ev.currentTarget.value = String(compass.length);
+        ev.currentTarget.value = storedValue;
+        if (compass.length === prevLength && rawValue !== storedValue) {
+            this.setState(state => ({lengthResetCount: state.lengthResetCount + 1}));
+        }
     };
 
     private handleValueChange = (WCSStart: WCSPoint2D, WCSFinish: WCSPoint2D, isX: boolean, isFinished?: boolean, isPixel?: boolean) => {
@@ -154,7 +162,7 @@ export class CompassRulerRegionForm extends React.Component<{region: RegionStore
                 </FormGroup>
                 {region.regionType === CARTA.RegionType.ANNCOMPASS && (
                     <FormGroup label="Length" labelInfo="(canvas px)" inline={true}>
-                        <SafeNumericInput selectAllOnFocus buttonPosition="none" value={compassLength} onBlur={this.handleLengthValueChange} onKeyDown={this.handleLengthValueChange} />
+                        <SafeNumericInput key={this.state.lengthResetCount} selectAllOnFocus buttonPosition="none" value={compassLength} onBlur={this.handleLengthValueChange} onKeyDown={this.handleLengthValueChange} />
                     </FormGroup>
                 )}
                 <FormGroup label={region.regionType === CARTA.RegionType.ANNCOMPASS ? "Origin" : "Start"} labelInfo={wcsInfo ? "" : " (px)"} inline={true}>

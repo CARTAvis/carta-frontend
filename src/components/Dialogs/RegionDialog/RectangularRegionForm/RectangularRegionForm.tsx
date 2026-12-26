@@ -137,8 +137,8 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     };
 
     private handleWidthChange = (value: number, isFixedScreenSize: boolean = false): boolean => {
-        const existingValue = this.props.region.size.x;
         const scale = this.getFixedScreenScale(isFixedScreenSize);
+        const existingValue = this.props.region.size.x * scale.x;
         if (isFinite(value) && value > 0 && !closeTo(value, existingValue, RectangularRegionForm.RegionPixelEps)) {
             this.props.region.setSize({x: value / scale.x, y: this.props.region.size.y});
             return true;
@@ -150,8 +150,8 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
         const arcsecValue = getValueFromArcsecString(wcsString);
         if (arcsecValue !== null) {
             const value = this.props.frame.getImageXValueFromArcsec(arcsecValue);
-            const existingValue = this.props.region.size.x;
             const scale = this.getFixedScreenScale(isFixedScreenSize);
+            const existingValue = this.props.region.size.x * scale.x;
             if (isFinite(value) && value > 0 && !closeTo(value, existingValue, RectangularRegionForm.RegionPixelEps)) {
                 this.props.region.setSize({x: value / scale.x, y: this.props.region.size.y});
                 return true;
@@ -161,8 +161,8 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     };
 
     private handleHeightChange = (value: number, isFixedScreenSize: boolean = false): boolean => {
-        const existingValue = this.props.region.size.y;
         const scale = this.getFixedScreenScale(isFixedScreenSize);
+        const existingValue = this.props.region.size.y * scale.y;
         if (isFinite(value) && value > 0 && !closeTo(value, existingValue, RectangularRegionForm.RegionPixelEps)) {
             this.props.region.setSize({x: this.props.region.size.x, y: value / scale.y});
             return true;
@@ -174,8 +174,8 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
         const arcsecValue = getValueFromArcsecString(wcsString);
         if (arcsecValue !== null) {
             const value = this.props.frame.getImageYValueFromArcsec(arcsecValue);
-            const existingValue = this.props.region.size.y;
             const scale = this.getFixedScreenScale(isFixedScreenSize);
+            const existingValue = this.props.region.size.y * scale.y;
             if (isFinite(value) && value > 0 && !closeTo(value, existingValue, RectangularRegionForm.RegionPixelEps)) {
                 this.props.region.setSize({x: this.props.region.size.x, y: value / scale.y});
                 return true;
