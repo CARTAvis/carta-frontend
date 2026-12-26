@@ -228,7 +228,10 @@ test.each([
     ["below 1", [0.05, 0.06, 0.07, 0.15, 0.2, 0.3, 0.7], [0.05, 0.06, 0.07, 0.2, 0.3, 0.7]],
     ["below 1, with many ticks", [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.2, 0.3], [0.01, 0.02, 0.1, 0.2]],
     ["from 0.5, which stands for a count of zero", [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2, 3], [1, 2, 3]],
-    ["from 1", [1, 2, 5, 10, 15, 20], [1, 2, 5, 10, 15, 20]]
+    ["from 1", [1, 2, 5, 10, 15, 20], [1, 2, 5, 10, 20]],
+    ["above 10, excluding non-multiples of 10", [10, 12.5, 15, 15.1, 20, 30], [10, 20, 30]],
+    ["above 100, excluding fractional values", [100, 100.01, 150, 200], [100, 200]],
+    ["below and above 1, with many ticks", [0.1, 0.2, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20], [1, 2, 10, 20]]
 ])("[unit] PlotContainerComponent keeps the round ticks of a log axis %s", (_name, values, expected) => {
     const component = new PlotContainerComponent({
         data: [
