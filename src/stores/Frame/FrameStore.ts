@@ -71,7 +71,6 @@ import {
     getTransformedChannel,
     getTransformedRegionProperties,
     getUnformattedWCSPoint,
-    getValidFormattedWCSPoint,
     getValueFromArcsecString,
     isAstBad,
     isAstBadPoint,
@@ -2497,7 +2496,7 @@ export class FrameStore {
      * world coordinate overflows, has null for x and y.
      */
     getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | {x: null; y: null})[] => {
-        return posList.map(p => getValidFormattedWCSPoint(this.wcsInfoForTransformation, p) ?? {x: null, y: null});
+        return posList.map(p => getFormattedWCSPoint(this.wcsInfoForTransformation, p) ?? {x: null, y: null});
     };
 
     public getRegion = (regionId: number): RegionStore | undefined => {
