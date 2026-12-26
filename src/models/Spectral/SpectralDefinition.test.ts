@@ -218,14 +218,27 @@ describe("flux density per unit wavelength", () => {
         expectClose(convert(getConfig(unit), "Jy/pixel"), jy);
     });
 
-    test.each(["erg/s/cm^2/Hz", "erg/s/cm^2", "erg/s/cm^2/Angstrom/beam", "erg/s cm^2/Angstrom", "erg/(s cm^2 Angstrom", "1E-17", "Angstrom", "", "km/s", "0 erg/s/cm^2/Angstrom"])(
-        "does not take %s as flux density per unit wavelength",
-        unit => {
-            expect(IsWavelengthDensityUnit(unit)).toBe(false);
-            expect(FindIntensityUnitType(unit)).toBe(IntensityUnitType.Unsupported);
-            expect(GetIntensityOptions(getConfig(unit))).toEqual([]);
-        }
-    );
+    test.each([
+        "erg/s/cm^2/Hz",
+        "erg/s/cm^2",
+        "erg/s/cm^2/Angstrom/beam",
+        "erg/s cm^2/Angstrom",
+        "erg/(s cm^2 Angstrom",
+        "1E-17",
+        "Angstrom",
+        "",
+        "km/s",
+        "0 erg/s/cm^2/Angstrom",
+        "1E999 erg/s/cm^2/Angstrom",
+        "erg/s/cm2/Angstrom/",
+        "erg//s/cm2/Angstrom",
+        "erg/(s cm2 Angstrom*)",
+        "erg/s/cm2/Angstrom()"
+    ])("does not take %s as flux density per unit wavelength", unit => {
+        expect(IsWavelengthDensityUnit(unit)).toBe(false);
+        expect(FindIntensityUnitType(unit)).toBe(IntensityUnitType.Unsupported);
+        expect(GetIntensityOptions(getConfig(unit))).toEqual([]);
+    });
 
     test("offers the unit of the header first, then Jy", () => {
         const options = GetIntensityOptions(getConfig(mangaUnit));
@@ -244,6 +257,12 @@ describe("flux density per unit wavelength", () => {
     test("offers no other area when the pixel size is unknown", () => {
         const config = {nativeIntensityUnit: mangaUnit, freqGHz};
         expect(GetIntensityOptions(config)).toEqual([mangaUnit, "MJy/pixel", "Jy/pixel", "mJy/pixel", "uJy/pixel"]);
+    });
+
+    test("does not convert between areas for a zero pixel width", () => {
+        const config = {...getConfig(mangaUnit), cdelta1: 0};
+        expect(GetIntensityOptions(config)).toEqual([mangaUnit, "MJy/pixel", "Jy/pixel", "mJy/pixel", "uJy/pixel"]);
+        expect(GetIntensityConversion(config, "Jy/arcsec^2")).toBeUndefined();
     });
 
     test("converts to other areas", () => {

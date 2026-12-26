@@ -211,24 +211,30 @@ const ParseUnitPowers = (unitStr: string): Map<string, number> | undefined => {
     // The sign of the powers in each open parenthesis
     const signs = [1];
     let isDivisor = false;
+    let isOperandRequired = true;
     for (const token of tokens) {
         const part = token.match(/^([a-z]+)[*^(]*([+-]?\d+)?\)?$/);
         if (part) {
             const power = Number(part[2] ?? 1) * signs[signs.length - 1] * (isDivisor ? -1 : 1);
             powers.set(part[1], (powers.get(part[1]) ?? 0) + power);
+            isOperandRequired = false;
             isDivisor = false;
-        } else if (token === "/") {
-            isDivisor = true;
         } else if (token === "(") {
             signs.push(signs[signs.length - 1] * (isDivisor ? -1 : 1));
+            isOperandRequired = true;
             isDivisor = false;
+        } else if (isOperandRequired) {
+            return undefined;
         } else if (token === ")" && signs.length > 1) {
             signs.pop();
-        } else if (token !== "*" && token !== ".") {
+        } else if (token === "/" || token === "*" || token === ".") {
+            isOperandRequired = true;
+            isDivisor = token === "/";
+        } else {
             return undefined;
         }
     }
-    return signs.length === 1 ? powers : undefined;
+    return !isOperandRequired && signs.length === 1 ? powers : undefined;
 };
 
 type WavelengthDensityUnit = {type: IntensityUnitType.WavelengthDensityPixel | IntensityUnitType.WavelengthDensityArcsec2; scale: number};
@@ -255,7 +261,7 @@ const ParseWavelengthDensityUnit = (unitStr: string | undefined): WavelengthDens
         PIXEL_UNITS.some(name => takePower(name, -1));
     }
     const scale = (base ? Number(`1e${exponentInParentheses ?? exponent}`) : Number(factor ?? 1)) / (WAVELENGTH_UNITS_IN_ANGSTROM.get(wavelengthUnit) ?? NaN);
-    if (powers.size || !(scale > 0)) {
+    if (powers.size || !Number.isFinite(scale) || scale <= 0) {
         return undefined;
     }
     return {type: isPerArcsec2 ? IntensityUnitType.WavelengthDensityArcsec2 : IntensityUnitType.WavelengthDensityPixel, scale};
@@ -347,7 +353,8 @@ const FindConvertibleIntensityTypes = (config: IntensityConfig): IntensityUnitTy
                 options.push(IntensityUnitType.JyArcsec2);
             }
         } else if (config.freqGHz?.length && config.freqGHz.every(x => isFinite(x) && x > 0)) {
-            const hasPixelSize = Number.isFinite(config.cdelta1) && Number.isFinite(config.cdelta2);
+            const pixelArea = (config.cdelta1 ?? NaN) * (config.cdelta2 ?? NaN);
+            const hasPixelSize = Number.isFinite(pixelArea) && pixelArea > 0;
             if (hasPixelSize || type === IntensityUnitType.WavelengthDensityPixel) {
                 options.push(IntensityUnitType.JyPixel);
             }
@@ -497,6 +504,9 @@ export const GetIntensityConversion = (config: IntensityConfig | undefined, unit
             return values.map(value => value * scale);
         };
     } else if (unitFromType === IntensityUnitType.WavelengthDensityPixel || unitFromType === IntensityUnitType.WavelengthDensityArcsec2) {
+        if (!FindConvertibleIntensityTypes(config).includes(unitToType)) {
+            return undefined;
+        }
         // Convert to Jy in the same area first, then to the area of the new unit
         const jyType = unitFromType === IntensityUnitType.WavelengthDensityPixel ? IntensityUnitType.JyPixel : IntensityUnitType.JyArcsec2;
         const convertArea = jyType === unitToType ? (values: Float32Array | Float64Array) => values : FindIntensityConversion(jyType, unitToType, 1, config);
