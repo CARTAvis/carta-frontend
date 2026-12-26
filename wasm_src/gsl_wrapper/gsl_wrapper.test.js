@@ -18,6 +18,29 @@ describe("smoothing with a window wider than the data", () => {
         expect(Array.from(result)).toEqual(Array(N).fill(NaN));
     });
 
+    test("oversized windows above 32 bits cannot wrap to a small window in any smoothing filter", () => {
+        const samples = new Float32Array(N).fill(1);
+        const x = Float64Array.from({length: N}, (_, i) => i);
+        expect(Array.from(GSL.gaussianSmooth(samples, 2 ** 32 + 3, 4))).toEqual(Array(N).fill(NaN));
+        expect(Array.from(GSL.hanningSmooth(samples, 2 ** 32 + 3))).toEqual(Array(N).fill(NaN));
+        expect(Array.from(GSL.boxcarSmooth(samples, 2 ** 32 + 3))).toEqual(Array(N).fill(NaN));
+        expect(Array.from(GSL.savitzkyGolaySmooth(x, samples, 2 ** 32 + 5, 0))).toEqual(Array(N).fill(NaN));
+        expect(Array.from(GSL.boxcarSmooth(new Float64Array([10, 20]), 4))).toEqual([NaN, NaN]);
+        expect(Array.from(GSL.hanningSmooth(samples, 6))).toEqual(Array(N).fill(NaN));
+    });
+
+    test("even kernels blank all H = kernel / 2 zero-padded edge samples", () => {
+        const samples = new Float64Array(10).fill(1);
+        const hanning = Array.from(GSL.hanningSmooth(samples, 6));
+        expect(hanning.slice(0, 3)).toEqual([NaN, NaN, NaN]);
+        expect(hanning.slice(3, 7)).toEqual([1, 1, 1, 1]);
+        expect(hanning.slice(7)).toEqual([NaN, NaN, NaN]);
+
+        const gaussian = Array.from(GSL.gaussianSmooth(samples, 6, 2.5));
+        expect(gaussian.slice(0, 3)).toEqual([NaN, NaN, NaN]);
+        expect(gaussian.slice(7)).toEqual([NaN, NaN, NaN]);
+    });
+
     test.each(["filterGaussian", "filterHanning"])("%s writes only inside the output", name => {
         const input = GSL._malloc(N * 8);
         const buffer = GSL._malloc((N + 2 * GUARD) * 8);
