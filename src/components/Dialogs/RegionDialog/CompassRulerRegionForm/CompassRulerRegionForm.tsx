@@ -20,8 +20,14 @@ export class CompassRulerRegionForm extends React.Component<{region: RegionStore
     private handleLengthValueChange = ev => {
         if (ev.type === "keydown" && ev.key !== "Enter") {
             return;
+        }
+        const compass = this.props.region as CompassAnnotationStore;
+        const length = Number(ev.currentTarget.value);
+        if (isFinite(length) && length > 0) {
+            compass.setLength(length);
         } else {
-            (this.props.region as CompassAnnotationStore).setLength(Number(ev.target.value));
+            // reset the displayed value, because a compass needs a positive length
+            ev.currentTarget.value = compass.length;
         }
     };
 

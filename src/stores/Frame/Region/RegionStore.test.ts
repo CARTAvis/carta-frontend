@@ -339,6 +339,29 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
         compass.moveSelectedPoint(-100, 0);
         expect(compass.length).toBe(MIN_EDITED_REGION_DIMENSION);
     });
+
+    test.each([
+        [-50, 50],
+        [0, MIN_EDITED_REGION_DIMENSION],
+        [NaN, 10]
+    ])("keeps the length and the control point of a compass equal and positive when it is set to %s", (length, expected) => {
+        const compass = new CompassAnnotationStore(
+            BACKEND_SERVICE as any,
+            1,
+            MakeFrame(),
+            [
+                {x: 0, y: 0},
+                {x: 10, y: 10}
+            ],
+            CARTA.RegionType.ANNCOMPASS,
+            1
+        );
+
+        compass.setLength(length);
+
+        expect(compass.length).toBe(expected);
+        expect(compass.controlPoints[1]).toEqual({x: expected, y: expected});
+    });
 });
 
 describe("RulerAnnotationStore styles", () => {
