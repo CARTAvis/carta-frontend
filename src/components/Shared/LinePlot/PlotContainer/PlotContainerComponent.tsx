@@ -138,19 +138,25 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
     private filterLogTicks = (axis: Scale) => {
         const ticks = this.shouldRemoveAdditionalTicks(axis.ticks);
         if (ticks && ticks.length) {
+            // The log axes show counts. An axis starts at 0.5 to show a count of zero, so leave out the ticks below 1 when there are others.
+            const hasTicksFromOne = ticks.some(v => v.value >= 1);
             // Limit log axis ticks to integer multiples of power of 10 (i.e 1, 2, 3, 0.8, 0.5)
             let filteredTicks = ticks.filter(v => {
                 const power = Math.floor(Math.log10(v.value));
-                const mantissa = v.value * Math.pow(10, power);
-                return Math.abs(mantissa % 1.0) < 1e-6;
+                const mantissa = v.value * Math.pow(10, -power);
+                return (v.value >= 1 || !hasTicksFromOne) && Math.abs(mantissa - Math.round(mantissa)) < 1e-6;
             });
             if (filteredTicks.length > 8) {
                 // Limit log axis ticks to power of 10 values or multiples of 2 of powers of 10 (i.e. 1, 2, 10, 0.1, 0.2)
-                filteredTicks = ticks.filter(v => Math.abs(Math.log10(v.value) % 1.0) < 0.001 || Math.abs(Math.log10(v.value / 2.0) % 1.0) < 0.001);
+                filteredTicks = filteredTicks.filter(v => Math.abs(Math.log10(v.value) % 1.0) < 0.001 || Math.abs(Math.log10(v.value / 2.0) % 1.0) < 0.001);
                 if (filteredTicks.length > 8) {
                     // Limit log axis ticks to power of 10 values
-                    filteredTicks = ticks.filter(v => Math.abs(Math.log10(v.value) % 1.0) < 0.001);
+                    filteredTicks = filteredTicks.filter(v => Math.abs(Math.log10(v.value) % 1.0) < 0.001);
                 }
+            }
+            // A narrow zoom can fall entirely between round ticks. Keep the bounds in that case.
+            if (!filteredTicks.length) {
+                filteredTicks = ticks.length > 1 ? [ticks[0], ticks[ticks.length - 1]] : ticks;
             }
             axis.ticks = filteredTicks;
         }

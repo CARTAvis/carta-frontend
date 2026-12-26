@@ -282,7 +282,7 @@ export class ColorbarComponent extends React.Component<ColorbarComponentProps> {
         const hoverInfo =
             colorbarSettings.isInteractive && this.isHovering ? (
                 <div className={"colorbar-info"}>
-                    <ProfilerInfoComponent info={[`Colorscale: ${this.hoverInfoText} ${frame.requiredUnit}`]} />
+                    <ProfilerInfoComponent info={[`Colorscale: ${this.hoverInfoText} ${frame.requiredUnit ?? ""}`.trimEnd()]} />
                 </div>
             ) : null;
 

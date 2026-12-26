@@ -423,11 +423,12 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             delete rasterTile.data;
         }
 
+        let previewTexture: WebGLTexture | null = null;
         if (!isTileBasedRender && rasterTile.width != null && rasterTile.height != null && rasterTile.width * rasterTile.height === rasterTile.data?.length) {
-            const texture = createFP32Texture(this.gl, rasterTile.width, rasterTile.height, GL2.TEXTURE0);
-            if (texture && rasterTile.data) {
-                copyToFP32Texture(this.gl, texture, rasterTile.data, GL2.TEXTURE0, rasterTile.width, rasterTile.height, 0, 0);
-                this.gl.bindTexture(GL2.TEXTURE_2D, texture);
+            previewTexture = createFP32Texture(this.gl, rasterTile.width, rasterTile.height, GL2.TEXTURE0);
+            if (previewTexture && rasterTile.data) {
+                copyToFP32Texture(this.gl, previewTexture, rasterTile.data, GL2.TEXTURE0, rasterTile.width, rasterTile.height, 0, 0);
+                this.gl.bindTexture(GL2.TEXTURE_2D, previewTexture);
                 this.gl.texParameteri(GL2.TEXTURE_2D, GL2.TEXTURE_MIN_FILTER, GL2.NEAREST);
                 this.gl.texParameteri(GL2.TEXTURE_2D, GL2.TEXTURE_MAG_FILTER, GL2.NEAREST);
                 this.gl.uniform2f(shaderUniforms.TileTextureOffset, 0, 0);
@@ -506,6 +507,8 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         this.gl.uniform2f(shaderUniforms.TileOffset, bottomLeft.x, bottomLeft.y);
         this.gl.uniform2f(shaderUniforms.TileScaling, tileScaling.x, tileScaling.y);
         this.gl.drawArrays(GL2.TRIANGLE_STRIP, 0, 4);
+        // Every redraw of a PV preview makes a new texture. Free it now, rather than when the browser collects garbage.
+        this.gl.deleteTexture(previewTexture);
     }
 
     private getRef = ref => {

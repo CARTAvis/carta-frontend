@@ -226,7 +226,7 @@ export class TelemetryService {
             try {
                 const res = await this.axiosInstance.post("/api/submit", entries);
                 if (res.status === 200) {
-                    await this.clearTelemetry();
+                    await this.removeEntries(entries);
                     console.debug(`Submitted ${entries.length} telemetry entries`);
                 }
             } catch (err) {
@@ -235,6 +235,19 @@ export class TelemetryService {
             }
         }
     };
+
+    /** Removes the submitted entries. Keeps the entries that were added during the submission. */
+    private async removeEntries(entries: TelemetryMessage[]) {
+        const ids = new Set(entries.map(entry => entry.id));
+        const db = await this.getDb();
+        const tx = db.transaction(TelemetryService.StoreName, "readwrite");
+        for (const entry of await tx.store.getAll()) {
+            if (ids.has(entry.id)) {
+                tx.store.delete(entry.timestamp);
+            }
+        }
+        await tx.done;
+    }
 
     async clearTelemetry() {
         const db = await this.getDb();
@@ -306,24 +319,25 @@ export class TelemetryService {
 
             try {
                 const db = await this.getDb();
-                let numEntries = await db.count(TelemetryService.StoreName);
+                // Concurrent writers must see both the updated count and the timestamps taken by earlier writes.
+                const tx = db.transaction(TelemetryService.StoreName, "readwrite");
+                const store = tx.store;
+                let numEntries = await store.count();
                 if (numEntries >= TelemetryService.EntryLimit) {
-                    // Create a single transaction that deletes oldest telemetry entries to make space
-                    const tx = db.transaction(TelemetryService.StoreName, "readwrite");
-                    const cursor = await tx.store.openCursor();
-                    const store = tx.store;
-                    if (cursor && store) {
-                        while (numEntries >= TelemetryService.EntryLimit) {
-                            tx.store.delete(cursor.key);
-                            await cursor.continue();
-                            numEntries--;
-                        }
-                        tx.store.add(telemetryMessage);
-                        await tx.done;
+                    // Delete oldest telemetry entries to make space
+                    const cursor = await store.openCursor();
+                    while (cursor && numEntries >= TelemetryService.EntryLimit) {
+                        store.delete(cursor.key);
+                        await cursor.continue();
+                        numEntries--;
                     }
-                } else {
-                    await db.add(TelemetryService.StoreName, telemetryMessage);
                 }
+                // The timestamp is the key. Entries from the same millisecond get the next free one.
+                while ((await store.getKey(telemetryMessage.timestamp)) !== undefined) {
+                    telemetryMessage.timestamp++;
+                }
+                store.add(telemetryMessage);
+                await tx.done;
             } catch (err) {
                 console.warn(err);
             }
