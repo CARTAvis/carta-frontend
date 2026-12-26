@@ -7,7 +7,7 @@ import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItem
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
-import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
 describe("AppStore.handleCatalogFilterStream", () => {
@@ -1292,6 +1292,60 @@ describe("AppStore closing one image", () => {
 
         expect(appStore.hoveredFrame).toBeNull();
         rs.restoreAllMocks();
+    });
+});
+
+describe("AppStore cursor", () => {
+    const appStore = AppStore.Instance;
+    const previewOf = (x: number) =>
+        Object.assign(Object.create(FrameStore.prototype), {
+            frameInfo: {fileId: PREVIEW_PV_FILEID, fileFeatureFlags: 0, preview: true},
+            cursorInfo: observable({posImageSpace: {x, y: 4}}),
+            updateCursorRegion: rs.fn()
+        }) as FrameStore;
+
+    afterEach(() => {
+        runInAction(() => {
+            appStore.hoveredFrame = null;
+            appStore.previewFrames.delete(6);
+            appStore.previewFrames.delete(7);
+        });
+    });
+
+    test("moves the cursor region of the PV preview under the cursor, though every preview has the same file id and none is in the image list", () => {
+        const first = previewOf(1);
+        const second = previewOf(2);
+        runInAction(() => {
+            appStore.previewFrames.set(6, first);
+            appStore.previewFrames.set(7, second);
+            appStore.hoveredFrame = second;
+        });
+
+        expect(second.updateCursorRegion).toHaveBeenCalledWith({x: 2, y: 4});
+        expect(first.updateCursorRegion).not.toHaveBeenCalled();
+    });
+
+    test("keeps the last pixel of each preview when switching between them within one throttle interval", () => {
+        const first = previewOf(1);
+        const second = previewOf(2);
+        runInAction(() => {
+            appStore.previewFrames.set(6, first);
+            appStore.previewFrames.set(7, second);
+            appStore.hoveredFrame = first;
+        });
+        runInAction(() => (first.cursorInfo!.posImageSpace = {x: 3, y: 4}));
+        appStore.setHoveredFrame(second);
+
+        expect(first.updateCursorRegion).toHaveBeenLastCalledWith({x: 3, y: 4});
+        expect(second.updateCursorRegion).toHaveBeenLastCalledWith({x: 2, y: 4});
+    });
+
+    test("does not move the cursor region of an image that closed before the throttled call", () => {
+        const closed = previewOf(1);
+
+        (appStore as any).setCursor(closed, {x: 1, y: 4});
+
+        expect(closed.updateCursorRegion).not.toHaveBeenCalled();
     });
 });
 

@@ -341,6 +341,32 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
     });
 });
 
+describe("RegionStore cursor region", () => {
+    beforeEach(() => {
+        BACKEND_SERVICE.setCursor.mockClear();
+    });
+
+    const makeCursorRegion = (frame: Partial<any>) => new RegionStore(BACKEND_SERVICE as any, frame.fileId ?? 0, MakeFrame(frame), [{x: 1, y: 1}], CARTA.RegionType.POINT, CURSOR_REGION_ID);
+
+    test("sends the moved cursor of an image to the backend", () => {
+        const cursor = makeCursorRegion({fileId: 0, isPreview: false});
+
+        cursor.setCenter({x: 4, y: 5});
+
+        expect(cursor.center).toEqual({x: 4, y: 5});
+        expect(BACKEND_SERVICE.setCursor).toHaveBeenCalledWith(0, 4, 5);
+    });
+
+    test("moves the cursor of a PV preview without asking the backend, which has no image of that file id", () => {
+        const cursor = makeCursorRegion({fileId: -2, isPreview: true});
+
+        cursor.setCenter({x: 4, y: 5});
+
+        expect(cursor.center).toEqual({x: 4, y: 5});
+        expect(BACKEND_SERVICE.setCursor).not.toHaveBeenCalled();
+    });
+});
+
 describe("RulerAnnotationStore styles", () => {
     const makeRuler = () =>
         new RulerAnnotationStore(
