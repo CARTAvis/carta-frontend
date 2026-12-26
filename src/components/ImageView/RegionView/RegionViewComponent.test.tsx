@@ -264,3 +264,44 @@ describe("RegionComponents", () => {
         expect(new RegionComponents(makeProps(true)).render()).toBeNull();
     });
 });
+
+describe("RegionViewComponent stretched image resize", () => {
+    test.each([
+        [810, 600],
+        [800, 450],
+        [1200, 900]
+    ])("keeps the rendered stage origin stable at %i × %i and pans at the new pixel scale", (width, height) => {
+        const zoom = {x: 3, y: 2};
+        const movement = {x: 12, y: -4};
+        const frame = {isStretchedToView: true, aspectRatio: 800 / 600, centerMovement: movement, effectiveZoomLevel: zoom};
+        const component = new RegionViewComponent({frame, width: 800, height: 600});
+        const view = component as any;
+        let origin = {x: 0, y: 0};
+        view.stageRef.current = {
+            getPosition: () => origin,
+            position: (point: typeof origin) => {
+                origin = point;
+            },
+            scale: rs.fn(),
+            scaleX: () => zoom.x,
+            scaleY: () => zoom.y
+        };
+        try {
+            view.syncStage(movement, zoom);
+            const initial = origin;
+            const previous = component.props;
+            view.props = {...previous, width, height};
+            view.frame.aspectRatio = width / height;
+            component.componentDidUpdate(previous);
+            // The new canvas coordinates already include the resize. Moving the stage again shifts every region.
+            expect(origin.x).toBeCloseTo(initial.x);
+            expect(origin.y).toBeCloseTo(initial.y);
+
+            view.syncStage({x: movement.x + 1, y: movement.y + 1}, zoom);
+            expect(origin.x - initial.x).toBeCloseTo((zoom.x * width) / height);
+            expect(origin.y - initial.y).toBeCloseTo(-zoom.y);
+        } finally {
+            component.componentWillUnmount();
+        }
+    });
+});
