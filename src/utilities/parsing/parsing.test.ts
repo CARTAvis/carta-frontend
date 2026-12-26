@@ -16,7 +16,7 @@ describe("getComparisonOperatorAndValue", () => {
         expect(getComparisonOperatorAndValue(filter)).toEqual({operator, values});
     });
 
-    test.each(["", "5", ">", ">1,000", "> 1e", "<5Jy", "a..b", "1..", "1..2..3"])("refuses '%s'", filter => {
+    test.each(["", "5", ">", ">1,000", "> 1e", "<5Jy", "a..b", "1..", "1..2..3", "1>2", "5<", "> 1 2", ">=1e999", "1..2e999"])("refuses '%s'", filter => {
         expect(getComparisonOperatorAndValue(filter).values).toEqual([]);
     });
 });
