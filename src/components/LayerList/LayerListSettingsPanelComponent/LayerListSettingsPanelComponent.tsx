@@ -54,6 +54,9 @@ export class LayerListSettingsPanelComponent extends React.Component<WidgetProps
 
     private renderRestFreqInput = frameOption => {
         const restFreqStore = AppStore.Instance.frames[frameOption.frameIndex]?.restFreqStore;
+        if (!restFreqStore) {
+            return null;
+        }
         return (
             <div className="freq-input">
                 <ClearableNumericInputComponent
@@ -112,7 +115,8 @@ export class LayerListSettingsPanelComponent extends React.Component<WidgetProps
         let restFreqPanel: React.JSX.Element | null = null;
         if (appStore.frameNum > 10) {
             const fileText = frameOptions.find(option => option.frameIndex === selectedFrameIndex)?.label;
-            const inputFrame = frameOptions.find(option => option.frameIndex === (selectedFrameIndex === -1 ? appStore.activeFrameIndex : selectedFrameIndex));
+            const targetFrameIndex = selectedFrameIndex === -1 ? appStore.activeFrameIndex : selectedFrameIndex;
+            const inputFrame = targetFrameIndex >= 0 ? frameOptions.find(option => option.frameIndex === targetFrameIndex) : undefined;
             restFreqPanel = (
                 <div className="panel-container">
                     <FormGroup inline={true} label="Source" className="name-text">

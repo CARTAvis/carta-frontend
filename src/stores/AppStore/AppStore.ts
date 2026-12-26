@@ -1391,6 +1391,7 @@ export class AppStore {
                 }
             });
             this.imageViewConfigStore.removeAllImages();
+            this.widgetsStore.layerListWidgets.forEach(widgetStore => widgetStore.resetSelectedFrameIndex());
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets();
         }

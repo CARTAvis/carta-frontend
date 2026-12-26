@@ -1334,6 +1334,22 @@ describe("AppStore closing one image", () => {
         expect(appStore.hoveredFrame).toBeNull();
         rs.restoreAllMocks();
     });
+
+    test("resets layer list rest-frequency frame selection when removing all frames", () => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const resetSelectedFrameIndex = rs.fn();
+        appStore.widgetsStore.layerListWidgets.set("layer-list-test", {resetSelectedFrameIndex} as any);
+
+        try {
+            appStore.removeAllFrames();
+            expect(resetSelectedFrameIndex).toHaveBeenCalledOnce();
+        } finally {
+            appStore.widgetsStore.layerListWidgets.delete("layer-list-test");
+            rs.restoreAllMocks();
+        }
+    });
 });
 
 describe("AppStore.startingWorkspace", () => {
