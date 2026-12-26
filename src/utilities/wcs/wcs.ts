@@ -283,25 +283,14 @@ export function getDefaultWcsFormats(wcsType: string, system: SystemType | undef
     }
 }
 
-export function getFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D) {
-    if (astTransform) {
-        const pointWCS = transformPoint(astTransform, pixelCoords);
-        const normVals = AST.normalizeCoordinates(astTransform, pointWCS.x, pointWCS.y);
-        const wcsCoords = AST.getFormattedCoordinates(astTransform, normVals.x, normVals.y);
-        if (wcsCoords) {
-            return wcsCoords;
-        }
-    }
-    return null;
-}
-
 /**
- * Converts an image coordinate to a formatted world coordinate, like `getFormattedWCSPoint`.
+ * Converts an image coordinate to a formatted world coordinate.
  *
  * @returns null when there is no transform, when the pixel or its world coordinate is not finite, or when AST cannot
- * format the point. For example, a pixel at x = 1e308 can overflow, and AST would format it as "INF".
+ * convert or format the point. For example, a pixel outside the sky of an all-sky image has no world coordinate, and a
+ * pixel at x = 1e308 can overflow, which AST would format as "INF".
  */
-export function getValidFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D): WCSPoint2D | null {
+export function getFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D): WCSPoint2D | null {
     if (!astTransform || isAstBadPoint(pixelCoords)) {
         return null;
     }
@@ -314,6 +303,7 @@ export function getValidFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoord
     return isAstBadWCSPoint(wcsCoords) ? null : wcsCoords;
 }
 
+/** Converts an image coordinate to a world coordinate in radians. Returns null when the point has no world coordinate. */
 export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D) {
     if (astTransform) {
         if (OverlaySettings.Instance.isImgCoordinates) {
@@ -328,7 +318,7 @@ export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: 
             AST.setI(astTransform, "Current", 1);
         }
 
-        if (normVals) {
+        if (!isAstBadPoint(normVals)) {
             return normVals;
         }
     }
@@ -377,7 +367,9 @@ export function getTransformedChannel(srcTransform: AST.FrameSet, destTransform:
 
     // Get spectral value from forward transform
     const sourceSpectralValue = AST.transform3DPoint(copySrc, 0, 0, srcChannel, true);
-    if (!sourceSpectralValue || !isFinite(sourceSpectralValue.z)) {
+    if (!sourceSpectralValue || isAstBad(sourceSpectralValue.z)) {
+        AST.deleteObject(copySrc);
+        AST.deleteObject(copyDest);
         return NaN;
     }
 
@@ -389,7 +381,7 @@ export function getTransformedChannel(srcTransform: AST.FrameSet, destTransform:
     AST.deleteObject(copySrc);
     AST.deleteObject(copyDest);
 
-    if (!destPixelValue || !isFinite(destPixelValue.z)) {
+    if (!destPixelValue || isAstBad(destPixelValue.z)) {
         return NaN;
     }
 
@@ -420,14 +412,14 @@ export function getTransformedChannelList(srcTransform: AST.FrameSet, destTransf
     for (let i = 0; i < N; i++) {
         // Get spectral value from forward transform
         const sourceSpectralValue = AST.transform3DPoint(copySrc, 1, 1, firstChannel + i, true);
-        if (!sourceSpectralValue || !isFinite(sourceSpectralValue.z) || isAstBad(sourceSpectralValue.z)) {
+        if (!sourceSpectralValue || isAstBad(sourceSpectralValue.z)) {
             destChannels[i] = NaN;
             continue;
         }
 
         // Get pixel value from destination transform (reverse)
         const destPixelValue = AST.transform3DPoint(copyDest, dummySpectralValue.x, dummySpectralValue.y, sourceSpectralValue.z, false);
-        if (!destPixelValue || !isFinite(destPixelValue.z) || isAstBad(sourceSpectralValue.z)) {
+        if (!destPixelValue || isAstBad(destPixelValue.z)) {
             destChannels[i] = NaN;
             continue;
         }

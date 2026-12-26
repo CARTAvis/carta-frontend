@@ -1,4 +1,5 @@
-import {rs} from "@rstest/core";
+import {type Mock, rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import type {Point2D} from "models";
 
@@ -379,5 +380,71 @@ describe("RulerAnnotationStore styles", () => {
         expect(ruler.decimals).toBe(0);
         ruler.initializeStyles({...ruler.getAnnotationStyles(), decimals: 6});
         expect(ruler.decimals).toBe(6);
+    });
+});
+
+describe("annotations outside the sky", () => {
+    const bad = -Number.MAX_VALUE;
+    const isOnSky = (x: number, y: number) => Math.hypot(x, y) < 10;
+    const toSky = (_transform: unknown, x: number, y: number) => (isOnSky(x, y) ? {x, y} : {x: bad, y: bad});
+    const wcsInfo = 1 as unknown as AST.FrameSet;
+    const frame = MakeFrame({
+        isValidWcs: true,
+        dirX: 1,
+        dirY: 2,
+        requiredFrameViewForRegionRender: {xMin: -20, xMax: 20, yMin: -20, yMax: 20},
+        frameInfo: {fileInfoExtended: {headerEntries: []}}
+    });
+    let restore: (() => void)[] = [];
+
+    beforeEach(() => {
+        const mock = (name: "transformPoint" | "transformPointArrays" | "getGeodesicPointArray" | "getAxisPointArray", implementation: (...args: any[]) => any) => {
+            const original = (AST[name] as Mock).getMockImplementation();
+            (AST[name] as Mock).mockImplementation(implementation);
+            restore.push(() => (AST[name] as Mock).mockImplementation(original as any));
+        };
+        mock("transformPoint", toSky);
+        mock("transformPointArrays", (transform, xs: Float64Array, ys: Float64Array) => {
+            const points = Array.from(xs, (x, i) => toSky(transform, x, ys[i]));
+            return {x: points.map(p => p.x), y: points.map(p => p.y)};
+        });
+        mock("getGeodesicPointArray", (_transform, _count, start: Point2D, finish: Point2D) => [start.x, start.y, finish.x, finish.y]);
+        // The third point of an arrow is outside the sky
+        mock("getAxisPointArray", (_transform, _count, _axis, x: number, y: number) => [x, y, x + 1, y, bad, bad, x + 2, y]);
+    });
+
+    afterEach(() => {
+        restore.forEach(undo => undo());
+        restore = [];
+    });
+
+    const makeRuler = (start: Point2D, finish: Point2D) => new RulerAnnotationStore(BACKEND_SERVICE as any, 1, frame, [start, finish], CARTA.RegionType.ANNRULER, 1);
+
+    test("a ruler on the sky has its three lines", () => {
+        const curve = makeRuler({x: 1, y: 2}, {x: 3, y: 4}).getCurveApproximation(wcsInfo);
+        expect(curve).toEqual({xApproximatePoints: [3, 2, 1, 2], yApproximatePoints: [3, 4, 3, 2], hypotenuseApproximatePoints: [1, 2, 3, 4], corner: {x: 3, y: 2}});
+    });
+
+    test.each([
+        ["start", {x: 11, y: 0}, {x: 3, y: 4}],
+        ["end", {x: 1, y: 2}, {x: 0, y: 11}]
+    ])("a ruler has no lines when its %s is outside the sky", (_end, start, finish) => {
+        const curve = makeRuler(start, finish).getCurveApproximation(wcsInfo);
+        expect(curve).toEqual({xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints: [], corner: {x: NaN, y: NaN}});
+    });
+
+    test("a ruler keeps only its main line when the corner is outside the sky", () => {
+        const curve = makeRuler({x: 0, y: 9}, {x: 9, y: 0}).getCurveApproximation(wcsInfo);
+        expect(curve).toEqual({xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints: [0, 9, 9, 0], corner: {x: NaN, y: NaN}});
+    });
+
+    const makeCompass = (origin: Point2D) => new CompassAnnotationStore(BACKEND_SERVICE as any, 1, frame, [origin, {x: 5, y: 5}], CARTA.RegionType.ANNCOMPASS, 1);
+
+    test("a compass has no arrows when its origin is outside the sky", () => {
+        expect(makeCompass({x: 11, y: 0}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [], eastApproximatePoints: []});
+    });
+
+    test("an arrow of a compass ends where it leaves the sky", () => {
+        expect(makeCompass({x: 1, y: 2}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [1, 2, 2, 2], eastApproximatePoints: [1, 2, 2, 2]});
     });
 });

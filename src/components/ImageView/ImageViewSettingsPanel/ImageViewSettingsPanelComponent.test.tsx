@@ -1,10 +1,11 @@
 import * as React from "react";
 import {Intent} from "@blueprintjs/core";
 import {rs} from "@rstest/core";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {act, fireEvent, render, screen} from "@testing-library/react";
 import axios from "axios";
 import {observable, runInAction} from "mobx";
 
+import {CoordinateMode, SystemType} from "enums";
 import {BeamOverlayMode} from "enums/overlay";
 import {AppStore} from "stores";
 import {OverlayBeamStore} from "stores/Frame";
@@ -98,5 +99,58 @@ describe("ImageViewSettingsPanelComponent tab", () => {
 
         expect(imageViewConfigStore.setSettingsTab.mock.calls).toEqual(tabs.map(tab => [tab]));
         expect(imageViewConfigStore.setPanAndZoomCoordinate.mock.calls).toEqual(coordinates.map(coordinate => [coordinate]));
+    });
+});
+
+describe("ImageViewSettingsPanelComponent center outside the sky", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("avoids rendering 'WCS: undefined' in Image mode and disables World center inputs when centerWCS is null", () => {
+        rs.spyOn(axios, "get").mockResolvedValue({data: []});
+        const realApp = AppStore.Instance;
+        const coord = observable.box(CoordinateMode.Image);
+        const imageViewConfigStore = {
+            ...realApp.imageViewConfigStore,
+            settingsTab: "Pan and Zoom",
+            get panAndZoomCoordinate() {
+                return coord.get();
+            },
+            setSettingsTab: rs.fn(),
+            setPanAndZoomCoordinate: rs.fn()
+        };
+        const activeFrame = {
+            isPVImage: false,
+            center: {x: 11, y: 0},
+            centerWCS: null,
+            fovSize: {x: 10, y: 10},
+            fovSizeWCS: null,
+            isRestFreqEditable: false
+        };
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame,
+            overlaySettings: {...realApp.overlaySettings, global: {...realApp.overlaySettings.global, system: SystemType.ICRS, isValidWcs: true}},
+            preferenceStore: realApp.preferenceStore,
+            imageViewConfigStore,
+            channelMapStore: {isChannelMapEnabled: false},
+            getFrame: rs.fn(),
+            frameNames: [],
+            frameNum: 1,
+            widgetsStore: {},
+            isDarkTheme: false,
+            isLoadingWorkspace: true
+        } as unknown as AppStore);
+
+        render(React.createElement(ImageViewSettingsPanelComponent, {} as any));
+        expect(screen.queryByText(/undefined/)).toBeNull();
+
+        act(() => {
+            runInAction(() => coord.set(CoordinateMode.World));
+        });
+        const xInputs = screen.getAllByPlaceholderText("X WCS coordinate");
+        const yInputs = screen.getAllByPlaceholderText("Y WCS coordinate");
+        expect(xInputs[0]).toBeDisabled();
+        expect(yInputs[0]).toBeDisabled();
     });
 });

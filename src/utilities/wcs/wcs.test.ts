@@ -9,13 +9,19 @@ rs.mock("ast_wrapper", () => ({
     fonts: [],
     transformSpectralPoint: rs.fn(),
     transformSpectralPointArray: rs.fn(),
+    getFormattedCoordinates: rs.fn(),
     getWCSValueFromFormattedString: rs.fn(),
-    transformPoint: rs.fn()
+    normalizeCoordinates: rs.fn(),
+    transformPoint: rs.fn(),
+    transform3DPoint: rs.fn(),
+    copy: rs.fn(value => value),
+    set: rs.fn(),
+    deleteObject: rs.fn()
 }));
 
 rs.mock("models", () => ({
     __esModule: true,
-    SPECTRAL_DEFAULT_UNIT: new Map(),
+    SPECTRAL_DEFAULT_UNIT: new Map([["FREQ", "GHz"]]),
     SPECTRAL_TYPE_STRING: new Map([["FREQ", "Frequency"]]),
     WCSType: rs.requireActual("models/Wcs/WCSType").WCSType
 }));
@@ -46,8 +52,12 @@ import {
     convertSettingWCSToFreqMHzArray,
     convertToNativeWCS,
     getDefaultWcsFormats,
+    getFormattedWCSPoint,
     getPixelValueFromWCS,
     getSwappedDirAxisInfo,
+    getTransformedChannel,
+    getTransformedChannelList,
+    getUnformattedWCSPoint,
     isAstBadPoint,
     isAstBadWCSPoint
 } from "./wcs";
@@ -266,5 +276,52 @@ describe("isAstBadWCSPoint", () => {
         {description: "no point", point: null, isBad: true}
     ])("returns $isBad for $description", ({point, isBad}) => {
         expect(isAstBadWCSPoint(point)).toBe(isBad);
+    });
+});
+
+describe("a pixel outside the sky", () => {
+    const astTransform = 1 as unknown as AST.FrameSet;
+    const bad = -Number.MAX_VALUE;
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => (x < 0 ? {x: bad, y: bad} : {x, y}));
+        (AST.normalizeCoordinates as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        (AST.getFormattedCoordinates as Mock).mockImplementation((_transform, x: number, y: number) => (x === bad ? {x: "<bad>", y: "<bad>"} : {x: `${x}`, y: `${y}`}));
+    });
+
+    test("has no formatted world coordinate", () => {
+        expect(getFormattedWCSPoint(astTransform, {x: -1, y: 2})).toBeNull();
+        expect(getFormattedWCSPoint(astTransform, {x: 1, y: 2})).toEqual({x: "1", y: "2"});
+    });
+
+    test("has no world coordinate in radians", () => {
+        expect(getUnformattedWCSPoint(astTransform, {x: -1, y: 2})).toBeNull();
+        expect(getUnformattedWCSPoint(astTransform, {x: 1, y: 2})).toEqual({x: 1, y: 2});
+    });
+});
+
+describe("a channel that AST cannot match", () => {
+    const [source, target] = [1, 2] as unknown as AST.FrameSet[];
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        // Channel 1 has no spectral value, and the value of channel 2 has no channel in the other image
+        (AST.transform3DPoint as Mock).mockImplementation((_transform, x: number, y: number, z: number, isForward: boolean) => ({x, y, z: (isForward ? z === 1 : z === 2) ? -Number.MAX_VALUE : z}));
+    });
+
+    test("is NaN", () => {
+        expect(getTransformedChannel(source, target, SpectralType.FREQ, 3)).toBe(3);
+        expect(getTransformedChannel(source, target, SpectralType.FREQ, 1)).toBeNaN();
+        expect(getTransformedChannel(source, target, SpectralType.FREQ, 2)).toBeNaN();
+    });
+
+    test("is NaN in a list of channels", () => {
+        expect(getTransformedChannelList(source, target, SpectralType.FREQ, 1, 3)).toEqual([NaN, NaN, 3]);
+    });
+
+    test("frees the copies of the transforms", () => {
+        getTransformedChannel(source, target, SpectralType.FREQ, 1);
+        expect(AST.deleteObject).toHaveBeenCalledTimes(2);
     });
 });

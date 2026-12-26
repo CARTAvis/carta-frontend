@@ -120,7 +120,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
         const isPVImage = frame?.isPVImage;
 
         const getInfoString = (value: number, valueWcs: string | undefined) => {
-            return this.panAndZoomCoord === CoordinateMode.Image ? `WCS: ${global.system !== SystemType.Image ? valueWcs : "-"}` : `Image: ${toFixed(value, 3)} px`;
+            return this.panAndZoomCoord === CoordinateMode.Image ? `WCS: ${global.system !== SystemType.Image ? (valueWcs ?? "") : "-"}` : `Image: ${toFixed(value, 3)} px`;
         };
         const fovLabelInfo = this.panAndZoomCoord === CoordinateMode.Image ? "(px)" : "";
         const panAndZoomPanel = (
@@ -136,7 +136,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                         onChange={val => frame?.setCenter(val, frame?.center?.y ?? 0) ?? false}
                         valueWcs={frame?.centerWCS?.x ?? null}
                         onChangeWcs={val => frame?.setCenterWcs(val, frame?.centerWCS?.y ?? null) ?? false}
-                        wcsDisabled={isPVImage}
+                        wcsDisabled={isPVImage || !frame?.centerWCS}
                     />
                     <span className="info-string">{getInfoString(frame?.center?.x ?? 0, frame?.centerWCS?.x ?? undefined)}</span>
                 </FormGroup>
@@ -148,7 +148,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                         onChange={val => frame?.setCenter(frame?.center?.x ?? 0, val) ?? false}
                         valueWcs={frame?.centerWCS?.y ?? null}
                         onChangeWcs={val => frame?.setCenterWcs(frame?.centerWCS?.x ?? null, val) ?? false}
-                        wcsDisabled={isPVImage}
+                        wcsDisabled={isPVImage || !frame?.centerWCS}
                     />
                     <span className="info-string">{getInfoString(frame?.center?.y ?? 0, frame?.centerWCS?.y ?? undefined)}</span>
                 </FormGroup>
