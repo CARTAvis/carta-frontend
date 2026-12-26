@@ -5,10 +5,14 @@ import {
     GetComputedEntriesForDisplay,
     GetFluxDensityFromSum,
     GetInitialSpectralUnit,
+    GetIntensityConversion,
+    GetIntensityOptions,
     GetSpectralTypeCode,
     HasNonlinearSpectralAlgorithm,
     HasNonlinearSpectralAxis,
+    type IntensityConfig,
     IsFrequencyDensityUnit,
+    IsWavelengthDensityUnit,
     NONLINEAR_SPECTRAL_AXIS_MESSAGE,
     ShouldUseSumForFluxDensity
 } from "./SpectralDefinition";
@@ -180,5 +184,119 @@ describe("spectral intensity units", () => {
     test("does not classify unrelated units as frequency density", () => {
         expect(FindIntensityUnitType("erg")).toBe(IntensityUnitType.Unsupported);
         expect(IsFrequencyDensityUnit("erg")).toBe(false);
+    });
+});
+
+describe("flux density per unit wavelength", () => {
+    const mangaUnit = "1E-17 erg/s/cm^2/Angstrom/spaxel";
+    // Vacuum wavelengths of 5000 and 10000 Angstrom
+    const freqGHz = [599584.916, 299792.458];
+    // 1E-17 erg/s/cm^2/Angstrom in Jy, from F_nu = 3.33564095E4 * lambda^2 * F_lambda
+    const jy = [8.33910238e-6, 3.33564095e-5];
+    const getConfig = (nativeIntensityUnit: string) => ({nativeIntensityUnit, cdelta1: 0.5 * ARCSEC_TO_RAD, cdelta2: 0.5 * ARCSEC_TO_RAD, freqGHz});
+    const convert = (config: IntensityConfig, unitTo: string, values = [1, 1]) => Array.from(GetIntensityConversion(config, unitTo)?.(new Float32Array(values)) ?? []);
+    const expectClose = (values: number[], expected: number[]) => {
+        expect(values).toHaveLength(expected.length);
+        values.forEach((value, i) => expect(value / expected[i]).toBeCloseTo(1, 6));
+    };
+
+    test.each([
+        mangaUnit,
+        "1e-17 erg/s/cm2/A/pixel",
+        "10**(-17)*erg/s/cm**2/Angstrom",
+        // As the backend writes the unit above
+        "10(-17).erg/s/cm2/Angstrom",
+        "10-17 erg/s/cm2/Angstrom",
+        "10^-17 erg s^-1 cm^-2 Angstrom^-1",
+        "1E-17 erg/(s cm^2 Angstrom)",
+        "1E-17 erg/s/(cm2.Angstrom)/pix",
+        "1E-17 erg s-1 cm-2 A-1 spaxel-1",
+        "1E-16 erg/s/cm^2/nm",
+        "1E-13 erg/s/cm^2/um/spaxel"
+    ])("converts %s to Jy/pixel with the wavelength of each channel", unit => {
+        expect(FindIntensityUnitType(unit)).toBe(IntensityUnitType.WavelengthDensityPixel);
+        expectClose(convert(getConfig(unit), "Jy/pixel"), jy);
+    });
+
+    test.each([
+        "erg/s/cm^2/Hz",
+        "erg/s/cm^2",
+        "erg/s/cm^2/Angstrom/beam",
+        "erg/s cm^2/Angstrom",
+        "erg/(s cm^2 Angstrom",
+        "1E-17",
+        "Angstrom",
+        "",
+        "km/s",
+        "0 erg/s/cm^2/Angstrom",
+        "1E999 erg/s/cm^2/Angstrom",
+        "erg/s/cm2/Angstrom/",
+        "erg//s/cm2/Angstrom",
+        "erg/(s cm2 Angstrom*)",
+        "erg/s/cm2/Angstrom()"
+    ])("does not take %s as flux density per unit wavelength", unit => {
+        expect(IsWavelengthDensityUnit(unit)).toBe(false);
+        expect(FindIntensityUnitType(unit)).toBe(IntensityUnitType.Unsupported);
+        expect(GetIntensityOptions(getConfig(unit))).toEqual([]);
+    });
+
+    test("offers the unit of the header first, then Jy", () => {
+        const options = GetIntensityOptions(getConfig(mangaUnit));
+        expect(options).toEqual([mangaUnit, "MJy/pixel", "Jy/pixel", "mJy/pixel", "uJy/pixel", "MJy/sr", "Jy/arcsec^2", "mJy/arcsec^2", "uJy/arcsec^2"]);
+        options.slice(1).forEach(option => expect(convert(getConfig(mangaUnit), option).every(isFinite)).toBe(true));
+    });
+
+    test.each([
+        ["the image has no frequencies", undefined],
+        ["there is no channel", []],
+        ["a channel has no frequency", [freqGHz[0], NaN]]
+    ])("offers only the unit of the header when %s", (_, freqGHz) => {
+        expect(GetIntensityOptions({...getConfig(mangaUnit), freqGHz})).toEqual([mangaUnit]);
+    });
+
+    test("offers no other area when the pixel size is unknown", () => {
+        const config = {nativeIntensityUnit: mangaUnit, freqGHz};
+        expect(GetIntensityOptions(config)).toEqual([mangaUnit, "MJy/pixel", "Jy/pixel", "mJy/pixel", "uJy/pixel"]);
+    });
+
+    test("does not convert between areas for a zero pixel width", () => {
+        const config = {...getConfig(mangaUnit), cdelta1: 0};
+        expect(GetIntensityOptions(config)).toEqual([mangaUnit, "MJy/pixel", "Jy/pixel", "mJy/pixel", "uJy/pixel"]);
+        expect(GetIntensityConversion(config, "Jy/arcsec^2")).toBeUndefined();
+    });
+
+    test("converts to other areas", () => {
+        // A pixel is 0.25 arcsec^2
+        const perArcsec2 = jy.map(value => value * 4);
+        expectClose(
+            convert(getConfig(mangaUnit), "uJy/arcsec^2"),
+            perArcsec2.map(value => value * 1e6)
+        );
+        expectClose(
+            convert(getConfig(mangaUnit), "MJy/sr"),
+            perArcsec2.map(value => value / 2.350443e-11 / 1e6)
+        );
+        const surfaceBrightness = getConfig("1E-17 erg/s/cm^2/Angstrom/arcsec^2");
+        expectClose(convert(surfaceBrightness, "Jy/arcsec^2"), jy);
+        expectClose(
+            convert(surfaceBrightness, "Jy/pixel"),
+            jy.map(value => value / 4)
+        );
+    });
+
+    test("scales between two units of flux density per unit wavelength", () => {
+        expectClose(convert(getConfig(mangaUnit), "1E-20 erg/s/cm^2/Angstrom"), [1000, 1000]);
+        expect(GetIntensityConversion(getConfig("Jy/pixel"), mangaUnit)).toBeUndefined();
+    });
+
+    test("integrates a region from its sum", () => {
+        const config = getConfig(mangaUnit);
+        expect(ShouldUseSumForFluxDensity(config, "Jy/pixel")).toBe(true);
+        for (const unit of ["Jy/pixel", "Jy/arcsec^2"]) {
+            expectClose(
+                Array.from(GetFluxDensityFromSum(new Float64Array([10, 10]), config, {x: 0.5, y: 0.5}, unit) ?? []),
+                jy.map(value => value * 10)
+            );
+        }
     });
 });

@@ -511,6 +511,32 @@ describe("FrameStore", () => {
             expect(frame.isSpectralSystemConvertible).toBe(false);
         });
 
+        describe("intensity units", () => {
+            const wavelengths = [5000, 10000];
+            const frequencies = [599584.916, 299792.458];
+            let mockChannelInfo: {mockRestore: () => void};
+
+            beforeEach(() => {
+                mockChannelInfo = rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: wavelengths, indexes: [0, 1]} as any);
+                (AST.transformSpectralPointArray as Mock).mockClear();
+            });
+
+            afterEach(() => mockChannelInfo.mockRestore());
+
+            test.each(["WAVE-LOG", "WAVE", "AWAV", "FREQ"])("offers Jy for flux density per unit wavelength on a %s axis", ctype => {
+                const frame = new FrameStore(MakeSpectralAxisFrameInfo({name: "CTYPE3", value: ctype}));
+                (AST.transformSpectralPointArray as Mock).mockReturnValueOnce(new Float64Array(frequencies));
+                expect(frame.intensityConfig.freqGHz).toEqual(frequencies);
+                expect(AST.transformSpectralPointArray).toHaveBeenLastCalledWith(expect.anything(), SpectralType.FREQ, SpectralUnit.GHZ, null, wavelengths);
+                expect(SpectralDefinition.GetIntensityOptions(frame.intensityConfig)).toEqual(expect.arrayContaining(["1E-17 erg/s/cm^2/Angstrom/spaxel", "Jy/pixel"]));
+            });
+
+            test("offers only the unit of the header when the type of the spectral axis is unknown", () => {
+                const frame = new FrameStore(MakeSpectralAxisFrameInfo({name: "CTYPE3", value: "LAMBDA"}));
+                expect(SpectralDefinition.GetIntensityOptions(frame.intensityConfig)).toEqual(["1E-17 erg/s/cm^2/Angstrom/spaxel"]);
+            });
+        });
+
         test("shows an unknown spectral type as it is, with channel as the only alternative", () => {
             const frame = new FrameStore(MakeSpectralAxisFrameInfo({name: "CTYPE3", value: "LAMBDA"}));
             expect(frame.spectralAxis).toEqual(expect.objectContaining({valid: false, ctype: "LAMBDA"}));
