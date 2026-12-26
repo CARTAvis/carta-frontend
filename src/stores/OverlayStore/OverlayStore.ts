@@ -60,8 +60,8 @@ function standardEquinoxOf(system: SystemType): string {
 }
 
 /**
- * Returns whether an open image has world coordinates. The overlay keeps the system of the last image
- * with world coordinates, also after that image is closed, or when only a PV image is open.
+ * Returns whether an open image has world coordinates. A PV image or an image with swapped axes does
+ * not count, although the overlay can have a system while only such an image is open.
  */
 function hasImageWithWcs(): boolean {
     return AppStore.Instance.frames.some(frame => frame?.isValidWcs);
@@ -292,7 +292,9 @@ export class OverlayGlobalSettings {
             const hasUnitX = AST.getString(labelFrameSet, "Unit(1)") !== "";
             const hasUnitY = AST.getString(labelFrameSet, "Unit(2)") !== "";
 
-            const isSysPixel = (this.explicitSystem === undefined && !(frame?.isPVImage || frame?.isSwappedZ)) || this.explicitSystem === SystemType.Image;
+            // The system belongs to all images. An image without world coordinates shows pixels in any system.
+            const hasPixelAxes = !frame?.isPVImage && !frame?.isSwappedZ && (this.explicitSystem === undefined || !frame?.isValidWcs);
+            const isSysPixel = hasPixelAxes || this.explicitSystem === SystemType.Image;
             const getSystemName = (symbolXY: string, isSysPixel: boolean, hasUnit: boolean, explicitSystem: SystemType) => {
                 if (isSysPixel) {
                     return hasUnit ? "" : " (pixel)";
@@ -1596,7 +1598,6 @@ export class OverlaySettings {
         if (isSameSystem && equinox === this.global.defaultEquinox && epoch === this.global.defaultEpoch) {
             return true;
         }
-        // An image without world coordinates that was opened last clears the validity, although other images have world coordinates.
         this.global.setValidWcs(true);
         this.numbers.setValidWcs(true);
         this.global.setDefaultSystem(global.defaultSystem);
@@ -1656,7 +1657,35 @@ export class OverlaySettings {
         }
     }
 
+    /** The image that the default system comes from, which is the last loaded image that has one. */
+    defaultsFrame: FrameStore | undefined;
+
+    /**
+     * Takes the default system from another image when the image that it came from is closed: the last
+     * remaining image with world coordinates. Without such an image, there is no default system.
+     */
+    @action updateDefaultsAfterClose(closedFrame: FrameStore) {
+        if (closedFrame !== this.defaultsFrame && AppStore.Instance.frames.length) {
+            return;
+        }
+        const nextFrame = AppStore.Instance.frames.filter(frame => frame?.isValidWcs).pop();
+        if (nextFrame) {
+            this.setDefaultsFromFrame(nextFrame);
+        } else {
+            this.clearDefaults();
+        }
+    }
+
+    /** Leaves the overlay without a default system, as before the first image with world coordinates is opened. */
+    @action clearDefaults() {
+        this.defaultsFrame = undefined;
+        this.global.setValidWcs(false);
+        this.numbers.setValidWcs(false);
+        this.setFormatsFromSystem();
+    }
+
     @action setDefaultsFromFrame(frame: FrameStore) {
+        this.defaultsFrame = frame;
         this.global.setValidWcs(frame.isValidWcs);
         this.numbers.setValidWcs(frame.isValidWcs);
 

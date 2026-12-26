@@ -637,6 +637,79 @@ describe("the settings of the WCS overlay that follow the preferences when an im
     });
 });
 
+describe("the default system of the WCS overlay", () => {
+    const makeFrame = (system?: SystemType, extra = {}): any => ({
+        isValidWcs: system !== undefined,
+        defaultWcsSystem: system,
+        defaultWcsEquinox: "2000.0",
+        defaultWcsEpoch: "2000.0",
+        updateWcsSystem: rs.fn(),
+        ...extra
+    });
+
+    beforeEach(() => {
+        mockAppStore = {frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(mockAppStore as any);
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("stays when another image closes", () => {
+        const [fk5, galactic, pixel] = [makeFrame(SystemType.FK5), makeFrame(SystemType.Galactic), makeFrame()];
+        const overlay = createOverlay();
+        overlay.setDefaultsFromFrame(galactic);
+
+        // The list can have any order, because the user can move the images.
+        mockAppStore.frames = [galactic, fk5];
+        overlay.updateDefaultsAfterClose(pixel);
+
+        expect(overlay.global.explicitSystem).toBe(SystemType.Galactic);
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.Degrees);
+    });
+
+    test("comes from the last remaining image with world coordinates when its image closes", () => {
+        const [fk5, galactic, pixel] = [makeFrame(SystemType.FK5), makeFrame(SystemType.Galactic), makeFrame()];
+        const overlay = createOverlay();
+        overlay.setDefaultsFromFrame(galactic);
+
+        mockAppStore.frames = [fk5, pixel];
+        overlay.updateDefaultsAfterClose(galactic);
+
+        expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.HMS);
+        expect(fk5.updateWcsSystem).toHaveBeenLastCalledWith("hms.*", "dms.*", SystemType.FK5);
+    });
+
+    test("is cleared when no image with world coordinates remains", () => {
+        const fk5 = makeFrame(SystemType.FK5);
+        const overlay = createOverlay();
+        overlay.setDefaultsFromFrame(fk5);
+
+        mockAppStore.frames = [makeFrame()];
+        overlay.updateDefaultsAfterClose(fk5);
+
+        expect(overlay.global.explicitSystem).toBeUndefined();
+        expect(overlay.numbers.formatStringX).toBeUndefined();
+    });
+
+    test.each([
+        ["an image without world coordinates", {}, " (pixel)"],
+        ["a PV image", {isPVImage: true}, ""]
+    ])("gives %s its own labels while another image has a system", (_name, extra, suffix) => {
+        (AST.getString as Mock).mockImplementation((_frame: unknown, key: string) => (key.startsWith("Label") ? "X coordinate" : ""));
+        const overlay = createOverlay();
+        (mockAppStore as any).overlaySettings = overlay;
+        overlay.setDefaultsFromFrame(makeFrame(SystemType.FK5));
+
+        const style = overlay.global.styleString(makeFrame(undefined, {wcsInfo: 1, ...extra}));
+
+        expect(style).toContain(`Label(1)="X coordinate${suffix}"`);
+        (AST.getString as Mock).mockImplementation(() => "mock");
+    });
+});
+
 describe("OverlaySettings toggleLabels", () => {
     let overlay: OverlaySettings;
 

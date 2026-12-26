@@ -188,6 +188,22 @@ describe("FrameStore", () => {
         expect(overlay.grid.isVisible).toBe(isGridVisible);
     });
 
+    test("leaves the coordinate system and the number formats of the other images when it has no world coordinates", () => {
+        const overlay = AppStore.Instance.overlaySettings;
+        (AST.getString as Mock).mockImplementation((_frame: unknown, key: string) => (key === "System" ? SystemType.FK5 : "2000.0"));
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        expect(frame.isValidWcs).toBe(true);
+        (AST.getString as Mock).mockImplementation(() => "mock");
+        (AST.getFrameFromFitsChan as Mock).mockReturnValueOnce(0);
+
+        const frameWithoutWcs = new FrameStore(EMPTYFRAME_INFO);
+
+        expect(frameWithoutWcs.isValidWcs).toBe(false);
+        expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
+        expect(overlay.numbers.formatStringX).toBe("hms.*");
+        overlay.clearDefaults();
+    });
+
     describe("offset coordinates", () => {
         test("rebuilds the offset frameset with the selected sky reference mode", () => {
             const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
