@@ -186,8 +186,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             this.gl.uniform1f(shaderUniforms.RotationOffset, 0);
         }
 
-        const intensityMin = isFinite(frame.vectorOverlayConfig.intensityMin ?? NaN) ? frame.vectorOverlayConfig.intensityMin : frame.vectorOverlayStore.intensityMin;
-        const intensityMax = isFinite(frame.vectorOverlayConfig.intensityMax ?? NaN) ? frame.vectorOverlayConfig.intensityMax : frame.vectorOverlayStore.intensityMax;
+        const {min: intensityMin, max: intensityMax} = frame.vectorOverlayStore.intensityRange;
 
         if (frame.vectorOverlayConfig.angularSource === VectorOverlaySource.None) {
             this.gl.uniform1f(shaderUniforms.IntensityMin, intensityMin ?? 0);
@@ -251,8 +250,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             for (const frame of overlayFrames) {
                 const config = frame.vectorOverlayConfig;
                 const {angularSource, intensitySource, thickness, rotationOffset, color, colormapBias, colormapContrast, isColormapEnabled, isColormapInverted, colormap, lengthMin, lengthMax, isVisible} = config;
-                config.intensityMin = isFinite(config.intensityMin ?? NaN) ? config.intensityMin : frame.vectorOverlayStore.intensityMin;
-                config.intensityMax = isFinite(config.intensityMax ?? NaN) ? config.intensityMax : frame.vectorOverlayStore.intensityMax;
+                const intensityRange = frame.vectorOverlayStore.intensityRange;
 
                 frame.vectorOverlayStore.tiles?.forEach(t => {
                     const numVertices = t.numVertices;
