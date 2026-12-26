@@ -155,7 +155,8 @@ export class CursorInfoComponent extends React.Component<WidgetProps> {
 
             if (showFileIds.includes(frame.frameInfo.fileId)) {
                 values[index] = this.genValueContent(frame);
-                systems[index] = appStore.overlaySettings.global.explicitSystem ?? "-";
+                const isWithoutWcs = frame.isNormalImage && !frame.isValidWcs;
+                systems[index] = (isWithoutWcs ? undefined : appStore.overlaySettings.global.explicitSystem) ?? "-";
                 worldCoords[index] = this.genWorldCoordContent(frame);
                 imageCoords[index] = this.genImageCoordContent(frame);
             }

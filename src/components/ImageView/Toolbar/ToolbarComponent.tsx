@@ -212,7 +212,7 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                     <Collapse isOpen={frame.isOffsetCoord}>
                         <OffsetCoordinateControlsComponent
                             className="offset-collapse-content"
-                            isWcsCoordinates={overlay.isWcsCoordinates && overlay.global.isValidWcs}
+                            isWcsCoordinates={overlay.isWcsCoordinates && frame.isValidWcs}
                             isOffsetCoord={frame.isOffsetCoord}
                             skyRefIs={frame.skyRefIs}
                             onSkyRefIsChanged={frame.setSkyRefIs}

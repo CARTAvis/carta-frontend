@@ -60,8 +60,8 @@ function standardEquinoxOf(system: SystemType): string {
 }
 
 /**
- * Returns whether an open image has world coordinates. The overlay keeps the system of the last image
- * with world coordinates, also after that image is closed, or when only a PV image is open.
+ * Returns whether an open image has world coordinates. A PV image or an image with swapped axes does
+ * not count, although the overlay can have a system while only such an image is open.
  */
 function hasImageWithWcs(): boolean {
     return AppStore.Instance.frames.some(frame => frame?.isValidWcs);
@@ -292,7 +292,9 @@ export class OverlayGlobalSettings {
             const hasUnitX = AST.getString(labelFrameSet, "Unit(1)") !== "";
             const hasUnitY = AST.getString(labelFrameSet, "Unit(2)") !== "";
 
-            const isSysPixel = (this.explicitSystem === undefined && !(frame?.isPVImage || frame?.isSwappedZ)) || this.explicitSystem === SystemType.Image;
+            // The system belongs to all images. An image without world coordinates shows pixels in any system.
+            const hasPixelAxes = !frame?.isPVImage && !frame?.isSwappedZ && (this.explicitSystem === undefined || !frame?.isValidWcs);
+            const isSysPixel = hasPixelAxes || this.explicitSystem === SystemType.Image;
             const getSystemName = (symbolXY: string, isSysPixel: boolean, hasUnit: boolean, explicitSystem: SystemType) => {
                 if (isSysPixel) {
                     return hasUnit ? "" : " (pixel)";
@@ -1340,16 +1342,18 @@ export class OverlaySettings {
     defaultGap = 5;
 
     /**
-     * The preferences of the settings that a workspace restored, as they were at the restore, by
-     * preference key. These settings keep their values when an image opens. A restore that starts,
-     * fails or is cancelled clears the record. A setting leaves the record when an image opens after
-     * the user changed its preference. So a setting that the user changes by hand after the restore
-     * also keeps its value when an image opens.
+     * The preferences that the settings took last, by preference key. When an image opens, a setting
+     * takes its preference only if the preference changed since then. So a value that the user, a
+     * script or a workspace set stays when an image opens, until the user changes the preference.
      */
-    private restoredPreferences = new Map<PreferenceKeys, unknown>();
+    private appliedPreferences = new Map<PreferenceKeys, unknown>();
+    /** Whether a workspace set the settings that have a preference. */
+    private hasRestoredSettings = false;
 
     private constructor() {
         makeObservable(this);
+        // The settings start with the preferences.
+        this.recordPreferences();
 
         // if the system is manually selected, set new default formats & update active frame's wcs settings
         autorun(() => {
@@ -1425,28 +1429,34 @@ export class OverlaySettings {
         ];
     }
 
+    /** Records the preferences that the settings have now. */
+    private recordPreferences() {
+        this.appliedPreferences = new Map(this.settingsWithPreference.map(setting => [setting.key, setting.preference()]));
+    }
+
     /**
-     * Sets the settings that have a preference to the preferences, when an image opens. A setting
-     * that a workspace restored keeps its value, until the user changes its preference.
+     * Sets the settings whose preference changed to the preference, when an image opens. The settings
+     * belong to all images, so opening an image does not change the others.
      */
     @action followPreferencesForNewImage() {
         for (const setting of this.settingsWithPreference) {
             const preference = setting.preference();
-            if (this.restoredPreferences.has(setting.key)) {
-                if (this.restoredPreferences.get(setting.key) === preference) {
-                    continue;
-                }
-                this.restoredPreferences.delete(setting.key);
+            if (this.appliedPreferences.has(setting.key) && this.appliedPreferences.get(setting.key) === preference) {
+                continue;
             }
+            this.appliedPreferences.set(setting.key, preference);
             if (preference !== setting.value()) {
                 setting.set(preference);
             }
         }
     }
 
-    /** Lets the settings that a workspace restored follow the preferences again when an image opens. */
+    /** Lets the settings take the preferences again when an image opens, if a workspace restored them. */
     forgetRestoredSettings() {
-        this.restoredPreferences.clear();
+        if (this.hasRestoredSettings) {
+            this.appliedPreferences.clear();
+            this.hasRestoredSettings = false;
+        }
     }
 
     /**
@@ -1552,7 +1562,8 @@ export class OverlaySettings {
         if (isSavedSystemShown && (system !== SystemType.Auto || hasSavedDefaults)) {
             this.keepSavedFormats(sectionOf<OverlayNumberConfig>(config?.numbers));
         }
-        this.restoredPreferences = new Map(this.settingsWithPreference.map(setting => [setting.key, setting.preference()]));
+        this.recordPreferences();
+        this.hasRestoredSettings = true;
         return problems;
     }
 
@@ -1596,7 +1607,6 @@ export class OverlaySettings {
         if (isSameSystem && equinox === this.global.defaultEquinox && epoch === this.global.defaultEpoch) {
             return true;
         }
-        // An image without world coordinates that was opened last clears the validity, although other images have world coordinates.
         this.global.setValidWcs(true);
         this.numbers.setValidWcs(true);
         this.global.setDefaultSystem(global.defaultSystem);
@@ -1656,7 +1666,52 @@ export class OverlaySettings {
         }
     }
 
+    // Image list order can change independently of load order. Do not retain closed images.
+    private readonly loadOrder = new WeakMap<FrameStore, number>();
+    private nextLoadIndex = 0;
+
+    /** The image that the default system comes from, which is the last loaded image that has one. */
+    defaultsFrame: FrameStore | undefined;
+
+    /**
+     * Takes the default system from another image when the image that it came from is closed: the last
+     * remaining image with world coordinates. Without such an image, there is no default system.
+     */
+    @action updateDefaultsAfterClose(closedFrame: FrameStore) {
+        if (closedFrame !== this.defaultsFrame && AppStore.Instance.frames.length) {
+            return;
+        }
+        let nextFrame: FrameStore | undefined;
+        let latestIndex = -1;
+        for (const frame of AppStore.Instance.frames) {
+            if (frame?.isValidWcs) {
+                const index = this.loadOrder.get(frame) ?? -1;
+                if (index >= latestIndex) {
+                    nextFrame = frame;
+                    latestIndex = index;
+                }
+            }
+        }
+        if (nextFrame) {
+            this.setDefaultsFromFrame(nextFrame);
+        } else {
+            this.clearDefaults();
+        }
+    }
+
+    /** Leaves the overlay without a default system, as before the first image with world coordinates is opened. */
+    @action clearDefaults() {
+        this.defaultsFrame = undefined;
+        this.global.setValidWcs(false);
+        this.numbers.setValidWcs(false);
+        this.setFormatsFromSystem();
+    }
+
     @action setDefaultsFromFrame(frame: FrameStore) {
+        if (!this.loadOrder.has(frame)) {
+            this.loadOrder.set(frame, this.nextLoadIndex++);
+        }
+        this.defaultsFrame = frame;
         this.global.setValidWcs(frame.isValidWcs);
         this.numbers.setValidWcs(frame.isValidWcs);
 
