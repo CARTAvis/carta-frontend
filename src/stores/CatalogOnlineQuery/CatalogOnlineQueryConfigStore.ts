@@ -4,7 +4,7 @@ import {action, computed, makeObservable, observable, reaction} from "mobx";
 import {CatalogDatabase, CatalogSystemType, NumberFormatType, RadiusUnits, SystemType} from "enums";
 import {type Point2D, type WorkspaceOnlineCatalogQuery} from "models";
 import {AppStore, CatalogOnlineQueryStore} from "stores";
-import {ASTSettingsString, clamp, convertRadius, getPixelValueFromWCS, RADIUS_UNITS_PER_DEGREE, setAstSystem, transformPoint, type VizierResource} from "utilities";
+import {ASTSettingsString, clamp, convertRadius, getPixelValueFromWCS, isAstBadPoint, isAstBadWCSPoint, RADIUS_UNITS_PER_DEGREE, setAstSystem, transformPoint, type VizierResource} from "utilities";
 
 export type VizierItem = {name: string | null; description: string | null};
 
@@ -43,7 +43,7 @@ export class CatalogOnlineQueryConfigStore {
             () => AppStore.Instance.isCursorFrozen,
             isCursorFrozen => {
                 const frame = this.activeFrame;
-                if (isCursorFrozen && frame?.cursorInfo?.posImageSpace) {
+                if (isCursorFrozen && frame?.cursorInfo && !isAstBadPoint(frame.cursorInfo.posImageSpace)) {
                     this.updateCenterPixelCoord(frame.cursorInfo.posImageSpace);
                     this.resetObjectName();
                 }
@@ -348,6 +348,7 @@ export class CatalogOnlineQueryConfigStore {
         return precision ?? (overlay.numbers.hasCustomPrecision ? overlay.numbers.precision.toString() : "*");
     }
 
+    /** Converts an image coordinate to degrees. x and y are undefined for a point with no world coordinate, such as outside the sky. */
     convertToDeg(pixelCoords: Point2D, system?: SystemType, precision?: string): {x: string | undefined; y: string | undefined} {
         const frame = this.activeFrame;
         const overlay = AppStore.Instance.overlaySettings;
@@ -363,8 +364,11 @@ export class CatalogOnlineQueryConfigStore {
                 astString.add(`Format(${frame.dirY})`, format);
             }
             const pointWCS = transformPoint(wcsCopy, pixelCoords);
-            const normVals = AST.normalizeCoordinates(wcsCopy, pointWCS.x, pointWCS.y);
-            p = AST.getFormattedCoordinates(wcsCopy, normVals.x, normVals.y, astString.toString(), true);
+            if (!isAstBadPoint(pointWCS)) {
+                const normVals = AST.normalizeCoordinates(wcsCopy, pointWCS.x, pointWCS.y);
+                const formatted = AST.getFormattedCoordinates(wcsCopy, normVals.x, normVals.y, astString.toString(), true);
+                p = isAstBadWCSPoint(formatted) ? p : formatted;
+            }
             AST.deleteObject(wcsCopy);
         }
         return p;
