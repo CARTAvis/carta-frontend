@@ -25,10 +25,9 @@ export class CompassRulerRegionForm extends React.Component<{region: RegionStore
         const length = Number(ev.currentTarget.value);
         if (isFinite(length) && length > 0) {
             compass.setLength(length);
-        } else {
-            // reset the displayed value, because a compass needs a positive length
-            ev.currentTarget.value = compass.length;
         }
+        // A rejected or clamped edit can leave the stored length unchanged, so React may not render again.
+        ev.currentTarget.value = String(compass.length);
     };
 
     private handleValueChange = (WCSStart: WCSPoint2D, WCSFinish: WCSPoint2D, isX: boolean, isFinished?: boolean, isPixel?: boolean) => {
