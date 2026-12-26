@@ -708,7 +708,7 @@ export class WorkspaceSnapshotter {
         // An image opened without an HDU has the HDU "". Leave it out, as a workspace that names no HDU does.
         const hdu = frame.frameInfo.hdu || undefined;
         const isLelExpr = frame.frameInfo.lelExpr;
-        const name = frame.frameInfo.fileInfo.name;
+        const name = frame.frameInfo.openedFilename ?? frame.frameInfo.fileInfo.name;
         const stokesFiles = frame.stokesFiles;
 
         if (stokesFiles?.length) {

@@ -29,6 +29,7 @@ rs.mock("utilities", () => ({
 }));
 
 import {AnimationMode, NumericInputType, PlayMode} from "enums";
+import {GetRequiredTiles} from "utilities";
 
 import {AnimatorStore} from "./AnimatorStore";
 
@@ -142,5 +143,98 @@ describe("AnimatorStore frame rate and step", () => {
         store.setFrameRate(NaN);
         store.setStep(NaN);
         expect([store.frameRate, store.step]).toEqual([3, 3]);
+    });
+});
+
+describe("AnimatorStore channel playback", () => {
+    let store: AnimatorStore;
+    let replies: {resolve: () => void; reject: (error: Error) => void}[];
+    const setAnimationEnabled = rs.fn();
+
+    beforeEach(() => {
+        replies = [];
+        setAnimationEnabled.mockClear();
+        store = new AnimatorStore();
+        rs.spyOn(store as any, "genAnimationFrames").mockReturnValue({firstFrame: {}, lastFrame: {}});
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        Object.assign(MOCK_APP_STORE, {
+            backendService: {
+                startAnimation: () => new Promise<void>((resolve, reject) => replies.push({resolve, reject})),
+                stopAnimation: rs.fn()
+            },
+            tileService: {setAnimationEnabled},
+            updateChannels: rs.fn()
+        });
+        MOCK_APP_STORE.activeFrame = {
+            frameInfo: {fileId: 0, fileInfoExtended: {depth: 10, stokes: 1, width: 10, height: 10}},
+            requiredFrameView: {},
+            spectralSiblings: [],
+            polarizations: [],
+            setChannels: rs.fn()
+        } as any;
+        rs.mocked(GetRequiredTiles).mockReturnValue([]);
+    });
+
+    afterEach(() => {
+        store.stopAnimation();
+        MOCK_APP_STORE.activeFrame = null;
+        rs.restoreAllMocks();
+    });
+
+    test("enables the tiles of the animation when the backend starts it", async () => {
+        const start = store.startAnimation();
+        replies[0].resolve();
+        await start;
+        expect(setAnimationEnabled.mock.calls).toEqual([[true]]);
+    });
+
+    test("ignores the answer of the backend after the user stops the animation", async () => {
+        const start = store.startAnimation();
+        store.stopAnimation();
+        replies[0].resolve();
+        await start;
+        expect(setAnimationEnabled.mock.calls).toEqual([[false]]);
+    });
+
+    test("ignores the answer to an animation that the user stopped after another one started", async () => {
+        const first = store.startAnimation();
+        store.stopAnimation();
+        store.startAnimation();
+        setAnimationEnabled.mockClear();
+        replies[0].reject(new Error("cancelled"));
+        await first;
+        expect(store.isAnimationActive).toBe(true);
+        expect(setAnimationEnabled).not.toHaveBeenCalled();
+    });
+
+    test("stops when the backend cannot start the animation", async () => {
+        const start = store.startAnimation();
+        replies[0].reject(new Error("failed"));
+        await start;
+        expect(store.isAnimationActive).toBe(false);
+        expect(setAnimationEnabled.mock.calls).toEqual([[false]]);
+    });
+
+    test.each(["reject", "resolve"] as const)("ignores a stale server animation %s after switching to frame playback", async outcome => {
+        Object.assign(MOCK_APP_STORE, {
+            activeImageIndex: 0,
+            imageViewConfigStore: {imageNum: 2},
+            setActiveImageByIndex: rs.fn()
+        });
+        const first = store.startAnimation();
+        store.stopAnimation();
+        store.setAnimationMode(AnimationMode.FRAME);
+        await store.startAnimation();
+        setAnimationEnabled.mockClear();
+
+        if (outcome === "reject") {
+            replies[0].reject(new Error("cancelled"));
+        } else {
+            replies[0].resolve();
+        }
+        await first;
+
+        expect(store.isAnimationActive).toBe(true);
+        expect(setAnimationEnabled).not.toHaveBeenCalled();
     });
 });

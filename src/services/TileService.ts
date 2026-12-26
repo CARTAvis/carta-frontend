@@ -300,6 +300,10 @@ export class TileService {
                 this.backendService.addRequiredTiles(fileId, sortedRequests, compressionQuality);
             }
         } else {
+            // The backend has to follow the channel also when no tile is missing, such as when the image is out of view.
+            if (areChannelsChanged) {
+                this.backendService.setChannels(fileId, channel, stokes, {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: []});
+            }
             this.completedChannels.set(key, true);
             this.tileStream.next({tileCount: 0, fileId, channel, stokes, flush: false});
         }

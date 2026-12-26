@@ -44,9 +44,11 @@ export class ChannelMapStore {
         reaction(
             () => this.channelArray,
             channelArray => {
-                const channel = this.displayedFrame?.channel;
-                if (this.isChannelMapEnabled && channel !== undefined && !channelArray.includes(channel)) {
-                    this.debouncedSetActiveChannel(channelArray[0]);
+                const frame = this.displayedFrame;
+                if (this.isChannelMapEnabled && channelArray.length && frame?.channel !== undefined && !channelArray.includes(frame.channel)) {
+                    this.debouncedSetActiveChannel(frame, channelArray[0]);
+                } else {
+                    this.debouncedSetActiveChannel.cancel();
                 }
             }
         );
@@ -93,7 +95,12 @@ export class ChannelMapStore {
     @observable color: string = ChannelMapStore.DEFAULT_LABEL_COLOR;
 
     private throttledRequestChannels = throttle((frame: FrameStore) => this.requestChannels(frame), 100);
-    private debouncedSetActiveChannel = debounce((channel: number) => this.displayedFrame?.setChannel(channel), 200);
+    private debouncedSetActiveChannel = debounce((frame: FrameStore, channel: number) => {
+        // The user can switch to another image during the delay.
+        if (frame === this.displayedFrame && !this.channelArray.includes(frame.requiredChannel)) {
+            frame.setChannel(channel);
+        }
+    }, 200);
 
     /**
      * Clears the cache and requests new tiles when the polarization changes.
@@ -115,6 +122,9 @@ export class ChannelMapStore {
      */
     @action setChannelMapEnabled = (isEnabled: boolean) => {
         this.isChannelMapEnabled = isEnabled;
+        if (!isEnabled) {
+            this.debouncedSetActiveChannel.cancel();
+        }
     };
 
     /**

@@ -125,6 +125,7 @@ export class AnimatorStore {
         const activeFrame = appStore.activeFrame;
 
         if (this.isFrontendAnimationMode) {
+            this.lastPlaybackId++;
             if (this.animateHandle !== undefined) {
                 clearInterval(this.animateHandle);
                 this.animateHandle = undefined;
@@ -190,14 +191,24 @@ export class AnimatorStore {
         };
 
         this.isAnimationActive = true;
+        const playbackId = ++this.lastPlaybackId;
+        // The user can stop the animation, and start another one, before the backend answers.
+        const isStale = () => !this.isAnimationActive || playbackId !== this.lastPlaybackId;
 
         try {
             yield appStore.backendService.startAnimation(animationMessage);
+            if (isStale()) {
+                return;
+            }
             appStore.tileService.setAnimationEnabled(true);
             console.log("Animation started successfully");
         } catch (err) {
             console.error(err);
-            appStore.tileService.setAnimationEnabled(false);
+            if (!isStale()) {
+                this.isAnimationActive = false;
+                appStore.tileService.setAnimationEnabled(false);
+            }
+            return;
         }
         clearTimeout(this.stopHandle);
         this.stopHandle = undefined;
@@ -215,6 +226,7 @@ export class AnimatorStore {
 
         // Clear the flag even without an active image, so that it cannot keep blocking a workspace save.
         this.isAnimationActive = false;
+        this.lastPlaybackId++;
         const appStore = AppStore.Instance;
         const frame = appStore.activeFrame;
         if (!frame) {
@@ -269,6 +281,7 @@ export class AnimatorStore {
 
     private animateHandle: ReturnType<typeof setInterval> | undefined;
     private stopHandle: ReturnType<typeof setTimeout> | undefined;
+    private lastPlaybackId: number = 0;
     private animationDirection: PlaybackDirection = 1;
 
     constructor() {

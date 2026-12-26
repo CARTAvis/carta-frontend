@@ -11,7 +11,23 @@ import * as Semver from "semver";
 
 import {getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
-import {AnimationMode, BrowserMode, CatalogType, ConnectionStatus, DialogId, ImageType, ImageViewLayer, PreferenceKeys, RegionId as RegionIdType, SpectralType, SystemType, TelemetryAction, WCSMatchingType, WorkspaceItemKind} from "enums";
+import {
+    AnimationMode,
+    BrowserMode,
+    CatalogType,
+    ConnectionStatus,
+    DialogId,
+    ImageType,
+    ImageViewLayer,
+    PreferenceKeys,
+    RegionId as RegionIdType,
+    SpectralType,
+    SystemType,
+    TelemetryAction,
+    VectorOverlaySource,
+    WCSMatchingType,
+    WorkspaceItemKind
+} from "enums";
 import * as Enums from "enums";
 import {
     CARTA_INFO,
@@ -958,6 +974,9 @@ export class AppStore {
             const frame = this.getFrame(ack.fileId);
             if (frame) {
                 frame.hasAipsBeamSupport = hasAipsBeamSupport;
+                if (!isImageArithmetic) {
+                    frame.frameInfo.openedFilename = filename;
+                }
             }
             this.endFileLoading();
             this.fileBrowserStore.hideFileBrowser();
@@ -2966,7 +2985,12 @@ export class AppStore {
                 };
             }
 
-            let vectorOverlaySettings: CARTA.SetVectorOverlayParameters.$Properties = {};
+            // The backend reads absent settings as the settings of file 0, so name the image and no source.
+            let vectorOverlaySettings: CARTA.SetVectorOverlayParameters.$Properties = {
+                fileId: frame.frameInfo.fileId,
+                stokesIntensity: VectorOverlaySource.None,
+                stokesAngle: VectorOverlaySource.None
+            };
             if (frame.vectorOverlayConfig.isEnabled) {
                 vectorOverlaySettings = {
                     fileId: frame.frameInfo.fileId,
@@ -2991,7 +3015,7 @@ export class AppStore {
             }
 
             return {
-                file: info.fileInfo.name,
+                file: info.openedFilename ?? info.fileInfo.name,
                 directory: info.directory,
                 lelExpr: info.lelExpr,
                 hdu: info.hdu,
@@ -3030,7 +3054,12 @@ export class AppStore {
             this.onSessionResumed();
         } catch (err) {
             console.error(err);
-            this.alertStore.showAlert("Error resuming session");
+            // The progress dialog covers the page and has no cancel button, so close it before the question.
+            this.isResumingSession = false;
+            const shouldRetry: boolean = yield this.alertStore.showInteractiveAlert("Could not resume the session. Do you want to try again?");
+            if (shouldRetry) {
+                yield this.resumeSession();
+            }
         }
     }
 

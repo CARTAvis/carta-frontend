@@ -100,6 +100,11 @@ import {RegionSetStore} from "./Region/RegionSetStore";
 
 export interface FrameInfo {
     fileId: number;
+    /**
+     * The file name that opened the image. The backend opens a complex image as an expression of its
+     * amplitude, and `fileInfo` then has the expression. Undefined for an image that no file opened.
+     */
+    openedFilename?: string;
     /** The folder of the image file. It is empty for a generated image, which only the backend holds. */
     directory: string;
     lelExpr: boolean;
