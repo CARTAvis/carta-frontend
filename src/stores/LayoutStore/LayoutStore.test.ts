@@ -28,6 +28,7 @@ rs.mock("flexlayout-react", () => require("../../__mocks__/flexlayout-react"));
 import {Model} from "flexlayout-react";
 import {autorun, runInAction} from "mobx";
 
+import {PreferenceKeys} from "enums";
 import {LayoutConfig, PresetLayout, UserDataWriteError} from "models";
 import {REGULAR_LAYOUT} from "models/Layout/RegularLayout.fixture";
 import {findDeep} from "utilities";
@@ -325,5 +326,80 @@ describe("LayoutStore.saveLayout", () => {
 
         expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Saving user-defined layout failed!");
         expect(savedLayouts()).toEqual({mine: {old: true}});
+    });
+});
+
+describe("LayoutStore startup layout", () => {
+    const layoutStore = LayoutStore.Instance;
+    const setPreference = rs.fn();
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        runInAction(() => {
+            (layoutStore as any).layouts = {Named: {}, Other: {}};
+        });
+        Object.assign(MOCK_APP_STORE, {
+            preferenceStore: {layout: "Named", setPreference},
+            dynamicLayoutStore: {deleteLayoutMappingByLayoutName: rs.fn(), modifyLayoutMapping: rs.fn()}
+        });
+    });
+
+    test.each([
+        {name: "Named", isConfirmed: true, clearLayout: () => Promise.resolve(true), calls: [[PreferenceKeys.LAYOUT, PresetLayout.DEFAULT]]},
+        {name: "Other", isConfirmed: true, clearLayout: () => Promise.resolve(true), calls: []},
+        {name: "Named", isConfirmed: false, clearLayout: () => Promise.resolve(true), calls: []},
+        {name: "Named", isConfirmed: true, clearLayout: () => Promise.reject(new Error("503")), calls: []}
+    ])("changes only when it is deleted ($name, confirmed: $isConfirmed)", async ({name, isConfirmed, clearLayout, calls}) => {
+        Object.assign(MOCK_APP_STORE, {apiService: {clearLayout}});
+        Object.assign(MOCK_APP_STORE.alertStore, {showInteractiveAlert: () => Promise.resolve(isConfirmed)});
+
+        await layoutStore.deleteLayout(name);
+
+        expect(setPreference.mock.calls).toEqual(calls);
+    });
+
+    test.each([false, true])("keeps the layout and its dynamic layout mapping when deletion fails (throws: %s)", async shouldThrow => {
+        const deleteLayoutMappingByLayoutName = rs.fn();
+        const clearLayout = () => (shouldThrow ? Promise.reject(new Error("503")) : Promise.resolve(false));
+        Object.assign(MOCK_APP_STORE, {apiService: {clearLayout}, dynamicLayoutStore: {deleteLayoutMappingByLayoutName}});
+        Object.assign(MOCK_APP_STORE.alertStore, {showInteractiveAlert: () => Promise.resolve(true)});
+
+        await layoutStore.deleteLayout("Named");
+
+        expect(layoutStore.layoutExists("Named")).toBe(true);
+        expect(deleteLayoutMappingByLayoutName).not.toHaveBeenCalled();
+        expect(setPreference).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        {name: "Named", isSaved: true, calls: [[PreferenceKeys.LAYOUT, "Renamed"]]},
+        {name: "Other", isSaved: true, calls: []},
+        {name: "Named", isSaved: false, calls: []}
+    ])("follows the new name of its layout ($name, saved: $isSaved)", async ({name, isSaved, calls}) => {
+        const setLayout = rs.fn().mockResolvedValue(isSaved);
+        Object.assign(MOCK_APP_STORE, {apiService: {setLayout, clearLayout: () => Promise.resolve(true)}});
+        layoutStore.applyLayoutConfig(LayoutConfig.getPresetConfig(PresetLayout.DEFAULT));
+        // The name of an earlier save does not matter.
+        layoutStore.setLayoutToBeSaved(PresetLayout.DEFAULT);
+
+        await layoutStore.renameLayout(name, "Renamed");
+
+        expect(setLayout).toHaveBeenCalledWith("Renamed", {});
+        expect(setPreference.mock.calls).toEqual(calls);
+    });
+
+    test.each([false, true])("keeps both saved layouts and the old mapping when removal fails (throws: %s)", async shouldThrow => {
+        const modifyLayoutMapping = rs.fn();
+        const clearLayout = () => (shouldThrow ? Promise.reject(new Error("503")) : Promise.resolve(false));
+        Object.assign(MOCK_APP_STORE, {apiService: {setLayout: () => Promise.resolve(true), clearLayout}, dynamicLayoutStore: {modifyLayoutMapping}});
+        layoutStore.applyLayoutConfig(LayoutConfig.getPresetConfig(PresetLayout.DEFAULT));
+
+        await layoutStore.renameLayout("Named", "Renamed");
+
+        expect(layoutStore.layoutExists("Named")).toBe(true);
+        expect(layoutStore.layoutExists("Renamed")).toBe(true);
+        expect(modifyLayoutMapping).not.toHaveBeenCalled();
+        expect(setPreference).not.toHaveBeenCalled();
     });
 });

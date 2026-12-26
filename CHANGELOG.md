@@ -85,6 +85,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed spectral profile fitting guesses being cleared while the profile streams in or when the fitting settings open ([#3042](https://github.com/CARTAvis/carta-frontend/issues/3042)).
 * Fixed switching the unit of the PV preview cube size limit in the Preferences dialog changing the saved limit to the smallest or largest allowed size ([#3133](https://github.com/CARTAvis/carta-frontend/issues/3133)).
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
+* Fixed Enter confirming a prompt when its Cancel button has the focus ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed the Share Workspace dialog not letting the user try again after a link request fails ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed cancelling the overwrite of a snippet changing which snippet is the current one ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed a snippet disappearing from the menu when the server fails to delete it ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed a snippet and a snippet folder with the same name not both showing in the menu ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed a layout being replaced without asking when the new name has extra spaces ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed the startup layout being reset when its deletion is cancelled ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed the startup layout being lost when that layout is renamed ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed the startup layout being reset when the layouts cannot be loaded ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed the workspace dialog loading thumbnails from addresses outside the workspace ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).

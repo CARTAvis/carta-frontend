@@ -67,8 +67,8 @@ export class CodeSnippetDialogComponent extends React.Component {
         const success = await snippetStore.saveSnippet(snippetName, snippet);
         if (success) {
             this.hideSaveDialog();
+            snippetStore.setActiveSnippet(snippet, snippetName);
         }
-        snippetStore.setActiveSnippet(snippet, snippetName);
     };
 
     handleExecuteClicked = async () => {
@@ -88,8 +88,10 @@ export class CodeSnippetDialogComponent extends React.Component {
         const activeSnippetName = appStore.snippetStore.activeSnippetName;
         const isConfirmed = await appStore.alertStore.showInteractiveAlert("Are you sure you want to delete this snippet?");
         if (isConfirmed && activeSnippetName) {
-            await appStore.snippetStore.deleteSnippet(activeSnippetName);
-            appStore.snippetStore.clearActiveSnippet();
+            const isDeleted = await appStore.snippetStore.deleteSnippet(activeSnippetName);
+            if (isDeleted) {
+                appStore.snippetStore.clearActiveSnippet();
+            }
         }
     };
 

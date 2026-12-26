@@ -286,8 +286,13 @@ export class WorkspacePreflightStore {
         return {viewport: {width, height}};
     }
 
+    /**
+     * The thumbnail that is saved in the workspace. A workspace can come from another user, so any other
+     * source, such as a URL that the browser would request, is left out.
+     */
     @computed get thumbnail(): string | undefined {
-        return this.workspace.thumbnail;
+        const {thumbnail} = this.workspace;
+        return typeof thumbnail === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(thumbnail) ? thumbnail : undefined;
     }
 
     @computed get regionCount(): number {

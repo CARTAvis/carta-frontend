@@ -7,7 +7,7 @@ import {observer} from "mobx-react";
 
 import {DraggableDialogComponent} from "components/Dialogs";
 import {ScrollShadow} from "components/Shared";
-import {DialogId, HelpType, LayoutDialogMode, PreferenceKeys} from "enums";
+import {DialogId, HelpType, LayoutDialogMode} from "enums";
 import {CtypeAbbrToName, PresetLayout} from "models";
 import {AppStore, type FrameStore, INITIAL_LAYOUT_ITEM, PreferenceStore} from "stores";
 
@@ -94,23 +94,24 @@ export class LayoutDialogComponent extends React.Component {
         const appStore = AppStore.Instance;
         const dyLayoutStore = appStore.dynamicLayoutStore;
 
-        appStore.layoutStore.setLayoutToBeSaved(this.layoutName.trim());
-        if (appStore.layoutStore.layoutExists(this.layoutName)) {
-            if (PresetLayout.isPreset(this.layoutName)) {
+        const layoutName = this.layoutName.trim();
+        appStore.layoutStore.setLayoutToBeSaved(layoutName);
+        if (appStore.layoutStore.layoutExists(layoutName)) {
+            if (PresetLayout.isPreset(layoutName)) {
                 appStore.alertStore.showAlert("Layout name cannot be the same as system presets.");
             } else {
-                const confirmed = yield appStore.alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${this.layoutName}?`);
+                const confirmed = yield appStore.alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`);
                 if (confirmed) {
                     yield appStore.layoutStore.saveLayout();
                     if (this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
-                        yield dyLayoutStore.saveLayoutMapping(this.layoutName, appStore.activeFrame.dynamicLayout.ctype);
+                        yield dyLayoutStore.saveLayoutMapping(layoutName, appStore.activeFrame.dynamicLayout.ctype);
                     }
                 }
             }
         } else {
             yield appStore.layoutStore.saveLayout();
             if (this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
-                yield dyLayoutStore.saveLayoutMapping(this.layoutName, appStore.activeFrame.dynamicLayout.ctype);
+                yield dyLayoutStore.saveLayoutMapping(layoutName, appStore.activeFrame.dynamicLayout.ctype);
             }
         }
         this.clearInput();
@@ -170,7 +171,6 @@ export class LayoutDialogComponent extends React.Component {
         };
 
         const rows = layoutStore.orderedLayoutNames.map((layoutName, index) => {
-            const appStore = AppStore.Instance;
             const className = classNames("layout-name-input", {active: this.editingLayoutName === layoutName});
 
             const styleProps: CSSProperties = {
@@ -194,16 +194,7 @@ export class LayoutDialogComponent extends React.Component {
                                 disabled={PresetLayout.PRESETS.includes(layoutName)}
                                 active={this.editingLayoutName === layoutName}
                             />
-                            <AnchorButton
-                                icon="trash"
-                                onClick={() => {
-                                    layoutStore.deleteLayout(layoutName);
-                                    if (layoutName === appStore.preferenceStore.layout) {
-                                        appStore.preferenceStore.setPreference(PreferenceKeys.LAYOUT, PresetLayout.DEFAULT);
-                                    }
-                                }}
-                                disabled={PresetLayout.PRESETS.includes(layoutName)}
-                            />
+                            <AnchorButton icon="trash" onClick={() => layoutStore.deleteLayout(layoutName)} disabled={PresetLayout.PRESETS.includes(layoutName)} />
                         </ButtonGroup>
                     </td>
                 </tr>
