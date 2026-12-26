@@ -307,23 +307,24 @@ export class TelemetryService {
             try {
                 const db = await this.getDb();
                 let numEntries = await db.count(TelemetryService.StoreName);
+                // Read and write in a single transaction, so that no other entry takes the same key in between
+                const tx = db.transaction(TelemetryService.StoreName, "readwrite");
+                const store = tx.store;
                 if (numEntries >= TelemetryService.EntryLimit) {
-                    // Create a single transaction that deletes oldest telemetry entries to make space
-                    const tx = db.transaction(TelemetryService.StoreName, "readwrite");
-                    const cursor = await tx.store.openCursor();
-                    const store = tx.store;
-                    if (cursor && store) {
-                        while (numEntries >= TelemetryService.EntryLimit) {
-                            tx.store.delete(cursor.key);
-                            await cursor.continue();
-                            numEntries--;
-                        }
-                        tx.store.add(telemetryMessage);
-                        await tx.done;
+                    // Delete oldest telemetry entries to make space
+                    const cursor = await store.openCursor();
+                    while (cursor && numEntries >= TelemetryService.EntryLimit) {
+                        store.delete(cursor.key);
+                        await cursor.continue();
+                        numEntries--;
                     }
-                } else {
-                    await db.add(TelemetryService.StoreName, telemetryMessage);
                 }
+                // The timestamp is the key. Entries from the same millisecond get the next free one.
+                while ((await store.getKey(telemetryMessage.timestamp)) !== undefined) {
+                    telemetryMessage.timestamp++;
+                }
+                store.add(telemetryMessage);
+                await tx.done;
             } catch (err) {
                 console.warn(err);
             }
