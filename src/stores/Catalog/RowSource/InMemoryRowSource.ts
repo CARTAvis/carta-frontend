@@ -205,7 +205,7 @@ export class InMemoryRowSource implements CatalogRowSource {
         const passes = (test: (rowValue: number) => boolean) =>
             this.filterIndexMap.filter(i => {
                 const rowValue = values[i];
-                return rowValue !== null && rowValue !== undefined && test(rowValue);
+                return rowValue !== null && rowValue !== undefined && !Number.isNaN(rowValue) && test(rowValue);
             });
         switch (filterConfig.comparisonOperator) {
             case CARTA.ComparisonOperator.Equal:

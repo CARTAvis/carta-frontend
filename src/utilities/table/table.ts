@@ -117,9 +117,10 @@ export function numericFiltering(columnData: Array<number>, dataIndexes: number[
 
     const filteredDataIndexes: number[] = [];
     dataIndexes.forEach(dataIndex => {
-        // A comparison reads null as 0. A missing value passes no filter.
-        const value = columnData[dataIndex] ?? undefined;
-        if (value !== undefined && compareFunction?.(value)) {
+        // A comparison reads null or "" as 0. A missing value passes no filter.
+        const raw = columnData[dataIndex];
+        const value = raw === null || raw === undefined || (typeof raw === "string" && (raw as string).trim() === "") ? NaN : Number(raw);
+        if (!Number.isNaN(value) && compareFunction?.(value)) {
             filteredDataIndexes.push(dataIndex);
         }
     });

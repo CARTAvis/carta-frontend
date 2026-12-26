@@ -61,8 +61,8 @@ describe("InMemoryRowSource", () => {
         [CARTA.ComparisonOperator.RangeClosed, -1, 5]
     ])("leaves out rows without a value (operator %s)", (comparisonOperator, value, secondaryValue) => {
         const catalogControlHeader = new Map<string, ControlHeader>([["MAG", {columnIndex: 0, dataIndex: 0, display: true, filter: "", columnWidth: null}]]);
-        const data = new Map<number, ProcessedColumnData>([[0, {dataType: CARTA.ColumnType.Double, data: [null, 0, undefined] as unknown as number[]}]]);
-        const source = new InMemoryRowSource(3, data, {catalogControlHeader, hasFilter: false});
+        const data = new Map<number, ProcessedColumnData>([[0, {dataType: CARTA.ColumnType.Double, data: [null, 0, undefined, NaN] as unknown as number[]}]]);
+        const source = new InMemoryRowSource(4, data, {catalogControlHeader, hasFilter: false});
 
         source.applyFilters(filters("MAG", {comparisonOperator, value, secondaryValue}));
 

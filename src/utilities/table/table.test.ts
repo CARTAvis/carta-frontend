@@ -18,6 +18,10 @@ describe("numericFiltering", () => {
     });
 
     test.each(["< 5", "== 0", "!= 5", "-1...5"])("leaves out missing values for '%s'", filterString => {
-        expect(filter([null, 0, undefined, 7], filterString)).toEqual(filterString === "!= 5" ? [0, 7] : [0]);
+        expect(filter([null, 0, undefined, NaN, 7], filterString)).toEqual(filterString === "!= 5" ? [0, 7] : [0]);
+    });
+
+    test.each(["< 5", "== 0", "!= 5", "-1...5"])("leaves out blank string and NaN values for '%s'", filterString => {
+        expect(filter(["", "  ", "0", NaN, "7"], filterString)).toEqual(filterString === "!= 5" ? ["0", "7"] : ["0"]);
     });
 });
