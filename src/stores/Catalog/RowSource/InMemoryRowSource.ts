@@ -185,7 +185,7 @@ export class InMemoryRowSource implements CatalogRowSource {
                     this.filterIndexMap = this.filterIndexMap.filter(i => values[i]?.includes(filterConfig.subString));
                 }
             } else {
-                this.filterIndexMap = this.filterNumbers(column?.data as [], filterConfig);
+                this.filterIndexMap = this.filterNumbers(column?.data as (number | null)[], filterConfig);
             }
         });
         this.visibleRowCount = this.filterIndexMap.length;
@@ -199,25 +199,31 @@ export class InMemoryRowSource implements CatalogRowSource {
         this.sortedIndexMap = getSortedIndexMap(this.table.catalogControlHeader, {columnName: sortColumn, sortingType}, this.sortedIndexMap, this.table.hasFilter, this.visibleRowCount, this.data);
     }
 
-    private filterNumbers(values: [], filterConfig: CARTA.FilterConfig): number[] {
+    private filterNumbers(values: (number | null)[], filterConfig: CARTA.FilterConfig): number[] {
         const {value, secondaryValue} = filterConfig;
+        // A comparison reads null as 0. A missing value passes no filter.
+        const passes = (test: (rowValue: number) => boolean) =>
+            this.filterIndexMap.filter(i => {
+                const rowValue = values[i];
+                return rowValue !== null && rowValue !== undefined && !Number.isNaN(rowValue) && test(rowValue);
+            });
         switch (filterConfig.comparisonOperator) {
             case CARTA.ComparisonOperator.Equal:
-                return this.filterIndexMap.filter(i => values[i] === value);
+                return passes(rowValue => rowValue === value);
             case CARTA.ComparisonOperator.NotEqual:
-                return this.filterIndexMap.filter(i => values[i] !== value);
+                return passes(rowValue => rowValue !== value);
             case CARTA.ComparisonOperator.Lesser:
-                return this.filterIndexMap.filter(i => values[i] < value);
+                return passes(rowValue => rowValue < value);
             case CARTA.ComparisonOperator.LessorOrEqual:
-                return this.filterIndexMap.filter(i => values[i] <= value);
+                return passes(rowValue => rowValue <= value);
             case CARTA.ComparisonOperator.Greater:
-                return this.filterIndexMap.filter(i => values[i] > value);
+                return passes(rowValue => rowValue > value);
             case CARTA.ComparisonOperator.GreaterOrEqual:
-                return this.filterIndexMap.filter(i => values[i] >= value);
+                return passes(rowValue => rowValue >= value);
             case CARTA.ComparisonOperator.RangeOpen:
-                return this.filterIndexMap.filter(i => values[i] > value && values[i] < secondaryValue);
+                return passes(rowValue => rowValue > value && rowValue < secondaryValue);
             case CARTA.ComparisonOperator.RangeClosed:
-                return this.filterIndexMap.filter(i => values[i] >= value && values[i] <= secondaryValue);
+                return passes(rowValue => rowValue >= value && rowValue <= secondaryValue);
             default:
                 return [];
         }

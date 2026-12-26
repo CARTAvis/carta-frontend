@@ -750,7 +750,10 @@ export abstract class AbstractCatalogProfileStore {
                         const height = minMaxY.maxVal - minMaxY.minVal;
                         positionImageSpace = {x: width / 2 + minMaxX.minVal, y: height / 2 + minMaxY.minVal};
                         const zoomLevel = Math.min(activeFrame.renderWidth / width, activeFrame.renderHeight / height);
-                        activeFrame.setZoom(zoomLevel);
+                        // Rows at the same position have no extent to fit, so only the center moves.
+                        if (isFinite(zoomLevel)) {
+                            activeFrame.setZoom(zoomLevel);
+                        }
                     }
 
                     if (frame?.spatialReference && frame !== activeFrame && frame.spatialTransformAST) {

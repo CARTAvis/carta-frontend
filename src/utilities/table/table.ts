@@ -99,13 +99,13 @@ export function numericFiltering(columnData: Array<number>, dataIndexes: number[
         compareFunction = (data: number): boolean => {
             return data >= filter.values[0];
         };
-    } else if (filter.operator === CARTA.ComparisonOperator.RangeOpen && filter.values.length === 2) {
+    } else if (filter.operator === CARTA.ComparisonOperator.RangeClosed && filter.values.length === 2) {
         const min = Math.min(filter.values[0], filter.values[1]);
         const max = Math.max(filter.values[0], filter.values[1]);
         compareFunction = (data: number): boolean => {
             return data >= min && data <= max;
         };
-    } else if (filter.operator === CARTA.ComparisonOperator.RangeClosed && filter.values.length === 2) {
+    } else if (filter.operator === CARTA.ComparisonOperator.RangeOpen && filter.values.length === 2) {
         const min = Math.min(filter.values[0], filter.values[1]);
         const max = Math.max(filter.values[0], filter.values[1]);
         compareFunction = (data: number): boolean => {
@@ -117,7 +117,10 @@ export function numericFiltering(columnData: Array<number>, dataIndexes: number[
 
     const filteredDataIndexes: number[] = [];
     dataIndexes.forEach(dataIndex => {
-        if (dataIndex >= 0 && dataIndex < columnData.length && compareFunction !== undefined && compareFunction(columnData[dataIndex])) {
+        // A comparison reads null or "" as 0. A missing value passes no filter.
+        const raw = columnData[dataIndex];
+        const value = raw === null || raw === undefined || (typeof raw === "string" && (raw as string).trim() === "") ? NaN : Number(raw);
+        if (!Number.isNaN(value) && compareFunction?.(value)) {
             filteredDataIndexes.push(dataIndex);
         }
     });

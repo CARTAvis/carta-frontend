@@ -51,83 +51,26 @@ export function findDeep(obj: any, pred: (obj: any) => boolean) {
     );
 }
 
-// parsing filter string for TableComponent filter function
+/** Reads a whole string as one finite number, such as "-1.5e-3". Returns undefined for anything else. */
 function getNumberFromFilterString(filterString: string): number | undefined {
-    const n = filterString.replace(/[^0-9.+-.]+/g, "");
-    if (n !== "") {
-        return Number(n);
-    }
-    return undefined;
+    const value = Number(filterString);
+    return Number.isFinite(value) && /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(filterString) ? value : undefined;
 }
 
+/** Parses the filter string of a numeric table column. Gives no values when the filter is not valid. */
 export function getComparisonOperatorAndValue(filterString: string): {operator: CARTA.ComparisonOperator; values: number[]} {
-    const filter = filterString.replace(/\s/g, "");
-    const result: {operator: number; values: number[]} = {operator: -1, values: []};
-    // order matters, since ... and .. both include .. (same for < and <=, > and >=)
-    for (const key of Object.keys(ComparisonOperator)) {
-        const operator = ComparisonOperator[key];
-        const isFound = filter.includes(operator);
-        if (isFound) {
-            if (operator === ComparisonOperator.Equal) {
-                const equalTo = getNumberFromFilterString(filter);
-                if (equalTo !== undefined) {
-                    result.operator = CARTA.ComparisonOperator.Equal;
-                    result.values.push(equalTo);
-                }
-                return result;
-            } else if (operator === ComparisonOperator.NotEqual) {
-                const notEqualTo = getNumberFromFilterString(filter);
-                if (notEqualTo !== undefined) {
-                    result.operator = CARTA.ComparisonOperator.NotEqual;
-                    result.values.push(notEqualTo);
-                }
-                return result;
-            } else if (operator === ComparisonOperator.Lesser) {
-                const lessThan = getNumberFromFilterString(filter);
-                if (lessThan !== undefined) {
-                    result.operator = CARTA.ComparisonOperator.Lesser;
-                    result.values.push(lessThan);
-                }
-                return result;
-            } else if (operator === ComparisonOperator.LessorOrEqual) {
-                const lessThanOrEqualTo = getNumberFromFilterString(filter);
-                if (lessThanOrEqualTo !== undefined) {
-                    result.values.push(lessThanOrEqualTo);
-                    result.operator = CARTA.ComparisonOperator.LessorOrEqual;
-                }
-                return result;
-            } else if (operator === ComparisonOperator.Greater) {
-                const greaterThan = getNumberFromFilterString(filter);
-                if (greaterThan !== undefined) {
-                    result.operator = CARTA.ComparisonOperator.Greater;
-                    result.values.push(greaterThan);
-                }
-                return result;
-            } else if (operator === ComparisonOperator.GreaterOrEqual) {
-                const greaterThanOrEqualTo = getNumberFromFilterString(filter);
-                if (greaterThanOrEqualTo !== undefined) {
-                    result.values.push(greaterThanOrEqualTo);
-                    result.operator = CARTA.ComparisonOperator.GreaterOrEqual;
-                }
-                return result;
-            } else if (operator === ComparisonOperator.RangeOpen) {
-                const fromTo = filter.split(ComparisonOperator.RangeOpen, 2);
-                if (fromTo[0] !== "" && fromTo[1] !== "") {
-                    result.values.push(Number(fromTo[0]));
-                    result.values.push(Number(fromTo[1]));
-                    result.operator = CARTA.ComparisonOperator.RangeOpen;
-                }
-                return result;
-            } else if (operator === ComparisonOperator.RangeClosed) {
-                const betweenAnd = filter.split(ComparisonOperator.RangeClosed, 2);
-                if (betweenAnd[0] !== "" && betweenAnd[1] !== "") {
-                    result.values.push(Number(betweenAnd[0]));
-                    result.values.push(Number(betweenAnd[1]));
-                    result.operator = CARTA.ComparisonOperator.RangeClosed;
-                }
-                return result;
-            }
+    const filter = filterString.trim();
+    // The order matters. "..." includes "..", and "<=" and ">=" include "<" and ">".
+    for (const [name, operator] of Object.entries(ComparisonOperator)) {
+        const isRange = operator === ComparisonOperator.RangeClosed || operator === ComparisonOperator.RangeOpen;
+        if (!(isRange ? filter.includes(operator) : filter.startsWith(operator))) {
+            continue;
         }
+        const values = (isRange ? filter.split(operator) : [filter.slice(operator.length)]).map(value => getNumberFromFilterString(value.trim()));
+        if (values.length === (isRange ? 2 : 1) && values.every(value => value !== undefined)) {
+            return {operator: CARTA.ComparisonOperator[name], values};
+        }
+        break;
     }
-    return result;
+    return {operator: -1 as CARTA.ComparisonOperator, values: []};
 }
