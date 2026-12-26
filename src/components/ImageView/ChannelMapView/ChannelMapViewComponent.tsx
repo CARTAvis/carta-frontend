@@ -171,7 +171,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
                 isDocked={props.isDocked}
                 unit={frame.requiredUnit}
                 top={outerPadding.top}
-                currentStokes={AppStore.Instance.activeFrame?.requiredPolarizationInfo}
+                currentStokes={frame.requiredPolarizationInfo}
                 hasCursorValueToPercentage={frame.requiredUnit === "%"}
                 isPreview={frame.isPreview}
                 isVisible={isImageToolbarVisible}

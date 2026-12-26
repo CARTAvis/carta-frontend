@@ -131,7 +131,8 @@ export class RegionWidgetStore {
 
     @computed get effectiveRegionId(): number | null {
         if (this.effectiveFrame) {
-            const regionId = this.regionIdMap.get(this.fileId);
+            // The region selector saves a region under the ID of its image, also when the widget follows the active image.
+            const regionId = this.regionIdMap.get(this.effectiveFrame.frameInfo.fileId) ?? this.regionIdMap.get(this.fileId);
             if (regionId !== RegionId.ACTIVE && regionId !== RegionId.NONE && regionId !== undefined) {
                 return regionId;
             } else if (regionId === RegionId.NONE) {

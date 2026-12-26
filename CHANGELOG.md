@@ -85,6 +85,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed spectral profile fitting guesses being cleared while the profile streams in or when the fitting settings open ([#3042](https://github.com/CARTAvis/carta-frontend/issues/3042)).
 * Fixed switching the unit of the PV preview cube size limit in the Preferences dialog changing the saved limit to the smallest or largest allowed size ([#3133](https://github.com/CARTAvis/carta-frontend/issues/3133)).
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
+* Fixed the export of the Statistics widget naming another polarization than the one shown ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed widgets that follow the active image using another region than the one they show ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the profile fitting data source not showing the active image ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the fractional polarization option of the Stokes Analysis widget following the active image instead of the image of the widget ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the Stokes Analysis widget still requesting Stokes I after fractional polarization is turned off ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed removing a contour level after dragging removing another level ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the Animator skipping polarizations in a narrow widget ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the arrow keys moving a region while a control has the focus ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed closed contour views still reacting to changes ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed line profiles in the Spatial Profiler losing their polarization ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the rest frequency panel of a color-blended image pointing at a missing image after an image is closed ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed exports of the Spatial Profiler being named after the active image instead of the image of the profile ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the file information dialog showing search results of the previous image ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the zoom of a Y profile stopping at the width of the image ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the smoothed value of a Y profile being shown for another row than that of the point ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the cursor value being that of another polarization than the one displayed ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the cursor information naming the polarization of the active image instead of the image under the cursor ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).

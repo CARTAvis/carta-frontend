@@ -8,6 +8,7 @@ import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import {LayerListWidgetStore} from "stores/Widgets";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
 describe("AppStore.handleCatalogFilterStream", () => {
@@ -441,6 +442,22 @@ describe("AppStore.handleErrorStream", () => {
         } as any);
 
         expect(updateSpy).not.toHaveBeenCalled();
+    });
+});
+
+describe("AppStore.handleSpatialProfileStream", () => {
+    test("takes the cursor value of the displayed polarization only", () => {
+        rs.restoreAllMocks();
+        const appStore = AppStore.Instance;
+        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: 0}, requiredStokes: 0, setCursorValue: rs.fn()});
+        const {imageList} = appStore.imageViewConfigStore as any;
+        runInAction(() => imageList.replace([{type: ImageType.FRAME, store: frame}]));
+
+        appStore.handleSpatialProfileStream({fileId: 0, regionId: 0, x: 1, y: 2, channel: 3, stokes: 0, value: 1.25});
+        appStore.handleSpatialProfileStream({fileId: 0, regionId: 0, x: 1, y: 2, channel: 3, stokes: 1, value: 2.5});
+
+        expect(frame.setCursorValue.mock.calls).toEqual([[{x: 1, y: 2}, 3, 1.25]]);
+        runInAction(() => imageList.clear());
     });
 });
 
@@ -1268,6 +1285,30 @@ describe("AppStore closing one image", () => {
         return hoveredFileId;
     };
 
+    test.each([
+        ["the selected image", 2, -1],
+        ["an image before the selected one", 0, 1]
+    ])("updates the image of the rest frequency panel when %s closes", (_name, closedIndex, expected) => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const frames = [0, 1, 2].map(fileId => Object.assign(frameOf(fileId), {updateWcsSystem: rs.fn()}));
+        const layerList = new LayerListWidgetStore();
+        layerList.setSelectedFrameIndex(2);
+        runInAction(() => {
+            (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store})));
+            appStore.widgetsStore.layerListWidgets.set("rest-freq-test", layerList);
+        });
+
+        (appStore as any).removeFrame(frames[closedIndex]);
+
+        expect(layerList.selectedFrameIndex).toBe(expected);
+        runInAction(() => {
+            (appStore.imageViewConfigStore as any).imageList.clear();
+            appStore.widgetsStore.layerListWidgets.delete("rest-freq-test");
+        });
+    });
+
     test("forgets the image under the mouse when that image closes", () => {
         const frame = frameOf(4);
         expect(closeWith(frame, frame, true)).toBeUndefined();
@@ -1292,6 +1333,22 @@ describe("AppStore closing one image", () => {
 
         expect(appStore.hoveredFrame).toBeNull();
         rs.restoreAllMocks();
+    });
+
+    test("resets layer list rest-frequency frame selection when removing all frames", () => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const resetSelectedFrameIndex = rs.fn();
+        appStore.widgetsStore.layerListWidgets.set("layer-list-test", {resetSelectedFrameIndex} as any);
+
+        try {
+            appStore.removeAllFrames();
+            expect(resetSelectedFrameIndex).toHaveBeenCalledOnce();
+        } finally {
+            appStore.widgetsStore.layerListWidgets.delete("layer-list-test");
+            rs.restoreAllMocks();
+        }
     });
 });
 

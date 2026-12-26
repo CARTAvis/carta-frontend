@@ -224,7 +224,9 @@ export class SpatialProfileWidgetStore
         if (this.selectedStokes === DEFAULT_STOKES) {
             return this.effectiveFrame?.requiredPolarization;
         } else {
-            return Polarizations[this.fullCoordinate.substring(0, this.fullCoordinate.length - 1)];
+            // A profile along a line has no x or y after the polarization.
+            const polarization = this.isLineOrPolyline ? this.fullCoordinate : this.fullCoordinate.slice(0, -1);
+            return Polarizations[polarization];
         }
     }
 
@@ -288,6 +290,16 @@ export class SpatialProfileWidgetStore
                 } else {
                     regionRequirements.spatialProfiles.push(SpatialProfileWidgetStore.getSpatialConfig(frame, widgetStore.fullCoordinate, region, region.lineRegionSampleWidth));
                 }
+            }
+        });
+
+        // With requirements, the backend sends the cursor value only for their polarizations. When none of
+        // them is the displayed one, request its shortest profile to receive the value of the image.
+        widgetsMap.forEach(({effectiveFrame}) => {
+            const configs = effectiveFrame?.hasStokes ? updatedRequirements.get(effectiveFrame.frameInfo.fileId)?.get(RegionId.CURSOR)?.spatialProfiles : undefined;
+            const displayedPolarization = effectiveFrame?.requiredPolarizationInfo?.replace("Stokes ", "");
+            if (configs && !configs.some(({coordinate}) => coordinate === "x" || coordinate?.slice(0, -1) === displayedPolarization)) {
+                configs.push({coordinate: "x", mip: 1, start: 0, end: 1});
             }
         });
         return updatedRequirements;

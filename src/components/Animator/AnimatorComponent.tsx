@@ -94,7 +94,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
 
     onStokesChanged = (val: number) => {
         const frame = AppStore.Instance.activeFrame;
-        frame?.setStokesByIndex(val, true);
+        frame?.setStokesByIndex(this.wrapIndex(val, frame.polarizations.length), true);
     };
 
     onImageChanged = (val: number) => {
@@ -344,9 +344,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                     />
                     {shouldHideSliders && (
                         <SafeNumericInput
-                            value={activeFrame.requiredStokes}
+                            value={activeFrame.requiredPolarizationIndex}
                             min={-1}
-                            max={activeFrame.frameInfo.fileInfoExtended.stokes}
+                            max={activeFrame.polarizations.length}
                             stepSize={1}
                             onValueChange={this.onStokesChanged}
                             disabled={appStore.animatorStore.isAnimationActive}

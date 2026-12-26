@@ -478,10 +478,15 @@ export class HotkeyService extends React.Component<{}> {
         return false;
     };
 
+    /** Whether the focused element uses the arrow keys itself, such as a select or a slider handle. */
+    private static isArrowKeyControl(target: EventTarget | null): boolean {
+        return target instanceof Element && target.closest("select, input[type=radio], [role=slider], [role=listbox], [role=menu], [role=tab]") !== null;
+    }
+
     public static regionHiddenHotkeys() {
         const appStore = AppStore.Instance;
         const modString = appStore.modifierString;
-        const base = {group: "Regions", global: true, allowInInput: false, preventDefault: true};
+        const base = {group: "Regions", global: true, allowInInput: false};
         const fineMoveMultiplier = 1;
         const normalMoveMultiplier = 10;
         const coarseMoveMultiplier = 20;
@@ -498,7 +503,17 @@ export class HotkeyService extends React.Component<{}> {
             {combo: "shift + left", label: "Move selected region left (coarse)", onKeyDown: () => HotkeyService.moveSelectedRegion(-1, 0, coarseMoveMultiplier)},
             {combo: "shift + right", label: "Move selected region right (coarse)", onKeyDown: () => HotkeyService.moveSelectedRegion(1, 0, coarseMoveMultiplier)}
         ];
-        return items.map(item => ({...base, ...item}));
+        return items.map(item => ({
+            ...base,
+            ...item,
+            onKeyDown: (event: KeyboardEvent) => {
+                if (HotkeyService.isArrowKeyControl(event.target)) {
+                    return;
+                }
+                event.preventDefault();
+                item.onKeyDown();
+            }
+        }));
     }
 
     public static frameControlHotkeys() {

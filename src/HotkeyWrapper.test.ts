@@ -68,3 +68,40 @@ describe("HotkeyService.copyRegion", () => {
         expect(event.preventDefault).not.toHaveBeenCalled();
     });
 });
+
+describe("HotkeyService.regionHiddenHotkeys", () => {
+    const moveSelectedRegion = rs.fn();
+
+    beforeEach(() => {
+        moveSelectedRegion.mockReset();
+        rs.spyOn(HotkeyService, "moveSelectedRegion").mockImplementation(moveSelectedRegion);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({modifierString: "mod + "} as unknown as AppStore);
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+        document.body.innerHTML = "";
+    });
+
+    const pressRightOn = (html: string) => {
+        document.body.innerHTML = html;
+        const event = new KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true, cancelable: true});
+        document.body.firstElementChild?.dispatchEvent(event);
+        HotkeyService.regionHiddenHotkeys()
+            .find(({combo}) => combo === "right")
+            ?.onKeyDown(event);
+        return event;
+    };
+
+    test("moves the region when no control has the focus", () => {
+        const event = pressRightOn("<div></div>");
+        expect(moveSelectedRegion).toHaveBeenCalledTimes(1);
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    test.each(["<select><option>1</option></select>", "<span role='slider' tabindex='0'></span>", "<input type='radio'>"])("leaves the arrow key to %s", html => {
+        const event = pressRightOn(html);
+        expect(moveSelectedRegion).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
+    });
+});

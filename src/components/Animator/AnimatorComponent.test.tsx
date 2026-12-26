@@ -161,6 +161,47 @@ describe("AnimatorComponent", () => {
         component.componentWillUnmount();
     });
 
+    test.each([
+        [4, 4],
+        [6, 0],
+        [-1, 5]
+    ])("changes the polarization input %i to the polarization at index %i", (input, expected) => {
+        // I, Q, U, V, Ptotal and Plinear. The input shows Plinear, which has the raw value 14.
+        const frame = {
+            frameInfo: {fileInfoExtended: {depth: 1, stokes: 4}},
+            polarizations: [1, 2, 3, 4, 13, 14],
+            requiredStokes: 14,
+            requiredPolarizationIndex: 5,
+            setStokesByIndex: rs.fn()
+        };
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame: frame,
+            activeImageIndex: 0,
+            imageViewConfigStore: {imageNum: 1},
+            widgetsStore: {animatorWidgets: new Map()},
+            timeSeriesStore: {elements: []},
+            animatorStore: {step: 1, isAnimationActive: false, numericInputType: NumericInputType.FrameRate},
+            channelMapStore: {isChannelMapEnabled: false}
+        } as any);
+        const component = new AnimatorComponent({} as any);
+        component.width = 300;
+        const findInput = (node: React.ReactNode): React.ReactElement<{value: number; min: number; max: number; onValueChange: (value: number) => void}> | undefined => {
+            if (!React.isValidElement<{children?: React.ReactNode}>(node)) {
+                return undefined;
+            }
+            if ((node.props as {onValueChange?: unknown}).onValueChange === component.onStokesChanged) {
+                return node as any;
+            }
+            return React.Children.toArray(node.props.children).map(findInput).find(Boolean);
+        };
+
+        const inputProps = findInput(component.render())?.props;
+        expect(inputProps).toMatchObject({value: 5, min: -1, max: 6});
+        inputProps?.onValueChange(input);
+        expect(frame.setStokesByIndex).toHaveBeenLastCalledWith(expected, true);
+        component.componentWillUnmount();
+    });
+
     test.each([false, true])("selects the appropriate control with step two and channel-map mode %s", isChannelMapEnabled => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},

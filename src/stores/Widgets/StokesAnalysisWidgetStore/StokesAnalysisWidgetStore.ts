@@ -127,14 +127,8 @@ export class StokesAnalysisWidgetStore
 
     // return regionRequirements spectralProfiles coordinate array
     private static requiredCoordinate(widgetStore: StokesAnalysisWidgetStore): Array<StokesCoordinate> {
-        const requiredCoordinate = StokesAnalysisWidgetStore.requestDataType;
-        const Iz = requiredCoordinate.indexOf(StokesCoordinate.TotalIntensity);
-        if (widgetStore.isFractionalPolVisible) {
-            if (Iz < 0) {
-                requiredCoordinate.push(StokesCoordinate.TotalIntensity);
-            }
-        }
-        return requiredCoordinate;
+        const {requestDataType} = StokesAnalysisWidgetStore;
+        return widgetStore.isFractionalPolVisible ? [...requestDataType, StokesCoordinate.TotalIntensity] : requestDataType;
     }
 
     public static addToRequirementsMap(updatedRequirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>, widgetsMap: Map<string, StokesAnalysisWidgetStore>): Map<number, Map<number, CARTA.SetSpectralRequirements>> {
