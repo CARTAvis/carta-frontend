@@ -383,7 +383,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
                 value={bottomLeftPoint?.x}
                 onChange={(value: number) => this.handleLeftChange(value, isTextAnnotation)}
                 valueWcs={bottomLeftWCSPoint?.x ?? null}
-                onChangeWcs={this.handleLeftWCSChange}
+                onChangeWcs={(wcsValue: string) => this.handleLeftWCSChange(wcsValue, isTextAnnotation)}
                 disabled={isRotated}
                 wcsDisabled={!this.props.wcsInfo || !bottomLeftWCSPoint || isRotated}
             />
@@ -395,7 +395,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
                 value={bottomLeftPoint?.y}
                 onChange={(value: number) => this.handleBottomChange(value, isTextAnnotation)}
                 valueWcs={bottomLeftWCSPoint?.y ?? null}
-                onChangeWcs={this.handleBottomWCSChange}
+                onChangeWcs={(wcsValue: string) => this.handleBottomWCSChange(wcsValue, isTextAnnotation)}
                 disabled={isRotated}
                 wcsDisabled={!this.props.wcsInfo || !bottomLeftWCSPoint || isRotated}
             />
@@ -413,7 +413,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
                 value={topRightPoint?.x}
                 onChange={(value: number) => this.handleRightChange(value, isTextAnnotation)}
                 valueWcs={topRightWCSPoint?.x ?? null}
-                onChangeWcs={this.handleRightWCSChange}
+                onChangeWcs={(wcsValue: string) => this.handleRightWCSChange(wcsValue, isTextAnnotation)}
                 disabled={isRotated}
                 wcsDisabled={!this.props.wcsInfo || !topRightWCSPoint || isRotated}
             />
@@ -425,7 +425,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
                 value={topRightPoint?.y}
                 onChange={(value: number) => this.handleTopChange(value, isTextAnnotation)}
                 valueWcs={topRightWCSPoint?.y ?? null}
-                onChangeWcs={this.handleTopWCSChange}
+                onChangeWcs={(wcsValue: string) => this.handleTopWCSChange(wcsValue, isTextAnnotation)}
                 disabled={isRotated}
                 wcsDisabled={!this.props.wcsInfo || !topRightWCSPoint || isRotated}
             />
