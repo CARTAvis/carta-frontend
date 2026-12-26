@@ -36,7 +36,9 @@ EMSCRIPTEN_KEEPALIVE double convertMJD(double mjd, const char* scaleIn, const ch
 
 EMSCRIPTEN_KEEPALIVE AstFitsChan* emptyFitsChan()
 {
-    return astFitsChan(nullptr, nullptr, "");
+    // Without RADESYS and EQUINOX, the FITS standard gives ICRS. AST gives FK4 to headers in an older
+    // style, such as those with CROTA2, unless DefB1950 is 0.
+    return astFitsChan(nullptr, nullptr, "DefB1950=0");
 }
 
 EMSCRIPTEN_KEEPALIVE void putFits(AstFitsChan* fitsChan, const char* card)

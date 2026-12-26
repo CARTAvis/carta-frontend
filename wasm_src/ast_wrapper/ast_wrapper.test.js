@@ -98,3 +98,42 @@ test("preserves valid spectral points when another point is invalid", () => {
         AST.deleteObject(fitsChan);
     }
 });
+
+describe("the sky system of a header without RADESYS", () => {
+    const readSystem = extraCards => {
+        const fitsChan = AST.emptyFitsChan();
+        const cards = [
+            "NAXIS   = 2",
+            "NAXIS1  = 10",
+            "NAXIS2  = 10",
+            "CTYPE1  = 'RA---SIN'",
+            "CTYPE2  = 'DEC--SIN'",
+            "CRPIX1  = 5",
+            "CRPIX2  = 5",
+            "CRVAL1  = 150",
+            "CRVAL2  = 2",
+            "CDELT1  = -0.001",
+            "CDELT2  = 0.001",
+            ...extraCards
+        ];
+        cards.forEach(card => AST.putFits(fitsChan, card));
+        const frameSet = AST.getFrameFromFitsChan(fitsChan, true);
+        try {
+            return AST.getString(frameSet, "System");
+        } finally {
+            AST.deleteObject(frameSet);
+            AST.deleteObject(fitsChan);
+        }
+    };
+
+    test.each([
+        ["no other keyword", [], "ICRS"],
+        ["CROTA2", ["CROTA2  = 0"], "ICRS"],
+        ["PC001001", ["PC001001= 1", "PC002002= 1"], "ICRS"],
+        ["CROTA2 and EPOCH = 1950", ["CROTA2  = 0", "EPOCH   = 1950"], "FK4"],
+        ["CROTA2 and EQUINOX = 1950", ["CROTA2  = 0", "EQUINOX = 1950"], "FK4"],
+        ["CROTA2 and EQUINOX = 2000", ["CROTA2  = 0", "EQUINOX = 2000"], "FK5"]
+    ])("is taken from the FITS standard with %s", (_name, extraCards, system) => {
+        expect(readSystem(extraCards)).toBe(system);
+    });
+});
