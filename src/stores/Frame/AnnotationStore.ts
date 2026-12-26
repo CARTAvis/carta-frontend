@@ -8,11 +8,24 @@ import {Font, FontStyle} from "enums";
 import {type Point2D} from "models";
 import {type BackendService} from "services";
 import {type FrameStore} from "stores/Frame";
-import {getPixelSizes, MIN_EDITED_REGION_DIMENSION, transformPoint} from "utilities";
+import {getPixelSizes, isAstBad, isAstBadPoint, MIN_EDITED_REGION_DIMENSION, transformPoint} from "utilities";
 
 import {RegionStore} from "./Region/RegionStore";
 
 const NUMBER_OF_POINT_TRANSFORMED = 201;
+
+/** Splits a list of x and y values into points that AST could convert. A path can leave the sky partway. */
+function getValidPath(values: ArrayLike<number>, shouldStopAtBadPoint: boolean): number[] {
+    const path: number[] = [];
+    for (let i = 0; i + 1 < values.length; i += 2) {
+        if (!isAstBad(values[i]) && !isAstBad(values[i + 1])) {
+            path.push(values[i], values[i + 1]);
+        } else if (shouldStopAtBadPoint) {
+            break;
+        }
+    }
+    return path;
+}
 
 export class PointAnnotationStore extends RegionStore {
     @observable pointShape: CARTA.PointAnnotationShape = CARTA.PointAnnotationShape.SQUARE;
@@ -337,6 +350,7 @@ export class CompassAnnotationStore extends RegionStore {
         this.modifiedTimestamp = performance.now();
     };
 
+    /** Returns the paths of the arrows. They are empty when the origin has no world coordinate, such as outside the sky. */
     public getCompassApproximation(wcsInfo: AST.FrameSet, isSpatiallyMatched?: boolean, spatialTransform?: AST.Mapping): {northApproximatePoints: number[]; eastApproximatePoints: number[]} {
         const originPoint = isSpatiallyMatched && spatialTransform ? transformPoint(spatialTransform, this.controlPoints[0], false) : this.controlPoints[0];
 
@@ -353,6 +367,10 @@ export class CompassAnnotationStore extends RegionStore {
         const width = right - left;
         const height = top - bottom;
         const transformed = AST.transformPoint(wcsInfo, originPoint.x, originPoint.y);
+        if (isAstBadPoint(transformed)) {
+            return {northApproximatePoints: [], eastApproximatePoints: []};
+        }
+
         const pixelSizeArcsec = getPixelSizes(this.activeFrame);
         const xPixelSizeRad = ((pixelSizeArcsec.x / 3600) * Math.PI) / 180;
         const yPixelSizeRad = ((pixelSizeArcsec.y / 3600) * Math.PI) / 180;
@@ -361,7 +379,7 @@ export class CompassAnnotationStore extends RegionStore {
 
         const eastApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, this.activeFrame.dirX, transformed.x, transformed.y, angularWidth);
         const northApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, this.activeFrame.dirY, transformed.x, transformed.y, angularHeight);
-        return {northApproximatePoints, eastApproximatePoints};
+        return {northApproximatePoints: getValidPath(northApproximatePoints, true), eastApproximatePoints: getValidPath(eastApproximatePoints, true)};
     }
 
     public getAnnotationStyles = () => {
@@ -532,6 +550,10 @@ export class RulerAnnotationStore extends RegionStore {
         this.modifiedTimestamp = performance.now();
     };
 
+    /**
+     * Returns the paths of the ruler and its auxiliary lines. They are empty when an end has no world coordinate, such as
+     * outside the sky. The auxiliary lines are also empty when only their corner is outside the sky.
+     */
     public getCurveApproximation(wcsInfo: AST.FrameSet, mapping?: AST.Mapping): {xApproximatePoints: number[]; yApproximatePoints: number[]; hypotenuseApproximatePoints: number[]; corner: Point2D} {
         const xIn = new Float64Array(2);
         const yIn = new Float64Array(2);
@@ -556,12 +578,20 @@ export class RulerAnnotationStore extends RegionStore {
         const corner = {x: cornerX, y: cornerY};
         const start = {x: startX, y: startY};
         const finish = {x: finishX, y: finishY};
+        if (isAstBadPoint(start) || isAstBadPoint(finish)) {
+            return {xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints: [], corner: {x: NaN, y: NaN}};
+        }
 
-        const xApproximatePoints = AST.getGeodesicPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, corner, start);
-        const yApproximatePoints = AST.getGeodesicPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, finish, corner);
-        const hypotenuseApproximatePoints = AST.getGeodesicPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, start, finish);
+        const hypotenuseApproximatePoints = getValidPath(AST.getGeodesicPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, start, finish), false);
+        const cornerPixel = transformPoint(wcsInfo, corner, false);
+        if (isAstBadPoint(cornerPixel)) {
+            return {xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints, corner: {x: NaN, y: NaN}};
+        }
 
-        return {xApproximatePoints, yApproximatePoints, hypotenuseApproximatePoints, corner: transformPoint(wcsInfo, corner, false)};
+        const xApproximatePoints = getValidPath(AST.getGeodesicPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, corner, start), false);
+        const yApproximatePoints = getValidPath(AST.getGeodesicPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, finish, corner), false);
+
+        return {xApproximatePoints, yApproximatePoints, hypotenuseApproximatePoints, corner: cornerPixel};
     }
 
     public getAnnotationStyles = () => {

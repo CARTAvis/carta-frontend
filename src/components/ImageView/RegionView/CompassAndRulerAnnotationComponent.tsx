@@ -8,7 +8,7 @@ import {SelectionType} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
 import {type CompassAnnotationStore, type FrameStore, type RegionStore, type RulerAnnotationStore} from "stores/Frame";
-import {subtract2D, transformPoint} from "utilities";
+import {isAstBad, subtract2D, transformPoint} from "utilities";
 
 import {Anchor} from "./InvariantShapes";
 import {
@@ -274,9 +274,13 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
     };
     const isLengthSelected = region.hasSelectedPoint;
 
+    // The origin can be outside the sky, where there is no north or east. Hide the arrows instead of removing them, so that
+    // a drag that leaves the sky can go on.
+    const hasArrows = northPointArray.length > 2 && eastPointArray.length > 2;
+
     return (
         <>
-            <Group ref={shapeRef} listening={!region.isLocked} draggable onClick={handleClick} onDblClick={handleDoubleClick} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragMove={handleDrag}>
+            <Group ref={shapeRef} visible={hasArrows} listening={!region.isLocked} draggable onClick={handleClick} onDblClick={handleDoubleClick} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragMove={handleDrag}>
                 {region.hasEastArrowhead ? <Arrow {...generateProps(false)} /> : <Line {...generateProps(false)} />}
                 {region.hasNorthArrowhead ? <Arrow {...generateProps(true)} /> : <Line {...generateProps(true)} />}
                 <Text
@@ -300,22 +304,26 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
                 {props.selected && (
                     <>
                         <Anchor anchor={"origin"} x={originPoints.x} y={originPoints.y} selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary} {...anchorCommonProps} />
-                        <Anchor
-                            anchor={"northTip"}
-                            x={northPointArray[northPointArray.length - 2] + mousePoint.current.x}
-                            y={northPointArray[northPointArray.length - 1] + mousePoint.current.y}
-                            isSelected={isLengthSelected}
-                            selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary}
-                            {...anchorCommonProps}
-                        />
-                        <Anchor
-                            anchor={"eastTip"}
-                            x={eastPointArray[eastPointArray.length - 2] + mousePoint.current.x}
-                            y={eastPointArray[eastPointArray.length - 1] + mousePoint.current.y}
-                            isSelected={isLengthSelected}
-                            selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary}
-                            {...anchorCommonProps}
-                        />
+                        {hasArrows && (
+                            <Anchor
+                                anchor={"northTip"}
+                                x={northPointArray[northPointArray.length - 2] + mousePoint.current.x}
+                                y={northPointArray[northPointArray.length - 1] + mousePoint.current.y}
+                                isSelected={isLengthSelected}
+                                selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary}
+                                {...anchorCommonProps}
+                            />
+                        )}
+                        {hasArrows && (
+                            <Anchor
+                                anchor={"eastTip"}
+                                x={eastPointArray[eastPointArray.length - 2] + mousePoint.current.x}
+                                y={eastPointArray[eastPointArray.length - 1] + mousePoint.current.y}
+                                isSelected={isLengthSelected}
+                                selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary}
+                                {...anchorCommonProps}
+                            />
+                        )}
                     </>
                 )}
             </Group>
@@ -427,7 +435,12 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
     };
 
     const getDistanceText = (wcsInfo: AST.FrameSet, start: Point2D, finish: Point2D) => {
-        const distance = ((AST.geodesicDistance(wcsInfo, start.x, start.y, finish.x, finish.y) / 3600) * Math.PI) / 180.0;
+        const distanceArcsec = AST.geodesicDistance(wcsInfo, start.x, start.y, finish.x, finish.y);
+        // AST scales its bad value to -Infinity for an end outside the sky
+        if (isAstBad(distanceArcsec)) {
+            return "";
+        }
+        const distance = ((distanceArcsec / 3600) * Math.PI) / 180.0;
         const unit = AST.getString(wcsInfo, "Unit(1)");
         let distString: string;
         if (unit.includes("degree") || unit.includes("hh:mm:s")) {
@@ -487,8 +500,13 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
         hypotenusePointArray[i + 1] = point.y - mousePoint.current.y;
     }
 
+    // An end or the corner of the ruler can be outside the sky. Hide the ruler instead of removing it, so that a drag that
+    // leaves the sky can go on.
+    const hasRuler = hypotenusePointArray.length > 0;
+    const hasAuxiliaryLines = xPointArray.length > 0 && yPointArray.length > 0;
+
     let xCenterPoints, xDistanceText, yCenterPoints, yDistanceText;
-    if (region.isAuxiliaryTextVisible) {
+    if (region.isAuxiliaryTextVisible && hasAuxiliaryLines) {
         const xCenterPointIndex = Math.floor(xPointArray.length / 2) % 2 === 0 ? Math.floor(xPointArray.length / 2) : Math.floor(xPointArray.length / 2) + 1;
         xCenterPoints = {x: xPointArray[xCenterPointIndex], y: xPointArray[xCenterPointIndex + 1]};
         xDistanceText = getDistanceText(wcsInfo, secondaryImagePointStart, cornerPoint);
@@ -522,12 +540,13 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
             setXTextOffsetX(region.xTextOffset.x + (xTextRef?.current?.textWidth ?? 0) / 2);
             setYTextOffsetX(region.yTextOffset.x + (yTextRef?.current?.textWidth ?? 0) / 2);
         }
-    }, [region.fontSize, region.decimals, region.textOffset.x, region.isAuxiliaryTextVisible, region.xTextOffset.x, region.yTextOffset.x]);
+    }, [region.fontSize, region.decimals, region.textOffset.x, region.isAuxiliaryTextVisible, region.xTextOffset.x, region.yTextOffset.x, hasAuxiliaryLines]);
 
     return (
         <>
             <Group
                 ref={shapeRef}
+                visible={hasRuler}
                 listening={!region.isLocked}
                 draggable
                 onClick={handleClick}
@@ -560,7 +579,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
                     closed={false}
                     perfectDrawEnabled={false}
                     lineJoin={"round"}
-                    points={[...xPointArray, hypotenusePointArray[0], hypotenusePointArray[1]]} //Connect the lines together
+                    points={hasAuxiliaryLines ? [...xPointArray, hypotenusePointArray[0], hypotenusePointArray[1]] : []} //Connect the lines together
                     hitStrokeWidth={NEW_ANCHOR_MAX_DISTANCE * 2}
                 />
                 <Line
@@ -573,7 +592,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
                     closed={false}
                     perfectDrawEnabled={false}
                     lineJoin={"round"}
-                    points={[...yPointArray, xPointArray[0], xPointArray[1]]} //Connect the lines together
+                    points={hasAuxiliaryLines ? [...yPointArray, xPointArray[0], xPointArray[1]] : []} //Connect the lines together
                     hitStrokeWidth={NEW_ANCHOR_MAX_DISTANCE * 2}
                 />
                 <Text
@@ -593,7 +612,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
                     fontStyle={region.fontStyle}
                     {...textTransform}
                 />
-                {region.isAuxiliaryTextVisible && (
+                {region.isAuxiliaryTextVisible && hasAuxiliaryLines && (
                     <>
                         <Text
                             ref={xTextRef}
@@ -632,7 +651,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
                     </>
                 )}
                 {/* This is an invisible shape in the empty area of the region to facilite clicking and dragging. */}
-                {region.isAuxiliaryLineVisible && <Line closed points={[xPointArray[0], xPointArray[1], hypotenusePointArray[0], hypotenusePointArray[1], yPointArray[0], yPointArray[1]]} opacity={0} />}
+                {region.isAuxiliaryLineVisible && hasAuxiliaryLines && <Line closed points={[xPointArray[0], xPointArray[1], hypotenusePointArray[0], hypotenusePointArray[1], yPointArray[0], yPointArray[1]]} opacity={0} />}
             </Group>
             <Group>
                 {props.selected && (
