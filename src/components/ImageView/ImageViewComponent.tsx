@@ -226,7 +226,11 @@ export class ImageViewComponent extends React.Component<WidgetProps> {
             const isAutoFitRequired = appStore.preferenceStore.zoomMode === Zoom.FIT && appStore.fullViewWidth <= 1 && appStore.fullViewHeight <= 1;
             appStore.setImageViewDimensions(width, height);
             if (isAutoFitRequired) {
-                this.imagePanelRefs?.forEach(imagePanelRef => imagePanelRef?.fitZoomFrameAndRegion());
+                this.imagePanelRefs?.forEach(imagePanelRef => {
+                    if (!imagePanelRef?.frame?.spatialReference) {
+                        imagePanelRef?.fitZoomFrameAndRegion();
+                    }
+                });
             }
         }
     };
