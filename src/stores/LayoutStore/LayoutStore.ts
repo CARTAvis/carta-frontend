@@ -314,26 +314,29 @@ export class LayoutStore {
 
         // save layout to layouts[] & server/local storage
         const configToSave = this.layouts[oldName];
-        this.layouts[newName] = configToSave;
         try {
-            const success = yield appStore.apiService.setLayout(newName, configToSave);
-
-            if (success) {
-                const success = yield appStore.apiService.clearLayout(oldName);
-                if (success) {
-                    delete this.layouts[oldName];
-                }
-                this.handleRenameResult(oldName, newName, success);
-                yield dynamicLayout.modifyLayoutMapping(oldName, newName);
-            } else {
-                delete this.layouts[newName];
+            const saved = yield appStore.apiService.setLayout(newName, configToSave);
+            if (!saved) {
                 this.handleRenameResult(oldName, newName, false);
+                return;
+            }
+
+            // The new copy remains in storage even if removing the original fails.
+            this.layouts[newName] = configToSave;
+            const removed = yield appStore.apiService.clearLayout(oldName);
+            if (!removed) {
+                this.handleRenameResult(oldName, newName, false);
+                return;
             }
         } catch (err) {
             console.error(err);
-            delete this.layouts[newName];
             this.handleRenameResult(oldName, newName, false, err instanceof UserDataWriteError ? err.message : undefined);
+            return;
         }
+
+        delete this.layouts[oldName];
+        this.handleRenameResult(oldName, newName, true);
+        yield dynamicLayout.modifyLayoutMapping(oldName, newName);
     }
 
     /** @param reason - why the storage refused the save under the new name, for the user */

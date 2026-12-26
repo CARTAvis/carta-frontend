@@ -375,4 +375,18 @@ describe("LayoutStore startup layout", () => {
         expect(setLayout).toHaveBeenCalledWith("Renamed", {});
         expect(setPreference.mock.calls).toEqual(calls);
     });
+
+    test.each([false, true])("keeps both saved layouts and the old mapping when removal fails (throws: %s)", async shouldThrow => {
+        const modifyLayoutMapping = rs.fn();
+        const clearLayout = () => (shouldThrow ? Promise.reject(new Error("503")) : Promise.resolve(false));
+        Object.assign(MOCK_APP_STORE, {apiService: {setLayout: () => Promise.resolve(true), clearLayout}, dynamicLayoutStore: {modifyLayoutMapping}});
+        layoutStore.applyLayoutConfig(LayoutConfig.getPresetConfig(PresetLayout.DEFAULT));
+
+        await layoutStore.renameLayout("Named", "Renamed");
+
+        expect(layoutStore.layoutExists("Named")).toBe(true);
+        expect(layoutStore.layoutExists("Renamed")).toBe(true);
+        expect(modifyLayoutMapping).not.toHaveBeenCalled();
+        expect(setPreference).not.toHaveBeenCalled();
+    });
 });
