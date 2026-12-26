@@ -359,6 +359,19 @@ describe("LayoutStore startup layout", () => {
         expect(setPreference.mock.calls).toEqual(calls);
     });
 
+    test.each([false, true])("keeps the layout and its dynamic layout mapping when deletion fails (throws: %s)", async shouldThrow => {
+        const deleteLayoutMappingByLayoutName = rs.fn();
+        const clearLayout = () => (shouldThrow ? Promise.reject(new Error("503")) : Promise.resolve(false));
+        Object.assign(MOCK_APP_STORE, {apiService: {clearLayout}, dynamicLayoutStore: {deleteLayoutMappingByLayoutName}});
+        Object.assign(MOCK_APP_STORE.alertStore, {showInteractiveAlert: () => Promise.resolve(true)});
+
+        await layoutStore.deleteLayout("Named");
+
+        expect(layoutStore.layoutExists("Named")).toBe(true);
+        expect(deleteLayoutMappingByLayoutName).not.toHaveBeenCalled();
+        expect(setPreference).not.toHaveBeenCalled();
+    });
+
     test.each([
         {name: "Named", isSaved: true, calls: [[PreferenceKeys.LAYOUT, "Renamed"]]},
         {name: "Other", isSaved: true, calls: []},

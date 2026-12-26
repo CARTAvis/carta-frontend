@@ -365,9 +365,9 @@ export class LayoutStore {
         if (confirmed) {
             try {
                 const success = yield appStore.apiService.clearLayout(layoutName);
-                yield dynamicLayout.deleteLayoutMappingByLayoutName(layoutName);
                 if (success) {
                     delete this.layouts[layoutName];
+                    yield dynamicLayout.deleteLayoutMappingByLayoutName(layoutName);
                 }
                 this.handleDeleteResult(layoutName, success);
             } catch (err) {
