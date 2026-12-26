@@ -12,6 +12,7 @@ interface TestableFileBrowserDialogComponent {
     debouncedFilterString: string;
     handleFilterStringInputChanged: (ev: React.ChangeEvent<HTMLInputElement>) => void;
     handleFolderClicked: (folderName: string) => void;
+    refreshFileList: () => void;
     loadSelectedFiles: Mock<() => Promise<FrameStore[]>>;
     loadAsTimeSeries: () => Promise<void>;
     loadFile: (file: ISelectedFile) => Promise<FrameStore | undefined>;
@@ -73,6 +74,16 @@ describe("FileBrowserDialogComponent", () => {
             await component.loadFile({fileInfo: {name: "image.fits"}, hdu: "0"});
 
             expect(isAppendingFrame ? appStore.appendFile : appStore.openFile).toHaveBeenCalledWith("", "image.fits", "0");
+        });
+
+        test("keeps a filter that is typed while the dialog opens", () => {
+            rs.useFakeTimers();
+            component.handleFilterStringInputChanged({target: {value: "stokes."}} as React.ChangeEvent<HTMLInputElement>);
+            component.refreshFileList();
+            rs.advanceTimersByTime(1000);
+            rs.useRealTimers();
+
+            expect(component.debouncedFilterString).toBe("stokes.");
         });
 
         test("loads a catalog", async () => {

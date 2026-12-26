@@ -912,7 +912,6 @@ export class FileBrowserDialogComponent extends React.Component {
 
     // Refresh file list to trigger the Breadcrumb re-rendering
     @action refreshFileList = () => {
-        this.clearFilterString();
         const fileBrowserStore = FileBrowserStore.Instance;
         switch (fileBrowserStore.browserMode) {
             case BrowserMode.Catalog:
@@ -941,6 +940,8 @@ export class FileBrowserDialogComponent extends React.Component {
             lazy: true,
             isOpen: appStore.dialogStore.dialogVisible.get(DialogId.FileBrowser) || false,
             onClose: this.closeFileBrowser,
+            // `onOpened` comes after the opening animation, when the user may have typed a filter already.
+            onOpening: this.clearFilterString,
             onOpened: this.refreshFileList,
             title: "File Browser"
         };
