@@ -1,8 +1,9 @@
-import {rs} from "@rstest/core";
+import {type Mock, rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
-import {CoordinateMode} from "enums";
+import {CoordinateMode, NumberFormatType} from "enums";
 import {AppStore, ImageFittingStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
@@ -109,5 +110,147 @@ describe("ImageFittingStore in a workspace", () => {
 
         expect(store.components.map(component => [component.center.x, component.fwhm.x])).toEqual([[NaN, NaN]]);
         expect([store.solverType, store.backgroundOffset, store.isAutoInitVal, store.isBackgroundOffsetFixed]).toEqual([CARTA.FittingSolverType.Cholesky, 0, true, true]);
+    });
+});
+
+describe("ImageFittingStore field of view", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("covers the view of an image with a different zoom on each axis", () => {
+        const frame = {
+            center: {x: 20, y: 30},
+            zoomLevel: 100,
+            effectiveZoomLevel: {x: 100, y: 45},
+            aspectRatio: 1,
+            renderWidth: 500,
+            renderHeight: 552,
+            frameInfo: {fileInfoExtended: {width: 100, height: 100}}
+        } as unknown as FrameStore;
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio: 1, activeFrame: frame, frames: [frame]} as unknown as AppStore);
+
+        const info = (new ImageFittingStore() as unknown as {getFovInfo: () => CARTA.RegionInfo.$Properties}).getFovInfo();
+
+        expect(info.controlPoints).toEqual([
+            {x: 20, y: 30},
+            {x: 5, y: 552 / 45}
+        ]);
+    });
+});
+
+describe("ImageFittingStore ellipse regions", () => {
+    afterEach(() => {
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: 0, y: 0}));
+        rs.restoreAllMocks();
+    });
+
+    const createRegionOf = async (matching: object) => {
+        const addRegionAsync = rs.fn(async (_type: CARTA.RegionType, _points: {x: number; y: number}[], _rotation: number) => undefined);
+        const fittingResultRegionParams = [
+            {
+                points: [
+                    {x: 4, y: 6},
+                    {x: 2, y: 1}
+                ],
+                rotation: 10
+            }
+        ];
+        const frame = {fittingResultRegionParams, regionSet: {addRegionAsync}, ...matching} as unknown as FrameStore;
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, frames: [frame]} as unknown as AppStore);
+        await new ImageFittingStore().createRegions();
+        const [, [center, size], rotation] = addRegionAsync.mock.calls[0];
+        return {center, size, rotation};
+    };
+
+    test("keep the pixels of an image that is not matched", async () => {
+        expect(await createRegionOf({})).toEqual({center: {x: 4, y: 6}, size: {x: 2, y: 1}, rotation: 10});
+    });
+
+    test("use the pixels of the spatial reference of a matched image", async () => {
+        // The reference shows the image at half the scale, rotated by 90 degrees and moved.
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x: 100 - y / 2, y: 50 + x / 2}));
+
+        const {center, size, rotation} = await createRegionOf({spatialReference: {}, spatialTransformAST: 1});
+
+        expect(center).toEqual({x: 97, y: 52});
+        expect(size).toEqual({x: 1, y: 0.5});
+        expect(rotation).toBeCloseTo(100);
+    });
+});
+
+describe("ImageFittingStore center errors", () => {
+    const arcsec = Math.PI / (180 * 3600);
+    const turn = 2 * Math.PI;
+
+    afterEach(() => {
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: 0, y: 0}));
+        rs.restoreAllMocks();
+    });
+
+    const getErrors = (toOffsets: (x: number, y: number) => {x: number; y: number}, error: {x: number; y: number}) => {
+        const declination = Math.PI / 3;
+        // An image centered at RA 0 and declination 60 degrees, with pixels of 3.6 arcsec. AST gives an RA from 0 to a full turn.
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => {
+            const offset = toOffsets(x, y);
+            const ra = (-offset.x * 3.6 * arcsec) / Math.cos(declination);
+            return {x: ((ra % turn) + turn) % turn, y: declination + offset.y * 3.6 * arcsec};
+        });
+        (AST.normalizeCoordinates as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const setFittingResult = rs.fn((_results: string) => {});
+        const frame = {
+            filename: "test.fits",
+            requiredUnit: "K",
+            wcsInfoForTransformation: 1,
+            pixelUnitSizeArcsec: {x: 3.6, y: 3.6},
+            getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * 3.6, y: size.y * 3.6}),
+            setFittingResult,
+            setFittingLog: rs.fn(),
+            setFittingResultRegionParams: rs.fn()
+        } as unknown as FrameStore;
+        const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
+        const value = {center: {x: 0, y: 0}, amp: 1, fwhm: {x: 2, y: 2}, pa: 0};
+        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, center: error}], 0, 0, [], [], "");
+        const lines = setFittingResult.mock.calls[0][0].split("\n");
+        return ["Center X", "Center Y"].map(name => Number(lines.find(line => line.startsWith(name))?.match(/\u00b1 ([\d.]+)/)?.[1]));
+    };
+
+    test("give the change of the right ascension at a high declination", () => {
+        const [x, y] = getErrors((x, y) => ({x, y}), {x: 1, y: 0.5});
+        // 3.6 arcsec / cos(60 deg) / 15 in seconds of time
+        expect(x).toBeCloseTo(0.48, 4);
+        expect(y).toBeCloseTo(1.8, 4);
+    });
+
+    test("combine both pixel axes in a rotated image", () => {
+        const [x, y] = getErrors((x, y) => ({x: -y, y: x}), {x: 1, y: 0.5});
+        expect(x).toBeCloseTo(0.24, 4);
+        expect(y).toBeCloseTo(3.6, 4);
+    });
+
+    test("reports NaN error when AST returns AST__BAD outside the sky projection", () => {
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}));
+        (AST.normalizeCoordinates as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const setFittingResult = rs.fn((_results: string) => {});
+        const frame = {
+            filename: "test.fits",
+            requiredUnit: "K",
+            wcsInfoForTransformation: 1,
+            pixelUnitSizeArcsec: {x: 3.6, y: 3.6},
+            getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * 3.6, y: size.y * 3.6}),
+            setFittingResult,
+            setFittingLog: rs.fn(),
+            setFittingResultRegionParams: rs.fn()
+        } as unknown as FrameStore;
+        const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
+        const value = {center: {x: 0, y: 0}, amp: 1, fwhm: {x: 2, y: 2}, pa: 0};
+
+        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, center: {x: 1, y: 0.5}}], 0, 0, [], [], "");
+
+        const lines = setFittingResult.mock.calls[0][0].split("\n");
+        expect(lines.find(line => line.startsWith("Center X"))).toContain("± NaN");
+        expect(lines.find(line => line.startsWith("Center Y"))).toContain("± NaN");
     });
 });

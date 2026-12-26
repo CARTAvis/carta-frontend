@@ -3705,6 +3705,10 @@ export class FrameStore {
             this.spatialReference = null;
             return false;
         }
+        // The new reference can still be matched to this image. Two images that refer to each other pass every change back and forth without end.
+        if (frame.spatialReference === this) {
+            frame.clearSpatialReference();
+        }
         this.spatialReference = frame;
         console.log(`Setting spatial reference for file ${this.frameInfo.fileId} to ${frame.frameInfo.fileId}`);
 
@@ -3762,7 +3766,9 @@ export class FrameStore {
         // udpate center position for setting inputs
         this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
         if (this.isOffsetCoord) {
-            this.setOffsetCenter(this.center.x, this.center.y);
+            // Matching keeps the offset center of the reference, and gives this image the same position.
+            const offsetCenter = frame.offsetCenter ?? frame.center;
+            frame.setOffsetCenter(offsetCenter.x, offsetCenter.y);
         }
 
         this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);

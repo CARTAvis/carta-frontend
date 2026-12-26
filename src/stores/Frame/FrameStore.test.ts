@@ -202,6 +202,50 @@ describe("FrameStore", () => {
         });
     });
 
+    describe("spatial matching", () => {
+        const createFrame = (fileId: number) => new FrameStore({...STOKES_CUBEFRAME_INFO, fileId});
+
+        beforeEach(() => {
+            // a matched image is shifted by 10 pixels in x
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: x + (isForward ? 10 : -10), y} : {x, y}));
+            (AST.getSpatialMapping as Mock).mockReturnValue("shift");
+        });
+
+        afterEach(() => {
+            (AST.transformPoint as Mock).mockImplementation(() => ({x: 0, y: 0}));
+            (AST.getSpatialMapping as Mock).mockReturnValue(1);
+        });
+
+        test("keeps the offset center of the reference at its position", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setOffsetCenter(2, 3);
+            reference.toggleOffsetCoord();
+
+            secondary.setSpatialReference(reference);
+            expect(reference.offsetCenter).toEqual({x: 2, y: 3});
+            expect(secondary.offsetCenter).toEqual({x: -8, y: 3});
+
+            // The mapping from the old reference to the new one goes the other way.
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: x + (isForward ? -10 : 10), y} : {x, y}));
+            reference.setSpatialReference(secondary);
+            expect(secondary.offsetCenter).toEqual({x: -8, y: 3});
+            expect(reference.offsetCenter).toEqual({x: 2, y: 3});
+        });
+
+        test("swaps the reference and the matched image when offset coordinates are shown", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.toggleOffsetCoord();
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+
+            expect(() => reference.setSpatialReference(secondary)).not.toThrow();
+
+            expect(reference.spatialReference).toBe(secondary);
+            expect(secondary.spatialReference).toBeNull();
+            expect(secondary.secondarySpatialImages).toEqual([reference]);
+            expect(reference.secondarySpatialImages).toEqual([]);
+        });
+    });
+
     test("invalidates pending input when selecting the current channel again", () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         const token = frame.channelSelectionToken;

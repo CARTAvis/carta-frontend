@@ -3,11 +3,28 @@ import {action, computed, makeObservable, observable, reaction} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
 import {AngularSizeUnit, CoordinateMode, NumberFormatType} from "enums";
-import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
+import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, Transform2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, WCS_PRECISION} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
-import {angle2D, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, getRegionPixelProperties, getValueFromArcsecString, isWCSStringFormatValid, pointDistance, rotate2D, scale2D, subtract2D, toExponential} from "utilities";
+import {
+    add2D,
+    angle2D,
+    formattedArcsec,
+    getFormattedWCSPoint,
+    getPixelValueFromWCS,
+    getRegionPixelProperties,
+    getUnformattedWCSPoint,
+    getValueFromArcsecString,
+    isAstBadPoint,
+    isWCSStringFormatValid,
+    pointDistance,
+    rotate2D,
+    scale2D,
+    subtract2D,
+    toExponential,
+    transformPoint
+} from "utilities";
 
 const FOV_REGION_ID = 0;
 const IMAGE_REGION_ID = -1;
@@ -477,7 +494,7 @@ export class ImageFittingStore {
                 if (formatTypeY === NumberFormatType.Degrees && centerValueWCS) {
                     centerValueWCS.y += " (deg)";
                 }
-                const centerErrorWCS = frame.getWcsSizeInArcsec(error.center as Point2D) ?? {x: NaN, y: NaN};
+                const centerErrorWCS = this.getCenterErrorInArcsec(frame, value.center as Point2D, error.center as Point2D);
                 if (formatTypeX === NumberFormatType.HMS) {
                     centerErrorWCS.x /= 15; // convert from arcsec to sec
                 }
@@ -540,6 +557,29 @@ export class ImageFittingStore {
         frame.setFittingResultRegionParams(this.getRegionParams(values));
     };
 
+    /**
+     * Converts the errors of a center from pixels to the errors of its two world coordinates, in
+     * arcsec. One pixel changes the right ascension more at a higher declination, and changes both
+     * coordinates in a rotated image. So take the change of the coordinates around the center.
+     */
+    private getCenterErrorInArcsec = (frame: FrameStore, center: Point2D, error: Point2D): Point2D => {
+        const getChangePerPixel = (step: Point2D): Point2D => {
+            const after = getUnformattedWCSPoint(frame.wcsInfoForTransformation, add2D(center, scale2D(step, 0.5)));
+            const before = getUnformattedWCSPoint(frame.wcsInfoForTransformation, subtract2D(center, scale2D(step, 0.5)));
+            if (!after || !before || isAstBadPoint(after) || isAstBadPoint(before)) {
+                return {x: NaN, y: NaN};
+            }
+            const {x, y} = subtract2D(after, before);
+            const turn = 2 * Math.PI;
+            // The right ascension jumps by a full turn at zero.
+            return {x: x - turn * Math.round(x / turn), y: y - turn * Math.round(y / turn)};
+        };
+        const perPixelX = getChangePerPixel({x: 1, y: 0});
+        const perPixelY = getChangePerPixel({x: 0, y: 1});
+        const errorInRad = {x: Math.hypot(perPixelX.x * error.x, perPixelY.x * error.y), y: Math.hypot(perPixelX.y * error.x, perPixelY.y * error.y)};
+        return scale2D(errorInRad, (180 * 3600) / Math.PI);
+    };
+
     /** Creates ellipse regions on the selected image based on the fitting results. */
     createRegions = async () => {
         const frame = this.effectiveFrame;
@@ -552,7 +592,8 @@ export class ImageFittingStore {
             const newRegions = await Promise.all(
                 params.map((param, index) => {
                     const name = `Fitting result: Component #${index + 1}`;
-                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, param.points.slice(), param.rotation, name);
+                    const {points, rotation} = this.getRegionParamsInReference(frame, param);
+                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, rotation, name);
                 })
             );
             newRegions?.forEach(r => r?.setDashLength(2));
@@ -560,6 +601,19 @@ export class ImageFittingStore {
         } catch (err) {
             console.error(err);
         }
+    };
+
+    /** Converts an ellipse of a matched image to the pixels of its spatial reference, which holds the regions of both. */
+    private getRegionParamsInReference = (frame: FrameStore, params: {points: Point2D[]; rotation: number}): {points: Point2D[]; rotation: number} => {
+        const [center, size] = params.points;
+        if (!frame.spatialReference || !frame.spatialTransformAST) {
+            return {points: [center, size], rotation: params.rotation};
+        }
+        const transform = new Transform2D(frame.spatialTransformAST, center);
+        return {
+            points: [transformPoint(frame.spatialTransformAST, center, true), scale2D(size, transform.scale)],
+            rotation: params.rotation + (transform.rotation * 180) / Math.PI
+        };
     };
 
     private getFovInfo = (): CARTA.RegionInfo.$Properties | null => {
@@ -572,8 +626,8 @@ export class ImageFittingStore {
         let rotation = 0;
         const baseFrame = frame.spatialReference ?? frame;
         let center = baseFrame.center;
-        const imageWidth = (AppStore.Instance.pixelRatio * baseFrame.renderWidth) / baseFrame.zoomLevel / baseFrame.aspectRatio;
-        const imageHeight = (AppStore.Instance.pixelRatio * baseFrame.renderHeight) / baseFrame.zoomLevel;
+        const imageWidth = (AppStore.Instance.pixelRatio * baseFrame.renderWidth) / baseFrame.effectiveZoomLevel.x / baseFrame.aspectRatio;
+        const imageHeight = (AppStore.Instance.pixelRatio * baseFrame.renderHeight) / baseFrame.effectiveZoomLevel.y;
         let size = {x: imageWidth, y: imageHeight};
 
         // transform from the base frame to the effective frame

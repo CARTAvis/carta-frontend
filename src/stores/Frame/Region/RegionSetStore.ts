@@ -899,7 +899,8 @@ export class RegionSetStore {
 
                         const centerNewFrame = transformPoint(spatialTransformAST, region.center, isForward);
                         if (!isAstBadPoint(centerNewFrame)) {
-                            const transform = new Transform2D(spatialTransformAST, centerNewFrame);
+                            // Transform2D samples the forward transform, so it needs the center in the matched image.
+                            const transform = new Transform2D(spatialTransformAST, isForward ? region.center : centerNewFrame);
                             const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
                             rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
                             newControlPoints = [centerNewFrame, size];

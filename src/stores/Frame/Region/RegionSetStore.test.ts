@@ -1,4 +1,5 @@
-import {type MockInstance, rs} from "@rstest/core";
+import {type Mock, type MockInstance, rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {reaction} from "mobx";
 import type {Point2D} from "models";
@@ -51,6 +52,8 @@ rs.mock("models", () => ({
     Transform2D: rs.fn(),
     isValidWcsPoint: rs.fn(() => true)
 }));
+
+import {Transform2D} from "models";
 
 import {RegionSetStore} from "./RegionSetStore";
 import {CURSOR_REGION_ID} from "./RegionStore";
@@ -461,5 +464,35 @@ describe("RegionSetStore restoring an existing region", () => {
         expect(region).toBeUndefined();
         expect(regionSet.regions.length).toBe(before);
         expect(BACKEND_SERVICE.removeRegion).not.toHaveBeenCalled();
+    });
+});
+
+describe("RegionSetStore migration to a matched image", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test.each([
+        [true, {x: 110, y: 10}, {x: 8, y: 8}],
+        [false, {x: -90, y: 10}, {x: 2, y: 2}]
+    ])("takes the scale at the center in the matched image (forward: %s)", (isForward, newCenter, newSize) => {
+        const {regionSet: source} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        frame.regionSet = target;
+        // the matched image is shifted by 100 pixels
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number, isForwardTransform: boolean) => ({x: x + (isForwardTransform ? 100 : -100), y}));
+        const sampledPoints: Point2D[] = [];
+        (Transform2D as unknown as Mock).mockImplementation(function (_transform, point: Point2D) {
+            sampledPoints.push(point);
+            return {scale: 2, rotation: 0};
+        });
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, isForward);
+
+        expect(sampledPoints[0]).toEqual(isForward ? {x: 10, y: 10} : {x: -90, y: 10});
+        const migrated = target.regions.find(region => region.regionType === CARTA.RegionType.RECTANGLE);
+        expect(migrated?.center).toEqual(newCenter);
+        expect(migrated?.size).toEqual(newSize);
     });
 });
