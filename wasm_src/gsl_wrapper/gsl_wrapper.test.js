@@ -12,6 +12,12 @@ describe("smoothing with a window wider than the data", () => {
     const GUARD = 10;
     const SENTINEL = -999;
 
+    test("a Gaussian window wider than a 32-bit integer cannot wrap to a small window", () => {
+        const samples = new Float32Array(N).fill(1);
+        const result = GSL.gaussianSmooth(samples, 2 ** 32 + 3, 4);
+        expect(Array.from(result)).toEqual(Array(N).fill(NaN));
+    });
+
     test.each(["filterGaussian", "filterHanning"])("%s writes only inside the output", name => {
         const input = GSL._malloc(N * 8);
         const buffer = GSL._malloc((N + 2 * GUARD) * 8);
