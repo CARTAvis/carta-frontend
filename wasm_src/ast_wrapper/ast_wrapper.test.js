@@ -98,3 +98,26 @@ test("preserves valid spectral points when another point is invalid", () => {
         AST.deleteObject(fitsChan);
     }
 });
+
+test("createTransformedFrameset releases its intermediate objects", () => {
+    const frameSet = AST.initDummyFrame();
+    const transformRepeatedly = count => {
+        for (let i = 0; i < count; i++) {
+            const transformed = AST.createTransformedFrameset(frameSet, 1, 2, 0.5, 3, 4, 2, 2);
+            expect(transformed).toBeGreaterThan(0);
+            AST.deleteObject(transformed);
+        }
+        return AST.HEAPF64.buffer.byteLength;
+    };
+
+    const heapSize = transformRepeatedly(1000);
+    expect(transformRepeatedly(20000)).toBe(heapSize);
+
+    // The result keeps working after the release: a shift by (1, 2) of the pixel coordinates.
+    const shifted = AST.createTransformedFrameset(frameSet, 1, 2, 0, 0, 0, 1, 1);
+    const expected = AST.transformPoint(frameSet, 10, 20);
+    const actual = AST.transformPoint(shifted, 10, 20);
+    expect(Number.isFinite(actual.x) && Number.isFinite(actual.y)).toBe(true);
+    expect(actual).not.toEqual(expected);
+    AST.deleteObject(shifted);
+});

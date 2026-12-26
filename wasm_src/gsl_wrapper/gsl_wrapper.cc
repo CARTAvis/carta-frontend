@@ -14,6 +14,7 @@
 #include <gsl/gsl_matrix.h>
 #include <gsl/gsl_blas.h>
 #include <gsl/gsl_multifit_nlinear.h>
+#include <algorithm>
 #include <iostream>
 #include <string.h>
 
@@ -38,7 +39,7 @@ int EMSCRIPTEN_KEEPALIVE filterBoxcar(double* yInArray, const int N, double* yOu
 
     for (size_t i = 0; i < N; ++i) {
         // set edge values NaN
-        if (i < H || i > N - 1 - J) {
+        if (i < H || i + J >= N) {
             yOutArray[i] = NAN;
             continue;
         }
@@ -60,8 +61,8 @@ int EMSCRIPTEN_KEEPALIVE filterGaussian(double* yInArray, const int N, double* y
 
     gsl_filter_gaussian(GSL_FILTER_END_PADZERO, alpha, 0, &yIn.vector, &yOut.vector, w);
 
-    // set edge values NaN
-    for (size_t i = 0; i < (kernel - 1) / 2; i++) {
+    // set edge values NaN. The half window can be wider than the data.
+    for (int i = 0; i < std::min(kernel / 2, N); i++) {
         yOutArray[i] = NAN;
         yOutArray[N - 1 - i] = NAN;
     }
@@ -94,8 +95,8 @@ int EMSCRIPTEN_KEEPALIVE filterHanning(double* yInArray, const int N, double* yO
     F.function = hanningWindow;
     gsl_movstat_apply(GSL_MOVSTAT_END_PADZERO, &F, &yIn.vector, &yOut.vector, w);
 
-    // set edge values NaN
-    for (size_t i = 0; i < (kernel - 1) / 2; i++) {
+    // set edge values NaN. The half window can be wider than the data.
+    for (int i = 0; i < std::min(kernel / 2, N); i++) {
         yOutArray[i] = NAN;
         yOutArray[N - 1 - i] = NAN;
     }
@@ -168,13 +169,9 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
     int status = 0;    /* return value: 0 = success */
 
     gsl_vector_view yIn = gsl_vector_view_array(yInArray, N);
-    double* window = new double[kernel];
-    size_t H;
-    if (kernel % 2 == 0) {
-        H = kernel / 2;
-    } else {
-        H = (kernel - 1) / 2;
-    }
+    // The window is symmetric, so an even kernel takes one more sample.
+    size_t H = kernel / 2;
+    double* window = new double[2 * H + 1];
 
     size_t cNum = order + 1;
 

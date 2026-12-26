@@ -59,6 +59,11 @@ addOnPostRun(function () {
         }
 
         const N = yIn.length;
+        // No sample has a complete window. Check before WebAssembly narrows the kernel to a 32-bit integer.
+        if (!Number.isFinite(kernelSize) || kernelSize > N) {
+            return new Float64Array(N).fill(NaN);
+        }
+
         Module.yIn = Module._malloc(N * 8);
         Module.yOut = Module._malloc(N * 8);
 
@@ -78,6 +83,11 @@ addOnPostRun(function () {
         }
 
         const N = yIn.length;
+        // No sample has a complete window. Check before WebAssembly narrows the kernel to a 32-bit integer.
+        if (!Number.isFinite(kernelSize) || 2 * Math.floor(kernelSize / 2) + 1 > N) {
+            return new Float64Array(N).fill(NaN);
+        }
+
         Module.yIn = Module._malloc(N * 8);
         Module.yOut = Module._malloc(N * 8);
 
@@ -96,6 +106,11 @@ addOnPostRun(function () {
         }
 
         const N = yIn.length;
+        // No sample has a complete window. Check before WebAssembly narrows the kernel to a 32-bit integer.
+        if (!Number.isFinite(kernelSize) || 2 * Math.floor(kernelSize / 2) + 1 > N) {
+            return new Float64Array(N).fill(NaN);
+        }
+
         Module.yIn = Module._malloc(N * 8);
         Module.yOut = Module._malloc(N * 8);
 
@@ -158,6 +173,11 @@ addOnPostRun(function () {
         }
 
         const N = xIn.length;
+        // No sample has a complete window. Check before WebAssembly narrows the kernel to a 32-bit integer.
+        if (!Number.isFinite(kernelSize) || 2 * Math.floor(kernelSize / 2) + 1 > N) {
+            return new Float64Array(N).fill(NaN);
+        }
+
         Module.xIn = Module._malloc(N * 8);
         Module.yIn = Module._malloc(N * 8);
         Module.yOut = Module._malloc(N * 8);
