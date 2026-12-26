@@ -103,3 +103,14 @@ describe("LinePlotComponent PNG export of the mean/RMS markers", () => {
         expect((rms?.x ?? 0) + (rms?.width ?? 0)).toBeCloseTo(400);
     });
 });
+
+test("LinePlotComponent stops dragging a marker at a custom boundary of zero", () => {
+    const component = new LinePlotComponent({data: [], xMin: -10, xMax: 10, yMin: -10, yMax: 10} as unknown as LinePlotComponentProps);
+    component.chartArea = {left: 0, right: 200, top: 0, bottom: 100};
+    const marker: LineMarker = {value: 0, id: "marker", horizontal: false};
+
+    expect(component.dragBoundsFuncVertical({x: 150, y: 0}, {...marker, dragCustomBoundary: {xMax: 0}}).x).toBeCloseTo(100, -1);
+    expect(component.dragBoundsFuncVertical({x: 50, y: 0}, {...marker, dragCustomBoundary: {xMin: 0}}).x).toBeCloseTo(100, -1);
+    expect(component.dragBoundsFuncHorizontal({x: 0, y: 20}, {...marker, dragCustomBoundary: {yMin: 0}}).y).toBeCloseTo(50, -1);
+    expect(component.dragBoundsFuncHorizontal({x: 0, y: 80}, {...marker, dragCustomBoundary: {yMax: 0}}).y).toBeCloseTo(50, -1);
+});

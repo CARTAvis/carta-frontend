@@ -148,7 +148,8 @@ export class MomentGeneratorComponent extends React.Component<{widgetStore: Spec
                 </span>
             ) : undefined;
         const spectralRangeLabelInfo = [frame?.spectralUnitStr ? `(${frame.spectralUnitStr})` : "", widgetStore.isXAxisRestFrameActive ? "(rest frame)" : ""].filter(Boolean).join(" ");
-        const maskRangeLabelInfo = [frame?.requiredUnit ? `(${frame.requiredUnit})` : "", widgetStore.isYAxisRestFrameActive ? "(rest frame)" : ""].filter(Boolean).join(" ");
+        const maskUnit = widgetStore.isIntensityConvertible && widgetStore.displayIntensityUnit ? widgetStore.displayIntensityUnit : frame?.requiredUnit;
+        const maskRangeLabelInfo = [maskUnit ? `(${maskUnit})` : "", widgetStore.isYAxisRestFrameActive ? "(rest frame)" : ""].filter(Boolean).join(" ");
 
         const regionPanel = (
             <React.Fragment>

@@ -167,8 +167,30 @@ describe("RenderConfigStore workspace round trip", () => {
     });
 });
 
-/** A histogram with four bins of one count each, from 0 to 5, as the store reads its bin edges. */
+/** A histogram with four bins of one count each, from 0 to 4. */
 const HISTOGRAM = {numBins: 4, binWidth: 1, firstBinCenter: 0.5, bins: [1, 1, 1, 1], mean: 2, stdDev: 1};
+
+test("the 100% limits are the outer edges of the first and the last bin", () => {
+    const renderConfig = createRenderConfig();
+    renderConfig.updateChannelHistogram(HISTOGRAM);
+    renderConfig.setPercentileRank(100);
+
+    expect([renderConfig.histogramMin, renderConfig.histogramMax]).toEqual([0, 4]);
+    expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([0, 4]);
+});
+
+test.each([-1, 0, 1])("applies a preview limit of %s to both ends of the range", limit => {
+    const renderConfig = createRenderConfig();
+    renderConfig.setCustomScale(-5, 5);
+
+    renderConfig.setPreviewHistogramMin(limit);
+    renderConfig.setPreviewHistogramMax(limit);
+    expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([limit, limit]);
+
+    renderConfig.setPreviewHistogramMin(null);
+    renderConfig.setPreviewHistogramMax(null);
+    expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([-5, 5]);
+});
 
 describe("RenderConfigStore workspace restore", () => {
     test("saves the colors of a custom colormap", () => {
@@ -219,7 +241,7 @@ describe("RenderConfigStore workspace restore", () => {
         expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([-1, 9]);
 
         renderConfig.updateCubeHistogram(HISTOGRAM, 1);
-        expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([0, 5]);
+        expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([0, 4]);
     });
 
     test("follows a streaming cube histogram when no restore is waiting for it", () => {
@@ -228,7 +250,7 @@ describe("RenderConfigStore workspace restore", () => {
 
         renderConfig.updateCubeHistogram(HISTOGRAM, 0.75);
 
-        expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([0, 5]);
+        expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([0, 4]);
     });
 
     test("keeps a restored range as a custom one when its cube histogram does not come", () => {

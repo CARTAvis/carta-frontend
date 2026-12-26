@@ -215,11 +215,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     }
 
     @computed get scaleMinVal() {
-        return this.previewHistogramMin ? Math.max(this.previewHistogramMin, this.scaleMin[this.stokesIndex]) : this.scaleMin[this.stokesIndex];
+        return this.previewHistogramMin !== null ? Math.max(this.previewHistogramMin, this.scaleMin[this.stokesIndex]) : this.scaleMin[this.stokesIndex];
     }
 
     @computed get scaleMaxVal() {
-        return this.previewHistogramMax ? Math.min(this.previewHistogramMax, this.scaleMax[this.stokesIndex]) : this.scaleMax[this.stokesIndex];
+        return this.previewHistogramMax !== null ? Math.min(this.previewHistogramMax, this.scaleMax[this.stokesIndex]) : this.scaleMax[this.stokesIndex];
     }
 
     @computed get selectedPercentileVal() {
@@ -278,7 +278,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         if (!this.histogram || this.histogram.firstBinCenter == null || this.histogram.binWidth == null || !this.histogram.bins) {
             return undefined;
         }
-        return this.histogram.firstBinCenter + (this.histogram.bins.length + 0.5) * this.histogram.binWidth;
+        return this.histogram.firstBinCenter + (this.histogram.bins.length - 0.5) * this.histogram.binWidth;
     }
 
     /**

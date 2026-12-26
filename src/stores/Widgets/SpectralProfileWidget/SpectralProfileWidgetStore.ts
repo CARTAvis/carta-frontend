@@ -430,6 +430,22 @@ export class SpectralProfileWidgetStore
     };
 
     /**
+     * Returns the mask range in the unit of the image, which the backend compares the pixels with.
+     * The range is kept in the unit that the profile shows. A factor that depends on the beam or on
+     * the frequency differs between channels, so use the channel in the middle of the range.
+     */
+    private getImageMaskRange = (channelRange: CARTA.IntBounds.$Properties): NumberRange => {
+        const [min, max] = this.maskRange;
+        const conversion = this.isIntensityConvertible ? GetIntensityConversion(this.intensityConfig, this.displayIntensityUnit) : undefined;
+        if (!conversion) {
+            return [min, max];
+        }
+        const channel = Math.max(Math.round(((channelRange.min ?? 0) + (channelRange.max ?? 0)) / 2), 0);
+        const factor = conversion(new Float64Array(channel + 1).fill(1))[channel];
+        return factor > 0 && isFinite(factor) ? [min / factor, max / factor] : [min, max];
+    };
+
+    /**
      * Request the moment maps.
      */
     @action requestMoment = () => {
@@ -443,6 +459,7 @@ export class SpectralProfileWidgetStore
                     min: channelIndex1 <= channelIndex2 ? channelIndex1 : channelIndex2,
                     max: channelIndex1 <= channelIndex2 ? channelIndex2 : channelIndex1
                 };
+                const [maskMin, maskMax] = this.getImageMaskRange(channelIndexRange);
                 const regionId = this.momentRegionId === RegionId.ACTIVE ? (this.effectiveFrame?.regionSet?.focusedRegion?.regionId ?? RegionId.CURSOR) : this.momentRegionId;
                 const requestMessage: CARTA.MomentRequest.$Properties = {
                     fileId: frame.frameInfo.fileId,
@@ -451,7 +468,7 @@ export class SpectralProfileWidgetStore
                     regionId: regionId,
                     spectralRange: channelIndexRange,
                     mask: this.momentMask,
-                    pixelRange: new CARTA.FloatBounds({min: this.maskRange[0], max: this.maskRange[1]}),
+                    pixelRange: new CARTA.FloatBounds({min: maskMin, max: maskMax}),
                     keep: this.shouldKeep,
                     restFreq: frame.restFreqStore?.restFreqInHz
                 };
@@ -896,13 +913,18 @@ export class SpectralProfileWidgetStore
         values: Float32Array | Float64Array | null | undefined,
         intensityConfig: IntensityConfig,
         intensityUnit: string | undefined,
+        statsType: CARTA.StatsType | null | undefined,
         shouldSkipIntensityConversion: boolean = false
     ): Float32Array | Float64Array | null | undefined => {
         if (!values) {
             return values;
         }
         const intensityConversion = shouldSkipIntensityConversion ? undefined : GetIntensityConversion(intensityConfig, intensityUnit);
-        const convertedValues = intensityConversion ? intensityConversion(values) : values;
+        let convertedValues = intensityConversion ? intensityConversion(values) : values;
+        if (intensityConversion && statsType === CARTA.StatsType.SumSq) {
+            // The unit is squared, so the factor applies twice.
+            convertedValues = intensityConversion(convertedValues);
+        }
         const scale = this.yAxisRestFrameScale;
         return scale === 1 ? convertedValues : convertedValues.map(value => value * scale);
     };
@@ -945,7 +967,7 @@ export class SpectralProfileWidgetStore
                 labels.push(profile.label);
                 exportNames.push(profile.exportName);
 
-                const intensityValues = this.getDisplayIntensityValues(profile.data.values, profile.intensityConfig, isMultiProfileActive ? this.intensityUnit : profile.intensityUnit, profile.isFluxDensityDerivedFromSum);
+                const intensityValues = this.getDisplayIntensityValues(profile.data.values, profile.intensityConfig, isMultiProfileActive ? this.intensityUnit : profile.intensityUnit, profile.statsType, profile.isFluxDensityDerivedFromSum);
                 const displayChannelValues = this.convertObservedArrayToDisplay(profile.channelValues);
                 const pointsAndProperties = this.getDataPointsAndProperties(displayChannelValues, intensityValues ?? null, shouldComputeMeanRms);
 
@@ -985,7 +1007,13 @@ export class SpectralProfileWidgetStore
         let fittingData: {x: number[]; y: Float32Array | Float64Array | undefined} | undefined;
         if (profiles.length === 1 && dataIndexes.length === 1) {
             let x = this.convertObservedArrayToDisplay(profiles[0].channelValues).slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
-            const intensityValues = this.getDisplayIntensityValues(profiles[0].data?.values, profiles[0].intensityConfig, isMultiProfileActive ? this.intensityUnit : profiles[0].intensityUnit, profiles[0].isFluxDensityDerivedFromSum);
+            const intensityValues = this.getDisplayIntensityValues(
+                profiles[0].data?.values,
+                profiles[0].intensityConfig,
+                isMultiProfileActive ? this.intensityUnit : profiles[0].intensityUnit,
+                profiles[0].statsType,
+                profiles[0].isFluxDensityDerivedFromSum
+            );
             let y: Float32Array | Float64Array | undefined = intensityValues?.slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
             if (this.smoothingStore.type !== SmoothingType.NONE && y) {
                 const smoothedData = this.smoothingStore.getSmoothingValues(x, y);

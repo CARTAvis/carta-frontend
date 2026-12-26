@@ -705,6 +705,21 @@ describe("FrameStore", () => {
             }
         });
 
+        test("keeps the preview bounds when one of them is zero", () => {
+            const frame = new FrameStore({...EMPTYFRAME_INFO, preview: true});
+            const decompressPreviewRasterData = rs.spyOn(TileService.prototype, "decompressPreviewRasterData").mockImplementation(() => undefined);
+            const generator = frame.updatePreviewData({histogramBounds: {min: 0, max: 2}} as any);
+
+            try {
+                generator.next();
+                generator.next();
+
+                expect([frame.renderConfig.previewHistogramMin, frame.renderConfig.previewHistogramMax]).toEqual([0, 2]);
+            } finally {
+                decompressPreviewRasterData.mockRestore();
+            }
+        });
+
         test("uses independent zoom levels for rotated spectral cubes", () => {
             const frame = new FrameStore(EMPTYFRAME_INFO) as Record<string, any>;
             frame["frameInfo"] = ROTATED_STOKES_CUBEFRAME_INFO;

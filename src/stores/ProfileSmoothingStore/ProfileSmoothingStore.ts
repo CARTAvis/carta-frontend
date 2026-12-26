@@ -321,7 +321,8 @@ export class ProfileSmoothingStore implements ConfigurableStore<ProfileSmoothing
             if (hasValidLocalRangeIndexes) {
                 const indexes = this.getLocalStartEndIndexes(x.length, xMinIndex, xMaxIndex, this.savitzkyGolaySize);
                 const localYs = y.subarray(indexes.startSmoothing, indexes.endSmoothing + 1);
-                smoothingYs = GSL.savitzkyGolaySmooth(x, localYs, this.savitzkyGolaySize, this.savitzkyGolayOrder).subarray(indexes.smoothedStart, indexes.smoothedEnd + 1);
+                const localXs = x.slice(indexes.startSmoothing, indexes.endSmoothing + 1);
+                smoothingYs = GSL.savitzkyGolaySmooth(localXs, localYs, this.savitzkyGolaySize, this.savitzkyGolayOrder).subarray(indexes.smoothedStart, indexes.smoothedEnd + 1);
                 smoothingXs = x.slice(xMinIndex, xMaxIndex + 1);
             } else {
                 smoothingYs = GSL.savitzkyGolaySmooth(x, y, this.savitzkyGolaySize, this.savitzkyGolayOrder);
