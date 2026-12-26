@@ -696,6 +696,23 @@ describe("the default system of the WCS overlay", () => {
         expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.Degrees);
     });
 
+    test("uses load order after the image list is reordered and the newest image closes", () => {
+        const [first, second, third] = [makeFrame(SystemType.FK5), makeFrame(SystemType.Galactic), makeFrame(SystemType.FK4)];
+        const overlay = createOverlay();
+        for (const frame of [first, second, third]) {
+            overlay.setDefaultsFromFrame(frame);
+        }
+
+        mockAppStore.frames = [second, first];
+        overlay.updateDefaultsAfterClose(third);
+        expect(overlay.global.explicitSystem).toBe(SystemType.Galactic);
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.Degrees);
+
+        mockAppStore.frames = [first];
+        overlay.updateDefaultsAfterClose(second);
+        expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
+    });
+
     test("comes from the last remaining image with world coordinates when its image closes", () => {
         const [fk5, galactic, pixel] = [makeFrame(SystemType.FK5), makeFrame(SystemType.Galactic), makeFrame()];
         const overlay = createOverlay();

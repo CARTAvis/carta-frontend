@@ -1666,6 +1666,10 @@ export class OverlaySettings {
         }
     }
 
+    // Image list order can change independently of load order. Do not retain closed images.
+    private readonly loadOrder = new WeakMap<FrameStore, number>();
+    private nextLoadIndex = 0;
+
     /** The image that the default system comes from, which is the last loaded image that has one. */
     defaultsFrame: FrameStore | undefined;
 
@@ -1677,7 +1681,17 @@ export class OverlaySettings {
         if (closedFrame !== this.defaultsFrame && AppStore.Instance.frames.length) {
             return;
         }
-        const nextFrame = AppStore.Instance.frames.filter(frame => frame?.isValidWcs).pop();
+        let nextFrame: FrameStore | undefined;
+        let latestIndex = -1;
+        for (const frame of AppStore.Instance.frames) {
+            if (frame?.isValidWcs) {
+                const index = this.loadOrder.get(frame) ?? -1;
+                if (index >= latestIndex) {
+                    nextFrame = frame;
+                    latestIndex = index;
+                }
+            }
+        }
         if (nextFrame) {
             this.setDefaultsFromFrame(nextFrame);
         } else {
@@ -1694,6 +1708,9 @@ export class OverlaySettings {
     }
 
     @action setDefaultsFromFrame(frame: FrameStore) {
+        if (!this.loadOrder.has(frame)) {
+            this.loadOrder.set(frame, this.nextLoadIndex++);
+        }
         this.defaultsFrame = frame;
         this.global.setValidWcs(frame.isValidWcs);
         this.numbers.setValidWcs(frame.isValidWcs);
