@@ -553,15 +553,42 @@ describe("the settings of the WCS overlay that follow the preferences when an im
         rs.restoreAllMocks();
     });
 
-    test("take the preferences when no workspace restored the overlay", () => {
+    test("keep the values that the user set, and take a preference that changed", () => {
         const overlay = createOverlay();
         overlay.grid.setVisible(false);
         overlay.colorbar.setWidth(30);
 
         overlay.followPreferencesForNewImage();
 
-        expect(overlay.grid.isVisible).toBe(true);
-        expect(overlay.colorbar.width).toBe(15);
+        expect(overlay.grid.isVisible).toBe(false);
+        expect(overlay.colorbar.width).toBe(30);
+
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 20);
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(false);
+        expect(overlay.colorbar.width).toBe(20);
+    });
+
+    test("take the preferences that load after the overlay is created", () => {
+        const overlay = createOverlay();
+        setPreference(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, false);
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 25);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(false);
+        expect(overlay.colorbar.width).toBe(25);
+    });
+
+    test("keep the values that the user set when a workspace that restored nothing is given up", () => {
+        const overlay = createOverlay();
+        overlay.colorbar.setWidth(30);
+
+        overlay.forgetRestoredSettings();
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.colorbar.width).toBe(30);
     });
 
     test("keep what a workspace restored", () => {
@@ -612,10 +639,10 @@ describe("the settings of the WCS overlay that follow the preferences when an im
     });
 
     test("keep the labels that the toolbar button hid, and show them again as the preference says", () => {
-        setPreference(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, false);
         const overlay = createOverlay();
         overlay.labels.setVisible(true);
         overlay.toggleLabels();
+        setPreference(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, false);
 
         overlay.followPreferencesForNewImage();
 

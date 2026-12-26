@@ -177,15 +177,15 @@ describe("FrameStore", () => {
         rs.clearAllMocks();
     });
 
-    test("sets the WCS overlay settings that have a preference to the preferences when it is created", () => {
+    test("keeps the WCS overlay settings that the user changed when it is created", () => {
         const overlay = AppStore.Instance.overlaySettings;
         const isGridVisible = PreferenceStore.Instance.isAstGridVisible;
-        overlay.forgetRestoredSettings();
         overlay.grid.setVisible(!isGridVisible);
 
         new FrameStore(STOKES_CUBEFRAME_INFO);
 
-        expect(overlay.grid.isVisible).toBe(isGridVisible);
+        expect(overlay.grid.isVisible).toBe(!isGridVisible);
+        overlay.grid.setVisible(isGridVisible);
     });
 
     test("leaves the coordinate system and the number formats of the other images when it has no world coordinates", () => {
