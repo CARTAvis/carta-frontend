@@ -222,3 +222,22 @@ test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skippi
     expect(topAxisTicks({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"}).autoSkip).toBe(false);
     expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
 });
+
+test.each([
+    ["below 1", [0.05, 0.06, 0.07, 0.15, 0.2, 0.3, 0.7], [0.05, 0.06, 0.07, 0.2, 0.3, 0.7]],
+    ["below 1, with many ticks", [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.2, 0.3], [0.01, 0.02, 0.1, 0.2]],
+    ["from 0.5, which stands for a count of zero", [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2, 3], [1, 2, 3]],
+    ["from 1", [1, 2, 5, 10, 15, 20], [1, 2, 5, 10, 15, 20]]
+])("[unit] PlotContainerComponent keeps the round ticks of a log axis %s", (_name, values, expected) => {
+    const component = new PlotContainerComponent({
+        data: [
+            {x: 0, y: 1},
+            {x: 1, y: 2}
+        ]
+    }) as any;
+    const axis = {ticks: values.map(value => ({value}))};
+
+    component.filterLogTicks(axis);
+
+    expect(axis.ticks.map(tick => tick.value)).toEqual(expected);
+});
