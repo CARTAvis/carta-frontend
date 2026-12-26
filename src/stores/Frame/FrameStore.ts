@@ -2189,11 +2189,25 @@ export class FrameStore {
                 // Otherwise, coordinate conversion will be incorrect.
                 AST.putFits(fitsChan, epoch);
             }
-            return AST.getFrameFromFitsChan(fitsChan, false);
+            return this.readFrameSet(fitsChan, false);
         } finally {
             AST.deleteObject(fitsChan);
         }
     };
+
+    /**
+     * Reads the frame set of the header cards. DATE-OBS is left out of the cards, because the sky
+     * coordinates do not use it. The spectral axis needs it to convert between topocentric and
+     * other velocity frames, so the observation time is set on that axis only.
+     */
+    private readFrameSet(fitsChan: AST.FitsChan, shouldCheckSkyDomain: boolean): AST.FrameSet {
+        const frameSet = AST.getFrameFromFitsChan(fitsChan, shouldCheckSkyDomain);
+        const obsTimeMjdUtc = this.obsTimeMjdUtc;
+        if (frameSet && obsTimeMjdUtc !== undefined) {
+            AST.setSpectralEpoch(frameSet, obsTimeMjdUtc);
+        }
+        return frameSet;
+    }
 
     private initFrame2D = (): AST.FrameSet => {
         // Define regular expressions
@@ -2337,7 +2351,7 @@ export class FrameStore {
             // Otherwise, coordinate conversion will be incorrect.
             AST.putFits(fitsChan, epoch);
         }
-        return AST.getFrameFromFitsChan(fitsChan, shouldCheckSkyDomain);
+        return this.readFrameSet(fitsChan, shouldCheckSkyDomain);
     };
 
     private initSpectralVsDirectionFrame = (): AST.FrameSet => {
@@ -2406,7 +2420,7 @@ export class FrameStore {
             // Otherwise, coordinate conversion will be incorrect.
             AST.putFits(fitsChan, epoch);
         }
-        return AST.getFrameFromFitsChan(fitsChan, false);
+        return this.readFrameSet(fitsChan, false);
     };
 
     private updateSpectralVsDirectionWcs = () => {
