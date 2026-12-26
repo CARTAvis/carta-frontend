@@ -185,6 +185,8 @@ export function pixelToFluxDensityUnit(pixelUnit: string): string {
         return "K*arcsec^2";
     } else if (pixelUnit === "mK") {
         return "mK*arcsec^2";
+    } else if (pixelUnit === "uK") {
+        return "uK*arcsec^2";
     }
     return pixelUnit.replace(/\/beam|\/arcsec\^2|\/arcsec2|\/sr|\/pixel/i, "");
 }
