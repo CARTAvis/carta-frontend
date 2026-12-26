@@ -85,6 +85,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed spectral profile fitting guesses being cleared while the profile streams in or when the fitting settings open ([#3042](https://github.com/CARTAvis/carta-frontend/issues/3042)).
 * Fixed switching the unit of the PV preview cube size limit in the Preferences dialog changing the saved limit to the smallest or largest allowed size ([#3133](https://github.com/CARTAvis/carta-frontend/issues/3133)).
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
+* Fixed Enter in an empty image arithmetic field closing the open images ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
+* Fixed saving an image ignoring the chosen channel range when one of its limits is zero ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
+* Fixed the polarization choice for saving an image carrying over to another image, where it meant other polarizations ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
+* Fixed the remaining files of a URL not being opened after one of them fails ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
+* Fixed the polarization not being recognized in file names with digits after it, such as `cube_Q_1.fits`, when combining images ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
+* Fixed the dialog that combines polarizations treating the HDUs of one file as the same file, and accepting an empty selection ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
+* Fixed the file browser showing the error of a previously selected file, and keeping the filter of the previous folder ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
+* Fixed the file browser losing a filter that is typed while it opens ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).

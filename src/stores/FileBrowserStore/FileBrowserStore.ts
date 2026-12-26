@@ -79,6 +79,9 @@ export class FileBrowserStore {
     @observable saveRestFreq: Freq = {value: 0, unit: FrequencyUnit.MHZ};
     @observable shouldDropDegenerateAxes: boolean = false;
 
+    /** Counts the requests for file information. Only the latest one is about the selected file. */
+    private fileInfoRequestCounter = 0;
+
     private extendedDelayHandle: ReturnType<typeof setTimeout> | undefined;
 
     constructor() {
@@ -98,6 +101,13 @@ export class FileBrowserStore {
                 this.setSaveRestFreq(Object.assign({}, activeFrame.restFreqStore.customRestFreq));
             }
         });
+
+        // The options depend on the polarizations of the image. The same option means other polarizations,
+        // or none, for another image.
+        reaction(
+            () => AppStore.Instance.activeFrame,
+            () => this.setSaveStokesOption(0)
+        );
     }
 
     @observable selectedFiles: ISelectedFile[] = [];
@@ -229,6 +239,7 @@ export class FileBrowserStore {
         }
         this.initialSaveSpectralRange();
         this.saveRegionId = 0;
+        this.setSaveStokesOption(0);
         this.shouldDropDegenerateAxes = false;
     };
 
@@ -269,11 +280,17 @@ export class FileBrowserStore {
         this.isLoadingList = true;
         this.setExtendedDelayTimer();
 
+        // Drop the replies about files of the previous folder.
+        this.fileInfoRequestCounter++;
+        this.isLoadingInfo = false;
+        this.isFileInfoResp = false;
+        this.responseErrorMessage = "";
         this.selectedFile = null;
         this.selectedHDU = null;
         this.HDUfileInfoExtended = null;
         this.regionFileInfo = null;
         this.catalogFileInfo = null;
+        this.catalogHeaders = [];
         const filterMode = ToFileListFilterMode(appStore.preferenceStore.fileFilterMode);
         AppStore.Instance.restartTaskProgress();
 
@@ -346,6 +363,7 @@ export class FileBrowserStore {
     @flow.bound
     *getFileInfo(directory: string | null | undefined, file: string | null | undefined, hdu: string | undefined) {
         const backendService = BackendService.Instance;
+        const requestId = ++this.fileInfoRequestCounter;
         this.isLoadingInfo = true;
         this.isFileInfoResp = false;
         this.HDUfileInfoExtended = null;
@@ -353,6 +371,9 @@ export class FileBrowserStore {
 
         try {
             const res = yield backendService.getFileInfo(directory, file, hdu);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             if (res.fileInfo && this.selectedFile && res.fileInfo.name === this.selectedFile.name) {
                 this.HDUfileInfoExtended = res.fileInfoExtended;
                 const HDUList = Object.keys(this.HDUfileInfoExtended ?? {});
@@ -365,6 +386,9 @@ export class FileBrowserStore {
             this.isFileInfoResp = true;
         } catch (err) {
             console.error(err);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             this.responseErrorMessage = err;
             this.isFileInfoResp = false;
             this.HDUfileInfoExtended = null;
@@ -375,6 +399,7 @@ export class FileBrowserStore {
     @flow.bound
     *getRegionFileInfo(directory: string | null | undefined, file: string | null | undefined) {
         const backendService = BackendService.Instance;
+        const requestId = ++this.fileInfoRequestCounter;
         this.isLoadingInfo = true;
         this.isFileInfoResp = false;
         this.regionFileInfo = null;
@@ -382,6 +407,9 @@ export class FileBrowserStore {
 
         try {
             const res = yield backendService.getRegionFileInfo(directory, file);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             if (res.fileInfo && this.selectedFile && res.fileInfo.name === this.selectedFile.name) {
                 this.updateFileInfoInFileList(res.fileInfo);
                 this.isLoadingInfo = false;
@@ -390,6 +418,9 @@ export class FileBrowserStore {
             this.isFileInfoResp = true;
         } catch (err) {
             console.error(err);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             this.responseErrorMessage = err;
             this.isFileInfoResp = false;
             this.regionFileInfo = null;
@@ -399,6 +430,7 @@ export class FileBrowserStore {
 
     @flow.bound *getCatalogFileInfo(directory: string | null | undefined, filename: string | null | undefined) {
         const backendService = BackendService.Instance;
+        const requestId = ++this.fileInfoRequestCounter;
         this.isLoadingInfo = true;
         this.isFileInfoResp = false;
         this.catalogFileInfo = null;
@@ -407,6 +439,9 @@ export class FileBrowserStore {
 
         try {
             const res = yield backendService.getCatalogFileInfo(directory, filename);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             if (res.fileInfo && this.selectedFile && res.fileInfo.name === this.selectedFile.name) {
                 this.updateFileInfoInFileList(res.fileInfo);
                 this.isLoadingInfo = false;
@@ -418,6 +453,9 @@ export class FileBrowserStore {
             this.isFileInfoResp = true;
         } catch (err) {
             console.error(err);
+            if (requestId !== this.fileInfoRequestCounter) {
+                return;
+            }
             this.responseErrorMessage = err;
             this.isFileInfoResp = false;
             this.catalogFileInfo = null;
@@ -528,7 +566,8 @@ export class FileBrowserStore {
         const words = fileName?.split(/[._]/);
         words?.forEach(word => {
             const matchedType = CARTA.PolarizationType[word?.toUpperCase()];
-            if (matchedType) {
+            // The enum also maps numbers to names, so a word of digits gives a string.
+            if (typeof matchedType === "number") {
                 type = matchedType;
             }
         });
@@ -713,6 +752,10 @@ export class FileBrowserStore {
         if (0 <= regionId && isFinite(regionId)) {
             this.saveRegionId = regionId;
         }
+    };
+
+    @action setSaveStokesOption = (option: number) => {
+        this.saveStokesOption = option;
     };
 
     @action setSaveSpectralStart = (start: number) => {
