@@ -75,6 +75,47 @@ EMSCRIPTEN_KEEPALIVE AstFrameSet* getFrameFromFitsChan(AstFitsChan* fitsChan, bo
     return frameSet;
 }
 
+// Sets the epoch of the spectral axes only, from the observation time as a UTC MJD. The epoch of the sky
+// axes does not change. An epoch that comes from the header is kept.
+EMSCRIPTEN_KEEPALIVE void setSpectralEpoch(AstFrameSet* frameSet, double mjdUtc)
+{
+    if (!frameSet || !astIsAFrameSet(frameSet))
+    {
+        cout << "Invalid frame set." << endl;
+        return;
+    }
+
+    // AST takes the epoch in TDB
+    const double mjd = convertMJD(mjdUtc, "UTC", "TDB");
+    if (!isfinite(mjd))
+    {
+        return;
+    }
+
+    astBegin;
+    // Change the frame itself. A change through the frame set would also remap the values of the axis.
+    AstFrame* frame = static_cast<AstFrame*> astGetFrame(frameSet, AST__CURRENT);
+    const int numAxes = astGetI(frame, "Naxes");
+    for (int axis = 1; axis <= numAxes; axis++)
+    {
+        AstFrame* axisFrame = static_cast<AstFrame*> astPickAxes(frame, 1, &axis, nullptr);
+        char attribute[32];
+        snprintf(attribute, sizeof(attribute), "Epoch(%d)", axis);
+        if (astIsASpecFrame(axisFrame) && !astTest(frame, attribute))
+        {
+            char setting[64];
+            snprintf(setting, sizeof(setting), "%s=MJD %.12f", attribute, mjd);
+            astSet(frame, setting);
+        }
+    }
+    astEnd;
+
+    if (!astOK)
+    {
+        astClearStatus;
+    }
+}
+
 EMSCRIPTEN_KEEPALIVE AstSpecFrame* getSpectralFrame(AstFrameSet* frameSet)
 {
     if (!frameSet || !astIsAFrameSet(frameSet))

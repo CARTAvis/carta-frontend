@@ -9,6 +9,7 @@ const MOCK_AST_WRAPPER = {
     emptyFitsChan: RS.fn(() => 1),
     putFits: RS.fn(),
     getFrameFromFitsChan: RS.fn(() => 1),
+    setSpectralEpoch: RS.fn(),
     getSpectralFrame: RS.fn(() => 1),
     getSkyFrameSet: RS.fn(() => 1),
     getSpatialMapping: RS.fn(() => 1),
