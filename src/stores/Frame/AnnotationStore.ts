@@ -297,9 +297,13 @@ export class CompassAnnotationStore extends RegionStore {
         this.modifiedTimestamp = performance.now();
     };
 
+    /** Sets the length of both arrows. The backend only accepts a positive length. */
     @action setLength = (length: number, shouldSkipUpdate: boolean = false) => {
-        this.length = Math.abs(length);
-        this.setControlPoint(1, {x: length, y: length}, shouldSkipUpdate);
+        if (!isFinite(length)) {
+            return;
+        }
+        this.length = Math.max(MIN_EDITED_REGION_DIMENSION, Math.abs(length));
+        this.setControlPoint(1, {x: this.length, y: this.length}, shouldSkipUpdate);
         this.modifiedTimestamp = performance.now();
     };
 
