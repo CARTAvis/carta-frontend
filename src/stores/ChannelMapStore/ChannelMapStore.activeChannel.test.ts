@@ -24,6 +24,17 @@ test("a delayed channel change does not reach the image that the user switches t
     expect(frames[0].setChannel).toHaveBeenCalledWith(3);
 
     frames[0].setChannel.mockClear();
+    store.setStartChannel(5);
+    store.setStartChannel(0);
+    rs.advanceTimersByTime(200);
+    expect(frames[0].setChannel).not.toHaveBeenCalled();
+
+    store.setStartChannel(6);
+    store.setChannelMapEnabled(false);
+    rs.advanceTimersByTime(200);
+    expect(frames[0].setChannel).not.toHaveBeenCalled();
+
+    store.setChannelMapEnabled(true);
     store.setStartChannel(4);
     runInAction(() => (imageViewConfigStore.visibleImages = [{type: ImageType.FRAME, store: frames[1]}]));
     rs.advanceTimersByTime(200);

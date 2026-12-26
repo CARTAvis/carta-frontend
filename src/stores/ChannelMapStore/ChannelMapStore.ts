@@ -45,8 +45,10 @@ export class ChannelMapStore {
             () => this.channelArray,
             channelArray => {
                 const frame = this.displayedFrame;
-                if (this.isChannelMapEnabled && frame?.channel !== undefined && !channelArray.includes(frame.channel)) {
+                if (this.isChannelMapEnabled && channelArray.length && frame?.channel !== undefined && !channelArray.includes(frame.channel)) {
                     this.debouncedSetActiveChannel(frame, channelArray[0]);
+                } else {
+                    this.debouncedSetActiveChannel.cancel();
                 }
             }
         );
@@ -95,7 +97,7 @@ export class ChannelMapStore {
     private throttledRequestChannels = throttle((frame: FrameStore) => this.requestChannels(frame), 100);
     private debouncedSetActiveChannel = debounce((frame: FrameStore, channel: number) => {
         // The user can switch to another image during the delay.
-        if (frame === this.displayedFrame) {
+        if (frame === this.displayedFrame && !this.channelArray.includes(frame.requiredChannel)) {
             frame.setChannel(channel);
         }
     }, 200);
@@ -120,6 +122,9 @@ export class ChannelMapStore {
      */
     @action setChannelMapEnabled = (isEnabled: boolean) => {
         this.isChannelMapEnabled = isEnabled;
+        if (!isEnabled) {
+            this.debouncedSetActiveChannel.cancel();
+        }
     };
 
     /**
