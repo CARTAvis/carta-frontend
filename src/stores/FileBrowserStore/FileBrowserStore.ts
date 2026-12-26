@@ -283,11 +283,14 @@ export class FileBrowserStore {
         // Drop the replies about files of the previous folder.
         this.fileInfoRequestCounter++;
         this.isLoadingInfo = false;
+        this.isFileInfoResp = false;
+        this.responseErrorMessage = "";
         this.selectedFile = null;
         this.selectedHDU = null;
         this.HDUfileInfoExtended = null;
         this.regionFileInfo = null;
         this.catalogFileInfo = null;
+        this.catalogHeaders = [];
         const filterMode = ToFileListFilterMode(appStore.preferenceStore.fileFilterMode);
         AppStore.Instance.restartTaskProgress();
 

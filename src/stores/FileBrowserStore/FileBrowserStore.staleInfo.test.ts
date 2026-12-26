@@ -53,4 +53,18 @@ describe("FileBrowserStore late replies about a file", () => {
 
         expect(fileBrowserStore.responseErrorMessage).toBe("");
     });
+
+    test("an error that already arrived in the previous folder is cleared in the next one", async () => {
+        rs.spyOn(AppStore.Instance.backendService, "getFileList").mockResolvedValue({directory: "next", files: [], subdirectories: []} as any);
+        const info = flowResult(fileBrowserStore.getFileInfo("", "absent", ""));
+        replies.get("absent")?.reject("File does not exist");
+        await info;
+        expect(fileBrowserStore.responseErrorMessage).toBe("File does not exist");
+
+        await flowResult(fileBrowserStore.getFileList("next"));
+
+        expect(fileBrowserStore.responseErrorMessage).toBe("");
+        expect(fileBrowserStore.isFileInfoResp).toBe(false);
+        expect(fileBrowserStore.catalogHeaders).toEqual([]);
+    });
 });
