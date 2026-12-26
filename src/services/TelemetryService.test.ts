@@ -87,6 +87,19 @@ describe("TelemetryService entries", () => {
         expect([...DATABASE.records.values()].map(entry => entry.details.id)).toEqual([1, 2, 3]);
     });
 
+    test("keeps an entry that is added during a submission for the next one", async () => {
+        await service.addTelemetryEntry(TelemetryAction.FileOpen);
+        const post = rs.spyOn(service.axiosInstance, "post").mockImplementation(async () => {
+            await service.addTelemetryEntry(TelemetryAction.FileClose);
+            return {status: 200};
+        });
+
+        await service.flushTelemetry();
+
+        expect((post.mock.calls[0][1] as any[]).map(entry => entry.action)).toEqual([TelemetryAction.FileOpen]);
+        expect(storedActions()).toEqual([TelemetryAction.FileClose]);
+    });
+
     test("removes the oldest entries when there are too many", async () => {
         for (let timestamp = 0; timestamp < 1000; timestamp++) {
             DATABASE.records.set(timestamp, {id: `${timestamp}`, timestamp});

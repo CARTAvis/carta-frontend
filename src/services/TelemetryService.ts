@@ -226,7 +226,7 @@ export class TelemetryService {
             try {
                 const res = await this.axiosInstance.post("/api/submit", entries);
                 if (res.status === 200) {
-                    await this.clearTelemetry();
+                    await this.removeEntries(entries);
                     console.debug(`Submitted ${entries.length} telemetry entries`);
                 }
             } catch (err) {
@@ -235,6 +235,19 @@ export class TelemetryService {
             }
         }
     };
+
+    /** Removes the submitted entries. Keeps the entries that were added during the submission. */
+    private async removeEntries(entries: TelemetryMessage[]) {
+        const ids = new Set(entries.map(entry => entry.id));
+        const db = await this.getDb();
+        const tx = db.transaction(TelemetryService.StoreName, "readwrite");
+        for (const entry of await tx.store.getAll()) {
+            if (ids.has(entry.id)) {
+                tx.store.delete(entry.timestamp);
+            }
+        }
+        await tx.done;
+    }
 
     async clearTelemetry() {
         const db = await this.getDb();
