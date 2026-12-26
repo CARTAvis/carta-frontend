@@ -22,6 +22,7 @@ import {
     IsSpectralSystemSupported,
     IsSpectralTypeSupported,
     IsSpectralUnitSupported,
+    IsWavelengthDensityUnit,
     type Point2D,
     POLARIZATION_LABELS,
     SPECTRAL_COORDS_SUPPORTED,
@@ -817,6 +818,15 @@ export class FrameStore {
         return SPECTRAL_CTYPE_PATTERN.test(ctype ?? "");
     }
 
+    /** The frequency of each channel of a frequency or wavelength axis. */
+    @computed private get channelFrequenciesGHz(): number[] | undefined {
+        const type = this.spectralAxis?.type?.code;
+        if (!this.channelInfo?.fromWCS || !this.spectralFrame || !type || ![SpectralType.FREQ, SpectralType.WAVE, SpectralType.AWAV].includes(type as SpectralType)) {
+            return undefined;
+        }
+        return Array.from(AST.transformSpectralPointArray(this.spectralFrame, SpectralType.FREQ, SpectralUnit.GHZ, null, this.channelInfo.values));
+    }
+
     @computed get intensityConfig(): IntensityConfig {
         return this.getIntensityConfig();
     }
@@ -836,6 +846,9 @@ export class FrameStore {
                     return GetFreqInGHz(this.restFreqStore?.customRestFreq?.unit, frequency);
                 });
             }
+        }
+        if (IsWavelengthDensityUnit(this.headerUnit)) {
+            config["freqGHz"] = this.channelFrequenciesGHz;
         }
 
         if (this.pixelUnitSizeArcsec && isFinite(this.pixelUnitSizeArcsec.x) && isFinite(this.pixelUnitSizeArcsec.y)) {

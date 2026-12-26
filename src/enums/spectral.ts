@@ -65,6 +65,10 @@ export enum IntensityUnitType {
     JySr,
     JyArcsec2,
     JyPixel,
+    /** Flux density per unit wavelength in a pixel, such as erg/s/cm^2/Angstrom/spaxel */
+    WavelengthDensityPixel,
+    /** Flux density per unit wavelength in a square arcsecond, such as erg/s/cm^2/Angstrom/arcsec^2 */
+    WavelengthDensityArcsec2,
     Unsupported
 }
 
