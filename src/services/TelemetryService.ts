@@ -319,10 +319,10 @@ export class TelemetryService {
 
             try {
                 const db = await this.getDb();
-                let numEntries = await db.count(TelemetryService.StoreName);
-                // Read and write in a single transaction, so that no other entry takes the same key in between
+                // Concurrent writers must see both the updated count and the timestamps taken by earlier writes.
                 const tx = db.transaction(TelemetryService.StoreName, "readwrite");
                 const store = tx.store;
+                let numEntries = await store.count();
                 if (numEntries >= TelemetryService.EntryLimit) {
                     // Delete oldest telemetry entries to make space
                     const cursor = await store.openCursor();

@@ -74,10 +74,12 @@ describe("TelemetryService entries", () => {
         DATABASE.records.clear();
         service.uuid = "test";
         rs.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({hasTelemetryConsentShown: true, telemetryUuid: "test", telemetryMode: TelemetryMode.Usage} as unknown as PreferenceStore);
-        rs.spyOn(Date, "now").mockReturnValue(1000);
+        rs.useFakeTimers({toFake: ["Date"]});
+        rs.setSystemTime(1000);
     });
 
     afterEach(() => {
+        rs.useRealTimers();
         rs.restoreAllMocks();
     });
 
@@ -98,6 +100,18 @@ describe("TelemetryService entries", () => {
 
         expect((post.mock.calls[0][1] as any[]).map(entry => entry.action)).toEqual([TelemetryAction.FileOpen]);
         expect(storedActions()).toEqual([TelemetryAction.FileClose]);
+    });
+
+    test("limits concurrent inserts to the newest 1000 entries", async () => {
+        for (let timestamp = 0; timestamp < 999; timestamp++) {
+            DATABASE.records.set(timestamp, {id: String(timestamp), timestamp});
+        }
+
+        await Promise.all([1, 2, 3].map(id => service.addFileCloseEntry(id)));
+
+        expect(DATABASE.records.size).toBe(1000);
+        expect([...DATABASE.records.keys()].slice(0, 2)).toEqual([2, 3]);
+        expect([...DATABASE.records.values()].slice(-3).map(entry => entry.details.id)).toEqual([1, 2, 3]);
     });
 
     test("removes the oldest entries when there are too many", async () => {
