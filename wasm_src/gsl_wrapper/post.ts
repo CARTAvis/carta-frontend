@@ -60,7 +60,7 @@ addOnPostRun(function () {
 
         const N = yIn.length;
         // No sample has a complete window. Check before WebAssembly narrows the kernel to a 32-bit integer.
-        if (!Number.isFinite(kernelSize) || kernelSize > N) {
+        if (!Number.isFinite(kernelSize) || kernelSize < 1 || kernelSize > N) {
             return new Float64Array(N).fill(NaN);
         }
 
@@ -84,7 +84,7 @@ addOnPostRun(function () {
 
         const N = yIn.length;
         // No sample has a complete window. Check before WebAssembly narrows the kernel to a 32-bit integer.
-        if (!Number.isFinite(kernelSize) || 2 * Math.floor(kernelSize / 2) + 1 > N) {
+        if (!Number.isFinite(kernelSize) || !Number.isFinite(alpha) || kernelSize < 1 || alpha <= 0 || 2 * Math.floor(kernelSize / 2) + 1 > N) {
             return new Float64Array(N).fill(NaN);
         }
 
@@ -107,7 +107,7 @@ addOnPostRun(function () {
 
         const N = yIn.length;
         // No sample has a complete window. Check before WebAssembly narrows the kernel to a 32-bit integer.
-        if (!Number.isFinite(kernelSize) || 2 * Math.floor(kernelSize / 2) + 1 > N) {
+        if (!Number.isFinite(kernelSize) || kernelSize < 1 || 2 * Math.floor(kernelSize / 2) + 1 > N) {
             return new Float64Array(N).fill(NaN);
         }
 
@@ -168,7 +168,7 @@ addOnPostRun(function () {
     };
 
     Module.savitzkyGolaySmooth = function (xIn: Float64Array | Float32Array, yIn: Float64Array | Float32Array, kernelSize: number, order: number) {
-        if (!xIn || !yIn || order < 0 || order >= kernelSize) {
+        if (!xIn || !yIn || !Number.isFinite(order) || order < 0 || kernelSize < 1 || Math.floor(order) >= Math.floor(kernelSize)) {
             return new Float64Array(1);
         }
 

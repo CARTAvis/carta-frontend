@@ -86,3 +86,16 @@ test("savitzkyGolaySmooth rejects mismatched x and y lengths", () => {
     expect(Array.from(GSL.savitzkyGolaySmooth(new Float64Array(20), new Float64Array(5).fill(1), 6, 2))).toEqual(Array(5).fill(NaN));
     expect(Array.from(GSL.savitzkyGolaySmooth(new Float64Array(5), new Float64Array(20).fill(1), 3, 1))).toEqual(Array(20).fill(NaN));
 });
+
+test("smoothing filters reject non-positive kernels, non-finite order/alpha, and fractional kernel truncation", () => {
+    const samples = new Float64Array(10).fill(1);
+    const x = Float64Array.from({length: 10}, (_, i) => i);
+    expect(Array.from(GSL.boxcarSmooth(samples, -5))).toEqual(Array(10).fill(NaN));
+    expect(Array.from(GSL.boxcarSmooth(samples, 0))).toEqual(Array(10).fill(NaN));
+    expect(Array.from(GSL.gaussianSmooth(samples, -5, 1))).toEqual(Array(10).fill(NaN));
+    expect(Array.from(GSL.gaussianSmooth(samples, 5, 0))).toEqual(Array(10).fill(NaN));
+    expect(Array.from(GSL.hanningSmooth(samples, -5))).toEqual(Array(10).fill(NaN));
+    expect(Array.from(GSL.savitzkyGolaySmooth(x, samples, 5, NaN))).toEqual([0]);
+    expect(Array.from(GSL.savitzkyGolaySmooth(x, samples, -5, NaN))).toEqual([0]);
+    expect(Array.from(GSL.savitzkyGolaySmooth(x, samples, 3.5, 3))).toEqual([0]);
+});
