@@ -1,5 +1,5 @@
 import {rs} from "@rstest/core";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {act, fireEvent, render, screen} from "@testing-library/react";
 import {CARTA} from "carta-protobuf";
 
 import {CoordinateMode} from "enums";
@@ -84,5 +84,68 @@ describe("CompassRulerRegionForm compass length", () => {
         expect(lengthInput).toHaveValue(expected);
         // Verify React's controlled value itself was reset, not only the raw DOM property.
         expect(lengthInput).toHaveAttribute("value", expected);
+    });
+
+    test.each([
+        ["-50", 100, "100"],
+        ["0", 100, "100"],
+        ["", 100, "100"],
+        ["0.0002", 0.001, "0.001"]
+    ])("keeps focus on the length input when pressing Enter on '%s'", (value, initialLength, expected) => {
+        const region = {
+            regionType: CARTA.RegionType.ANNCOMPASS,
+            coordinate: CoordinateMode.Image,
+            name: "",
+            northLabel: "N",
+            eastLabel: "E",
+            length: initialLength,
+            controlPoints: [
+                {x: 7, y: 7},
+                {x: initialLength, y: initialLength}
+            ],
+            setLength: rs.fn((next: number) => {
+                region.length = Math.max(0.001, next);
+            })
+        };
+        render(<CompassRulerRegionForm region={region as any} wcsInfo={0 as any} />);
+        const input = screen.getByDisplayValue(String(initialLength));
+        act(() => input.focus());
+        fireEvent.change(input, {target: {value}});
+        fireEvent.keyDown(input, {key: "Enter"});
+        const lengthInput = screen.getAllByRole("spinbutton")[0];
+
+        expect(document.activeElement).toBe(lengthInput);
+        expect(lengthInput).toHaveValue(expected);
+        expect(lengthInput).toHaveAttribute("value", expected);
+    });
+
+    test("does not steal focus back to length when blurring to another input", () => {
+        const region = {
+            regionType: CARTA.RegionType.ANNCOMPASS,
+            coordinate: CoordinateMode.Image,
+            name: "",
+            northLabel: "N",
+            eastLabel: "E",
+            length: 100,
+            controlPoints: [
+                {x: 7, y: 7},
+                {x: 100, y: 100}
+            ],
+            setLength: rs.fn((next: number) => {
+                region.length = Math.max(0.001, next);
+            })
+        };
+        render(<CompassRulerRegionForm region={region as any} wcsInfo={0 as any} />);
+        const nameInput = screen.getByPlaceholderText("Enter an annotation name");
+        const input = screen.getByDisplayValue("100");
+        act(() => input.focus());
+        fireEvent.change(input, {target: {value: "-50"}});
+        act(() => nameInput.focus());
+        fireEvent.blur(input);
+        const lengthInput = screen.getAllByRole("spinbutton")[0];
+
+        expect(document.activeElement).toBe(nameInput);
+        expect(lengthInput).toHaveValue("100");
+        expect(lengthInput).toHaveAttribute("value", "100");
     });
 });
