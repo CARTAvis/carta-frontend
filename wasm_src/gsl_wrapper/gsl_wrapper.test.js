@@ -81,3 +81,8 @@ test("filterSavitzkyGolay writes only inside its window with an even kernel", ()
 
     expect(getSize()).toBe(size);
 });
+
+test("savitzkyGolaySmooth rejects mismatched x and y lengths", () => {
+    expect(Array.from(GSL.savitzkyGolaySmooth(new Float64Array(20), new Float64Array(5).fill(1), 6, 2))).toEqual(Array(5).fill(NaN));
+    expect(Array.from(GSL.savitzkyGolaySmooth(new Float64Array(5), new Float64Array(20).fill(1), 3, 1))).toEqual(Array(20).fill(NaN));
+});

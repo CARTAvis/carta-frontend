@@ -48,6 +48,7 @@ describe("ProfileSmoothingStore zoomed even-kernel smoothing", () => {
     beforeEach(() => {
         rs.spyOn(GSL, "hanningSmooth").mockImplementation((y, kernelSize) => realGsl.hanningSmooth(y, kernelSize));
         rs.spyOn(GSL, "boxcarSmooth").mockImplementation((y, kernelSize) => realGsl.boxcarSmooth(y, kernelSize));
+        rs.spyOn(GSL, "savitzkyGolaySmooth").mockImplementation((x, y, kernelSize, order) => realGsl.savitzkyGolaySmooth(x, y, kernelSize, order));
     });
 
     afterEach(() => {
@@ -107,5 +108,41 @@ describe("ProfileSmoothingStore zoomed even-kernel smoothing", () => {
         const single = store.getSmoothingValues(x, y, 20, 20).y!;
         expect(Number.isFinite(single[0])).toBe(true);
         expect(single[0]).toBeCloseTo(full[20], 12);
+    });
+
+    test.each([5, 6])("matches full-profile Savitzky-Golay smoothing for kernel %s on interior, edge, and 1-channel zooms with non-uniform x", kernelSize => {
+        const halfWidth = Math.floor(kernelSize / 2);
+        const x = Array.from({length: 100}, (_, i) => i * 1.5 + 0.1 * (i % 3));
+        const y = Float64Array.from({length: 100}, (_, i) => 0.01 * i * i + 0.5 * i + 1);
+        const store = new ProfileSmoothingStore();
+        store.setType(SmoothingType.SAVITZKY_GOLAY);
+        store.setSavitzkyGolaySize(kernelSize);
+        store.setSavitzkyGolayOrder(2);
+
+        const full = store.getSmoothingValues(x, y).y!;
+        const zoomed = store.getSmoothingValues(x, y, 20, 30).y!;
+        expect(Array.from(zoomed)).toHaveLength(11);
+        expect(zoomed.every(Number.isFinite)).toBe(true);
+        for (let i = 0; i < zoomed.length; i++) {
+            expect(zoomed[i]).toBeCloseTo(full[20 + i], 9);
+        }
+
+        const single = store.getSmoothingValues(x, y, 20, 20).y!;
+        expect(Array.from(single)).toHaveLength(1);
+        expect(Number.isFinite(single[0])).toBe(true);
+        expect(single[0]).toBeCloseTo(full[20], 9);
+
+        const leftEdge = store.getSmoothingValues(x, y, 0, 10).y!;
+        expect(Array.from(leftEdge.slice(0, halfWidth))).toEqual(Array(halfWidth).fill(NaN));
+        for (let i = halfWidth; i < leftEdge.length; i++) {
+            expect(leftEdge[i]).toBeCloseTo(full[i], 9);
+        }
+
+        const rightEdgeStart = 100 - halfWidth;
+        const rightEdge = store.getSmoothingValues(x, y, rightEdgeStart, 99).y!;
+        expect(Array.from(rightEdge)).toEqual(Array(halfWidth).fill(NaN));
+
+        const singleRightEdge = store.getSmoothingValues(x, y, 99, 99).y!;
+        expect(Array.from(singleRightEdge)).toEqual([NaN]);
     });
 });

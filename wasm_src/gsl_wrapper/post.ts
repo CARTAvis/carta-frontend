@@ -168,8 +168,12 @@ addOnPostRun(function () {
     };
 
     Module.savitzkyGolaySmooth = function (xIn: Float64Array | Float32Array, yIn: Float64Array | Float32Array, kernelSize: number, order: number) {
-        if (!xIn || !yIn || order >= kernelSize) {
+        if (!xIn || !yIn || order < 0 || order >= kernelSize) {
             return new Float64Array(1);
+        }
+
+        if (xIn.length !== yIn.length) {
+            return new Float64Array(yIn.length).fill(NaN);
         }
 
         const N = xIn.length;
