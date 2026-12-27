@@ -94,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the startup layout being reset when its deletion is cancelled ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 * Fixed the startup layout being lost when that layout is renamed ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 * Fixed the startup layout being reset when the layouts cannot be loaded ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed a layout that could not be saved being set as the dynamic layout of the data type ([#3213](https://github.com/CARTAvis/carta-frontend/pull/3213)).
 * Fixed the workspace dialog loading thumbnails from addresses outside the workspace ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
