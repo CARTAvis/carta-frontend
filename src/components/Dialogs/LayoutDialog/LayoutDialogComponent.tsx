@@ -102,15 +102,15 @@ export class LayoutDialogComponent extends React.Component {
             } else {
                 const confirmed = yield appStore.alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`);
                 if (confirmed) {
-                    yield appStore.layoutStore.saveLayout();
-                    if (this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
+                    const isSaved = yield appStore.layoutStore.saveLayout();
+                    if (isSaved && this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
                         yield dyLayoutStore.saveLayoutMapping(layoutName, appStore.activeFrame.dynamicLayout.ctype);
                     }
                 }
             }
         } else {
-            yield appStore.layoutStore.saveLayout();
-            if (this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
+            const isSaved = yield appStore.layoutStore.saveLayout();
+            if (isSaved && this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
                 yield dyLayoutStore.saveLayoutMapping(layoutName, appStore.activeFrame.dynamicLayout.ctype);
             }
         }

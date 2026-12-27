@@ -312,7 +312,7 @@ describe("LayoutStore.saveLayout", () => {
         (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockRejectedValue(new UserDataWriteError("The server refused it: You can store at most 10 layouts."))};
         layoutStore.setLayoutToBeSaved(name);
 
-        await layoutStore.saveLayout();
+        expect(await layoutStore.saveLayout()).toBe(false);
 
         expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Saving user-defined layout failed! The server refused it: You can store at most 10 layouts.");
         expect(savedLayouts()).toEqual(expectedLayouts);
@@ -322,10 +322,29 @@ describe("LayoutStore.saveLayout", () => {
         (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(false)};
         layoutStore.setLayoutToBeSaved("new");
 
-        await layoutStore.saveLayout();
+        expect(await layoutStore.saveLayout()).toBe(false);
 
         expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith("Saving user-defined layout failed!");
         expect(savedLayouts()).toEqual({mine: {old: true}});
+    });
+
+    test("reports a layout that is saved", async () => {
+        (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(true)};
+        layoutStore.setLayoutToBeSaved("new");
+
+        expect(await layoutStore.saveLayout()).toBe(true);
+    });
+
+    test("reports a layout over the limit as not saved", async () => {
+        const setLayout = rs.fn();
+        (MOCK_APP_STORE as any).apiService = {setLayout};
+        runInAction(() => {
+            (layoutStore as any).layouts = Object.fromEntries(Array.from({length: 10}, (_, i) => [`layout ${i}`, {}]));
+        });
+        layoutStore.setLayoutToBeSaved("new");
+
+        expect(await layoutStore.saveLayout()).toBe(false);
+        expect(setLayout).not.toHaveBeenCalled();
     });
 });
 

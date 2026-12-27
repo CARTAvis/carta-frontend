@@ -221,38 +221,39 @@ export class LayoutStore {
         return LayoutConfig.createConfigToSave(AppStore.Instance, modelJson, persistence) ?? undefined;
     };
 
+    /** Saves the current layout under the name to be saved. Returns whether it was saved. */
     @flow.bound *saveLayout() {
         const appStore = AppStore.Instance;
         if (!this.layouts || !this.layoutNameToBeSaved || !this.layoutModel) {
             appStore.alertStore.showAlert("Save layout failed! Empty layouts or name.");
-            return;
+            return false;
         }
 
         if (PresetLayout.isPreset(this.layoutNameToBeSaved)) {
             appStore.alertStore.showAlert("Layout name cannot be the same as system presets.");
-            return;
+            return false;
         }
 
         if (!this.layoutExists(this.layoutNameToBeSaved) && this.numSavedLayouts >= MAX_LAYOUT) {
             appStore.alertStore.showAlert(`Maximum user-defined layout quota exceeded! (${MAX_LAYOUT} layouts)`);
-            return;
+            return false;
         }
 
         const currentModelJson = this.layoutModel.toJson();
         if (!currentModelJson || !currentModelJson.layout) {
             appStore.alertStore.showAlert("Saving layout failed! Something is wrong with current layout.");
-            return;
+            return false;
         }
 
         if (this.hasPopoutWidget) {
             appStore.alertStore.showAlert("Cannot save layout while an image view is popped out. Please dock it first.");
-            return;
+            return false;
         }
 
         const configToSave = LayoutConfig.createConfigToSave(appStore, currentModelJson, "regular");
         if (!configToSave) {
             appStore.alertStore.showAlert("Saving layout failed! Creating layout configuration for saving failed.");
-            return;
+            return false;
         }
 
         // save layout to layouts[] & server/local storage
@@ -262,11 +263,13 @@ export class LayoutStore {
             try {
                 const success = yield appStore.apiService.setLayout(this.layoutNameToBeSaved, configToSave);
                 this.handleSaveResult(success, previousConfig);
+                return !!success;
             } catch (err) {
                 console.error(err);
                 this.handleSaveResult(false, previousConfig, err instanceof UserDataWriteError ? err.message : undefined);
             }
         }
+        return false;
     }
 
     /**
