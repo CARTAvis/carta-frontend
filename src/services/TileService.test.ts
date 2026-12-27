@@ -1,12 +1,22 @@
+import {CARTA} from "carta-protobuf";
 import {LRUCache} from "mnemonist";
 
 const AddRequiredTiles = rs.fn();
 
 rs.mock("services", () => ({
-    BackendService: {Instance: {addRequiredTiles: (...args: unknown[]) => AddRequiredTiles(...args), rasterTileStream: {subscribe: () => {}}, rasterSyncStream: {subscribe: () => {}}}},
+    BackendService: {
+        Instance: {
+            addRequiredTiles: (...args: unknown[]) => AddRequiredTiles(...args),
+            animationId: 3,
+            sendChannelMapFlowControl: () => {},
+            setChannels: () => {},
+            rasterTileStream: {subscribe: () => {}},
+            rasterSyncStream: {subscribe: () => {}}
+        }
+    },
     TileWebGLService: {Instance: {gl: null}}
 }));
-rs.mock("stores", () => ({AppStore: {Instance: {}}, PREVIEW_PV_FILEID: -2}));
+rs.mock("stores", () => ({AppStore: {Instance: {channelMapStore: {isChannelMapEnabled: false}}}, PREVIEW_PV_FILEID: -2}));
 
 import {TileCoordinate} from "models";
 
@@ -19,6 +29,9 @@ type TileServiceInternals = {
     lruCapacitySystem: number;
     pendingDecompressions: Map<string, Map<number, Map<number, boolean>>>;
     pendingRequests: Map<string, Map<number, boolean>>;
+    textureCoordinateQueue: number[];
+    handleStreamSync: (message: CARTA.RasterTileSync.$Properties) => void;
+    handleStreamedTiles: (message: CARTA.RasterTileData.$Properties) => void;
 };
 
 describe("TileService pending requests of a file", () => {
@@ -85,5 +98,90 @@ describe("TileService pending requests of a file", () => {
 
         expect(service.remainingTiles).toBe(1);
         expect(internals.pendingRequests.get("10_0_0")?.size).toBe(1);
+    });
+});
+
+describe("TileService groups of tiles", () => {
+    const fileId = 20;
+    const coarseTiles = [new TileCoordinate(0, 0, 1), new TileCoordinate(1, 0, 1)];
+    const fineTiles = [new TileCoordinate(0, 0, 2), new TileCoordinate(1, 0, 2), new TileCoordinate(2, 0, 2)];
+    let service: TileService;
+    let internals: TileServiceInternals;
+
+    const request = (tiles: TileCoordinate[], areChannelsChanged: boolean) => service.requestTiles(tiles, fileId, 0, 0, {x: 0, y: 0}, 11, areChannelsChanged);
+    const startGroup = (syncId: number, tileCount: number, animationId = 0) => internals.handleStreamSync({fileId, channel: 0, stokes: 0, syncId, animationId, tileCount, endSync: false});
+    const receive = (syncId: number, {x, y, layer}: TileCoordinate, animationId = 0) =>
+        internals.handleStreamedTiles({fileId, channel: 0, stokes: 0, syncId, animationId, compressionType: CARTA.CompressionType.NONE, tiles: [{x, y, layer, width: 1, height: 1, imageData: new Uint8Array(4)}]});
+    const shownTiles = (tiles: TileCoordinate[]) => tiles.filter(tile => service.getTile(tile.encode(), fileId, 0, true));
+
+    beforeEach(() => {
+        service = TileService.Instance;
+        internals = service as unknown as TileServiceInternals;
+        internals.cachedTiles = new LRUCache<bigint, RasterTile>(BigInt64Array, ArrayBuffer, 16);
+        internals.lruCapacitySystem = 16;
+        internals.pendingRequests.clear();
+        internals.textureCoordinateQueue = Array.from({length: 16}, (_, i) => i);
+    });
+
+    afterEach(() => {
+        service.setAnimationEnabled(false);
+        service.handleFileClosed(fileId);
+    });
+
+    test("tiles of a new channel are shown together", () => {
+        request(coarseTiles, true);
+        startGroup(1, 2);
+
+        receive(1, coarseTiles[0]);
+        expect(shownTiles(coarseTiles)).toEqual([]);
+
+        receive(1, coarseTiles[1]);
+        expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
+    });
+
+    test("tiles of a second group that arrive before the end of the first group are kept", () => {
+        request(coarseTiles, true);
+        request(fineTiles, false);
+        startGroup(1, 2);
+        receive(1, coarseTiles[0]);
+        startGroup(2, 3);
+        receive(2, fineTiles[0]);
+        receive(2, fineTiles[1]);
+
+        receive(1, coarseTiles[1]);
+        expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
+        expect(shownTiles(fineTiles)).toEqual(fineTiles.slice(0, 2));
+
+        receive(2, fineTiles[2]);
+        expect(shownTiles(fineTiles)).toEqual(fineTiles);
+        expect(service.remainingTiles).toBe(0);
+        // A tile that is still listed here would not be decompressed again after it leaves the GPU cache
+        const waiting = Array.from(internals.pendingDecompressions.get(`${fileId}_0_0`)?.values() ?? []).flatMap(tiles => Array.from(tiles.keys()));
+        expect(waiting).toEqual([]);
+    });
+
+    test("tiles of the first group are kept if the second group ends first", () => {
+        request(coarseTiles, true);
+        request(fineTiles, false);
+        startGroup(1, 2);
+        startGroup(2, 3);
+        receive(1, coarseTiles[0]);
+        fineTiles.forEach(tile => receive(2, tile));
+        receive(1, coarseTiles[1]);
+
+        expect(shownTiles(fineTiles)).toEqual(fineTiles);
+        expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
+    });
+
+    test("an animation does not show the tiles of a frame that is not complete", () => {
+        service.setAnimationEnabled(true);
+        startGroup(1, 2, 3);
+        startGroup(2, 3, 3);
+        receive(1, coarseTiles[0], 3);
+        receive(2, fineTiles[0], 3);
+        receive(1, coarseTiles[1], 3);
+
+        expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
+        expect(shownTiles(fineTiles)).toEqual([]);
     });
 });
