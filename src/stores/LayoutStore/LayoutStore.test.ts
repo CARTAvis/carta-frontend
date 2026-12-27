@@ -318,6 +318,32 @@ describe("LayoutStore.saveLayout", () => {
         expect(savedLayouts()).toEqual(expectedLayouts);
     });
 
+    test.each(["mine", "new"])("keeps the saved layouts unchanged while saving %s", async name => {
+        (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(true)};
+        layoutStore.setLayoutToBeSaved(name);
+        const pending = layoutStore.saveLayout();
+        const before = {...savedLayouts()};
+        await pending;
+
+        expect(before).toEqual({mine: {old: true}});
+        expect(layoutStore.layoutExists(name)).toBe(true);
+        expect(savedLayouts()[name]).not.toEqual({old: true});
+    });
+
+    test.each([true, false])("uses the submitted name when a save finishes after a different name is selected (success: %s)", async isSaved => {
+        (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(isSaved)};
+        layoutStore.setLayoutToBeSaved("new");
+        const pending = layoutStore.saveLayout();
+        layoutStore.setLayoutToBeSaved("mine");
+        await pending;
+
+        expect(savedLayouts().mine).toEqual({old: true});
+        expect(layoutStore.layoutExists("new")).toBe(isSaved);
+        if (isSaved) {
+            expect(layoutStore.currentLayoutName).toBe("new");
+        }
+    });
+
     test("says that the save failed when the server does not report success", async () => {
         (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(false)};
         layoutStore.setLayoutToBeSaved("new");

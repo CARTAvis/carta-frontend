@@ -23,6 +23,7 @@ export class LayoutDialogComponent extends React.Component {
     @observable private editingLayoutName: string = "";
     @observable private layoutName: string = "";
     @observable private layoutRename: string = "";
+    @observable private isSaving = false;
     @observable private isSaveDynamicLayoutEnabled: boolean = false;
     @observable private hoverLayoutName: string = "";
 
@@ -91,31 +92,34 @@ export class LayoutDialogComponent extends React.Component {
     };
 
     @flow.bound private *saveLayout() {
-        const appStore = AppStore.Instance;
-        const dyLayoutStore = appStore.dynamicLayoutStore;
-
+        if (this.isSaving) {
+            return;
+        }
+        this.isSaving = true;
+        const {layoutStore, dynamicLayoutStore, activeFrame, alertStore} = AppStore.Instance;
         const layoutName = this.layoutName.trim();
-        appStore.layoutStore.setLayoutToBeSaved(layoutName);
-        if (appStore.layoutStore.layoutExists(layoutName)) {
-            if (PresetLayout.isPreset(layoutName)) {
-                appStore.alertStore.showAlert("Layout name cannot be the same as system presets.");
-            } else {
-                const confirmed = yield appStore.alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`);
-                if (confirmed) {
-                    yield appStore.layoutStore.saveLayout();
-                    if (this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
-                        yield dyLayoutStore.saveLayoutMapping(layoutName, appStore.activeFrame.dynamicLayout.ctype);
-                    }
+        const ctype = this.isSaveDynamicLayoutEnabled ? activeFrame?.dynamicLayout.ctype : undefined;
+        try {
+            if (layoutStore.layoutExists(layoutName)) {
+                if (PresetLayout.isPreset(layoutName)) {
+                    alertStore.showAlert("Layout name cannot be the same as system presets.");
+                    return;
+                }
+                const confirmed = yield alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`);
+                if (!confirmed) {
+                    return;
                 }
             }
-        } else {
-            yield appStore.layoutStore.saveLayout();
-            if (this.isSaveDynamicLayoutEnabled && appStore.activeFrame && appStore.activeFrame?.dynamicLayout.ctype !== "") {
-                yield dyLayoutStore.saveLayoutMapping(layoutName, appStore.activeFrame.dynamicLayout.ctype);
+            layoutStore.setLayoutToBeSaved(layoutName);
+            yield layoutStore.saveLayout();
+            if (ctype) {
+                yield dynamicLayoutStore.saveLayoutMapping(layoutName, ctype);
             }
+        } finally {
+            this.clearInput();
+            this.isSaveDynamicLayoutEnabled = false;
+            this.isSaving = false;
         }
-        this.clearInput();
-        this.isSaveDynamicLayoutEnabled = false;
     }
 
     private renameLayout = async () => {
@@ -146,12 +150,12 @@ export class LayoutDialogComponent extends React.Component {
                 <tr key={"saveLayoutRow"} onClick={this.onMouseClick}>
                     <td>
                         <Tooltip isOpen={!this.isEmpty && !this.isValidName} position={Position.BOTTOM_LEFT} content={"Layout name should not contain ~, `, !, *, (, ), -, +, =, [, ., ', ?, <, >, /, |, \\, :, ; or &"}>
-                            <InputGroup className="layout-name-input" placeholder="New layout name" value={this.layoutName} autoFocus={true} onChange={this.handleInput} onKeyDown={this.handleKeyDown} />
+                            <InputGroup className="layout-name-input" placeholder="New layout name" disabled={this.isSaving} value={this.layoutName} autoFocus={true} onChange={this.handleInput} onKeyDown={this.handleKeyDown} />
                         </Tooltip>
                     </td>
                     <td className="save-layout-row">
                         <Tooltip content="Layout name cannot be empty!" disabled={!this.isEmpty}>
-                            <AnchorButton intent={Intent.PRIMARY} onClick={this.saveLayout} text={"Save"} disabled={this.isEmpty || !this.isValidName} />
+                            <AnchorButton intent={Intent.PRIMARY} onClick={this.saveLayout} text={"Save"} disabled={this.isSaving || this.isEmpty || !this.isValidName} />
                         </Tooltip>
                         <Collapse isOpen={PreferenceStore.Instance.isDynamicLayoutEnabled && !!activeFrame && activeFrame?.dynamicLayout.ctype !== ""}>
                             <Tooltip content={`If on, apply layout when images with type (${activeFrame?.dynamicLayout.ctype.replace(",", ", ")}) are loaded`} disabled={!activeFrame || activeFrame?.dynamicLayout.ctype === ""}>
@@ -159,7 +163,7 @@ export class LayoutDialogComponent extends React.Component {
                                     <Switch
                                         innerLabel="dynamic"
                                         checked={this.isSaveDynamicLayoutEnabled}
-                                        disabled={!activeFrame || this.isEmpty || activeFrame?.dynamicLayout.ctype === ""}
+                                        disabled={this.isSaving || !activeFrame || this.isEmpty || activeFrame?.dynamicLayout.ctype === ""}
                                         onChange={() => this.toggleSaveDynamicLayoutEnable()}
                                     />
                                 </FormGroup>

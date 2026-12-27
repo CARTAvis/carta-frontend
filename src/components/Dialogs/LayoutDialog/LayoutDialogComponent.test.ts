@@ -10,6 +10,24 @@ describe("LayoutDialogComponent", () => {
         rs.restoreAllMocks();
     });
 
+    test("keeps the submitted data type and ignores another save while the request is pending", async () => {
+        const layoutStore = {setLayoutToBeSaved: rs.fn(), layoutExists: () => false, saveLayout: rs.fn().mockResolvedValue(true)};
+        const dynamicLayoutStore = {saveLayoutMapping: rs.fn()};
+        const activeFrame = {dynamicLayout: {ctype: "XY,XY"}};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({layoutStore, dynamicLayoutStore, activeFrame} as unknown as AppStore);
+        const component = new LayoutDialogComponent({});
+        component["handleInput"]({currentTarget: {value: "New"}} as React.ChangeEvent<HTMLInputElement>);
+        component["toggleSaveDynamicLayoutEnable"]();
+
+        const pending = flowResult(component["saveLayout"]());
+        activeFrame.dynamicLayout.ctype = "XY,XY,Z";
+        await flowResult(component["saveLayout"]());
+        await pending;
+
+        expect(layoutStore.saveLayout).toHaveBeenCalledTimes(1);
+        expect(dynamicLayoutStore.saveLayoutMapping.mock.calls).toEqual([["New", "XY,XY"]]);
+    });
+
     test.each(["Named", "Named ", " Named"])("asks before it replaces a layout with the name '%s'", async name => {
         const layoutStore = {setLayoutToBeSaved: rs.fn(), layoutExists: (layoutName: string) => layoutName === "Named", saveLayout: rs.fn()};
         const showInteractiveAlert = rs.fn().mockResolvedValue(false);
