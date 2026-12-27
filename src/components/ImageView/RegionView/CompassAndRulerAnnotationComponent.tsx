@@ -566,7 +566,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
                     closed={false}
                     perfectDrawEnabled={false}
                     lineJoin={"round"}
-                    points={[...hypotenusePointArray, yPointArray[0], yPointArray[1]]} //Connect the lines together
+                    points={hasAuxiliaryLines ? [...hypotenusePointArray, yPointArray[0], yPointArray[1]] : hypotenusePointArray} //Connect the lines together
                     hitStrokeWidth={NEW_ANCHOR_MAX_DISTANCE * 2}
                 />
                 <Line
