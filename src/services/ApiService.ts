@@ -87,6 +87,11 @@ export class ApiService {
     private static snippetValidator = new Ajv({strictTypes: false, allErrors: true}).compile<Snippet>(snippetSchema);
     private static workspaceValidator = new Ajv({strictTypes: false, allErrors: true}).compile<Workspace>(workspaceSchema);
 
+    /** Whether a workspace, in the form that a restore reads, is valid. */
+    public static isValidWorkspace(workspace: Workspace): boolean {
+        return ApiService.workspaceValidator(workspace);
+    }
+
     @observable private _accessToken: string | undefined = "";
     @observable private _tokenLifetime: number = 0;
     private _tokenExpiryHandler: ReturnType<typeof setTimeout> | undefined;

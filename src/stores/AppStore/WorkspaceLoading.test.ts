@@ -2,9 +2,9 @@ import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
-import {BrowserMode, PreferenceKeys, SpectralType, WorkspaceIssueOutcome, WorkspaceItemKind} from "enums";
+import {AlertType, BrowserMode, PreferenceKeys, SpectralType, WorkspaceIssueOutcome, WorkspaceItemKind} from "enums";
 import {CursorPosition, NewerWorkspaceError, type Workspace, type WorkspaceIssue} from "models";
-import {AppStore, WorkspaceRecoveryStore, WorkspaceRestorer} from "stores";
+import {AppStore, SessionAutosave, WorkspaceRecoveryStore, WorkspaceRestorer} from "stores";
 
 function deferred<T>() {
     let resolve!: (value: T) => void;
@@ -663,5 +663,87 @@ describe("AppStore.loadDefaultFiles", () => {
         await start;
 
         expect(session()).toEqual([true, SpectralType.FREQ]);
+    });
+});
+
+describe("AppStore.loadDefaultFiles after the page reloads", () => {
+    const appStore = AppStore.Instance;
+    const autosaved = (name?: string) => ({savedAt: 0, address: "", workspace: {workspaceVersion: 2, frontendVersion: 0, name} as Workspace});
+
+    beforeEach(() => {
+        window.history.pushState({}, "", "/?file=cube.fits");
+        (appStore as any).hasOfferedAutosavedSession = false;
+        rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+        window.history.pushState({}, "", "/");
+        runInAction(() => {
+            appStore.activeWorkspace = undefined;
+            appStore.workspaceRestoreReport = undefined;
+        });
+    });
+
+    /** Starts CARTA, and answers the offer to restore the session if there is one. */
+    async function start(shouldRestore: boolean) {
+        const loading = appStore.loadDefaultFiles();
+        await Promise.resolve();
+        const isOffered = appStore.alertStore.isAlertVisible && appStore.alertStore.alertType === AlertType.Interactive;
+        if (isOffered) {
+            appStore.alertStore.handleInteractiveAlertClosed(shouldRestore);
+        }
+        await loading;
+        appStore.alertStore.dismissAlert();
+        return isOffered;
+    }
+
+    function mockRestore(issues: unknown[] = []) {
+        return rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+            return issues;
+        } as never);
+    }
+
+    test("restores the session instead of opening the files of the URL, and offers it once", async () => {
+        rs.spyOn(SessionAutosave, "read").mockReturnValue(autosaved());
+        const restore = mockRestore([{kind: WorkspaceItemKind.Image, subject: "cube.fits", message: "Could not open the image"}]);
+        const loadFile = rs.spyOn(appStore.backendService, "loadFile").mockRejectedValue(new Error("no backend"));
+
+        await expect(start(true)).resolves.toBe(true);
+        expect(restore).toHaveBeenCalledTimes(1);
+        expect(loadFile).not.toHaveBeenCalled();
+        // The session is not a stored workspace, so nothing can be shared or written back.
+        expect(appStore.activeWorkspace).toBeUndefined();
+        expect(appStore.workspaceRestoreReport?.storedName).toBeUndefined();
+
+        await expect(start(true)).resolves.toBe(false);
+        expect(loadFile).toHaveBeenCalledTimes(1);
+    });
+
+    test("keeps the workspace that was open", async () => {
+        rs.spyOn(SessionAutosave, "read").mockReturnValue(autosaved("survey"));
+        mockRestore();
+
+        await start(true);
+        expect(appStore.activeWorkspace?.name).toBe("survey");
+    });
+
+    test("opens the files of the URL when the user declines, or when the restore fails", async () => {
+        rs.spyOn(SessionAutosave, "read").mockReturnValue(autosaved());
+        const restore = mockRestore();
+        const loadFile = rs.spyOn(appStore.backendService, "loadFile").mockRejectedValue(new Error("no backend"));
+
+        await start(false);
+        expect(restore).not.toHaveBeenCalled();
+        expect(loadFile).toHaveBeenCalledTimes(1);
+
+        (appStore as any).hasOfferedAutosavedSession = false;
+        restore.mockImplementation(() => {
+            throw new Error("broken");
+        });
+        await start(true);
+        expect(loadFile).toHaveBeenCalledTimes(2);
+        expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({message: "Could not restore the previous session"}));
     });
 });
