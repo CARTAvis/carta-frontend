@@ -137,7 +137,8 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: CARTAvis/carta-python
-          ref: dev
+          # Checks CARTAvis/carta-python#365, which adds FileType.ZARR. Change this back to dev before this PR is merged.
+          ref: zhenkai/1609_zarr_file_info
           path: carta-python
 
       - name: Copy carta-python checkout into build container
