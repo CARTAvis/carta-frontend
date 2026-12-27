@@ -1539,7 +1539,7 @@ export class FrameStore {
         this.titleCustomText = this.defaultTitleText;
         this.intensityUnit = this.headerUnit;
 
-        // synchronize AST overlay's color/grid/label with preference when frame is created
+        // let the shared overlay settings take the preferences that changed since the last image opened
         const overlaySettings = AppStore.Instance.overlaySettings;
         overlaySettings.followPreferencesForNewImage();
 
@@ -1573,6 +1573,7 @@ export class FrameStore {
                     overlaySettings.global.setDefaultEquinox(equinox);
                     overlaySettings.global.setDefaultEpoch(epoch);
                     overlaySettings.global.setValidWcs(true);
+                    overlaySettings.defaultsFrame = this;
                 }
 
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
@@ -1601,7 +1602,6 @@ export class FrameStore {
         } else {
             // init WCS
             const astFrameSet = this.initFrame();
-            overlaySettings.global.setValidWcs(false); // initialize validWcs to false
             if (astFrameSet) {
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
                 if (frameInfo.fileInfoExtended.depth > 1) {

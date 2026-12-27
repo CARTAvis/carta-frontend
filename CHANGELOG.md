@@ -90,6 +90,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed images shown as a tiny dot when a link with `?file=` is opened in a background tab ([#3182](https://github.com/CARTAvis/carta-frontend/issues/3182)).
 * Fixed wrong velocities and frequencies when a topocentric image is shown in another velocity frame, such as LSRK ([#3178](https://github.com/CARTAvis/carta-frontend/issues/3178)).
 * Fixed images with an older header style and without RADESYS and EQUINOX being shown as FK4 instead of ICRS ([#3179](https://github.com/CARTAvis/carta-frontend/issues/3179)).
+* Fixed the coordinate system and number formats being cleared for all images when an image without world coordinates opens ([#3108](https://github.com/CARTAvis/carta-frontend/issues/3108)).
+* Fixed opening an image setting the color, grid, labels and colorbar of the WCS overlay back to the preferences ([#3126](https://github.com/CARTAvis/carta-frontend/issues/3126)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).

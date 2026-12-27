@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {observable, reaction, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
-import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItemKind} from "enums";
+import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, SystemType, WorkspaceItemKind} from "enums";
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
@@ -1234,6 +1234,40 @@ describe("AppStore.removeAllFrames", () => {
 
         expect(appStore.hoveredFrame?.frameInfo.fileId).toBe(3);
         runInAction(() => (appStore.hoveredFrame = null));
+        rs.restoreAllMocks();
+    });
+});
+
+describe("AppStore closing the image that the overlay takes its system from", () => {
+    test.each(["one image", "all images"])("clears the system with %s", closedImages => {
+        const appStore = AppStore.Instance;
+        const {overlaySettings} = appStore;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const frame = Object.assign(Object.create(FrameStore.prototype), {
+            frameInfo: {fileId: 8, fileInfoExtended: {depth: 1}},
+            isValidWcs: true,
+            defaultWcsSystem: SystemType.FK5,
+            secondarySpatialImages: [],
+            secondarySpectralImages: [],
+            updateWcsSystem: rs.fn(),
+            clearSpatialReference: rs.fn(),
+            clearSpectralReference: rs.fn(),
+            clearRasterScalingReference: rs.fn(),
+            clearContours: rs.fn(),
+            dispose: rs.fn()
+        }) as FrameStore;
+        runInAction(() => (appStore.imageViewConfigStore as any).imageList.push({type: ImageType.FRAME, store: frame}));
+        overlaySettings.setDefaultsFromFrame(frame);
+        expect(overlaySettings.global.explicitSystem).toBe(SystemType.FK5);
+
+        if (closedImages === "one image") {
+            (appStore as any).removeFrame(frame);
+        } else {
+            appStore.removeAllFrames();
+        }
+
+        expect(overlaySettings.global.explicitSystem).toBeUndefined();
         rs.restoreAllMocks();
     });
 });
