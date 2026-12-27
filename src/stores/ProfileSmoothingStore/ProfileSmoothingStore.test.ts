@@ -1,0 +1,83 @@
+import {rs} from "@rstest/core";
+import * as GSL from "gsl_wrapper";
+
+import {SmoothingType} from "enums";
+
+// The stores import each other. This order loads them all.
+import "stores";
+
+import {ProfileSmoothingStore} from "./ProfileSmoothingStore";
+
+describe("ProfileSmoothingStore zoomed even-kernel smoothing", () => {
+    const realGsl = require("../../../wasm_src/gsl_wrapper/build/index.js");
+
+    beforeAll(async () => {
+        while (!realGsl.filterGaussian) {
+            await new Promise(resolve => setTimeout(resolve, 5));
+        }
+    });
+
+    beforeEach(() => {
+        rs.spyOn(GSL, "hanningSmooth").mockImplementation((y, kernelSize) => realGsl.hanningSmooth(y, kernelSize));
+        rs.spyOn(GSL, "boxcarSmooth").mockImplementation((y, kernelSize) => realGsl.boxcarSmooth(y, kernelSize));
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("matches full-profile Hanning smoothing for even kernel on interior and 1-channel zooms", () => {
+        const x = Array.from({length: 100}, (_, i) => i);
+        const y = Float64Array.from({length: 100}, (_, i) => i + 1);
+        const store = new ProfileSmoothingStore();
+        store.setType(SmoothingType.HANNING);
+        store.setHanningSize(6);
+
+        const full = store.getSmoothingValues(x, y).y!;
+        const zoomed = store.getSmoothingValues(x, y, 20, 30).y!;
+        expect(Array.from(zoomed)).toHaveLength(11);
+        expect(zoomed.every(Number.isFinite)).toBe(true);
+        for (let i = 0; i < zoomed.length; i++) {
+            expect(zoomed[i]).toBeCloseTo(full[20 + i], 12);
+        }
+
+        const single = store.getSmoothingValues(x, y, 20, 20).y!;
+        expect(Array.from(single)).toHaveLength(1);
+        expect(Number.isFinite(single[0])).toBe(true);
+        expect(single[0]).toBeCloseTo(full[20], 12);
+    });
+
+    test("preserves NaN edges on Hanning even-kernel zoom starting at channel 0", () => {
+        const x = Array.from({length: 100}, (_, i) => i);
+        const y = Float64Array.from({length: 100}, (_, i) => i + 1);
+        const store = new ProfileSmoothingStore();
+        store.setType(SmoothingType.HANNING);
+        store.setHanningSize(6);
+
+        const full = store.getSmoothingValues(x, y).y!;
+        const edge = store.getSmoothingValues(x, y, 0, 10).y!;
+        expect(Array.from(edge.slice(0, 3))).toEqual([NaN, NaN, NaN]);
+        for (let i = 3; i < edge.length; i++) {
+            expect(edge[i]).toBeCloseTo(full[i], 12);
+        }
+    });
+
+    test("keeps Boxcar even-kernel asymmetric padding matching full profile", () => {
+        const x = Array.from({length: 100}, (_, i) => i);
+        const y = Float64Array.from({length: 100}, (_, i) => i + 1);
+        const store = new ProfileSmoothingStore();
+        store.setType(SmoothingType.BOXCAR);
+        store.setBoxcarSize(4);
+
+        const full = store.getSmoothingValues(x, y).y!;
+        const zoomed = store.getSmoothingValues(x, y, 20, 30).y!;
+        expect(zoomed.every(Number.isFinite)).toBe(true);
+        for (let i = 0; i < zoomed.length; i++) {
+            expect(zoomed[i]).toBeCloseTo(full[20 + i], 12);
+        }
+
+        const single = store.getSmoothingValues(x, y, 20, 20).y!;
+        expect(Number.isFinite(single[0])).toBe(true);
+        expect(single[0]).toBeCloseTo(full[20], 12);
+    });
+});
