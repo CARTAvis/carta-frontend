@@ -202,6 +202,29 @@ describe("FrameStore", () => {
         });
     });
 
+    describe("the time of the observation", () => {
+        const makeCube = (...entries: {name: string; value: string}[]): FrameInfo => ({
+            ...STOKES_CUBEFRAME_INFO,
+            fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, headerEntries: [...STOKES_CUBEFRAME_INFO.fileInfoExtended.headerEntries, ...entries]} as any
+        });
+
+        test("is set on the spectral axis, and is not in the cards of the sky coordinates", () => {
+            (AST.parseDateToMJD as Mock).mockReturnValueOnce(59000.25);
+
+            new FrameStore(makeCube({name: "DATE-OBS", value: "2020-05-31T06:00:00"}));
+
+            expect(AST.setSpectralEpoch).toHaveBeenCalledTimes(1);
+            expect((AST.setSpectralEpoch as Mock).mock.calls[0][1]).toBeCloseTo(59000.25, 6);
+            expect((AST.putFits as Mock).mock.calls.some(([, card]) => card.startsWith("DATE-OBS"))).toBe(false);
+        });
+
+        test("is not set when the header has none", () => {
+            new FrameStore(makeCube());
+
+            expect(AST.setSpectralEpoch).not.toHaveBeenCalled();
+        });
+    });
+
     test("invalidates pending input when selecting the current channel again", () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         const token = frame.channelSelectionToken;

@@ -88,6 +88,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
 * Fixed an image staying blurred when it is zoomed in while its first tiles are still arriving, such as when a workspace is opened ([#3210](https://github.com/CARTAvis/carta-frontend/issues/3210)).
 * Fixed images shown as a tiny dot when a link with `?file=` is opened in a background tab ([#3182](https://github.com/CARTAvis/carta-frontend/issues/3182)).
+* Fixed wrong velocities and frequencies when a topocentric image is shown in another velocity frame, such as LSRK ([#3178](https://github.com/CARTAvis/carta-frontend/issues/3178)).
+* Fixed images with an older header style and without RADESYS and EQUINOX being shown as FK4 instead of ICRS ([#3179](https://github.com/CARTAvis/carta-frontend/issues/3179)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
