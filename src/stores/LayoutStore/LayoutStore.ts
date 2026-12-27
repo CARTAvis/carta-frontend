@@ -256,40 +256,24 @@ export class LayoutStore {
             return false;
         }
 
-        // save layout to layouts[] & server/local storage
-        const previousConfig = this.layouts[this.layoutNameToBeSaved];
-        this.layouts[this.layoutNameToBeSaved] = configToSave;
-        if (!PresetLayout.isPreset(this.layoutNameToBeSaved)) {
-            try {
-                const success = yield appStore.apiService.setLayout(this.layoutNameToBeSaved, configToSave);
-                this.handleSaveResult(success, previousConfig);
-                return !!success;
-            } catch (err) {
-                console.error(err);
-                this.handleSaveResult(false, previousConfig, err instanceof UserDataWriteError ? err.message : undefined);
+        // Only expose a layout to the layout list and dynamic mappings once storage accepts it.
+        const layoutName = this.layoutNameToBeSaved;
+        let reason: string | undefined;
+        try {
+            const success = yield appStore.apiService.setLayout(layoutName, configToSave);
+            if (success) {
+                this.layouts[layoutName] = configToSave;
+                this.currentLayoutName = layoutName;
+                AppToaster.show(SuccessToast("layout-grid", `Layout ${layoutName} saved successfully.`, LayoutStore.TOASTER_TIMEOUT));
+                return true;
             }
+        } catch (err) {
+            console.error(err);
+            reason = err instanceof UserDataWriteError ? err.message : undefined;
         }
+        AlertStore.Instance.showAlert(reason ? `Saving user-defined layout failed! ${reason}` : "Saving user-defined layout failed!");
         return false;
     }
-
-    /**
-     * Shows the result of saving a layout. When the save failed, puts back the layout that was saved under the name before.
-     *
-     * @param reason - why the storage refused the save, for the user
-     */
-    private handleSaveResult = (isSuccessful: boolean, previousConfig: any, reason?: string) => {
-        if (isSuccessful) {
-            AppToaster.show(SuccessToast("layout-grid", `Layout ${this.layoutNameToBeSaved} saved successfully.`, LayoutStore.TOASTER_TIMEOUT));
-            this.currentLayoutName = this.layoutNameToBeSaved;
-        } else {
-            if (previousConfig) {
-                this.layouts[this.layoutNameToBeSaved] = previousConfig;
-            } else {
-                delete this.layouts[this.layoutNameToBeSaved];
-            }
-            AlertStore.Instance.showAlert(reason ? `Saving user-defined layout failed! ${reason}` : "Saving user-defined layout failed!");
-        }
-    };
 
     @flow.bound *renameLayout(oldName: string, newName: string) {
         const appStore = AppStore.Instance;
