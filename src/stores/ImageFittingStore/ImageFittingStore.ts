@@ -1,3 +1,4 @@
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable, reaction} from "mobx";
 
@@ -14,7 +15,6 @@ import {
     getFormattedWCSPoint,
     getPixelValueFromWCS,
     getRegionPixelProperties,
-    getUnformattedWCSPoint,
     getValueFromArcsecString,
     isAstBadPoint,
     isWCSStringFormatValid,
@@ -563,9 +563,19 @@ export class ImageFittingStore {
      * coordinates in a rotated image. So take the change of the coordinates around the center.
      */
     private getCenterErrorInArcsec = (frame: FrameStore, center: Point2D, error: Point2D): Point2D => {
+        const getUnformattedWCS = (pixelCoords: Point2D): Point2D | null => {
+            if (!frame.wcsInfoForTransformation) {
+                return null;
+            }
+            const pointWCS = transformPoint(frame.wcsInfoForTransformation, pixelCoords);
+            if (isAstBadPoint(pointWCS)) {
+                return null;
+            }
+            return AST.normalizeCoordinates(frame.wcsInfoForTransformation, pointWCS.x, pointWCS.y) ?? null;
+        };
         const getChangePerPixel = (step: Point2D): Point2D => {
-            const after = getUnformattedWCSPoint(frame.wcsInfoForTransformation, add2D(center, scale2D(step, 0.5)));
-            const before = getUnformattedWCSPoint(frame.wcsInfoForTransformation, subtract2D(center, scale2D(step, 0.5)));
+            const after = getUnformattedWCS(add2D(center, scale2D(step, 0.5)));
+            const before = getUnformattedWCS(subtract2D(center, scale2D(step, 0.5)));
             if (!after || !before || isAstBadPoint(after) || isAstBadPoint(before)) {
                 return {x: NaN, y: NaN};
             }

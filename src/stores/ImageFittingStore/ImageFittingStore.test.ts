@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
 import {CoordinateMode, NumberFormatType} from "enums";
-import {AppStore, ImageFittingStore} from "stores";
+import {AppStore, ImageFittingStore, OverlaySettings} from "stores";
 import {type FrameStore} from "stores/Frame";
 
 configure({safeDescriptors: false});
@@ -252,5 +252,17 @@ describe("ImageFittingStore center errors", () => {
         const lines = setFittingResult.mock.calls[0][0].split("\n");
         expect(lines.find(line => line.startsWith("Center X"))).toContain("± NaN");
         expect(lines.find(line => line.startsWith("Center Y"))).toContain("± NaN");
+    });
+
+    test("does not mutate wcsInfoForTransformation Current frame when OverlaySettings is in image coordinate mode", () => {
+        const setISpy = AST.setI as Mock;
+        setISpy.mockClear();
+        rs.spyOn(OverlaySettings, "Instance", "get").mockReturnValue({isImgCoordinates: true} as OverlaySettings);
+
+        const [x, y] = getErrors((x, y) => ({x, y}), {x: 1, y: 0.5});
+
+        expect(setISpy).not.toHaveBeenCalled();
+        expect(x).toBeCloseTo(0.48, 4);
+        expect(y).toBeCloseTo(1.8, 4);
     });
 });
