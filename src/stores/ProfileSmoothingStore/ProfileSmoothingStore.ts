@@ -229,15 +229,10 @@ export class ProfileSmoothingStore implements ConfigurableStore<ProfileSmoothing
         return (this.gaussianKernel - 1) / (2 * this.gaussianSigma);
     }
 
-    private getLocalStartEndIndexes(fullLength: number, xMinIndex: number, xMaxIndex: number, kernelSize: number) {
-        let h: number, j: number;
-        if (kernelSize % 2 === 1) {
-            h = (kernelSize - 1) / 2;
-            j = (kernelSize - 1) / 2;
-        } else {
-            h = kernelSize / 2 - 1;
-            j = kernelSize / 2;
-        }
+    private getLocalStartEndIndexes(fullLength: number, xMinIndex: number, xMaxIndex: number, kernelSize: number, isSymmetric: boolean = false) {
+        const halfWidth = Math.floor(kernelSize / 2);
+        const h = isSymmetric || kernelSize % 2 === 1 ? halfWidth : halfWidth - 1;
+        const j = halfWidth;
         const startSmoothing = xMinIndex < h ? 0 : xMinIndex - h;
         const endSmoothing = xMaxIndex + j > fullLength - 1 ? fullLength - 1 : xMaxIndex + j;
         const smoothedStart = xMinIndex < h ? xMinIndex : h;
@@ -270,7 +265,7 @@ export class ProfileSmoothingStore implements ConfigurableStore<ProfileSmoothing
         } else if (this.type === SmoothingType.GAUSSIAN) {
             if (this.gaussianSigma && this.gaussianSigma >= 1) {
                 if (hasValidLocalRangeIndexes) {
-                    const indexes = this.getLocalStartEndIndexes(x.length, xMinIndex, xMaxIndex, this.gaussianKernel);
+                    const indexes = this.getLocalStartEndIndexes(x.length, xMinIndex, xMaxIndex, this.gaussianKernel, true);
                     const localYs = y.subarray(indexes.startSmoothing, indexes.endSmoothing + 1);
                     smoothingYs = GSL.gaussianSmooth(localYs, this.gaussianKernel, this.gaussianAlpha).subarray(indexes.smoothedStart, indexes.smoothedEnd + 1);
                     smoothingXs = x.slice(xMinIndex, xMaxIndex + 1);
@@ -280,7 +275,7 @@ export class ProfileSmoothingStore implements ConfigurableStore<ProfileSmoothing
             }
         } else if (this.type === SmoothingType.HANNING) {
             if (hasValidLocalRangeIndexes) {
-                const indexes = this.getLocalStartEndIndexes(x.length, xMinIndex, xMaxIndex, this.hanningSize);
+                const indexes = this.getLocalStartEndIndexes(x.length, xMinIndex, xMaxIndex, this.hanningSize, true);
                 const localYs = y.subarray(indexes.startSmoothing, indexes.endSmoothing + 1);
                 smoothingYs = GSL.hanningSmooth(localYs, this.hanningSize).subarray(indexes.smoothedStart, indexes.smoothedEnd + 1);
                 smoothingXs = x.slice(xMinIndex, xMaxIndex + 1);
@@ -313,7 +308,7 @@ export class ProfileSmoothingStore implements ConfigurableStore<ProfileSmoothing
             }
         } else if (this.type === SmoothingType.SAVITZKY_GOLAY) {
             if (hasValidLocalRangeIndexes) {
-                const indexes = this.getLocalStartEndIndexes(x.length, xMinIndex, xMaxIndex, this.savitzkyGolaySize);
+                const indexes = this.getLocalStartEndIndexes(x.length, xMinIndex, xMaxIndex, this.savitzkyGolaySize, true);
                 const localYs = y.subarray(indexes.startSmoothing, indexes.endSmoothing + 1);
                 smoothingYs = GSL.savitzkyGolaySmooth(x, localYs, this.savitzkyGolaySize, this.savitzkyGolayOrder).subarray(indexes.smoothedStart, indexes.smoothedEnd + 1);
                 smoothingXs = x.slice(xMinIndex, xMaxIndex + 1);
