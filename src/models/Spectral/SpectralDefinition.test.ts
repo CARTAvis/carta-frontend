@@ -299,4 +299,13 @@ describe("flux density per unit wavelength", () => {
             );
         }
     });
+
+    test("integrates a region in Jy/pixel without a pixel size, and does not scale per-pixel wavelength density by pixel area", () => {
+        const config = {nativeIntensityUnit: mangaUnit, freqGHz};
+        expectClose(
+            Array.from(GetFluxDensityFromSum(new Float64Array([10, 10]), config, null, "Jy/pixel") ?? []),
+            jy.map(value => value * 10)
+        );
+        expect(Array.from(GetFluxDensityFromSum(new Float64Array([10, 10]), getConfig(mangaUnit), {x: 0.5, y: 0.5}, mangaUnit) ?? [])).toEqual([10, 10]);
+    });
 });

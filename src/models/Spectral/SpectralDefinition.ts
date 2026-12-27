@@ -522,7 +522,7 @@ export const ShouldUseSumForFluxDensity = (config: IntensityConfig, unitTo: stri
     return unitFromType !== IntensityUnitType.Unsupported && unitToType !== IntensityUnitType.Unsupported && unitFromType !== unitToType;
 };
 
-export const GetFluxDensityFromSum = (values: Float32Array | Float64Array, config: IntensityConfig, pixelSizesArcsec: {x: number; y: number}, unitTo: string): Float32Array | Float64Array | undefined => {
+export const GetFluxDensityFromSum = (values: Float32Array | Float64Array, config: IntensityConfig, pixelSizesArcsec: {x: number; y: number} | null | undefined, unitTo: string): Float32Array | Float64Array | undefined => {
     const unitToType = FindIntensityUnitType(unitTo);
     if (unitToType === IntensityUnitType.Unsupported) {
         return undefined;
@@ -534,11 +534,15 @@ export const GetFluxDensityFromSum = (values: Float32Array | Float64Array, confi
     }
 
     const intensityValues = intensityConversion ? intensityConversion(values) : values;
+    if (unitToType === IntensityUnitType.JyPixel || unitToType === IntensityUnitType.WavelengthDensityPixel) {
+        return intensityValues;
+    }
+    if (!pixelSizesArcsec || !isFinite(pixelSizesArcsec.x) || !isFinite(pixelSizesArcsec.y)) {
+        return undefined;
+    }
     const pixelAreaArcsec2 = Math.abs(pixelSizesArcsec.x * pixelSizesArcsec.y);
     return intensityValues.map((value, index) => {
-        if (unitToType === IntensityUnitType.JyPixel) {
-            return value;
-        } else if (unitToType === IntensityUnitType.JySr) {
+        if (unitToType === IntensityUnitType.JySr) {
             return value * pixelAreaArcsec2 * JySrToJyArcsec2();
         } else if (unitToType === IntensityUnitType.JyBeam) {
             return value * pixelAreaArcsec2 * JyBeamToJySr(config.bmaj?.[index] ?? NaN, config.bmin?.[index] ?? NaN) * JySrToJyArcsec2();
