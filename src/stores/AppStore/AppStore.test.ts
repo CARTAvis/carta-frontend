@@ -8,6 +8,7 @@ import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import type {NoiseHistogramRequest} from "stores/Frame/RenderConfigStore/RenderConfigStore";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
 describe("AppStore.handleCatalogFilterStream", () => {
@@ -1107,6 +1108,31 @@ describe("AppStore channel histogram of an image that no view shows", () => {
         expect(frame.renderConfig.receiveNoiseHistogram).toHaveBeenCalledTimes(1);
         expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
         expect(appStore.regionHistograms.has(7)).toBe(false);
+    });
+
+    test("sends each histogram request of auto scaling at once, and drops the last one after its answer", () => {
+        const renderConfig = observable({noiseHistogramRequest: null as NoiseHistogramRequest | null}, undefined, {deep: false});
+        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: 7}, renderConfig});
+        const image = {type: ImageType.FRAME, store: frame};
+        const imageList = (appStore.imageViewConfigStore as any).imageList;
+        const send = rs.spyOn(appStore.backendService, "setHistogramRequirements").mockReturnValue(true);
+        const sentBounds = () => send.mock.calls.map(([message]) => message.histograms?.map(config => config.bounds?.max));
+        runInAction(() => {
+            imageList.push(image);
+            appStore.activeImage = image as any;
+        });
+
+        runInAction(() => (renderConfig.noiseHistogramRequest = {channel: 0, numBins: 100, min: 0, max: 2}));
+        expect(sentBounds()).toEqual([[2]]);
+        runInAction(() => (renderConfig.noiseHistogramRequest = {channel: 0, numBins: 100, min: 0, max: 1}));
+        expect(sentBounds()).toEqual([[2], [1]]);
+        runInAction(() => (renderConfig.noiseHistogramRequest = null));
+        expect(sentBounds()).toEqual([[2], [1], []]);
+
+        runInAction(() => {
+            appStore.activeImage = null;
+            imageList.replace(imageList.filter((item: {store: FrameStore}) => item.store !== frame));
+        });
     });
 
     describe("when the tiles of a channel arrive after the image was set to another channel", () => {

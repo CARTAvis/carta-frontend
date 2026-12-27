@@ -5,7 +5,7 @@ import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import Long from "long";
-import {action, autorun, computed, flow, makeObservable, observable, ObservableMap, reaction, runInAction, when} from "mobx";
+import {action, autorun, comparer, computed, flow, makeObservable, observable, ObservableMap, reaction, runInAction, when} from "mobx";
 import * as Path from "path-browserify";
 import * as Semver from "semver";
 
@@ -2556,6 +2556,13 @@ export class AppStore {
             }
         });
 
+        // Send the histogram requests of auto scaling at once, because the image shows another range until the answers come.
+        reaction(
+            () => this.frames.map(frame => frame.renderConfig.noiseHistogramRequest).filter(request => request !== null),
+            () => this.recalculateHistogramRequirements(),
+            {equals: comparer.shallow}
+        );
+
         // Update requirements every 200 ms
         if (process.env.NODE_ENV !== "test") {
             setInterval(this.recalculateRequirements, AppStore.RequirementsCheckInterval);
@@ -2684,8 +2691,6 @@ export class AppStore {
         }
 
         if (regionHistogramData.regionId === RegionIdType.IMAGE && this.getFrame(regionHistogramData.fileId)?.renderConfig.receiveNoiseHistogram(regionHistogramData)) {
-            // Send the next request now, or drop this one, instead of waiting for the next check.
-            this.recalculateHistogramRequirements();
             return;
         }
 
