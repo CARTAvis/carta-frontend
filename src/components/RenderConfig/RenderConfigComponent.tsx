@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps} from "@blueprintjs/core";
+import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps, Tooltip} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import {action, autorun, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
@@ -22,6 +22,7 @@ import {HistogramConfigComponent} from "./HistogramConfigComponent/HistogramConf
 import "./RenderConfigComponent.scss";
 
 const COLORSCALE_LENGTH = 2048;
+const AUTO_OPTION = "auto";
 
 @observer
 export class RenderConfigComponent extends React.Component<WidgetProps> {
@@ -159,7 +160,16 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
     };
 
     handlePercentileRankSelectChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        AppStore.Instance.activeFrame?.renderConfig.setPercentileRank(+event.currentTarget.value);
+        const value = event.currentTarget.value;
+        if (value === AUTO_OPTION) {
+            this.handleAutoScalingClick();
+        } else {
+            AppStore.Instance.activeFrame?.renderConfig.setPercentileRank(+value);
+        }
+    };
+
+    handleAutoScalingClick = () => {
+        AppStore.Instance.activeFrame?.renderConfig.startAutoScaling();
     };
 
     setCustomPercentileRank = () => {
@@ -385,12 +395,19 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         let percentileButtonsDiv, percentileSelectDiv;
         if (shouldDisplayRankButtons) {
             const percentileRankButtons = RenderConfigStore.PERCENTILE_RANKS.map(rank => (
-                <Button size="small" key={rank} onClick={() => this.handlePercentileRankClick(rank)} active={frame.renderConfig.selectedPercentileVal === rank} data-testid={"clip-button-" + rank}>
+                <Button size="small" key={rank} onClick={() => this.handlePercentileRankClick(rank)} active={!frame.renderConfig.isAutoScaling && frame.renderConfig.selectedPercentileVal === rank} data-testid={"clip-button-" + rank}>
                     {`${rank}%`}
                 </Button>
             ));
+            percentileRankButtons.unshift(
+                <Tooltip key={AUTO_OPTION} content="Choose the scaling and the clip range from the noise and the peak of the image">
+                    <Button size="small" onClick={this.handleAutoScalingClick} active={frame.renderConfig.isAutoScaling} data-testid="clip-button-auto">
+                        Auto
+                    </Button>
+                </Tooltip>
+            );
             percentileRankButtons.push(
-                <Button size="small" key={-1} onClick={this.setCustomPercentileRank} active={frame.renderConfig.selectedPercentileVal === -1}>
+                <Button size="small" key={-1} onClick={this.setCustomPercentileRank} active={!frame.renderConfig.isAutoScaling && frame.renderConfig.selectedPercentileVal === -1}>
                     Custom
                 </Button>
             );
@@ -401,11 +418,17 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             );
         } else {
             const percentileRankOptions: OptionProps[] = RenderConfigStore.PERCENTILE_RANKS.map(rank => ({label: `${rank}%`, value: rank}));
+            percentileRankOptions.unshift({label: "Auto", value: AUTO_OPTION});
             percentileRankOptions.push({label: "Custom", value: -1});
             percentileSelectDiv = (
                 <div className="percentile-select">
                     <FormGroup label="Clip Percentile" inline={true}>
-                        <HTMLSelect options={percentileRankOptions} value={frame.renderConfig.selectedPercentileVal} onChange={this.handlePercentileRankSelectChanged} />
+                        <HTMLSelect
+                            options={percentileRankOptions}
+                            value={frame.renderConfig.isAutoScaling ? AUTO_OPTION : frame.renderConfig.selectedPercentileVal}
+                            data-testid="clip-percentile-select"
+                            onChange={this.handlePercentileRankSelectChanged}
+                        />
                     </FormGroup>
                 </div>
             );

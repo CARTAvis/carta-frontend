@@ -1071,7 +1071,7 @@ describe("AppStore channel histogram of an image that no view shows", () => {
             frameInfo: {fileId: 7},
             requiredStokes: 0,
             requiredChannel: 2,
-            renderConfig: {setStokesIndex: rs.fn(), setHistChannel: rs.fn(), updateChannelHistogram: rs.fn()}
+            renderConfig: {setStokesIndex: rs.fn(), setHistChannel: rs.fn(), updateChannelHistogram: rs.fn(), receiveNoiseHistogram: rs.fn(() => false)}
         }) as any;
     const histogramOf = (channel: number) => ({fileId: 7, regionId: -1, stokes: 0, channel, histograms}) as unknown as CARTA.RegionHistogramData;
 
@@ -1094,6 +1094,19 @@ describe("AppStore channel histogram of an image that no view shows", () => {
 
         expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
         expect(frame.channel).toBe(2);
+    });
+
+    test("does not store or apply a histogram that auto scaling requested", () => {
+        const frame = makeFrame();
+        frame.renderConfig.receiveNoiseHistogram.mockReturnValue(true);
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        appStore.regionHistograms.delete(7);
+
+        appStore.handleRegionHistogramStream(histogramOf(2));
+
+        expect(frame.renderConfig.receiveNoiseHistogram).toHaveBeenCalledTimes(1);
+        expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+        expect(appStore.regionHistograms.has(7)).toBe(false);
     });
 
     describe("when the tiles of a channel arrive after the image was set to another channel", () => {

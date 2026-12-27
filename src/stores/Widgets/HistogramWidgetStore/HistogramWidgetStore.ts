@@ -2,10 +2,11 @@ import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable} from "mobx";
 import tinycolor from "tinycolor2";
 
-import {HistogramSettingsTabs, LineSettings, PlotType, Polarizations, RegionsType} from "enums";
+import {HistogramSettingsTabs, LineSettings, PlotType, Polarizations, RegionId, RegionsType} from "enums";
 import {type ConfigurableStore, type Persisted, VALID_COORDINATES, type WorkspaceConfigurableWidget, type WorkspaceHistogramWidgetConfig, type WorkspaceIdReader, type WorkspaceIdWriter, type WorkspaceLayoutConfigurable} from "models";
 import {closeTo, isAutoColor} from "utilities";
 
+import {type NoiseHistogramRequest} from "../../Frame/RenderConfigStore/RenderConfigStore";
 import {applyLinePlotDataRange, type LinePlotDataRangeField} from "../LinePlotDataRange";
 import {RegionWidgetStore} from "../RegionWidgetStore/RegionWidgetStore";
 import {applyWorkspacePlotRange, isWorkspaceRange, toWorkspacePlotRange} from "../WorkspacePlotRange";
@@ -326,6 +327,19 @@ export class HistogramWidgetStore
         return updatedRequirements;
     }
 
+    /** Adds the histogram that auto scaling waits for to the requirements of an image. A new requirement of an image replaces all its old ones. */
+    public static addNoiseHistogramRequest(requirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>, fileId: number, request: NoiseHistogramRequest | null) {
+        if (!request) {
+            return;
+        }
+        const frameRequirements = requirements.get(fileId) ?? new Map<number, CARTA.SetHistogramRequirements>();
+        const imageRequirements = frameRequirements.get(RegionId.IMAGE) ?? new CARTA.SetHistogramRequirements({fileId, regionId: RegionId.IMAGE, histograms: []});
+        const {channel, numBins, min, max} = request;
+        imageRequirements.histograms.push({coordinate: "z", channel, fixedNumBins: true, numBins, fixedBounds: true, bounds: {min, max}});
+        frameRequirements.set(RegionId.IMAGE, imageRequirements);
+        requirements.set(fileId, frameRequirements);
+    }
+
     // This function diffs the updated requirements map with the existing requirements map, and reacts to changes
     // Three diff cases are checked:
     // 1. The old map has an entry, but the new one does not => send an "empty" SetHistogramRequirements message
@@ -388,8 +402,9 @@ export class HistogramWidgetStore
                                 updatedConfig.fixedNumBins !== config.fixedNumBins ||
                                 updatedConfig.numBins !== config.numBins ||
                                 updatedConfig.fixedBounds !== config.fixedBounds ||
-                                !closeTo(updatedConfig.bounds?.min ?? NaN, config.bounds?.min ?? NaN) ||
-                                !closeTo(updatedConfig.bounds?.max ?? NaN, config.bounds?.max ?? NaN)
+                                // Compare exactly: the whole range of an image in Jy/beam can be smaller than a fixed tolerance.
+                                !Object.is(updatedConfig.bounds?.min, config.bounds?.min) ||
+                                !Object.is(updatedConfig.bounds?.max, config.bounds?.max)
                             ) {
                                 diffList.push(updatedRegionRequirements);
                                 return;

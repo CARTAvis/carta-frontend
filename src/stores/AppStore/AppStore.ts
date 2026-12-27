@@ -2683,6 +2683,12 @@ export class AppStore {
             return;
         }
 
+        if (regionHistogramData.regionId === RegionIdType.IMAGE && this.getFrame(regionHistogramData.fileId)?.renderConfig.receiveNoiseHistogram(regionHistogramData)) {
+            // Send the next request now, or drop this one, instead of waiting for the next check.
+            this.recalculateHistogramRequirements();
+            return;
+        }
+
         let frameHistogramMap = this.regionHistograms.get(regionHistogramData.fileId);
         if (!frameHistogramMap) {
             frameHistogramMap = new ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>();
@@ -4266,6 +4272,7 @@ export class AppStore {
         }
 
         const updatedRequirements = HistogramWidgetStore.calculateRequirementsMap(this.widgetsStore.histogramWidgets);
+        this.frames.forEach(frame => HistogramWidgetStore.addNoiseHistogramRequest(updatedRequirements, frame.frameInfo.fileId, frame.renderConfig.noiseHistogramRequest));
         const diffList = HistogramWidgetStore.diffHistoRequirements(this.histogramRequirements, updatedRequirements);
         this.histogramRequirements = updatedRequirements;
 

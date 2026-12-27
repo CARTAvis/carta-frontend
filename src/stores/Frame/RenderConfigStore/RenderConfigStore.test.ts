@@ -18,6 +18,7 @@ interface RenderConfigPreferenceOverrides {
     scalingAlphaSinh: number;
     scalingAlphaAsinh: number;
     scalingGamma: number;
+    isAutoScaling: boolean;
 }
 
 function createRenderConfig(overrides: Partial<RenderConfigPreferenceOverrides> = {}): RenderConfigStore {
@@ -273,5 +274,133 @@ describe("RenderConfigStore workspace restore", () => {
 
         expect(renderConfig.selectedPercentileVal).toBe(-1);
         expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([2, 3]);
+    });
+});
+
+describe("RenderConfigStore auto scaling", () => {
+    // One bin holds all the noise, and a source is far above it.
+    const coarseHistogram = {numBins: 100, binWidth: 10, firstBinCenter: 0, bins: [9900, ...new Array(98).fill(0), 100]};
+
+    function answer(renderConfig: RenderConfigStore, overrides: {channel?: number; min?: number} = {}) {
+        const {channel, numBins, min, max} = renderConfig.noiseHistogramRequest!;
+        const binWidth = (max - min) / numBins;
+        // The noise has a sigma of 0.5 around 0. The first request covers -5 to 85.
+        const bins = Array.from({length: numBins}, (_, i) => {
+            const x = min + (i + 0.5) * binWidth;
+            return Math.round((9900 * binWidth * Math.exp(-2 * x * x)) / (0.5 * Math.sqrt(2 * Math.PI)));
+        });
+        return renderConfig.receiveNoiseHistogram({
+            regionId: -1,
+            channel: overrides.channel ?? channel,
+            config: {fixedNumBins: true, numBins, fixedBounds: true, bounds: {min: overrides.min ?? min, max}},
+            histograms: {numBins, binWidth, firstBinCenter: min + binWidth / 2, bins}
+        });
+    }
+
+    function finish(renderConfig: RenderConfigStore) {
+        for (let i = 0; i < 10 && renderConfig.noiseHistogramRequest; i++) {
+            expect(answer(renderConfig)).toBe(true);
+        }
+        expect(renderConfig.noiseHistogramRequest).toBeNull();
+    }
+
+    function createAuto() {
+        const renderConfig = createRenderConfig({isAutoScaling: true});
+        renderConfig.updateChannelHistogram(coarseHistogram);
+        return renderConfig;
+    }
+
+    test("is off unless the preference is on", () => {
+        const renderConfig = createRenderConfig();
+        renderConfig.updateChannelHistogram(coarseHistogram);
+        expect(renderConfig.isAutoScaling).toBe(false);
+        expect(renderConfig.noiseHistogramRequest).toBeNull();
+        expect(renderConfig.selectedPercentileVal).toBe(99.9);
+    });
+
+    test("requests finer histograms, and then sets the scaling and the range", () => {
+        const renderConfig = createAuto();
+        expect(renderConfig.noiseHistogramRequest).not.toBeNull();
+        // Until the answer comes, the image has a percentile range and its scaling.
+        expect(renderConfig.scaling).toBe(FrameScaling.LINEAR);
+        expect(renderConfig.scaleMaxVal).toBeGreaterThan(900);
+
+        finish(renderConfig);
+        expect(renderConfig.scaling).toBe(FrameScaling.ASINH);
+        expect(renderConfig.scaleMaxVal).toBeGreaterThan(900);
+        expect(renderConfig.isAutoScaling).toBe(true);
+        expect(renderConfig.selectedPercentileVal).toBe(-1);
+    });
+
+    test("keeps the scaling for another channel, and updates the range without another request", () => {
+        const renderConfig = createAuto();
+        finish(renderConfig);
+        renderConfig.setHistChannel(1);
+        renderConfig.updateChannelHistogram({...coarseHistogram, binWidth: 20});
+        expect(renderConfig.noiseHistogramRequest).toBeNull();
+        expect(renderConfig.scaling).toBe(FrameScaling.ASINH);
+        expect(renderConfig.scaleMaxVal).toBeGreaterThan(1900);
+    });
+
+    test("takes only the histograms that it requested", () => {
+        const renderConfig = createAuto();
+        expect(answer(renderConfig, {channel: 7})).toBe(false);
+        expect(answer(renderConfig, {min: -1234})).toBe(false);
+        expect(renderConfig.receiveNoiseHistogram({regionId: -1, channel: 0, config: {fixedNumBins: false, fixedBounds: false}, histograms: coarseHistogram})).toBe(false);
+        expect(renderConfig.scaling).toBe(FrameScaling.LINEAR);
+    });
+
+    test("does not use an answer that comes after the user set the range", () => {
+        const renderConfig = createAuto();
+        const request = renderConfig.noiseHistogramRequest!;
+        renderConfig.setCustomScale(1, 2);
+        const isTaken = renderConfig.receiveNoiseHistogram({
+            regionId: -1,
+            channel: request.channel,
+            config: {fixedNumBins: true, numBins: request.numBins, fixedBounds: true, bounds: {min: request.min, max: request.max}},
+            histograms: coarseHistogram
+        });
+        // The histogram is still not one for a widget.
+        expect(isTaken).toBe(true);
+        expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([1, 2]);
+    });
+
+    test.each<[string, (renderConfig: RenderConfigStore) => void]>([
+        ["a percentile", r => r.setPercentileRank(95)],
+        ["a range", r => r.setCustomScale(0, 1)],
+        ["a scaling", r => r.setScaling(FrameScaling.LOG)],
+        ["an alpha", r => r.setScalingParameter(FrameScaling.ASINH, 0.5)],
+        ["a matched image", r => r.updateFrom(createRenderConfig())],
+        ["a workspace", r => r.applyConfig({scaling: FrameScaling.SQRT})]
+    ])("ends when %s sets the rendering", (_, change) => {
+        const renderConfig = createAuto();
+        change(renderConfig);
+        expect(renderConfig.isAutoScaling).toBe(false);
+        expect(renderConfig.noiseHistogramRequest).toBeNull();
+    });
+
+    test("goes on after a preview of a scaling, and starts again on request", () => {
+        const renderConfig = createAuto();
+        finish(renderConfig);
+        renderConfig.previewScaling(FrameScaling.LOG);
+        renderConfig.previewScaling(FrameScaling.ASINH);
+        expect(renderConfig.isAutoScaling).toBe(true);
+
+        renderConfig.setPercentileRank(90);
+        renderConfig.setScaling(FrameScaling.LINEAR);
+        renderConfig.startAutoScaling();
+        finish(renderConfig);
+        expect(renderConfig.scaling).toBe(FrameScaling.ASINH);
+    });
+
+    test("saves the result in a workspace as a custom range", () => {
+        const renderConfig = createAuto();
+        finish(renderConfig);
+        const restored = createRenderConfig({isAutoScaling: true});
+        restored.applyConfig(renderConfig.toConfig());
+        restored.updateChannelHistogram({...coarseHistogram, binWidth: 20});
+        expect(restored.scaling).toBe(renderConfig.scaling);
+        expect(restored.alphaAsinh).toBe(renderConfig.alphaAsinh);
+        expect([restored.scaleMinVal, restored.scaleMaxVal]).toEqual([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]);
     });
 });

@@ -5,7 +5,33 @@ import type {ConfigurableStore, WorkspaceRenderConfig} from "models";
 import {FrameScaling, PreferenceKeys} from "enums";
 import {AppStore, type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {clamp, COLOR_MAPS_ALL, COLOR_MAPS_MONO, COLOR_MAPS_SELECTED, getColorsForValues, getColorsFromHex, getPercentiles, isSupportedFrameScaling, sanitizeScalingParameter, scaleValueInverse, SUPPORTED_SCALING_TYPES} from "utilities";
+import {
+    type AutoScalingKind,
+    clamp,
+    COLOR_MAPS_ALL,
+    COLOR_MAPS_MONO,
+    COLOR_MAPS_SELECTED,
+    getAutoScaling,
+    getColorsForValues,
+    getColorsFromHex,
+    getPercentiles,
+    type HistogramRange,
+    isSupportedFrameScaling,
+    type NoiseEstimate,
+    NoiseEstimator,
+    sanitizeScalingParameter,
+    scaleValueInverse,
+    SUPPORTED_SCALING_TYPES
+} from "utilities";
+
+/** A finer channel histogram that auto scaling needs from the backend. */
+export interface NoiseHistogramRequest extends HistogramRange {
+    channel: number;
+}
+
+function isSameRequest(a: NoiseHistogramRequest, b: NoiseHistogramRequest | null): boolean {
+    return a.channel === b?.channel && a.numBins === b.numBins && a.min === b.min && a.max === b.max;
+}
 
 export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfig> {
     public static readonly SCALING_TYPES = SUPPORTED_SCALING_TYPES;
@@ -60,6 +86,15 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable customColormapHexStart: string;
     /** True while a restore waits for the cube histogram. Then the partial results do not change the saved range. */
     private isAwaitingCompleteCubeHistogram = false;
+    /** Whether the scaling and the range are chosen from the histogram. Setting either by hand ends it. */
+    @observable isAutoScaling: boolean = false;
+    /** The histogram that auto scaling waits for. AppStore requests it with the histograms of the widgets. */
+    @observable.ref noiseHistogramRequest: NoiseHistogramRequest | null = null;
+    private noiseEstimator: NoiseEstimator | null = null;
+    /** What auto scaling found for each polarization. The other channels keep it, so that the scaling does not change between channels. */
+    private readonly autoScalingResults = new Map<number, {noise: NoiseEstimate; kind: AutoScalingKind} | null>();
+    /** The requests that the backend can still answer, also after they are no longer needed. */
+    private sentNoiseHistogramRequests: NoiseHistogramRequest[] = [];
 
     private frame: FrameStore;
 
@@ -77,6 +112,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.alphaAsinh = sanitizeScalingParameter(FrameScaling.ASINH, preference.scalingAlphaAsinh);
         this.gamma = sanitizeScalingParameter(FrameScaling.GAMMA, preference.scalingGamma);
         this.scaling = preference.scaling;
+        this.isAutoScaling = preference.isAutoScaling ?? false;
         this.setColorMap(preference.colormap);
         this.isInverted = preference.isColormapInverted;
         this.scaleMin = new Array<number>(stokesLength).fill(0);
@@ -252,7 +288,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @action setUseCubeHistogram = (isUsingCubeHistogram: boolean) => {
         if (isUsingCubeHistogram !== this.isUsingCubeHistogram) {
             this.isUsingCubeHistogram = isUsingCubeHistogram;
-            if (this.selectedPercentile[this.stokesIndex] > 0) {
+            if (this.isAutoScaling) {
+                this.updateAutoScaling();
+            } else if (this.selectedPercentile[this.stokesIndex] > 0) {
                 this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
             }
         }
@@ -282,12 +320,13 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     }
 
     /**
-     * Set the included histogram fraction for the colormap.
+     * Set the included histogram fraction for the colormap. This ends auto scaling.
      *
      * @param rank - A value between 0 and 100.
      * @returns A boolean for the checking purpose.
      */
     @action setPercentileRank = (rank: number) => {
+        this.endAutoScaling();
         this.selectedPercentile[this.stokesIndex] = rank;
         // Find max and min if the rank is 100%
         if (rank === 100) {
@@ -322,7 +361,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
     @action updateChannelHistogram = (histogram: CARTA.Histogram.$Properties) => {
         this.channelHistogram = histogram;
-        if (this.selectedPercentile[this.stokesIndex] > 0 && !this.isUsingCubeHistogram) {
+        if (this.isAutoScaling) {
+            this.updateAutoScaling();
+        } else if (this.selectedPercentile[this.stokesIndex] > 0 && !this.isUsingCubeHistogram) {
             this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
         }
     };
@@ -339,18 +380,136 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             }
             this.isAwaitingCompleteCubeHistogram = false;
         }
-        if (this.selectedPercentile[this.stokesIndex] > 0 && this.isUsingCubeHistogram) {
+        if (this.isAutoScaling) {
+            if (this.isUsingCubeHistogram && histogram) {
+                this.updateAutoScaling();
+            }
+        } else if (this.selectedPercentile[this.stokesIndex] > 0 && this.isUsingCubeHistogram) {
             this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
         }
     };
 
     /**
-     * Set minimum and maximum values of the scaling.
+     * Choose the scaling and the clip range from the noise and the peak of the image.
+     *
+     * The range then follows the channel, as the range of a percentile does. The scaling stays as chosen until this is called again.
+     */
+    @action startAutoScaling = () => {
+        this.endAutoScaling();
+        this.isAutoScaling = true;
+        this.updateAutoScaling();
+    };
+
+    /** Set the range that the preferences give a new image. */
+    @action applyDefaultRange = () => {
+        if (this.preference.isAutoScaling) {
+            this.startAutoScaling();
+        } else {
+            this.setPercentileRank(this.preference.percentile);
+        }
+    };
+
+    /**
+     * Take the answer to a request of auto scaling.
+     *
+     * @param data - A histogram of the whole image from the backend.
+     * @returns Whether auto scaling requested this histogram. If so, it is not a histogram for a widget.
+     */
+    @action receiveNoiseHistogram = (data: CARTA.RegionHistogramData.$Properties): boolean => {
+        const {config, channel, histograms} = data;
+        if (!config?.fixedBounds || !config.fixedNumBins) {
+            return false;
+        }
+        const answered: NoiseHistogramRequest = {channel: channel ?? 0, numBins: config.numBins ?? 0, min: config.bounds?.min ?? 0, max: config.bounds?.max ?? 0};
+        if (!this.sentNoiseHistogramRequests.some(request => isSameRequest(request, answered))) {
+            return false;
+        }
+        if (isSameRequest(answered, this.noiseHistogramRequest) && this.noiseEstimator && histograms) {
+            this.noiseEstimator.addHistogram(histograms);
+            this.continueNoiseEstimate();
+        }
+        return true;
+    };
+
+    private updateAutoScaling() {
+        const result = this.autoScalingResults.get(this.stokesIndex);
+        if (result === undefined) {
+            if (!this.channelHistogram) {
+                return;
+            }
+            // Always measure the noise in a channel. A finer histogram of the cube would read the whole cube again.
+            this.noiseEstimator = new NoiseEstimator(this.channelHistogram);
+            this.continueNoiseEstimate();
+        } else {
+            this.applyAutoScaling(result);
+        }
+    }
+
+    private continueNoiseEstimate() {
+        const range = this.noiseEstimator?.nextRange;
+        // The backend does not answer histogram requests for a PV preview.
+        if (range && !this.frame.isPreview) {
+            this.noiseHistogramRequest = {...range, channel: this.histChannel};
+            if (!this.sentNoiseHistogramRequests.some(request => isSameRequest(request, this.noiseHistogramRequest))) {
+                this.sentNoiseHistogramRequests.push(this.noiseHistogramRequest);
+            }
+            // Show the image with a percentile range until the answer comes.
+            this.applyAutoScaling(null);
+            return;
+        }
+        const noise = this.noiseEstimator?.estimate;
+        this.noiseEstimator = null;
+        this.noiseHistogramRequest = null;
+        const kind = noise && this.histogram ? getAutoScaling(this.histogram, noise)?.kind : undefined;
+        const result = noise && kind ? {noise, kind} : null;
+        this.autoScalingResults.set(this.stokesIndex, result);
+        this.applyAutoScaling(result, true);
+    }
+
+    /** Apply a result to the histogram in use. Without a result, use the range of the default percentile and keep the scaling. */
+    private applyAutoScaling(result: {noise: NoiseEstimate; kind: AutoScalingKind} | null, shouldSetScaling: boolean = false) {
+        if (!this.histogram) {
+            return;
+        }
+        const autoScaling = result ? getAutoScaling(this.histogram, result.noise, result.kind) : null;
+        if (autoScaling) {
+            this.scaleMin[this.stokesIndex] = autoScaling.min;
+            this.scaleMax[this.stokesIndex] = autoScaling.max;
+            if (shouldSetScaling) {
+                this.scaling = autoScaling.scaling;
+            }
+            if (autoScaling.alpha !== undefined) {
+                this.alphaAsinh = sanitizeScalingParameter(FrameScaling.ASINH, autoScaling.alpha);
+            }
+        } else {
+            const rank = this.preference.percentile;
+            const [min, max] = rank < 100 ? getPercentiles(this.histogram, [100 - rank, rank]) : [this.histogramMin, this.histogramMax];
+            if (min === undefined || max === undefined) {
+                return;
+            }
+            this.scaleMin[this.stokesIndex] = min;
+            this.scaleMax[this.stokesIndex] = max;
+        }
+        // A workspace and the matched images take the range as a custom range.
+        this.selectedPercentile[this.stokesIndex] = -1;
+        this.updateSiblings();
+    }
+
+    private endAutoScaling() {
+        this.isAutoScaling = false;
+        this.noiseHistogramRequest = null;
+        this.noiseEstimator = null;
+        this.autoScalingResults.clear();
+    }
+
+    /**
+     * Set minimum and maximum values of the scaling. This ends auto scaling.
      *
      * @param minVal - The minimum scaling value.
      * @param maxVal - The maximum scaling value.
      */
     @action setCustomScale = (minVal: number, maxVal: number) => {
+        this.endAutoScaling();
         this.scaleMin[this.stokesIndex] = minVal;
         this.scaleMax[this.stokesIndex] = maxVal;
 
@@ -407,11 +566,23 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     }
 
     /**
-     * Set the colormap scaling type.
+     * Set the colormap scaling type. This ends auto scaling.
      *
      * @param newScaling - The colormap scaling type in {@link SUPPORTED_SCALING_TYPES}.
      */
     @action setScaling = (newScaling: FrameScaling) => {
+        if (SUPPORTED_SCALING_TYPES.has(newScaling)) {
+            this.endAutoScaling();
+            this.previewScaling(newScaling);
+        }
+    };
+
+    /**
+     * Show a colormap scaling type without choosing it, so that auto scaling goes on when the preview ends.
+     *
+     * @param newScaling - The colormap scaling type in {@link SUPPORTED_SCALING_TYPES}.
+     */
+    @action previewScaling = (newScaling: FrameScaling) => {
         if (SUPPORTED_SCALING_TYPES.has(newScaling)) {
             this.scaling = newScaling;
             this.updateSiblings();
@@ -461,6 +632,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             default:
                 return;
         }
+        this.endAutoScaling();
         this.updateSiblings();
     };
 
@@ -558,6 +730,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     };
 
     @action updateFrom = (other: RenderConfigStore) => {
+        this.endAutoScaling();
         this.scaling = other.scaling;
         this.alphaLog = sanitizeScalingParameter(FrameScaling.LOG, other.alphaLog, this.alphaLog);
         this.alphaPower = sanitizeScalingParameter(FrameScaling.POWER, other.alphaPower, this.alphaPower);
@@ -576,6 +749,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     };
 
     @action applyConfig = (config: WorkspaceRenderConfig) => {
+        // A workspace has the scaling and the range that auto scaling chose.
+        this.endAutoScaling();
         if (isSupportedFrameScaling(config.scaling)) {
             this.scaling = config.scaling;
         }

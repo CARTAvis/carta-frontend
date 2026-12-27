@@ -333,6 +333,9 @@ export class PreferenceDialogComponent extends React.Component {
 
         const renderConfigPanel = (
             <React.Fragment>
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Auto scaling and clip range", PreferenceKeys.RENDER_CONFIG_AUTO_SCALING)}>
+                    <Switch checked={preference.isAutoScaling} onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_AUTO_SCALING, ev.currentTarget.checked)} data-testid="preference-render-config-auto-scaling-toggle" />
+                </FormGroup>
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default scaling", PreferenceKeys.RENDER_CONFIG_SCALING, ...otherScalingKeys)}>
                     <ScalingSelectComponent
                         selectedItem={preference.scaling}
