@@ -426,30 +426,44 @@ export class AppStore {
     }
 
     private readonly sessionAutosave = new SessionAutosave();
-    private hasOfferedAutosavedSession = false;
+    private hasCheckedAutosavedSession = false;
 
     /**
-     * Offers to restore the session that this tab showed before the page reloaded.
+     * Restores the session that the user left, if the browser kept one. See {@link SessionAutosave}.
      *
      * @returns whether the session is restored.
      */
     @flow.bound
-    private *offerAutosavedSession(session: AutosavedSession) {
-        const time = new Date(session.savedAt).toLocaleString();
-        const shouldRestore: boolean = yield this.alertStore.showInteractiveAlert(`This tab has a previous session, last saved at ${time}. Do you want to restore it? Cancel starts a new session.`, "history");
-        if (!shouldRestore) {
+    private *restoreAutosavedSession() {
+        const session: AutosavedSession | undefined = yield this.sessionAutosave.find();
+        // The user can open a workspace while the search runs.
+        if (!session || this.isLoadingWorkspace || this.frames.length) {
             return false;
         }
-        return yield this.loadWorkspace(session.workspace.name ?? "", false, {workspace: session.workspace}, {isAutosaved: true});
+        // The last restore of this session did not finish: the user cancelled it, or it crashed the
+        // page. Ask, so that CARTA can always be opened without it.
+        if (session.isRestoring) {
+            const time = new Date(session.savedAt).toLocaleString();
+            const shouldRestore: boolean = yield this.alertStore.showInteractiveAlert(`Your last session, saved at ${time}, was not restored completely the last time. Do you want to try again? Cancel starts a new session.`, "history");
+            if (!shouldRestore) {
+                this.sessionAutosave.discard(session);
+                return false;
+            }
+        }
+        this.sessionAutosave.beginRestore(session);
+        const isRestored: boolean = yield this.loadWorkspace(session.workspace.name ?? "", false, {workspace: session.workspace}, {isAutosaved: true});
+        if (isRestored) {
+            this.sessionAutosave.finishRestore(session);
+        }
+        return isRestored;
     }
 
     @flow.bound
     *loadDefaultFiles() {
-        // Offer the copy once for each load of the page.
-        const autosavedSession = this.hasOfferedAutosavedSession ? undefined : SessionAutosave.read();
-        this.hasOfferedAutosavedSession = true;
-        if (autosavedSession) {
-            const isRestored: boolean = yield this.offerAutosavedSession(autosavedSession);
+        // Restore once for each load of the page. Without a connection no image can open, so keep the copy.
+        if (!this.hasCheckedAutosavedSession && this.backendService.connectionStatus === ConnectionStatus.ACTIVE) {
+            this.hasCheckedAutosavedSession = true;
+            const isRestored: boolean = yield this.restoreAutosavedSession();
             if (isRestored) {
                 return;
             }
@@ -2322,7 +2336,7 @@ export class AppStore {
                     this.preferenceStore.setPreference(PreferenceKeys.LAYOUT, PresetLayout.DEFAULT);
                 }
                 await this.loadDefaultFiles();
-                // Start only now, so that the copy from before a reload is kept until the user answers.
+                // Start only now, so that the copy is kept until it is restored.
                 this.sessionAutosave.start();
                 this.updateASTColors();
                 if (this.preferenceStore.shouldCheckNewRelease) {

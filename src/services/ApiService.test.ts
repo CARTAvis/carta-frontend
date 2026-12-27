@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import {runInAction} from "mobx";
 
 import {REGULAR_LAYOUT} from "models/Layout/RegularLayout.fixture";
 import {NewerWorkspaceError, UserDataWriteError, WORKSPACE_VERSION} from "models/Workspace";
@@ -146,5 +147,28 @@ describe("ApiService reads of a workspace from the server", () => {
 
         await expect(apiService.getStoredWorkspace("survey#2")).resolves.toBeUndefined();
         await expect(apiService.getStoredWorkspace("survey")).resolves.toEqual(workspace);
+    });
+});
+
+describe("ApiService.signedInUser", () => {
+    const apiService = ApiService.Instance;
+    const setAccessToken = (token: string) => runInAction(() => ((apiService as any)._accessToken = token));
+    const token = (payload: object) => `header.${btoa(JSON.stringify(payload))}.signature`;
+
+    afterEach(() => {
+        ApiService.runtimeConfig = {};
+        setAccessToken("no_auth_configured");
+    });
+
+    test("reads the user from the token when the server has a sign-in, and does not guess one", () => {
+        setAccessToken(token({username: "alice"}));
+        expect(apiService.signedInUser).toBe("");
+
+        ApiService.runtimeConfig = {tokenRefreshAddress: "/api/auth/refresh"};
+        expect(apiService.signedInUser).toBe("alice");
+        setAccessToken(token({sub: "42"}));
+        expect(apiService.signedInUser).toBe("42");
+        setAccessToken("encrypted");
+        expect(apiService.signedInUser).toBeUndefined();
     });
 });
