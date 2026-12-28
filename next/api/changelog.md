@@ -179,6 +179,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the right ascension error of an image fit being too small away from the equator ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed images that were saved unmatched coming back matched when a workspace is opened with automatic WCS matching on ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).
 - Fixed a workspace saved again after it was opened losing the channel and Stokes of an image that was not shown ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).
+- Fixed the Gaussian smoothing of profiles being much narrower than the entered sigma. The same sigma now smooths more, and leaves more channels blank at both ends of a profile ([#3204](https://github.com/CARTAvis/carta-frontend/pull/3204)).
 - Fixed workspaces putting moment, PV, HiPS and image fitting images at the end of the image list ([#3039](https://github.com/CARTAvis/carta-frontend/issues/3039)).
 - Fixed online SIMBAD and VizieR queries waiting forever for a mirror that does not respond; they now stop after 60 seconds ([#3058](https://github.com/CARTAvis/carta-frontend/issues/3058)).
 - Fixed images shown as a tiny dot when a link with `?file=` is opened in a background tab ([#3182](https://github.com/CARTAvis/carta-frontend/issues/3182)).

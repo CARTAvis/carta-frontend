@@ -2,7 +2,7 @@
 
 # Enumeration: TimeZoneMode
 
-Defined in: [src/enums/time.ts:9](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/enums/time.ts#L9)
+Defined in: [src/enums/time.ts:9](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/time.ts#L9)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/time.ts:9](https://github.com/CARTAvis/carta-frontend/blo
 IANA: "iana";
 ```
 
-Defined in: [src/enums/time.ts:12](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/enums/time.ts#L12)
+Defined in: [src/enums/time.ts:12](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/time.ts#L12)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/time.ts:12](https://github.com/CARTAvis/carta-frontend/bl
 LOCAL: "local";
 ```
 
-Defined in: [src/enums/time.ts:11](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/enums/time.ts#L11)
+Defined in: [src/enums/time.ts:11](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/time.ts#L11)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/time.ts:11](https://github.com/CARTAvis/carta-frontend/bl
 UTC: "utc";
 ```
 
-Defined in: [src/enums/time.ts:10](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/enums/time.ts#L10)
+Defined in: [src/enums/time.ts:10](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/time.ts#L10)

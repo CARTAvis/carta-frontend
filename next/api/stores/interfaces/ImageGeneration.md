@@ -2,7 +2,7 @@
 
 # Interface: ImageGeneration
 
-Defined in: [src/stores/Frame/FrameStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/stores/Frame/FrameStore.ts#L176)
+Defined in: [src/stores/Frame/FrameStore.ts:176](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Frame/FrameStore.ts#L176)
 
 The request that a generated image came from. For a moment image, also the moment that the image
 shows. For an image of an image fitting, also whether it is the model or the residual.
@@ -15,7 +15,7 @@ shows. For an image of an image fitting, also whether it is the model or the res
 fittingImage?: FittingImageKind;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:179](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/stores/Frame/FrameStore.ts#L179)
+Defined in: [src/stores/Frame/FrameStore.ts:179](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Frame/FrameStore.ts#L179)
 
 ***
 
@@ -25,7 +25,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:179](https://github.com/CARTAvis/car
 moment?: any;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/stores/Frame/FrameStore.ts#L178)
+Defined in: [src/stores/Frame/FrameStore.ts:178](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Frame/FrameStore.ts#L178)
 
 ***
 
@@ -35,4 +35,4 @@ Defined in: [src/stores/Frame/FrameStore.ts:178](https://github.com/CARTAvis/car
 request: ImageGenerationRequest;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:177](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/stores/Frame/FrameStore.ts#L177)
+Defined in: [src/stores/Frame/FrameStore.ts:177](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Frame/FrameStore.ts#L177)

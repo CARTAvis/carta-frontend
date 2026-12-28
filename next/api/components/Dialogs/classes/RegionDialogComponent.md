@@ -2,7 +2,7 @@
 
 # Class: RegionDialogComponent
 
-Defined in: [src/components/Dialogs/RegionDialog/RegionDialogComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/RegionDialog/RegionDialogComponent.tsx#L25)
+Defined in: [src/components/Dialogs/RegionDialog/RegionDialogComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/RegionDialog/RegionDialogComponent.tsx#L25)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new RegionDialogComponent(): RegionDialogComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/RegionDialog/RegionDialogComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/RegionDialog/RegionDialogComponent.tsx#L69)
+Defined in: [src/components/Dialogs/RegionDialog/RegionDialogComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/RegionDialog/RegionDialogComponent.tsx#L69)
 
 #### Returns
 

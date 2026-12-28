@@ -2,7 +2,7 @@
 
 # Interface: FlexLayoutDomMarkerProps
 
-Defined in: [src/models/Widget/WidgetButton.ts:7](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/models/Widget/WidgetButton.ts#L7)
+Defined in: [src/models/Widget/WidgetButton.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/models/Widget/WidgetButton.ts#L7)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:7](https://github.com/CARTAvis/ca
 nodeId: string;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:8](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/models/Widget/WidgetButton.ts#L8)
+Defined in: [src/models/Widget/WidgetButton.ts:8](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/models/Widget/WidgetButton.ts#L8)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/models/Widget/WidgetButton.ts:8](https://github.com/CARTAvis/ca
 target: FlexLayoutDomMarkerTarget;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:9](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/models/Widget/WidgetButton.ts#L9)
+Defined in: [src/models/Widget/WidgetButton.ts:9](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/models/Widget/WidgetButton.ts#L9)
