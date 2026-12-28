@@ -2,7 +2,7 @@
 
 # Enumeration: CatalogPlotType
 
-Defined in: [src/enums/catalog.ts:88](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L88)
+Defined in: [src/enums/catalog.ts:88](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/catalog.ts#L88)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:88](https://github.com/CARTAvis/carta-frontend
 D2Scatter: "2D scatter";
 ```
 
-Defined in: [src/enums/catalog.ts:91](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L91)
+Defined in: [src/enums/catalog.ts:91](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/catalog.ts#L91)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:91](https://github.com/CARTAvis/carta-frontend
 Histogram: "Histogram";
 ```
 
-Defined in: [src/enums/catalog.ts:90](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L90)
+Defined in: [src/enums/catalog.ts:90](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/catalog.ts#L90)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/catalog.ts:90](https://github.com/CARTAvis/carta-frontend
 ImageOverlay: "Image overlay";
 ```
 
-Defined in: [src/enums/catalog.ts:89](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L89)
+Defined in: [src/enums/catalog.ts:89](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/catalog.ts#L89)

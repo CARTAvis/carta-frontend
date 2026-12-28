@@ -2,7 +2,7 @@
 
 # Enumeration: RegionId
 
-Defined in: [src/enums/region.ts:17](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/region.ts#L17)
+Defined in: [src/enums/region.ts:17](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/region.ts#L17)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/region.ts:17](https://github.com/CARTAvis/carta-frontend/
 ACTIVE: -3;
 ```
 
-Defined in: [src/enums/region.ts:19](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/region.ts#L19)
+Defined in: [src/enums/region.ts:19](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/region.ts#L19)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/region.ts:19](https://github.com/CARTAvis/carta-frontend/
 CURSOR: 0;
 ```
 
-Defined in: [src/enums/region.ts:21](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/region.ts#L21)
+Defined in: [src/enums/region.ts:21](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/region.ts#L21)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/region.ts:21](https://github.com/CARTAvis/carta-frontend/
 IMAGE: -1;
 ```
 
-Defined in: [src/enums/region.ts:20](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/region.ts#L20)
+Defined in: [src/enums/region.ts:20](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/region.ts#L20)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/region.ts:20](https://github.com/CARTAvis/carta-frontend/
 NONE: -4;
 ```
 
-Defined in: [src/enums/region.ts:18](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/region.ts#L18)
+Defined in: [src/enums/region.ts:18](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/region.ts#L18)

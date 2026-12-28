@@ -2,7 +2,7 @@
 
 # Enumeration: SpectralLineQueryUnit
 
-Defined in: [src/enums/lineQuery.ts:6](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/lineQuery.ts#L6)
+Defined in: [src/enums/lineQuery.ts:6](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/lineQuery.ts#L6)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/lineQuery.ts:6](https://github.com/CARTAvis/carta-fronten
 CM: "cm";
 ```
 
-Defined in: [src/enums/lineQuery.ts:9](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/lineQuery.ts#L9)
+Defined in: [src/enums/lineQuery.ts:9](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/lineQuery.ts#L9)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/lineQuery.ts:9](https://github.com/CARTAvis/carta-fronten
 GHz: "GHz";
 ```
 
-Defined in: [src/enums/lineQuery.ts:7](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/lineQuery.ts#L7)
+Defined in: [src/enums/lineQuery.ts:7](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/lineQuery.ts#L7)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/lineQuery.ts:7](https://github.com/CARTAvis/carta-fronten
 MHz: "MHz";
 ```
 
-Defined in: [src/enums/lineQuery.ts:8](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/lineQuery.ts#L8)
+Defined in: [src/enums/lineQuery.ts:8](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/lineQuery.ts#L8)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/lineQuery.ts:8](https://github.com/CARTAvis/carta-fronten
 MM: "mm";
 ```
 
-Defined in: [src/enums/lineQuery.ts:10](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/lineQuery.ts#L10)
+Defined in: [src/enums/lineQuery.ts:10](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/enums/lineQuery.ts#L10)
