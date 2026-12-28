@@ -2694,6 +2694,7 @@ export class AppStore {
      */
     @action handleFrameStream = ({frame: {requestId, planes}, showHeld}: {frame: CompleteFrame; showHeld: () => void}) => {
         const isAnimation = requestId === this.backendService.animationRequestId;
+        let isShown = false;
         for (const {fileId, channel, stokes, failure, histogram} of planes) {
             const frame = this.getFrame(fileId);
             if (!frame || failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {
@@ -2706,6 +2707,7 @@ export class AppStore {
             } else if (!isCurrent && !isRequired) {
                 continue;
             }
+            isShown = true;
             frame.channel = channel;
             frame.stokes = stokes;
             frame.renderConfig.setStokesIndex(COMPUTED_POLARIZATIONS.has(stokes) && frame.polarizations.includes(stokes) ? frame.polarizations.indexOf(stokes) : stokes);
@@ -2727,15 +2729,36 @@ export class AppStore {
                 }
             }
         }
-        showHeld();
+        // Contours and vectors of a frame that the images have left would not fit to the tiles.
+        if (isShown) {
+            showHeld();
+        }
     };
 
     handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
-        const updatedFrame = this.getFrame(contourImageData.fileId);
-        if (updatedFrame) {
-            updatedFrame.updateFromContourData(contourImageData);
-        }
+        const parts = contourImageData.contourSets?.map(({part}) => part) ?? [];
+        this.showWithFrame(contourImageData.fileId, parts, "contours", frame => frame.updateFromContourData(contourImageData));
     };
+
+    /** Shows contours or vectors. In an animation, they wait for the tiles of their frame. */
+    private showWithFrame(fileId: number, parts: (CARTA.PartOfResult.$Properties | null | undefined)[], name: string, show: (frame: FrameStore) => void) {
+        const showNow = () => {
+            const frame = this.getFrame(fileId);
+            if (!frame) {
+                return;
+            }
+            show(frame);
+            for (const part of parts) {
+                if (part?.outcome?.code && part.outcome.code !== CARTA.ErrorCode.ERROR_CANCELLED) {
+                    this.logStore.addError(`The ${name} of ${frame.filename} failed: ${part.outcome.message}`, ["server-sent"]);
+                }
+            }
+        };
+        const frameId = parts[0]?.frameId;
+        if (!frameId || !this.tileService.holdForFrame(frameId, showNow)) {
+            showNow();
+        }
+    }
 
     @action handleCatalogFilterStream = (stream: StreamedMessage<CARTA.CatalogFilterResponse>) => {
         this.catalogStore.handleFilterStream(stream);
@@ -2769,10 +2792,7 @@ export class AppStore {
     };
 
     handleVectorTileStream = (vectorTileData: CARTA.VectorOverlayTileData) => {
-        const updatedFrame = this.getFrame(vectorTileData.fileId);
-        if (updatedFrame) {
-            updatedFrame.updateFromVectorOverlayData(vectorTileData);
-        }
+        this.showWithFrame(vectorTileData.fileId, [vectorTileData.part], "vector overlay", frame => frame.updateFromVectorOverlayData(vectorTileData));
     };
 
     handleErrorStream = (errorData: CARTA.ErrorData) => {

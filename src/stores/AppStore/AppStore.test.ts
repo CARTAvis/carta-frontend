@@ -1183,6 +1183,7 @@ describe("AppStore.handleFrameStream", () => {
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         arrive([{...plane, histogram}]);
         expect(frame.renderConfig.setHistChannel).not.toHaveBeenCalled();
+        expect(showHeld).not.toHaveBeenCalled();
         expect([frame.channel, frame.stokes]).toEqual([3, 0]);
     });
 
@@ -1243,6 +1244,44 @@ describe("AppStore.handleFrameStream", () => {
         arrive([{channel: 40, failure: {code: CARTA.ErrorCode.ERROR_CANCELLED}}], animationRequest);
         expect(frame.channel).toBe(3);
         expect(show).not.toHaveBeenCalled();
+    });
+});
+
+describe("AppStore contours and vectors", () => {
+    const appStore = AppStore.Instance;
+    const frame = {filename: "a.fits", updateFromContourData: rs.fn(), updateFromVectorOverlayData: rs.fn()} as any;
+    const contours = (part: CARTA.PartOfResult.$Properties) => ({fileId: 7, contourSets: [{level: 1, part}]}) as unknown as CARTA.ContourImageData;
+
+    beforeEach(() => {
+        frame.updateFromContourData.mockClear();
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+    });
+
+    afterEach(() => rs.restoreAllMocks());
+
+    test("are shown at once without an animation, and with the tiles of their frame in one", () => {
+        let show = () => {};
+        const hold = rs.spyOn(appStore.tileService, "holdForFrame").mockImplementation((_frameId, showLater) => {
+            show = showLater;
+            return true;
+        });
+        appStore.handleContourImageStream(contours({}));
+        expect(hold).not.toHaveBeenCalled();
+        expect(frame.updateFromContourData).toHaveBeenCalledTimes(1);
+
+        appStore.handleContourImageStream(contours({frameId: 4}));
+        appStore.handleVectorTileStream({fileId: 7, part: {frameId: 4}} as any);
+        expect(hold.mock.calls.map(([frameId]) => frameId)).toEqual([4, 4]);
+        expect(frame.updateFromContourData).toHaveBeenCalledTimes(1);
+        show();
+        expect(frame.updateFromVectorOverlayData).toHaveBeenCalledTimes(1);
+    });
+
+    test("say why they failed, but not when they were only cancelled", () => {
+        const addError = rs.spyOn(appStore.logStore, "addError").mockImplementation(() => {});
+        appStore.handleContourImageStream(contours({outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY, message: "Too many lines"}}));
+        appStore.handleContourImageStream(contours({outcome: {code: CARTA.ErrorCode.ERROR_CANCELLED}}));
+        expect(addError.mock.calls).toEqual([["The contours of a.fits failed: Too many lines", ["server-sent"]]]);
     });
 });
 

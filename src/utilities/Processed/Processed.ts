@@ -13,15 +13,6 @@ export interface ProcessedSpectralProfile extends CARTA.SpectralProfile.$Propert
     progress: number;
 }
 
-export interface ProcessedContourData {
-    fileId: number | null | undefined;
-    imageBounds?: CARTA.ImageBounds.$Properties | null;
-    channel: number | null | undefined;
-    stokes: number | null | undefined;
-    progress: number | null | undefined;
-    contourSets: ProcessedContourSet[] | null;
-}
-
 export interface ProcessedContourSet {
     level: number | null | undefined;
     indexOffsets: Int32Array;
@@ -125,17 +116,6 @@ export class ProtobufProcessing {
             level: contourSet.level,
             indexOffsets,
             coordinates: floatCoordinates
-        };
-    }
-
-    public static processContourData(contourData: CARTA.ContourImageData.$Properties): ProcessedContourData {
-        return {
-            fileId: contourData.fileId,
-            channel: contourData.channel,
-            stokes: contourData.stokes,
-            imageBounds: contourData.imageBounds,
-            progress: contourData.progress,
-            contourSets: contourData.contourSets ? contourData.contourSets.map(contourSet => this.processContourSet(contourSet)) : null
         };
     }
 

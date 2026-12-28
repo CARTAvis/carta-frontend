@@ -19,15 +19,17 @@ describe("contour zoom parameters", () => {
 
 test("a contour view stops listening to the contour stream when it unmounts", () => {
     const contourStream = new Subject();
-    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({backendService: {contourStream}, contourFrames: new Map()} as unknown as AppStore);
+    const frameStream = new Subject();
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({backendService: {contourStream}, tileService: {frameStream}, contourFrames: new Map()} as unknown as AppStore);
     rs.spyOn(ContourWebGLService, "Instance", "get").mockReturnValue({gl: {}} as ContourWebGLService);
     const view = new ContourViewComponent({docked: true, frame: {}, row: 0, column: 0} as any);
     Object.assign(view, {canvas: {}, triggerUpdate: rs.fn()});
 
     view.componentDidMount();
-    expect(contourStream.observed).toBe(true);
+    // In an animation, the contours change with the frame.
+    expect([contourStream.observed, frameStream.observed]).toEqual([true, true]);
     view.componentWillUnmount?.();
-    expect(contourStream.observed).toBe(false);
+    expect([contourStream.observed, frameStream.observed]).toEqual([false, false]);
     rs.restoreAllMocks();
 });
 

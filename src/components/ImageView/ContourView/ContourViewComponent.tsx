@@ -2,7 +2,7 @@ import * as React from "react";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 import type {Point2D} from "models";
-import {type Subscription} from "rxjs";
+import {merge, type Subscription} from "rxjs";
 
 import {ContourDashMode} from "enums";
 import {ContourWebGLService} from "services";
@@ -50,10 +50,10 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             return;
         }
         this.gl = gl;
-        const contourStream = AppStore.Instance.backendService.contourStream;
+        const {backendService, tileService} = AppStore.Instance;
         this.triggerUpdate();
         if (this.canvas) {
-            this.contourSubscription = contourStream.subscribe(this.triggerUpdate);
+            this.contourSubscription = merge(backendService.contourStream, tileService.frameStream).subscribe(this.triggerUpdate);
         }
     }
 

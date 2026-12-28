@@ -3,6 +3,7 @@ import {action, computed, makeObservable, observable} from "mobx";
 
 import {VectorOverlayWebGLService} from "services";
 import {type FrameStore} from "stores/Frame";
+import {PartAction, progressOfPart, ResultInParts} from "stores/Frame/ResultInParts";
 import {createTextureFromArray, equalIfBothFinite} from "utilities";
 
 export interface VectorOverlayTile {
@@ -18,6 +19,7 @@ export class VectorOverlayStore {
 
     private readonly gl: WebGL2RenderingContext | null;
     private readonly frame: FrameStore;
+    private readonly parts = new ResultInParts();
 
     constructor(frame: FrameStore) {
         makeObservable(this);
@@ -55,14 +57,22 @@ export class VectorOverlayStore {
         this.intensityMax = undefined;
     };
 
-    @action setData = (intensityTiles: CARTA.TileData.$Properties[], angleTiles: CARTA.TileData.$Properties[], progress: number) => {
-        this.clearData();
-        this.addData(intensityTiles, angleTiles, progress);
+    /** Adds a part of the vectors. The first part removes the vectors that were there, and so does a failure. */
+    @action addPart = ({intensityTiles, angleTiles, part, progress}: CARTA.VectorOverlayTileData.$Properties) => {
+        const partAction = this.parts.accept(part ?? {});
+        if (partAction === PartAction.Skip) {
+            return;
+        }
+        if (partAction !== PartAction.Append) {
+            this.clearData();
+        }
+        this.progress = progressOfPart(part ?? {}, progress);
+        if (partAction !== PartAction.Clear) {
+            this.addData(intensityTiles ?? [], angleTiles ?? []);
+        }
     };
 
-    @action addData = (intensityTiles: CARTA.TileData.$Properties[], angleTiles: CARTA.TileData.$Properties[], progress: number) => {
-        this.progress = progress;
-
+    @action private addData = (intensityTiles: CARTA.TileData.$Properties[], angleTiles: CARTA.TileData.$Properties[]) => {
         let localMin = Number.MAX_VALUE;
         let localMax = -Number.MAX_VALUE;
 

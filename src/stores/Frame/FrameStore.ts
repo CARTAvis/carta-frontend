@@ -41,7 +41,7 @@ import {
     ZoomPoint
 } from "models";
 import {BackendService, CatalogWebGLService, ContourWebGLService, TILE_SIZE} from "services";
-import {AnimatorStore, AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
+import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
 import {ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {
@@ -2800,53 +2800,28 @@ export class FrameStore {
         return isValid;
     };
 
-    @action updateFromContourData(contourImageData: CARTA.ContourImageData) {
-        const processedData = ProtobufProcessing.processContourData(contourImageData);
-        this.stokes = processedData.stokes ?? 0;
-        this.channel = processedData.channel ?? 0;
-
-        const animatorStore = AnimatorStore.Instance;
-        if (animatorStore.isServerAnimationActive) {
-            this.requiredChannel = processedData.channel ?? 0;
-            this.requiredStokes = processedData.stokes ?? 0;
-        }
-
-        for (const contourSet of processedData.contourSets ?? []) {
-            if (contourSet.level != null) {
-                let contourStore = this.contourStores.get(contourSet.level);
-                if (!contourStore) {
-                    contourStore = new ContourStore();
-                    this.contourStores.set(contourSet.level, contourStore);
-                }
-
-                if (processedData.progress != null) {
-                    if (!contourSet.coordinates) {
-                        contourStore.setProgress(processedData.progress);
-                    } else if (!contourStore.isComplete && processedData.progress > 0) {
-                        contourStore.addContourData(contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
-                    } else {
-                        contourStore.setContourData(contourSet.indexOffsets, contourSet.coordinates, processedData.progress);
-                    }
-                }
+    @action updateFromContourData({contourSets, progress}: CARTA.ContourImageData.$Properties) {
+        for (const contourSet of contourSets ?? []) {
+            const level = contourSet.level ?? 0;
+            let contourStore = this.contourStores.get(level);
+            if (!contourStore) {
+                contourStore = new ContourStore();
+                this.contourStores.set(level, contourStore);
             }
+            contourStore.addPart(ProtobufProcessing.processContourSet(contourSet), contourSet.part ?? {}, progress);
         }
 
         // Clear up stale contour levels by checking against the config, and update total contour progress
         this.contourStores.forEach((contourStore, level) => {
             if (this.contourConfig.levels.indexOf(level) === -1) {
+                contourStore.clearData();
                 this.contourStores.delete(level);
             }
         });
     }
 
     @action updateFromVectorOverlayData(vectorOverlayData: CARTA.VectorOverlayTileData.$Properties) {
-        if (vectorOverlayData.progress != null && vectorOverlayData.intensityTiles && vectorOverlayData.angleTiles) {
-            if (!this.vectorOverlayStore.isComplete && vectorOverlayData.progress > 0) {
-                this.vectorOverlayStore.addData(vectorOverlayData.intensityTiles, vectorOverlayData.angleTiles, vectorOverlayData.progress);
-            } else {
-                this.vectorOverlayStore.setData(vectorOverlayData.intensityTiles, vectorOverlayData.angleTiles, vectorOverlayData.progress);
-            }
-        }
+        this.vectorOverlayStore.addPart(vectorOverlayData);
     }
 
     /**

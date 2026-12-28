@@ -1,8 +1,10 @@
 import * as CARTACompute from "carta_computation";
-import {action, computed, makeObservable, observable} from "mobx";
+import type {CARTA} from "carta-protobuf";
+import {action, makeObservable, observable} from "mobx";
 
 import {ContourWebGLService} from "services";
-import {GL2} from "utilities";
+import {PartAction, progressOfPart, ResultInParts} from "stores/Frame/ResultInParts";
+import {GL2, type ProcessedContourSet} from "utilities";
 
 export class ContourStore {
     @observable progress: number = 0;
@@ -10,6 +12,7 @@ export class ContourStore {
     @observable vertexCount: number = 0;
     @observable chunkCount: number = 0;
 
+    private readonly parts = new ResultInParts();
     private indexOffsets: Int32Array[] = [];
     private vertexData: (Float32Array | null)[] = [];
     private vertexBuffers: WebGLBuffer[] = [];
@@ -27,28 +30,28 @@ export class ContourStore {
         return this.vertexData.length > 0;
     }
 
-    @computed get isComplete() {
-        return this.progress >= 1.0;
-    }
-
     constructor() {
         makeObservable(this);
         this.gl = ContourWebGLService.Instance.gl;
     }
 
-    @action setContourData = (indexOffsets: Int32Array, vertexData: Float32Array, progress: number) => {
-        // Clear existing data to remove data buffers
-        this.clearData();
-        this.addContourData(indexOffsets, vertexData, progress);
+    /** Adds a part of the contours. The first part removes the contours that were there, and so does a failure. */
+    @action addPart = ({indexOffsets, coordinates}: ProcessedContourSet, part: CARTA.PartOfResult.$Properties, progress: number | null | undefined) => {
+        const partAction = this.parts.accept(part);
+        if (partAction === PartAction.Skip) {
+            return;
+        }
+        if (partAction !== PartAction.Append) {
+            this.clearData();
+        }
+        this.progress = progressOfPart(part, progress);
+        if (partAction !== PartAction.Clear && coordinates) {
+            this.addContourData(indexOffsets, coordinates);
+        }
     };
 
-    @action setProgress = (progress: number) => {
-        this.progress = progress;
-    };
-
-    @action addContourData = (indexOffsets: Int32Array, sourceVertices: Float32Array, progress: number) => {
+    @action private addContourData = (indexOffsets: Int32Array, sourceVertices: Float32Array) => {
         const numVertices = sourceVertices.length / 2;
-        this.progress = progress;
 
         if (!numVertices) {
             return;
