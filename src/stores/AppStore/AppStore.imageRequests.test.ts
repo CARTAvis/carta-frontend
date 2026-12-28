@@ -3,6 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
 import {AppToaster} from "components/Shared";
+import {RequestError} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {ImageRequestCancelledError} from "stores/ImageGeneration/ImageGenerationRequests";
@@ -33,8 +34,20 @@ describe("AppStore requests that make moment and PV images", () => {
         resetPvRequestState: rs.fn(),
         setIsRequestPVCancelling: rs.fn()
     } as unknown as FrameStore;
-    const momentMessage = {fileId: 5, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM], keep: true};
-    const pvMessage = {fileId: 5, regionId: 1};
+    const momentMessage = {fileId: 5, regionId: -1, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM], spectralRange: {min: 0, max: 9}, mask: CARTA.MomentMask.None, pixelRange: {min: 0, max: 0}, keep: true};
+    const pvMessage = {fileId: 5, regionId: 1, width: 3, reverse: false, keep: true};
+    const fitMessage = {
+        fileId: 5,
+        regionId: -1,
+        initialValues: [],
+        fixedParams: [],
+        offset: 0,
+        solver: CARTA.FittingSolverType.Qr,
+        createModelImage: true,
+        createResidualImage: false
+    };
+    const momentAnswer = (...fileIds: number[]) => ({outcome: {}, images: fileIds.map(fileId => ({output: {moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, fileId}, outcome: {}, image: {fileId}}))});
+    const cancelled = new RequestError("Cancelled", CARTA.ErrorCode.ERROR_CANCELLED);
 
     beforeEach(() => {
         rs.spyOn(AppToaster, "show").mockImplementation(() => Promise.resolve());
@@ -60,8 +73,8 @@ describe("AppStore requests that make moment and PV images", () => {
     });
 
     test("throw an ImageRequestCancelledError for a cancelled request, only when they are asked to throw", async () => {
-        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, cancel: true} as CARTA.MomentResponse.$Properties);
-        rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, cancel: true} as CARTA.PvResponse.$Properties);
+        rs.spyOn(appStore.backendService, "requestMoment").mockRejectedValue(cancelled);
+        rs.spyOn(appStore.backendService, "requestPV").mockRejectedValue(cancelled);
 
         await expect(appStore.requestMoment(momentMessage, frame)).resolves.toEqual([]);
         await expect(appStore.requestMoment(momentMessage, frame, {shouldThrow: true})).rejects.toBeInstanceOf(ImageRequestCancelledError);
@@ -83,11 +96,11 @@ describe("AppStore requests that make moment and PV images", () => {
             rotation: 90
         };
 
-        await expect(appStore.requestPV({fileId: 5, regionId: 2}, frame, true)).rejects.toThrow("The image has no region 2");
+        await expect(appStore.requestPV({...pvMessage, regionId: 2}, frame, true)).rejects.toThrow("The image has no region 2");
         expect(requestPV).not.toHaveBeenCalled();
 
-        await expect(appStore.requestPV({fileId: 5, regionId: 2}, frame, true, {regionShape})).resolves.toBeUndefined();
-        expect(requestPV).toHaveBeenCalledWith(expect.objectContaining({regionId: 2}));
+        await expect(appStore.requestPV({...pvMessage, regionId: 2}, frame, true, {regionShape})).resolves.toBeUndefined();
+        expect(requestPV.mock.calls[0][0].selection?.region).toEqual({regionType: CARTA.RegionType.LINE, controlPoints: regionShape.controlPoints, rotationDegrees: 90, referenceFileId: 5});
     });
 
     test("record the shape that the cut had when the PV image was asked for, also when the cut changes before the image comes", async () => {
@@ -107,7 +120,7 @@ describe("AppStore requests that make moment and PV images", () => {
                 {x: 8, y: 1}
             ];
             cut.rotation = 135;
-            return Promise.resolve({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
+            return Promise.resolve({outcome: {}, image: {fileId: 9}});
         });
         const pvImage = {frameInfo: {fileId: 9}} as unknown as FrameStore;
         rs.spyOn(appStore, "addFrame").mockReturnValue(true);
@@ -148,11 +161,11 @@ describe("AppStore requests that make moment and PV images", () => {
             rs.spyOn(appStore, "frames", "get").mockReturnValue([image]);
             rs.spyOn(appStore.backendService, "requestMoment").mockImplementation(() => {
                 showFirstPlane(source);
-                return Promise.resolve({success: true, openFileAcks: [{fileId: 9}]} as CARTA.MomentResponse.$Properties);
+                return Promise.resolve(momentAnswer(9));
             });
             rs.spyOn(appStore.backendService, "requestPV").mockImplementation(() => {
                 showFirstPlane(source);
-                return Promise.resolve({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
+                return Promise.resolve({outcome: {}, image: {fileId: 9}});
             });
             const options = plane === undefined ? {} : {plane: plane && {...plane}};
 
@@ -180,10 +193,10 @@ describe("AppStore requests that make moment and PV images", () => {
             rs.spyOn(appStore.imageFittingStore, "setResultString").mockImplementation(() => {});
             rs.spyOn(appStore.backendService, "requestFitting").mockImplementation(() => {
                 showFirstPlane(source);
-                return Promise.resolve({success: true, modelImage: {fileId: 9}, resultValues: [], resultErrors: []} as unknown as CARTA.FittingResponse);
+                return Promise.resolve({outcome: {}, modelImage: {fileId: 9}});
             });
 
-            await appStore.requestFitting({fileId: 5, regionId: -1, createModelImage: true}, () => true, plane);
+            await appStore.requestFitting(fitMessage, {plane});
 
             expect(model.generation?.request).toHaveProperty("plane", recorded);
         });
@@ -192,8 +205,8 @@ describe("AppStore requests that make moment and PV images", () => {
     test("add moment and PV images with no folder, whatever folder the file browser shows", async () => {
         rs.spyOn(appStore.fileBrowserStore, "startingDirectory", "get").mockReturnValue("some/folder");
         const addFrame = rs.spyOn(appStore, "addFrame").mockReturnValue(false);
-        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, openFileAcks: [{fileId: 8}]} as CARTA.MomentResponse.$Properties);
-        rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
+        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue(momentAnswer(8));
+        rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({outcome: {}, image: {fileId: 9}});
 
         await appStore.requestMoment(momentMessage, frame);
         await appStore.requestPV(pvMessage, frame, true);
@@ -209,7 +222,7 @@ describe("AppStore requests that make moment and PV images", () => {
         const momentImage = {frameInfo: {fileId: 8}, setSpatialReference: rs.fn()};
         rs.spyOn(appStore, "addFrame").mockReturnValue(true);
         rs.spyOn(appStore, "frames", "get").mockReturnValue([frame, momentImage] as unknown as FrameStore[]);
-        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, openFileAcks: [{fileId: 8}]} as CARTA.MomentResponse.$Properties);
+        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue(momentAnswer(8));
         // A class instance, so that MobX keeps it as it is instead of making an observable copy of it.
         const source = Object.assign(new (class {})(), frame, {addMomentImage: rs.fn()}) as unknown as FrameStore;
         appStore.spatialReference = source;
@@ -251,17 +264,61 @@ describe("AppStore requests that make moment and PV images", () => {
         appStore.imageViewConfigStore.removeAllImages();
     });
 
-    test("throw an ImageRequestCancelledError when the user cancels a PV request that is asked to throw", async () => {
-        // The backend answers a cancelled PV request with success false, so the request is rejected with the message.
-        const cancellingFrame = frame as unknown as {isRequestPVCancelling: boolean};
-        rs.spyOn(appStore.backendService, "requestPV").mockImplementation(() => {
-            cancellingFrame.isRequestPVCancelling = true;
-            return Promise.reject("PV image generator cancelled.");
-        });
-        await expect(appStore.requestPV(pvMessage, frame, true, {shouldThrow: true})).rejects.toBeInstanceOf(ImageRequestCancelledError);
+    test("reserve a file ID for each new image before they ask for it", async () => {
+        const sent = rs.spyOn(appStore.backendService, "requestMoment").mockRejectedValue(cancelled);
+        const sentPv = rs.spyOn(appStore.backendService, "requestPV").mockRejectedValue(cancelled);
+        await appStore.requestMoment({...momentMessage, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM, CARTA.Moment.MEDIAN_COORDINATE]}, frame);
+        await appStore.requestPV(pvMessage, frame, true);
 
-        cancellingFrame.isRequestPVCancelling = false;
-        rs.spyOn(appStore.backendService, "requestPV").mockRejectedValue("PV generation failed");
-        await expect(appStore.requestPV(pvMessage, frame, true, {shouldThrow: true})).rejects.toBe("PV generation failed");
+        const outputs = sent.mock.calls[0][0].outputs!;
+        const first = outputs[0].fileId!;
+        expect(outputs).toEqual([
+            {moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, fileId: first},
+            {moment: CARTA.Moment.MEDIAN_COORDINATE, fileId: first + 1}
+        ]);
+        expect(sentPv.mock.calls[0][0].outputFileId).toBe(first + 2);
+    });
+
+    test("give each image its own moment, and say which moment has none", async () => {
+        const maximum = {frameInfo: {fileId: 8}} as unknown as FrameStore;
+        rs.spyOn(appStore, "addFrame").mockReturnValue(true);
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([maximum]);
+        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({
+            outcome: {},
+            images: [
+                {output: {moment: CARTA.Moment.MEDIAN_COORDINATE, fileId: 7}, outcome: {code: CARTA.ErrorCode.ERROR_INVALID_REQUEST, message: "It needs a mask"}},
+                {output: {moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, fileId: 8}, outcome: {}, image: {fileId: 8}}
+            ]
+        });
+        const source = {...frame, addMomentImage: rs.fn()} as unknown as FrameStore;
+
+        await expect(appStore.requestMoment(momentMessage, source)).resolves.toEqual([maximum]);
+
+        expect(maximum.generation?.moment).toBe(CARTA.Moment.MAX_OF_THE_SPECTRUM);
+        expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({message: "Median coordinate: It needs a mask"}));
+    });
+
+    test("close the images that are no longer wanted", async () => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue({...frame, resetFitting: rs.fn()} as unknown as FrameStore);
+        const addFrame = rs.spyOn(appStore, "addFrame");
+        const closeFile = rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue(momentAnswer(8, 9));
+        rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({outcome: {}, image: {fileId: 10}});
+        rs.spyOn(appStore.backendService, "requestFitting").mockResolvedValue({outcome: {}, modelImage: {fileId: 11}});
+        const options = {isStillWanted: () => false};
+
+        await appStore.requestMoment(momentMessage, frame, options);
+        await appStore.requestPV(pvMessage, frame, true, options);
+        await appStore.requestFitting(fitMessage, options);
+
+        expect(closeFile.mock.calls.map(([fileId]) => fileId)).toEqual([8, 9, 10, 11]);
+        expect(addFrame).not.toHaveBeenCalled();
+    });
+
+    test("show no error for a fit that the user cancels", async () => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue({...frame, resetFitting: rs.fn()} as unknown as FrameStore);
+        rs.spyOn(appStore.backendService, "requestFitting").mockRejectedValue(cancelled);
+        await expect(appStore.requestFitting(fitMessage)).resolves.toEqual([]);
+        expect(AppToaster.show).not.toHaveBeenCalled();
     });
 });

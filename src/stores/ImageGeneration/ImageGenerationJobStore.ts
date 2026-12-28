@@ -4,7 +4,7 @@ import {action, comparer, computed, makeObservable, observable, reaction} from "
 import {ConnectionStatus, RegionId, type SpectralSystem, SpectralType, type SpectralUnit} from "enums";
 import {type AppStore, PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf, waitForRegionData} from "stores/ImageGeneration/ImageGenerationRequests";
+import {ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
 /** The kind of images that a job makes. */
 export type ImageGenerationJobKind = "moment" | "pv";
@@ -110,8 +110,7 @@ export interface ImageGenerationJobState {
     fileId: number;
     status: ImageGenerationJobStatus;
     /**
-     * The progress of the job, from 0 to 1. It is 0 while the job waits for the region data, and
-     * after the job fails or is cancelled.
+     * The progress of the job, from 0 to 1. It is 0 after the job fails or is cancelled.
      */
     progress: number;
     /** The images that the job made. For a moment image, `moment` is the moment that it shows. */
@@ -152,8 +151,6 @@ class ImageGenerationJob {
     /** The file IDs of the images that the job made, and their moments. */
     @observable.ref images: ImageGenerationJobState["images"] = [];
     @observable error: string | undefined = undefined;
-    /** Ends the wait for the region data. It is set only while the job waits for the data. */
-    stopWaiting: (() => void) | undefined = undefined;
     /**
      * Whether the request that makes the images has been sent and has not ended yet. While it is
      * true, cancelling the job also cancels the backend request.
@@ -308,11 +305,9 @@ export class ImageGenerationJobStore {
             pixelRange: {min: pixelRange.min, max: pixelRange.max},
             keep: shouldKeep
         });
-        // Mark the image as busy at once. Then the GUI cannot start another request while the job
-        // waits for the region data.
         frame.resetMomentRequestState();
         frame.setIsRequestingMoments(true);
-        void this.run(job, regionId, regionId > RegionId.CURSOR, async () => {
+        void this.run(job, async () => {
             const made = this.appStore.requestMoment(message, frame, {isStillWanted: () => job.isRunning, shouldThrow: true}) as unknown as Promise<FrameStore[] | undefined>;
             return (await made) ?? [];
         });
@@ -360,7 +355,7 @@ export class ImageGenerationJobStore {
         });
         frame.resetPvRequestState();
         frame.setIsRequestingPV(true);
-        void this.run(job, settings.regionId, false, async () => {
+        void this.run(job, async () => {
             const made = this.appStore.requestPV(message, frame, shouldKeep, {isStillWanted: () => job.isRunning, shouldThrow: true}) as unknown as Promise<FrameStore | undefined>;
             const image = await made;
             return image ? [image] : [];
@@ -387,23 +382,7 @@ export class ImageGenerationJobStore {
         this.stop(this.jobOf(jobId), "cancelled");
     };
 
-    /**
-     * Cancels the moment job of the image `frame` when the job still waits for the region data. The
-     * GUI calls it when the user cancels in the progress dialog. A job that has sent its request
-     * ends with the answer of the backend to the cancel.
-     */
-    cancelWaitingMomentJob = (frame: FrameStore): void => {
-        for (const job of this.jobs.values()) {
-            if (job.isRunning && job.kind === "moment" && job.frame === frame && !job.isRequesting) {
-                this.stop(job, "cancelled");
-            }
-        }
-    };
-
-    /**
-     * Returns whether a job is running. A running job adds its images to the session later, also
-     * while it waits for the region data.
-     */
+    /** Returns whether a job is running. A running job adds its images to the session later. */
     hasRunningJobs(): boolean {
         return Array.from(this.jobs.values()).some(job => job.isRunning);
     }
@@ -446,13 +425,12 @@ export class ImageGenerationJobStore {
         return job;
     }
 
-    /** Ends a running job. Stops the wait for the region data, or cancels the backend request. */
+    /** Ends a running job, and cancels its backend request. */
     private stop(job: ImageGenerationJob, status: "failed" | "cancelled", error?: string) {
         if (!job.isRunning) {
             return;
         }
         job.end(status, [], error);
-        job.stopWaiting?.();
         if (job.isRequesting) {
             const fileId = job.fileId;
             if (job.kind === "moment") {
@@ -464,30 +442,26 @@ export class ImageGenerationJobStore {
     }
 
     /**
-     * Runs a job. When the job needs the region data, waits for the data first. Then makes the
-     * images.
-     * The job fails when its image is closed, when its region is deleted, when a workspace starts to
-     * load, or when the connection to the backend is lost. The job ends at once when it is stopped,
-     * also when the backend never answers its request.
+     * Runs a job. The request has the shape of the region, so the user can change or delete the region
+     * while the job runs.
+     * The job fails when its image is closed, when a workspace starts to load, or when the connection
+     * to the backend is lost. The job ends at once when it is stopped, also when the backend never
+     * answers its request.
      * The connection is watched until the request ends, also after the job ends. No answer comes
      * when the connection is lost, or when the image closes before the backend starts the request.
      * Then this function clears the request state of the image and ends the file loading of the
      * session.
-     *
-     * @param regionId - the region of the job, or a negative ID when the job uses the whole image.
-     * @param shouldWaitForRegionData - whether the backend must keep the data of the region first.
      */
-    private async run(job: ImageGenerationJob, regionId: number, shouldWaitForRegionData: boolean, request: () => Promise<FrameStore[]>) {
+    private async run(job: ImageGenerationJob, request: () => Promise<FrameStore[]>) {
         // Keep the image while the job runs. The job drops it when it ends.
         const frame = job.frame!;
         const disposeWatch = reaction(
             () => ({
                 isOpen: this.appStore.frames.includes(frame),
-                hasRegion: regionId <= RegionId.CURSOR || !!frame.getRegion(regionId),
                 isLoadingWorkspace: this.appStore.isLoadingWorkspace,
                 isConnected: this.appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE
             }),
-            ({isOpen, hasRegion, isLoadingWorkspace, isConnected}) => {
+            ({isOpen, isLoadingWorkspace, isConnected}) => {
                 const abandonRequest = (reason: string) => {
                     const isRequestPending = job.isRequesting;
                     this.stop(job, "failed", reason);
@@ -505,33 +479,12 @@ export class ImageGenerationJobStore {
                     this.stop(job, "failed", "a workspace was loaded");
                 } else if (!isOpen) {
                     abandonRequest("the image was closed");
-                } else if (!hasRegion) {
-                    this.stop(job, "failed", "the region was deleted");
                 }
             },
             {equals: comparer.structural}
         );
-        let hasSentRequest = false;
         try {
-            if (shouldWaitForRegionData) {
-                const wait = waitForRegionData<"stopped">(
-                    frame,
-                    regionId,
-                    () => this.appStore.frames.includes(frame),
-                    () => this.appStore.statsRequirementsOf(frame.frameInfo.fileId, regionId)
-                );
-                job.stopWaiting = () => wait.stop("stopped");
-                const outcome = await wait.ready;
-                job.stopWaiting = undefined;
-                if (outcome === "closed") {
-                    this.stop(job, "failed", "the image was closed");
-                }
-                if (!job.isRunning) {
-                    return;
-                }
-            }
             job.isRequesting = true;
-            hasSentRequest = true;
             const requested = request();
             // Stop watching the connection when the request ends. The handlers also catch the error
             // of a request that ends after the job is stopped. Such a request has nothing to report.
@@ -548,12 +501,6 @@ export class ImageGenerationJobStore {
                 job.end("cancelled");
             } else {
                 job.end("failed", [], reasonOf(err));
-            }
-        } finally {
-            if (!hasSentRequest) {
-                job.resetFrameRequestState();
-                job.setImageIdle();
-                disposeWatch();
             }
         }
     }

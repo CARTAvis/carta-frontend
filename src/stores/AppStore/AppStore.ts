@@ -39,7 +39,7 @@ import {
     type FrameView,
     type ImageItem,
     type ImageViewItem,
-    momentsMade,
+    MOMENT_TEXT,
     NewerWorkspaceError,
     newerWorkspaceVersion,
     NONLINEAR_SPECTRAL_AXIS_MESSAGE,
@@ -52,11 +52,10 @@ import {
     type Workspace,
     WorkspaceConfig,
     type WorkspaceFile,
-    type WorkspaceImagePlane,
     type WorkspaceIssue,
     WorkspaceWriteError
 } from "models";
-import {ApiService, BackendService, type ProgressOfRequest, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
+import {ApiService, BackendService, IsCancelledRequest, type ProgressOfRequest, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
 import {
     AlertStore,
     AnimatorStore,
@@ -85,7 +84,20 @@ import {
 } from "stores";
 import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type ImageGenerationRequest, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
-import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {
+    fittingCalculationOf,
+    type FittingImageRequest,
+    ImageRequestCancelledError,
+    type ImageRequestOptions,
+    momentCalculationOf,
+    type MomentImageRequest,
+    momentProblemOf,
+    pvCalculationOf,
+    type PvImageRequest,
+    pvProblemOf,
+    requestPlaneOf,
+    requestShapeOf
+} from "stores/ImageGeneration/ImageGenerationRequests";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -1756,7 +1768,7 @@ export class AppStore {
      *         when the request is cancelled and `options.shouldThrow` is true.
      */
     @flow.bound
-    *requestMoment(message: CARTA.MomentRequest.$Properties, frame: FrameStore, options: ImageRequestOptions = {}) {
+    *requestMoment(message: MomentImageRequest, frame: FrameStore, options: ImageRequestOptions = {}) {
         if (!message || !frame) {
             return [];
         }
@@ -1764,8 +1776,7 @@ export class AppStore {
         if (problem) {
             throw new Error(problem);
         }
-        // Take the shape of the region and the plane now. The user can change them while the backend works.
-        const regionShape = options.regionShape ?? regionShapeOf(frame, message.regionId ?? RegionIdType.CURSOR);
+        const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
 
         const isStillWanted = options.isStillWanted ?? (() => true);
@@ -1786,34 +1797,30 @@ export class AppStore {
 
         const momentImages: FrameStore[] = [];
         try {
-            const ack = yield this.backendService.requestMoment(message);
-            if (ack.cancel && options.shouldThrow) {
-                throw new ImageRequestCancelledError();
-            }
-            if (!ack.cancel && ack.openFileAcks && !isStillWanted()) {
-                this.discardGeneratedImages(ack.openFileAcks);
-            } else if (!ack.cancel && ack.openFileAcks) {
+            const ack: CARTA.MomentCalculationAck.$Properties = yield this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId));
+            const made = (ack.images ?? []).filter(({image, outcome}) => image && !outcome?.code);
+            if (!isStillWanted()) {
+                this.discardGeneratedImages(made.map(({image}) => image!));
+            } else {
                 const request: ImageGenerationRequest = {
                     type: "moment",
                     source: frame,
-                    regionId: message.regionId ?? RegionIdType.CURSOR,
-                    moments: message.moments ?? [],
-                    channelRange: {min: message.spectralRange?.min ?? 0, max: message.spectralRange?.max ?? 0},
-                    mask: message.mask ?? CARTA.MomentMask.None,
-                    pixelRange: {min: message.pixelRange?.min ?? 0, max: message.pixelRange?.max ?? 0},
-                    regionShape,
-                    regionShapeOwner: regionShape ? (options.regionShapeOwner ?? frame.spatialReference ?? frame) : undefined,
+                    regionId: message.regionId,
+                    moments: message.moments,
+                    channelRange: {...message.spectralRange},
+                    mask: message.mask,
+                    pixelRange: {...message.pixelRange},
+                    regionShape: region?.shape,
+                    regionShapeOwner: region?.owner,
                     plane
                 };
-                const moments = momentsMade(message.moments ?? [], ack.openFileAcks.length);
-                for (const [index, openFileAck] of ack.openFileAcks.entries()) {
-                    if (this.addFrame(CARTA.OpenFileAck.create(openFileAck), "", false, "", true)) {
-                        this.fileCounter++;
-                        const newMomentImage = this.frames.find(f => f.frameInfo.fileId === openFileAck.fileId);
+                for (const {image, output} of made) {
+                    if (this.addFrame(CARTA.OpenFileAck.create(image!), "", false, "", true)) {
+                        const newMomentImage = this.frames.find(f => f.frameInfo.fileId === image!.fileId);
                         if (!newMomentImage) {
                             continue;
                         }
-                        newMomentImage.generation = {request, moment: moments?.[index]};
+                        newMomentImage.generation = {request, moment: output?.moment ?? undefined};
                         momentImages.push(newMomentImage);
                         frame.addMomentImage(newMomentImage);
                         if (frame === this.spatialReference && this.shouldMatchMoment && !isRestoring) {
@@ -1823,12 +1830,22 @@ export class AppStore {
                         AppToaster.show({icon: "warning-sign", message: "Load file failed.", intent: "danger", timeout: 3000});
                     }
                 }
+                // A restore reports the images that are missing.
+                if (!isRestoring) {
+                    this.showMissingMoments(ack.images ?? []);
+                }
             }
             frame.resetMomentRequestState();
             this.endFileLoading();
         } catch (err) {
             frame.resetMomentRequestState();
             this.endFileLoading();
+            if (IsCancelledRequest(err)) {
+                if (options.shouldThrow) {
+                    throw new ImageRequestCancelledError();
+                }
+                return momentImages;
+            }
             console.error(err);
             if (shouldThrow) {
                 throw err;
@@ -1846,12 +1863,19 @@ export class AppStore {
         }
     }
 
+    /** Tells the user which moments have no image, and why. */
+    private showMissingMoments(images: CARTA.MomentImage.$Properties[]) {
+        const reasons = images.filter(({outcome}) => outcome?.code).map(({output, outcome}) => `${MOMENT_TEXT.get(output?.moment as CARTA.Moment)?.text ?? "Moment"}: ${outcome?.message}`);
+        if (reasons.length) {
+            this.handleNoteStream(reasons);
+        }
+    }
+
+    /** Returns the file ID for an image that the backend is asked to make. */
+    private reserveFileId = (): number => this.fileCounter++;
+
     @action cancelRequestingMoment = (fileId: number = -1) => {
         const frame = this.getFrame(fileId);
-        if (frame) {
-            // A script job that still waits for the region data has sent no request to cancel.
-            this.imageGenerationJobs.cancelWaitingMomentJob(frame);
-        }
         if (frame && frame.requestingMomentsProgress < 1.0) {
             this.backendService.cancelRequestingMoment(fileId);
         }
@@ -1868,17 +1892,15 @@ export class AppStore {
      *         the backend only when the error is not thrown.
      */
     @flow.bound
-    *requestPV(message: CARTA.PvRequest.$Properties, frame: FrameStore, shouldKeepExisting: boolean, options: ImageRequestOptions = {}) {
+    *requestPV(message: PvImageRequest, frame: FrameStore, shouldKeepExisting: boolean, options: ImageRequestOptions = {}) {
         if (!message || !frame) {
             return undefined;
         }
-        const spectralRange = message.spectralRange ? {min: message.spectralRange.min ?? 0, max: message.spectralRange.max ?? 0} : undefined;
-        const problem = pvProblemOf(frame, message.regionId ?? RegionIdType.NONE, spectralRange, options.regionShape, options.regionShapeOwner);
+        const problem = pvProblemOf(frame, message.regionId, message.spectralRange ?? undefined, options.regionShape, options.regionShapeOwner);
         if (problem) {
             throw new Error(problem);
         }
-        // Take the shape of the cut and the plane now. The user can change them while the backend works.
-        const regionShape = options.regionShape ?? regionShapeOf(frame, message.regionId ?? RegionIdType.NONE);
+        const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
 
         const isStillWanted = options.isStillWanted ?? (() => true);
@@ -1896,52 +1918,48 @@ export class AppStore {
 
         let pvImage: FrameStore | undefined;
         try {
-            const ack = yield this.backendService.requestPV(message);
-            if (ack.cancel && options.shouldThrow) {
-                throw new ImageRequestCancelledError();
+            const {image}: CARTA.PvCalculationAck.$Properties = yield this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId));
+            if (!image) {
+                throw new Error("the backend made no image");
             }
-            if (!ack.cancel && ack.openFileAck && !isStillWanted()) {
-                this.discardGeneratedImages([ack.openFileAck]);
-            } else if (!ack.cancel && ack.openFileAck) {
-                if (this.addFrame(CARTA.OpenFileAck.create(ack.openFileAck), "", false, "", true)) {
-                    this.fileCounter++;
-                    const newPVImage = this.frames.find(f => f.frameInfo.fileId === ack.openFileAck.fileId);
-                    if (newPVImage) {
-                        const spectralRange = message.spectralRange;
-                        newPVImage.generation = {
-                            request: {
-                                type: "pv",
-                                source: frame,
-                                regionId: message.regionId ?? RegionIdType.NONE,
-                                width: message.width ?? 1,
-                                channelRange: spectralRange ? {min: spectralRange.min ?? 0, max: spectralRange.max ?? 0} : undefined,
-                                reverse: !!message.reverse,
-                                regionShape,
-                                regionShapeOwner: regionShape ? (options.regionShapeOwner ?? frame.spatialReference ?? frame) : undefined,
-                                plane
-                            }
-                        };
-                        pvImage = newPVImage;
-                        frame.addPvImage(newPVImage);
-                    }
-                } else {
-                    AppToaster.show({icon: "warning-sign", message: "Load file failed.", intent: "danger", timeout: 3000});
+            if (!isStillWanted()) {
+                this.discardGeneratedImages([image]);
+            } else if (this.addFrame(CARTA.OpenFileAck.create(image), "", false, "", true)) {
+                const newPVImage = this.frames.find(f => f.frameInfo.fileId === image.fileId);
+                if (newPVImage) {
+                    newPVImage.generation = {
+                        request: {
+                            type: "pv",
+                            source: frame,
+                            regionId: message.regionId,
+                            width: message.width,
+                            channelRange: message.spectralRange ? {...message.spectralRange} : undefined,
+                            reverse: message.reverse,
+                            regionShape: region?.shape,
+                            regionShapeOwner: region?.owner,
+                            plane
+                        }
+                    };
+                    pvImage = newPVImage;
+                    frame.addPvImage(newPVImage);
                 }
+            } else {
+                AppToaster.show({icon: "warning-sign", message: "Load file failed.", intent: "danger", timeout: 3000});
             }
             frame.resetPvRequestState();
             frame.setIsRequestPVCancelling(false);
             this.endFileLoading();
         } catch (err) {
-            // The backend answers a cancelled PV request as a failed request, so the error alone does
-            // not say that the request was cancelled. The image says it while it cancels.
-            const isCancelled = frame.isRequestPVCancelling;
             frame.resetPvRequestState();
             frame.setIsRequestPVCancelling(false);
             this.endFileLoading();
-            console.error(err);
-            if (options.shouldThrow && isCancelled) {
-                throw new ImageRequestCancelledError();
+            if (IsCancelledRequest(err)) {
+                if (options.shouldThrow) {
+                    throw new ImageRequestCancelledError();
+                }
+                return undefined;
             }
+            console.error(err);
             if (shouldThrow) {
                 throw err;
             }
@@ -1959,7 +1977,7 @@ export class AppStore {
         }
         try {
             this.startFileLoading();
-            const ack = yield this.backendService.requestPV(message);
+            const ack = yield this.backendService.requestPvPreview(message);
             this.restartTaskProgress();
             if (!ack.cancel && ack.previewData) {
                 const pvGeneratorWidgetStore = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
@@ -2001,24 +2019,24 @@ export class AppStore {
     /**
      * Request an image fitting.
      *
-     * @param isStillWanted - called when the fit is done. When it returns false, the model and
-     *                        residual images are closed on the backend, and the result is not shown.
-     * @param requestPlane - the plane that the images record, as `ImageRequestOptions.plane`.
+     * @param options - when `isStillWanted` returns false after the fit, the model and residual images
+     *                  are closed on the backend, and the result is not shown.
      * @returns the model and residual images added to the session.
      * @throws The error of the backend, or why the fit did not succeed, during a workspace restore
      *         only. The restore lists it in its report, so no toast shows it.
      */
     @flow.bound
-    *requestFitting(message: CARTA.FittingRequest.$Properties, isStillWanted: () => boolean = () => true, requestPlane?: WorkspaceImagePlane | null) {
+    *requestFitting(message: FittingImageRequest, options: Omit<ImageRequestOptions, "shouldThrow"> = {}) {
         if (!message) {
             return [];
         }
 
+        const isStillWanted = options.isStillWanted ?? (() => true);
         const isRestoring = this.isLoadingWorkspace;
         if (message.createModelImage || message.createResidualImage) {
             this.startFileLoading();
         }
-        const frame = this.getFrame(message.fileId ?? -1);
+        const frame = this.getFrame(message.fileId);
         if (frame?.fittingModelImage) {
             this.closeFile(frame.fittingModelImage);
         }
@@ -2027,56 +2045,40 @@ export class AppStore {
         }
         frame?.resetFitting();
         this.restartTaskProgress();
-        // Take the shape of the region and the plane now. The user can change them while the backend works.
-        const regionShape = regionShapeOf(frame, message.regionId ?? 0);
-        const plane = requestPlaneOf(frame, requestPlane);
 
         const fittingImages: FrameStore[] = [];
         let failure: unknown;
         try {
-            const ack = yield this.backendService.requestFitting(message);
-            if (!ack.success && isRestoring) {
-                throw new Error(ack.message || "the fit did not succeed");
+            if (!frame) {
+                throw new Error("the image is not open");
             }
-            if (ack.success && !isStillWanted()) {
+            const region = requestShapeOf(frame, message.regionId, options);
+            const plane = requestPlaneOf(frame, options.plane);
+            const ack: CARTA.FittingCalculationAck.$Properties = yield this.backendService.requestFitting(fittingCalculationOf(message, frame, region, plane, this.reserveFileId));
+            if (!isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
-            } else if (ack.success) {
-                const request: ImageGenerationRequest | undefined = frame
-                    ? {
-                          type: "fitting",
-                          source: frame,
-                          regionId: message.regionId ?? 0,
-                          fovInfo: message.fovInfo ?? undefined,
-                          initialValues: message.initialValues ?? [],
-                          fixedParams: message.fixedParams ?? [],
-                          offset: message.offset ?? 0,
-                          solver: message.solver ?? CARTA.FittingSolverType.Cholesky,
-                          regionShape,
-                          regionShapeOwner: regionShape ? (frame.spatialReference ?? frame) : undefined,
-                          plane
-                      }
-                    : undefined;
-                this.imageFittingStore.setResultString(
-                    frame ?? undefined,
-                    message.regionId ?? 0,
-                    message.fovInfo ?? {},
-                    message.fixedParams ?? [],
-                    ack.resultValues,
-                    ack.resultErrors,
-                    ack.offsetValue,
-                    ack.offsetError,
-                    ack.integratedFluxValues,
-                    ack.integratedFluxErrors,
-                    ack.log
-                );
+            } else {
+                const request: ImageGenerationRequest = {
+                    type: "fitting",
+                    source: frame,
+                    regionId: message.regionId,
+                    fovInfo: message.fovInfo ?? undefined,
+                    initialValues: message.initialValues,
+                    fixedParams: message.fixedParams,
+                    offset: message.offset,
+                    solver: message.solver,
+                    regionShape: region?.shape,
+                    regionShapeOwner: region?.owner,
+                    plane
+                };
+                this.imageFittingStore.setResultString(frame, message, ack);
                 if (ack.modelImage) {
                     if (this.addFrame(CARTA.OpenFileAck.create(ack.modelImage), "", false, "", true)) {
-                        this.fileCounter++;
-                        const newModelFrame = this.getFrame(ack.modelImage.fileId);
+                        const newModelFrame = this.getFrame(ack.modelImage.fileId!);
                         if (newModelFrame) {
-                            newModelFrame.generation = request && {request, fittingImage: "model"};
+                            newModelFrame.generation = {request, fittingImage: "model"};
                             fittingImages.push(newModelFrame);
-                            frame?.addFittingModelImage(newModelFrame);
+                            frame.addFittingModelImage(newModelFrame);
                             if (this.spatialReference && frame === this.spatialReference && !isRestoring) {
                                 newModelFrame.setSpatialReference(this.spatialReference);
                             }
@@ -2087,12 +2089,11 @@ export class AppStore {
                 }
                 if (ack.residualImage) {
                     if (this.addFrame(CARTA.OpenFileAck.create(ack.residualImage), "", false, "", true)) {
-                        this.fileCounter++;
-                        const newResidualFrame = this.getFrame(ack.residualImage.fileId);
+                        const newResidualFrame = this.getFrame(ack.residualImage.fileId!);
                         if (newResidualFrame) {
-                            newResidualFrame.generation = request && {request, fittingImage: "residual"};
+                            newResidualFrame.generation = {request, fittingImage: "residual"};
                             fittingImages.push(newResidualFrame);
-                            frame?.addFittingResidualImage(newResidualFrame);
+                            frame.addFittingResidualImage(newResidualFrame);
                             if (this.spatialReference && frame === this.spatialReference && !isRestoring) {
                                 newResidualFrame.setSpatialReference(this.spatialReference);
                             }
@@ -2102,21 +2103,19 @@ export class AppStore {
                     }
                 }
             }
-            if (message.initialValues?.length && ack.resultValues?.length < message.initialValues.length && !isRestoring) {
-                AppToaster.show(WarningToast(`Image fitting: generated initial values of ${ack.resultValues.length} component(s) instead of ${message.initialValues.length}.`));
-            }
-            if (ack.message && !isRestoring) {
-                AppToaster.show(WarningToast(`Image fitting: ${ack.message}.`));
+            const madeCount = ack.resultValues?.length ?? 0;
+            if (madeCount < message.initialValues.length && !isRestoring) {
+                AppToaster.show(WarningToast(`Image fitting: generated initial values of ${madeCount} component(s) instead of ${message.initialValues.length}.`));
             }
         } catch (err) {
             if (isRestoring) {
                 failure = err;
-            } else {
+            } else if (!IsCancelledRequest(err)) {
                 AppToaster.show(ErrorToast(`Image fitting failed: ${err}.`));
             }
         }
 
-        this.setActiveImageById(ImageType.FRAME, message.fileId ?? -1);
+        this.setActiveImageById(ImageType.FRAME, message.fileId);
         if (message.createModelImage || message.createResidualImage) {
             this.endFileLoading();
         }
@@ -2878,13 +2877,16 @@ export class AppStore {
 
     handleProgressStream = ({eventType, request, progress: {progress, checkedCount, totalCount}}: ProgressOfRequest) => {
         switch (eventType) {
-            case CARTA.EventType.MOMENT_REQUEST:
-                this.getFrame(request.fileId)?.updateRequestingMomentsProgress(progress);
+            case CARTA.EventType.MOMENT_CALCULATION:
+                this.getFrame(request.selection.fileId)?.updateRequestingMomentsProgress(progress);
+                break;
+            case CARTA.EventType.PV_CALCULATION:
+                this.getFrame(request.selection.fileId)?.updateRequestingPvProgress(progress);
                 break;
             case CARTA.EventType.PV_REQUEST:
                 this.getFrame(request.fileId)?.updateRequestingPvProgress(progress);
                 break;
-            case CARTA.EventType.FITTING_REQUEST:
+            case CARTA.EventType.FITTING_CALCULATION:
                 this.imageFittingStore.setProgress(progress);
                 break;
             default:
@@ -4284,11 +4286,6 @@ export class AppStore {
         this.recalculateStatsRequirements();
         this.recalculateHistogramRequirements();
     };
-
-    /** Returns the statistics that the widgets ask for of a region, as last sent to the backend. */
-    statsRequirementsOf(fileId: number, regionId: number): CARTA.SetStatsRequirements | undefined {
-        return this.statsRequirements?.get(fileId)?.get(regionId);
-    }
 
     private recalculateStatsRequirements() {
         if (!this.activeFrame) {

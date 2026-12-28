@@ -1646,9 +1646,9 @@ describe("AppStore.handleProgressStream", () => {
         const updateList = rs.spyOn(appStore.fileBrowserStore, "updateLoadingState");
         rs.spyOn(appStore.fileBrowserStore, "showLoadingDialog").mockImplementation(() => {});
 
-        appStore.handleProgressStream({eventType: CARTA.EventType.MOMENT_REQUEST, request: {fileId: 4}, progress});
-        appStore.handleProgressStream({eventType: CARTA.EventType.PV_REQUEST, request: {fileId: 4}, progress});
-        appStore.handleProgressStream({eventType: CARTA.EventType.FITTING_REQUEST, request: {fileId: 4}, progress});
+        appStore.handleProgressStream({eventType: CARTA.EventType.MOMENT_CALCULATION, request: {selection: {fileId: 4}}, progress});
+        appStore.handleProgressStream({eventType: CARTA.EventType.PV_CALCULATION, request: {selection: {fileId: 4}}, progress});
+        appStore.handleProgressStream({eventType: CARTA.EventType.FITTING_CALCULATION, request: {plane: {fileId: 4}}, progress});
         appStore.handleProgressStream({eventType: CARTA.EventType.CATALOG_LIST_REQUEST, request: {}, progress});
 
         expect(frame.updateRequestingMomentsProgress.mock.calls).toEqual([[0.5]]);

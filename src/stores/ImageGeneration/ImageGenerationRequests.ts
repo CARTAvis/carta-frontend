@@ -1,9 +1,8 @@
 import {CARTA} from "carta-protobuf";
-import {comparer, reaction} from "mobx";
 
 import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceImagePlane, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
-import {BackendService} from "services";
 import {type FrameStore, type RegionStore} from "stores/Frame";
+import {regionShapeMessageOf, stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {transformPoint} from "utilities/wcs/wcs";
 
 /**
@@ -17,6 +16,49 @@ export type MomentSettings = Omit<WorkspaceMomentRequest, "type" | "sourceImageI
  * these settings.
  */
 export type PvSettings = Omit<WorkspacePvRequest, "type" | "sourceImageId" | "regionId">;
+
+/** What moment images to make, with the region by its ID in this session. */
+export interface MomentImageRequest {
+    fileId: number;
+    moments: CARTA.Moment[];
+    /** 0 or a negative ID stands for the whole image. */
+    regionId: number;
+    /** The first and the last channel. */
+    spectralRange: {min: number; max: number};
+    mask: CARTA.MomentMask;
+    /** The pixel values of the mask, in the unit of the image. */
+    pixelRange: {min: number; max: number};
+    keep: boolean;
+    /** In Hz. Left out if the image has none, such as a cube of velocities. */
+    restFreq?: number;
+}
+
+/** What PV image to make, with the line by its ID in this session. */
+export interface PvImageRequest {
+    fileId: number;
+    regionId: number;
+    width: number;
+    /** The first and the last channel, or null for all channels. */
+    spectralRange?: {min: number; max: number} | null;
+    reverse: boolean;
+    keep: boolean;
+}
+
+/** What to fit, with the region by its ID in this session. */
+export interface FittingImageRequest {
+    fileId: number;
+    /** 0 is the field of view in `fovInfo`, and -1 is the whole image. */
+    regionId: number;
+    /** The field of view, in the pixels of the image itself. */
+    fovInfo?: CARTA.RegionInfo.$Properties | null;
+    /** A value that the backend has to find is NaN. */
+    initialValues: CARTA.GaussianComponent.$Properties[];
+    fixedParams: boolean[];
+    offset: number;
+    solver: CARTA.FittingSolverType;
+    createModelImage: boolean;
+    createResidualImage: boolean;
+}
 
 /** How many pixels wide a PV cut is averaged over, when no width is given. */
 export const PV_DEFAULT_WIDTH = 3;
@@ -160,12 +202,12 @@ export function pvProblemOf(source: FrameStore, regionId: number, channelRange?:
 }
 
 /**
- * Returns the backend request that makes moment images of `source` over the region `regionId`.
+ * Returns the request that makes moment images of `source` over the region `regionId`.
  * Returns nothing when the settings are not valid, for example when they name an unknown moment.
  *
  * @param shouldKeep - whether the new images keep the moment images made before them.
  */
-export function momentMessageOf(settings: MomentSettings, source: FrameStore, regionId: number, shouldKeep: boolean): CARTA.MomentRequest.$Properties | undefined {
+export function momentMessageOf(settings: MomentSettings, source: FrameStore, regionId: number, shouldKeep: boolean): MomentImageRequest | undefined {
     const {moments, channelRange, mask, pixelRange} = settings;
     if (
         !Array.isArray(moments) ||
@@ -182,23 +224,22 @@ export function momentMessageOf(settings: MomentSettings, source: FrameStore, re
     return {
         fileId: source.frameInfo.fileId,
         moments,
-        axis: CARTA.MomentAxis.SPECTRAL,
         regionId,
         spectralRange: {min: channelRange.min, max: channelRange.max},
         mask,
-        pixelRange: new CARTA.FloatBounds({min: pixelRange.min, max: pixelRange.max}),
+        pixelRange: {min: pixelRange.min, max: pixelRange.max},
         keep: shouldKeep,
         restFreq: source.restFreqStore?.restFreqInHz
     };
 }
 
 /**
- * Returns the backend request that makes a PV image of `source` along the line or polyline region
+ * Returns the request that makes a PV image of `source` along the line or polyline region
  * `regionId`. Returns nothing when the settings are not valid.
  *
  * @param shouldKeep - whether the new image keeps the PV images made before it.
  */
-export function pvMessageOf(settings: PvSettings, source: FrameStore, regionId: number, shouldKeep: boolean): CARTA.PvRequest.$Properties | undefined {
+export function pvMessageOf(settings: PvSettings, source: FrameStore, regionId: number, shouldKeep: boolean): PvImageRequest | undefined {
     const {width, channelRange} = settings;
     if (!Number.isInteger(width) || width < 1 || (channelRange !== undefined && (!Number.isInteger(channelRange?.min) || !Number.isInteger(channelRange?.max)))) {
         return undefined;
@@ -213,79 +254,83 @@ export function pvMessageOf(settings: PvSettings, source: FrameStore, regionId: 
     };
 }
 
-/** A wait for the backend to keep the data of a region. */
-export interface RegionDataWait<T extends string> {
-    /**
-     * Resolves with "ready" when the backend keeps the data, with "closed" when the image is closed
-     * first, or with the outcome that `stop` was called with.
-     */
-    ready: Promise<"ready" | "closed" | T>;
-    /** Ends the wait with `outcome`. Does nothing when the wait has already ended. */
-    stop: (outcome: T) => void;
+/** The shape of a region, and the image whose pixels it is in. */
+export interface OwnedRegionShape {
+    shape: WorkspaceRegionShape;
+    owner: FrameStore;
 }
 
 /**
- * Makes the backend keep the data of a region of an image, and waits until it does.
+ * Returns the shape that a request of `frame` is made over: the given one, or that of the region `regionId` now.
+ * Returns nothing for an ID that is not a region of its own, such as the whole image.
  *
- * The backend makes moments over a region only when it already keeps the region data of the
- * image. The backend starts to keep this data when a widget first asks for statistics, a
- * histogram or a profile of the region. When no widget has asked yet, for example during a
- * workspace restore or in a script, the moment request fails. This function asks for one statistic
- * of the region, waits for the answer, and then cancels that request. Sending the request without
- * waiting is not enough. The backend handles requests out of order, so the moment request could
- * arrive first.
- *
- * The wait has no time limit. It ends when the backend answers, when the image is closed, or when
- * `stop` is called.
- *
- * When a statistics widget already asks for statistics of the region, the function sends the
- * request of the widget again, and waits for the answer. The backend answers the same request
- * again. A widget that has just asked may not have its answer yet, so the function does not skip
- * the wait. At the end of the wait, the function sends what the widgets ask for at that time, or
- * no statistics when no widget asks. It sends nothing when this is what it sent first.
- *
- * @param isOpen - returns whether the image is still open.
- * @param widgetStatsOf - returns the statistics that the widgets ask for of the region, as last sent
- *                        to the backend.
+ * @throws When the session has no such region.
  */
-export function waitForRegionData<T extends string>(frame: FrameStore, regionId: number, isOpen: () => boolean, widgetStatsOf: () => CARTA.SetStatsRequirements.$Properties | undefined): RegionDataWait<T> {
-    const backendService = BackendService.Instance;
-    const fileId = frame.frameInfo.fileId;
-    const widgetConfigs = widgetStatsOf()?.statsConfigs;
-    const sentConfigs = widgetConfigs?.length ? widgetConfigs : [{coordinate: "z", statsTypes: [CARTA.StatsType.NumPixels]}];
-    let finish: (outcome: "ready" | "closed" | T) => void = () => {};
-    const ready = new Promise<"ready" | "closed" | T>(resolve => {
-        let isSettled = false;
-        finish = outcome => {
-            if (isSettled) {
-                return;
-            }
-            isSettled = true;
-            subscription.unsubscribe();
-            disposeReaction();
-            const configs = widgetStatsOf()?.statsConfigs ?? [];
-            if (outcome !== "closed" && !comparer.structural(configs, sentConfigs)) {
-                backendService.setStatsRequirements({fileId, regionId, statsConfigs: configs});
-            }
-            resolve(outcome);
-        };
-        const subscription = backendService.statsStream.subscribe(stats => {
-            if (stats?.fileId === fileId && stats.regionId === regionId) {
-                finish("ready");
-            }
-        });
-        const disposeReaction = reaction(
-            () => isOpen(),
-            open => {
-                if (!open) {
-                    finish("closed");
-                }
-            },
-            {equals: comparer.structural}
-        );
-        backendService.setStatsRequirements({fileId, regionId, statsConfigs: sentConfigs});
-    });
-    return {ready, stop: outcome => finish(outcome)};
+export function requestShapeOf(frame: FrameStore, regionId: number, options: Pick<ImageRequestOptions, "regionShape" | "regionShapeOwner"> = {}): OwnedRegionShape | undefined {
+    const shape = options.regionShape ?? regionShapeOf(frame, regionId);
+    if (!shape) {
+        if (regionId > 0) {
+            throw new Error(`The image has no region ${regionId}`);
+        }
+        return undefined;
+    }
+    return {shape, owner: options.regionShapeOwner ?? frame.spatialReference ?? frame};
+}
+
+/** Returns the ranges of the mask of a moment request: one for all channels, or one for each channel. */
+function maskRangesOf({mask, pixelRange}: MomentImageRequest): CARTA.DoubleBounds.$Properties[] {
+    return mask === CARTA.MomentMask.None ? [] : [{min: pixelRange.min, max: pixelRange.max}];
+}
+
+function selectionOf(frame: FrameStore, channels: {min: number; max: number} | null | undefined, plane: WorkspaceImagePlane | undefined, region: OwnedRegionShape | undefined): CARTA.ImageSelection.$Properties {
+    return {
+        fileId: frame.frameInfo.fileId,
+        ...(channels ? {channels: {min: channels.min, max: channels.max}} : {}),
+        stokes: stokesSelectionOf(frame, plane?.stokes),
+        ...(region ? {region: regionShapeMessageOf(region.shape, region.owner)} : {})
+    };
+}
+
+/** Returns the message for a moment request. `newFileId` reserves the file ID of a new image. */
+export function momentCalculationOf(request: MomentImageRequest, frame: FrameStore, region: OwnedRegionShape | undefined, plane: WorkspaceImagePlane | undefined, newFileId: () => number): CARTA.MomentCalculation.$Properties {
+    return {
+        selection: selectionOf(frame, request.spectralRange, plane, region),
+        outputs: request.moments.map(moment => ({moment, fileId: newFileId()})),
+        axis: CARTA.MomentAxis.SPECTRAL,
+        mask: request.mask,
+        pixelRanges: maskRangesOf(request),
+        ...(request.restFreq !== undefined && isFinite(request.restFreq) ? {restFreq: request.restFreq} : {}),
+        keep: request.keep
+    };
+}
+
+/** Returns the message for a PV request. `newFileId` reserves the file ID of the new image. */
+export function pvCalculationOf(request: PvImageRequest, frame: FrameStore, region: OwnedRegionShape | undefined, plane: WorkspaceImagePlane | undefined, newFileId: () => number): CARTA.PvCalculation.$Properties {
+    return {
+        selection: selectionOf(frame, request.spectralRange, plane, region),
+        width: request.width,
+        reverse: request.reverse,
+        keep: request.keep,
+        outputFileId: newFileId()
+    };
+}
+
+/** Returns the message for an image fitting. `newFileId` reserves the file ID of a new image. */
+export function fittingCalculationOf(request: FittingImageRequest, frame: FrameStore, region: OwnedRegionShape | undefined, plane: WorkspaceImagePlane | undefined, newFileId: () => number): CARTA.FittingCalculation.$Properties {
+    const {fovInfo} = request;
+    // The field of view is in the pixels of the image itself, also when the image is matched to another one.
+    const fov = request.regionId === 0 && fovInfo ? regionShapeMessageOf({regionType: fovInfo.regionType!, controlPoints: fovInfo.controlPoints as Point2D[], rotation: fovInfo.rotation ?? 0}) : undefined;
+    const shape = fov ?? (region && regionShapeMessageOf(region.shape, region.owner));
+    return {
+        plane: {fileId: frame.frameInfo.fileId, channel: plane?.channel ?? frame.requiredChannel, stokes: stokesSelectionOf(frame, plane?.stokes)},
+        ...(shape ? {region: shape} : {}),
+        initialValues: request.initialValues,
+        fixedParams: request.fixedParams,
+        offset: request.offset,
+        solver: request.solver,
+        ...(request.createModelImage ? {modelFileId: newFileId()} : {}),
+        ...(request.createResidualImage ? {residualFileId: newFileId()} : {})
+    };
 }
 
 /** Options of a request that makes moment images or a PV image. */
@@ -303,9 +348,8 @@ export interface ImageRequestOptions {
      */
     shouldThrow?: boolean;
     /**
-     * The shape of the region of the request, when the session does not know the region. A workspace
-     * restore makes an image over the shape that its region had when the image was made, with a
-     * region that only the backend knows.
+     * The shape of the region of the request, in place of the shape that the region has now. A workspace
+     * restore makes an image over the shape that its region had when the image was made.
      */
     regionShape?: WorkspaceRegionShape;
     /** The image that the region of `regionShape` belongs to, in whose pixels the shape is. */
@@ -359,20 +403,5 @@ export function isRegionShape(value: unknown): value is WorkspaceRegionShape {
         shape.controlPoints.length > 0 &&
         shape.controlPoints.every(point => isFiniteNumber(point?.x) && isFiniteNumber(point?.y)) &&
         (shape.imageId === undefined || (Number.isInteger(shape.imageId) && shape.imageId >= 0))
-    );
-}
-
-/** The largest difference, in pixels or degrees, that still counts as the same region shape. */
-const SAME_SHAPE_TOLERANCE = 1e-6;
-
-/** Returns whether a region has this shape. */
-export function isSameRegionShape(region: Pick<RegionStore, "regionType" | "controlPoints" | "rotation"> | undefined, shape: WorkspaceRegionShape): boolean {
-    const isClose = (a: number, b: number) => Math.abs(a - b) <= SAME_SHAPE_TOLERANCE * Math.max(1, Math.abs(a), Math.abs(b));
-    return (
-        !!region &&
-        region.regionType === shape.regionType &&
-        isClose(region.rotation, shape.rotation) &&
-        region.controlPoints.length === shape.controlPoints.length &&
-        region.controlPoints.every((point, index) => isClose(point.x, shape.controlPoints[index].x) && isClose(point.y, shape.controlPoints[index].y))
     );
 }

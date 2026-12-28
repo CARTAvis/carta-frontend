@@ -179,6 +179,37 @@ describe("ImageFittingStore ellipse regions", () => {
     });
 });
 
+const REQUEST = {regionId: -1, fixedParams: Array(7).fill(false), initialValues: []};
+
+describe("ImageFittingStore results", () => {
+    const value = {center: {x: 10.123456789, y: 20}, amp: 1, fwhm: {x: 3, y: 2}, pa: 30};
+    const guess = {center: {x: NaN, y: NaN}, amp: NaN, fwhm: {x: NaN, y: NaN}, pa: NaN};
+    const makeFrame = () => {
+        const setFittingResult = rs.fn((_results: string) => {});
+        const frame = {filename: "image.fits", requiredUnit: "mJy/beam", setFittingResult, setFittingLog: rs.fn(), setFittingResultRegionParams: rs.fn()} as unknown as FrameStore;
+        return {frame, setFittingResult};
+    };
+
+    test("show the initial values that the backend found, with all their digits", () => {
+        const store = new ImageFittingStore();
+        store.setResultString(makeFrame().frame, {...REQUEST, initialValues: [guess]}, {initialValues: [value, value], resultValues: [value, value], resultErrors: [value, value]});
+        expect(store.components.map(({center, amplitude, fwhm, pa}) => ({center, amp: amplitude, fwhm, pa}))).toEqual([value, value]);
+    });
+
+    test("keep the initial values that the user gave", () => {
+        const store = new ImageFittingStore();
+        store.components[0].setAmplitude(5);
+        store.setResultString(makeFrame().frame, {...REQUEST, initialValues: [value]}, {initialValues: [value, value], resultValues: [value], resultErrors: [value]});
+        expect(store.components.map(({amplitude}) => amplitude)).toEqual([5]);
+    });
+
+    test("show the flux in the unit that the backend gives", () => {
+        const {frame, setFittingResult} = makeFrame();
+        new ImageFittingStore().setResultString(frame, REQUEST, {resultValues: [value], resultErrors: [value], integratedFluxValues: [2], integratedFluxErrors: [0.5], integratedFluxUnit: "mJy"});
+        expect(setFittingResult.mock.calls[0][0]).toContain("Integrated flux = 2.000000 \u00b1 0.500000 (mJy)");
+    });
+});
+
 describe("ImageFittingStore center errors", () => {
     const arcsec = Math.PI / (180 * 3600);
     const turn = 2 * Math.PI;
@@ -211,7 +242,7 @@ describe("ImageFittingStore center errors", () => {
         const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
         const value = {center: {x: 0, y: 0}, amp: 1, fwhm: {x: 2, y: 2}, pa: 0};
-        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, center: error}], 0, 0, [], [], "");
+        new ImageFittingStore().setResultString(frame, REQUEST, {resultValues: [value], resultErrors: [{...value, center: error}]});
         const lines = setFittingResult.mock.calls[0][0].split("\n");
         return ["Center X", "Center Y"].map(name => Number(lines.find(line => line.startsWith(name))?.match(/\u00b1 ([\d.]+)/)?.[1]));
     };
@@ -247,7 +278,7 @@ describe("ImageFittingStore center errors", () => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
         const value = {center: {x: 0, y: 0}, amp: 1, fwhm: {x: 2, y: 2}, pa: 0};
 
-        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, center: {x: 1, y: 0.5}}], 0, 0, [], [], "");
+        new ImageFittingStore().setResultString(frame, REQUEST, {resultValues: [value], resultErrors: [{...value, center: {x: 1, y: 0.5}}]});
 
         const lines = setFittingResult.mock.calls[0][0].split("\n");
         expect(lines.find(line => line.startsWith("Center X"))).toContain("± NaN");

@@ -1,13 +1,11 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
-import {Subject} from "rxjs";
 
 import {ConnectionStatus, RegionId, SpectralSystem, SpectralType, SpectralUnit} from "enums";
-import {BackendService} from "services";
 import {type AppStore} from "stores";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
-import {ImageRequestCancelledError, PV_DEFAULT_WIDTH} from "stores/ImageGeneration/ImageGenerationRequests";
+import {ImageRequestCancelledError, type MomentImageRequest, PV_DEFAULT_WIDTH, type PvImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {PreferenceStore} from "stores/PreferenceStore/PreferenceStore";
 
 /** A promise that the test settles by hand. */
@@ -115,28 +113,15 @@ function createSession() {
                 return state.connectionStatus;
             }
         },
-        requestMoment: rs.fn((_message: CARTA.MomentRequest.$Properties, _frame: unknown, _options: {isStillWanted?: () => boolean; shouldThrow?: boolean}) => moments.promise),
-        requestPV: rs.fn((_message: CARTA.PvRequest.$Properties, _frame: unknown, _shouldKeep: boolean, _options: {isStillWanted?: () => boolean; shouldThrow?: boolean}) => pv.promise),
+        requestMoment: rs.fn((_message: MomentImageRequest, _frame: unknown, _options: {isStillWanted?: () => boolean; shouldThrow?: boolean}) => moments.promise),
+        requestPV: rs.fn((_message: PvImageRequest, _frame: unknown, _shouldKeep: boolean, _options: {isStillWanted?: () => boolean; shouldThrow?: boolean}) => pv.promise),
         cancelRequestingMoment: rs.fn(),
         cancelRequestingPV: rs.fn(),
-        endFileLoading: rs.fn(),
-        statsRequirementsOf: rs.fn((_fileId: number, _regionId: number): {statsConfigs: unknown[]} | undefined => undefined)
+        endFileLoading: rs.fn()
     };
-    // The backend answers a statistics request for a region with the statistics of that region.
-    const statsStream = new Subject<{fileId: number; regionId: number}>();
-    const backend = {
-        statsStream,
-        setStatsRequirements: rs.fn((message: {fileId: number; regionId: number; statsConfigs: unknown[]}) => {
-            if (message.statsConfigs.length) {
-                setTimeout(() => statsStream.next({fileId: message.fileId, regionId: message.regionId}));
-            }
-            return true;
-        })
-    };
-    rs.spyOn(BackendService, "Instance", "get").mockReturnValue(backend as never);
     const store = new ImageGenerationJobStore(appStore as unknown as AppStore);
     const madeImage = (fileId: number, moment?: CARTA.Moment) => ({frameInfo: {fileId}, generation: {moment}});
-    return {store, appStore, state, frame, regions, moments, pv, backend, madeImage};
+    return {store, appStore, state, frame, regions, moments, pv, madeImage};
 }
 
 describe("ImageGenerationJobStore", () => {
@@ -212,18 +197,6 @@ describe("ImageGenerationJobStore", () => {
             expect(() => store.startPv(1, {regionId: LINE_REGION})).toThrow("Stop the animation first");
         });
 
-        test("wait for the backend to keep the region data before the moments are asked for", async () => {
-            const {store, appStore, backend} = createSession();
-            store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], regionId: CLOSED_REGION, keep: false});
-            expect(appStore.requestMoment).not.toHaveBeenCalled();
-            await settle();
-            await settle();
-
-            expect(appStore.requestMoment).toHaveBeenCalledWith(expect.objectContaining({regionId: CLOSED_REGION, keep: false}), expect.anything(), expect.anything());
-            expect(backend.setStatsRequirements.mock.calls.map(([message]) => message.statsConfigs.length)).toEqual([1, 0]);
-            expect(backend.setStatsRequirements.mock.invocationCallOrder[1]).toBeLessThan(appStore.requestMoment.mock.invocationCallOrder[0]);
-        });
-
         test("report the error of the backend", async () => {
             const {store, moments} = createSession();
             const jobId = store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]});
@@ -255,19 +228,12 @@ describe("ImageGenerationJobStore", () => {
             expect(store.getJob(jobId)).toEqual(expect.objectContaining({status: "cancelled", error: undefined}));
         });
 
-        test("fail when the image is closed, the region is deleted or a workspace loads", async () => {
+        test("fail when the image is closed or a workspace loads", async () => {
             const session = createSession();
             const closedJob = session.store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]});
             await settle();
             runInAction(() => session.state.frames.splice(0, 1));
             expect(session.store.getJob(closedJob)).toEqual(expect.objectContaining({status: "failed", error: "the image was closed"}));
-
-            const regionSession = createSession();
-            const regionJob = regionSession.store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], regionId: CLOSED_REGION});
-            runInAction(() => regionSession.regions.delete(CLOSED_REGION));
-            await settle();
-            expect(regionSession.store.getJob(regionJob)).toEqual(expect.objectContaining({status: "failed", error: "the region was deleted"}));
-            expect(regionSession.appStore.requestMoment).not.toHaveBeenCalled();
 
             const workspaceSession = createSession();
             const workspaceJob = workspaceSession.store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]});
@@ -276,22 +242,6 @@ describe("ImageGenerationJobStore", () => {
             expect(workspaceSession.store.getJob(workspaceJob)).toEqual(expect.objectContaining({status: "failed", error: "a workspace was loaded"}));
             expect(workspaceSession.appStore.cancelRequestingMoment).toHaveBeenCalledWith(1);
             expect(() => workspaceSession.store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]})).toThrow("A workspace is loading");
-        });
-
-        test("stop the wait for the region data when they are cancelled", async () => {
-            const {store, appStore, frame, backend} = createSession();
-            backend.setStatsRequirements.mockImplementation(() => true);
-            const jobId = store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], regionId: CLOSED_REGION});
-            expect(frame.setIsRequestingMoments).toHaveBeenCalledWith(true);
-
-            store.cancelJob(jobId);
-            await settle();
-            expect(store.getJob(jobId)).toEqual(expect.objectContaining({status: "cancelled", isImageBusy: false}));
-            expect(backend.setStatsRequirements.mock.calls.map(([message]) => message.statsConfigs.length)).toEqual([1, 0]);
-            expect(appStore.requestMoment).not.toHaveBeenCalled();
-            expect(appStore.cancelRequestingMoment).not.toHaveBeenCalled();
-            // The progress dialog of the GUI closes.
-            expect(frame.resetMomentRequestState).toHaveBeenCalledTimes(2);
         });
 
         test("fail at once when the connection to the backend is lost, although the backend never answers", async () => {
@@ -340,54 +290,8 @@ describe("ImageGenerationJobStore", () => {
             expect(appStore.endFileLoading).not.toHaveBeenCalled();
         });
 
-        test("are cancelled from the progress dialog of the GUI while they wait for the region data", async () => {
-            const {store, appStore, frame, backend} = createSession();
-            backend.setStatsRequirements.mockImplementation(() => true);
-            const jobId = store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], regionId: CLOSED_REGION});
-
-            store.cancelWaitingMomentJob(frame as never);
-            await settle();
-            expect(store.getJob(jobId).status).toBe("cancelled");
-            expect(appStore.requestMoment).not.toHaveBeenCalled();
-            expect(frame.resetMomentRequestState).toHaveBeenCalledTimes(2);
-        });
-
-        test("are left running by the progress dialog of the GUI once the request is sent", async () => {
-            const {store, frame} = createSession();
-            const jobId = store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]});
-            await settle();
-            store.cancelWaitingMomentJob(frame as never);
-            expect(store.getJob(jobId).status).toBe("running");
-        });
-
-        test("wait for the answer to the statistics that a widget asks for, and leave them as they are", async () => {
-            const {store, appStore, backend} = createSession();
-            const widgetConfigs = [{coordinate: "z", statsTypes: [CARTA.StatsType.Mean]}];
-            appStore.statsRequirementsOf.mockReturnValue({statsConfigs: widgetConfigs});
-            store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], regionId: CLOSED_REGION});
-            expect(appStore.statsRequirementsOf).toHaveBeenCalledWith(1, CLOSED_REGION);
-            expect(backend.setStatsRequirements.mock.calls.map(([message]) => message.statsConfigs)).toEqual([widgetConfigs]);
-            expect(appStore.requestMoment).not.toHaveBeenCalled();
-            await settle();
-            await settle();
-            expect(backend.setStatsRequirements).toHaveBeenCalledTimes(1);
-            expect(appStore.requestMoment).toHaveBeenCalled();
-        });
-
-        test("send again the statistics that a widget starts to ask for during the wait", async () => {
-            const {store, appStore, backend} = createSession();
-            const widgetConfigs = [{coordinate: "z", statsTypes: [CARTA.StatsType.Mean]}];
-            store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], regionId: CLOSED_REGION});
-            appStore.statsRequirementsOf.mockReturnValue({statsConfigs: widgetConfigs});
-            await settle();
-            await settle();
-            expect(backend.setStatsRequirements.mock.calls.map(([message]) => message.statsConfigs)).toEqual([[expect.anything()], widgetConfigs]);
-            expect(appStore.requestMoment).toHaveBeenCalled();
-        });
-
-        test("are reported as running until they end, also while they wait for the region data", async () => {
-            const {store, backend} = createSession();
-            backend.setStatsRequirements.mockImplementation(() => true);
+        test("are reported as running until they end", () => {
+            const {store} = createSession();
             expect(store.hasRunningJobs()).toBe(false);
             const jobId = store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], regionId: CLOSED_REGION});
             expect(store.hasRunningJobs()).toBe(true);
@@ -506,13 +410,16 @@ describe("ImageGenerationJobStore", () => {
             expect(store.getJob(jobId)).toEqual(expect.objectContaining({kind: "pv", status: "done", images: [{fileId: 21}], isImageBusy: false}));
         });
 
-        test("fail when the cut is deleted", async () => {
-            const {store, appStore, regions} = createSession();
+        test("go on when the cut is deleted, because the request has its shape", async () => {
+            const {store, appStore, regions, pv, madeImage} = createSession();
             const jobId = store.startPv(1, {regionId: LINE_REGION});
             await settle();
             runInAction(() => regions.delete(LINE_REGION));
-            expect(store.getJob(jobId)).toEqual(expect.objectContaining({status: "failed", error: "the region was deleted"}));
-            expect(appStore.cancelRequestingPV).toHaveBeenCalledWith(1);
+            expect(store.getJob(jobId).status).toBe("running");
+            expect(appStore.cancelRequestingPV).not.toHaveBeenCalled();
+            pv.resolve(madeImage(11));
+            await settle();
+            expect(store.getJob(jobId).status).toBe("done");
         });
 
         test("need a line or polyline region", () => {

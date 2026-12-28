@@ -8,7 +8,7 @@ import {type FrameStore} from "stores/Frame";
 // Load the stores in dependency order before importing one of them directly
 import "stores";
 
-import {isLineInOnePixel, isLineOnImage, isRegionShape, isSameRegionShape, momentProblemOf, pvProblemOf, regionShapeOf} from "./ImageGenerationRequests";
+import {fittingCalculationOf, isLineInOnePixel, isLineOnImage, isRegionShape, momentCalculationOf, momentProblemOf, pvCalculationOf, pvProblemOf, regionShapeOf, requestShapeOf} from "./ImageGenerationRequests";
 
 const NONLINEAR_SPECTRAL_AXIS_MESSAGE = "Not available for nonlinear spectral axes";
 
@@ -313,41 +313,6 @@ describe("the shape of the region of a generated image", () => {
     });
 
     test.each([
-        ["the same shape", line, true],
-        [
-            "the same shape within rounding",
-            {
-                ...line,
-                controlPoints: [
-                    {x: 10 + 1e-9, y: 10},
-                    {x: 90, y: 90}
-                ]
-            },
-            true
-        ],
-        ["a rotated line", {...line, rotation: 135}, false],
-        [
-            "a moved point",
-            {
-                ...line,
-                controlPoints: [
-                    {x: 10, y: 11},
-                    {x: 90, y: 90}
-                ]
-            },
-            false
-        ],
-        ["another kind of region", {...line, regionType: CARTA.RegionType.POLYLINE}, false],
-        ["more points", {...line, controlPoints: [...line.controlPoints, {x: 1, y: 1}]}, false]
-    ])("counts %s as %p", (_name, region, isSame) => {
-        expect(isSameRegionShape(region, line)).toBe(isSame);
-    });
-
-    test("is not the same as a region that is gone", () => {
-        expect(isSameRegionShape(undefined, line)).toBe(false);
-    });
-
-    test.each([
         ["a shape", line, true],
         ["no points", {...line, controlPoints: []}, false],
         ["a point that is not finite", {...line, controlPoints: [{x: NaN, y: 1}]}, false],
@@ -359,5 +324,94 @@ describe("the shape of the region of a generated image", () => {
         ["nothing", undefined, false]
     ])("is read from a workspace only when it is %s", (_name, value, isValid) => {
         expect(isRegionShape(value)).toBe(isValid);
+    });
+});
+
+describe("the messages that make images", () => {
+    const region = {
+        shape: {
+            regionType: CARTA.RegionType.LINE,
+            controlPoints: [
+                {x: 1, y: 2},
+                {x: 3, y: 4}
+            ],
+            rotation: 45
+        },
+        owner: {frameInfo: {fileId: 2}} as unknown as FrameStore
+    };
+    const sentRegion = {regionType: CARTA.RegionType.LINE, controlPoints: region.shape.controlPoints, rotationDegrees: 45, referenceFileId: 2};
+    const frame = {frameInfo: {fileId: 5, fileInfoExtended: {stokes: 3}}, requiredChannel: 7, requiredStokes: 2} as unknown as FrameStore;
+    const counter = (next: number) => () => next++;
+    const moment = {
+        fileId: 5,
+        moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM, CARTA.Moment.MEDIAN_COORDINATE],
+        regionId: 1,
+        spectralRange: {min: 2, max: 8},
+        mask: CARTA.MomentMask.Include,
+        pixelRange: {min: 0.1, max: 1},
+        keep: true,
+        restFreq: 1.4e9
+    };
+
+    test("for moments have the shape, the plane, one mask range and a file ID for each moment", () => {
+        expect(momentCalculationOf(moment, frame, region, {channel: 0, stokes: 1}, counter(20))).toEqual({
+            selection: {fileId: 5, channels: {min: 2, max: 8}, stokes: {index: 1}, region: sentRegion},
+            outputs: [
+                {moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, fileId: 20},
+                {moment: CARTA.Moment.MEDIAN_COORDINATE, fileId: 21}
+            ],
+            axis: CARTA.MomentAxis.SPECTRAL,
+            mask: CARTA.MomentMask.Include,
+            pixelRanges: [{min: 0.1, max: 1}],
+            restFreq: 1.4e9,
+            keep: true
+        });
+    });
+
+    test("for moments leave out what there is not: the region, the mask and the rest frequency", () => {
+        const message = momentCalculationOf({...moment, mask: CARTA.MomentMask.None, restFreq: undefined}, frame, undefined, undefined, counter(0));
+        expect(message.selection).toEqual({fileId: 5, channels: {min: 2, max: 8}, stokes: {index: 2}});
+        expect(message.pixelRanges).toEqual([]);
+        expect(message).not.toHaveProperty("restFreq");
+    });
+
+    test("for a PV image have the line, and no channels for the whole axis", () => {
+        const pv = {fileId: 5, regionId: 1, width: 3, spectralRange: null, reverse: true, keep: false};
+        expect(pvCalculationOf(pv, frame, region, undefined, counter(4))).toEqual({selection: {fileId: 5, stokes: {index: 2}, region: sentRegion}, width: 3, reverse: true, keep: false, outputFileId: 4});
+    });
+
+    test("for a fit have one channel, the field of view in the pixels of the image, and only the images that are asked for", () => {
+        const fit = {
+            fileId: 5,
+            regionId: 0,
+            fovInfo: {regionType: CARTA.RegionType.RECTANGLE, controlPoints: [{x: 1, y: 1}], rotation: 10},
+            initialValues: [],
+            fixedParams: [true],
+            offset: 0.5,
+            solver: CARTA.FittingSolverType.Qr,
+            createModelImage: false,
+            createResidualImage: true
+        };
+        expect(fittingCalculationOf(fit, frame, undefined, undefined, counter(0))).toEqual({
+            plane: {fileId: 5, channel: 7, stokes: {index: 2}},
+            region: {regionType: CARTA.RegionType.RECTANGLE, controlPoints: [{x: 1, y: 1}], rotationDegrees: 10},
+            initialValues: [],
+            fixedParams: [true],
+            offset: 0.5,
+            solver: CARTA.FittingSolverType.Qr,
+            residualFileId: 0
+        });
+        expect(fittingCalculationOf({...fit, regionId: 1, fovInfo: null}, frame, region, undefined, counter(0)).region).toEqual(sentRegion);
+        expect(fittingCalculationOf({...fit, regionId: -1, fovInfo: null}, frame, undefined, undefined, counter(0))).not.toHaveProperty("region");
+    });
+
+    test("keep the shape that the region has at the time of the request", () => {
+        const line = {...region.shape, controlPoints: region.shape.controlPoints.map(point => ({...point}))};
+        const source = {...frame, spatialReference: region.owner, getRegion: (regionId: number) => (regionId === 1 ? line : undefined)} as unknown as FrameStore;
+        const shape = requestShapeOf(source, 1);
+        line.controlPoints[0].x = 100;
+        expect(shape).toEqual(region);
+        expect(requestShapeOf(source, -1)).toBeUndefined();
+        expect(() => requestShapeOf(source, 3)).toThrow("The image has no region 3");
     });
 });

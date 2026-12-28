@@ -7,6 +7,7 @@ import {AngularSizeUnit, CoordinateMode, NumberFormatType} from "enums";
 import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, Transform2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, WCS_PRECISION} from "stores/Frame";
+import {type FittingImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {
     add2D,
@@ -381,8 +382,8 @@ export class ImageFittingStore {
             regionId = fovInfo ? FOV_REGION_ID : IMAGE_REGION_ID;
         }
 
-        const message: CARTA.FittingRequest.$Properties = {
-            fileId: this.effectiveFrame?.frameInfo.fileId,
+        const message: FittingImageRequest = {
+            fileId: this.effectiveFrame!.frameInfo.fileId,
             initialValues,
             fixedParams,
             regionId,
@@ -406,42 +407,29 @@ export class ImageFittingStore {
     /**
      * Processes the fitting results and stores the formatted result string and log messages.
      * @param frame - The image that was fitted. The results are stored on it.
-     * @param regionId - The region ID used for fitting.
-     * @param fovInfo - Field of view parameters when fitting was performed on the current FOV.
-     * @param fixedParams - Fixed flags for each fitting parameters.
-     * @param values - Values for each Gaussian component.
-     * @param errors - Fitting errors for each Gaussian component.
-     * @param offsetValue - The background offset.
-     * @param offsetError - Fitting error of the background offset.
-     * @param integratedFluxValues - Integrated flux values for each Gaussian component.
-     * @param integratedFluxErrors - Errors of the integrated flux values.
-     * @param fittingLog - The log message.
+     * @param request - What was fitted.
+     * @param answer - The answer of the backend, with the values and errors of each Gaussian component.
      */
-    setResultString = (
-        frame: FrameStore | undefined,
-        regionId: number,
-        fovInfo: CARTA.RegionInfo.$Properties,
-        fixedParams: boolean[],
-        values: CARTA.GaussianComponent.$Properties[],
-        errors: CARTA.GaussianComponent.$Properties[],
-        offsetValue: number,
-        offsetError: number,
-        integratedFluxValues: number[],
-        integratedFluxErrors: number[],
-        fittingLog: string
-    ) => {
-        if (!frame || !values || !errors) {
-            return;
-        }
+    setResultString = (frame: FrameStore, request: Pick<FittingImageRequest, "regionId" | "fovInfo" | "fixedParams" | "initialValues">, answer: CARTA.FittingCalculationAck.$Properties) => {
+        const {regionId, fovInfo, fixedParams} = request;
+        const values = answer.resultValues ?? [];
+        const errors = answer.resultErrors ?? [];
+        const integratedFluxValues = answer.integratedFluxValues ?? [];
+        const integratedFluxErrors = answer.integratedFluxErrors ?? [];
+        const {offsetValue, offsetError, integratedFluxUnit} = answer;
+        const fluxUnit = integratedFluxUnit ?? "";
 
-        this.setGeneratedInitVal(fittingLog);
+        // Show the initial values that the backend found.
+        if (request.initialValues.some(({amp}) => !isFinite(amp ?? NaN))) {
+            this.setGeneratedInitVal(answer.initialValues ?? []);
+        }
 
         let results = "";
         let log = "";
 
         log += `Image: ${frame.filename}\n`;
-        log += this.getRegionInfoLog(frame, regionId, fovInfo) + "\n";
-        log += fittingLog + "\n";
+        log += this.getRegionInfoLog(frame, regionId, fovInfo ?? {}) + "\n";
+        log += (answer.log ?? "") + "\n";
 
         const toFixFormat = (param: string, value: number | string | null | undefined, error: number | null | undefined, unit: string | undefined, isFixed: boolean): string => {
             const valueString = typeof value === "string" ? value : value?.toFixed(6);
@@ -455,7 +443,7 @@ export class ImageFittingStore {
         };
         const formatTypeX = AppStore.Instance.overlaySettings.numbers?.formatTypeX;
         const formatTypeY = AppStore.Instance.overlaySettings.numbers?.formatTypeY;
-        const shouldShowIntegratedFlux = integratedFluxValues.length === values.length && integratedFluxErrors.length === values.length && (frame.requiredUnit === "Jy/pixel" || frame.requiredUnit === "Jy/beam");
+        const shouldShowIntegratedFlux = values.length > 0 && integratedFluxValues.length === values.length && integratedFluxErrors.length === values.length;
 
         for (let i = 0; i < values.length; i++) {
             const value = values[i];
@@ -474,7 +462,7 @@ export class ImageFittingStore {
                 results += toFixFormat("FWHM Minor Axis", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
                 results += toFixFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
-                    results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], "Jy", isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
+                    results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
 
                 log += toExpFormat("Center X       ", value.center?.x, error.center?.x, "px", isCenterFixedX);
@@ -484,7 +472,7 @@ export class ImageFittingStore {
                 log += toExpFormat("FWHM Minor Axis", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
                 log += toExpFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
-                    log += toExpFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], "Jy", isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
+                    log += toExpFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
             } else {
                 const centerValueWCS = getFormattedWCSPoint(frame.wcsInfoForTransformation, value.center as Point2D);
@@ -528,7 +516,7 @@ export class ImageFittingStore {
                 results += toFixFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
                 results += toFixFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
-                    results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], "Jy", isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
+                    results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
 
                 log += toExpFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
@@ -542,7 +530,7 @@ export class ImageFittingStore {
                 log += toExpFormat("               ", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
                 log += toExpFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
-                    log += toExpFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], "Jy", isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
+                    log += toExpFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
             }
             results += "\n";
@@ -737,30 +725,20 @@ export class ImageFittingStore {
             .filter((params): params is {points: Point2D[]; rotation: number} => params !== null);
     };
 
-    private setGeneratedInitVal = (log: string) => {
-        const initValString = log.match(/Generated initial values([\s\S]*?)Gaussian fitting with/)?.[1];
-        if (!initValString) {
+    private setGeneratedInitVal = (initialValues: CARTA.GaussianComponent.$Properties[]) => {
+        if (!initialValues.length) {
             return;
         }
-
-        const initVal = Array.from(initValString.matchAll(/=\s*([-\d.]+)\s*\(/g), match => Number(match[1]));
-        if (initVal.length === 0 || initVal.length % 6 !== 0) {
-            console.warn("Invalid initial values format in fitting log.");
-            return;
-        }
-
-        const initVal2D = Array.from({length: Math.ceil(initVal.length / 6)}, (_, i) => initVal.slice(i * 6, i * 6 + 6));
-        this.setComponents(initVal2D.length);
-        for (let i = 0; i < initVal2D.length; i++) {
-            const [centerX, centerY, amplitude, fwhmX, fwhmY, pa] = initVal2D[i];
+        this.setComponents(initialValues.length);
+        initialValues.forEach(({center, amp, fwhm, pa}, i) => {
             const component = this.components[i];
-            component.setCenterX(centerX);
-            component.setCenterY(centerY);
-            component.setAmplitude(amplitude);
-            component.setFwhmX(fwhmX);
-            component.setFwhmY(fwhmY);
-            component.setPa(pa);
-        }
+            component.setCenterX(center?.x ?? NaN);
+            component.setCenterY(center?.y ?? NaN);
+            component.setAmplitude(amp ?? NaN);
+            component.setFwhmX(fwhm?.x ?? NaN);
+            component.setFwhmY(fwhm?.y ?? NaN);
+            component.setPa(pa ?? NaN);
+        });
         this.setSelectedComponentIndex(0);
     };
 }

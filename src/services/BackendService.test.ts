@@ -18,19 +18,21 @@ describe("BackendService guards for a nonlinear spectral axis", () => {
 
     test("rejects a moment request with a coordinate-dependent moment", async () => {
         mockFrame(true);
-        await expect(BackendService.Instance.requestMoment({fileId, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM, CARTA.Moment.MEDIAN_COORDINATE]})).rejects.toThrow("Not available for nonlinear spectral axes");
+        await expect(BackendService.Instance.requestMoment({selection: {fileId}, outputs: [{moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}, {moment: CARTA.Moment.MEDIAN_COORDINATE}]})).rejects.toThrow(
+            "Not available for nonlinear spectral axes"
+        );
     });
 
     test("lets a moment request with pixel-value moments through to the connection check", async () => {
         mockFrame(true);
-        await expect(BackendService.Instance.requestMoment({fileId, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM]})).rejects.toThrow("Not connected");
+        await expect(BackendService.Instance.requestMoment({selection: {fileId}, outputs: [{moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]})).rejects.toThrow("Not connected");
     });
 
     test("rejects PV requests and lets them through for a linear axis", async () => {
         mockFrame(true);
-        await expect(BackendService.Instance.requestPV({fileId, regionId: 1})).rejects.toThrow("Not available for nonlinear spectral axes");
+        await expect(BackendService.Instance.requestPV({selection: {fileId}})).rejects.toThrow("Not available for nonlinear spectral axes");
         mockFrame(false);
-        await expect(BackendService.Instance.requestPV({fileId, regionId: 1})).rejects.toThrow("Not connected");
+        await expect(BackendService.Instance.requestPV({selection: {fileId}})).rejects.toThrow("Not connected");
     });
 
     test("rejects saving the image and lets it through for a linear axis", async () => {
@@ -206,7 +208,12 @@ describe("BackendService connection", () => {
     ])("cancels %s of an image, and nothing of others", async (_name, previewId, cancelled) => {
         mockNoFrame();
         const socket = await connect();
-        const requests = Promise.allSettled([service.requestPV({fileId: 1}), service.requestPV({fileId: 1, previewSettings: {previewId: 0}}), service.requestPV({fileId: 1, previewSettings: {previewId: 1}}), service.requestPV({fileId: 2})]);
+        const requests = Promise.allSettled([
+            service.requestPV({selection: {fileId: 1}}),
+            service.requestPvPreview({fileId: 1, previewSettings: {previewId: 0}}),
+            service.requestPvPreview({fileId: 1, previewSettings: {previewId: 1}}),
+            service.requestPV({selection: {fileId: 2}})
+        ]);
 
         service.cancelRequestingPV(1, previewId);
         expect(cancelledRequests(socket)).toEqual(cancelled);
@@ -218,15 +225,15 @@ describe("BackendService connection", () => {
     test("tells which request the progress belongs to", async () => {
         const socket = await connect();
         const seen: unknown[] = [];
-        const subscription = service.progressStream.subscribe(({eventType, request, progress}) => seen.push([eventType, request.fileId, progress.progress]));
-        const fit = service.requestFitting({fileId: 6}).catch(() => {});
+        const subscription = service.progressStream.subscribe(({eventType, request, progress}) => seen.push([eventType, request.plane.fileId, progress.progress]));
+        const fit = service.requestFitting({plane: {fileId: 6}}).catch(() => {});
         const payload = CARTA.RequestProgress.encode({progress: 0.5}).finish();
         socket.receive(CARTA.EventType.REQUEST_PROGRESS, 2, payload);
         // No request has this ID.
         socket.receive(CARTA.EventType.REQUEST_PROGRESS, 9, payload);
         subscription.unsubscribe();
 
-        expect(seen).toEqual([[CARTA.EventType.FITTING_REQUEST, 6, 0.5]]);
+        expect(seen).toEqual([[CARTA.EventType.FITTING_CALCULATION, 6, 0.5]]);
         socket.onclose?.({});
         await fit;
     });

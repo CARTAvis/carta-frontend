@@ -43,6 +43,7 @@ import {
 } from "models";
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, ProfileFittingStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
+import {type MomentImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {RegionWidgetStore, type SpectralLine, SpectralProfileSelectionStore} from "stores/Widgets";
 import {applyLinePlotDataRange, type LinePlotDataRangeField} from "stores/Widgets/LinePlotDataRange";
 import {
@@ -455,20 +456,19 @@ export class SpectralProfileWidgetStore
             const channelIndex1 = frame.findChannelIndexByValue(this.channelValueRange[0]);
             const channelIndex2 = frame.findChannelIndexByValue(this.channelValueRange[1]);
             if (channelIndex1 !== undefined && channelIndex2 !== undefined && isFinite(channelIndex1) && isFinite(channelIndex2)) {
-                const channelIndexRange: CARTA.IntBounds.$Properties = {
+                const channelIndexRange = {
                     min: channelIndex1 <= channelIndex2 ? channelIndex1 : channelIndex2,
                     max: channelIndex1 <= channelIndex2 ? channelIndex2 : channelIndex1
                 };
                 const [maskMin, maskMax] = this.getImageMaskRange(channelIndexRange);
                 const regionId = this.momentRegionId === RegionId.ACTIVE ? (this.effectiveFrame?.regionSet?.focusedRegion?.regionId ?? RegionId.CURSOR) : this.momentRegionId;
-                const requestMessage: CARTA.MomentRequest.$Properties = {
+                const requestMessage: MomentImageRequest = {
                     fileId: frame.frameInfo.fileId,
                     moments,
-                    axis: CARTA.MomentAxis.SPECTRAL,
                     regionId: regionId,
                     spectralRange: channelIndexRange,
                     mask: this.momentMask,
-                    pixelRange: new CARTA.FloatBounds({min: maskMin, max: maskMax}),
+                    pixelRange: {min: maskMin, max: maskMax},
                     keep: this.shouldKeep,
                     restFreq: frame.restFreqStore?.restFreqInHz
                 };

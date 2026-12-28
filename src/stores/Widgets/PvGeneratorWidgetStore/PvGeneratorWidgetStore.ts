@@ -285,29 +285,26 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      */
     @action private sendRequest(frame: FrameStore, settings: PvRequestSettings, isPreview: boolean, pvGeneratorId: string | undefined, depth: number): Promise<void> | undefined {
         {
-            const requestMessage: CARTA.PvRequest.$Properties = {
-                fileId: settings.fileId,
-                regionId: settings.regionId,
-                width: settings.width,
-                spectralRange: settings.spectralRange,
-                reverse: settings.reverse,
-                keep: this.shouldKeep,
-                previewSettings:
-                    isPreview && pvGeneratorId
-                        ? {
-                              previewId: parseInt(pvGeneratorId.split("-")[2]),
-                              regionId: settings.previewRegionId,
-                              rebinXy: settings.xyRebin,
-                              rebinZ: settings.zRebin,
-                              imageCompressionQuality: PreferenceStore.Instance.imageCompressionQuality ?? 11,
-                              animationCompressionQuality: PreferenceStore.Instance.animationCompressionQuality ?? 9,
-                              compressionType: CARTA.CompressionType.ZFP
-                          }
-                        : undefined
-            };
             let previewRequest: Promise<void> | undefined;
             if (isPreview && pvGeneratorId) {
                 this.previewRequest = settings;
+                const requestMessage: CARTA.PvRequest.$Properties = {
+                    fileId: settings.fileId,
+                    regionId: settings.regionId,
+                    width: settings.width,
+                    spectralRange: settings.spectralRange,
+                    reverse: settings.reverse,
+                    keep: this.shouldKeep,
+                    previewSettings: {
+                        previewId: parseInt(pvGeneratorId.split("-")[2]),
+                        regionId: settings.previewRegionId,
+                        rebinXy: settings.xyRebin,
+                        rebinZ: settings.zRebin,
+                        imageCompressionQuality: PreferenceStore.Instance.imageCompressionQuality ?? 11,
+                        animationCompressionQuality: PreferenceStore.Instance.animationCompressionQuality ?? 9,
+                        compressionType: CARTA.CompressionType.ZFP
+                    }
+                };
                 // A flow is typed as the generator that it was written as, but it returns a promise.
                 previewRequest = AppStore.Instance.requestPreviewPV(requestMessage, frame, pvGeneratorId) as unknown as Promise<void>;
             } else {
@@ -317,7 +314,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                     AppToaster.show(ErrorToast(`Cannot make the PV image: ${problem}.`));
                     return undefined;
                 }
-                AppStore.Instance.requestPV(requestMessage, frame, this.shouldKeep);
+                AppStore.Instance.requestPV({fileId: settings.fileId, regionId: settings.regionId, width: settings.width, spectralRange: settings.spectralRange, reverse: settings.reverse, keep: this.shouldKeep}, frame, this.shouldKeep);
                 const region = frame.getRegion(settings.regionId);
                 if (region) {
                     TelemetryService.Instance.addTelemetryEntry(TelemetryAction.PvGeneration, {regionId: region.regionId, regionType: region.regionType, length: length2D(region.size), depth});

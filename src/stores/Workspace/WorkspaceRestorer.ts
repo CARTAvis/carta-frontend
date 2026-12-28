@@ -58,7 +58,6 @@ import {
     type WorkspaceIssue,
     type WorkspacePlotWidgetConfig,
     type WorkspacePvGeneratorWidgetConfig,
-    type WorkspaceRegionShape,
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
 import {CatalogApiService, MirrorTimeoutError} from "services";
@@ -76,7 +75,7 @@ import {
     type WorkspaceLoadingStep
 } from "stores";
 import {type FrameStore, getWorkspaceAnnotationStyles, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN, RegionStore} from "stores/Frame";
-import {isRegionShape, isSameRegionShape, momentMessageOf, momentProblemOf, pvMessageOf, pvProblemOf, waitForRegionData} from "stores/ImageGeneration/ImageGenerationRequests";
+import {type FittingImageRequest, type ImageRequestOptions, isRegionShape, momentMessageOf, momentProblemOf, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitForStableSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -1834,75 +1833,23 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (validShape && !shapeOwner && this.awaitedImageIds.has(shapeOwnerImageId)) {
             return "deferred";
         }
-        // When the region was changed or deleted after the images were made, or it belongs to another
-        // image now, make them over the shape that the region had then. A region that only the
-        // backend knows has this shape.
-        const savedShape = shapeOwner ? validShape : undefined;
-        const isSameRegion = shapeOwnerImageId === ownerImageId && restoredRegionId !== undefined && !!savedShape && isSameRegionShape(shapeOwner?.getRegion(restoredRegionId), savedShape);
-        const isShapeChanged = !!savedShape && !isSameRegion;
-        if (restoredRegionId === undefined && !isShapeChanged) {
+        // Make the images over the shape that the region had when they were made. A request of an earlier
+        // version has no shape. Then use the region as the workspace saved it.
+        const region = validShape && shapeOwner ? {shape: validShape, owner: shapeOwner} : undefined;
+        if (restoredRegionId === undefined && !region) {
             const reason = "the region it is made over was not restored";
             this.report(WorkspaceItemKind.GeneratedImage, subject, `Could not make ${subject}: ${reason}`, WorkspaceIssueOutcome.Failed, {label: details.label, reason, imageIds: details.imageIds});
             return [];
         }
-        let shapeRegionId: number | undefined;
-        if (isShapeChanged && savedShape && shapeOwner) {
-            try {
-                const ack = yield* awaited(this.appStore.backendService.setRegion(shapeOwner.frameInfo.fileId, -1, savedShape as unknown as RegionStore));
-                if (!ack.success || typeof ack.regionId !== "number") {
-                    throw new Error(ack.message || "the backend did not add the region");
-                }
-                shapeRegionId = ack.regionId;
-            } catch (err) {
-                // The user can retry it in Recovery, as other errors of the backend.
-                return {reason: `the shape of the region it was made over could not be set up (${reasonOf(err) ?? "unknown error"})`};
-            }
-            if (!this.isCurrent) {
-                this.appStore.backendService.removeRegion(shapeRegionId);
-                return [];
-            }
-        }
-        try {
-            const made = yield* this.makeImagesOver(generated, source, shapeRegionId ?? (restoredRegionId as number), isShapeChanged && shapeOwner ? {shape: savedShape, owner: shapeOwner} : undefined);
-            if (shapeRegionId !== undefined && Array.isArray(made)) {
-                // The images were made over a region that is removed below. They name the region of
-                // the workspace, and keep the shape, so that a later save makes them the same way.
-                made.forEach(frame => {
-                    const madeRequest = frame.generation?.request;
-                    if (madeRequest && madeRequest.type !== "hips") {
-                        madeRequest.regionId = restoredRegionId ?? savedRegionId ?? madeRequest.regionId;
-                        madeRequest.regionShape = savedShape;
-                        madeRequest.regionShapeOwner = shapeOwner;
-                    }
-                });
-            }
-            return made;
-        } finally {
-            if (shapeRegionId !== undefined) {
-                this.appStore.backendService.removeRegion(shapeRegionId);
-            }
-        }
-    }
-
-    /**
-     * Makes the images of a saved moment, PV or image fitting request over the region `regionId` of
-     * the image `source`.
-     *
-     * @param regionShape - the shape of the region and the image that it belongs to, when the session
-     *                      does not know the region.
-     */
-    private *makeImagesOver(
-        generated: WorkspaceGeneratedImages,
-        source: FrameStore,
-        regionId: number,
-        regionShape: {shape: WorkspaceRegionShape | undefined; owner: FrameStore} | undefined
-    ): Generator<Promise<unknown>, FrameStore[] | {reason: string | undefined}, any> {
-        const {request, images} = generated;
-        if (request.type !== "moment" && request.type !== "pv" && request.type !== "fitting") {
-            return [];
-        }
-        const subject = this.subjectOf(request);
-        const details = {label: capitalized(subject), imageIds: generated.images.map(image => image.id), causeImageId: request.sourceImageId};
+        // The images name the region of the workspace, also when it was not restored.
+        const regionId = restoredRegionId ?? savedRegionId ?? RegionId.NONE;
+        const optionsOf = (waiting: {isSkipped: boolean}): ImageRequestOptions => ({
+            isStillWanted: () => !waiting.isSkipped && this.isCurrent,
+            regionShape: region?.shape,
+            regionShapeOwner: region?.owner,
+            plane: WorkspaceRestorer.savedPlaneOf(request)
+        });
+        const {images} = generated;
 
         let outcome: FrameStore[] | "skipped" | undefined;
         let reason: string | undefined;
@@ -1917,28 +1864,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 this.reportProblem(subject, problem, details);
                 return [];
             }
-            if (message && regionId > RegionId.CURSOR) {
-                const handshake = yield* awaited(this.introduceRegionToBackend(source, regionId, `Preparing ${subject}`));
-                if (!this.isCurrent) {
-                    return [];
-                }
-                if (handshake === "skipped") {
-                    outcome = "skipped";
-                } else if (handshake === "closed") {
-                    outcome = [];
-                }
-            }
-            if (message && outcome === undefined) {
+            if (message) {
                 source.resetMomentRequestState();
                 const waiting = {isSkipped: false};
-                const made = (
-                    this.appStore.requestMoment(message, source, {
-                        isStillWanted: () => !waiting.isSkipped && this.isCurrent,
-                        regionShape: regionShape?.shape,
-                        regionShapeOwner: regionShape?.owner,
-                        plane: WorkspaceRestorer.savedPlaneOf(request)
-                    }) as unknown as Promise<FrameStore[] | undefined>
-                ).then(frames => frames ?? []);
+                const made = (this.appStore.requestMoment(message, source, optionsOf(waiting)) as unknown as Promise<FrameStore[] | undefined>).then(frames => frames ?? []);
                 try {
                     outcome = yield* awaited(
                         this.waitForRequest(
@@ -1962,7 +1891,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 fittingStore.setIsFitting(true);
                 fittingStore.setIsCancelling(false);
                 const waiting = {isSkipped: false};
-                const made = (this.appStore.requestFitting(message, () => !waiting.isSkipped && this.isCurrent, WorkspaceRestorer.savedPlaneOf(request)) as unknown as Promise<FrameStore[] | undefined>).then(frames => frames ?? []);
+                const made = (this.appStore.requestFitting(message, optionsOf(waiting)) as unknown as Promise<FrameStore[] | undefined>).then(frames => frames ?? []);
                 try {
                     outcome = yield* awaited(
                         this.waitForRequest(
@@ -1980,8 +1909,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             }
         } else {
             const message = pvMessageOf(request, source, regionId, true);
-            const spectralRange = message?.spectralRange;
-            const problem = message && pvProblemOf(source, regionId, spectralRange ? {min: spectralRange.min ?? 0, max: spectralRange.max ?? 0} : undefined, regionShape?.shape, regionShape?.owner);
+            const problem = message && pvProblemOf(source, regionId, message.spectralRange ?? undefined, region?.shape, region?.owner);
             if (problem) {
                 this.reportProblem(subject, problem, details);
                 return [];
@@ -1989,14 +1917,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             if (message) {
                 source.resetPvRequestState();
                 const waiting = {isSkipped: false};
-                const made = (
-                    this.appStore.requestPV(message, source, true, {
-                        isStillWanted: () => !waiting.isSkipped && this.isCurrent,
-                        regionShape: regionShape?.shape,
-                        regionShapeOwner: regionShape?.owner,
-                        plane: WorkspaceRestorer.savedPlaneOf(request)
-                    }) as unknown as Promise<FrameStore | undefined>
-                ).then(frame => (frame ? [frame] : []));
+                const made = (this.appStore.requestPV(message, source, true, optionsOf(waiting)) as unknown as Promise<FrameStore | undefined>).then(frame => (frame ? [frame] : []));
                 try {
                     outcome = yield* awaited(
                         this.waitForRequest(
@@ -2043,37 +1964,6 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     }
 
     /**
-     * Gets the backend ready to make moments over a region of an image, and shows the wait as a
-     * step of the restore. See `waitForRegionData` for why the wait is needed.
-     *
-     * The wait has no time limit. It ends when the backend answers, when the image is closed or a
-     * later workspace load starts, or when the user skips it. Skipping it also skips the moment
-     * request.
-     */
-    private introduceRegionToBackend(frame: FrameStore, regionId: number, description: string): Promise<"ready" | "closed" | "superseded" | "skipped"> {
-        const step = this.startStep();
-        const wait = waitForRegionData<"superseded" | "skipped">(
-            frame,
-            regionId,
-            () => this.appStore.frames.includes(frame),
-            () => this.appStore.statsRequirementsOf(frame.frameInfo.fileId, regionId)
-        );
-        const disposeReaction = reaction(
-            () => this.isCurrent,
-            isCurrent => {
-                if (!isCurrent) {
-                    wait.stop("superseded");
-                }
-            }
-        );
-        step.show({description, progress: 0, onSkip: () => wait.stop("skipped")});
-        return wait.ready.finally(() => {
-            disposeReaction();
-            step.end();
-        });
-    }
-
-    /**
      * Returns the request that a saved image fitting makes, or nothing when this version cannot make
      * it. The request makes only the model and residual images that the workspace saves.
      */
@@ -2091,7 +1981,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         return null;
     }
 
-    private static fittingMessageOf(request: WorkspaceFittingRequest, source: FrameStore, regionId: number, images: WorkspaceGeneratedFile[]): CARTA.FittingRequest.$Properties | undefined {
+    private static fittingMessageOf(request: WorkspaceFittingRequest, source: FrameStore, regionId: number, images: WorkspaceGeneratedFile[]): FittingImageRequest | undefined {
         const {components, fixedParams, fov} = request;
         const isNumber = (value: unknown): value is number => typeof value === "number" && isFinite(value);
         const guess = (value: unknown): number => (isNumber(value) ? value : NaN);

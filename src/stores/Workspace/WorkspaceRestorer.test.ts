@@ -5,7 +5,6 @@ rs.unmock("axios");
 import {AxiosError} from "axios";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
-import {Subject} from "rxjs";
 
 import {AppToaster} from "components/Shared";
 import {
@@ -32,7 +31,7 @@ import {
 } from "enums";
 import {SOME_IMAGES_NOT_RESTORED, type Workspace, type WorkspaceCatalogQuerySource, type WorkspaceImageSource, type WorkspaceIssue} from "models";
 import {FloatingObjzIndexManager} from "models/zindex/zindex";
-import {BackendService, CatalogApiService} from "services";
+import {CatalogApiService} from "services";
 import {
     AppStore,
     CatalogOnlineQueryConfigStore,
@@ -46,6 +45,7 @@ import {
     type WorkspaceRestoreProgress,
     WorkspaceRestorer
 } from "stores";
+import {type FittingImageRequest, type ImageRequestOptions, type MomentImageRequest, type PvImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {hashCatalogRows} from "utilities";
 
@@ -2684,7 +2684,7 @@ describe("WorkspaceRestorer", () => {
         };
 
         /** A session that makes generated images as the backend does: moment images come back in the order of the request. */
-        function createGeneratingSession(momentsMade?: Promise<unknown>, shouldAnswerStats = true) {
+        function createGeneratingSession(momentsMade?: Promise<unknown>) {
             frameOverrides = {resetMomentRequestState: rs.fn(), resetPvRequestState: rs.fn(), requestingMomentsProgress: 0.5, requestingPVProgress: 0};
             const session = createSession();
             const {appStore} = session;
@@ -2696,36 +2696,23 @@ describe("WorkspaceRestorer", () => {
                 return frame;
             };
             const generating = {
-                requestMoment: rs.fn((message: CARTA.MomentRequest.$Properties, _frame?: unknown, _options?: {isStillWanted?: () => boolean}) => momentsMade ?? Promise.resolve((message.moments ?? []).map(moment => addFrame({moment})))),
+                requestMoment: rs.fn((message: MomentImageRequest, _frame?: unknown, _options?: {isStillWanted?: () => boolean}) => momentsMade ?? Promise.resolve((message.moments ?? []).map(moment => addFrame({moment})))),
                 cancelRequestingMoment: rs.fn(),
-                statsRequirementsOf: rs.fn((_fileId: number, _regionId: number) => undefined),
-                requestPV: rs.fn((_message: CARTA.PvRequest.$Properties, _frame: unknown, _shouldKeep: boolean) => Promise.resolve(addFrame({}))),
+                requestPV: rs.fn((_message: PvImageRequest, _frame: unknown, _shouldKeep: boolean, _options?: ImageRequestOptions) => Promise.resolve(addFrame({}))),
                 cancelRequestingPV: rs.fn(),
                 loadRemoteFile: rs.fn((_query: CARTA.RemoteFileRequest.$Properties) => Promise.resolve(addFrame({}))),
-                requestFitting: rs.fn((message: CARTA.FittingRequest.$Properties, _isStillWanted?: () => boolean) =>
+                requestFitting: rs.fn((message: FittingImageRequest, _options?: ImageRequestOptions) =>
                     Promise.resolve([...(message.createModelImage ? [addFrame({fittingImage: "model"})] : []), ...(message.createResidualImage ? [addFrame({fittingImage: "residual"})] : [])])
                 ),
                 imageFittingStore: {setIsFitting: rs.fn(), setIsCancelling: rs.fn(), progress: 0.3, applyWorkspaceConfig: rs.fn(), resetSettings: rs.fn()},
                 backendService: {cancelRequestingFitting: rs.fn()}
             };
             Object.assign(appStore, generating);
-            // The backend answers a statistics request for a region with that region's statistics.
-            const statsStream = new Subject<{fileId: number; regionId: number}>();
-            const backend = {
-                statsStream,
-                setStatsRequirements: rs.fn((message: {fileId: number; regionId: number; statsConfigs: unknown[]}) => {
-                    if (message.statsConfigs.length && shouldAnswerStats) {
-                        setTimeout(() => statsStream.next({fileId: message.fileId, regionId: message.regionId}));
-                    }
-                    return true;
-                })
-            };
-            rs.spyOn(BackendService, "Instance", "get").mockReturnValue(backend as never);
-            return {...session, ...generating, backend};
+            return {...session, ...generating};
         }
 
         test("makes moment images again once the regions are back, over the ID the backend gave the region", async () => {
-            const {appStore, requestMoment, backend} = createGeneratingSession();
+            const {appStore, requestMoment} = createGeneratingSession();
             const workspace = createWorkspace({
                 files: [{...IMAGE, regionsSet: {regions: [savedRegion]}}],
                 generatedImages: [
@@ -2746,13 +2733,6 @@ describe("WorkspaceRestorer", () => {
                 // The saved request has no plane, so the images record none.
                 plane: null
             });
-            // The backend is asked for a statistic of the region, and answers it, before the
-            // moments are asked for.
-            expect(backend.setStatsRequirements.mock.calls.map(([message]) => message)).toEqual([
-                {fileId: 1, regionId: 105, statsConfigs: [{coordinate: "z", statsTypes: [CARTA.StatsType.NumPixels]}]},
-                {fileId: 1, regionId: 105, statsConfigs: []}
-            ]);
-            expect(backend.setStatsRequirements.mock.invocationCallOrder[1]).toBeLessThan(requestMoment.mock.invocationCallOrder[0]);
             // Each image gets the moment that it was saved with, whatever order the backend sent
             // the images in.
             const maximum = appStore.frames.find(frame => frame.frameInfo.fileId === restorer.fileIdOf(2)) as any;
@@ -2813,8 +2793,7 @@ describe("WorkspaceRestorer", () => {
                         offset: 0.1,
                         solver: CARTA.FittingSolverType.Qr
                     },
-                    expect.any(Function),
-                    null
+                    expect.objectContaining({plane: null})
                 );
                 const residual = appStore.frames.find(frame => frame.frameInfo.fileId === restorer.fileIdOf(2)) as any;
                 expect(residual.generation.fittingImage).toBe("residual");
@@ -2846,19 +2825,6 @@ describe("WorkspaceRestorer", () => {
                     rotation: 0
                 };
                 frameOverrides = {...frameOverrides, getRegion: (regionId: number) => (regionId === 105 ? {...fittedOver, rotation: 30} : undefined)};
-                const backendService = {
-                    ...(appStore as unknown as {backendService: object}).backendService,
-                    setRegion: rs.fn((_fileId: number, _regionId: number, _region: unknown) => Promise.resolve({success: true, regionId: 500})),
-                    removeRegion: rs.fn((_regionId: number) => true)
-                };
-                Object.assign(appStore, {backendService});
-                requestFitting.mockImplementation(() => {
-                    const frame = {...createFrame(300), generation: {request: {type: "fitting", regionId: 500}, fittingImage: "residual"}};
-                    (appStore.frameMap as Map<number, unknown>).set(300, frame);
-                    appStore.frames.push(frame as never);
-                    return Promise.resolve([frame] as never);
-                });
-
                 await restored(
                     createWorkspace({
                         files: [{...IMAGE, regionsSet: {regions: [savedRegion]}}],
@@ -2866,10 +2832,7 @@ describe("WorkspaceRestorer", () => {
                     })
                 );
 
-                expect(backendService.setRegion).toHaveBeenCalledWith(1, -1, fittedOver);
-                expect(requestFitting).toHaveBeenCalledWith(expect.objectContaining({regionId: 500}), expect.any(Function), null);
-                expect(backendService.removeRegion).toHaveBeenCalledWith(500);
-                expect((appStore.frames.find(frame => frame.frameInfo.fileId === 300) as any).generation.request).toEqual(expect.objectContaining({regionId: 105, regionShape: fittedOver}));
+                expect(requestFitting).toHaveBeenCalledWith(expect.objectContaining({regionId: 105}), expect.objectContaining({regionShape: fittedOver, regionShapeOwner: appStore.frames[0]}));
             });
 
             test("says why the fit failed", async () => {
@@ -2892,7 +2855,7 @@ describe("WorkspaceRestorer", () => {
         });
 
         test("makes moment images over the shape that their region had when they were made, when the region was changed after", async () => {
-            const {requestMoment, backend} = createGeneratingSession();
+            const {requestMoment} = createGeneratingSession();
             const madeOver = {
                 regionType: CARTA.RegionType.RECTANGLE,
                 controlPoints: [
@@ -2902,21 +2865,9 @@ describe("WorkspaceRestorer", () => {
                 rotation: 0
             };
             frameOverrides = {...frameOverrides, getRegion: (regionId: number) => (regionId === 105 ? {...madeOver, rotation: 30} : undefined)};
-            const appStore = AppStore.Instance as unknown as {backendService: object};
-            const backendService = {
-                ...appStore.backendService,
-                setRegion: rs.fn((_fileId: number, _regionId: number, _region: unknown) => Promise.resolve({success: true, regionId: 500})),
-                removeRegion: rs.fn((_regionId: number) => true)
-            };
-            Object.assign(appStore, {backendService});
-
             await restored(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [savedRegion]}}], generatedImages: [{request: {...momentRequest, regionShape: madeOver}, images: [{id: 2, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]}]}));
 
-            expect(backendService.setRegion).toHaveBeenCalledWith(1, -1, madeOver);
-            // The backend keeps the data of the region before the moments are asked for over it.
-            expect(backend.setStatsRequirements.mock.calls[0][0]).toEqual(expect.objectContaining({fileId: 1, regionId: 500}));
-            expect(requestMoment).toHaveBeenCalledWith(expect.objectContaining({regionId: 500}), expect.anything(), expect.anything());
-            expect(backendService.removeRegion).toHaveBeenCalledWith(500);
+            expect(requestMoment).toHaveBeenCalledWith(expect.objectContaining({regionId: 105}), expect.anything(), expect.objectContaining({regionShape: madeOver}));
         });
 
         describe("the plane that a request recorded", () => {
@@ -2945,7 +2896,7 @@ describe("WorkspaceRestorer", () => {
 
                 expect(problems).toEqual([]);
                 expect(requestMoment.mock.calls[0][2]).toEqual(expect.objectContaining({plane}));
-                expect(requestFitting.mock.calls[0][2]).toEqual({channel: 3, stokes: 2});
+                expect(requestFitting.mock.calls[0][1]).toEqual(expect.objectContaining({plane: {channel: 3, stokes: 2}}));
             });
 
             test.each([
@@ -3010,63 +2961,28 @@ describe("WorkspaceRestorer", () => {
                 };
 
                 /** Restores a PV image made along `madeAlong`, when the session has the line `sessionLine` as region 106. */
-                async function restorePvMadeAlong(sessionLine: typeof madeAlong | undefined, setRegionAcks: unknown[] = [{success: true, regionId: 500}], onRecovery?: (recovery: WorkspaceRecoveryStore) => void) {
+                async function restorePvMadeAlong(sessionLine: typeof madeAlong | undefined) {
                     const session = createGeneratingSession();
-                    const backendService = {
-                        ...(session.appStore as unknown as {backendService: object}).backendService,
-                        setRegion: rs.fn((_fileId: number, _regionId: number, _region: unknown) => Promise.resolve(setRegionAcks.length > 1 ? setRegionAcks.shift() : setRegionAcks[0])),
-                        removeRegion: rs.fn((_regionId: number) => true)
-                    };
-                    Object.assign(session.appStore, {backendService, ...(onRecovery ? {onRecovery} : {})});
-                    const made: {generation?: {request: {type: string; regionId: number; regionShape?: unknown}}}[] = [];
-                    session.requestPV.mockImplementation((message: CARTA.PvRequest.$Properties) => {
-                        const frame = {...createFrame(200), generation: {request: {type: "pv", regionId: message.regionId ?? NaN}}};
-                        made.push(frame);
-                        (session.appStore.frameMap as Map<number, unknown>).set(200, frame);
-                        session.appStore.frames.push(frame as never);
-                        return Promise.resolve(frame as never);
-                    });
                     frameOverrides = {...frameOverrides, numChannels: 10, getRegion: (regionId: number) => (regionId === 106 ? sessionLine : undefined)};
                     const files = sessionLine ? [{...IMAGE, regionsSet: {regions: [savedLine]}}] : [IMAGE];
                     const issues = await restoreIssues(createWorkspace({files, generatedImages: [{request: {...pvRequest, regionShape: madeAlong}, images: [{id: 2, name: "image_pv.fits"}]}]}));
-                    return {...session, backendService, made, issues};
+                    return {...session, issues};
                 }
 
-                test("is made along the line it was made along when the line has not changed", async () => {
-                    const {requestPV, backendService, issues} = await restorePvMadeAlong(madeAlong);
+                // The image names the line of the workspace, also when the workspace has no such line any more.
+                test.each([
+                    ["has not changed", madeAlong, 106],
+                    ["was moved", movedLine, 106],
+                    ["was deleted", undefined, 6]
+                ])("is made along the line it was made along when the line %s", async (_name, sessionLine, regionId) => {
+                    const {appStore, requestPV, issues} = await restorePvMadeAlong(sessionLine);
 
                     expect(issues).toEqual([]);
-                    expect(backendService.setRegion).not.toHaveBeenCalled();
-                    expect(requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({regionId: 106}));
-                });
-
-                test("is made along the line it was made along, over a region that only the backend knows and that is removed after", async () => {
-                    const {requestPV, backendService, made, issues} = await restorePvMadeAlong(movedLine);
-
-                    expect(issues).toEqual([]);
-                    expect(backendService.setRegion).toHaveBeenCalledWith(1, -1, madeAlong);
-                    expect(requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({regionId: 500}));
-                    expect(backendService.removeRegion).toHaveBeenCalledWith(500);
-                    // A later save names the line of the workspace, and keeps the line it was made along.
-                    expect(made[0].generation?.request).toEqual(expect.objectContaining({regionId: 106, regionShape: madeAlong}));
-                });
-
-                test("is made along the line it was made along when the line was deleted", async () => {
-                    const {requestPV, backendService, issues} = await restorePvMadeAlong(undefined);
-
-                    expect(issues).toEqual([]);
-                    expect(requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({regionId: 500}));
-                    expect(backendService.removeRegion).toHaveBeenCalledWith(500);
+                    expect(requestPV).toHaveBeenCalledWith(expect.objectContaining({regionId}), appStore.frames[0], true, expect.objectContaining({regionShape: madeAlong, regionShapeOwner: appStore.frames[0]}));
                 });
 
                 test("is made along a line of the image that its image is matched to, when the shape does not name the image it is in", async () => {
                     const session = createGeneratingSession();
-                    const backendService = {
-                        ...(session.appStore as unknown as {backendService: object}).backendService,
-                        setRegion: rs.fn((_fileId: number, _regionId: number, _region: unknown) => Promise.resolve({success: true, regionId: 500})),
-                        removeRegion: rs.fn((_regionId: number) => true)
-                    };
-                    Object.assign(session.appStore, {backendService});
                     frameOverrides = {...frameOverrides, numChannels: 10, getRegion: (regionId: number) => (regionId === 106 ? movedLine : undefined)};
                     const matched = {id: 3, source: {type: "file" as const, filename: "matched.fits"}, references: {spatial: 1}};
 
@@ -3078,10 +2994,10 @@ describe("WorkspaceRestorer", () => {
                     );
 
                     expect(issues).toEqual([]);
-                    // The line belongs to image 1, so the backend gets it on image 1, and the PV image is made of image 3.
+                    // The line is in the pixels of image 1, and the PV image is made of image 3.
                     const [imageOne, imageThree] = session.appStore.frames;
-                    expect(backendService.setRegion).toHaveBeenCalledWith(imageOne.frameInfo.fileId, -1, madeAlong);
-                    expect(session.requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({fileId: imageThree.frameInfo.fileId, regionId: 500}));
+                    expect(session.requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({fileId: imageThree.frameInfo.fileId}));
+                    expect(session.requestPV.mock.calls[0][3]).toEqual(expect.objectContaining({regionShape: madeAlong, regionShapeOwner: imageOne}));
                     expect(imageThree.frameInfo.fileId).not.toBe(imageOne.frameInfo.fileId);
                 });
 
@@ -3090,12 +3006,6 @@ describe("WorkspaceRestorer", () => {
                     ["made while its image was matched, and saved after the matching ended", {}, 1]
                 ])("is made along the line it was made along, on the image the line belonged to then, when it was %s", async (_name, matching, shapeImageId) => {
                     const session = createGeneratingSession();
-                    const backendService = {
-                        ...(session.appStore as unknown as {backendService: object}).backendService,
-                        setRegion: rs.fn((_fileId: number, _regionId: number, _region: unknown) => Promise.resolve({success: true, regionId: 500})),
-                        removeRegion: rs.fn((_regionId: number) => true)
-                    };
-                    Object.assign(session.appStore, {backendService});
                     // The line of the workspace has the same shape. It belongs to another image, so it is another line.
                     frameOverrides = {...frameOverrides, numChannels: 10, getRegion: (regionId: number) => (regionId === 106 ? madeAlong : undefined)};
                     const source = {id: 3, source: {type: "file" as const, filename: "source.fits"}, regionsSet: {regions: [savedLine]}, ...matching};
@@ -3109,31 +3019,8 @@ describe("WorkspaceRestorer", () => {
 
                     expect(issues).toEqual([]);
                     const [imageOne, imageThree] = session.appStore.frames;
-                    expect(backendService.setRegion).toHaveBeenCalledWith((shapeImageId === 1 ? imageOne : imageThree).frameInfo.fileId, -1, {...madeAlong, imageId: shapeImageId});
-                    expect(session.requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({fileId: imageThree.frameInfo.fileId, regionId: 500}));
-                });
-
-                test("is offered again in Recovery when the backend does not add the line it was made along, and is made when the user retries", async () => {
-                    const items: unknown[] = [];
-                    const onRecovery = (recovery: WorkspaceRecoveryStore) => {
-                        items.push(...recovery.items);
-                        recovery.setChoice(0, {action: WorkspaceRecoveryAction.Retry});
-                        recovery.continue();
-                    };
-                    const {requestPV, backendService, issues} = await restorePvMadeAlong(
-                        movedLine,
-                        [
-                            {success: false, message: "no region"},
-                            {success: true, regionId: 500}
-                        ],
-                        onRecovery
-                    );
-
-                    expect(items).toEqual([expect.objectContaining({message: "Could not make the PV image of image.fits: the shape of the region it was made over could not be set up (no region)", canRetry: true})]);
-                    expect(issues).toEqual([]);
-                    expect(backendService.setRegion).toHaveBeenCalledTimes(2);
-                    expect(requestPV).toHaveBeenCalledTimes(1);
-                    expect(backendService.removeRegion).toHaveBeenCalledTimes(1);
+                    expect(session.requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({fileId: imageThree.frameInfo.fileId}));
+                    expect(session.requestPV.mock.calls[0][3]).toEqual(expect.objectContaining({regionShape: {...madeAlong, imageId: shapeImageId}, regionShapeOwner: shapeImageId === 1 ? imageOne : imageThree}));
                 });
             });
 
@@ -3334,37 +3221,6 @@ describe("WorkspaceRestorer", () => {
                 {label: "The PV image of image.fits.moment.maximum", reason: "the image it is made from was skipped", imageIds: [3], causeImageId: 2}
             ]);
             expect(appStore.setWorkspaceLoadingStep).toHaveBeenCalledWith(expect.objectContaining({description: "Making the moment images of image.fits", progress: 0.5}));
-        });
-
-        test("waits for the backend to take on the region with no time limit, until the user skips it", async () => {
-            rs.useFakeTimers();
-            const {appStore, requestMoment, backend} = createGeneratingSession(undefined, false);
-            let skipPreparing: (() => void) | undefined;
-            appStore.setWorkspaceLoadingStep.mockImplementation((step: any) => {
-                if (step?.description.startsWith("Preparing")) {
-                    skipPreparing = step.onSkip;
-                }
-            });
-            const workspace = createWorkspace({
-                files: [{...IMAGE, regionsSet: {regions: [savedRegion]}}],
-                generatedImages: [{request: momentRequest, images: [{id: 2, name: "image.fits.moment.maximum", moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]}]
-            });
-
-            const restoring = restore(workspace);
-            // Much longer than any fixed limit: the restore still waits for the backend.
-            await rs.advanceTimersByTimeAsync(10 * 60 * 1000);
-            expect(skipPreparing).toBeDefined();
-            expect(requestMoment).not.toHaveBeenCalled();
-
-            skipPreparing?.();
-            await rs.advanceTimersByTimeAsync(0);
-            const problems = await restoring;
-            rs.useRealTimers();
-
-            expect(requestMoment).not.toHaveBeenCalled();
-            expect(backend.setStatsRequirements.mock.calls.map(([message]) => message.statsConfigs.length)).toEqual([1, 0]);
-            expect(problems).toEqual(["Skipped making the moment images of image.fits"]);
-            expect(appStore.setWorkspaceLoadingStep).toHaveBeenCalledWith(expect.objectContaining({description: "Preparing the moment images of image.fits", progress: 0}));
         });
 
         test("reports a request whose region did not come back, without making it", async () => {

@@ -201,11 +201,12 @@ export class BackendService {
             [CARTA.EventType.CATALOG_FILTER_RESPONSE, {messageClass: CARTA.CatalogFilterResponse, handler: this.onStreamedCatalogData}],
             [CARTA.EventType.RASTER_TILE_SYNC, {messageClass: CARTA.RasterTileSync, handler: this.onStreamedRasterSync}],
             [CARTA.EventType.REQUEST_PROGRESS, {messageClass: CARTA.RequestProgress, handler: this.onRequestProgress}],
-            [CARTA.EventType.MOMENT_RESPONSE, {messageClass: CARTA.MomentResponse, handler: this.onDeferredResponse}],
+            [CARTA.EventType.MOMENT_CALCULATION_ACK, {messageClass: CARTA.MomentCalculationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.SCRIPTING_REQUEST, {messageClass: CARTA.ScriptingRequest, handler: this.onScriptingRequest}],
             [CARTA.EventType.CONCAT_STOKES_FILES_ACK, {messageClass: CARTA.ConcatStokesFilesAck, handler: this.onDeferredResponse}],
+            [CARTA.EventType.PV_CALCULATION_ACK, {messageClass: CARTA.PvCalculationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.PV_RESPONSE, {messageClass: CARTA.PvResponse, handler: this.onDeferredResponse}],
-            [CARTA.EventType.FITTING_RESPONSE, {messageClass: CARTA.FittingResponse, handler: this.onDeferredResponse}],
+            [CARTA.EventType.FITTING_CALCULATION_ACK, {messageClass: CARTA.FittingCalculationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.VECTOR_OVERLAY_TILE_DATA, {messageClass: CARTA.VectorOverlayTileData, handler: this.onStreamedVectorOverlayData}],
             [CARTA.EventType.PV_PREVIEW_DATA, {messageClass: CARTA.PvPreviewData, handler: this.onStreamedPvPreviewData}],
             [CARTA.EventType.REMOTE_FILE_RESPONSE, {messageClass: CARTA.RemoteFileResponse, handler: this.onDeferredResponse}]
@@ -633,15 +634,15 @@ export class BackendService {
         document.cookie = `CARTA-Authorization=${token}; path=/`;
     };
 
-    async requestMoment(message: CARTA.MomentRequest.$Properties): Promise<CARTA.MomentResponse.$Properties> {
-        if (AppStore.Instance.getFrame(message.fileId ?? NaN)?.isSpectralAxisNonlinear && message.moments?.some(momentType => NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS.includes(momentType))) {
+    async requestMoment(message: CARTA.MomentCalculation.$Properties): Promise<CARTA.MomentCalculationAck.$Properties> {
+        if (AppStore.Instance.getFrame(message.selection?.fileId ?? NaN)?.isSpectralAxisNonlinear && message.outputs?.some(({moment}) => NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS.includes(moment!))) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        return this.request<CARTA.MomentResponse.$Properties>(CARTA.EventType.MOMENT_REQUEST, CARTA.MomentRequest, message);
+        return this.request<CARTA.MomentCalculationAck.$Properties>(CARTA.EventType.MOMENT_CALCULATION, CARTA.MomentCalculation, message);
     }
 
     cancelRequestingMoment(fileId: number) {
-        this.cancelRequests(CARTA.EventType.MOMENT_REQUEST, (message: CARTA.MomentRequest) => message.fileId === fileId);
+        this.cancelRequests(CARTA.EventType.MOMENT_CALCULATION, ({selection}: CARTA.MomentCalculation.$Properties) => selection?.fileId === fileId);
     }
 
     /** Cancels the lists of images and regions, or those of catalogs. */
@@ -654,7 +655,14 @@ export class BackendService {
         }
     }
 
-    async requestPV(message: CARTA.PvRequest.$Properties): Promise<CARTA.PvResponse.$Properties> {
+    async requestPV(message: CARTA.PvCalculation.$Properties): Promise<CARTA.PvCalculationAck.$Properties> {
+        if (AppStore.Instance.getFrame(message.selection?.fileId ?? NaN)?.isSpectralAxisNonlinear) {
+            throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
+        }
+        return this.request<CARTA.PvCalculationAck.$Properties>(CARTA.EventType.PV_CALCULATION, CARTA.PvCalculation, message);
+    }
+
+    async requestPvPreview(message: CARTA.PvRequest.$Properties): Promise<CARTA.PvResponse.$Properties> {
         if (AppStore.Instance.getFrame(message.fileId ?? NaN)?.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
@@ -667,7 +675,10 @@ export class BackendService {
 
     /** Cancels the PV image of an image. With `previewId`, also the request for that preview. */
     cancelRequestingPV(fileId: number, previewId?: number) {
-        this.cancelRequests(CARTA.EventType.PV_REQUEST, ({fileId: requestedId, previewSettings}: CARTA.PvRequest) => requestedId === fileId && (!previewSettings || previewSettings.previewId === previewId));
+        this.cancelRequests(CARTA.EventType.PV_CALCULATION, ({selection}: CARTA.PvCalculation.$Properties) => selection?.fileId === fileId);
+        if (previewId !== undefined) {
+            this.cancelRequests(CARTA.EventType.PV_REQUEST, ({previewSettings}: CARTA.PvRequest.$Properties) => previewSettings?.previewId === previewId);
+        }
     }
 
     closePvPreview(previewId: number) {
@@ -683,12 +694,12 @@ export class BackendService {
         }
     }
 
-    async requestFitting(message: CARTA.FittingRequest.$Properties): Promise<CARTA.FittingResponse.$Properties> {
-        return this.request<CARTA.FittingResponse.$Properties>(CARTA.EventType.FITTING_REQUEST, CARTA.FittingRequest, message);
+    async requestFitting(message: CARTA.FittingCalculation.$Properties): Promise<CARTA.FittingCalculationAck.$Properties> {
+        return this.request<CARTA.FittingCalculationAck.$Properties>(CARTA.EventType.FITTING_CALCULATION, CARTA.FittingCalculation, message);
     }
 
     cancelRequestingFitting(fileId: number) {
-        this.cancelRequests(CARTA.EventType.FITTING_REQUEST, (message: CARTA.FittingRequest) => message.fileId === fileId);
+        this.cancelRequests(CARTA.EventType.FITTING_CALCULATION, ({plane}: CARTA.FittingCalculation.$Properties) => plane?.fileId === fileId);
     }
 
     @action("send scripting response")
