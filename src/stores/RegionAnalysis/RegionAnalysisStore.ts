@@ -287,12 +287,14 @@ export class RegionAnalysisStore {
         const stokes = numberOfStokes(message.plane?.stokes);
         const channel = message.plane?.channel ?? 0;
         const result = resultOf(message);
+        const resultKey = this.resultKeyOf(wish, stokes, channel);
         if (result && isComplete) {
-            this.cache.set(this.resultKeyOf(wish, stokes, channel), result, wish.shape.images);
+            this.cache.set(resultKey, result, wish.shape.images);
         }
         if (this.isShowable(requestId, request, stokes, channel)) {
             live.shownRequestId = requestId;
-            live.shownKey = undefined;
+            // The next refresh finds a complete result in the cache, and does not need to show it again.
+            live.shownKey = result && isComplete ? shownKeyOf(resultKey, live.wish) : undefined;
             this.forgetOlder(live, requestId);
             if (result) {
                 this.show(wish, result, stokes, channel);
@@ -432,7 +434,7 @@ export class RegionAnalysisStore {
         const requestKey = this.requestKeyOf(wish, isDraft);
         const known = this.findResult(wish);
         if (known) {
-            const shownKey = `${known.key}|${typesKeyOf(wish)}`;
+            const shownKey = shownKeyOf(known.key, wish);
             if (live.shownKey !== shownKey) {
                 this.show(wish, known.result, wish.stokes, wish.frame.requiredChannel);
                 live.shownKey = shownKey;
@@ -850,6 +852,11 @@ function isAngle(frame: FrameStore, stokes: number): boolean {
 /** The order of the statistics does not matter. */
 function typesKeyOf({statsTypes}: Pick<AnalysisWish, "statsTypes">): string {
     return [...(statsTypes ?? [])].sort((a, b) => a - b).join();
+}
+
+/** What is shown of a result. The widgets can ask for other statistics of the same spectrum. */
+function shownKeyOf(resultKey: string, wish: AnalysisWish): string {
+    return `${resultKey}|${typesKeyOf(wish)}`;
 }
 
 function profilesKeyOf(profiles: SpatialConfig[] | undefined): string {

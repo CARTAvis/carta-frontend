@@ -234,6 +234,25 @@ describe("RegionAnalysisStore", () => {
         });
     });
 
+    test("a result is shown once, and again after another channel", () => {
+        profiles = want(RegionId.CURSOR, {coordinate: "x", axis: "x", isFollowingStokes: true, mip: 1});
+        store.refresh();
+        answer(1, {point: {x: 1, y: 2, value: 4}});
+        store.refresh();
+        expect(frame.setCursorValue).toHaveBeenCalledTimes(1);
+
+        frame.requiredChannel = 1;
+        answer(1, {point: {x: 1, y: 2, value: 6}}, 1);
+        store.refresh();
+        frame.requiredChannel = 0;
+        store.refresh();
+        expect(frame.setCursorValue.mock.calls.map(([, channel, value]) => [channel, value])).toEqual([
+            [0, 4],
+            [1, 6],
+            [0, 4]
+        ]);
+    });
+
     describe("while the user drags a region", () => {
         beforeEach(() => {
             rs.useFakeTimers({toFake: ["performance"]});
