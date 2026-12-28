@@ -2833,7 +2833,8 @@ export class AppStore {
     };
 
     handleFileProgressStream = (fileProgress: CARTA.ListProgress) => {
-        if (!fileProgress) {
+        // progress can still arrive after the list was cancelled
+        if (!fileProgress || !this.fileBrowserStore.isLoadingList) {
             return;
         }
         this.fileBrowserStore.updateLoadingState(fileProgress.percentage, fileProgress.checkedCount, fileProgress.totalCount);

@@ -1311,3 +1311,13 @@ describe("AppStore.startingWorkspace", () => {
         expect(AppStore.startingWorkspace()).toEqual({name: "view", isKey: false, checkWindowSize: false});
     });
 });
+
+test("ignores progress of a file list that arrives after it was cancelled", () => {
+    const appStore = AppStore.Instance;
+    appStore.fileBrowserStore.resetLoadingStates();
+
+    appStore.handleFileProgressStream(CARTA.ListProgress.create({percentage: 0.5, checkedCount: 1, totalCount: 2}));
+
+    // regions are hidden while this is true, and only the next list would reset it
+    expect(appStore.fileBrowserStore.isLoadingDialogOpen).toBe(false);
+});
