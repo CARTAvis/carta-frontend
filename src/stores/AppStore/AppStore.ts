@@ -56,7 +56,7 @@ import {
     type WorkspaceIssue,
     WorkspaceWriteError
 } from "models";
-import {ApiService, BackendService, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
+import {ApiService, BackendService, type ProgressOfRequest, ScriptingService, type StreamedMessage, TelemetryService, TileService, type TileStreamDetails} from "services";
 import {
     AlertStore,
     AnimatorStore,
@@ -1022,18 +1022,14 @@ export class AppStore {
             remoteRequest.fileId = this.fileCounter;
             this.fileCounter++;
             const ack: CARTA.RemoteFileResponse.$Properties = yield this.backendService.requestRemoteFile(remoteRequest);
-            if (!ack.success || !ack.openFileAck) {
-                // A workspace restore reports the failed query with the reason, in its report.
-                if (isRestoring) {
-                    throw new Error(ack.message || "the query returned no image");
-                }
-                AppToaster.show({icon: "warning-sign", message: `HiPS data query failed: ${ack.message}`, intent: "danger", timeout: 3000});
+            if (!ack.openFileAck) {
+                throw new Error("the query returned no image");
             }
-            if (ack.openFileAck && !this.addFrame(ack.openFileAck, "", false, "", true, true, false)) {
+            if (!this.addFrame(ack.openFileAck, "", false, "", true, true, false)) {
                 AppToaster.show({icon: "warning-sign", message: "HiPS data query failed: Load file failed.", intent: "danger", timeout: 3000});
             }
             // The file ID 0 is a valid ID: it is the first image of the session.
-            const fileId = ack.openFileAck?.fileId;
+            const fileId = ack.openFileAck.fileId;
             const hipsImage = fileId !== undefined && fileId !== null ? this.getFrame(fileId) : undefined;
             if (hipsImage) {
                 const query = {...remoteRequest};
@@ -1483,8 +1479,8 @@ export class AppStore {
         try {
             const fileId: number | undefined = yield this.catalogStore.open(frame, async catalogFileId => {
                 const ack = await this.backendService.loadCatalogFile(directory, file, catalogFileId, previewDataSize);
-                if (!ack.success || !ack.dataSize) {
-                    throw new Error(ack.message || "No catalog file loaded");
+                if (!ack.dataSize) {
+                    throw new Error("No catalog file loaded");
                 }
                 const catalogInfo: CatalogInfo = {fileId: catalogFileId, directory, fileInfo: ack.fileInfo ?? {}, dataSize: ack.dataSize};
                 return new CatalogProfileStore(catalogInfo, (ack.headers ?? []) as CARTA.CatalogHeader[], ProtobufProcessing.processCatalogData(ack.previewData ?? {}), CatalogType.FILE);
@@ -1585,7 +1581,7 @@ export class AppStore {
 
         try {
             const ack = yield this.backendService.importRegion(directory, file, type, frame.frameInfo.fileId);
-            if (frame && ack.success && ack.regions) {
+            if (ack.regions) {
                 this.fileBrowserStore.setHasReceivedImportRegionAck(true);
                 const regions = Object.entries(ack.regions) as [string, CARTA.RegionInfo.$Properties][];
                 const regionStyleMap = new Map<string, CARTA.RegionStyle.$Properties>(Object.entries(ack.regionStyles));
@@ -1603,7 +1599,7 @@ export class AppStore {
             console.error(err);
             this.fileBrowserStore.setImportingRegions(false);
             this.fileBrowserStore.resetLoadingStates();
-            AppToaster.show(ErrorToast(err));
+            AppToaster.show(ErrorToast(`${err}`));
         }
     }
 
@@ -1949,7 +1945,7 @@ export class AppStore {
             if (shouldThrow) {
                 throw err;
             }
-            AppToaster.show(ErrorToast(err));
+            AppToaster.show(ErrorToast(`${err}`));
         }
         return pvImage;
     }
@@ -1980,7 +1976,7 @@ export class AppStore {
                         WidgetsStore.Instance.openPvPreviewViewer(id, pvGeneratorWidgetStore);
                     }
                 }
-            } else {
+            } else if (!ack.cancel) {
                 AppToaster.show({icon: "warning-sign", message: "Load preview failed.", intent: "danger", timeout: 3000});
             }
             frame.resetPvRequestState();
@@ -1991,17 +1987,14 @@ export class AppStore {
             frame.resetPvRequestState();
             frame.setIsRequestPVCancelling(false);
             this.endFileLoading();
-            AppToaster.show(ErrorToast(err));
+            AppToaster.show(ErrorToast(`${err}`));
         }
     }
 
     @action cancelRequestingPV = (fileId: number = -1, previewId?: number) => {
         const frame = this.getFrame(fileId);
         if (frame && frame.requestingPVProgress < 1.0) {
-            this.backendService.cancelRequestingPV(fileId);
-            if (previewId && this.backendService.stopPvPreview(previewId)) {
-                frame.resetPvRequestState();
-            }
+            this.backendService.cancelRequestingPV(fileId, previewId);
         }
     };
 
@@ -2617,12 +2610,10 @@ export class AppStore {
         this.backendService.catalogStream.subscribe(this.handleCatalogFilterStream);
         this.backendService.errorStream.subscribe(this.handleErrorStream);
         this.backendService.statsStream.subscribe(this.handleRegionStatsStream);
-        this.backendService.momentProgressStream.subscribe(this.handleMomentProgressStream);
         this.backendService.scriptingStream.subscribe(this.handleScriptingRequest);
         this.tileService.tileStream.subscribe(this.handleTileStream);
-        this.backendService.listProgressStream.subscribe(this.handleFileProgressStream);
-        this.backendService.pvProgressStream.subscribe(this.handlePvProgressStream);
-        this.backendService.fittingProgressStream.subscribe(this.handleFittingProgressStream);
+        this.backendService.progressStream.subscribe(this.handleProgressStream);
+        this.backendService.noteStream.subscribe(this.handleNoteStream);
         this.backendService.vectorTileStream.subscribe(this.handleVectorTileStream);
         this.backendService.pvPreviewStream.subscribe(this.handlePvPreviewStream);
 
@@ -2872,26 +2863,6 @@ export class AppStore {
         this.catalogStore.handleFilterStream(stream);
     };
 
-    handleMomentProgressStream = (momentProgress: CARTA.MomentProgress) => {
-        if (!momentProgress) {
-            return;
-        }
-        const frame = this.getFrame(momentProgress.fileId);
-        if (frame) {
-            frame.updateRequestingMomentsProgress(momentProgress.progress);
-            this.updateTaskProgress(momentProgress.progress);
-        }
-    };
-
-    handleFileProgressStream = (fileProgress: CARTA.ListProgress) => {
-        if (!fileProgress) {
-            return;
-        }
-        this.fileBrowserStore.updateLoadingState(fileProgress.percentage, fileProgress.checkedCount, fileProgress.totalCount);
-        this.fileBrowserStore.showLoadingDialog();
-        this.updateTaskProgress(fileProgress.percentage);
-    };
-
     handlePvPreviewStream = (pvPreviewData: CARTA.PvPreviewData) => {
         if (!pvPreviewData.width && !pvPreviewData.height && !pvPreviewData.imageData) {
             return;
@@ -2905,23 +2876,28 @@ export class AppStore {
         }
     };
 
-    handlePvProgressStream = (pvProgress: CARTA.PvProgress) => {
-        if (!pvProgress) {
-            return;
+    handleProgressStream = ({eventType, request, progress: {progress, checkedCount, totalCount}}: ProgressOfRequest) => {
+        switch (eventType) {
+            case CARTA.EventType.MOMENT_REQUEST:
+                this.getFrame(request.fileId)?.updateRequestingMomentsProgress(progress);
+                break;
+            case CARTA.EventType.PV_REQUEST:
+                this.getFrame(request.fileId)?.updateRequestingPvProgress(progress);
+                break;
+            case CARTA.EventType.FITTING_REQUEST:
+                this.imageFittingStore.setProgress(progress);
+                break;
+            default:
+                this.fileBrowserStore.updateLoadingState(progress, checkedCount, totalCount);
+                this.fileBrowserStore.showLoadingDialog();
         }
-        const frame = this.getFrame(pvProgress.fileId);
-        if (frame) {
-            frame.updateRequestingPvProgress(pvProgress.progress);
-            this.updateTaskProgress(pvProgress.progress);
-        }
+        this.updateTaskProgress(progress);
     };
 
-    handleFittingProgressStream = (fittingProgress: CARTA.FittingProgress) => {
-        if (!fittingProgress) {
-            return;
-        }
-        this.imageFittingStore.setProgress(fittingProgress.progress);
-        this.updateTaskProgress(fittingProgress.progress);
+    /** Shows what the user should know about a request that worked, such as the parts of a file that were left out. */
+    handleNoteStream = (notes: string[]) => {
+        notes.forEach(note => this.logStore.addWarning(note, ["server-sent"]));
+        AppToaster.show(WarningToast(notes.join(" ")));
     };
 
     handleVectorTileStream = (vectorTileData: CARTA.VectorOverlayTileData) => {
@@ -2933,19 +2909,6 @@ export class AppStore {
 
     handleErrorStream = (errorData: CARTA.ErrorData) => {
         if (errorData) {
-            const errorMessage = errorData.message || "The server reported an error while restoring catalog data";
-            const isFatal = errorData.severity >= CARTA.ErrorSeverity.ERROR;
-            const isCatalogError = errorData.tags?.some(tag => tag.toLowerCase().includes("catalog"));
-            if (isFatal && isCatalogError) {
-                // By convention with the backend, an error tagged as a catalog's carries that
-                // catalog's file ID in its data field. This is how the catalog whose request failed is
-                // found, whether or not a restore waits for it.
-                const errorDataId = errorData.data?.trim();
-                const catalogFileId = errorDataId ? Number(errorDataId) : NaN;
-                if (Number.isInteger(catalogFileId) && catalogFileId >= 0) {
-                    this.catalogStore.failRequest(catalogFileId, errorMessage);
-                }
-            }
             const logEntry: LogEntry = {
                 level: errorData.severity,
                 message: errorData.message,

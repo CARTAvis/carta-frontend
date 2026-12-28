@@ -501,9 +501,11 @@ export class WorkspacePreflightStore {
         const filename = move?.filename ?? file.filename;
         try {
             if (file.kind === "catalog") {
-                return !!(await backendService.getCatalogFileInfo(directory, filename))?.success;
+                await backendService.getCatalogFileInfo(directory, filename);
+            } else {
+                await backendService.getFileInfo(directory, filename, move?.hdu ?? file.hdu ?? "");
             }
-            return !!(await backendService.getFileInfo(directory, filename, move?.hdu ?? file.hdu ?? ""))?.success;
+            return true;
         } catch {
             return false;
         }

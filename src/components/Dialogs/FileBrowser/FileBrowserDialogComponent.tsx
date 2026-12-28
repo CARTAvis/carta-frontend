@@ -303,7 +303,7 @@ export class FileBrowserDialogComponent extends React.Component {
         try {
             await this.handleSaveFile();
         } catch (err) {
-            if (err.overwriteConfirmationRequired) {
+            if (err.code === CARTA.ErrorCode.ERROR_FILE_EXISTS) {
                 this.isOverwriteExistingFileAlertVisible = true;
             } else {
                 console.error(err.message);
@@ -331,7 +331,7 @@ export class FileBrowserDialogComponent extends React.Component {
             }
             await this.exportRegion(directory, filename);
         } catch (err) {
-            if (err.overwriteConfirmationRequired) {
+            if (err.code === CARTA.ErrorCode.ERROR_FILE_EXISTS) {
                 this.isOverwriteExistingFileAlertVisible = true;
             } else {
                 console.error(err.message);

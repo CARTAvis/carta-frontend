@@ -253,6 +253,10 @@ export class CatalogStore {
         if (!this.catalogRequests.accepts(catalogFileId, requestId)) {
             return;
         }
+        if (catalogFilter.outcome?.code) {
+            this.catalogRequests.finish(catalogFileId, false, catalogFilter.outcome.message ?? "");
+            return;
+        }
         this.catalogRequests.noteProgress(catalogFileId);
         const profileStore = this.catalogProfileStores.get(catalogFileId);
         const progress = catalogFilter.progress;

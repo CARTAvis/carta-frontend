@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {ConnectionStatus} from "enums";
 import {AppStore} from "stores";
 
-import {BackendService} from "./BackendService";
+import {BackendService, IsCancelledRequest} from "./BackendService";
 
 describe("BackendService guards for a nonlinear spectral axis", () => {
     const fileId = 5;
@@ -71,7 +71,9 @@ describe("BackendService connection", () => {
     }
 
     const registered = CARTA.RegisterViewerAck.encode({sessionId: 7, success: true, serverName: "Test server", serverVersion: "7.0.0"}).finish();
-    const fileList = CARTA.FileListResponse.encode({success: true, directory: "data"}).finish();
+    const fileList = CARTA.FileListResponse.encode({outcome: {}, directory: "data"}).finish();
+
+    const mockNoFrame = () => rs.spyOn(AppStore, "Instance", "get").mockReturnValue({getFrame: () => undefined} as unknown as AppStore);
 
     /** Starts a connection. The server has not answered yet. */
     const open = () => {
@@ -107,7 +109,7 @@ describe("BackendService connection", () => {
 
     test.each([true, false])("ends the connection to a server with another ICD version, also when the server says success %s", async isSuccess => {
         const {ack, socket} = open();
-        const refused = expect(ack).rejects.toContain("version 100 of the interface, and the server uses version 30");
+        const refused = expect(ack).rejects.toThrow("version 100 of the interface, and the server uses version 30");
         socket.receive(CARTA.EventType.REGISTER_VIEWER_ACK, 1, CARTA.RegisterViewerAck.encode({sessionId: 7, success: isSuccess}).finish(), 30);
 
         await refused;
@@ -126,14 +128,14 @@ describe("BackendService connection", () => {
         const outcomes = Promise.allSettled(lists);
         socket.onclose?.({});
 
-        const lost = {status: "rejected", reason: "The connection to the server was lost"};
+        const lost = {status: "rejected", reason: expect.objectContaining({message: "The connection to the server was lost"})};
         expect(await outcomes).toEqual([lost, lost]);
         expect(service.connectionStatus).toBe(ConnectionStatus.CLOSED);
     });
 
     test("does not give a late answer of the old connection to a request of the new one", async () => {
         const oldSocket = await connect();
-        const oldList = expect(service.getFileList("old", 0)).rejects.toBe("The connection to the server was lost");
+        const oldList = expect(service.getFileList("old", 0)).rejects.toThrow("The connection to the server was lost");
         const oldNumber = service.connectionNumber;
 
         const newSocket = await connect();
@@ -142,9 +144,91 @@ describe("BackendService connection", () => {
 
         // Both requests have the number 2.
         const newList = service.getFileList("new", 0);
-        oldSocket.receive(CARTA.EventType.FILE_LIST_RESPONSE, 2, CARTA.FileListResponse.encode({success: true, directory: "old"}).finish());
+        oldSocket.receive(CARTA.EventType.FILE_LIST_RESPONSE, 2, CARTA.FileListResponse.encode({outcome: {}, directory: "old"}).finish());
         newSocket.receive(CARTA.EventType.FILE_LIST_RESPONSE, 2, fileList);
         expect((await newList).directory).toBe("data");
+    });
+
+    test.each([
+        ["a failure with its code", {code: CARTA.ErrorCode.ERROR_FILE_EXISTS, message: "The file exists"}, "The file exists", CARTA.ErrorCode.ERROR_FILE_EXISTS],
+        ["an answer without an outcome", undefined, "The answer of the server is not complete", CARTA.ErrorCode.ERROR_INTERNAL]
+    ])("rejects %s", async (_name, outcome, message, code) => {
+        const socket = await connect();
+        const list = service.getFileList("data", 0).catch(error => error);
+        // `success` is no answer any more.
+        socket.receive(CARTA.EventType.FILE_LIST_RESPONSE, 2, CARTA.FileListResponse.encode({success: true, outcome}).finish());
+
+        const error = await list;
+        expect([error.message, `${error}`, error.code]).toEqual([message, message, code]);
+    });
+
+    test("passes the notes of a request that worked", async () => {
+        const socket = await connect();
+        const notes: string[][] = [];
+        const subscription = service.noteStream.subscribe(texts => notes.push(texts));
+        const list = service.getFileList("data", 0);
+        socket.receive(CARTA.EventType.FILE_LIST_RESPONSE, 2, CARTA.FileListResponse.encode({outcome: {notes: ["One file is damaged"]}}).finish());
+        await list;
+        subscription.unsubscribe();
+
+        expect(notes).toEqual([["One file is damaged"]]);
+    });
+
+    /** The IDs of the requests that the frontend asked to cancel. */
+    const cancelledRequests = (socket: FakeSocket) =>
+        socket.send.mock.calls
+            .map(([data]) => data as Uint8Array)
+            .filter(data => new Uint16Array(data.buffer, 0, 1)[0] === CARTA.EventType.CANCEL_REQUEST)
+            .map(data => CARTA.CancelRequest.decode(data.subarray(8)).requestId);
+
+    test("cancels only the requests that are meant, and still waits for their answers", async () => {
+        const socket = await connect();
+        const lists = [service.getFileList("data", 0), service.getCatalogList("data", 0)];
+        const outcomes = Promise.allSettled(lists);
+
+        service.cancelRequestingFileList(CARTA.FileListType.Catalog);
+        expect(cancelledRequests(socket)).toEqual([3]);
+
+        socket.receive(CARTA.EventType.CATALOG_LIST_RESPONSE, 3, CARTA.CatalogListResponse.encode({outcome: {code: CARTA.ErrorCode.ERROR_CANCELLED}}).finish());
+        socket.receive(CARTA.EventType.FILE_LIST_RESPONSE, 2, fileList);
+        const [images, catalogs] = await outcomes;
+        expect(images.status).toBe("fulfilled");
+        expect(IsCancelledRequest((catalogs as PromiseRejectedResult).reason)).toBe(true);
+
+        // A request that has ended is not cancelled.
+        service.cancelRequestingFileList(CARTA.FileListType.Catalog);
+        expect(cancelledRequests(socket)).toEqual([3]);
+    });
+
+    test.each([
+        ["the PV image", undefined, [2]],
+        ["the PV image and the preview with the ID 0", 0, [2, 3]]
+    ])("cancels %s of an image, and nothing of others", async (_name, previewId, cancelled) => {
+        mockNoFrame();
+        const socket = await connect();
+        const requests = Promise.allSettled([service.requestPV({fileId: 1}), service.requestPV({fileId: 1, previewSettings: {previewId: 0}}), service.requestPV({fileId: 1, previewSettings: {previewId: 1}}), service.requestPV({fileId: 2})]);
+
+        service.cancelRequestingPV(1, previewId);
+        expect(cancelledRequests(socket)).toEqual(cancelled);
+
+        socket.onclose?.({});
+        await requests;
+    });
+
+    test("tells which request the progress belongs to", async () => {
+        const socket = await connect();
+        const seen: unknown[] = [];
+        const subscription = service.progressStream.subscribe(({eventType, request, progress}) => seen.push([eventType, request.fileId, progress.progress]));
+        const fit = service.requestFitting({fileId: 6}).catch(() => {});
+        const payload = CARTA.RequestProgress.encode({progress: 0.5}).finish();
+        socket.receive(CARTA.EventType.REQUEST_PROGRESS, 2, payload);
+        // No request has this ID.
+        socket.receive(CARTA.EventType.REQUEST_PROGRESS, 9, payload);
+        subscription.unsubscribe();
+
+        expect(seen).toEqual([[CARTA.EventType.FITTING_REQUEST, 6, 0.5]]);
+        socket.onclose?.({});
+        await fit;
     });
 
     test("answers a request only once", async () => {

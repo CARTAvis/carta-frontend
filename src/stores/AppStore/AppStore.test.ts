@@ -393,17 +393,23 @@ describe("AppStore.handleErrorStream", () => {
 
         appStore.handleErrorStream({severity: 2, tags: ["image"], data: "1", message: "image warning"} as any);
         appStore.handleErrorStream({severity: 3, tags: ["image"], data: "1", message: "image error"} as any);
-        appStore.handleErrorStream({severity: 3, tags: ["catalog_filter"], data: "", message: "catalog error without an ID"} as any);
+        appStore.handleErrorStream({severity: 3, tags: ["catalog_filter"], data: "1", message: "catalog error"} as any);
 
         expect(catalogStore.catalogRequests.isPending(1)).toBe(true);
         catalogStore.catalogRequests.failAll("test cleanup");
     });
 
-    test("fails only the identified catalog restore for a fatal catalog error", async () => {
+    /** The answer of the backend to a request for rows that failed. */
+    const failedRows = (fileId: number, requestId: number) => ({
+        requestId,
+        message: new CARTA.CatalogFilterResponse({fileId, outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "catalog request failed"}})
+    });
+
+    test("fails only the restore of the catalog whose request failed", async () => {
         const firstCompletion = startPendingRestore(7);
         startPendingRestore(8);
 
-        appStore.handleErrorStream({severity: 3, tags: ["catalog_filter"], data: "7", message: "catalog request failed"} as any);
+        catalogStore.handleFilterStream(failedRows(7, 1));
 
         await expect(firstCompletion).resolves.toEqual({success: false, didStart: true, message: "catalog request failed"});
         expect(catalogStore.catalogRequests.isPending(8)).toBe(true);
@@ -418,7 +424,11 @@ describe("AppStore.handleErrorStream", () => {
         catalogStore.catalogRequests.attach(3, 12);
         runInAction(() => (profileStore.rows.isStreaming = true));
 
-        appStore.handleErrorStream({severity: 3, tags: ["catalog_filter"], data: "3", message: "catalog request failed"} as any);
+        // The failure of an earlier request does not end this one.
+        catalogStore.handleFilterStream(failedRows(3, 11));
+        expect(profileStore.isLoadingOntoImage).toBe(true);
+
+        catalogStore.handleFilterStream(failedRows(3, 12));
 
         expect(profileStore.isLoadingOntoImage).toBe(false);
         // Which is what saving a workspace looks at before it refuses.
@@ -1620,5 +1630,40 @@ describe("AppStore.handleScriptingRequest", () => {
 
         expect(send).toHaveBeenCalledTimes(sent);
         rs.restoreAllMocks();
+    });
+});
+
+describe("AppStore.handleProgressStream", () => {
+    const appStore = AppStore.Instance;
+    const progress = CARTA.RequestProgress.create({progress: 0.5, checkedCount: 3, totalCount: 6});
+
+    afterEach(() => rs.restoreAllMocks());
+
+    test("gives the progress to the image, the fitting or the file list of its request", () => {
+        const frame = {updateRequestingMomentsProgress: rs.fn(), updateRequestingPvProgress: rs.fn()};
+        rs.spyOn(appStore, "getFrame").mockImplementation(fileId => (fileId === 4 ? frame : undefined) as any);
+        const setFittingProgress = rs.spyOn(appStore.imageFittingStore, "setProgress");
+        const updateList = rs.spyOn(appStore.fileBrowserStore, "updateLoadingState");
+        rs.spyOn(appStore.fileBrowserStore, "showLoadingDialog").mockImplementation(() => {});
+
+        appStore.handleProgressStream({eventType: CARTA.EventType.MOMENT_REQUEST, request: {fileId: 4}, progress});
+        appStore.handleProgressStream({eventType: CARTA.EventType.PV_REQUEST, request: {fileId: 4}, progress});
+        appStore.handleProgressStream({eventType: CARTA.EventType.FITTING_REQUEST, request: {fileId: 4}, progress});
+        appStore.handleProgressStream({eventType: CARTA.EventType.CATALOG_LIST_REQUEST, request: {}, progress});
+
+        expect(frame.updateRequestingMomentsProgress.mock.calls).toEqual([[0.5]]);
+        expect(frame.updateRequestingPvProgress.mock.calls).toEqual([[0.5]]);
+        expect(setFittingProgress.mock.calls).toEqual([[0.5]]);
+        expect(updateList.mock.calls).toEqual([[0.5, 3, 6]]);
+    });
+
+    test("shows the notes of a request that worked, and keeps them in the log", () => {
+        const show = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+        const addWarning = rs.spyOn(appStore.logStore, "addWarning");
+
+        appStore.handleNoteStream(["Line 2 was left out.", "Line 5 was left out."]);
+
+        expect(show).toHaveBeenCalledWith(expect.objectContaining({message: "Line 2 was left out. Line 5 was left out."}));
+        expect(addWarning).toHaveBeenCalledTimes(2);
     });
 });

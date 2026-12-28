@@ -5,7 +5,7 @@ import {action, autorun, computed, flow, makeObservable, observable, reaction} f
 import {AppToaster, ErrorToast} from "components/Shared";
 import {BrowserMode, DialogId, FileFilterMode, FileInfoType, FrequencyUnit, ImageType, PreferenceKeys, RegionId, SelectionMode} from "enums";
 import {FileCtypeInfo, Freq, type LineOption, STANDARD_POLARIZATIONS, ToFileListFilterMode} from "models";
-import {BackendService} from "services";
+import {BackendService, IsCancelledRequest} from "services";
 import {AppStore, DialogStore, PreferenceStore, type WorkspaceFileLocation} from "stores";
 import {RegionStore} from "stores/Frame";
 import {getDataTypeString, getHeaderNumericValue, type ProcessedColumnData} from "utilities";
@@ -328,8 +328,10 @@ export class FileBrowserStore {
                 }
             }
         } catch (err) {
-            console.error(err);
-            AppToaster.show(ErrorToast(`Error loading file list for directory ${directory}`));
+            if (!IsCancelledRequest(err)) {
+                console.error(err);
+                AppToaster.show(ErrorToast(`Error loading file list for directory ${directory}`));
+            }
         }
         this.isLoadingList = false;
         this.resetLoadingStates();

@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import {action, makeObservable, observable, runInAction} from "mobx";
 import * as protobuf from "protobufjs/minimal";
-import {Subject, throwError} from "rxjs";
+import {Subject} from "rxjs";
 
 import {ConnectionStatus, TelemetryAction} from "enums";
 import {CARTA_INFO, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS} from "models";
@@ -24,6 +24,37 @@ type HandlerFunction = (eventId: number, parsedMessage: any) => void;
 interface IBackendResponse {
     success?: boolean | null;
     message?: string | null;
+    outcome?: CARTA.Outcome.$Properties | null;
+}
+
+/** Why the backend did not do what a request asks for. As a text, it is only the message for the user. */
+export class RequestError extends Error {
+    constructor(
+        message: string,
+        readonly code: CARTA.ErrorCode = CARTA.ErrorCode.ERROR_INTERNAL
+    ) {
+        super(message);
+    }
+
+    toString() {
+        return this.message;
+    }
+}
+
+/** Whether a request failed only because it was cancelled. */
+export const IsCancelledRequest = (error: unknown): boolean => error instanceof RequestError && error.code === CARTA.ErrorCode.ERROR_CANCELLED;
+
+/** The progress of a request, with the message that was sent. */
+export interface ProgressOfRequest {
+    eventType: CARTA.EventType;
+    request: any;
+    progress: CARTA.RequestProgress;
+}
+
+interface PendingRequest {
+    eventType: CARTA.EventType;
+    message: any;
+    deferred: Deferred<any>;
 }
 
 /**
@@ -98,7 +129,7 @@ export class BackendService {
     private connection: WebSocket;
     private lastPingTime: number;
     private lastPongTime: number;
-    private deferredMap: Map<number, Deferred<IBackendResponse>>;
+    private pendingRequests: Map<number, PendingRequest>;
     private eventCounter: number;
     private pingIntervalHandle: ReturnType<typeof setInterval> | undefined;
 
@@ -111,11 +142,10 @@ export class BackendService {
     readonly statsStream: Subject<CARTA.RegionStatsData>;
     readonly contourStream: Subject<CARTA.ContourImageData>;
     readonly catalogStream: Subject<StreamedMessage<CARTA.CatalogFilterResponse>>;
-    readonly momentProgressStream: Subject<CARTA.MomentProgress>;
+    /** What the user should know about requests that worked. */
+    readonly noteStream: Subject<string[]>;
+    readonly progressStream: Subject<ProgressOfRequest>;
     readonly scriptingStream: Subject<CARTA.ScriptingRequest>;
-    readonly listProgressStream: Subject<CARTA.ListProgress>;
-    readonly pvProgressStream: Subject<CARTA.PvProgress>;
-    readonly fittingProgressStream: Subject<CARTA.FittingProgress>;
     readonly vectorTileStream: Subject<CARTA.VectorOverlayTileData>;
     readonly pvPreviewStream: Subject<CARTA.PvPreviewData>;
     private readonly decoderMap: Map<CARTA.EventType, {messageClass: any; handler: HandlerFunction}>;
@@ -124,7 +154,7 @@ export class BackendService {
         makeObservable(this);
 
         this.isLoggingEnabled = true;
-        this.deferredMap = new Map<number, Deferred<IBackendResponse>>();
+        this.pendingRequests = new Map<number, PendingRequest>();
 
         this.eventCounter = 1;
         this.sessionId = 0;
@@ -137,12 +167,10 @@ export class BackendService {
         this.spectralProfileStream = new Subject<CARTA.SpectralProfileData>();
         this.statsStream = new Subject<CARTA.RegionStatsData>();
         this.contourStream = new Subject<CARTA.ContourImageData>();
+        this.noteStream = new Subject<string[]>();
+        this.progressStream = new Subject<ProgressOfRequest>();
         this.scriptingStream = new Subject<CARTA.ScriptingRequest>();
         this.catalogStream = new Subject<StreamedMessage<CARTA.CatalogFilterResponse>>();
-        this.momentProgressStream = new Subject<CARTA.MomentProgress>();
-        this.listProgressStream = new Subject<CARTA.ListProgress>();
-        this.pvProgressStream = new Subject<CARTA.PvProgress>();
-        this.fittingProgressStream = new Subject<CARTA.FittingProgress>();
         this.vectorTileStream = new Subject<CARTA.VectorOverlayTileData>();
         this.pvPreviewStream = new Subject<CARTA.PvPreviewData>();
 
@@ -152,15 +180,14 @@ export class BackendService {
             [CARTA.EventType.FILE_LIST_RESPONSE, {messageClass: CARTA.FileListResponse, handler: this.onDeferredResponse}],
             [CARTA.EventType.REGION_LIST_RESPONSE, {messageClass: CARTA.RegionListResponse, handler: this.onDeferredResponse}],
             [CARTA.EventType.CATALOG_LIST_RESPONSE, {messageClass: CARTA.CatalogListResponse, handler: this.onDeferredResponse}],
-            [CARTA.EventType.FILE_LIST_PROGRESS, {messageClass: CARTA.ListProgress, handler: this.onStreamedListProgress}],
             [CARTA.EventType.FILE_INFO_RESPONSE, {messageClass: CARTA.FileInfoResponse, handler: this.onDeferredResponse}],
             [CARTA.EventType.REGION_FILE_INFO_RESPONSE, {messageClass: CARTA.RegionFileInfoResponse, handler: this.onDeferredResponse}],
             [CARTA.EventType.CATALOG_FILE_INFO_RESPONSE, {messageClass: CARTA.CatalogFileInfoResponse, handler: this.onDeferredResponse}],
             [CARTA.EventType.OPEN_FILE_ACK, {messageClass: CARTA.OpenFileAck, handler: this.onDeferredResponse}],
-            [CARTA.EventType.SAVE_FILE_ACK, {messageClass: CARTA.SaveFileAck, handler: this.onSaveFileAndRegionAck}],
+            [CARTA.EventType.SAVE_FILE_ACK, {messageClass: CARTA.SaveFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.OPEN_CATALOG_FILE_ACK, {messageClass: CARTA.OpenCatalogFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.IMPORT_REGION_ACK, {messageClass: CARTA.ImportRegionAck, handler: this.onDeferredResponse}],
-            [CARTA.EventType.EXPORT_REGION_ACK, {messageClass: CARTA.ExportRegionAck, handler: this.onSaveFileAndRegionAck}],
+            [CARTA.EventType.EXPORT_REGION_ACK, {messageClass: CARTA.ExportRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.SET_REGION_ACK, {messageClass: CARTA.SetRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.RESUME_SESSION_ACK, {messageClass: CARTA.ResumeSessionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.START_ANIMATION_ACK, {messageClass: CARTA.StartAnimationAck, handler: this.onStartAnimationAck}],
@@ -173,13 +200,11 @@ export class BackendService {
             [CARTA.EventType.CONTOUR_IMAGE_DATA, {messageClass: CARTA.ContourImageData, handler: this.onStreamedContourData}],
             [CARTA.EventType.CATALOG_FILTER_RESPONSE, {messageClass: CARTA.CatalogFilterResponse, handler: this.onStreamedCatalogData}],
             [CARTA.EventType.RASTER_TILE_SYNC, {messageClass: CARTA.RasterTileSync, handler: this.onStreamedRasterSync}],
-            [CARTA.EventType.MOMENT_PROGRESS, {messageClass: CARTA.MomentProgress, handler: this.onStreamedMomentProgress}],
+            [CARTA.EventType.REQUEST_PROGRESS, {messageClass: CARTA.RequestProgress, handler: this.onRequestProgress}],
             [CARTA.EventType.MOMENT_RESPONSE, {messageClass: CARTA.MomentResponse, handler: this.onDeferredResponse}],
             [CARTA.EventType.SCRIPTING_REQUEST, {messageClass: CARTA.ScriptingRequest, handler: this.onScriptingRequest}],
             [CARTA.EventType.CONCAT_STOKES_FILES_ACK, {messageClass: CARTA.ConcatStokesFilesAck, handler: this.onDeferredResponse}],
-            [CARTA.EventType.PV_PROGRESS, {messageClass: CARTA.PvProgress, handler: this.onStreamedPvProgress}],
             [CARTA.EventType.PV_RESPONSE, {messageClass: CARTA.PvResponse, handler: this.onDeferredResponse}],
-            [CARTA.EventType.FITTING_PROGRESS, {messageClass: CARTA.FittingProgress, handler: this.onStreamedFittingProgress}],
             [CARTA.EventType.FITTING_RESPONSE, {messageClass: CARTA.FittingResponse, handler: this.onDeferredResponse}],
             [CARTA.EventType.VECTOR_OVERLAY_TILE_DATA, {messageClass: CARTA.VectorOverlayTileData, handler: this.onStreamedVectorOverlayData}],
             [CARTA.EventType.PV_PREVIEW_DATA, {messageClass: CARTA.PvPreviewData, handler: this.onStreamedPvPreviewData}],
@@ -242,7 +267,8 @@ export class BackendService {
         const requestId = this.eventCounter;
 
         const deferredResponse = new Deferred<CARTA.RegisterViewerAck.$Properties>();
-        this.deferredMap.set(requestId, deferredResponse);
+        const pendingRequest: PendingRequest = {eventType: CARTA.EventType.REGISTER_VIEWER, message: undefined, deferred: deferredResponse};
+        this.pendingRequests.set(requestId, pendingRequest);
 
         this.connection.onopen = action(() => {
             if (this.connectionStatus === ConnectionStatus.CLOSED) {
@@ -254,7 +280,7 @@ export class BackendService {
 
             this.logEvent(CARTA.EventType.REGISTER_VIEWER, requestId, message, false);
             if (this.sendEvent(CARTA.EventType.REGISTER_VIEWER, CARTA.RegisterViewer.encode(message).finish())) {
-                this.deferredMap.set(requestId, deferredResponse);
+                this.pendingRequests.set(requestId, pendingRequest);
             } else {
                 throw new Error("Could not send event");
             }
@@ -281,123 +307,39 @@ export class BackendService {
     };
 
     async getFileList(directory: string | null, filterMode: CARTA.FileListFilterMode): Promise<CARTA.FileListResponse.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.FileListRequest.create({directory, filterMode});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.FILE_LIST_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.FILE_LIST_REQUEST, CARTA.FileListRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.FileListResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.FileListRequest.create({directory, filterMode});
+        return this.request<CARTA.FileListResponse.$Properties>(CARTA.EventType.FILE_LIST_REQUEST, CARTA.FileListRequest, message);
     }
 
     async getRegionList(directory: string | null, filterMode: CARTA.FileListFilterMode): Promise<CARTA.RegionListResponse.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.RegionListRequest.create({directory, filterMode});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.REGION_LIST_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.REGION_LIST_REQUEST, CARTA.RegionListRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.RegionListResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.RegionListRequest.create({directory, filterMode});
+        return this.request<CARTA.RegionListResponse.$Properties>(CARTA.EventType.REGION_LIST_REQUEST, CARTA.RegionListRequest, message);
     }
 
     async getCatalogList(directory: string | null, filterMode: CARTA.FileListFilterMode): Promise<CARTA.CatalogListResponse.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.CatalogListRequest.create({directory, filterMode});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.CATALOG_LIST_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.CATALOG_LIST_REQUEST, CARTA.CatalogListRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.CatalogListResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.CatalogListRequest.create({directory, filterMode});
+        return this.request<CARTA.CatalogListResponse.$Properties>(CARTA.EventType.CATALOG_LIST_REQUEST, CARTA.CatalogListRequest, message);
     }
 
     async getFileInfo(directory: string | null | undefined, file: string | null | undefined, hdu: string | undefined): Promise<CARTA.FileInfoResponse.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const hasAipsBeamSupport = AppStore.Instance.preferenceStore.hasAipsBeamSupport;
-            const message = CARTA.FileInfoRequest.create({directory, file, hdu, supportAipsBeam: hasAipsBeamSupport});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.FILE_INFO_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.FILE_INFO_REQUEST, CARTA.FileInfoRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.FileInfoResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const hasAipsBeamSupport = AppStore.Instance.preferenceStore.hasAipsBeamSupport;
+        const message = CARTA.FileInfoRequest.create({directory, file, hdu, supportAipsBeam: hasAipsBeamSupport});
+        return this.request<CARTA.FileInfoResponse.$Properties>(CARTA.EventType.FILE_INFO_REQUEST, CARTA.FileInfoRequest, message);
     }
 
     async getRegionFileInfo(directory: string | null | undefined, file: string | null | undefined): Promise<CARTA.RegionFileInfoResponse.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.RegionFileInfoRequest.create({directory, file});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.REGION_FILE_INFO_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.REGION_FILE_INFO_REQUEST, CARTA.RegionFileInfoRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.RegionFileInfoResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.RegionFileInfoRequest.create({directory, file});
+        return this.request<CARTA.RegionFileInfoResponse.$Properties>(CARTA.EventType.REGION_FILE_INFO_REQUEST, CARTA.RegionFileInfoRequest, message);
     }
 
     async getCatalogFileInfo(directory: string | null | undefined, name: string | null | undefined): Promise<CARTA.CatalogFileInfoResponse.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.CatalogFileInfoRequest.create({directory, name});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.CATALOG_FILE_INFO_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.CATALOG_FILE_INFO_REQUEST, CARTA.CatalogFileInfoRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.CatalogFileInfoResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.CatalogFileInfoRequest.create({directory, name});
+        return this.request<CARTA.CatalogFileInfoResponse.$Properties>(CARTA.EventType.CATALOG_FILE_INFO_REQUEST, CARTA.CatalogFileInfoRequest, message);
     }
 
     async importRegion(directory: string, file: string, type: CARTA.FileType, fileId: number): Promise<CARTA.ImportRegionAck.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.ImportRegion.create({directory, file, type, groupId: fileId});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.IMPORT_REGION, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.IMPORT_REGION, CARTA.ImportRegion.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.ImportRegionAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.ImportRegion.create({directory, file, type, groupId: fileId});
+        return this.request<CARTA.ImportRegionAck.$Properties>(CARTA.EventType.IMPORT_REGION, CARTA.ImportRegion, message);
     }
 
     async exportRegion(
@@ -409,84 +351,36 @@ export class BackendService {
         regionStyles: Map<number, CARTA.RegionStyle.$Properties>,
         shouldOverwrite: boolean = false
     ): Promise<CARTA.ExportRegionAck.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.ExportRegion.create({directory, file, type, fileId, regionStyles: mapToObject(regionStyles), coordType, overwrite: shouldOverwrite});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.EXPORT_REGION, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.EXPORT_REGION, CARTA.ExportRegion.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.ExportRegionAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.ExportRegion.create({directory, file, type, fileId, regionStyles: mapToObject(regionStyles), coordType, overwrite: shouldOverwrite});
+        return this.request<CARTA.ExportRegionAck.$Properties>(CARTA.EventType.EXPORT_REGION, CARTA.ExportRegion, message);
     }
 
     async loadFile(directory: string, file: string, hdu: string, fileId: number, isImageArithmetic: boolean, hasAipsBeamSupport: boolean = AppStore.Instance.preferenceStore.hasAipsBeamSupport): Promise<CARTA.OpenFileAck.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.OpenFile.create({
-                directory,
-                file,
-                hdu,
-                fileId,
-                lelExpr: isImageArithmetic,
-                renderMode: CARTA.RenderMode.RASTER,
-                supportAipsBeam: hasAipsBeamSupport
-            });
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.OPEN_FILE, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.OPEN_FILE, CARTA.OpenFile.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.OpenFileAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.OpenFile.create({
+            directory,
+            file,
+            hdu,
+            fileId,
+            lelExpr: isImageArithmetic,
+            renderMode: CARTA.RenderMode.RASTER,
+            supportAipsBeam: hasAipsBeamSupport
+        });
+        return this.request<CARTA.OpenFileAck.$Properties>(CARTA.EventType.OPEN_FILE, CARTA.OpenFile, message);
     }
 
     async loadStokeFiles(stokesFiles: CARTA.StokesFile.$Properties[], fileId: number, renderMode: CARTA.RenderMode): Promise<CARTA.ConcatStokesFilesAck.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const concatStokes: CARTA.ConcatStokesFiles.$Properties = {
-                stokesFiles: stokesFiles,
-                fileId: fileId,
-                renderMode: renderMode
-            };
-            const message = CARTA.ConcatStokesFiles.create(concatStokes);
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.CONCAT_STOKES_FILES, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.CONCAT_STOKES_FILES, CARTA.ConcatStokesFiles.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.ConcatStokesFilesAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const concatStokes: CARTA.ConcatStokesFiles.$Properties = {
+            stokesFiles: stokesFiles,
+            fileId: fileId,
+            renderMode: renderMode
+        };
+        const message = CARTA.ConcatStokesFiles.create(concatStokes);
+        return this.request<CARTA.ConcatStokesFilesAck.$Properties>(CARTA.EventType.CONCAT_STOKES_FILES, CARTA.ConcatStokesFiles, message);
     }
 
     async loadCatalogFile(directory: string, name: string, fileId: number, previewDataSize: number): Promise<CARTA.OpenCatalogFileAck.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.OpenCatalogFile.create({directory, name, fileId, previewDataSize});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.OPEN_CATALOG_FILE, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.OPEN_CATALOG_FILE, CARTA.OpenCatalogFile.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.OpenCatalogFileAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.OpenCatalogFile.create({directory, name, fileId, previewDataSize});
+        return this.request<CARTA.OpenCatalogFileAck.$Properties>(CARTA.EventType.OPEN_CATALOG_FILE, CARTA.OpenCatalogFile, message);
     }
 
     @action("close catalog file")
@@ -516,20 +410,8 @@ export class BackendService {
         if (AppStore.Instance.getFrame(fileId)?.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, regionId, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite});
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.SAVE_FILE, this.eventCounter, message, false);
-            if (this.sendEvent(CARTA.EventType.SAVE_FILE, CARTA.SaveFile.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.SaveFileAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, regionId, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite});
+        return this.request<CARTA.SaveFileAck.$Properties>(CARTA.EventType.SAVE_FILE, CARTA.SaveFile, message);
     }
 
     closeFile(fileId: number): boolean {
@@ -577,29 +459,17 @@ export class BackendService {
     }
 
     async setRegion(fileId: number, regionId: number, region: RegionStore, isRequestingPreview?: boolean): Promise<CARTA.SetRegionAck.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.SetRegion.create({
-                fileId,
-                regionId,
-                regionInfo: {
-                    regionType: region.regionType,
-                    rotation: region.rotation,
-                    controlPoints: region.controlPoints.slice()
-                },
-                previewRegion: isRequestingPreview
-            });
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.SET_REGION, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.SET_REGION, CARTA.SetRegion.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.SetRegionAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        const message = CARTA.SetRegion.create({
+            fileId,
+            regionId,
+            regionInfo: {
+                regionType: region.regionType,
+                rotation: region.rotation,
+                controlPoints: region.controlPoints.slice()
+            },
+            previewRegion: isRequestingPreview
+        });
+        return this.request<CARTA.SetRegionAck.$Properties>(CARTA.EventType.SET_REGION, CARTA.SetRegion, message);
     }
 
     @action("remove region")
@@ -695,19 +565,7 @@ export class BackendService {
     }
 
     async startAnimation(animationMessage: CARTA.StartAnimation.$Properties): Promise<CARTA.StartAnimationAck.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.START_ANIMATION, requestId, animationMessage, false);
-            if (this.sendEvent(CARTA.EventType.START_ANIMATION, CARTA.StartAnimation.encode(animationMessage).finish())) {
-                const deferredResponse = new Deferred<CARTA.StartAnimationAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        return this.request<CARTA.StartAnimationAck.$Properties>(CARTA.EventType.START_ANIMATION, CARTA.StartAnimation, animationMessage);
     }
 
     @action("stop animation")
@@ -767,19 +625,7 @@ export class BackendService {
     }
 
     async resumeSession(message: CARTA.ResumeSession.$Properties): Promise<CARTA.ResumeSessionAck.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.RESUME_SESSION, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.RESUME_SESSION, CARTA.ResumeSession.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.ResumeSessionAck.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        return this.request<CARTA.ResumeSessionAck.$Properties>(CARTA.EventType.RESUME_SESSION, CARTA.ResumeSession, message);
     }
 
     @action("set auth token")
@@ -791,45 +637,20 @@ export class BackendService {
         if (AppStore.Instance.getFrame(message.fileId ?? NaN)?.isSpectralAxisNonlinear && message.moments?.some(momentType => NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS.includes(momentType))) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.MOMENT_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.MOMENT_REQUEST, CARTA.MomentRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.MomentResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        return this.request<CARTA.MomentResponse.$Properties>(CARTA.EventType.MOMENT_REQUEST, CARTA.MomentRequest, message);
     }
 
     cancelRequestingMoment(fileId: number) {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            return throwError(() => new Error("Not connected"));
-        } else {
-            const message = CARTA.StopMomentCalc.create({fileId});
-            this.logEvent(CARTA.EventType.STOP_MOMENT_CALC, this.eventCounter, message, false);
-            if (this.sendEvent(CARTA.EventType.STOP_MOMENT_CALC, CARTA.StopMomentCalc.encode(message).finish())) {
-                return true;
-            }
-            return throwError(() => new Error("Could not send event"));
-        }
+        this.cancelRequests(CARTA.EventType.MOMENT_REQUEST, (message: CARTA.MomentRequest) => message.fileId === fileId);
     }
 
-    @action("cancel requesting file list")
+    /** Cancels the lists of images and regions, or those of catalogs. */
     cancelRequestingFileList(fileListType: CARTA.FileListType) {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            return throwError(() => new Error("Not connected"));
+        if (fileListType === CARTA.FileListType.Catalog) {
+            this.cancelRequests(CARTA.EventType.CATALOG_LIST_REQUEST);
         } else {
-            const message = CARTA.StopFileList.create({fileListType: fileListType});
-            this.logEvent(CARTA.EventType.STOP_FILE_LIST, this.eventCounter, message, false);
-            if (this.sendEvent(CARTA.EventType.STOP_FILE_LIST, new Uint8Array())) {
-                return true;
-            }
-            return throwError(() => new Error("Could not send event"));
+            this.cancelRequests(CARTA.EventType.FILE_LIST_REQUEST);
+            this.cancelRequests(CARTA.EventType.REGION_LIST_REQUEST);
         }
     }
 
@@ -837,62 +658,16 @@ export class BackendService {
         if (AppStore.Instance.getFrame(message.fileId ?? NaN)?.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.PV_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.PV_REQUEST, CARTA.PvRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.PvResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        return this.request<CARTA.PvResponse.$Properties>(CARTA.EventType.PV_REQUEST, CARTA.PvRequest, message);
     }
 
     async requestRemoteFile(message: CARTA.RemoteFileRequest.$Properties): Promise<CARTA.RemoteFileResponse.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.REMOTE_FILE_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.REMOTE_FILE_REQUEST, CARTA.RemoteFileRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.RemoteFileResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        return this.request<CARTA.RemoteFileResponse.$Properties>(CARTA.EventType.REMOTE_FILE_REQUEST, CARTA.RemoteFileRequest, message);
     }
 
-    cancelRequestingPV(fileId: number) {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            return throwError(() => new Error("Not connected"));
-        } else {
-            const message = CARTA.StopPvCalc.create({fileId});
-            this.logEvent(CARTA.EventType.STOP_PV_CALC, this.eventCounter, message, false);
-            if (this.sendEvent(CARTA.EventType.STOP_PV_CALC, CARTA.StopPvCalc.encode(message).finish())) {
-                return true;
-            }
-            return throwError(() => new Error("Could not send event"));
-        }
-    }
-
-    stopPvPreview(previewId: number) {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const message = CARTA.StopPvPreview.create({previewId});
-            this.logEvent(CARTA.EventType.STOP_PV_PREVIEW, this.eventCounter, message, false);
-            if (this.sendEvent(CARTA.EventType.STOP_PV_PREVIEW, CARTA.StopPvPreview.encode(message).finish())) {
-                console.log("stop Pv preview sent");
-                return true;
-            }
-            throw new Error("Could not send event");
-        }
+    /** Cancels the PV image of an image. With `previewId`, also the request for that preview. */
+    cancelRequestingPV(fileId: number, previewId?: number) {
+        this.cancelRequests(CARTA.EventType.PV_REQUEST, ({fileId: requestedId, previewSettings}: CARTA.PvRequest) => requestedId === fileId && (!previewSettings || previewSettings.previewId === previewId));
     }
 
     closePvPreview(previewId: number) {
@@ -909,32 +684,11 @@ export class BackendService {
     }
 
     async requestFitting(message: CARTA.FittingRequest.$Properties): Promise<CARTA.FittingResponse.$Properties> {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            throw new Error("Not connected");
-        } else {
-            const requestId = this.eventCounter;
-            this.logEvent(CARTA.EventType.FITTING_REQUEST, requestId, message, false);
-            if (this.sendEvent(CARTA.EventType.FITTING_REQUEST, CARTA.FittingRequest.encode(message).finish())) {
-                const deferredResponse = new Deferred<CARTA.FittingResponse.$Properties>();
-                this.deferredMap.set(requestId, deferredResponse);
-                return await deferredResponse.promise;
-            } else {
-                throw new Error("Could not send event");
-            }
-        }
+        return this.request<CARTA.FittingResponse.$Properties>(CARTA.EventType.FITTING_REQUEST, CARTA.FittingRequest, message);
     }
 
     cancelRequestingFitting(fileId: number) {
-        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
-            return throwError(() => new Error("Not connected"));
-        } else {
-            const message = CARTA.StopFitting.create({fileId});
-            this.logEvent(CARTA.EventType.STOP_FITTING, this.eventCounter, message, false);
-            if (this.sendEvent(CARTA.EventType.STOP_FITTING, CARTA.StopFitting.encode(message).finish())) {
-                return true;
-            }
-            return throwError(() => new Error("Could not send event"));
-        }
+        this.cancelRequests(CARTA.EventType.FITTING_REQUEST, (message: CARTA.FittingRequest) => message.fileId === fileId);
     }
 
     @action("send scripting response")
@@ -1005,40 +759,76 @@ export class BackendService {
         this.failPendingRequests(this.incompatibility);
     }
 
+    /** Sends a request and waits for its answer. */
+    private async request<T>(eventType: CARTA.EventType, messageClass: {encode: (message: any) => protobuf.Writer}, message: object): Promise<T> {
+        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
+            throw new Error("Not connected");
+        }
+        const requestId = this.eventCounter;
+        this.logEvent(eventType, requestId, message, false);
+        if (!this.sendEvent(eventType, messageClass.encode(message).finish())) {
+            throw new Error("Could not send event");
+        }
+        const deferred = new Deferred<T>();
+        this.pendingRequests.set(requestId, {eventType, message, deferred});
+        return deferred.promise;
+    }
+
+    /**
+     * Asks the backend to stop the requests of a type that still wait for an answer. Each of them still gets one: a success if it
+     * was already done, and else the error that it was cancelled.
+     */
+    private cancelRequests(eventType: CARTA.EventType, isMeant: (message: any) => boolean = () => true) {
+        for (const [requestId, pending] of Array.from(this.pendingRequests)) {
+            if (pending.eventType === eventType && isMeant(pending.message)) {
+                const message = CARTA.CancelRequest.create({requestId});
+                this.logEvent(CARTA.EventType.CANCEL_REQUEST, this.eventCounter, message, false);
+                this.sendEvent(CARTA.EventType.CANCEL_REQUEST, CARTA.CancelRequest.encode(message).finish());
+            }
+        }
+    }
+
     /** Rejects all requests that wait for an answer. None of them gets one after the connection ends. */
     private failPendingRequests(reason: string) {
-        const pending = Array.from(this.deferredMap.values());
-        this.deferredMap.clear();
-        pending.forEach(deferred => deferred.reject(reason));
+        const pending = Array.from(this.pendingRequests.values());
+        this.pendingRequests.clear();
+        pending.forEach(({deferred}) => deferred.reject(new RequestError(reason)));
     }
 
     private onDeferredResponse(eventId: number, response: IBackendResponse) {
-        const def = this.deferredMap.get(eventId);
-        if (def) {
-            this.deferredMap.delete(eventId);
-            if (response.success) {
-                def.resolve(response);
-            } else {
-                def.reject(response.message);
-            }
-        } else {
+        const deferred = this.pendingRequests.get(eventId)?.deferred;
+        if (!deferred) {
             console.log(`Can't find deferred for request ${eventId}`);
+            return;
         }
-    }
-
-    private onSaveFileAndRegionAck(eventId: number, ack: CARTA.SaveFileAck | CARTA.ExportRegionAck) {
-        // to check the overwriteConfirmationRequired field, return the entire response instead of the message field
-        if (!ack.success) {
-            const def = this.deferredMap.get(eventId);
-            if (def) {
-                this.deferredMap.delete(eventId);
-                def.reject(ack);
+        this.pendingRequests.delete(eventId);
+        // Messages of an older kind have no outcome.
+        if (!("outcome" in response)) {
+            if (response.success) {
+                deferred.resolve(response);
             } else {
-                console.log(`Can't find deferred for request ${eventId}`);
+                deferred.reject(new RequestError(response.message ?? ""));
             }
             return;
         }
-        this.onDeferredResponse(eventId, ack);
+        const {outcome} = response;
+        if (!outcome) {
+            deferred.reject(new RequestError("The answer of the server is not complete"));
+        } else if (outcome.code) {
+            deferred.reject(new RequestError(outcome.message ?? "", outcome.code));
+        } else {
+            if (outcome.notes?.length) {
+                this.noteStream.next(outcome.notes);
+            }
+            deferred.resolve(response);
+        }
+    }
+
+    private onRequestProgress(eventId: number, progress: CARTA.RequestProgress) {
+        const pending = this.pendingRequests.get(eventId);
+        if (pending) {
+            this.progressStream.next({eventType: pending.eventType, request: pending.message, progress});
+        }
     }
 
     private onRegisterViewerAck(eventId: number, ack: CARTA.RegisterViewerAck) {
@@ -1054,7 +844,7 @@ export class BackendService {
     }
 
     private onStartAnimationAck(eventId: number, ack: CARTA.StartAnimationAck) {
-        this.animationId = ack.success ? ack.animationId : INVALID_ANIMATION_ID;
+        this.animationId = ack.outcome?.code === CARTA.ErrorCode.ERROR_NONE ? ack.animationId : INVALID_ANIMATION_ID;
         this.onDeferredResponse(eventId, ack);
     }
 
@@ -1100,22 +890,6 @@ export class BackendService {
 
     private onStreamedCatalogData(eventId: number, catalogFilter: CARTA.CatalogFilterResponse) {
         this.catalogStream.next({requestId: eventId, message: catalogFilter});
-    }
-
-    private onStreamedMomentProgress(_eventId: number, momentProgress: CARTA.MomentProgress) {
-        this.momentProgressStream.next(momentProgress);
-    }
-
-    private onStreamedListProgress(_eventId: number, listProgress: CARTA.ListProgress) {
-        this.listProgressStream.next(listProgress);
-    }
-
-    private onStreamedPvProgress(_eventId: number, pvProgress: CARTA.PvProgress) {
-        this.pvProgressStream.next(pvProgress);
-    }
-
-    private onStreamedFittingProgress(_eventId: number, fittingProgress: CARTA.FittingProgress) {
-        this.fittingProgressStream.next(fittingProgress);
     }
 
     private onStreamedPvPreviewData(_eventId: number, previewData: CARTA.PvPreviewData) {

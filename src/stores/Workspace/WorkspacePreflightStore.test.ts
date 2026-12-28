@@ -14,8 +14,8 @@ import {getChangedFolderPrefix, WorkspacePreflightStore} from "./WorkspacePrefli
 function mockFiles(paths: string[], writeResult: WorkspaceSourceWriteResult = {state: "failed"}) {
     const exists = (directory: string, filename: string) => paths.includes(directory ? `${directory}/${filename}` : filename);
     const backendService = {
-        getFileInfo: rs.fn(async (directory: string, filename: string) => ({success: exists(directory, filename)})),
-        getCatalogFileInfo: rs.fn(async (directory: string, filename: string) => ({success: exists(directory, filename)}))
+        getFileInfo: rs.fn(async (directory: string, filename: string) => (exists(directory, filename) ? {} : Promise.reject(new Error("File not found")))),
+        getCatalogFileInfo: rs.fn(async (directory: string, filename: string) => (exists(directory, filename) ? {} : Promise.reject(new Error("File not found"))))
     };
     const writeWorkspaceSourceChanges = rs.fn(async (_name: string, _changes: unknown) => writeResult);
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue({backendService, writeWorkspaceSourceChanges} as unknown as AppStore);
