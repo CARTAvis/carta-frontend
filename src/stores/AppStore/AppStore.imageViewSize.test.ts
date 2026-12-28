@@ -83,7 +83,7 @@ describe("AppStore.setImageViewDimensions", () => {
     test("fits the matched image that was fitted last", () => {
         const [reference, matched] = [openImage(0, 100), openImage(1, 400)];
         matchImages(matched, reference);
-        // The panels do this while several images load.
+        // Such as with the fit button of the matched image.
         matched.fitZoom();
 
         appStore.setImageViewDimensions(900, 700);
