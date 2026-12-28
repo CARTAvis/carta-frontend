@@ -87,6 +87,7 @@ import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStor
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
+import {type AutosavedSession, SessionAutosave} from "stores/Workspace/SessionAutosave";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
@@ -446,8 +447,51 @@ export class AppStore {
         return name ? {name, isKey: false, checkWindowSize: shouldCheckWindowSize} : undefined;
     }
 
+    private readonly sessionAutosave = new SessionAutosave();
+    private hasCheckedAutosavedSession = false;
+
+    /**
+     * Restores the session that the user left, if the browser kept one. See {@link SessionAutosave}.
+     *
+     * @returns whether the session is restored.
+     */
+    @flow.bound
+    private *restoreAutosavedSession() {
+        const session: AutosavedSession | undefined = yield this.sessionAutosave.find();
+        // The user can open a workspace while the search runs.
+        if (!session || this.isLoadingWorkspace || this.frames.length) {
+            return false;
+        }
+        // The last restore of this session did not finish: the user cancelled it, or it crashed the
+        // page. Ask, so that CARTA can always be opened without it.
+        if (session.isRestoring) {
+            const time = new Date(session.savedAt).toLocaleString();
+            const shouldRestore: boolean = yield this.alertStore.showInteractiveAlert(`Your last session, saved at ${time}, was not restored completely the last time. Do you want to try again? Cancel starts a new session.`, "history");
+            if (!shouldRestore) {
+                this.sessionAutosave.discard(session);
+                return false;
+            }
+        }
+        if (!this.sessionAutosave.beginRestore(session)) {
+            return false;
+        }
+        const isRestored: boolean = yield this.loadWorkspace(session.workspace.name ?? "", false, {workspace: session.workspace}, {isAutosaved: true});
+        if (isRestored) {
+            this.sessionAutosave.finishRestore(session);
+        }
+        return isRestored;
+    }
+
     @flow.bound
     *loadDefaultFiles() {
+        // Restore once for each load of the page. Without a connection no image can open, so keep the copy.
+        if (!this.hasCheckedAutosavedSession && this.backendService.connectionStatus === ConnectionStatus.ACTIVE) {
+            this.hasCheckedAutosavedSession = true;
+            const isRestored: boolean = yield this.restoreAutosavedSession();
+            if (isRestored) {
+                return;
+            }
+        }
         const url = new URL(window.location.href);
         const folderSearchParam = url.searchParams.get("folder");
         const startingWorkspace = AppStore.startingWorkspace();
@@ -2335,6 +2379,8 @@ export class AppStore {
                     }
                 }
                 await this.loadDefaultFiles();
+                // Start only now, so that the copy is kept until it is restored.
+                this.sessionAutosave.start();
                 this.updateASTColors();
                 if (this.preferenceStore.shouldCheckNewRelease) {
                     await this.checkNewRelease();
@@ -3163,9 +3209,10 @@ export class AppStore {
      * new locations that the user chose, and the items to open it without. Without it, the workspace
      * is read by its name.
      * @param options - `checkWindowSize` asks the restore to report when the browser window does not
-     * have the size that the workspace was saved in.
+     * have the size that the workspace was saved in. `isAutosaved` says that the workspace is the
+     * copy of the session that the tab kept, and not a stored workspace.
      */
-    public *loadWorkspace(name: string, isKey = false, prepared?: {workspace: Workspace; leftOut?: WorkspaceLeftOutItems}, options?: {checkWindowSize?: boolean}) {
+    public *loadWorkspace(name: string, isKey = false, prepared?: {workspace: Workspace; leftOut?: WorkspaceLeftOutItems}, options?: {checkWindowSize?: boolean; isAutosaved?: boolean}) {
         this.isLoadingWorkspace = true;
         this.loadingWorkspaceName = isKey ? "" : name;
         this.closeWorkspaceRestoreReport();
@@ -3210,10 +3257,11 @@ export class AppStore {
             // Take the name before `finishLoadingWorkspace` clears it. The report shows the name.
             const workspaceName = this.loadingWorkspaceName;
             this.finishLoadingWorkspace();
-            this.activeWorkspace = workspace;
+            // A session that was not saved as a workspace has no name.
+            this.activeWorkspace = options?.isAutosaved && !workspace.name ? undefined : workspace;
             const {repointed} = restorer;
             if (restoreIssues.length || repointed.images.size || repointed.catalogs.size || newerVersion !== undefined) {
-                this.showWorkspaceRestoreReport({name: workspaceName, issues: restoreIssues, repointed, storedName: !isKey && workspace.editable !== false ? name : undefined, newerVersion});
+                this.showWorkspaceRestoreReport({name: workspaceName, issues: restoreIssues, repointed, storedName: !isKey && !options?.isAutosaved && workspace.editable !== false ? name : undefined, newerVersion});
             }
             return true;
         } catch (err) {
@@ -3226,7 +3274,8 @@ export class AppStore {
             this.preferenceStore.clearSessionPreferences();
             this.preferenceStore.setCodeSnippetsEnabledForSession(false);
             this.overlaySettings.forgetRestoredSettings();
-            const message = err instanceof NewerWorkspaceError ? `Could not load workspace "${name}". ${err.message}` : `Could not load workspace "${name}"`;
+            const failure = options?.isAutosaved ? "Could not restore the previous session" : `Could not load workspace "${name}"`;
+            const message = err instanceof NewerWorkspaceError ? `${failure}. ${err.message}` : failure;
             AppToaster.show({icon: "warning-sign", message, intent: "danger", timeout: err instanceof NewerWorkspaceError ? 6000 : 3000});
             this.finishLoadingWorkspace();
             return false;
@@ -3392,10 +3441,11 @@ export class AppStore {
      * Workspace dialog shows the reason before the user saves.
      */
     @computed get workspaceSaveBlocker(): string | undefined {
-        if (this.isWorkspaceStorageReadOnly) {
-            return "Cannot save workspace in read-only mode.";
-        }
+        return this.isWorkspaceStorageReadOnly ? "Cannot save workspace in read-only mode." : this.sessionCaptureBlocker;
+    }
 
+    /** Returns why the session cannot be captured as a workspace now, wherever it is kept, or undefined when it can. */
+    @computed get sessionCaptureBlocker(): string | undefined {
         if (this.layoutStore?.hasPopoutWidget) {
             return "Cannot save workspace while an image view is popped out. Please dock it first.";
         }

@@ -1,5 +1,6 @@
 import Ajv from "ajv";
 import axios, {type AxiosInstance} from "axios";
+import {jwtDecode} from "jwt-decode";
 import {action, computed, makeObservable, observable} from "mobx";
 import tinycolor from "tinycolor2";
 
@@ -87,6 +88,11 @@ export class ApiService {
     private static snippetValidator = new Ajv({strictTypes: false, allErrors: true}).compile<Snippet>(snippetSchema);
     private static workspaceValidator = new Ajv({strictTypes: false, allErrors: true}).compile<Workspace>(workspaceSchema);
 
+    /** Whether a workspace, in the form that a restore reads, is valid. */
+    public static isValidWorkspace(workspace: Workspace): boolean {
+        return ApiService.workspaceValidator(workspace);
+    }
+
     @observable private _accessToken: string | undefined = "";
     @observable private _tokenLifetime: number = 0;
     private _tokenExpiryHandler: ReturnType<typeof setTimeout> | undefined;
@@ -122,6 +128,22 @@ export class ApiService {
         this._tokenLifetime = -1;
         delete this.axiosInstance.defaults.headers.common["Authorization"];
     };
+
+    /**
+     * The user that is signed in, or an empty string when the server has no sign-in. Returns undefined
+     * when the token does not say who the user is, such as an encrypted token.
+     */
+    get signedInUser(): string | undefined {
+        if (!ApiService.runtimeConfig.tokenRefreshAddress) {
+            return "";
+        }
+        try {
+            const {username, sub} = jwtDecode<{username?: string; sub?: string}>(this._accessToken ?? "");
+            return username || sub || undefined;
+        } catch {
+            return undefined;
+        }
+    }
 
     @computed get authenticated() {
         return this._accessToken && this._tokenLifetime > 0;
