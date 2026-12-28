@@ -2,7 +2,7 @@
 
 # Enumeration: FittingContinuum
 
-Defined in: [src/enums/plot.ts:73](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/plot.ts#L73)
+Defined in: [src/enums/plot.ts:73](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/plot.ts#L73)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:73](https://github.com/CARTAvis/carta-frontend/bl
 FIRST_ORDER: 1;
 ```
 
-Defined in: [src/enums/plot.ts:76](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/plot.ts#L76)
+Defined in: [src/enums/plot.ts:76](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/plot.ts#L76)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:76](https://github.com/CARTAvis/carta-frontend/bl
 NONE: -1;
 ```
 
-Defined in: [src/enums/plot.ts:74](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/plot.ts#L74)
+Defined in: [src/enums/plot.ts:74](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/plot.ts#L74)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/plot.ts:74](https://github.com/CARTAvis/carta-frontend/bl
 ZEROTH_ORDER: 0;
 ```
 
-Defined in: [src/enums/plot.ts:75](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/plot.ts#L75)
+Defined in: [src/enums/plot.ts:75](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/plot.ts#L75)

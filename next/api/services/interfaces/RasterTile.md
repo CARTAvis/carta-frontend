@@ -2,7 +2,7 @@
 
 # Interface: RasterTile
 
-Defined in: [src/services/TileService.ts:13](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/services/TileService.ts#L13)
+Defined in: [src/services/TileService.ts:13](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/services/TileService.ts#L13)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/TileService.ts:13](https://github.com/CARTAvis/carta-f
 data?: Float32Array<ArrayBufferLike>;
 ```
 
-Defined in: [src/services/TileService.ts:14](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/services/TileService.ts#L14)
+Defined in: [src/services/TileService.ts:14](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/services/TileService.ts#L14)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/TileService.ts:14](https://github.com/CARTAvis/carta-f
 height: number | null | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:16](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/services/TileService.ts#L16)
+Defined in: [src/services/TileService.ts:16](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/services/TileService.ts#L16)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/services/TileService.ts:16](https://github.com/CARTAvis/carta-f
 textureCoordinate: number | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:17](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/services/TileService.ts#L17)
+Defined in: [src/services/TileService.ts:17](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/services/TileService.ts#L17)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/services/TileService.ts:17](https://github.com/CARTAvis/carta-f
 width: number | null | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:15](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/services/TileService.ts#L15)
+Defined in: [src/services/TileService.ts:15](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/services/TileService.ts#L15)

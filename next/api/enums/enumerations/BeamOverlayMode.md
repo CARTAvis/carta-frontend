@@ -2,7 +2,7 @@
 
 # Enumeration: BeamOverlayMode
 
-Defined in: [src/enums/overlay.ts:51](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/overlay.ts#L51)
+Defined in: [src/enums/overlay.ts:51](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/overlay.ts#L51)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/overlay.ts:51](https://github.com/CARTAvis/carta-frontend
 AllPanels: "all-panels";
 ```
 
-Defined in: [src/enums/overlay.ts:53](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/overlay.ts#L53)
+Defined in: [src/enums/overlay.ts:53](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/overlay.ts#L53)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/overlay.ts:53](https://github.com/CARTAvis/carta-frontend
 BottomLeft: "bottom-left";
 ```
 
-Defined in: [src/enums/overlay.ts:52](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/overlay.ts#L52)
+Defined in: [src/enums/overlay.ts:52](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/overlay.ts#L52)

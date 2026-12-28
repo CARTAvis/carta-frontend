@@ -2,7 +2,7 @@
 
 # Enumeration: ImageViewLayer
 
-Defined in: [src/enums/imageView.ts:1](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/imageView.ts#L1)
+Defined in: [src/enums/imageView.ts:1](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/imageView.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/imageView.ts:1](https://github.com/CARTAvis/carta-fronten
 Catalog: "catalog";
 ```
 
-Defined in: [src/enums/imageView.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/imageView.ts#L3)
+Defined in: [src/enums/imageView.ts:3](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/imageView.ts#L3)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/imageView.ts:3](https://github.com/CARTAvis/carta-fronten
 RegionCreating: "regionCreating";
 ```
 
-Defined in: [src/enums/imageView.ts:2](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/imageView.ts#L2)
+Defined in: [src/enums/imageView.ts:2](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/imageView.ts#L2)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/imageView.ts:2](https://github.com/CARTAvis/carta-fronten
 RegionMoving: "regionMoving";
 ```
 
-Defined in: [src/enums/imageView.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/imageView.ts#L4)
+Defined in: [src/enums/imageView.ts:4](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/imageView.ts#L4)

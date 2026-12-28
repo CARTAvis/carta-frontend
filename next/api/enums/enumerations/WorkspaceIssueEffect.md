@@ -2,7 +2,7 @@
 
 # Enumeration: WorkspaceIssueEffect
 
-Defined in: [src/enums/workspace.ts:14](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/workspace.ts#L14)
+Defined in: [src/enums/workspace.ts:14](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/workspace.ts#L14)
 
 How a widget differs from the workspace, when the restore could not show what the widget showed.
 
@@ -14,7 +14,7 @@ How a widget differs from the workspace, when the restore could not show what th
 ActiveImage: "active-image";
 ```
 
-Defined in: [src/enums/workspace.ts:16](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/workspace.ts#L16)
+Defined in: [src/enums/workspace.ts:16](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/workspace.ts#L16)
 
 The widget shows the active image, because the image that it showed was not restored.
 
@@ -26,7 +26,7 @@ The widget shows the active image, because the image that it showed was not rest
 ActiveImageFollowed: "active-image-followed";
 ```
 
-Defined in: [src/enums/workspace.ts:21](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/workspace.ts#L21)
+Defined in: [src/enums/workspace.ts:21](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/workspace.ts#L21)
 
 The widget follows the active image, and the image that was active when the workspace was
 saved was not restored. So the widget shows another image.
@@ -39,7 +39,7 @@ saved was not restored. So the widget shows another image.
 ActiveRegion: "active-region";
 ```
 
-Defined in: [src/enums/workspace.ts:23](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/workspace.ts#L23)
+Defined in: [src/enums/workspace.ts:23](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/workspace.ts#L23)
 
 The widget shows the active region, because the region that it showed was not restored.
 
@@ -51,6 +51,6 @@ The widget shows the active region, because the region that it showed was not re
 CatalogNotRestored: "catalog-not-restored";
 ```
 
-Defined in: [src/enums/workspace.ts:25](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/workspace.ts#L25)
+Defined in: [src/enums/workspace.ts:25](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/workspace.ts#L25)
 
 The catalog widget or plot shows another catalog or none, because the catalog that it showed was not restored.

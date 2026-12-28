@@ -2,7 +2,7 @@
 
 # Class: SpectralProfileSelectionStore
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L73)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L73)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 new SpectralProfileSelectionStore(widgetStore, coordinate): SpectralProfileSelectionStore;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:764](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L764)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:764](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L764)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 activeProfileCategory: MultiProfileCategory = MultiProfileCategory.NONE;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L75)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L75)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectedCoordinates: string[] = [];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L79)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L79)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectedFileIds: number[] = [];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L76)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L76)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectedRegionIds: number[] = [];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L77)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:77](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L77)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectedStatsTypes: StatsType[] = [];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L78)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L78)
 
 ## Accessors
 
@@ -88,7 +88,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get coordinateOptions(): LineOption[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:392](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L392)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:392](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L392)
 
 ##### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get effectiveRegionId(): number | null;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:412](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L412)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:412](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L412)
 
 ##### Returns
 
@@ -120,7 +120,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get frameOptions(): LineOption[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L314)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L314)
 
 ##### Returns
 
@@ -136,7 +136,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isCoordinatesIncludingNonIntensityUnit(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:480](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L480)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:480](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L480)
 
 ##### Returns
 
@@ -152,7 +152,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isCoordinatesPangleOnly(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:472](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L472)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:472](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L472)
 
 ##### Returns
 
@@ -168,7 +168,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isCoordinatesPFtotalPFlinearOnly(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:476](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L476)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:476](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L476)
 
 ##### Returns
 
@@ -184,7 +184,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isSameCoordinatesUnit(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:484](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L484)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:484](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L484)
 
 ##### Returns
 
@@ -200,7 +200,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isSameStatsTypeUnit(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:452](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L452)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:452](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L452)
 
 ##### Returns
 
@@ -216,7 +216,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isSelectingActiveFrame(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:416](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L416)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:416](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L416)
 
 ##### Returns
 
@@ -232,7 +232,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isSelectingActiveRegion(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:420](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L420)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:420](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L420)
 
 ##### Returns
 
@@ -248,7 +248,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isShowingProfilesOfMultiImages(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:493](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L493)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:493](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L493)
 
 ##### Returns
 
@@ -264,7 +264,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isSingleProfileMode(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:489](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L489)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:489](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L489)
 
 ##### Returns
 
@@ -280,7 +280,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isStatsTypeFluxDensityOnly(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:444](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L444)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:444](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L444)
 
 ##### Returns
 
@@ -296,7 +296,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isStatsTypeSelectionAvailable(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:429](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L429)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:429](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L429)
 
 ##### Returns
 
@@ -312,7 +312,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get isStatsTypeSumSqOnly(): boolean;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:448](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L448)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:448](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L448)
 
 ##### Returns
 
@@ -328,7 +328,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get profileOptions(): LineOption[] | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L299)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L299)
 
 ##### Returns
 
@@ -344,7 +344,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get profileOrderedKeys(): LineKey[] | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L284)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L284)
 
 ##### Returns
 
@@ -360,7 +360,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get profiles(): Profile[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:235](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L235)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:235](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L235)
 
 ##### Returns
 
@@ -376,7 +376,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get profilesPlotName(): object;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L271)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L271)
 
 ##### Returns
 
@@ -404,7 +404,7 @@ plot: string;
 get regionOptions(): LineOption[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:364](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L364)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:364](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L364)
 
 ##### Returns
 
@@ -420,7 +420,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get selectedFrame(): FrameStore | null | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:400](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L400)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:400](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L400)
 
 ##### Returns
 
@@ -436,7 +436,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get selectedFrameFileId(): number | undefined;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:404](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L404)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:404](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L404)
 
 ##### Returns
 
@@ -452,7 +452,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get selectedFrameWidgetFileId(): number;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:408](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L408)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:408](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L408)
 
 ##### Returns
 
@@ -468,7 +468,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 get statsTypeOptions(): LineOption[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:385](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L385)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:385](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L385)
 
 ##### Returns
 
@@ -482,7 +482,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 applyWorkspaceSelection(selection): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:733](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L733)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:733](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L733)
 
 Shows the profiles that the workspace saved, when they are still valid. Sets the category
 without the defaults that choosing a category sets. The rest of the selection replaces those
@@ -524,7 +524,7 @@ defaults.
 dispose(): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:868](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L868)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:868](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L868)
 
 #### Returns
 
@@ -538,7 +538,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 getFormattedSpectralConfigs(): SpectralConfig[];
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L88)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L88)
 
 #### Returns
 
@@ -552,7 +552,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 removeSelectedFileMultiMode(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:644](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L644)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:644](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L644)
 
 #### Parameters
 
@@ -572,7 +572,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 removeSelectedRegionMultiMode(regionId): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:672](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L672)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:672](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L672)
 
 #### Parameters
 
@@ -592,7 +592,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectCoordinateMultiMode(coordinate): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:706](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L706)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:706](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L706)
 
 #### Parameters
 
@@ -612,7 +612,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectCoordinateSingleMode(coordinate): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:666](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L666)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:666](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L666)
 
 #### Parameters
 
@@ -632,7 +632,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectFrame(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:610](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L610)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:610](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L610)
 
 #### Parameters
 
@@ -652,7 +652,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectFrameMultiMode(fileId): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:620](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L620)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:620](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L620)
 
 #### Parameters
 
@@ -672,7 +672,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectRegionMultiMode(regionId): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:679](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L679)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:679](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L679)
 
 #### Parameters
 
@@ -692,7 +692,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectRegionSingleMode(regionId): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:651](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L651)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:651](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L651)
 
 #### Parameters
 
@@ -712,7 +712,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectStatMultiMode(statsType): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:692](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L692)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:692](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L692)
 
 #### Parameters
 
@@ -732,7 +732,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 selectStatSingleMode(statsType): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:660](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L660)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:660](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L660)
 
 #### Parameters
 
@@ -752,7 +752,7 @@ Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionSt
 setActiveProfileCategory(profileCategory): void;
 ```
 
-Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:534](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L534)
+Defined in: [src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts:534](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/Widgets/SpectralProfileWidget/SpectralProfileSelectionStore.ts#L534)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Enumeration: CatalogAxisEligibility
 
-Defined in: [src/utilities/catalog/axisColumns.ts:18](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/catalog/axisColumns.ts#L18)
+Defined in: [src/utilities/catalog/axisColumns.ts:18](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/catalog/axisColumns.ts#L18)
 
 Whether a column can be turned into a numeric coordinate for a given axis.
 
@@ -22,7 +22,7 @@ not coordinates.
 Eligible: "eligible";
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:19](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/catalog/axisColumns.ts#L19)
+Defined in: [src/utilities/catalog/axisColumns.ts:19](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/catalog/axisColumns.ts#L19)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/catalog/axisColumns.ts:19](https://github.com/CARTAvi
 Ineligible: "ineligible";
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:21](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/catalog/axisColumns.ts#L21)
+Defined in: [src/utilities/catalog/axisColumns.ts:21](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/catalog/axisColumns.ts#L21)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/utilities/catalog/axisColumns.ts:21](https://github.com/CARTAvi
 Unknown: "unknown";
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:20](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/catalog/axisColumns.ts#L20)
+Defined in: [src/utilities/catalog/axisColumns.ts:20](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/catalog/axisColumns.ts#L20)

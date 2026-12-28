@@ -2,7 +2,7 @@
 
 # Class: LayoutDialogComponent
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L17)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L17)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:17](h
 new LayoutDialogComponent(props): LayoutDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:61](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L61)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:61](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L61)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:61](h
 get isEmpty(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L30)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L30)
 
 ##### Returns
 
@@ -58,7 +58,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:30](h
 get isRenameEmpty(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L34)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L34)
 
 ##### Returns
 
@@ -74,7 +74,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:34](h
 get isValidName(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L38)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L38)
 
 ##### Returns
 
@@ -90,7 +90,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:38](h
 get isValidRename(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L42)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L42)
 
 ##### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:42](h
 onMouseClick(): void;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:54](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L54)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:54](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L54)
 
 #### Returns
 
@@ -118,7 +118,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:54](h
 onMouseEnter(layoutName): void;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L46)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L46)
 
 #### Parameters
 
@@ -138,7 +138,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:46](h
 onMouseLeave(): void;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L50)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L50)
 
 #### Returns
 
@@ -152,7 +152,7 @@ Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:50](h
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:241](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L241)
+Defined in: [src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx:241](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/components/Dialogs/LayoutDialog/LayoutDialogComponent.tsx#L241)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Enumeration: PVAxis
 
-Defined in: [src/enums/pv.ts:1](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/pv.ts#L1)
+Defined in: [src/enums/pv.ts:1](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/pv.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/pv.ts:1](https://github.com/CARTAvis/carta-frontend/blob/
 SPATIAL: "Spatial";
 ```
 
-Defined in: [src/enums/pv.ts:2](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/pv.ts#L2)
+Defined in: [src/enums/pv.ts:2](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/pv.ts#L2)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/pv.ts:2](https://github.com/CARTAvis/carta-frontend/blob/
 SPECTRAL: "Spectral";
 ```
 
-Defined in: [src/enums/pv.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/enums/pv.ts#L3)
+Defined in: [src/enums/pv.ts:3](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/enums/pv.ts#L3)

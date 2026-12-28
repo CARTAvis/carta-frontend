@@ -2,7 +2,7 @@
 
 # Class: CatalogApiProcessing
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L27)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:27](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L27)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new CatalogApiProcessing(): CatalogApiProcessing;
 static matchDataType(dataType): ColumnType;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:110](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L110)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:110](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L110)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:110](https
 static processSimbadData(data, headers): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:63](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L63)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:63](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L63)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:63](https:
 static processSimbadMetaData(metaData): CatalogHeader[];
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:28](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L28)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:28](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L28)
 
 #### Parameters
 
@@ -88,7 +88,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:28](https:
 static processVizierData(data): Map<string, VizierResource>;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:131](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L131)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:131](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L131)
 
 #### Parameters
 
@@ -108,7 +108,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:131](https
 static processVizierTableData(table): object;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:166](https://github.com/CARTAvis/carta-frontend/blob/a679bfe9b6a99a4375e21e6cc079449593ea1114/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L166)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:166](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L166)
 
 #### Parameters
 
