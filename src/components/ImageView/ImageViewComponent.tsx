@@ -8,6 +8,7 @@ import {HelpType, ImageType} from "enums";
 import {type Point2D, Zoom} from "models";
 import {AppStore, type DefaultWidgetConfig, type Padding, type WidgetProps} from "stores";
 import {LayoutStore} from "stores";
+import {type FrameStore} from "stores/Frame";
 import {toFixed} from "utilities";
 
 import {ChannelMapViewComponent} from "./ChannelMapView/ChannelMapViewComponent";
@@ -226,7 +227,24 @@ export class ImageViewComponent extends React.Component<WidgetProps> {
             const isAutoFitRequired = appStore.preferenceStore.zoomMode === Zoom.FIT && appStore.fullViewWidth <= 1 && appStore.fullViewHeight <= 1;
             appStore.setImageViewDimensions(width, height);
             if (isAutoFitRequired) {
-                this.imagePanelRefs?.forEach(imagePanelRef => imagePanelRef?.fitZoomFrameAndRegion());
+                const fittedFrames = new Set<FrameStore>();
+                this.imagePanelRefs?.forEach(imagePanelRef => {
+                    const frame = imagePanelRef?.frame;
+                    if (!frame?.spatialReference) {
+                        imagePanelRef?.fitZoomFrameAndRegion();
+                        if (frame) {
+                            fittedFrames.add(frame);
+                        }
+                    }
+                });
+                // Fit any off-page spatial reference whose matched secondary is visible on the initial resize.
+                this.imagePanelRefs?.forEach(imagePanelRef => {
+                    const spatialReference = imagePanelRef?.frame?.spatialReference;
+                    if (spatialReference && !fittedFrames.has(spatialReference)) {
+                        fittedFrames.add(spatialReference);
+                        spatialReference.fitZoom();
+                    }
+                });
             }
         }
     };

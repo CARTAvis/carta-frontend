@@ -25,6 +25,15 @@ export function getContourZoomParameters(effectiveZoomLevel: Point2D, frameAspec
     };
 }
 
+// Half the dash period at zoom 1 on a standard-density display.
+const CONTOUR_DASH_LENGTH = 8;
+
+/** Half the shader's dash period in image pixels. Export zoom already scales the rendered dashes. */
+export function getContourDashLength(zoomLevel: number, devicePixelRatio: number, imageRatio: number = 1): number {
+    const screenZoomLevel = zoomLevel / imageRatio;
+    return devicePixelRatio * CONTOUR_DASH_LENGTH * ceilToPower(1 / screenZoomLevel, 3);
+}
+
 @observer
 export class ContourViewComponent extends React.Component<ContourViewComponentProps> {
     private canvas: HTMLCanvasElement;
@@ -125,7 +134,6 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
 
     private renderFrameContours = (frame: FrameStore, baseFrame: FrameStore) => {
         const isActive = frame === baseFrame;
-        let dashFactor: number;
         let transformScale = 1;
 
         if (baseFrame.spatialReference) {
@@ -154,7 +162,6 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.ScaleAdjustment, baseFrame.spatialTransform.scale);
 
             transformScale = baseFrame.spatialTransform.scale;
-            dashFactor = ceilToPower(1.0 / baseFrame.spatialReference.zoomLevel, 3.0);
         } else {
             const baseRequiredView = baseFrame.requiredFrameView;
             const rangeScale = {
@@ -171,13 +178,12 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             this.gl.uniform2f(this.contourWebGLService.shaderUniforms.RangeScale, rangeScale.x, rangeScale.y);
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.RotationAngle, 0.0);
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.ScaleAdjustment, 1.0);
-
-            dashFactor = ceilToPower(1.0 / baseFrame.zoomLevel, 3.0);
         }
 
+        const appStore = AppStore.Instance;
         const zoomFrame = baseFrame.spatialReference ?? baseFrame;
         const contourZoom = getContourZoomParameters(zoomFrame.effectiveZoomLevel, frame.aspectRatio, transformScale);
-        const lineThickness = (AppStore.Instance.pixelRatio * frame.contourConfig.thickness) / contourZoom.zoomY;
+        const lineThickness = (appStore.pixelRatio * frame.contourConfig.thickness) / contourZoom.zoomY;
 
         if (isActive) {
             this.gl.uniform1i(this.contourWebGLService.shaderUniforms.ControlMapEnabled, 0);
@@ -220,6 +226,8 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
                 this.gl.uniform4f(this.contourWebGLService.shaderUniforms.LineColor, 1, 1, 1, 1);
             }
 
+            const dashMode = frame.contourConfig.dashMode;
+            const dashLength = dashMode === ContourDashMode.None ? 0 : getContourDashLength(zoomFrame.zoomLevel, appStore.devicePixelRatio, appStore.imageRatio);
             frame.contourStores.forEach((contourStore, level) => {
                 if (frame.contourConfig.isColormapEnabled) {
                     let levelFraction: number;
@@ -231,10 +239,8 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
                     this.gl.uniform1f(this.contourWebGLService.shaderUniforms.CmapValue, levelFraction);
                 }
 
-                // Dash length in canvas pixels
-                const dashMode = frame.contourConfig.dashMode;
-                const dashLength = dashMode === ContourDashMode.Dashed || (dashMode === ContourDashMode.NegativeOnly && level < 0) ? 8 : 0;
-                this.gl.uniform1f(this.contourWebGLService.shaderUniforms.DashLength, AppStore.Instance.pixelRatio * dashLength * dashFactor);
+                const isDashed = dashMode === ContourDashMode.Dashed || (dashMode === ContourDashMode.NegativeOnly && level < 0);
+                this.gl.uniform1f(this.contourWebGLService.shaderUniforms.DashLength, isDashed ? dashLength : 0);
 
                 // Update buffers
                 for (let i = 0; i < contourStore.chunkCount; i++) {

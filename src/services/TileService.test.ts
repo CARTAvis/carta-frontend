@@ -2,6 +2,7 @@ import {CARTA} from "carta-protobuf";
 import {LRUCache} from "mnemonist";
 
 const AddRequiredTiles = rs.fn();
+const SetChannels = rs.fn();
 
 rs.mock("services", () => ({
     BackendService: {
@@ -9,7 +10,7 @@ rs.mock("services", () => ({
             addRequiredTiles: (...args: unknown[]) => AddRequiredTiles(...args),
             animationId: 3,
             sendChannelMapFlowControl: () => {},
-            setChannels: () => {},
+            setChannels: (...args: unknown[]) => SetChannels(...args),
             rasterTileStream: {subscribe: () => {}},
             rasterSyncStream: {subscribe: () => {}}
         }
@@ -71,6 +72,15 @@ describe("TileService pending requests of a file", () => {
 
         expect(service.remainingTiles).toBe(1);
         expect(internals.pendingRequests.has("1_0_0")).toBe(false);
+    });
+
+    test("sends a changed channel to the backend when the image is out of view", () => {
+        service.requestTiles([], 2, 5, 1, {x: 0, y: 0}, 11, true);
+        expect(SetChannels).toHaveBeenCalledWith(2, 5, 1, expect.objectContaining({fileId: 2, tiles: []}));
+
+        SetChannels.mockClear();
+        service.requestTiles([], 2, 5, 1, {x: 0, y: 0}, 11);
+        expect(SetChannels).not.toHaveBeenCalled();
     });
 
     test("closing a file removes the tiles that it requested", () => {
