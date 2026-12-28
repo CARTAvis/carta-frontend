@@ -219,15 +219,9 @@ export class ProfileSmoothingStore implements ConfigurableStore<ProfileSmoothing
         return comments;
     }
 
+    /** The odd number of channels in the window, which covers 4 sigma on each side. A narrower window smooths less than sigma. */
     @computed get gaussianKernel(): number {
-        if (this.gaussianSigma < 3) {
-            return 3;
-        }
-        const ceilInt = Math.ceil(this.gaussianSigma);
-        if (ceilInt % 2 === 0) {
-            return ceilInt + 1;
-        }
-        return ceilInt;
+        return 2 * Math.ceil(4 * this.gaussianSigma) + 1;
     }
 
     // The parameter for GSL specifies the number of standard deviations sigma desired in the kernel.
