@@ -50,10 +50,15 @@ export const ShareWorkspaceDialogComponent = observer(() => {
                 await appStore.saveWorkspace(activeWorkspace.name);
             }
             const shareKey = await appStore.apiService.getSharedWorkspaceKey(activeWorkspace.id);
-            setShareKey(shareKey ?? "");
+            if (!shareKey) {
+                throw new Error("The server returned no key");
+            }
+            setShareKey(shareKey);
         } catch (err) {
             console.error(err);
             AppToaster.show(WarningToast("Could not generate a sharing link."));
+        } finally {
+            setIsGeneratingLink(false);
         }
     };
 

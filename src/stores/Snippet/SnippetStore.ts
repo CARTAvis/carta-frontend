@@ -166,10 +166,10 @@ export class SnippetStore {
     }
 
     @flow.bound *deleteSnippet(name: string, isSilent: boolean = false) {
-        this.snippets.delete(name);
         try {
             const success = yield ApiService.Instance.clearSnippet(name);
             if (success) {
+                this.snippets.delete(name);
                 // Silently exit on success if silent flag is set
                 if (!isSilent) {
                     AppToaster.show(SuccessToast("console", `Snippet ${name} deleted successfully.`, SnippetStore.TOASTER_TIMEOUT));
