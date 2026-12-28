@@ -29,6 +29,7 @@ import {
     EXTRA_STATISTICS_GROUPS,
     EXTRA_STATISTICS_TYPES,
     getEventList,
+    IsSpectralMatchingTypeValid,
     PresetLayout,
     RegionCreationMode,
     STATISTICS_NAME_MAP,
@@ -335,7 +336,8 @@ export class PreferenceStore {
     }
 
     @computed get spectralMatchingType(): SpectralType {
-        return this.valueInEffect(PreferenceKeys.GLOBAL_SPECTRAL_MATCHING_TYPE) ?? DEFAULTS.GLOBAL.spectralMatchingType;
+        const type = this.valueInEffect(PreferenceKeys.GLOBAL_SPECTRAL_MATCHING_TYPE);
+        return IsSpectralMatchingTypeValid(type) ? type : DEFAULTS.GLOBAL.spectralMatchingType;
     }
 
     @computed get autoWCSMatching(): WCSMatchingType {

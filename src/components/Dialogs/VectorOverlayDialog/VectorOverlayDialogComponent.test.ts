@@ -5,6 +5,7 @@ rs.mock("components/Shared", () => ({
     ClearableNumericInputComponent: rs.fn(),
     ColormapComponent: rs.fn(),
     ColorPickerComponent: rs.fn(),
+    DataSourceSelectComponent: rs.fn(),
     SafeNumericInput: rs.fn(),
     ScrollShadow: rs.fn()
 }));

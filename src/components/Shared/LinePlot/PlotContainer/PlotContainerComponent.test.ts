@@ -1,5 +1,5 @@
 import {rs} from "@rstest/core";
-import {type Chart} from "chart.js";
+import {Chart, LineElement, ScatterController} from "chart.js";
 
 import {PlotType} from "enums";
 import {type Point2D} from "models";
@@ -221,4 +221,131 @@ test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skippi
 
     expect(topAxisTicks({data: [], shouldShowTopAxis: true, topAxisTickFormatter: () => "17:56:21.405"}).autoSkip).toBe(false);
     expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
+});
+
+test("[unit] PlotContainerComponent draws empty bins on a log scale without changing the data", () => {
+    const data = [
+        {x: 0, y: 0},
+        {x: 1, y: 3}
+    ];
+    const multiPlotPropsMap = new Map<string, MultiPlotProps>([["line", {data: [{x: 0, y: 0}], type: PlotType.STEPS} as MultiPlotProps]]);
+
+    const {datasets} = new PlotContainerComponent({data, multiPlotPropsMap, isLogY: true}).render().props.data;
+
+    expect(datasets.map(dataset => dataset.data)).toEqual([
+        [
+            {x: 0, y: 0.5},
+            {x: 1, y: 3}
+        ],
+        [{x: 0, y: 0.5}]
+    ]);
+    expect(data[0].y).toBe(0);
+    expect(multiPlotPropsMap.get("line")?.data[0].y).toBe(0);
+});
+
+test.each([
+    ["between round values", [0.51, 0.55, 0.59], [0.51, 0.59]],
+    ["below 1", [0.05, 0.06, 0.07, 0.15, 0.2, 0.3, 0.7], [0.05, 0.06, 0.07, 0.2, 0.3, 0.7]],
+    ["below 1, with many ticks", [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.2, 0.3], [0.01, 0.02, 0.1, 0.2]],
+    ["from 0.5, which stands for a count of zero", [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2, 3], [1, 2, 3]],
+    ["from 1", [1, 2, 5, 10, 15, 20], [1, 2, 5, 10, 20]],
+    ["above 10, excluding non-multiples of 10", [10, 12.5, 15, 15.1, 20, 30], [10, 20, 30]],
+    ["above 100, excluding fractional values", [100, 100.01, 150, 200], [100, 200]],
+    ["below and above 1, with many ticks", [0.1, 0.2, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20], [1, 2, 10, 20]]
+])("[unit] PlotContainerComponent keeps the round ticks of a log axis %s", (_name, values, expected) => {
+    const component = new PlotContainerComponent({
+        data: [
+            {x: 0, y: 1},
+            {x: 1, y: 2}
+        ]
+    }) as any;
+    const axis = {ticks: values.map(value => ({value}))};
+
+    component.filterLogTicks(axis);
+
+    expect(axis.ticks.map(tick => tick.value)).toEqual(expected);
+});
+
+test.each([
+    {plotType: PlotType.STEPS, x: [100, 80, 60, 40, 10], start: 50, end: 25},
+    {plotType: PlotType.STEPS, x: [1, 2, 39.95, 40, 40.05], start: 39.5, end: 40.5},
+    {plotType: PlotType.LINES, x: [100, 80, 60, 40, 10]}
+])("[unit] $plotType draws only the isolated sample for x=$x", ({plotType, x, start, end}) => {
+    // Cover uneven descending bins and a bin narrower than one pixel.
+    const data = [2, 3, NaN, 5, NaN].map((y, i) => ({x: x[i], y}));
+    const {plugins, data: plot} = new PlotContainerComponent({data, plotType, lineColor: "blue", borderWidth: 2}).render().props;
+    const line = new LineElement({
+        points: data.map(point => ({...point, skip: Number.isNaN(point.y)})),
+        options: plot.datasets[0]
+    });
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    const move = rs.spyOn(ctx, "moveTo");
+    const to = rs.spyOn(ctx, "lineTo");
+    const arc = rs.spyOn(ctx, "arc");
+    const plugin = plugins.find(({id}) => id === "isolatedSamples");
+    plugin?.afterDatasetDraw({ctx, data: plot, chartArea: {left: 0, top: 0, right: 100, bottom: 10}}, {meta: {dataset: line, _parsed: data, xScale: {getPixelForValue: (value: number) => value}}, index: 0});
+    if (plotType === PlotType.STEPS) {
+        expect(move).toHaveBeenCalledExactlyOnceWith(start, 5);
+        expect(to).toHaveBeenCalledExactlyOnceWith(end, 5);
+        expect(arc).not.toHaveBeenCalled();
+    } else {
+        expect(arc).toHaveBeenCalledExactlyOnceWith(40, 5, expect.any(Number), 0, 2 * Math.PI);
+        expect(move).not.toHaveBeenCalled();
+    }
+});
+
+test("[unit] draws isolated samples in a multicolor line using their individual colors", () => {
+    const data = [5, NaN, 3, NaN, 1].map((y, x) => ({x, y}));
+    const colors = ["red", "black", "green", "black", "blue"];
+    const {plugins, data: plot} = new PlotContainerComponent({data, plotType: PlotType.LINES, multiColorSingleLineColors: colors}).render().props;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    Chart.register(ScatterController);
+    const chart = new Chart(ctx, {type: "scatter", data: plot, options: {responsive: false, animation: false}});
+    try {
+        const fills: string[] = [];
+        rs.spyOn(ctx, "fill").mockImplementation(() => fills.push(String(ctx.fillStyle)));
+        const plugin = plugins.find(({id}) => id === "isolatedSamples");
+        plugin?.afterDatasetDraw(chart, {meta: chart.getDatasetMeta(0), index: 0});
+        expect(fills).toEqual(["#ff0000", "#008000", "#0000ff"]);
+    } finally {
+        chart.destroy();
+    }
+});
+
+test.each([PlotType.STEPS, PlotType.LINES])("[unit] %s keeps isolated samples at their positions after a zoomed chart is resized", plotType => {
+    // Zoomed to x = 0-10. The bin at x = 10.5 spans 9.75-10.875, so Steps shows part of it.
+    const isolated = [2, 10.5, 12, 14];
+    const data = [0, 2, 4, 9, 10.5, 11.25, 12, 13, 14, 16].map(x => ({x, y: isolated.includes(x) ? 5 : NaN}));
+    const {plugins, data: plot} = new PlotContainerComponent({data, plotType, lineColor: "blue", borderWidth: 2}).render().props;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    Chart.register(ScatterController);
+    const scales = {x: {min: 0, max: 10}, y: {min: 0, max: 10}};
+    const chart = new Chart(ctx, {type: "scatter", data: plot, options: {responsive: false, maintainAspectRatio: false, animation: false, scales}});
+    try {
+        chart.resize(300, 150);
+        chart.resize(700, 150);
+        expect(chart.width).toBe(700);
+
+        const spans: number[][] = [];
+        let start = 0;
+        rs.spyOn(ctx, "moveTo").mockImplementation(x => (start = x));
+        rs.spyOn(ctx, "lineTo").mockImplementation(x => spans.push([start, x]));
+        rs.spyOn(ctx, "arc").mockImplementation(x => spans.push([x, x]));
+        const plugin = plugins.find(({id}) => id === "isolatedSamples");
+        plugin?.afterDatasetDraw(chart, {meta: chart.getDatasetMeta(0), index: 0});
+
+        const {left, right} = chart.chartArea;
+        const visible = spans.filter(span => span[1] > left && span[0] < right).map(span => span.map(x => chart.scales.x.getValueForPixel(x)));
+        const expected =
+            plotType === PlotType.STEPS
+                ? [
+                      [1, 3],
+                      [9.75, 10.875]
+                  ]
+                : [[2, 2]];
+        expect(visible).toHaveLength(expected.length);
+        expected.flat().forEach((x, i) => expect(visible.flat()[i]).toBeCloseTo(x, 1));
+    } finally {
+        chart.destroy();
+    }
 });

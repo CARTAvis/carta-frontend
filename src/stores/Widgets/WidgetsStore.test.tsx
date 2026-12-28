@@ -1008,6 +1008,20 @@ describe("WidgetsStore settings button of a widget that has its settings open", 
         rs.restoreAllMocks();
     });
 
+    test.each([720, 800])("keeps new spectral settings inside a %i px viewport", height => {
+        const originalHeight = window.innerHeight;
+        try {
+            window.innerHeight = height;
+            widgetsStore.createFloatingSettingsWidget("Z Profile", parentId, parentType);
+            const settings = widgetsStore.floatingWidgets[0];
+            expect(settings.defaultY).toBeGreaterThanOrEqual(40);
+            expect((settings.defaultY ?? NaN) + 25 + settings.defaultHeight).toBeLessThanOrEqual(height);
+            expect(settings.defaultHeight).toBe(Math.min(690, height - 40 - 25));
+        } finally {
+            window.innerHeight = originalHeight;
+        }
+    });
+
     const openSettingsBehindAnotherWidget = () => {
         widgetsStore.createFloatingSettingsWidget("Z Profile", parentId, parentType);
         const settings = widgetsStore.floatingWidgets[0];

@@ -933,6 +933,10 @@ export class RegionStore {
     private updateRegion = async (isRequestingPreview: boolean = false) => {
         if (this.isValid) {
             if (this.regionId === CURSOR_REGION_ID) {
+                // The backend has no image for a PV preview's file id: the preview reads its cursor value from its own data
+                if (this.activeFrame?.isPreview) {
+                    return;
+                }
                 AppStore.Instance.resetCursorRegionSpectralProfileProgress(this.fileId);
                 this.backendService.setCursor(this.fileId, this.center.x, this.center.y);
             } else {

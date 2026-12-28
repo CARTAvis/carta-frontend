@@ -153,7 +153,8 @@ export class DraggableDialogComponent extends React.Component<ResizableDialogCom
         }
     };
 
-    private onOpening = () => {
+    private onOpening = (node: HTMLElement) => {
+        this.props.dialogProps.onOpening?.(node);
         if (!this.dd.current) {
             return;
         }

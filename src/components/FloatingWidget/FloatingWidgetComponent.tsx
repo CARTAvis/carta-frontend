@@ -30,8 +30,8 @@ class FloatingWidgetComponentProps {
 
 @observer
 export class FloatingWidgetComponent extends React.Component<FloatingWidgetComponentProps> {
-    private static readonly HeaderHeight = 25;
-    private static readonly RootMenuHeight = 40;
+    public static readonly HEADER_HEIGHT = 25;
+    public static readonly ROOT_MENU_HEIGHT = 40;
     private rnd: Rnd | null = null;
 
     componentDidMount() {
@@ -93,7 +93,7 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
         if (!this.rnd) {
             return;
         }
-        this.rnd.updateSize({width: widgetConfig.defaultWidth, height: widgetConfig.defaultHeight + FloatingWidgetComponent.HeaderHeight});
+        this.rnd.updateSize({width: widgetConfig.defaultWidth, height: widgetConfig.defaultHeight + FloatingWidgetComponent.HEADER_HEIGHT});
         this.rnd.updatePosition({x: widgetConfig.defaultX ?? 0, y: widgetConfig.defaultY ?? 0});
     };
 
@@ -158,7 +158,7 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
     };
 
     public render() {
-        const headerHeight = FloatingWidgetComponent.HeaderHeight;
+        const headerHeight = FloatingWidgetComponent.HEADER_HEIGHT;
         const appStore = AppStore.Instance;
         const className = classNames("floating-widget", {[Classes.DARK]: appStore.isDarkTheme});
         const titleClass = classNames("floating-header", {selected: this.props.isSelected, [Classes.DARK]: appStore.isDarkTheme});
@@ -264,7 +264,7 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
                 onResizeStop={(e, direction, element, delta, position) => {
                     // manually add the height of the root-menu div to position y
                     // work-around for the change of the position definition from react-rnd v9 (absolute position) to v10 (relative position from the bounds)
-                    const absPosition = {x: position.x, y: position.y + FloatingWidgetComponent.RootMenuHeight};
+                    const absPosition = {x: position.x, y: position.y + FloatingWidgetComponent.ROOT_MENU_HEIGHT};
                     widgetConfig.setDefaultPosition(absPosition.x, absPosition.y);
                     widgetConfig.setDefaultSize(widgetConfig.defaultWidth + delta.width, widgetConfig.defaultHeight + delta.height);
                 }}

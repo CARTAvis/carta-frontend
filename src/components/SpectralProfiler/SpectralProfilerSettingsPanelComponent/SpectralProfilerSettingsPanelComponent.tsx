@@ -29,7 +29,7 @@ export class SpectralProfilerSettingsPanelComponent extends React.Component<Widg
             minWidth: 450,
             minHeight: 400,
             defaultWidth: 575,
-            defaultHeight: 650,
+            defaultHeight: 690,
             title: "spectral-profiler-settings",
             isCloseable: true,
             parentId: "spectal-profiler",

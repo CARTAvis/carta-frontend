@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
+import {render, waitFor} from "@testing-library/react";
 
-const MOCK_DIALOG_STORE = rs.hoisted(() => ({dialogGeometries: new Map<string, {x: number; y: number; width: number; height: number}>(), setDialogGeometry: rs.fn()}));
+const MOCK_DIALOG_STORE = rs.hoisted(() => ({dialogGeometries: new Map<string, {x: number; y: number; width: number; height: number}>(), popoutWindows: new Map<string, Window>(), setDialogGeometry: rs.fn()}));
 // The connection of a pop-out window imports the whole app.
 rs.mock("components/PopoutPortal", () => ({PopoutPortal: rs.fn()}));
 rs.mock("stores", () => ({
@@ -62,6 +63,13 @@ describe("DraggableDialogComponent", () => {
         dialog.onDragStop(undefined, {x: 100, y: 60, node: self});
 
         expect(MOCK_DIALOG_STORE.setDialogGeometry).toHaveBeenCalledWith("contour-dialog", {x: 100, y: 100, width: 500, height: 600});
+    });
+
+    test("calls the opening callback of the dialog", async () => {
+        const onOpening = rs.fn();
+        render(<DraggableDialogComponent dialogProps={{isOpen: true, onOpening}} defaultWidth={600} defaultHeight={700} minWidth={400} minHeight={300} isResizingEnabled={true} dialogId="contour-dialog" />);
+
+        await waitFor(() => expect(onOpening).toHaveBeenCalledTimes(1));
     });
 
     test("does not move a dialog again to the place that its own drag kept", () => {

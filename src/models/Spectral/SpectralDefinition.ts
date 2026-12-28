@@ -73,7 +73,8 @@ export const IsSpectralTypeSupported = (typeStr: string): boolean => {
     return Object.values(SpectralType).includes(normalizedStr as SpectralType) && normalizedStr !== SpectralType.CHANNEL;
 };
 
-export const SPECTRAL_MATCHING_TYPES: SpectralType[] = Object.values(SpectralType);
+/** The coordinates that images can be matched in. "Native" only shows the values of one image, and has no unit that two images share. */
+export const SPECTRAL_MATCHING_TYPES: SpectralType[] = Object.values(SpectralType).filter(type => type !== SpectralType.NATIVE);
 
 export const IsSpectralMatchingTypeValid = (type: SpectralType) => {
     return type && SPECTRAL_MATCHING_TYPES.includes(type);

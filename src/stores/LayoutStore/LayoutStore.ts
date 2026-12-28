@@ -2,7 +2,7 @@ import {Actions, type BorderNode, DockLocation, type DropInfo, type ILayoutApi, 
 import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
-import {LayoutDialogMode} from "enums";
+import {LayoutDialogMode, PreferenceKeys} from "enums";
 import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore, AppStore} from "stores";
@@ -49,6 +49,7 @@ export class LayoutStore {
         this.layoutNameToBeSaved = layoutName ? layoutName : "Empty";
     };
 
+    /** Loads the layouts of the user. Returns whether they could be loaded. */
     @flow.bound *fetchLayouts() {
         try {
             const userLayouts = yield ApiService.Instance.getLayouts();
@@ -57,9 +58,11 @@ export class LayoutStore {
                     this.layouts[name] = userLayouts[name];
                 }
             }
+            return true;
         } catch (err) {
             AlertStore.Instance.showAlert("Loading user-defined layout failed!");
             console.error(err);
+            return false;
         }
     }
 
@@ -218,72 +221,59 @@ export class LayoutStore {
         return LayoutConfig.createConfigToSave(AppStore.Instance, modelJson, persistence) ?? undefined;
     };
 
+    /** Saves the current layout under the name to be saved. Returns whether it was saved. */
     @flow.bound *saveLayout() {
         const appStore = AppStore.Instance;
         if (!this.layouts || !this.layoutNameToBeSaved || !this.layoutModel) {
             appStore.alertStore.showAlert("Save layout failed! Empty layouts or name.");
-            return;
+            return false;
         }
 
         if (PresetLayout.isPreset(this.layoutNameToBeSaved)) {
             appStore.alertStore.showAlert("Layout name cannot be the same as system presets.");
-            return;
+            return false;
         }
 
         if (!this.layoutExists(this.layoutNameToBeSaved) && this.numSavedLayouts >= MAX_LAYOUT) {
             appStore.alertStore.showAlert(`Maximum user-defined layout quota exceeded! (${MAX_LAYOUT} layouts)`);
-            return;
+            return false;
         }
 
         const currentModelJson = this.layoutModel.toJson();
         if (!currentModelJson || !currentModelJson.layout) {
             appStore.alertStore.showAlert("Saving layout failed! Something is wrong with current layout.");
-            return;
+            return false;
         }
 
         if (this.hasPopoutWidget) {
             appStore.alertStore.showAlert("Cannot save layout while a widget is popped out. Please dock it first.");
-            return;
+            return false;
         }
 
         const configToSave = LayoutConfig.createConfigToSave(appStore, currentModelJson, "regular");
         if (!configToSave) {
             appStore.alertStore.showAlert("Saving layout failed! Creating layout configuration for saving failed.");
-            return;
+            return false;
         }
 
-        // save layout to layouts[] & server/local storage
-        const previousConfig = this.layouts[this.layoutNameToBeSaved];
-        this.layouts[this.layoutNameToBeSaved] = configToSave;
-        if (!PresetLayout.isPreset(this.layoutNameToBeSaved)) {
-            try {
-                const success = yield appStore.apiService.setLayout(this.layoutNameToBeSaved, configToSave);
-                this.handleSaveResult(success, previousConfig);
-            } catch (err) {
-                console.error(err);
-                this.handleSaveResult(false, previousConfig, err instanceof UserDataWriteError ? err.message : undefined);
+        // Only expose a layout to the layout list and dynamic mappings once storage accepts it.
+        const layoutName = this.layoutNameToBeSaved;
+        let reason: string | undefined;
+        try {
+            const success = yield appStore.apiService.setLayout(layoutName, configToSave);
+            if (success) {
+                this.layouts[layoutName] = configToSave;
+                this.currentLayoutName = layoutName;
+                AppToaster.show(SuccessToast("layout-grid", `Layout ${layoutName} saved successfully.`, LayoutStore.TOASTER_TIMEOUT));
+                return true;
             }
+        } catch (err) {
+            console.error(err);
+            reason = err instanceof UserDataWriteError ? err.message : undefined;
         }
+        AlertStore.Instance.showAlert(reason ? `Saving user-defined layout failed! ${reason}` : "Saving user-defined layout failed!");
+        return false;
     }
-
-    /**
-     * Shows the result of saving a layout. When the save failed, puts back the layout that was saved under the name before.
-     *
-     * @param reason - why the storage refused the save, for the user
-     */
-    private handleSaveResult = (isSuccessful: boolean, previousConfig: any, reason?: string) => {
-        if (isSuccessful) {
-            AppToaster.show(SuccessToast("layout-grid", `Layout ${this.layoutNameToBeSaved} saved successfully.`, LayoutStore.TOASTER_TIMEOUT));
-            this.currentLayoutName = this.layoutNameToBeSaved;
-        } else {
-            if (previousConfig) {
-                this.layouts[this.layoutNameToBeSaved] = previousConfig;
-            } else {
-                delete this.layouts[this.layoutNameToBeSaved];
-            }
-            AlertStore.Instance.showAlert(reason ? `Saving user-defined layout failed! ${reason}` : "Saving user-defined layout failed!");
-        }
-    };
 
     @flow.bound *renameLayout(oldName: string, newName: string) {
         const appStore = AppStore.Instance;
@@ -311,28 +301,29 @@ export class LayoutStore {
 
         // save layout to layouts[] & server/local storage
         const configToSave = this.layouts[oldName];
-        this.layouts[newName] = configToSave;
-        if (!PresetLayout.isPreset(this.layoutNameToBeSaved)) {
-            try {
-                const success = yield appStore.apiService.setLayout(newName, configToSave);
-
-                if (success) {
-                    const success = yield appStore.apiService.clearLayout(oldName);
-                    if (success) {
-                        delete this.layouts[oldName];
-                    }
-                    this.handleRenameResult(oldName, newName, success);
-                    yield dynamicLayout.modifyLayoutMapping(oldName, newName);
-                } else {
-                    delete this.layouts[newName];
-                    this.handleRenameResult(oldName, newName, false);
-                }
-            } catch (err) {
-                console.error(err);
-                delete this.layouts[newName];
-                this.handleRenameResult(oldName, newName, false, err instanceof UserDataWriteError ? err.message : undefined);
+        try {
+            const saved = yield appStore.apiService.setLayout(newName, configToSave);
+            if (!saved) {
+                this.handleRenameResult(oldName, newName, false);
+                return;
             }
+
+            // The new copy remains in storage even if removing the original fails.
+            this.layouts[newName] = configToSave;
+            const removed = yield appStore.apiService.clearLayout(oldName);
+            if (!removed) {
+                this.handleRenameResult(oldName, newName, false);
+                return;
+            }
+        } catch (err) {
+            console.error(err);
+            this.handleRenameResult(oldName, newName, false, err instanceof UserDataWriteError ? err.message : undefined);
+            return;
         }
+
+        delete this.layouts[oldName];
+        this.handleRenameResult(oldName, newName, true);
+        yield dynamicLayout.modifyLayoutMapping(oldName, newName);
     }
 
     /** @param reason - why the storage refused the save under the new name, for the user */
@@ -342,6 +333,7 @@ export class LayoutStore {
             if (oldName === this.currentLayoutName) {
                 this.currentLayoutName = newName;
             }
+            this.replaceStartupLayout(oldName, newName);
         } else {
             AlertStore.Instance.showAlert(reason ? `Renaming user-defined layout failed! ${reason}` : "Renaming user-defined layout failed!");
         }
@@ -360,9 +352,9 @@ export class LayoutStore {
         if (confirmed) {
             try {
                 const success = yield appStore.apiService.clearLayout(layoutName);
-                yield dynamicLayout.deleteLayoutMappingByLayoutName(layoutName);
                 if (success) {
                     delete this.layouts[layoutName];
+                    yield dynamicLayout.deleteLayoutMappingByLayoutName(layoutName);
                 }
                 this.handleDeleteResult(layoutName, success);
             } catch (err) {
@@ -372,12 +364,21 @@ export class LayoutStore {
         }
     }
 
+    /** Keeps the layout that a session starts with valid when that layout is deleted or gets another name. */
+    private replaceStartupLayout = (oldName: string, newName: string) => {
+        const {preferenceStore} = AppStore.Instance;
+        if (preferenceStore.layout === oldName) {
+            preferenceStore.setPreference(PreferenceKeys.LAYOUT, newName);
+        }
+    };
+
     private handleDeleteResult = (layoutName: string, isSuccessful: boolean) => {
         if (isSuccessful) {
             AppToaster.show(SuccessToast("layout-grid", `Layout ${layoutName} deleted successfully.`, LayoutStore.TOASTER_TIMEOUT));
             if (layoutName === this.currentLayoutName) {
                 this.currentLayoutName = "";
             }
+            this.replaceStartupLayout(layoutName, PresetLayout.DEFAULT);
         } else {
             AlertStore.Instance.showAlert("Deleting user-defined layout failed!");
         }

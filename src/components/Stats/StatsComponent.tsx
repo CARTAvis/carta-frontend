@@ -257,7 +257,8 @@ export class StatsComponent extends React.Component<WidgetProps> {
                 regionInfo += "# full image\n";
             }
             const channelInfo = frame.channelInfo ? `# channel: ${frame.spectralInfo.channel}\n` : "";
-            const stokesInfo = frame.hasStokes ? `# stokes: ${frame.requiredPolarizationInfo}\n` : "";
+            const polarization = frame.coordinateOptionsZ.find(option => option.value === this.widgetStore.coordinate)?.label ?? frame.requiredPolarizationInfo;
+            const stokesInfo = frame.hasStokes ? `# stokes: ${polarization}\n` : "";
             const comment = `${channelInfo}${stokesInfo}${regionInfo}`;
 
             const header = "# Statistic\tValue\tUnit\n";

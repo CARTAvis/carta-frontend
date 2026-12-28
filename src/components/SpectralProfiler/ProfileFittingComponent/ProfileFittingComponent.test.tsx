@@ -1,8 +1,11 @@
+import {rs} from "@rstest/core";
+import {render, screen} from "@testing-library/react";
 import {CARTA} from "carta-protobuf";
 
 import {RegionId} from "enums";
+import {AppStore, ProfileFittingStore} from "stores";
 
-import {buildProfileFittingLogContent, buildProfileFittingStatisticHeader} from "./ProfileFittingComponent";
+import {buildProfileFittingLogContent, buildProfileFittingStatisticHeader, ProfileFittingComponent} from "./ProfileFittingComponent";
 
 describe("buildProfileFittingLogContent", () => {
     test("includes rest-frame and Jacobian metadata in the downloaded fitting log", () => {
@@ -26,5 +29,22 @@ describe("buildProfileFittingStatisticHeader", () => {
     test("omits the statistic for the cursor profile or when none is selected", () => {
         expect(buildProfileFittingStatisticHeader(RegionId.CURSOR, CARTA.StatsType.Mean)).toBe("");
         expect(buildProfileFittingStatisticHeader(1, undefined)).toBe("");
+    });
+});
+
+describe("ProfileFittingComponent", () => {
+    test("shows the active image as the data source after the images are reordered", () => {
+        const frames = [
+            {id: 1, filename: "iquv.fits"},
+            {id: 0, filename: "cube.fits"}
+        ];
+        const frameNames = frames.map((frame, index) => ({label: `${index}: ${frame.filename}`, value: frame.id}));
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frameNames, activeFrame: frames[0], activeFrameIndex: 0} as unknown as AppStore);
+        const widgetStore = {profileNum: 1, isFittingProfileComplete: true} as any;
+
+        render(<ProfileFittingComponent fittingStore={new ProfileFittingStore(widgetStore)} widgetStore={widgetStore} />);
+
+        expect(screen.getByRole("option", {name: "0: iquv.fits", selected: true})).toBeInTheDocument();
+        rs.restoreAllMocks();
     });
 });

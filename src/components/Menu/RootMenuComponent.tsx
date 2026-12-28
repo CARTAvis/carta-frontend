@@ -17,6 +17,12 @@ import {ToolbarMenuComponent} from "./ToolbarMenu/ToolbarMenuComponent";
 
 import "./RootMenuComponent.scss";
 
+/** A snippet and a folder can have the same name, so they are kept apart. */
+interface SnippetFolder {
+    folders: Map<string, SnippetFolder>;
+    snippets: Map<string, React.ReactElement>;
+}
+
 @observer
 export class RootMenuComponent extends React.Component {
     @observable isDocumentationAlertVisible: boolean = false;
@@ -114,31 +120,17 @@ export class RootMenuComponent extends React.Component {
         );
     };
 
-    private recurseSnippetMap(snippetMap: Map<string, any>): React.ReactNode[] {
-        const nodes: React.ReactNode[] = [];
-        for (const [name, node] of snippetMap) {
-            // Create menu and recurse
-            if (node instanceof Map) {
-                nodes.push(
-                    <MenuItem key={name} text={name}>
-                        {this.recurseSnippetMap(node)}
-                    </MenuItem>
-                );
-            } else {
-                nodes.push(node);
-            }
-        }
-        // Sort nodes as follows:
-        // - Folders first (sorted alphabetically)
-        // - Items sorted alphabetically
-        return nodes.sort((a: any, b: any) => {
-            const lengthA = a.props?.children?.length ?? 0;
-            const lengthB = b.props?.children?.length ?? 0;
-            if ((lengthA > 0 && lengthB > 0) || lengthA === lengthB) {
-                return a.key > b.key ? 1 : -1;
-            }
-            return Math.sign(lengthB - lengthA);
-        });
+    /** Folders first, then snippets, each in alphabetical order. */
+    private renderSnippetFolder(folder: SnippetFolder): React.ReactNode[] {
+        const sortByName = <T,>(entries: Map<string, T>) => Array.from(entries).sort(([a], [b]) => (a > b ? 1 : -1));
+        return [
+            ...sortByName(folder.folders).map(([name, subfolder]) => (
+                <MenuItem key={`folder:${name}`} text={name}>
+                    {this.renderSnippetFolder(subfolder)}
+                </MenuItem>
+            )),
+            ...sortByName(folder.snippets).map(([, menuItem]) => menuItem)
+        ];
     }
 
     private newReleaseButtonOnClick = () => {
@@ -156,7 +148,7 @@ export class RootMenuComponent extends React.Component {
             return null;
         }
 
-        const snippetObj = new Map<string, any>();
+        const rootFolder: SnippetFolder = {folders: new Map(), snippets: new Map()};
 
         for (const [name, snippet] of appStore.snippetStore.snippets) {
             // Skip hidden snippets
@@ -168,26 +160,28 @@ export class RootMenuComponent extends React.Component {
                 <Button className="snippet-run-button" size="small" variant="minimal" icon={"play"} intent="success" disabled={appStore.snippetStore.isExecuting} onClick={ev => this.handleWidgetExecuteClicked(ev, snippet, name)} />
             );
 
-            const menuItem = <MenuItem key={name} text={name} icon={labelElement} onClick={() => appStore.dialogStore.showDialog(DialogId.Snippet, {snippet: snippet, name: name, newSnippet: false})} />;
+            const menuItem = <MenuItem key={`snippet:${name}`} text={name} icon={labelElement} onClick={() => appStore.dialogStore.showDialog(DialogId.Snippet, {snippet: snippet, name: name, newSnippet: false})} />;
 
             if (snippet.categories?.length) {
                 for (const category of snippet.categories) {
                     const categoryParts = category.split("/");
-                    let menuRoot = snippetObj;
-                    for (const folder of categoryParts) {
-                        if (!menuRoot.has(folder)) {
-                            menuRoot.set(folder, new Map<string, any>());
+                    let folder = rootFolder;
+                    for (const folderName of categoryParts) {
+                        let subfolder = folder.folders.get(folderName);
+                        if (!subfolder) {
+                            subfolder = {folders: new Map(), snippets: new Map()};
+                            folder.folders.set(folderName, subfolder);
                         }
-                        menuRoot = menuRoot.get(folder);
+                        folder = subfolder;
                     }
-                    menuRoot.set(name, menuItem);
+                    folder.snippets.set(name, menuItem);
                 }
             } else {
-                snippetObj.set(name, menuItem);
+                rootFolder.snippets.set(name, menuItem);
             }
         }
 
-        const snippetEntries = this.recurseSnippetMap(snippetObj);
+        const snippetEntries = this.renderSnippetFolder(rootFolder);
         return (
             <Menu>
                 {snippetEntries}
