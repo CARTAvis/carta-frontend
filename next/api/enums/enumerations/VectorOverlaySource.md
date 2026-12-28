@@ -2,7 +2,7 @@
 
 # Enumeration: VectorOverlaySource
 
-Defined in: [src/enums/vector.ts:1](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/vector.ts#L1)
+Defined in: [src/enums/vector.ts:1](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/vector.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/vector.ts:1](https://github.com/CARTAvis/carta-frontend/b
 Computed: 1;
 ```
 
-Defined in: [src/enums/vector.ts:4](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/vector.ts#L4)
+Defined in: [src/enums/vector.ts:4](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/vector.ts#L4)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/vector.ts:4](https://github.com/CARTAvis/carta-frontend/b
 Current: 0;
 ```
 
-Defined in: [src/enums/vector.ts:3](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/vector.ts#L3)
+Defined in: [src/enums/vector.ts:3](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/vector.ts#L3)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/vector.ts:3](https://github.com/CARTAvis/carta-frontend/b
 None: -1;
 ```
 
-Defined in: [src/enums/vector.ts:2](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/vector.ts#L2)
+Defined in: [src/enums/vector.ts:2](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/vector.ts#L2)

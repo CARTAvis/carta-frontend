@@ -2,7 +2,7 @@
 
 # Class: UserDataWriteError
 
-Defined in: [src/models/Workspace.ts:67](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/Workspace.ts#L67)
+Defined in: [src/models/Workspace.ts:67](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/models/Workspace.ts#L67)
 
 A save or a delete of a workspace, layout or snippet that the storage refused. The message says why, for the user.
 
@@ -22,7 +22,7 @@ A save or a delete of a workspace, layout or snippet that the storage refused. T
 new UserDataWriteError(message): UserDataWriteError;
 ```
 
-Defined in: [src/models/Workspace.ts:68](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/Workspace.ts#L68)
+Defined in: [src/models/Workspace.ts:68](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/models/Workspace.ts#L68)
 
 #### Parameters
 

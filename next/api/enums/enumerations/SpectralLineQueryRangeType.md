@@ -2,7 +2,7 @@
 
 # Enumeration: SpectralLineQueryRangeType
 
-Defined in: [src/enums/lineQuery.ts:1](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/lineQuery.ts#L1)
+Defined in: [src/enums/lineQuery.ts:1](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/lineQuery.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/lineQuery.ts:1](https://github.com/CARTAvis/carta-fronten
 Center: "Center";
 ```
 
-Defined in: [src/enums/lineQuery.ts:3](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/lineQuery.ts#L3)
+Defined in: [src/enums/lineQuery.ts:3](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/lineQuery.ts#L3)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/lineQuery.ts:3](https://github.com/CARTAvis/carta-fronten
 Range: "Range";
 ```
 
-Defined in: [src/enums/lineQuery.ts:2](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/lineQuery.ts#L2)
+Defined in: [src/enums/lineQuery.ts:2](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/lineQuery.ts#L2)

@@ -2,7 +2,7 @@
 
 # Enumeration: SkyRefIs
 
-Defined in: [src/enums/imageView.ts:47](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/imageView.ts#L47)
+Defined in: [src/enums/imageView.ts:47](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/imageView.ts#L47)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/imageView.ts:47](https://github.com/CARTAvis/carta-fronte
 Origin: 0;
 ```
 
-Defined in: [src/enums/imageView.ts:48](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/imageView.ts#L48)
+Defined in: [src/enums/imageView.ts:48](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/imageView.ts#L48)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/imageView.ts:48](https://github.com/CARTAvis/carta-fronte
 Pole: 1;
 ```
 
-Defined in: [src/enums/imageView.ts:49](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/imageView.ts#L49)
+Defined in: [src/enums/imageView.ts:49](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/imageView.ts#L49)

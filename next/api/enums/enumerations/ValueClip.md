@@ -2,7 +2,7 @@
 
 # Enumeration: ValueClip
 
-Defined in: [src/enums/catalog.ts:129](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/catalog.ts#L129)
+Defined in: [src/enums/catalog.ts:129](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L129)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:129](https://github.com/CARTAvis/carta-fronten
 ANGLE_MAX: "angle-max";
 ```
 
-Defined in: [src/enums/catalog.ts:133](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/catalog.ts#L133)
+Defined in: [src/enums/catalog.ts:133](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L133)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:133](https://github.com/CARTAvis/carta-fronten
 ANGLE_MIN: "angle-min";
 ```
 
-Defined in: [src/enums/catalog.ts:132](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/catalog.ts#L132)
+Defined in: [src/enums/catalog.ts:132](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L132)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/catalog.ts:132](https://github.com/CARTAvis/carta-fronten
 SIZE_MAX: "size-max";
 ```
 
-Defined in: [src/enums/catalog.ts:131](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/catalog.ts#L131)
+Defined in: [src/enums/catalog.ts:131](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L131)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/catalog.ts:131](https://github.com/CARTAvis/carta-fronten
 SIZE_MIN: "size-min";
 ```
 
-Defined in: [src/enums/catalog.ts:130](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/catalog.ts#L130)
+Defined in: [src/enums/catalog.ts:130](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/catalog.ts#L130)

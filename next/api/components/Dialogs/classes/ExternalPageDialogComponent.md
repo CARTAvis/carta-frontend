@@ -2,7 +2,7 @@
 
 # Class: ExternalPageDialogComponent
 
-Defined in: [src/components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx#L13)
+Defined in: [src/components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx#L13)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new ExternalPageDialogComponent(): ExternalPageDialogComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx#L19)
+Defined in: [src/components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/components/Dialogs/ExternalPageDialog/ExternalPageDialogComponent.tsx#L19)
 
 #### Returns
 

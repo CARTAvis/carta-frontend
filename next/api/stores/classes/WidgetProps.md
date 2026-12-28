@@ -2,7 +2,7 @@
 
 # Class: WidgetProps
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Widgets/WidgetsStore.ts#L130)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/stores/Widgets/WidgetsStore.ts#L130)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new WidgetProps(): WidgetProps;
 docked: boolean;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Widgets/WidgetsStore.ts#L132)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/stores/Widgets/WidgetsStore.ts#L132)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:132](https://github.com/CARTAvis
 floatingSettingsId?: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Widgets/WidgetsStore.ts#L133)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/stores/Widgets/WidgetsStore.ts#L133)
 
 ***
 
@@ -44,4 +44,4 @@ Defined in: [src/stores/Widgets/WidgetsStore.ts:133](https://github.com/CARTAvis
 id: string;
 ```
 
-Defined in: [src/stores/Widgets/WidgetsStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Widgets/WidgetsStore.ts#L131)
+Defined in: [src/stores/Widgets/WidgetsStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/stores/Widgets/WidgetsStore.ts#L131)

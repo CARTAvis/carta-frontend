@@ -2,7 +2,7 @@
 
 # Enumeration: PlayMode
 
-Defined in: [src/enums/animation.ts:9](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/animation.ts#L9)
+Defined in: [src/enums/animation.ts:9](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/animation.ts#L9)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/animation.ts:9](https://github.com/CARTAvis/carta-fronten
 BACKWARD: 1;
 ```
 
-Defined in: [src/enums/animation.ts:11](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/animation.ts#L11)
+Defined in: [src/enums/animation.ts:11](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/animation.ts#L11)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/animation.ts:11](https://github.com/CARTAvis/carta-fronte
 BLINK: 3;
 ```
 
-Defined in: [src/enums/animation.ts:13](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/animation.ts#L13)
+Defined in: [src/enums/animation.ts:13](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/animation.ts#L13)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/animation.ts:13](https://github.com/CARTAvis/carta-fronte
 BOUNCING: 2;
 ```
 
-Defined in: [src/enums/animation.ts:12](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/animation.ts#L12)
+Defined in: [src/enums/animation.ts:12](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/animation.ts#L12)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/animation.ts:12](https://github.com/CARTAvis/carta-fronte
 FORWARD: 0;
 ```
 
-Defined in: [src/enums/animation.ts:10](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/animation.ts#L10)
+Defined in: [src/enums/animation.ts:10](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/animation.ts#L10)

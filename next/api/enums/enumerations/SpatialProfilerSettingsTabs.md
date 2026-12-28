@@ -2,7 +2,7 @@
 
 # Enumeration: SpatialProfilerSettingsTabs
 
-Defined in: [src/enums/tab.ts:6](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/tab.ts#L6)
+Defined in: [src/enums/tab.ts:6](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/tab.ts#L6)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/tab.ts:6](https://github.com/CARTAvis/carta-frontend/blob
 COMPUTATION: 2;
 ```
 
-Defined in: [src/enums/tab.ts:9](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/tab.ts#L9)
+Defined in: [src/enums/tab.ts:9](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/tab.ts#L9)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/tab.ts:9](https://github.com/CARTAvis/carta-frontend/blob
 SMOOTHING: 1;
 ```
 
-Defined in: [src/enums/tab.ts:8](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/tab.ts#L8)
+Defined in: [src/enums/tab.ts:8](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/tab.ts#L8)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/tab.ts:8](https://github.com/CARTAvis/carta-frontend/blob
 STYLING: 0;
 ```
 
-Defined in: [src/enums/tab.ts:7](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/enums/tab.ts#L7)
+Defined in: [src/enums/tab.ts:7](https://github.com/CARTAvis/carta-frontend/blob/cf9265048f735609516407a198ee2478baceafa2/src/enums/tab.ts#L7)
