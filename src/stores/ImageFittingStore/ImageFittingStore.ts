@@ -1,13 +1,30 @@
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable, reaction} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
 import {AngularSizeUnit, CoordinateMode, NumberFormatType} from "enums";
-import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
+import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, Transform2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, WCS_PRECISION} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
-import {angle2D, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, getRegionPixelProperties, getValueFromArcsecString, isWCSStringFormatValid, pointDistance, rotate2D, scale2D, subtract2D, toExponential} from "utilities";
+import {
+    add2D,
+    angle2D,
+    formattedArcsec,
+    getFormattedWCSPoint,
+    getPixelValueFromWCS,
+    getRegionPixelProperties,
+    getValueFromArcsecString,
+    isAstBadPoint,
+    isWCSStringFormatValid,
+    pointDistance,
+    rotate2D,
+    scale2D,
+    subtract2D,
+    toExponential,
+    transformPoint
+} from "utilities";
 
 const FOV_REGION_ID = 0;
 const IMAGE_REGION_ID = -1;
@@ -477,7 +494,7 @@ export class ImageFittingStore {
                 if (formatTypeY === NumberFormatType.Degrees && centerValueWCS) {
                     centerValueWCS.y += " (deg)";
                 }
-                const centerErrorWCS = frame.getWcsSizeInArcsec(error.center as Point2D) ?? {x: NaN, y: NaN};
+                const centerErrorWCS = this.getCenterErrorInArcsec(frame, value.center as Point2D, error.center as Point2D);
                 if (formatTypeX === NumberFormatType.HMS) {
                     centerErrorWCS.x /= 15; // convert from arcsec to sec
                 }
@@ -504,8 +521,8 @@ export class ImageFittingStore {
                     fwhmErrorWCS.y = AngularSize.convertValueFromArcsec(fwhmErrorWCS.y, fwhmUnit);
                 }
 
-                results += toFixFormat("Center X       ", centerValueWCS?.x, centerErrorWCS?.x, centerXUnit, isCenterFixedX);
-                results += toFixFormat("Center Y       ", centerValueWCS?.y, centerErrorWCS?.y, centerYUnit, isCenterFixedY);
+                results += toFixFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
+                results += toFixFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 results += toFixFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
                 results += toFixFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
                 results += toFixFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
@@ -514,9 +531,9 @@ export class ImageFittingStore {
                     results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], "Jy", isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
 
-                log += toExpFormat("Center X       ", centerValueWCS?.x, centerErrorWCS?.x, centerXUnit, isCenterFixedX);
+                log += toExpFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
                 log += toExpFormat("               ", value.center?.x, error.center?.x, "px", isCenterFixedX);
-                log += toExpFormat("Center Y       ", centerValueWCS?.y, centerErrorWCS?.y, centerYUnit, isCenterFixedY);
+                log += toExpFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 log += toExpFormat("               ", value.center?.y, error.center?.y, "px", isCenterFixedY);
                 log += toExpFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
                 log += toExpFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
@@ -540,6 +557,39 @@ export class ImageFittingStore {
         frame.setFittingResultRegionParams(this.getRegionParams(values));
     };
 
+    /**
+     * Converts the errors of a center from pixels to the errors of its two world coordinates, in
+     * arcsec. One pixel changes the right ascension more at a higher declination, and changes both
+     * coordinates in a rotated image. So take the change of the coordinates around the center.
+     */
+    private getCenterErrorInArcsec = (frame: FrameStore, center: Point2D, error: Point2D): Point2D => {
+        const getUnformattedWCS = (pixelCoords: Point2D): Point2D | null => {
+            if (!frame.wcsInfoForTransformation) {
+                return null;
+            }
+            const pointWCS = transformPoint(frame.wcsInfoForTransformation, pixelCoords);
+            if (isAstBadPoint(pointWCS)) {
+                return null;
+            }
+            return AST.normalizeCoordinates(frame.wcsInfoForTransformation, pointWCS.x, pointWCS.y) ?? null;
+        };
+        const getChangePerPixel = (step: Point2D): Point2D => {
+            const after = getUnformattedWCS(add2D(center, scale2D(step, 0.5)));
+            const before = getUnformattedWCS(subtract2D(center, scale2D(step, 0.5)));
+            if (!after || !before || isAstBadPoint(after) || isAstBadPoint(before)) {
+                return {x: NaN, y: NaN};
+            }
+            const {x, y} = subtract2D(after, before);
+            const turn = 2 * Math.PI;
+            // The right ascension jumps by a full turn at zero.
+            return {x: x - turn * Math.round(x / turn), y: y - turn * Math.round(y / turn)};
+        };
+        const perPixelX = getChangePerPixel({x: 1, y: 0});
+        const perPixelY = getChangePerPixel({x: 0, y: 1});
+        const errorInRad = {x: Math.hypot(perPixelX.x * error.x, perPixelY.x * error.y), y: Math.hypot(perPixelX.y * error.x, perPixelY.y * error.y)};
+        return scale2D(errorInRad, (180 * 3600) / Math.PI);
+    };
+
     /** Creates ellipse regions on the selected image based on the fitting results. */
     createRegions = async () => {
         const frame = this.effectiveFrame;
@@ -552,7 +602,8 @@ export class ImageFittingStore {
             const newRegions = await Promise.all(
                 params.map((param, index) => {
                     const name = `Fitting result: Component #${index + 1}`;
-                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, param.points.slice(), param.rotation, name);
+                    const {points, rotation} = this.getRegionParamsInReference(frame, param);
+                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, rotation, name);
                 })
             );
             newRegions?.forEach(r => r?.setDashLength(2));
@@ -560,6 +611,19 @@ export class ImageFittingStore {
         } catch (err) {
             console.error(err);
         }
+    };
+
+    /** Converts an ellipse of a matched image to the pixels of its spatial reference, which holds the regions of both. */
+    private getRegionParamsInReference = (frame: FrameStore, params: {points: Point2D[]; rotation: number}): {points: Point2D[]; rotation: number} => {
+        const [center, size] = params.points;
+        if (!frame.spatialReference || !frame.spatialTransformAST) {
+            return {points: [center, size], rotation: params.rotation};
+        }
+        const transform = new Transform2D(frame.spatialTransformAST, center);
+        return {
+            points: [transformPoint(frame.spatialTransformAST, center, true), scale2D(size, transform.scale)],
+            rotation: params.rotation + (transform.rotation * 180) / Math.PI
+        };
     };
 
     private getFovInfo = (): CARTA.RegionInfo.$Properties | null => {
@@ -572,8 +636,8 @@ export class ImageFittingStore {
         let rotation = 0;
         const baseFrame = frame.spatialReference ?? frame;
         let center = baseFrame.center;
-        const imageWidth = (AppStore.Instance.pixelRatio * baseFrame.renderWidth) / baseFrame.zoomLevel / baseFrame.aspectRatio;
-        const imageHeight = (AppStore.Instance.pixelRatio * baseFrame.renderHeight) / baseFrame.zoomLevel;
+        const imageWidth = (AppStore.Instance.pixelRatio * baseFrame.renderWidth) / baseFrame.effectiveZoomLevel.x / baseFrame.aspectRatio;
+        const imageHeight = (AppStore.Instance.pixelRatio * baseFrame.renderHeight) / baseFrame.effectiveZoomLevel.y;
         let size = {x: imageWidth, y: imageHeight};
 
         // transform from the base frame to the effective frame
@@ -844,6 +908,16 @@ class ImageFittingIndividualStore {
         return this.fixedParams.every(p => p === true);
     }
 
+    /**
+     * Returns the world coordinate of the center while an axis is not set yet. That axis uses pixel 0, or the middle of the
+     * image when pixel 0 is outside the sky.
+     */
+    private getDefaultCenterWcs = (wcsInfo: AST.FrameSet): WCSPoint2D | null => {
+        const fileInfo = AppStore.Instance.imageFittingStore?.effectiveFrame?.frameInfo?.fileInfoExtended;
+        const withDefault = (x: number, y: number): Point2D => ({x: isFinite(this.center?.x) ? this.center.x : x, y: isFinite(this.center?.y) ? this.center.y : y});
+        return getFormattedWCSPoint(wcsInfo, withDefault(0, 0)) ?? (fileInfo ? getFormattedWCSPoint(wcsInfo, withDefault((fileInfo.width - 1) / 2, (fileInfo.height - 1) / 2)) : null);
+    };
+
     setCenterXWcs = (val: string): boolean => {
         if (!isWCSStringFormatValid(val, AppStore.Instance.overlaySettings.numbers.formatTypeX)) {
             return false;
@@ -852,9 +926,7 @@ class ImageFittingIndividualStore {
         if (!wcsInfo) {
             return false;
         }
-        // initialize center Y with the wcs coordinate of the origin (0, 0) if center Y is not set yet
-        // update center Y with the wcs coordinate of (0, center Y) if center Y is set and center X is not
-        const centerYWcs = this.centerWcs?.y ?? getFormattedWCSPoint(wcsInfo, {x: 0, y: isFinite(this.center?.y) ? this.center?.y : 0})?.y;
+        const centerYWcs = (this.centerWcs ?? this.getDefaultCenterWcs(wcsInfo))?.y;
         if (!centerYWcs) {
             return false;
         }
@@ -873,9 +945,7 @@ class ImageFittingIndividualStore {
         if (!wcsInfo) {
             return false;
         }
-        // initialize center X with the wcs coordinate of origin (0, 0) if center X is not set yet
-        // update center X with the wcs coordinate of (center X, 0) if center X is set and center Y is not
-        const centerXWcs = this.centerWcs?.x ?? getFormattedWCSPoint(wcsInfo, {x: isFinite(this.center?.x) ? this.center?.x : 0, y: 0})?.x;
+        const centerXWcs = (this.centerWcs ?? this.getDefaultCenterWcs(wcsInfo))?.x;
         if (!centerXWcs) {
             return false;
         }

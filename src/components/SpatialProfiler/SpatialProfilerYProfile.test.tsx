@@ -1,0 +1,85 @@
+import * as React from "react";
+import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+
+import {RegionId, SmoothingType} from "enums";
+import {AppStore, SpatialProfileStore} from "stores";
+import {SpatialProfileWidgetStore} from "stores/Widgets";
+
+import {SpatialProfilerComponent} from "./SpatialProfilerComponent";
+
+const CreateFrame = (fileId: number, filename: string): any => {
+    const cursorRegion = {regionId: RegionId.CURSOR, center: {x: 2, y: 50}};
+    return {
+        filename,
+        frameInfo: {fileId, fileInfoExtended: {width: 10, height: 100}},
+        requiredFrameView: {xMin: 0, xMax: 10, yMin: 0, yMax: 100},
+        regionSet: {regions: [cursorRegion], focusedRegion: null},
+        getRegion: () => cursorRegion,
+        getRegionProperties: () => [],
+        getCursorInfo: (posImageSpace: {x: number; y: number}) => ({posImageSpace})
+    };
+};
+
+/** Shows the Y profile of cube.fits, which is 10 pixels wide and 100 pixels high, while iquv.fits is the active image. */
+const CreateProfiler = () => {
+    const frames = [CreateFrame(0, "cube.fits"), CreateFrame(1, "iquv.fits")];
+    const profile = new SpatialProfileStore(0, RegionId.CURSOR);
+    const values = Float32Array.from({length: 100}, (_, index) => index);
+    profile.setProfile("y", {coordinate: "y", start: 0, end: 100, mip: 1, values} as any);
+    Object.assign(profile, {x: 2, y: 50, value: 50});
+    const spatialProfileWidgets = new Map<string, SpatialProfileWidgetStore>();
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        frames,
+        activeFrame: frames[1],
+        getFrame: (fileId: number) => frames[fileId],
+        spatialProfiles: new Map([["0-0", profile]]),
+        widgetsStore: {spatialProfileWidgets, setWidgetTitle: rs.fn()}
+    } as unknown as AppStore);
+    const widgetStore = new SpatialProfileWidgetStore("y");
+    widgetStore.setFileId(0);
+    spatialProfileWidgets.set("profiler", widgetStore);
+    return {frames, widgetStore, component: new SpatialProfilerComponent({id: "profiler", docked: true} as any)};
+};
+
+describe("SpatialProfilerComponent", () => {
+    let component: SpatialProfilerComponent | undefined;
+
+    afterEach(() => {
+        component?.componentWillUnmount();
+        rs.restoreAllMocks();
+    });
+
+    test("names the image of the profile in the export, not the active image", () => {
+        component = CreateProfiler().component;
+        const findPlot = (node: React.ReactNode): React.ReactElement<{imageName: string}> | undefined => {
+            if (!React.isValidElement<{children?: React.ReactNode; plotName?: string}>(node)) {
+                return undefined;
+            }
+            return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(findPlot).find(Boolean);
+        };
+        expect(findPlot(component.render())?.props.imageName).toBe("cube.fits");
+    });
+
+    test("zooms a Y profile past the width of the image", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        profiler.widgetStore.setXBounds(40, 90);
+        expect(component.plotData).toMatchObject({xMin: 40, xMax: 90});
+    });
+
+    test("shows the smoothed value of a Y profile at the row of a point region", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        Object.assign(profiler.frames[0].regionSet.regions[0], {regionType: CARTA.RegionType.POINT});
+        const {smoothingStore} = profiler.widgetStore;
+        Object.assign(smoothingStore, {
+            getSmoothingPoint2DArray: () => [
+                {x: 2, y: 2},
+                {x: 50, y: 7}
+            ]
+        });
+        smoothingStore.setType(SmoothingType.DECIMATION);
+        expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 7.0)");
+    });
+});

@@ -313,3 +313,16 @@ describe("WorkspacePreflightStore", () => {
         expect(writeWorkspaceSourceChanges).toHaveBeenLastCalledWith("copied", expect.objectContaining({mirrors: new Map([[CatalogDatabase.SIMBAD, {from: third, to: second}]])}));
     });
 });
+
+describe("WorkspacePreflightStore.thumbnail", () => {
+    test.each([
+        ["data:image/jpeg;base64,/9j/4AAQ", "data:image/jpeg;base64,/9j/4AAQ"],
+        ["data:image/png;base64,iVBORw0K", "data:image/png;base64,iVBORw0K"],
+        ["https://example.org/pixel.png", undefined],
+        ["//example.org/pixel.png", undefined],
+        [undefined, undefined]
+    ])("shows only an image saved in the workspace (%s)", (thumbnail, expected) => {
+        mockFiles([]);
+        expect(new WorkspacePreflightStore("shared", createWorkspace({thumbnail}), true).thumbnail).toBe(expected);
+    });
+});
