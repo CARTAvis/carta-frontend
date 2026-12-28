@@ -41,6 +41,7 @@ import {
     ZoomPoint
 } from "models";
 import {ApiService} from "services";
+import {sanitizeNoiseReduction} from "utilities/scaling/noiseReduction";
 import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
 
 import {SESSION_PREFERENCES} from "./SessionPreferences";
@@ -90,6 +91,7 @@ const DEFAULTS = {
         colormapHex: "#FFFFFF",
         colormapHexStart: "#000000",
         percentile: 99.9,
+        noiseReduction: 0,
         nanColorHex: "#137CBD",
         useSmoothedBiasContrast: true
     },
@@ -430,6 +432,10 @@ export class PreferenceStore {
 
     @computed get percentile(): number {
         return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_PERCENTILE) ?? DEFAULTS.RENDER_CONFIG.percentile;
+    }
+
+    @computed get noiseReduction(): number {
+        return sanitizeNoiseReduction(this.valueInEffect(PreferenceKeys.RENDER_CONFIG_NOISE_REDUCTION) ?? DEFAULTS.RENDER_CONFIG.noiseReduction);
     }
 
     @computed get scalingAlphaLog(): number {
@@ -1000,6 +1006,7 @@ export class PreferenceStore {
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START,
             PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX,
+            PreferenceKeys.RENDER_CONFIG_NOISE_REDUCTION,
             PreferenceKeys.RENDER_CONFIG_PERCENTILE,
             PreferenceKeys.RENDER_CONFIG_SCALING,
             PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_LEGACY,

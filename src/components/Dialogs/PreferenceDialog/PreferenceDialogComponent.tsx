@@ -25,7 +25,7 @@ import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, Dialo
 import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
-import {clamp, getScalingParameterConfig, SWATCH_COLORS} from "utilities";
+import {clamp, getScalingParameterConfig, MAX_NOISE_REDUCTION, SWATCH_COLORS} from "utilities";
 
 import {colormapSessionKeys, otherScalingParameterKeys, splitSessionKeys} from "./sessionValueKeys";
 
@@ -387,6 +387,19 @@ export class PreferenceDialogComponent extends React.Component {
                         }}
                         disableAlpha={false}
                         darkTheme={appStore.isDarkTheme}
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Noise reduction", PreferenceKeys.RENDER_CONFIG_NOISE_REDUCTION)} labelInfo="(σ)">
+                    <SafeNumericInput
+                        min={0}
+                        max={MAX_NOISE_REDUCTION}
+                        clampValueOnBlur={true}
+                        value={preference.noiseReduction}
+                        stepSize={0.5}
+                        minorStepSize={0.1}
+                        majorStepSize={1}
+                        onValueChange={value => preference.setPreference(PreferenceKeys.RENDER_CONFIG_NOISE_REDUCTION, value)}
+                        data-testid="preference-render-config-noise-reduction-input"
                     />
                 </FormGroup>
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Smoothed bias/contrast", PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST)}>

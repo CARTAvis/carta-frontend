@@ -262,6 +262,8 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             this.gl.uniform1i(shaderUniforms.UseSmoothedBiasContrast, appStore.imageViewConfigStore.shouldUseSmoothedBiasContrast ? 1 : 0);
             this.gl.uniform1f(shaderUniforms.Gamma, renderConfig.gamma);
             this.gl.uniform1f(shaderUniforms.Alpha, renderConfig.alpha);
+            this.gl.uniform1f(shaderUniforms.NoiseCenter, renderConfig.noiseCurve?.center ?? 0);
+            this.gl.uniform1f(shaderUniforms.NoiseWidth, renderConfig.noiseCurve?.width ?? 0);
             this.gl.uniform1f(shaderUniforms.CanvasWidth, renderWidth * appStore.pixelRatio);
             this.gl.uniform1f(shaderUniforms.CanvasHeight, renderHeight * appStore.pixelRatio);
 
@@ -536,6 +538,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                     scaling: frame.renderConfig.scaling,
                     gamma: frame.renderConfig.gamma,
                     alpha: frame.renderConfig.alpha,
+                    noiseCurve: frame.renderConfig.noiseCurve,
                     inverted: frame.renderConfig.isInverted,
                     visibility: frame.renderConfig.isVisible,
                     nanColorHex: appStore.imageViewConfigStore.nanColor,

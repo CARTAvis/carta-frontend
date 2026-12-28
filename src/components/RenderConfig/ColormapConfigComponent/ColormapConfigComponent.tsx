@@ -1,15 +1,15 @@
 import * as React from "react";
-import {Button, Collapse, FormGroup, Switch} from "@blueprintjs/core";
+import {Button, Collapse, FormGroup, Switch, Tooltip} from "@blueprintjs/core";
 import type {ColorResult} from "@uiw/react-color";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
 
-import {BiasContrastSelectComponent, ColormapComponent, ColorPickerComponent, ScalingParameterControlComponent, ScalingSelectComponent} from "components/Shared";
+import {BiasContrastSelectComponent, ColormapComponent, ColorPickerComponent, SafeNumericInput, ScalingParameterControlComponent, ScalingSelectComponent} from "components/Shared";
 import {FrameScaling, PreferenceKeys} from "enums";
 import {AppStore} from "stores";
 import {RenderConfigStore} from "stores/Frame";
-import {getScalingParameterConfig, SWATCH_COLORS} from "utilities";
+import {getScalingParameterConfig, MAX_NOISE_REDUCTION, SWATCH_COLORS} from "utilities";
 
 interface ColormapConfigProps {
     renderConfig: RenderConfigStore;
@@ -173,6 +173,35 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
                     <Switch checked={renderConfig.isInverted} onChange={this.handleInvertedChanged} data-testid="render-config-invert-colormap-toggle" />
                 </FormGroup>
                 {this.renderScalingParameter(renderConfig)}
+                <FormGroup
+                    label={
+                        <Tooltip
+                            content={
+                                <span>
+                                    Reduces the contrast of values within about this many sigma of the background.
+                                    <br />
+                                    It changes only the rendering, not the data. Zero is off.
+                                </span>
+                            }
+                        >
+                            Noise reduction (σ)
+                        </Tooltip>
+                    }
+                    inline={true}
+                    className="noise-reduction"
+                >
+                    <SafeNumericInput
+                        min={0}
+                        max={MAX_NOISE_REDUCTION}
+                        clampValueOnBlur={true}
+                        value={renderConfig.noiseReduction}
+                        stepSize={0.5}
+                        minorStepSize={0.1}
+                        majorStepSize={1}
+                        onValueChange={renderConfig.setNoiseReduction}
+                        data-testid="render-config-noise-reduction-input"
+                    />
+                </FormGroup>
                 <FormGroup inline={true}>
                     <Button variant="minimal" className={"bias-contrast-button"} endIcon={this.props.isBiasContrastOpen ? "double-chevron-up" : "double-chevron-down"} alignText={"right"} size="small" onClick={this.switchExtendBiasContrast}>
                         {"Bias / Contrast"}

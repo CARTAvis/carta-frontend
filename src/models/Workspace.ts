@@ -109,6 +109,8 @@ export interface WorkspaceRenderConfig {
     scaleMin?: number[];
     scaleMax?: number[];
     visible?: boolean;
+    /** The strength of the noise reduction, in units of the noise. Left out when it is off. */
+    noiseReduction?: number;
 }
 
 export interface WorkspaceContourConfig {

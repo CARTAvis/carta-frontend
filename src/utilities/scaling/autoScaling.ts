@@ -206,6 +206,16 @@ export class NoiseEstimator {
 }
 
 /**
+ * Returns the background of a channel. Another channel than the one that the noise is from can have
+ * another background. It is taken from the histogram when the bins are fine enough.
+ */
+export function getBackground(histogram: Histogram, noise: NoiseEstimate): number {
+    const bins = toBins(histogram);
+    const total = bins ? sum(bins.counts) : 0;
+    return bins && total > 0 && !noise.hasBlankPixels && noise.sigma > MIN_BINS_PER_SIGMA * bins.width ? valueAtCount(bins, total * 0.5) : noise.median;
+}
+
+/**
  * Chooses the scaling and the clip range that show the noise, the faint emission and the bright
  * sources of an image together.
  *
@@ -221,8 +231,7 @@ export function getAutoScaling(histogram: Histogram, noise: NoiseEstimate, kind?
     }
 
     const {sigma} = noise;
-    // Another channel can have another background. Take it from the histogram when the bins are fine enough.
-    const median = !noise.hasBlankPixels && sigma > MIN_BINS_PER_SIGMA * bins.width ? valueAtCount(bins, total * 0.5) : noise.median;
+    const median = getBackground(histogram, noise);
     const lowest = valueAtCount(bins, total * LOW_FRACTION);
     const peak = valueAtCount(bins, total - Math.min(PEAK_PIXELS, total * (1 - HIGH_FRACTION)));
     const high = Math.max(valueAtCount(bins, total * HIGH_FRACTION), Math.min(peak, median + MAX_PEAK_SIGMA * sigma));

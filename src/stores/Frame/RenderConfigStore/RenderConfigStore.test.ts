@@ -7,6 +7,7 @@ rs.mock("components/Shared", () => ({
 import {FrameScaling} from "enums";
 import {type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {reduceNoise} from "utilities/scaling/noiseReduction";
 
 import {RenderConfigStore} from "./RenderConfigStore";
 
@@ -19,6 +20,7 @@ interface RenderConfigPreferenceOverrides {
     scalingAlphaAsinh: number;
     scalingGamma: number;
     isAutoScaling: boolean;
+    noiseReduction: number;
 }
 
 function createRenderConfig(overrides: Partial<RenderConfigPreferenceOverrides> = {}): RenderConfigStore {
@@ -402,5 +404,108 @@ describe("RenderConfigStore auto scaling", () => {
         expect(restored.scaling).toBe(renderConfig.scaling);
         expect(restored.alphaAsinh).toBe(renderConfig.alphaAsinh);
         expect([restored.scaleMinVal, restored.scaleMaxVal]).toEqual([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]);
+    });
+
+    describe("noise reduction", () => {
+        const withReduction = (noiseReduction = 2) => {
+            const renderConfig = createRenderConfig({noiseReduction});
+            renderConfig.updateChannelHistogram(coarseHistogram);
+            return renderConfig;
+        };
+
+        test("is off by default, and then does not measure the noise", () => {
+            const renderConfig = createRenderConfig();
+            renderConfig.updateChannelHistogram(coarseHistogram);
+            expect(renderConfig.noiseReduction).toBe(0);
+            expect(renderConfig.noiseHistogramRequest).toBeNull();
+            expect(renderConfig.noiseCurve).toBeNull();
+        });
+
+        test("measures the noise without auto scaling, and does not change the scaling or the range", () => {
+            const renderConfig = withReduction();
+            const range = [renderConfig.scaleMinVal, renderConfig.scaleMaxVal];
+            expect(renderConfig.noiseCurve).toBeNull();
+            finish(renderConfig);
+            const curve = renderConfig.noiseCurve!;
+            const width = range[1] - range[0];
+            expect(range[0] + curve.center * width).toBeCloseTo(0, 1);
+            expect((curve.width * width) / 0.5).toBeCloseTo(2, 1);
+            expect(renderConfig.scaling).toBe(FrameScaling.LINEAR);
+            expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual(range);
+            expect(renderConfig.selectedPercentileVal).toBe(99.9);
+        });
+
+        test("goes on when the user sets the range or the scaling, and stops when it is turned off", () => {
+            const renderConfig = withReduction();
+            finish(renderConfig);
+            renderConfig.setCustomScale(-5, 5);
+            renderConfig.setScaling(FrameScaling.ASINH);
+            expect(renderConfig.noiseCurve?.center).toBeCloseTo(0.5, 1);
+            expect(renderConfig.noiseHistogramRequest).toBeNull();
+            renderConfig.setNoiseReduction(0);
+            expect(renderConfig.noiseCurve).toBeNull();
+        });
+
+        test("uses the noise that auto scaling measured, and keeps auto scaling", () => {
+            const renderConfig = createAuto();
+            finish(renderConfig);
+            renderConfig.setNoiseReduction(3);
+            expect(renderConfig.noiseHistogramRequest).toBeNull();
+            expect(renderConfig.noiseCurve).not.toBeNull();
+            expect(renderConfig.isAutoScaling).toBe(true);
+        });
+
+        test("takes the strength and the noise of a matched image, without a request of its own", () => {
+            const renderConfig = withReduction();
+            finish(renderConfig);
+            const matched = createRenderConfig();
+            matched.updateFrom(renderConfig);
+            matched.updateChannelHistogram(coarseHistogram);
+            expect(matched.noiseCurve).toEqual(renderConfig.noiseCurve);
+            expect(matched.noiseHistogramRequest).toBeNull();
+        });
+
+        test("limits the strength, and ignores a value that is not a number", () => {
+            const renderConfig = createRenderConfig();
+            renderConfig.setNoiseReduction(100);
+            expect(renderConfig.noiseReduction).toBe(5);
+            renderConfig.setNoiseReduction(Number.NaN);
+            expect(renderConfig.noiseReduction).toBe(5);
+        });
+
+        test("is saved in a workspace when it is on, and is off for a workspace without it", () => {
+            const renderConfig = withReduction();
+            finish(renderConfig);
+            const restored = createRenderConfig();
+            restored.applyConfig(renderConfig.toConfig());
+            restored.updateChannelHistogram(coarseHistogram);
+            finish(restored);
+            expect(restored.noiseCurve).toEqual(renderConfig.noiseCurve);
+            renderConfig.applyConfig({});
+            expect(renderConfig.noiseReduction).toBe(0);
+            expect("noiseReduction" in renderConfig.toConfig()).toBe(false);
+        });
+
+        test("moves the colors of the color bar to the values that the image shows them at", () => {
+            const renderConfig = withReduction();
+            finish(renderConfig);
+            renderConfig.setCustomScale(-2, 10);
+            // The other colormaps are in an image, which the tests do not load.
+            renderConfig.setColorMap("custom");
+            const positions = () => {
+                const stops = renderConfig.colorscaleArray;
+                return new Map(stops.flatMap((stop, k) => (k % 2 ? [[stop as string, 1 - (stops[k - 1] as number)] as const] : [])));
+            };
+            const reduced = positions();
+            const curve = renderConfig.noiseCurve;
+            renderConfig.setNoiseReduction(0);
+            const linear = positions();
+            // The last colors can share a position at the end of the bar, so allow a step of the colormap.
+            const inside = [...reduced].filter(([color, position]) => position > 0 && position < 1 && linear.has(color));
+            expect(inside.length).toBeGreaterThan(100);
+            for (const [color, position] of inside) {
+                expect(reduceNoise(position, curve)).toBeCloseTo(linear.get(color)!, 2);
+            }
+        });
     });
 });

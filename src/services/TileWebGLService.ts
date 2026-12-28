@@ -15,6 +15,8 @@ interface ShaderUniforms {
     UseSmoothedBiasContrast: WebGLUniformLocation | null;
     Gamma: WebGLUniformLocation | null;
     Alpha: WebGLUniformLocation | null;
+    NoiseCenter: WebGLUniformLocation | null;
+    NoiseWidth: WebGLUniformLocation | null;
     ScaleType: WebGLUniformLocation | null;
     Inverted: WebGLUniformLocation | null;
     NaNColor: WebGLUniformLocation | null;
@@ -97,6 +99,8 @@ export class TileWebGLService {
                 UseSmoothedBiasContrast: this.gl.getUniformLocation(this.shaderProgram, "uUseSmoothedBiasContrast"),
                 Gamma: this.gl.getUniformLocation(this.shaderProgram, "uGamma"),
                 Alpha: this.gl.getUniformLocation(this.shaderProgram, "uAlpha"),
+                NoiseCenter: this.gl.getUniformLocation(this.shaderProgram, "uNoiseCenter"),
+                NoiseWidth: this.gl.getUniformLocation(this.shaderProgram, "uNoiseWidth"),
                 ScaleType: this.gl.getUniformLocation(this.shaderProgram, "uScaleType"),
                 Inverted: this.gl.getUniformLocation(this.shaderProgram, "uInverted"),
                 DataTexture: this.gl.getUniformLocation(this.shaderProgram, "uDataTexture"),
@@ -137,6 +141,8 @@ export class TileWebGLService {
         this.gl.uniform1i(this.shaderUniforms.UseSmoothedBiasContrast, 1);
         this.gl.uniform1f(this.shaderUniforms.Gamma, 1);
         this.gl.uniform1f(this.shaderUniforms.Alpha, 1000);
+        this.gl.uniform1f(this.shaderUniforms.NoiseCenter, 0);
+        this.gl.uniform1f(this.shaderUniforms.NoiseWidth, 0);
         this.gl.uniform1i(this.shaderUniforms.Inverted, 0);
         this.gl.uniform1f(this.shaderUniforms.TileBorder, 0 / TILE_SIZE);
         this.gl.uniform2f(this.shaderUniforms.TileSize, 1, 1);

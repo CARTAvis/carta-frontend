@@ -11,7 +11,7 @@ import {HelpType, ImageType, PlotType} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {RenderConfigStore} from "stores/Frame";
 import {RenderConfigWidgetStore} from "stores/Widgets";
-import {getColorForTheme, getHistogramPlotData, type HistogramPlotData, scaleValue, toExponential, toFixed} from "utilities";
+import {clamp, getColorForTheme, getHistogramPlotData, type HistogramPlotData, reduceNoise, scaleValue, toExponential, toFixed} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -362,7 +362,15 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                 const colormapScalingX = Array.from(Array(COLORSCALE_LENGTH).keys()).map(x => scaleMinVal + (x / (COLORSCALE_LENGTH - 1)) * (scaleMaxVal - scaleMinVal));
                 let colormapScalingY = Array.from(Array(COLORSCALE_LENGTH).keys()).map(x => x / (COLORSCALE_LENGTH - 1));
                 colormapScalingY = colormapScalingY.map(x =>
-                    scaleValue(x, frame.renderConfig.scaling, frame.renderConfig.alpha, frame.renderConfig.gamma, frame.renderConfig.bias, frame.renderConfig.contrast, appStore.imageViewConfigStore.shouldUseSmoothedBiasContrast)
+                    scaleValue(
+                        clamp(reduceNoise(x, frame.renderConfig.noiseCurve), 0, 1),
+                        frame.renderConfig.scaling,
+                        frame.renderConfig.alpha,
+                        frame.renderConfig.gamma,
+                        frame.renderConfig.bias,
+                        frame.renderConfig.contrast,
+                        appStore.imageViewConfigStore.shouldUseSmoothedBiasContrast
+                    )
                 );
                 // fit to the histogram y axis
                 if (linePlotProps.isLogY) {

@@ -83,6 +83,20 @@
             }
         }
 
+        .noise-reduction {
+            .#{$ns}-label {
+                white-space: nowrap;
+            }
+
+            .#{$ns}-numeric-input .#{$ns}-input-group input {
+                width: 50px;
+            }
+
+            .#{$ns}-button {
+                width: 30px;
+            }
+        }
+
         .nan-color-button {
             .#{$ns}-button {
                 width: 50px;

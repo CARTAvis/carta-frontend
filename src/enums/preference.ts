@@ -36,6 +36,7 @@ export enum PreferenceKeys {
     RENDER_CONFIG_SCALING_GAMMA = "scalingGamma",
     RENDER_CONFIG_BIAS = "renderConfigBias",
     RENDER_CONFIG_CONTRAST = "renderConfigContrast",
+    RENDER_CONFIG_NOISE_REDUCTION = "noiseReduction",
     RENDER_CONFIG_NAN_COLOR_HEX = "nanColorHex",
     RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST = "useSmoothedBiasContrast",
 

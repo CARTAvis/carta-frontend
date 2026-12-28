@@ -4,6 +4,7 @@ import tinycolor from "tinycolor2";
 import {FrameScaling, ImagePanelMode, PasteOffsetUnit, PreferenceKeys, RestFrameShiftMode, VelocityConvention} from "enums";
 // Import from the modules, not from "utilities". Its color module imports the stores, which import this module.
 import {COLOR_MAPS_ALL, SUPPORTED_AUTO_COLORS_REGEX} from "utilities/color/constants";
+import {sanitizeNoiseReduction} from "utilities/scaling/noiseReduction";
 import {isSupportedFrameScaling} from "utilities/scaling/scaling";
 
 import {type PreferenceStore} from "./PreferenceStore";
@@ -84,6 +85,7 @@ export const SESSION_PREFERENCES: Partial<Record<PreferenceKeys, SessionPreferen
     [PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_SINH]: {label: "Render: alpha of sinh scaling", valueOf: p => p.getScalingParameter(FrameScaling.SINH)},
     [PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_ASINH]: {label: "Render: alpha of asinh scaling", valueOf: p => p.getScalingParameter(FrameScaling.ASINH)},
     [PreferenceKeys.RENDER_CONFIG_SCALING_GAMMA]: {label: "Render: gamma", valueOf: p => p.getScalingParameter(FrameScaling.GAMMA)},
+    [PreferenceKeys.RENDER_CONFIG_NOISE_REDUCTION]: {label: "Render: noise reduction", valueOf: p => p.noiseReduction, isValid: value => value === sanitizeNoiseReduction(value)},
     [PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX]: {label: "Render: NaN color", valueOf: p => p.nanColorHex, isValid: isColor},
     [PreferenceKeys.RENDER_CONFIG_USE_SMOOTHED_BIAS_CONTRAST]: {label: "Render: smoothed bias and contrast", valueOf: p => p.shouldUseSmoothedBiasContrast},
 

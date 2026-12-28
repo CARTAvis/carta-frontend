@@ -12,19 +12,23 @@ import {
     COLOR_MAPS_MONO,
     COLOR_MAPS_SELECTED,
     getAutoScaling,
+    getBackground,
     getColorsForValues,
     getColorsFromHex,
     getPercentiles,
     type HistogramRange,
     isSupportedFrameScaling,
+    type NoiseCurve,
     type NoiseEstimate,
     NoiseEstimator,
+    reduceNoiseInverse,
+    sanitizeNoiseReduction,
     sanitizeScalingParameter,
     scaleValueInverse,
     SUPPORTED_SCALING_TYPES
 } from "utilities";
 
-/** A finer channel histogram that auto scaling needs from the backend. */
+/** A finer channel histogram that measuring the noise needs from the backend. */
 export interface NoiseHistogramRequest extends HistogramRange {
     channel: number;
 }
@@ -88,11 +92,19 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     private isAwaitingCompleteCubeHistogram = false;
     /** Whether the scaling and the range are chosen from the histogram. Setting either by hand ends it. */
     @observable isAutoScaling: boolean = false;
-    /** The histogram that auto scaling waits for. AppStore requests it with the histograms of the widgets. */
+    /** How strongly the contrast of the noise is reduced, in units of the noise. Zero is off. It changes only the rendering. */
+    @observable noiseReduction: number;
+    /** The background and the noise that the noise reduction uses, for each polarization. */
+    private readonly renderedNoise = observable.map<number, {median: number; sigma: number}>({}, {deep: false});
+    /** Whether the noise in use is from a matched image, which shares its range too. Then this image does not measure its own. */
+    private isNoiseFromMatchedImage = false;
+    /** The histogram that measuring the noise waits for. AppStore requests it with the histograms of the widgets. */
     @observable.ref noiseHistogramRequest: NoiseHistogramRequest | null = null;
     private noiseEstimator: NoiseEstimator | null = null;
+    /** The noise of each polarization, or null when it cannot be measured. The other channels keep it. */
+    private readonly noiseEstimates = new Map<number, NoiseEstimate | null>();
     /** What auto scaling found for each polarization. The other channels keep it, so that the scaling does not change between channels. */
-    private readonly autoScalingResults = new Map<number, {noise: NoiseEstimate; kind: AutoScalingKind} | null>();
+    private readonly autoScalingKinds = new Map<number, AutoScalingKind | null>();
     /** The requests that the backend can still answer, also after they are no longer needed. */
     private sentNoiseHistogramRequests: NoiseHistogramRequest[] = [];
 
@@ -113,6 +125,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.gamma = sanitizeScalingParameter(FrameScaling.GAMMA, preference.scalingGamma);
         this.scaling = preference.scaling;
         this.isAutoScaling = preference.isAutoScaling ?? false;
+        this.noiseReduction = sanitizeNoiseReduction(preference.noiseReduction);
         this.setColorMap(preference.colormap);
         this.isInverted = preference.isColormapInverted;
         this.scaleMin = new Array<number>(stokesLength).fill(0);
@@ -178,6 +191,16 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         return getColorsFromHex(this.customColormapHexEnd, this.customColormapHexStart);
     }
 
+    /** Where the noise reduction acts, as fractions of the range. Null when it is off or the noise is not known. */
+    @computed.struct get noiseCurve(): NoiseCurve | null {
+        const noise = this.renderedNoise.get(this.stokesIndex);
+        const range = this.scaleMaxVal - this.scaleMinVal;
+        if (!noise || !(this.noiseReduction > 0) || !(range > 0)) {
+            return null;
+        }
+        return {center: (noise.median - this.scaleMinVal) / range, width: (this.noiseReduction * noise.sigma) / range};
+    }
+
     @computed get colorscaleArray() {
         let colorsForValues: {color: Uint8ClampedArray; size: number} | undefined;
         if (this.colorMapIndex === RenderConfigStore.CUSTOM_COLOR_MAP_INDEX) {
@@ -194,7 +217,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             return [];
         }
         const indexArray = Array.from(Array(colorsForValues.size).keys()).map(x => (this.isInverted ? 1 - x / colorsForValues.size : x / colorsForValues.size));
-        const scaledArray = indexArray.map(x => 1.0 - scaleValueInverse(x, this.scaling, this.alpha, this.gamma, this.bias, this.contrast, AppStore.Instance?.imageViewConfigStore?.shouldUseSmoothedBiasContrast));
+        const scaledArray = indexArray.map(x => {
+            const position = scaleValueInverse(x, this.scaling, this.alpha, this.gamma, this.bias, this.contrast, AppStore.Instance?.imageViewConfigStore?.shouldUseSmoothedBiasContrast);
+            return 1.0 - (this.noiseCurve ? clamp(reduceNoiseInverse(position, this.noiseCurve), 0, 1) : position);
+        });
         const rbgString = (index: number): string => `rgb(${colorsForValues!.color[index * 4]}, ${colorsForValues!.color[index * 4 + 1]}, ${colorsForValues!.color[index * 4 + 2]}, ${colorsForValues!.color[index * 4 + 3]})`;
 
         // Fix: Explicitly type colorscale as (number | string)[]
@@ -289,7 +315,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         if (isUsingCubeHistogram !== this.isUsingCubeHistogram) {
             this.isUsingCubeHistogram = isUsingCubeHistogram;
             if (this.isAutoScaling) {
-                this.updateAutoScaling();
+                this.updateNoise();
             } else if (this.selectedPercentile[this.stokesIndex] > 0) {
                 this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
             }
@@ -361,11 +387,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
     @action updateChannelHistogram = (histogram: CARTA.Histogram.$Properties) => {
         this.channelHistogram = histogram;
-        if (this.isAutoScaling) {
-            this.updateAutoScaling();
-        } else if (this.selectedPercentile[this.stokesIndex] > 0 && !this.isUsingCubeHistogram) {
+        if (!this.isAutoScaling && this.selectedPercentile[this.stokesIndex] > 0 && !this.isUsingCubeHistogram) {
             this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
         }
+        this.updateNoise();
     };
 
     @action updateCubeHistogram = (histogram: CARTA.Histogram.$Properties | null, progress: number) => {
@@ -382,7 +407,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
         if (this.isAutoScaling) {
             if (this.isUsingCubeHistogram && histogram) {
-                this.updateAutoScaling();
+                this.updateNoise();
             }
         } else if (this.selectedPercentile[this.stokesIndex] > 0 && this.isUsingCubeHistogram) {
             this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
@@ -395,9 +420,32 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      * The range then follows the channel, as the range of a percentile does. The scaling stays as chosen until this is called again.
      */
     @action startAutoScaling = () => {
+        this.isNoiseFromMatchedImage = false;
         this.endAutoScaling();
+        this.clearNoise();
         this.isAutoScaling = true;
-        this.updateAutoScaling();
+        this.updateNoise();
+    };
+
+    /**
+     * Reduce the contrast of the noise. This changes only the rendering, not the data.
+     *
+     * @param strength - Values closer to the background than this many sigma lose most of their contrast. Zero turns it off.
+     */
+    @action setNoiseReduction = (strength: number) => {
+        if (!Number.isFinite(strength)) {
+            return;
+        }
+        this.noiseReduction = sanitizeNoiseReduction(strength);
+        if (this.isNoiseFromMatchedImage && !this.renderedNoise.has(this.stokesIndex)) {
+            this.isNoiseFromMatchedImage = false;
+        }
+        if (!this.isMeasuringNoise) {
+            this.clearNoise();
+        } else if (!this.noiseHistogramRequest) {
+            this.updateNoise();
+        }
+        this.updateSiblings();
     };
 
     /** Set the range that the preferences give a new image. */
@@ -410,10 +458,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     };
 
     /**
-     * Take the answer to a request of auto scaling.
+     * Take the answer to a request for a finer histogram.
      *
      * @param data - A histogram of the whole image from the backend.
-     * @returns Whether auto scaling requested this histogram. If so, it is not a histogram for a widget.
+     * @returns Whether measuring the noise requested this histogram. If so, it is not a histogram for a widget.
      */
     @action receiveNoiseHistogram = (data: CARTA.RegionHistogramData.$Properties): boolean => {
         const {config, channel, histograms} = data;
@@ -431,18 +479,23 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         return true;
     };
 
-    private updateAutoScaling() {
-        const result = this.autoScalingResults.get(this.stokesIndex);
-        if (result === undefined) {
-            if (!this.channelHistogram) {
-                return;
-            }
-            // Always measure the noise in a channel. A finer histogram of the cube would read the whole cube again.
-            this.noiseEstimator = new NoiseEstimator(this.channelHistogram);
-            this.continueNoiseEstimate();
-        } else {
-            this.applyAutoScaling(result);
+    /** Whether the noise of this image is needed, for auto scaling or for the noise reduction. */
+    private get isMeasuringNoise(): boolean {
+        return this.isAutoScaling || (this.noiseReduction > 0 && !this.isNoiseFromMatchedImage);
+    }
+
+    /** Measure the noise if it is not known yet, and update what depends on it for the histograms in use. */
+    private updateNoise() {
+        if (!this.isMeasuringNoise || !this.channelHistogram) {
+            return;
         }
+        if (this.noiseEstimates.has(this.stokesIndex)) {
+            this.applyNoise();
+            return;
+        }
+        // Always measure the noise in a channel. A finer histogram of the cube would read the whole cube again.
+        this.noiseEstimator = new NoiseEstimator(this.channelHistogram);
+        this.continueNoiseEstimate();
     }
 
     private continueNoiseEstimate() {
@@ -453,17 +506,35 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             if (!this.sentNoiseHistogramRequests.some(request => isSameRequest(request, this.noiseHistogramRequest))) {
                 this.sentNoiseHistogramRequests.push(this.noiseHistogramRequest);
             }
-            // Show the image with a percentile range until the answer comes.
-            this.applyAutoScaling(null);
+            if (this.isAutoScaling) {
+                // Show the image with a percentile range until the answer comes.
+                this.applyAutoScaling(null);
+            }
             return;
         }
-        const noise = this.noiseEstimator?.estimate;
+        this.noiseEstimates.set(this.stokesIndex, this.noiseEstimator?.estimate ?? null);
         this.noiseEstimator = null;
         this.noiseHistogramRequest = null;
-        const kind = noise && this.histogram ? getAutoScaling(this.histogram, noise)?.kind : undefined;
-        const result = noise && kind ? {noise, kind} : null;
-        this.autoScalingResults.set(this.stokesIndex, result);
-        this.applyAutoScaling(result, true);
+        this.applyNoise();
+    }
+
+    private applyNoise() {
+        const noise = this.noiseEstimates.get(this.stokesIndex) ?? null;
+        if (noise && this.channelHistogram) {
+            this.renderedNoise.set(this.stokesIndex, {median: getBackground(this.channelHistogram, noise), sigma: noise.sigma});
+        } else {
+            this.renderedNoise.delete(this.stokesIndex);
+        }
+        if (!this.isAutoScaling) {
+            this.updateSiblings();
+            return;
+        }
+        const isFirst = !this.autoScalingKinds.has(this.stokesIndex);
+        if (isFirst) {
+            this.autoScalingKinds.set(this.stokesIndex, (noise && this.histogram ? getAutoScaling(this.histogram, noise)?.kind : null) ?? null);
+        }
+        const kind = this.autoScalingKinds.get(this.stokesIndex);
+        this.applyAutoScaling(noise && kind ? {noise, kind} : null, isFirst);
     }
 
     /** Apply a result to the histogram in use. Without a result, use the range of the default percentile and keep the scaling. */
@@ -497,9 +568,20 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
     private endAutoScaling() {
         this.isAutoScaling = false;
+        this.autoScalingKinds.clear();
+        if (!this.isMeasuringNoise) {
+            this.clearNoise();
+        }
+    }
+
+    /** Stop measuring the noise, and forget the noise measured in this image. The rendering can still use noise from a matched image. */
+    private clearNoise() {
         this.noiseHistogramRequest = null;
         this.noiseEstimator = null;
-        this.autoScalingResults.clear();
+        this.noiseEstimates.clear();
+        if (!this.isNoiseFromMatchedImage) {
+            this.renderedNoise.clear();
+        }
     }
 
     /**
@@ -730,7 +812,15 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     };
 
     @action updateFrom = (other: RenderConfigStore) => {
+        this.isNoiseFromMatchedImage = true;
         this.endAutoScaling();
+        this.noiseReduction = other.noiseReduction;
+        const noise = other.renderedNoise.get(other.stokesIndex);
+        if (noise) {
+            this.renderedNoise.set(this.stokesIndex, noise);
+        } else {
+            this.renderedNoise.delete(this.stokesIndex);
+        }
         this.scaling = other.scaling;
         this.alphaLog = sanitizeScalingParameter(FrameScaling.LOG, other.alphaLog, this.alphaLog);
         this.alphaPower = sanitizeScalingParameter(FrameScaling.POWER, other.alphaPower, this.alphaPower);
@@ -749,8 +839,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     };
 
     @action applyConfig = (config: WorkspaceRenderConfig) => {
-        // A workspace has the scaling and the range that auto scaling chose.
+        // A workspace has the scaling and the range that auto scaling chose. The noise is measured again.
+        this.isNoiseFromMatchedImage = false;
+        this.noiseReduction = sanitizeNoiseReduction(config.noiseReduction);
         this.endAutoScaling();
+        this.clearNoise();
         if (isSupportedFrameScaling(config.scaling)) {
             this.scaling = config.scaling;
         }
@@ -774,6 +867,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         // Set these values as saved, without asking the backend for anything. The restore asks for the cube histogram itself.
         this.isUsingCubeHistogram = config.useCubeHistogram ?? false;
         this.isUsingCubeHistogramContours = config.useCubeHistogramContours ?? false;
+        this.updateNoise();
         this.updateSiblings();
     };
 
@@ -828,7 +922,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             selectedPercentile: this.selectedPercentile,
             scaleMin: this.scaleMin,
             scaleMax: this.scaleMax,
-            visible: this.isVisible
+            visible: this.isVisible,
+            ...(this.noiseReduction > 0 ? {noiseReduction: this.noiseReduction} : {})
         };
     };
 }

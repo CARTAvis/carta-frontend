@@ -20,6 +20,9 @@ uniform float uBias;
 uniform float uContrast;
 uniform float uGamma;
 uniform float uAlpha;
+// The background and the width of the noise reduction, as fractions of the range. A width of zero is off.
+uniform float uNoiseCenter;
+uniform float uNoiseWidth;
 uniform vec4 uNaNColor;
 
 // Tile texture parameters in pixels
@@ -89,7 +92,14 @@ void main(void) {
 
     // Scaling types
     // LINEAR (Default: uScaleType == LINEAR)
-    float x = clamp((rawVal - uMinVal) / range, 0.0, 1.0);
+    float x = (rawVal - uMinVal) / range;
+    if (uNoiseWidth > 0.0) {
+        // The same as reduceNoise() in noiseReduction.ts
+        float noiseDistance = x - uNoiseCenter;
+        float noiseRatio = noiseDistance / uNoiseWidth;
+        x = uNoiseCenter + noiseDistance * noiseRatio * noiseRatio / (noiseRatio * noiseRatio + 1.0);
+    }
+    x = clamp(x, 0.0, 1.0);
     // Other scaling types
     // normalized to [0, 1] for LOG and POWER, different from the scaling in ds9
     if (uScaleType == SQUARE) {
