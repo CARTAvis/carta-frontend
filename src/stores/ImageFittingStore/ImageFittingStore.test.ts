@@ -301,3 +301,24 @@ describe("ImageFittingStore world center in an image whose corner is outside the
         expect(component.center).toEqual({x: 40, y: 70});
     });
 });
+
+describe("ImageFittingStore while it fits", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("cancels the first fit before any progress arrives", () => {
+        const cancelRequestingFitting = rs.fn();
+        const frame = {frameInfo: {fileId: 3}};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, backendService: {cancelRequestingFitting}} as unknown as AppStore);
+        const store = new ImageFittingStore();
+        store.cancelFitting();
+        expect(cancelRequestingFitting).not.toHaveBeenCalled();
+
+        store.setIsFitting(true);
+        store.cancelFitting();
+
+        expect(cancelRequestingFitting).toHaveBeenCalledExactlyOnceWith(3);
+        expect(store.isCancelling).toBe(true);
+    });
+});

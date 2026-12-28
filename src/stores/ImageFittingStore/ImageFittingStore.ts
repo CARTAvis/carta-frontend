@@ -65,7 +65,7 @@ export class ImageFittingStore {
     /** Whether a fitting request is currently being processed. */
     @observable isFitting: boolean = false;
     /** Progress of the current fitting request, from 0 to 1 (multiply by 100 for %). */
-    @observable progress: number;
+    @observable progress: number = 0;
     /** Whether cancel is in progress. */
     @observable isCancelling: boolean = false;
 
@@ -395,10 +395,10 @@ export class ImageFittingStore {
         AppStore.Instance.requestFitting(message);
     };
 
-    /** Cancels a fitting request if the progress is incomplete and updates the cancelling status. */
+    /** Cancels a fitting request and updates the cancelling status. A request that is already done still gives its result. */
     cancelFitting = () => {
         this.setIsCancelling(true);
-        if (this.progress < 1.0 && this.isFitting && this.effectiveFrame) {
+        if (this.isFitting && this.effectiveFrame) {
             AppStore.Instance.backendService?.cancelRequestingFitting(this.effectiveFrame.frameInfo.fileId);
         }
     };
