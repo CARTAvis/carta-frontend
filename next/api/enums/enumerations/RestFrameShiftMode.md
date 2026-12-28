@@ -2,7 +2,7 @@
 
 # Enumeration: RestFrameShiftMode
 
-Defined in: [src/enums/spectral.ts:18](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/spectral.ts#L18)
+Defined in: [src/enums/spectral.ts:18](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/spectral.ts#L18)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:18](https://github.com/CARTAvis/carta-fronten
 RADIAL_VELOCITY: "radial-velocity";
 ```
 
-Defined in: [src/enums/spectral.ts:20](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/spectral.ts#L20)
+Defined in: [src/enums/spectral.ts:20](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/spectral.ts#L20)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/spectral.ts:20](https://github.com/CARTAvis/carta-fronten
 REDSHIFT: "redshift";
 ```
 
-Defined in: [src/enums/spectral.ts:19](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/spectral.ts#L19)
+Defined in: [src/enums/spectral.ts:19](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/spectral.ts#L19)

@@ -2,7 +2,7 @@
 
 # Enumeration: RedshiftType
 
-Defined in: [src/enums/lineQuery.ts:36](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/lineQuery.ts#L36)
+Defined in: [src/enums/lineQuery.ts:36](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/lineQuery.ts#L36)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/lineQuery.ts:36](https://github.com/CARTAvis/carta-fronte
 V: "Velocity (km/s)";
 ```
 
-Defined in: [src/enums/lineQuery.ts:37](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/lineQuery.ts#L37)
+Defined in: [src/enums/lineQuery.ts:37](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/lineQuery.ts#L37)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/lineQuery.ts:37](https://github.com/CARTAvis/carta-fronte
 Z: "Redshift";
 ```
 
-Defined in: [src/enums/lineQuery.ts:38](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/lineQuery.ts#L38)
+Defined in: [src/enums/lineQuery.ts:38](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/lineQuery.ts#L38)

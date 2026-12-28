@@ -2,7 +2,7 @@
 
 # Interface: SpectralTypeSet
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:5](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Spectral/SpectralDefinition.ts#L5)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:5](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Spectral/SpectralDefinition.ts#L5)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:5](https://github.com/CAR
 code: string;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:6](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Spectral/SpectralDefinition.ts#L6)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:6](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Spectral/SpectralDefinition.ts#L6)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:6](https://github.com/CAR
 name: string;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:8](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Spectral/SpectralDefinition.ts#L8)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:8](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Spectral/SpectralDefinition.ts#L8)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:8](https://github.com/CAR
 unit: string;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:7](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Spectral/SpectralDefinition.ts#L7)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:7](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Spectral/SpectralDefinition.ts#L7)

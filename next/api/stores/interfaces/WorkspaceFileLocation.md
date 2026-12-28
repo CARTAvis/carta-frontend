@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceFileLocation
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/Workspace/WorkspaceRecoveryStore.ts#L6)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/Workspace/WorkspaceRecoveryStore.ts#L6)
 
 A file that the user chose in the file browser, as its new location.
 
@@ -14,7 +14,7 @@ A file that the user chose in the file browser, as its new location.
 directory: string;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/Workspace/WorkspaceRecoveryStore.ts#L7)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/Workspace/WorkspaceRecoveryStore.ts#L7)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:7](https://github.co
 filename: string;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/Workspace/WorkspaceRecoveryStore.ts#L8)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/Workspace/WorkspaceRecoveryStore.ts#L8)
 
 ***
 
@@ -34,4 +34,4 @@ Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:8](https://github.co
 hdu?: string;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/Workspace/WorkspaceRecoveryStore.ts#L9)
+Defined in: [src/stores/Workspace/WorkspaceRecoveryStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/Workspace/WorkspaceRecoveryStore.ts#L9)

@@ -2,7 +2,7 @@
 
 # Class: WCSMatching
 
-Defined in: [src/models/Wcs/WCSMatchingType.ts:3](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Wcs/WCSMatchingType.ts#L3)
+Defined in: [src/models/Wcs/WCSMatchingType.ts:3](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSMatchingType.ts#L3)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new WCSMatching(): WCSMatching;
 readonly static MATCHING_NUMBER: number = WCSMatching.MATCHING_TYPES.length;
 ```
 
-Defined in: [src/models/Wcs/WCSMatchingType.ts:5](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Wcs/WCSMatchingType.ts#L5)
+Defined in: [src/models/Wcs/WCSMatchingType.ts:5](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSMatchingType.ts#L5)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Wcs/WCSMatchingType.ts:5](https://github.com/CARTAvis/ca
 readonly static MATCHING_TYPES: WCSMatchingType[];
 ```
 
-Defined in: [src/models/Wcs/WCSMatchingType.ts:4](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Wcs/WCSMatchingType.ts#L4)
+Defined in: [src/models/Wcs/WCSMatchingType.ts:4](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSMatchingType.ts#L4)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Wcs/WCSMatchingType.ts:4](https://github.com/CARTAvis/ca
 static getNameFromType(matchingType): string;
 ```
 
-Defined in: [src/models/Wcs/WCSMatchingType.ts:11](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Wcs/WCSMatchingType.ts#L11)
+Defined in: [src/models/Wcs/WCSMatchingType.ts:11](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSMatchingType.ts#L11)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: [src/models/Wcs/WCSMatchingType.ts:11](https://github.com/CARTAvis/c
 static isTypeValid(value): boolean;
 ```
 
-Defined in: [src/models/Wcs/WCSMatchingType.ts:7](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Wcs/WCSMatchingType.ts#L7)
+Defined in: [src/models/Wcs/WCSMatchingType.ts:7](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSMatchingType.ts#L7)
 
 #### Parameters
 
