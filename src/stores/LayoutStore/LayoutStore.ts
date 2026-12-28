@@ -221,38 +221,39 @@ export class LayoutStore {
         return LayoutConfig.createConfigToSave(AppStore.Instance, modelJson, persistence) ?? undefined;
     };
 
+    /** Saves the current layout under the name to be saved. Returns whether it was saved. */
     @flow.bound *saveLayout() {
         const appStore = AppStore.Instance;
         if (!this.layouts || !this.layoutNameToBeSaved || !this.layoutModel) {
             appStore.alertStore.showAlert("Save layout failed! Empty layouts or name.");
-            return;
+            return false;
         }
 
         if (PresetLayout.isPreset(this.layoutNameToBeSaved)) {
             appStore.alertStore.showAlert("Layout name cannot be the same as system presets.");
-            return;
+            return false;
         }
 
         if (!this.layoutExists(this.layoutNameToBeSaved) && this.numSavedLayouts >= MAX_LAYOUT) {
             appStore.alertStore.showAlert(`Maximum user-defined layout quota exceeded! (${MAX_LAYOUT} layouts)`);
-            return;
+            return false;
         }
 
         const currentModelJson = this.layoutModel.toJson();
         if (!currentModelJson || !currentModelJson.layout) {
             appStore.alertStore.showAlert("Saving layout failed! Something is wrong with current layout.");
-            return;
+            return false;
         }
 
         if (this.hasPopoutWidget) {
             appStore.alertStore.showAlert("Cannot save layout while an image view is popped out. Please dock it first.");
-            return;
+            return false;
         }
 
         const configToSave = LayoutConfig.createConfigToSave(appStore, currentModelJson, "regular");
         if (!configToSave) {
             appStore.alertStore.showAlert("Saving layout failed! Creating layout configuration for saving failed.");
-            return;
+            return false;
         }
 
         // Only expose a layout to the layout list and dynamic mappings once storage accepts it.
@@ -264,13 +265,14 @@ export class LayoutStore {
                 this.layouts[layoutName] = configToSave;
                 this.currentLayoutName = layoutName;
                 AppToaster.show(SuccessToast("layout-grid", `Layout ${layoutName} saved successfully.`, LayoutStore.TOASTER_TIMEOUT));
-                return;
+                return true;
             }
         } catch (err) {
             console.error(err);
             reason = err instanceof UserDataWriteError ? err.message : undefined;
         }
         AlertStore.Instance.showAlert(reason ? `Saving user-defined layout failed! ${reason}` : "Saving user-defined layout failed!");
+        return false;
     }
 
     @flow.bound *renameLayout(oldName: string, newName: string) {

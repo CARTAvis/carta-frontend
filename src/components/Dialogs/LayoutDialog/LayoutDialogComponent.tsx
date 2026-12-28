@@ -111,8 +111,8 @@ export class LayoutDialogComponent extends React.Component {
                 }
             }
             layoutStore.setLayoutToBeSaved(layoutName);
-            yield layoutStore.saveLayout();
-            if (ctype) {
+            const isSaved = yield layoutStore.saveLayout();
+            if (isSaved && ctype) {
                 yield dynamicLayoutStore.saveLayoutMapping(layoutName, ctype);
             }
         } finally {
