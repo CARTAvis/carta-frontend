@@ -51,6 +51,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed vector overlay lines keeping one length after the overlay changes from angle only to angle and intensity, and the automatic intensity range no longer following new data, also after clicking into its Min or Max without editing it ([#2930](https://github.com/CARTAvis/carta-frontend/issues/2930)).
 * Fixed regions and annotations without a name getting other numbers, such as "Region 3" becoming "Region 2", when a workspace is opened ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Fixed a ruler made by a click having a P.A. of NaN, which kept the workspace from being saved ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
+* Fixed range filters in tables including other limits than the backend does: `1..3` leaves out the limits and `1...3` includes them ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
+* Fixed sorting a table column with missing values leaving its numbers out of order ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
+* Fixed numeric table filters misreading scientific notation, such as `>1e5` ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
+* Fixed numeric catalog filters keeping rows with missing values ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
+* Fixed the zoom becoming unusable after selecting catalog sources at the same position ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
+* Fixed the default radius of an online catalog query being too large for an image across RA 0 ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 * Fixed saving a layout or snippet that the server refuses: the alert now says why, and a layout that was not saved no longer shows in the list ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Fixed the cursor information in the image view and the Cursor Info widget keeping the old coordinates after the coordinate system or number format changed, until the cursor moved ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Fixed workspace saving and deleting, and region exports, being offered in read-only mode ([#3084](https://github.com/CARTAvis/carta-frontend/issues/3084)).
