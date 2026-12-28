@@ -166,15 +166,20 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             this.frame = this.props.frame;
         }
 
-        // Resizing image viewer triggers re-render of region view,
-        // and regions' coordinates change accordingly under the stage's position & scale if zoom =\= 1,
-        // therefore the offset must be saved in order to center the stage correctly.
+        // Regions have already rendered at the new size using the previous stage transform.
+        // Cancel the change in syncStage's origin in stage coordinates so they do not move twice.
         if (prevProps.width !== this.props.width || prevProps.height !== this.props.height) {
             const stage = this.stageRef.current;
+            if (stage && this.frame.isStretchedToView) {
+                const reference = this.frame.spatialReference ?? this.frame;
+                this.syncStage(reference.centerMovement, reference.effectiveZoomLevel, stage.getPosition());
+                return;
+            }
+
             if (stage) {
-                const offset = {x: ((this.props.width - prevProps.width) / 2) * this.frame.aspectRatio, y: (this.props.height - prevProps.height) / 2};
+                const offset = {x: (this.props.width - prevProps.width) / 2, y: (this.props.height - prevProps.height) / 2};
                 const zoom = {x: stage.scaleX(), y: stage.scaleY()};
-                const mutatedOffset = {x: (offset.x * (1 - zoom.x)) / zoom.x, y: (offset.y * (1 - zoom.y)) / zoom.y};
+                const mutatedOffset = {x: (offset.x * (1 - zoom.x * this.frame.aspectRatio)) / zoom.x, y: (offset.y * (1 - zoom.y)) / zoom.y};
                 this.stageResizeOffset = add2D(this.stageResizeOffset, mutatedOffset);
 
                 const frame = this.frame?.spatialReference ?? this.frame;
@@ -613,7 +618,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         }
     };
 
-    private syncStage = (refCenterMovement: Point2D, refFrameZoom: Point2D) => {
+    private syncStage = (refCenterMovement: Point2D, refFrameZoom: Point2D, resizeOrigin?: Point2D) => {
         const stage = this.stageRef.current;
         if (stage && refCenterMovement && isFinite(refCenterMovement.x) && isFinite(refCenterMovement.y) && isFinite(refFrameZoom.x) && isFinite(refFrameZoom.y)) {
             const scale = {x: refFrameZoom.x / AppStore.Instance.imageRatio, y: refFrameZoom.y / AppStore.Instance.imageRatio};
@@ -622,6 +627,13 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             const origin = {x: (this.props.width * (1 - refFrameZoom.x * this.frame.aspectRatio)) / 2, y: (this.props.height * (1 - refFrameZoom.y)) / 2};
             const centerMovementCanvas = {x: refCenterMovement.x * ((refFrameZoom.x * this.frame.aspectRatio) / devicePixelRatio), y: -refCenterMovement.y * (refFrameZoom.y / devicePixelRatio)};
             const newOrigin = add2D(origin, centerMovementCanvas);
+            if (resizeOrigin && refFrameZoom.x > 0 && refFrameZoom.y > 0) {
+                // Stretched images change pixel aspect ratio on resize. Regions already rendered
+                // against the previous stage position, so preserve it and use the new scale for subsequent pans.
+                const delta = subtract2D(newOrigin, resizeOrigin);
+                this.stageResizeOffset = {x: delta.x / refFrameZoom.x, y: delta.y / refFrameZoom.y};
+                return;
+            }
             // Correct the origin if region view is ever resized
             const correctedOrigin = subtract2D(newOrigin, {x: this.stageResizeOffset.x * refFrameZoom.x, y: this.stageResizeOffset.y * refFrameZoom.y});
             stage.position(correctedOrigin);

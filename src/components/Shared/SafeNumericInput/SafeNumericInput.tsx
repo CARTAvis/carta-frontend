@@ -23,7 +23,17 @@ interface SafeNumericInputState {
 @observer
 export class SafeNumericInput extends React.Component<SafeNumericInputProps, SafeNumericInputState> {
     private static toValueString = (value: SafeNumericInputProps["value"]): string => value?.toString() ?? "";
-    private inputRef = React.createRef<HTMLInputElement>();
+    private inputElement: HTMLInputElement | null = null;
+
+    private setInputRef = (element: HTMLInputElement | null) => {
+        this.inputElement = element;
+        const externalRef = this.props.inputRef;
+        if (typeof externalRef === "function") {
+            externalRef(element);
+        } else if (externalRef && "current" in externalRef) {
+            (externalRef as React.RefObject<HTMLInputElement | null>).current = element;
+        }
+    };
 
     state: SafeNumericInputState = {
         valueString: SafeNumericInput.toValueString(this.props.value),
@@ -54,7 +64,7 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
 
     componentDidMount() {
         if (this.props["data-testid"]) {
-            const numericInputComponent = this.inputRef.current?.parentElement?.parentElement;
+            const numericInputComponent = this.inputElement?.parentElement?.parentElement;
             if (numericInputComponent) {
                 const spinBoxButtonGroup = numericInputComponent.getElementsByClassName(classNames(Classes.BUTTON_GROUP, Classes.VERTICAL, Classes.FIXED))[0];
 
@@ -151,7 +161,7 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
                 value={this.displayedValue}
                 onBlur={onBlur ?? this.handleOnBlur}
                 onFocus={this.handleOnFocus}
-                inputRef={this.inputRef}
+                inputRef={this.setInputRef}
             />
         );
     }

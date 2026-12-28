@@ -4,7 +4,7 @@ import {action, computed, makeObservable, observable, reaction} from "mobx";
 import {CatalogDatabase, CatalogSystemType, NumberFormatType, RadiusUnits, SystemType} from "enums";
 import {type Point2D, type WorkspaceOnlineCatalogQuery} from "models";
 import {AppStore, CatalogOnlineQueryStore} from "stores";
-import {ASTSettingsString, clamp, convertRadius, getPixelValueFromWCS, RADIUS_UNITS_PER_DEGREE, setAstSystem, transformPoint, type VizierResource} from "utilities";
+import {ASTSettingsString, clamp, convertRadius, getPixelValueFromWCS, isAstBadPoint, isAstBadWCSPoint, RADIUS_UNITS_PER_DEGREE, setAstSystem, transformPoint, type VizierResource} from "utilities";
 
 export type VizierItem = {name: string | null; description: string | null};
 
@@ -43,7 +43,7 @@ export class CatalogOnlineQueryConfigStore {
             () => AppStore.Instance.isCursorFrozen,
             isCursorFrozen => {
                 const frame = this.activeFrame;
-                if (isCursorFrozen && frame?.cursorInfo?.posImageSpace) {
+                if (isCursorFrozen && frame?.cursorInfo && !isAstBadPoint(frame.cursorInfo.posImageSpace)) {
                     this.updateCenterPixelCoord(frame.cursorInfo.posImageSpace);
                     this.resetObjectName();
                 }
@@ -284,20 +284,22 @@ export class CatalogOnlineQueryConfigStore {
         return this.objectName === "";
     }
 
+    /** The largest distance on the sky from the center of the view to its corners and to the middle of its edges. */
     @computed get searchRadiusInDegree(): number {
+        const maxRadius = 90;
         const activeFrame = this.activeFrame;
-        if (activeFrame?.isValidWcs && AppStore.Instance.overlaySettings.isWcsCoordinates) {
-            const requiredFrameView = activeFrame.requiredFrameView;
-            const diagonal1 = this.calculateDistanceFromPixelCoord({x: requiredFrameView.xMax, y: requiredFrameView.yMax}, {x: requiredFrameView.xMin, y: requiredFrameView.yMin}, true);
-            const diagonal2 = this.calculateDistanceFromPixelCoord({x: requiredFrameView.xMin, y: requiredFrameView.yMax}, {x: requiredFrameView.xMax, y: requiredFrameView.yMin}, true);
-            const diagonal3 = this.calculateDistanceFromPixelCoord({x: requiredFrameView.xMax, y: requiredFrameView.yMax}, {x: requiredFrameView.xMin, y: requiredFrameView.yMin}, false);
-            const diagonal = Math.max(diagonal1, diagonal2, diagonal3);
-            if (isNaN(diagonal)) {
-                return 90;
-            }
-            return clamp(diagonal / 2, 0, 90);
+        if (!activeFrame?.isValidWcs || !AppStore.Instance.overlaySettings.isWcsCoordinates || !(activeFrame.isXY || activeFrame.isYX)) {
+            return maxRadius;
         }
-        return 90;
+        const {xMin, xMax, yMin, yMax} = activeFrame.requiredFrameView;
+        const xs = [xMin, (xMin + xMax) / 2, xMax];
+        const ys = [yMin, (yMin + yMax) / 2, yMax];
+        const distances = xs.flatMap(x => ys.map(y => AST.geodesicDistance(activeFrame.wcsInfo, xs[1], ys[1], x, y) / 3600));
+        // A point off the sky has no valid distance. The view then covers a large part of the sky.
+        if (distances.some(distance => !isFinite(distance) || distance < 0 || distance > 180)) {
+            return maxRadius;
+        }
+        return clamp(Math.max(...distances), 0, maxRadius);
     }
 
     @computed get centerPixelCoordAsPoint2D(): Point2D {
@@ -348,6 +350,7 @@ export class CatalogOnlineQueryConfigStore {
         return precision ?? (overlay.numbers.hasCustomPrecision ? overlay.numbers.precision.toString() : "*");
     }
 
+    /** Converts an image coordinate to degrees. x and y are undefined for a point with no world coordinate, such as outside the sky. */
     convertToDeg(pixelCoords: Point2D, system?: SystemType, precision?: string): {x: string | undefined; y: string | undefined} {
         const frame = this.activeFrame;
         const overlay = AppStore.Instance.overlaySettings;
@@ -363,8 +366,11 @@ export class CatalogOnlineQueryConfigStore {
                 astString.add(`Format(${frame.dirY})`, format);
             }
             const pointWCS = transformPoint(wcsCopy, pixelCoords);
-            const normVals = AST.normalizeCoordinates(wcsCopy, pointWCS.x, pointWCS.y);
-            p = AST.getFormattedCoordinates(wcsCopy, normVals.x, normVals.y, astString.toString(), true);
+            if (!isAstBadPoint(pointWCS)) {
+                const normVals = AST.normalizeCoordinates(wcsCopy, pointWCS.x, pointWCS.y);
+                const formatted = AST.getFormattedCoordinates(wcsCopy, normVals.x, normVals.y, astString.toString(), true);
+                p = isAstBadWCSPoint(formatted) ? p : formatted;
+            }
             AST.deleteObject(wcsCopy);
         }
         return p;
@@ -387,17 +393,5 @@ export class CatalogOnlineQueryConfigStore {
             AST.deleteObject(wcsCopy);
         }
         return p;
-    }
-
-    private calculateDistanceFromPixelCoord(x: Point2D, y: Point2D, isDiagonal: boolean): number {
-        const max = this.convertToDeg(x);
-        const min = this.convertToDeg(y);
-        const xd = Number(max.x) - Number(min.x);
-        const yd = Number(max.y) - Number(min.y);
-        if (isDiagonal) {
-            return Math.sqrt(xd * xd + yd * yd);
-        } else {
-            return Math.abs(xd) > Math.abs(yd) ? Math.abs(xd) : Math.abs(yd);
-        }
     }
 }

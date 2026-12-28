@@ -366,7 +366,7 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
                 enableRowResizing={false}
                 columnWidths={table.columnWidths}
                 onCompleteRender={table.onCompleteRender}
-                cellRendererDependencies={[tableCheckData, simbadObjectBaseUrl]} // trigger re-render on line selection or SIMBAD mirror change
+                cellRendererDependencies={[tableCheckData, simbadObjectBaseUrl, table.selectedDataIndex, table.shouldShowSelectedData]}
                 getCellClipboardData={undefined}
             >
                 {tableColumns}

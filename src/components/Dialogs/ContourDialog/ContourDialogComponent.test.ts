@@ -48,6 +48,17 @@ describe("ContourDialogComponent", () => {
         dialog = undefined;
     });
 
+    test("removes the level of the tag after a drag moves a level past another", () => {
+        dialog = new ContourDialogComponent({appStore} as any);
+        runInAction(() => (dialog!.levels = [-2, -1, 1]));
+
+        (dialog as any).handleLevelDragged(0)(-0.6);
+        // The tags show -1, -0.6 and 1.
+        (dialog as any).handleLevelRemoved("-1.00", 0);
+
+        expect(dialog.levels).toEqual([-0.6, 1]);
+    });
+
     test("shows the levels and the smoothing that a restore applies to the image after it opens", () => {
         const frame = createFrame();
         runInAction(() => (appStore.contourDataSource = frame));

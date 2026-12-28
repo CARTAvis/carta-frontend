@@ -7,10 +7,7 @@ const FLT_MAX = 3.402823466e+38;
 Module.nDataBytes = 4e6;
 Module.nDataBytesCompressed = 1e6;
 Module.dataPtr = null;
-Module.dataHeap = null;
-Module.resultFloat = null;
 Module.dataPtrUint = null;
-Module.dataHeapUint = null;
 Module.debugOutput = false;
 Module.id = -1;
 
@@ -18,51 +15,42 @@ addOnPostRun(() => {
     // Move all cwrap calls here
     const zfpDecompress = Module.cwrap("zfpDecompress", "number", ["number", "number", "number", "number", "number", "number"]);
 
-    // Allocate a 4 MB uncompressed buffer and 1 MB uncompressed buffer
+    // Allocate a 4 MB uncompressed buffer and 1 MB compressed buffer
     Module.nDataBytes = 4e6;
     Module.nDataBytesCompressed = 1e6;
     Module.dataPtr = Module._malloc(Module.nDataBytes);
-    Module.dataHeap = new Uint8Array(Module.HEAPU8.buffer, Module.dataPtr, Module.nDataBytes);
-    Module.resultFloat = new Float32Array(Module.dataHeap.buffer, Module.dataHeap.byteOffset, Module.nDataBytes / 4);
     Module.dataPtrUint = Module._malloc(Module.nDataBytesCompressed);
-    Module.dataHeapUint = new Uint8Array(Module.HEAPU8.buffer, Module.dataPtrUint, Module.nDataBytesCompressed);
 
     ctx.postMessage(["ready"]);
 
     Module.zfpDecompressUint8WASM = function (u8: Uint8Array, compressedSize: number, nx: number, ny: number, precision: number) {
         let newNumDataBytes = nx * ny * 4;
-        if (!Module.dataPtr || newNumDataBytes > Module.nDataBytes) {
-            if (Module.dataHeap) {
-                Module._free(Module.dataHeap.byteOffset);
-            }
+        if (newNumDataBytes > Module.nDataBytes) {
+            Module._free(Module.dataPtr);
             Module.nDataBytes = newNumDataBytes;
             Module.dataPtr = Module._malloc(Module.nDataBytes);
-            Module.dataHeap = new Uint8Array(Module.HEAPU8.buffer, Module.dataPtr, Module.nDataBytes);
             if (Module.debugOutput) {
                 console.log(`ZFP Worker ${Module.id} allocating new uncompressed buffer (${Module.nDataBytes / 1000} KB)`);
             }
-            Module.resultFloat = new Float32Array(Module.dataHeap.buffer, Module.dataHeap.byteOffset, nx * ny);
         }
 
         let newNumDataBytesCompressed = u8.length;
-        if (!Module.dataPtrUint || newNumDataBytesCompressed > Module.nDataBytesCompressed) {
-            if (Module.dataHeapUint) {
-                Module._free(Module.dataHeapUint.byteOffset);
-            }
+        if (newNumDataBytesCompressed > Module.nDataBytesCompressed) {
+            Module._free(Module.dataPtrUint);
             Module.nDataBytesCompressed = newNumDataBytesCompressed;
             Module.dataPtrUint = Module._malloc(Module.nDataBytesCompressed);
-            Module.dataHeapUint = new Uint8Array(Module.HEAPU8.buffer, Module.dataPtrUint, Module.nDataBytesCompressed);
             if (Module.debugOutput) {
                 console.log(`ZFP Worker ${Module.id} allocating new compressed buffer (${Module.nDataBytesCompressed / 1000} KB)`);
             }
         }
 
-        Module.dataHeapUint.set(new Uint8Array(u8.buffer, u8.byteOffset, compressedSize));
+        // Every allocation, also one inside zfpDecompress, can grow the memory and detach the views of it.
+        // So keep the pointers, and take the memory from HEAPU8 each time.
+        Module.HEAPU8.set(new Uint8Array(u8.buffer, u8.byteOffset, compressedSize), Module.dataPtrUint);
         // Call function and get result
-        zfpDecompress(Math.floor(precision), Module.dataHeap.byteOffset, nx, ny, Module.dataHeapUint.byteOffset, compressedSize);
+        zfpDecompress(Math.floor(precision), Module.dataPtr, nx, ny, Module.dataPtrUint, compressedSize);
 
-        // Free memory
-        return new Float32Array(Module.resultFloat.buffer, Module.resultFloat.byteOffset, nx * ny);
+        return new Float32Array(Module.HEAPU8.buffer, Module.dataPtr, nx * ny);
         // END WASM
     };
 });
