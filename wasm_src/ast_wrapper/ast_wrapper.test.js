@@ -98,3 +98,64 @@ test("preserves valid spectral points when another point is invalid", () => {
         AST.deleteObject(fitsChan);
     }
 });
+
+describe("plot line drawing", () => {
+    const quote = String.fromCharCode(39);
+
+    // Plots an overlay with the given line width, and returns the points of each path that was stroked.
+    const recordPaths = lineWidth => {
+        const paths = [];
+        const context = {
+            beginPath: () => paths.push([]),
+            moveTo: (x, y) => paths[paths.length - 1].push({x, y}),
+            lineTo: (x, y) => paths[paths.length - 1].push({x, y}),
+            measureText: text => ({width: text.length * 8})
+        };
+        ["stroke", "save", "restore", "translate", "scale", "rotate", "fillText", "clearRect"].forEach(method => (context[method] = () => {}));
+        const canvas = {width: 700, height: 600, getContext: () => context};
+        context.canvas = canvas;
+
+        const fitsChan = AST.emptyFitsChan();
+        [
+            "NAXIS   = 2",
+            "NAXIS1  = 400",
+            "NAXIS2  = 400",
+            `CTYPE1  = ${quote}RA---SIN${quote}`,
+            `CTYPE2  = ${quote}DEC--SIN${quote}`,
+            `CUNIT1  = ${quote}deg${quote}`,
+            `CUNIT2  = ${quote}deg${quote}`,
+            "CRPIX1  = 200",
+            "CRPIX2  = 200",
+            "CRVAL1  = 246.0",
+            "CRVAL2  = -24.0",
+            "CDELT1  = -0.0003",
+            "CDELT2  = 0.0003"
+        ].forEach(card => AST.putFits(fitsChan, card));
+        const frameSet = AST.getFrameFromFitsChan(fitsChan, false);
+
+        try {
+            AST.setCanvas(canvas);
+            AST.plot(frameSet, 0.5, 400.5, 0.5, 332.5, 700, 600, 65, 20, 33, 57, `Grid=0, Labelling=Exterior, Border=1, DrawAxes=0, Width(Border)=${lineWidth}, Width(Ticks)=${lineWidth}`);
+        } finally {
+            AST.deleteObject(frameSet);
+            AST.deleteObject(fitsChan);
+        }
+        return paths;
+    };
+
+    const isPixelCenter = ({x, y}) => x % 1 === 0.5 && y % 1 === 0.5;
+
+    test("starts single-pixel lines at a pixel center, so that ticks do not cross the border", () => {
+        const paths = recordPaths(1);
+
+        expect(paths.length).toBeGreaterThan(50);
+        expect(paths.filter(path => !path.every(isPixelCenter))).toEqual([]);
+    });
+
+    test("does not round the coordinates of thicker lines", () => {
+        const points = recordPaths(2).flat();
+
+        expect(points.length).toBeGreaterThan(100);
+        expect(points.some(point => !isPixelCenter(point))).toBe(true);
+    });
+});
