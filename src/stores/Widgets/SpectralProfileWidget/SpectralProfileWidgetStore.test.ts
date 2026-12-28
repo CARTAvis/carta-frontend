@@ -240,6 +240,32 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         expect(Array.from(widgetStore.selectedMoments)).toEqual([CARTA.Moment.MAX_OF_THE_SPECTRUM, CARTA.Moment.MIN_OF_THE_SPECTRUM]);
     });
 
+    describe("mask range", () => {
+        const requestMaskRange = (intensityConfig: object, intensityUnit: string) => {
+            const {frame, appStore, widgetStore} = createWidgetStore(false);
+            runInAction(() => {
+                Object.assign(frame, {intensityConfig, intensityUnit});
+            });
+            widgetStore.setSelectedChannelRange(0, 2);
+            widgetStore.setSelectedDisplayMaskRange(1000, 1500);
+            widgetStore.requestMoment();
+            const {pixelRange} = (appStore.requestMoment as Mock).mock.calls[0][0];
+            return [pixelRange.min, pixelRange.max];
+        };
+
+        test("is sent in the unit of the image", () => {
+            expect(requestMaskRange({nativeIntensityUnit: "K"}, "K")).toEqual([1000, 1500]);
+            expect(requestMaskRange({nativeIntensityUnit: "K"}, "mK")).toEqual([1, 1.5]);
+        });
+
+        test("uses the beam and the frequency of the middle channel", () => {
+            const [min, max] = requestMaskRange({nativeIntensityUnit: "Jy/beam", bmaj: [1, 2, 3], bmin: [1, 2, 3], freqGHz: [100, 200, 300]}, "K");
+            const kelvinPerJyBeam = 1.222e6 / (200 * 200 * 2 * 2);
+            expect(min).toBeCloseTo(1000 / kelvinPerJyBeam);
+            expect(max).toBeCloseTo(1500 / kelvinPerJyBeam);
+        });
+    });
+
     test("never submits an unsupported moment", () => {
         const {frame, appStore, widgetStore} = createWidgetStore(true);
         runInAction(() => {
@@ -300,7 +326,8 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         spectralUnitSecondary: SpectralUnit | null = spectralUnit,
         nativeIntensityUnit: string = "Jy/beam",
         displayIntensityUnit: string = nativeIntensityUnit,
-        requiredPolarization: Polarizations = Polarizations.I
+        requiredPolarization: Polarizations = Polarizations.I,
+        region?: {isClosedRegion: boolean; nameString: string}
     ) => {
         const intensityConfig = {nativeIntensityUnit};
         const frame = {
@@ -311,7 +338,7 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             filename: "test.fits",
             frameInfo: {fileId: 7},
             getIntensityConfig: rs.fn(() => intensityConfig),
-            getRegion: rs.fn(),
+            getRegion: rs.fn(() => region),
             hasStokes: false,
             headerUnit: nativeIntensityUnit,
             intensityConfig,
@@ -729,6 +756,24 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         expect(widgetStore.isYAxisRestFrameSupported).toBe(false);
         expect(widgetStore.isYAxisRestFrameActive).toBe(false);
         expect(widgetStore.plotData?.data[0].map(point => point.y)).toEqual([4, 8]);
+    });
+
+    test("converts the sum of squares with the squared factor of the unit", () => {
+        const region = {isClosedRegion: true, nameString: "region"};
+        const {widgetStore} = createWidgetStore(SpectralType.FREQ, SpectralUnit.GHZ, SpectralType.FREQ, SpectralUnit.GHZ, "K", "mK", Polarizations.I, region);
+        const showStatistic = (statsType: CARTA.StatsType) => {
+            widgetStore.profileSelectionStore.selectStatSingleMode(statsType);
+            return [widgetStore.plotData?.data[0].map(point => point.y), Array.from(widgetStore.plotData?.fittingData?.y ?? [])];
+        };
+
+        expect(showStatistic(CARTA.StatsType.Mean)).toEqual([
+            [4e3, 8e3],
+            [4e3, 8e3]
+        ]);
+        expect(showStatistic(CARTA.StatsType.SumSq)).toEqual([
+            [4e6, 8e6],
+            [4e6, 8e6]
+        ]);
     });
 
     test("converts display mask values back to observed values and resets only affected display state", () => {
