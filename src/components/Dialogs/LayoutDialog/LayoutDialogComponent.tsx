@@ -285,8 +285,6 @@ const LayoutMappingRow = ({ctypes, layoutName}: {ctypes: string; layoutName: str
         active: ctypes === activeFrame?.dynamicLayout.ctype
     });
 
-    const [selectedLayout, setSelectedLayout] = React.useState(layoutName);
-
     const ctypeName = CtypeAbbrToName(ctypes);
     const normCtype = ctypes
         .split(",")
@@ -303,13 +301,7 @@ const LayoutMappingRow = ({ctypes, layoutName}: {ctypes: string; layoutName: str
                 </Tooltip>
             </td>
             <td className={className}>
-                <HTMLSelect
-                    value={selectedLayout}
-                    onChange={ev => {
-                        dyLayoutStore.saveLayoutMapping(ev.currentTarget.value, ctypes);
-                        setSelectedLayout(ev.currentTarget.value);
-                    }}
-                >
+                <HTMLSelect value={layoutName} onChange={ev => dyLayoutStore.saveLayoutMapping(ev.currentTarget.value, ctypes)}>
                     {[INITIAL_LAYOUT_ITEM, ...layoutStore.orderedLayoutNames].map(layout => (
                         <option key={layout} value={layout}>
                             {layout}
