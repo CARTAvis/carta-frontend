@@ -1246,14 +1246,17 @@ export class FrameStore {
         }
     }
 
+    /** Whether the value under the cursor is of the shown channel and of the pixel that the cursor is in */
     @computed get isCursorValueCurrent(): boolean {
         if (!this.cursorValue || !this.cursorInfo) {
             return false;
         }
 
-        const roundedPosInfo = round2D(this.cursorInfo.posImageSpace);
-        const roundedPosValue = round2D(this.isPreview && this.previewCursorValue ? this.previewCursorValue?.position : this.cursorValue.position);
-        return this.cursorValue.channel === this.channel && roundedPosInfo.x === roundedPosValue.x && roundedPosInfo.y === roundedPosValue.y;
+        const cursor = this.cursorInfo.posImageSpace;
+        const pixel = round2D(this.isPreview && this.previewCursorValue ? this.previewCursorValue?.position : this.cursorValue.position);
+        // The center of an image with an even size is between two pixels. The position in a matched image has rounding errors there.
+        const halfPixel = 0.5 + 1e-6;
+        return this.cursorValue.channel === this.channel && Math.abs(cursor.x - pixel.x) <= halfPixel && Math.abs(cursor.y - pixel.y) <= halfPixel;
     }
 
     @computed

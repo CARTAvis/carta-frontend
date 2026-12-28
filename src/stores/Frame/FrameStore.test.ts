@@ -150,6 +150,19 @@ describe("FrameStore", () => {
         rs.clearAllMocks();
     });
 
+    test.each([
+        ["at the same pixel", {x: 128.4, y: 127.6}, 0, true],
+        // The center of an image of 256 pixels, as the matching to another image gives it
+        ["between two pixels, with a rounding error", {x: 127.49999999996673, y: 127.50000000002545}, 0, true],
+        ["at the next pixel", {x: 127.4, y: 128}, 0, false],
+        ["in another channel", {x: 128, y: 128}, 1, false]
+    ])("knows whether the value under the cursor is current: %s", (_, posImageSpace, channel, isCurrent) => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        runInAction(() => (frame.cursorInfo = {posImageSpace} as any));
+        frame.setCursorValue({x: 128, y: 128}, channel, 1);
+        expect(frame.isCursorValueCurrent).toBe(isCurrent);
+    });
+
     test("keeps the WCS overlay settings that the user changed when it is created", () => {
         const overlay = AppStore.Instance.overlaySettings;
         const isGridVisible = PreferenceStore.Instance.isAstGridVisible;
