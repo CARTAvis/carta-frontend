@@ -135,7 +135,8 @@ export class DraggableDialogComponent extends React.Component<ResizableDialogCom
         this.saveGeometry(data.node);
     };
 
-    private onOpening = () => {
+    private onOpening = (node: HTMLElement) => {
+        this.props.dialogProps.onOpening?.(node);
         if (!this.dd.current) {
             return;
         }

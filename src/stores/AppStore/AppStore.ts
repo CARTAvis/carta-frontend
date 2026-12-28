@@ -454,10 +454,18 @@ export class AppStore {
         try {
             if (fileList?.length) {
                 this.setLoadingMultipleFiles(true);
-                for (const file of fileList) {
-                    yield this.loadFile(folderSearchParam ?? "", file, "", false);
+                try {
+                    for (const file of fileList) {
+                        // `loadFile` alerts the user. A file that cannot be opened keeps none of the others from opening.
+                        try {
+                            yield this.loadFile(folderSearchParam ?? "", file, "", false);
+                        } catch (err) {
+                            console.error(err);
+                        }
+                    }
+                } finally {
+                    this.setLoadingMultipleFiles(false);
                 }
-                this.setLoadingMultipleFiles(false);
             } else if (this.preferenceStore.shouldAutoLaunch && !hasWorkspaceParam) {
                 if (folderSearchParam) {
                     this.fileBrowserStore.setStartingDirectory(folderSearchParam);

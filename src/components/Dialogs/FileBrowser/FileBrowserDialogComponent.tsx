@@ -160,7 +160,9 @@ export class FileBrowserDialogComponent extends React.Component {
         const frames = appStore.frames;
         const fileBrowserStore = appStore.fileBrowserStore;
         let frame: FrameStore;
-        if (fileBrowserStore.filePick) {
+        // Enter in the expression field also gets here, when the button is disabled. Opening closes the
+        // current images before the backend checks the expression.
+        if (fileBrowserStore.filePick || this.isLoadExpressionDisabled) {
             return undefined;
         }
 
@@ -276,13 +278,15 @@ export class FileBrowserDialogComponent extends React.Component {
         }
         const filename = saveFilename.trim();
 
-        const channelStart = fileBrowserStore.saveSpectralStart ? activeFrame.findChannelIndexByValue(fileBrowserStore.saveSpectralStart) : 0;
-        const channelEnd = fileBrowserStore.saveSpectralEnd ? activeFrame.findChannelIndexByValue(fileBrowserStore.saveSpectralEnd) : activeFrame.numChannels - 1;
-
-        const saveChannelStart = Math.min(channelStart || 0, channelEnd || 0);
-        const saveChannelEnd = Math.max(channelStart || 0, channelEnd || 0);
         let saveChannels: number[] = [];
         if (activeFrame.numChannels > 1) {
+            // 0 is a value of the range, such as a velocity of 0 km/s. It means that no range is set only
+            // for a cube without a spectral axis, which has no range to choose.
+            const findChannel = (value: number, defaultChannel: number) => (value || activeFrame.isSpectralChannel ? (activeFrame.findChannelIndexByValue(value) ?? defaultChannel) : defaultChannel);
+            const channelStart = findChannel(fileBrowserStore.saveSpectralStart, 0);
+            const channelEnd = findChannel(fileBrowserStore.saveSpectralEnd, activeFrame.numChannels - 1);
+            const saveChannelStart = Math.min(channelStart, channelEnd);
+            const saveChannelEnd = Math.max(channelStart, channelEnd);
             saveChannels = [Math.max(saveChannelStart, 0), Math.min(saveChannelEnd, activeFrame.numChannels - 1), fileBrowserStore.saveSpectralStride];
         }
         const saveStokes = fileBrowserStore.saveStokesRange;
@@ -412,6 +416,7 @@ export class FileBrowserDialogComponent extends React.Component {
     );
 
     @action clearFilterString = () => {
+        this.setFilterString.cancel();
         this.fileFilterString = "";
         this.debouncedFilterString = "";
     };
@@ -433,6 +438,10 @@ export class FileBrowserDialogComponent extends React.Component {
     private static validateFilename(filename: string) {
         const forbiddenRegex = /(\.\.)|(\\)+/gm;
         return filename && filename.length && !filename.match(forbiddenRegex);
+    }
+
+    private get isLoadExpressionDisabled(): boolean {
+        return AppStore.Instance.isFileLoading || !this.imageArithmeticString.trim();
     }
 
     private renderActionButton(browserMode: BrowserMode, isAppending: boolean) {
@@ -467,7 +476,7 @@ export class FileBrowserDialogComponent extends React.Component {
                 let isActionDisabled: boolean;
                 let actionFunction: () => void;
                 if (this.isImageArithmeticEnabled) {
-                    isActionDisabled = appStore.isFileLoading || !this.imageArithmeticString;
+                    isActionDisabled = this.isLoadExpressionDisabled;
                     actionFunction = this.loadExpression;
                 } else {
                     const isFolderSelected = fileBrowserStore.selectedFiles && !fileBrowserStore.selectedFiles.every(file => file.isFile);
@@ -903,7 +912,6 @@ export class FileBrowserDialogComponent extends React.Component {
 
     // Refresh file list to trigger the Breadcrumb re-rendering
     @action refreshFileList = () => {
-        this.clearFilterString();
         const fileBrowserStore = FileBrowserStore.Instance;
         switch (fileBrowserStore.browserMode) {
             case BrowserMode.Catalog:
@@ -932,6 +940,8 @@ export class FileBrowserDialogComponent extends React.Component {
             lazy: true,
             isOpen: appStore.dialogStore.dialogVisible.get(DialogId.FileBrowser) || false,
             onClose: this.closeFileBrowser,
+            // `onOpened` comes after the opening animation, when the user may have typed a filter already.
+            onOpening: this.clearFilterString,
             onOpened: this.refreshFileList,
             title: "File Browser"
         };
