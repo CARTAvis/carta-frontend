@@ -1087,7 +1087,8 @@ export class FrameStore {
         if (!this.spectralAxis || !this.spectralFrame) {
             return false;
         }
-        return IsSpectralSystemSupported(this.spectralAxis.specsys as string);
+        // Other types, such as VELO, only show the values of the file
+        return IsSpectralTypeSupported(this.spectralAxis.type.code) && IsSpectralSystemSupported(this.spectralAxis.specsys);
     }
 
     @computed get isSpectralAxisNonlinear(): boolean {
@@ -2642,7 +2643,7 @@ export class FrameStore {
 
         // generate spectral system options
         const spectralSystem = this.spectralAxis.specsys;
-        if (IsSpectralSystemSupported(spectralSystem)) {
+        if (this.isSpectralSystemConvertible) {
             const hasObsTime = this.obsTimeMjdUtc !== undefined;
             const hasObserverPosition = !!this.imageDescription?.hasObserverPosition;
             if (spectralSystem === SpectralSystem.LSRK || spectralSystem === SpectralSystem.LSRD) {

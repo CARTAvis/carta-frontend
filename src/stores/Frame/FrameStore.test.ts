@@ -1126,6 +1126,13 @@ describe("FrameStore", () => {
             expect(frame.spectralUnit).toBe(SpectralUnit.GHZ);
         });
 
+        test("offers no spectral system for an axis that only shows the values of the file", () => {
+            const frame = new FrameStore(MakeSpectralAxisFrameInfo({type: "VELO-LSR", unit: "m/s"}, {spectralSystem: "LSRK"}));
+            expect(frame.spectralAxis).toEqual(expect.objectContaining({valid: true, specsys: "LSRK"}));
+            expect(frame.isSpectralSystemConvertible).toBe(false);
+            expect(frame.spectralSystemsSupported).toEqual([]);
+        });
+
         test.each([
             [undefined, false, [SpectralSystem.LSRK, SpectralSystem.LSRD]],
             [undefined, true, [SpectralSystem.LSRK, SpectralSystem.LSRD]],
