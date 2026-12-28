@@ -103,6 +103,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed "Set rest frequency" in the Image List selecting another image when a color-blended image is above it.
 * Fixed incorrect color, size, and orientation mapping of catalog overlay sources after replotting with a new column filter ([#2849](https://github.com/CARTAvis/carta-frontend/issues/2849)).
 * Fixed catalog overlay sources with a latitude beyond a pole being plotted at an arbitrary position instead of being dropped ([#2954](https://github.com/CARTAvis/carta-frontend/issues/2954)).
+* Fixed the colorbar showing "undefined" as the unit when hovering over the colorbar of an image without a unit.
+* Fixed the missing ticks of a histogram with a log scale when it is zoomed in below 1.
+* Fixed the memory of the graphics card growing while a PV preview redraws.
+* Fixed lost telemetry entries when several are added at the same time or during a submission.
 * Fixed numeric catalog coordinate columns that declare hour or radian units being plotted as though their values were degrees ([#2954](https://github.com/CARTAvis/carta-frontend/issues/2954)).
 * Fixed a catalog's `COOSYS` declaration being misread when plotting its overlay: the standard VOTable ecliptic systems (`ecl_FK5`, `ecl_FK4`) were read as equatorial, and the declared equinox and epoch were ignored ([#2954](https://github.com/CARTAvis/carta-frontend/issues/2954)).
 * Fixed catalog row highlights sometimes updating only after scrolling ([#2737](https://github.com/CARTAvis/carta-frontend/issues/2737)).
