@@ -35,15 +35,16 @@ describe("buildProfileFittingStatisticHeader", () => {
 describe("ProfileFittingComponent", () => {
     test("shows the active image as the data source after the images are reordered", () => {
         const frames = [
-            {filename: "iquv.fits", frameInfo: {fileId: 1}},
-            {filename: "cube.fits", frameInfo: {fileId: 0}}
+            {id: 1, filename: "iquv.fits"},
+            {id: 0, filename: "cube.fits"}
         ];
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames, activeFrame: frames[0], activeFrameIndex: 0} as unknown as AppStore);
+        const frameNames = frames.map((frame, index) => ({label: `${index}: ${frame.filename}`, value: frame.id}));
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frameNames, activeFrame: frames[0], activeFrameIndex: 0} as unknown as AppStore);
         const widgetStore = {profileNum: 1, isFittingProfileComplete: true} as any;
 
         render(<ProfileFittingComponent fittingStore={new ProfileFittingStore(widgetStore)} widgetStore={widgetStore} />);
 
-        expect(screen.getByRole("option", {name: "iquv.fits", selected: true})).toBeInTheDocument();
+        expect(screen.getByRole("option", {name: "0: iquv.fits", selected: true})).toBeInTheDocument();
         rs.restoreAllMocks();
     });
 });
