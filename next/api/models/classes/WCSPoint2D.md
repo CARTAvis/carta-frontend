@@ -2,7 +2,7 @@
 
 # Class: WCSPoint2D
 
-Defined in: [src/models/Point2D/Point2D.ts:12](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Point2D/Point2D.ts#L12)
+Defined in: [src/models/Point2D/Point2D.ts:12](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/models/Point2D/Point2D.ts#L12)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new WCSPoint2D(): WCSPoint2D;
 x: string;
 ```
 
-Defined in: [src/models/Point2D/Point2D.ts:13](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Point2D/Point2D.ts#L13)
+Defined in: [src/models/Point2D/Point2D.ts:13](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/models/Point2D/Point2D.ts#L13)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Point2D/Point2D.ts:13](https://github.com/CARTAvis/carta
 y: string;
 ```
 
-Defined in: [src/models/Point2D/Point2D.ts:14](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Point2D/Point2D.ts#L14)
+Defined in: [src/models/Point2D/Point2D.ts:14](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/models/Point2D/Point2D.ts#L14)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Point2D/Point2D.ts:14](https://github.com/CARTAvis/carta
 static toString(wcsPoint): string;
 ```
 
-Defined in: [src/models/Point2D/Point2D.ts:16](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Point2D/Point2D.ts#L16)
+Defined in: [src/models/Point2D/Point2D.ts:16](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/models/Point2D/Point2D.ts#L16)
 
 #### Parameters
 

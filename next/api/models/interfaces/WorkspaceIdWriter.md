@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceIdWriter
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:53](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Widget/WidgetWorkspaceConfig.ts#L53)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:53](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/models/Widget/WidgetWorkspaceConfig.ts#L53)
 
 Gives the workspace IDs of the data that a widget shows, while a workspace is saved.
 
@@ -14,7 +14,7 @@ Gives the workspace IDs of the data that a widget shows, while a workspace is sa
 imageIdOf(fileId): number | undefined;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:55](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Widget/WidgetWorkspaceConfig.ts#L55)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:55](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/models/Widget/WidgetWorkspaceConfig.ts#L55)
 
 Returns the workspace ID of an image, or nothing when the workspace does not save the image.
 

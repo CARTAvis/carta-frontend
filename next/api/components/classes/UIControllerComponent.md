@@ -2,7 +2,7 @@
 
 # Class: UIControllerComponent
 
-Defined in: [src/components/App/UIControllerComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/App/UIControllerComponent.tsx#L25)
+Defined in: [src/components/App/UIControllerComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/App/UIControllerComponent.tsx#L25)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new UIControllerComponent(): UIControllerComponent;
 render(): any;
 ```
 
-Defined in: [src/components/App/UIControllerComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/App/UIControllerComponent.tsx#L26)
+Defined in: [src/components/App/UIControllerComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/App/UIControllerComponent.tsx#L26)
 
 #### Returns
 

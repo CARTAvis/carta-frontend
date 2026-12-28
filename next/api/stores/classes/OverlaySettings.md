@@ -2,7 +2,7 @@
 
 # Class: OverlaySettings
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1314](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1314)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1316](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1316)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1314](https://github.com/CA
 axes: OverlayAxisSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1332](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1332)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1334](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1334)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1332](https://github.com/CA
 beam: OverlayBeamSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1337](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1337)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1339](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1339)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1337](https://github.com/CA
 border: OverlayBorderSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1331](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1331)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1333](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1333)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1331](https://github.com/CA
 colorbar: OverlayColorbarSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1336](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1336)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1338](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1338)
 
 ***
 
@@ -52,7 +52,19 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1336](https://github.com/CA
 defaultGap: number = 5;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1340](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1340)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1342](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1342)
+
+***
+
+### defaultsFrame
+
+```ts
+defaultsFrame: FrameStore | undefined;
+```
+
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1674](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1674)
+
+The image that the default system comes from, which is the last loaded image that has one.
 
 ***
 
@@ -62,7 +74,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1340](https://github.com/CA
 global: OverlayGlobalSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1328](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1328)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1330](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1330)
 
 ***
 
@@ -72,7 +84,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1328](https://github.com/CA
 grid: OverlayGridSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1330](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1330)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1332](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1332)
 
 ***
 
@@ -82,7 +94,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1330](https://github.com/CA
 isVisible: boolean = true;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1325](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1325)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1327](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1327)
 
 Visibility of the overlay.
 
@@ -94,7 +106,7 @@ Visibility of the overlay.
 labels: OverlayLabelSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1334](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1334)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1336](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1336)
 
 ***
 
@@ -104,7 +116,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1334](https://github.com/CA
 numbers: OverlayNumberSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1333](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1333)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1335](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1335)
 
 ***
 
@@ -114,7 +126,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1333](https://github.com/CA
 ticks: OverlayTickSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1335](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1335)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1337](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1337)
 
 ***
 
@@ -124,7 +136,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1335](https://github.com/CA
 title: OverlayTitleSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1329](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1329)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1331](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1331)
 
 ## Accessors
 
@@ -136,7 +148,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1329](https://github.com/CA
 get colorbarHoverInfoHeight(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1732](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1732)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1787](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1787)
 
 ##### Returns
 
@@ -152,7 +164,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1732](https://github.com/CA
 get cumulativeLabelGap(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1718](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1718)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1773](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1773)
 
 ##### Returns
 
@@ -168,7 +180,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1718](https://github.com/CA
 get isImgCoordinates(): boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1760](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1760)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1815](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1815)
 
 ##### Returns
 
@@ -184,7 +196,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1760](https://github.com/CA
 get isLabelsHidden(): boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1706](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1706)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1761](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1761)
 
 ##### Returns
 
@@ -200,7 +212,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1706](https://github.com/CA
 get isWcsCoordinates(): boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1756](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1756)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1811](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1811)
 
 ##### Returns
 
@@ -216,7 +228,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1756](https://github.com/CA
 get labelWidth(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1728](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1728)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1783](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1783)
 
 ##### Returns
 
@@ -232,7 +244,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1728](https://github.com/CA
 get numberWidth(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1724](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1724)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1779](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1779)
 
 ##### Returns
 
@@ -248,7 +260,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1724](https://github.com/CA
 get paddingBottom(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1752](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1752)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1807](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1807)
 
 The usual bottom padding in single/multi-panel mode.
 
@@ -266,7 +278,7 @@ The usual bottom padding in single/multi-panel mode.
 get paddingLeft(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1737](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1737)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1792](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1792)
 
 The usual left padding in single/multi-panel mode.
 
@@ -284,7 +296,7 @@ The usual left padding in single/multi-panel mode.
 get paddingRight(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1742](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1742)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1797](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1797)
 
 The usual right padding in single/multi-panel mode.
 
@@ -302,7 +314,7 @@ The usual right padding in single/multi-panel mode.
 get paddingTop(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1747](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1747)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1802](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1802)
 
 The usual top padding in single/multi-panel mode.
 
@@ -320,7 +332,7 @@ The usual top padding in single/multi-panel mode.
 get shouldShowNumbers(): boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1710](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1710)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1765](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1765)
 
 ##### Returns
 
@@ -336,7 +348,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1710](https://github.com/CA
 get titleGap(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1714](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1714)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1769](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1769)
 
 ##### Returns
 
@@ -352,7 +364,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1714](https://github.com/CA
 get static Instance(): OverlaySettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1317](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1317)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1319](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1319)
 
 ##### Returns
 
@@ -366,7 +378,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1317](https://github.com/CA
 applyConfig(config): string[];
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1504](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1504)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1514](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1514)
 
 Applies how the overlay looks, as the layout copy of a workspace saved it. When the config
 leaves out a setting, or saves a value that is not valid, the setting goes back to its default.
@@ -402,7 +414,7 @@ what could not be applied as it was saved.
 applyLabelsPreference(): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1396](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1396)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1400](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1400)
 
 Apply the label visibility preference, as when a frame is created.
 If the toggle labels button hid the labels, the preference is kept for when they are shown again.
@@ -419,7 +431,7 @@ If the toggle labels button hid the labels, the preference is kept for when they
 applySavedDefaults(global): boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1588](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1588)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1599](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1599)
 
 Shows the system that AUTO showed when the workspace was saved, with its equinox and epoch.
 AUTO takes the system of the image loaded last. A restore can open the images in another
@@ -451,7 +463,7 @@ whether the saved system is shown. It is not shown when no open image has world 
 applyTextConfig(config): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1569](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1569)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1580](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1580)
 
 Applies the custom texts and their switches, as a workspace saved them. A text or switch that the config leaves out goes back to its default.
 
@@ -472,16 +484,32 @@ Applies the custom texts and their switches, as a workspace saved them. A text o
 
 ***
 
+### clearDefaults()
+
+```ts
+clearDefaults(): void;
+```
+
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1703](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1703)
+
+Leaves the overlay without a default system, as before the first image with world coordinates is opened.
+
+#### Returns
+
+`void`
+
+***
+
 ### followPreferencesForNewImage()
 
 ```ts
 followPreferencesForNewImage(): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1432](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1432)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1441](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1441)
 
-Sets the settings that have a preference to the preferences, when an image opens. A setting
-that a workspace restored keeps its value, until the user changes its preference.
+Sets the settings whose preference changed to the preference, when an image opens. The settings
+belong to all images, so opening an image does not change the others.
 
 #### Returns
 
@@ -495,9 +523,9 @@ that a workspace restored keeps its value, until the user changes its preference
 forgetRestoredSettings(): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1448](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1448)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1455](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1455)
 
-Lets the settings that a workspace restored follow the preferences again when an image opens.
+Lets the settings take the preferences again when an image opens, if a workspace restored them.
 
 #### Returns
 
@@ -511,7 +539,7 @@ Lets the settings that a workspace restored follow the preferences again when an
 setDefaultsFromFrame(frame): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1659](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1659)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1710](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1710)
 
 #### Parameters
 
@@ -531,7 +559,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1659](https://github.com/CA
 setFormatsFromSystem(): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1637](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1637)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1647](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1647)
 
 #### Returns
 
@@ -545,7 +573,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1637](https://github.com/CA
 setVisible(isVisible): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1456](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1456)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1466](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1466)
 
 Hide or show the overlay.
 
@@ -569,7 +597,7 @@ Visibility of the overlay.
 toConfig(): WcsOverlayConfig;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1465](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1465)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1475](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1475)
 
 Returns how the overlay looks, as the layout copy of a workspace saves it. It keeps the
 settings that have a preference as they are shown, so that the workspace shows the same
@@ -587,7 +615,7 @@ overlay on any computer.
 toggleLabels(): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1688](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1688)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1743](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1743)
 
 Hide the title, labels and numbers, or show again the ones that were visible before they were hidden.
 The toggle drives the same visibility as the settings dialog, so both always agree.
@@ -604,10 +632,33 @@ The toggle drives the same visibility as the settings dialog, so both always agr
 toTextConfig(): WorkspaceWcsOverlayText;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1560](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/OverlayStore/OverlayStore.ts#L1560)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1571](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1571)
 
 Returns the custom texts that are the same for every image, and the switches that show the custom texts, as a workspace saves them.
 
 #### Returns
 
 [`WorkspaceWcsOverlayText`](https://cartavis.org/carta-frontend/next/api/models/interfaces/WorkspaceWcsOverlayText.md)
+
+***
+
+### updateDefaultsAfterClose()
+
+```ts
+updateDefaultsAfterClose(closedFrame): void;
+```
+
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1680](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L1680)
+
+Takes the default system from another image when the image that it came from is closed: the last
+remaining image with world coordinates. Without such an image, there is no default system.
+
+#### Parameters
+
+##### closedFrame
+
+[`FrameStore`](https://cartavis.org/carta-frontend/next/api/stores/classes/FrameStore.md)
+
+#### Returns
+
+`void`

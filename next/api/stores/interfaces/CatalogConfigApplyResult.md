@@ -2,7 +2,7 @@
 
 # Interface: CatalogConfigApplyResult
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/Catalog/CatalogDisplayStore.ts#L133)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/Catalog/CatalogDisplayStore.ts#L133)
 
 Outcome of applying a display config. A rejected config leaves the store untouched.
 
@@ -14,7 +14,7 @@ Outcome of applying a display config. A rejected config leaves the store untouch
 errors: string[];
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/Catalog/CatalogDisplayStore.ts#L136)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/Catalog/CatalogDisplayStore.ts#L136)
 
 Why the config was rejected. Empty when it applied.
 
@@ -26,4 +26,4 @@ Why the config was rejected. Empty when it applied.
 success: boolean;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/Catalog/CatalogDisplayStore.ts#L134)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/Catalog/CatalogDisplayStore.ts#L134)

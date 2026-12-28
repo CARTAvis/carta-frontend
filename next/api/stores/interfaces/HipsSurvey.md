@@ -2,7 +2,7 @@
 
 # Interface: HipsSurvey
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/HipsQueryStore/HipsQueryStore.ts#L10)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/HipsQueryStore/HipsQueryStore.ts#L10)
 
 A HiPS survey.
 
@@ -14,7 +14,7 @@ A HiPS survey.
 name: string;
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/HipsQueryStore/HipsQueryStore.ts#L12)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/HipsQueryStore/HipsQueryStore.ts#L12)
 
 The ID of the survey.
 
@@ -26,6 +26,6 @@ The ID of the survey.
 type: "Sky map" | "Planet map" | "Cube";
 ```
 
-Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/HipsQueryStore/HipsQueryStore.ts#L14)
+Defined in: [src/stores/HipsQueryStore/HipsQueryStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/HipsQueryStore/HipsQueryStore.ts#L14)
 
 The data product type of the survey.

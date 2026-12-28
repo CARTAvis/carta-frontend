@@ -2,7 +2,7 @@
 
 # Class: CatalogOnlineQueryStore
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L9)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L9)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:9](https:/
 new CatalogOnlineQueryStore(): CatalogOnlineQueryStore;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L15)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L15)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:15](https:
 isQuerying: boolean = false;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L12)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L12)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:12](https:
 resultSize: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L13)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L13)
 
 ## Accessors
 
@@ -48,7 +48,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:13](https:
 get static Instance(): CatalogOnlineQueryStore;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L19)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L19)
 
 ##### Returns
 
@@ -62,7 +62,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:19](https:
 loadSelectedVizierCatalogs(): Promise<void>;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L74)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:74](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L74)
 
 #### Returns
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:74](https:
 queryCatalogs(): Promise<void>;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L38)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:38](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L38)
 
 #### Returns
 
@@ -90,7 +90,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:38](https:
 resetResultSize(): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L34)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:34](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L34)
 
 #### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:34](https:
 setIsQuerying(isQuerying): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L26)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L26)
 
 #### Parameters
 
@@ -124,7 +124,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:26](https:
 setResultSize(resultSize): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L30)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts:30](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/CatalogOnlineQuery/CatalogOnlineQueryStore.ts#L30)
 
 #### Parameters
 

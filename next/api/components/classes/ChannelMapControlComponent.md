@@ -2,7 +2,7 @@
 
 # Class: ChannelMapControlComponent
 
-Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L15)
+Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L15)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:15]
 new ChannelMapControlComponent(props): ChannelMapControlComponent;
 ```
 
-Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L33)
+Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L33)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:33]
 height: number = 600;
 ```
 
-Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L31)
+Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L31)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:31]
 width: number = 490;
 ```
 
-Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L30)
+Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L30)
 
 ## Accessors
 
@@ -62,7 +62,7 @@ Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:30]
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L16)
+Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L16)
 
 ##### Returns
 
@@ -76,7 +76,7 @@ Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:16]
 onChannelChanged(val): void;
 ```
 
-Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L43)
+Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L43)
 
 #### Parameters
 
@@ -96,7 +96,7 @@ Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:43]
 onResize(width, height): void;
 ```
 
-Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L38)
+Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L38)
 
 #### Parameters
 
@@ -120,7 +120,7 @@ Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:38]
 render(): any;
 ```
 
-Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L51)
+Defined in: [src/components/ChannelMapControl/ChannelMapControlComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/components/ChannelMapControl/ChannelMapControlComponent.tsx#L51)
 
 #### Returns
 

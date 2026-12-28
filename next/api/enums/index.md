@@ -136,7 +136,7 @@
 type CatalogSourceRadiusMode = "diameter" | "radius";
 ```
 
-Defined in: [src/enums/catalog.ts:118](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/enums/catalog.ts#L118)
+Defined in: [src/enums/catalog.ts:118](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/catalog.ts#L118)
 
 Whether an authored angular size is the source's radius or its full diameter.
 
@@ -150,7 +150,7 @@ type WorkspaceIdentifiedItemKind =
   | Catalog;
 ```
 
-Defined in: [src/enums/workspace.ts:46](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/enums/workspace.ts#L46)
+Defined in: [src/enums/workspace.ts:46](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/workspace.ts#L46)
 
 The kinds of item a workspace refers to by an ID of its own, a subset of the kinds it reports
 issues about.
@@ -163,7 +163,7 @@ issues about.
 const WORKSPACE_DIALOG_TABS: object;
 ```
 
-Defined in: [src/enums/dialog.ts:44](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/enums/dialog.ts#L44)
+Defined in: [src/enums/dialog.ts:44](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/dialog.ts#L44)
 
 The tabs of each dialog that a workspace keeps, by the name that the workspace saves for them.
 The name keeps a saved workspace readable, and it does not change when a tab is added.
@@ -182,7 +182,7 @@ The name keeps a saved workspace readable, and it does not change when a tab is 
 const WORKSPACE_DIALOGS: string[];
 ```
 
-Defined in: [src/enums/dialog.ts:33](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/enums/dialog.ts#L33)
+Defined in: [src/enums/dialog.ts:33](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/dialog.ts#L33)
 
 The dialogs that a workspace keeps open. The Preferences dialog is kept open, but a restore does
 not change the preferences. The Snippet dialog keeps only the name of its snippet. The dialogs of one step, such as the file browser, the Stokes dialog
