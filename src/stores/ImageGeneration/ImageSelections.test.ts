@@ -1,0 +1,64 @@
+import {CARTA} from "carta-protobuf";
+
+import {Polarizations} from "enums";
+import {type FrameStore} from "stores/Frame";
+
+import "stores";
+
+import {regionShapeMessageOf, shownRegionShapeMessageOf, stokesSelectionOf} from "./ImageSelections";
+
+const REGION = {
+    regionType: CARTA.RegionType.RECTANGLE,
+    controlPoints: [
+        {x: 100000.0123456789, y: 2},
+        {x: 3, y: 4}
+    ],
+    rotation: 45
+};
+
+const MakeFrame = (properties: object = {}) =>
+    ({
+        frameInfo: {fileId: 0, fileInfoExtended: {stokes: 2}},
+        requiredStokes: 1,
+        getRegion: (regionId: number) => (regionId === 3 ? REGION : undefined),
+        ...properties
+    }) as unknown as FrameStore;
+
+const Sent = (shape: CARTA.RegionShape.$Properties) => CARTA.RegionShape.decode(CARTA.RegionShape.encode(shape).finish());
+
+describe("the shape of a region in a request", () => {
+    test("keeps the rotation in degrees and all digits of the points", () => {
+        const shape = Sent(regionShapeMessageOf(REGION));
+        expect(shape.rotationDegrees).toBe(45);
+        expect(shape.controlPoints.map(({x, y}) => ({x, y}))).toEqual(REGION.controlPoints);
+        expect(shape.referenceFileId ?? undefined).toBeUndefined();
+    });
+
+    test("names the image whose pixels it is in, also when its file ID is 0", () => {
+        const matched = MakeFrame({frameInfo: {fileId: 5}, spatialReference: MakeFrame()});
+        expect(Sent(shownRegionShapeMessageOf(matched, 3)!).referenceFileId).toBe(0);
+        expect(Sent(shownRegionShapeMessageOf(MakeFrame({frameInfo: {fileId: 5}}), 3)!).referenceFileId).toBe(5);
+    });
+
+    test.each([-1, 0, 4])("is left out for the ID %s, which is no region", regionId => {
+        expect(shownRegionShapeMessageOf(MakeFrame(), regionId)).toBeUndefined();
+    });
+});
+
+describe("the Stokes of a request", () => {
+    test("is an index for a Stokes of the file, and a type for a computed one", () => {
+        expect(stokesSelectionOf(MakeFrame())).toEqual({index: 1});
+        expect(stokesSelectionOf(MakeFrame({requiredStokes: Polarizations.Pangle}))).toEqual({computed: CARTA.PolarizationType.Pangle});
+        expect(stokesSelectionOf(MakeFrame(), 0)).toEqual({index: 0});
+    });
+
+    test("is an index when the file has that many Stokes", () => {
+        expect(stokesSelectionOf(MakeFrame({frameInfo: {fileId: 0, fileInfoExtended: {stokes: 20}}}), 14)).toEqual({index: 14});
+    });
+
+    test("has the same numbers for the computed polarizations as the messages", () => {
+        for (const name of ["Ptotal", "Plinear", "PFtotal", "PFlinear", "Pangle"] as const) {
+            expect(CARTA.PolarizationType[name]).toBe(Polarizations[name]);
+        }
+    });
+});
