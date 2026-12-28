@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceRepointedSources
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:136](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Workspace/WorkspaceRestorer.ts#L136)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:136](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/Workspace/WorkspaceRestorer.ts#L136)
 
 The files that the user chose during a restore, for the images and catalogs that opened from them.
 
@@ -17,7 +17,7 @@ catalogs: Map<number, {
 }>;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:140](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Workspace/WorkspaceRestorer.ts#L140)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:140](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/Workspace/WorkspaceRestorer.ts#L140)
 
 The saved source and the new source of each catalog, by its workspace ID.
 
@@ -33,6 +33,6 @@ images: Map<number, {
 }>;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:138](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/stores/Workspace/WorkspaceRestorer.ts#L138)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:138](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/Workspace/WorkspaceRestorer.ts#L138)
 
 The saved source and the new source of each image, by its workspace ID.

@@ -2,7 +2,7 @@
 
 # Enumeration: CoordinateMode
 
-Defined in: [src/enums/imageView.ts:42](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/imageView.ts#L42)
+Defined in: [src/enums/imageView.ts:42](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/imageView.ts#L42)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/imageView.ts:42](https://github.com/CARTAvis/carta-fronte
 Image: "Image";
 ```
 
-Defined in: [src/enums/imageView.ts:43](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/imageView.ts#L43)
+Defined in: [src/enums/imageView.ts:43](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/imageView.ts#L43)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/imageView.ts:43](https://github.com/CARTAvis/carta-fronte
 World: "World";
 ```
 
-Defined in: [src/enums/imageView.ts:44](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/enums/imageView.ts#L44)
+Defined in: [src/enums/imageView.ts:44](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/imageView.ts#L44)

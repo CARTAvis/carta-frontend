@@ -2,7 +2,7 @@
 
 # Interface: StokesExportName
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L28)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L28)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:28](https
 exportTitle: string;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L30)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L30)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:30](https
 plotName: string;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/95c93bf320681bf83cd249133b6050e637c225da/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L29)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L29)
