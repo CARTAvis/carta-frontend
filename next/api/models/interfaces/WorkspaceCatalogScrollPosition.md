@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogScrollPosition
 
-Defined in: [src/models/Workspace.ts:212](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L212)
+Defined in: [src/models/Workspace.ts:212](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Workspace.ts#L212)
 
 How far a catalog table is scrolled, in pixels from its top left.
 
@@ -14,7 +14,7 @@ How far a catalog table is scrolled, in pixels from its top left.
 left: number;
 ```
 
-Defined in: [src/models/Workspace.ts:213](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L213)
+Defined in: [src/models/Workspace.ts:213](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Workspace.ts#L213)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/models/Workspace.ts:213](https://github.com/CARTAvis/carta-fron
 top: number;
 ```
 
-Defined in: [src/models/Workspace.ts:214](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L214)
+Defined in: [src/models/Workspace.ts:214](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Workspace.ts#L214)

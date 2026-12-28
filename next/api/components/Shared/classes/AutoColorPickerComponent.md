@@ -2,7 +2,7 @@
 
 # Class: AutoColorPickerComponent
 
-Defined in: [src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx#L27)
+Defined in: [src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx#L27)
 
 ## Extends
 
@@ -34,7 +34,7 @@ new AutoColorPickerComponent(): AutoColorPickerComponent;
 get autoColor(): string;
 ```
 
-Defined in: [src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx#L30)
+Defined in: [src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx#L30)
 
 ##### Returns
 
@@ -48,7 +48,7 @@ Defined in: [src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:30](
 render(): any;
 ```
 
-Defined in: [src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:63](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx#L63)
+Defined in: [src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx:63](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/ColorPicker/AutoColorPickerComponent.tsx#L63)
 
 #### Returns
 

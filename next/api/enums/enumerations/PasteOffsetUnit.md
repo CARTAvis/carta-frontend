@@ -2,7 +2,7 @@
 
 # Enumeration: PasteOffsetUnit
 
-Defined in: [src/enums/preference.ts:154](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/preference.ts#L154)
+Defined in: [src/enums/preference.ts:154](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/preference.ts#L154)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/preference.ts:154](https://github.com/CARTAvis/carta-fron
 Auto: "auto";
 ```
 
-Defined in: [src/enums/preference.ts:155](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/preference.ts#L155)
+Defined in: [src/enums/preference.ts:155](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/preference.ts#L155)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/preference.ts:155](https://github.com/CARTAvis/carta-fron
 ImagePixel: "imagePx";
 ```
 
-Defined in: [src/enums/preference.ts:157](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/preference.ts#L157)
+Defined in: [src/enums/preference.ts:157](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/preference.ts#L157)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/preference.ts:157](https://github.com/CARTAvis/carta-fron
 ScreenPixel: "screenPx";
 ```
 
-Defined in: [src/enums/preference.ts:156](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/preference.ts#L156)
+Defined in: [src/enums/preference.ts:156](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/preference.ts#L156)

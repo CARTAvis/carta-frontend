@@ -2,7 +2,7 @@
 
 # Enumeration: MemoryUnit
 
-Defined in: [src/enums/unit.ts:1](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/unit.ts#L1)
+Defined in: [src/enums/unit.ts:1](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/unit.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/unit.ts:1](https://github.com/CARTAvis/carta-frontend/blo
 B: "B";
 ```
 
-Defined in: [src/enums/unit.ts:6](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/unit.ts#L6)
+Defined in: [src/enums/unit.ts:6](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/unit.ts#L6)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/unit.ts:6](https://github.com/CARTAvis/carta-frontend/blo
 GB: "GB";
 ```
 
-Defined in: [src/enums/unit.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/unit.ts#L3)
+Defined in: [src/enums/unit.ts:3](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/unit.ts#L3)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/unit.ts:3](https://github.com/CARTAvis/carta-frontend/blo
 kB: "kB";
 ```
 
-Defined in: [src/enums/unit.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/unit.ts#L5)
+Defined in: [src/enums/unit.ts:5](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/unit.ts#L5)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/unit.ts:5](https://github.com/CARTAvis/carta-frontend/blo
 MB: "MB";
 ```
 
-Defined in: [src/enums/unit.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/unit.ts#L4)
+Defined in: [src/enums/unit.ts:4](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/unit.ts#L4)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/enums/unit.ts:4](https://github.com/CARTAvis/carta-frontend/blo
 TB: "TB";
 ```
 
-Defined in: [src/enums/unit.ts:2](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/unit.ts#L2)
+Defined in: [src/enums/unit.ts:2](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/unit.ts#L2)

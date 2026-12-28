@@ -2,7 +2,7 @@
 
 # Enumeration: NumberFormatType
 
-Defined in: [src/enums/overlay.ts:16](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/overlay.ts#L16)
+Defined in: [src/enums/overlay.ts:16](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/overlay.ts#L16)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/overlay.ts:16](https://github.com/CARTAvis/carta-frontend
 Degrees: "d";
 ```
 
-Defined in: [src/enums/overlay.ts:19](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/overlay.ts#L19)
+Defined in: [src/enums/overlay.ts:19](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/overlay.ts#L19)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/overlay.ts:19](https://github.com/CARTAvis/carta-frontend
 DMS: "dms";
 ```
 
-Defined in: [src/enums/overlay.ts:18](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/overlay.ts#L18)
+Defined in: [src/enums/overlay.ts:18](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/overlay.ts#L18)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/overlay.ts:18](https://github.com/CARTAvis/carta-frontend
 HMS: "hms";
 ```
 
-Defined in: [src/enums/overlay.ts:17](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/overlay.ts#L17)
+Defined in: [src/enums/overlay.ts:17](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/enums/overlay.ts#L17)

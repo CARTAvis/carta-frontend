@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceWcsOverlayText
 
-Defined in: [src/models/Workspace.ts:306](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L306)
+Defined in: [src/models/Workspace.ts:306](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Workspace.ts#L306)
 
 The custom texts of the WCS overlay that are the same for every image, and the switches that show
 the custom texts. Each image saves its own custom title and colorbar label. The layout copy of
@@ -17,7 +17,7 @@ depend on any image.
 colorbar: object;
 ```
 
-Defined in: [src/models/Workspace.ts:309](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L309)
+Defined in: [src/models/Workspace.ts:309](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Workspace.ts#L309)
 
 #### hasLabelCustomText
 
@@ -33,7 +33,7 @@ hasLabelCustomText: boolean;
 labels: object;
 ```
 
-Defined in: [src/models/Workspace.ts:307](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L307)
+Defined in: [src/models/Workspace.ts:307](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Workspace.ts#L307)
 
 #### customLabelX
 
@@ -61,7 +61,7 @@ hasCustomText: boolean;
 title: object;
 ```
 
-Defined in: [src/models/Workspace.ts:308](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L308)
+Defined in: [src/models/Workspace.ts:308](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Workspace.ts#L308)
 
 #### hasCustomText
 

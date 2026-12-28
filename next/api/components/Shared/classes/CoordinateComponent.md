@@ -2,7 +2,7 @@
 
 # Class: CoordinateComponent
 
-Defined in: [src/components/Shared/CoordinateComponent/CoordinateComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Shared/CoordinateComponent/CoordinateComponent.tsx#L17)
+Defined in: [src/components/Shared/CoordinateComponent/CoordinateComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/CoordinateComponent/CoordinateComponent.tsx#L17)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new CoordinateComponent(): CoordinateComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/CoordinateComponent/CoordinateComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Shared/CoordinateComponent/CoordinateComponent.tsx#L18)
+Defined in: [src/components/Shared/CoordinateComponent/CoordinateComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/CoordinateComponent/CoordinateComponent.tsx#L18)
 
 #### Returns
 
