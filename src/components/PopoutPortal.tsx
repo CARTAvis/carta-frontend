@@ -5,7 +5,7 @@ import {observer} from "mobx-react";
 
 import {PopoutConnection} from "components/PopoutConnection";
 import {AppStore} from "stores";
-import {applyPopoutTheme} from "utilities";
+import {applyPopoutTheme} from "utilities/popout/popout";
 
 interface PopoutPortalProps {
     popoutWindow: Window;
