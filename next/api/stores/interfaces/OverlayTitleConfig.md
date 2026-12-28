@@ -2,7 +2,7 @@
 
 # Interface: OverlayTitleConfig
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L121)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/OverlayStore/OverlayStore.ts#L121)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:121](https://github.com/CAR
 color: string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L131)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:131](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/OverlayStore/OverlayStore.ts#L131)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:131](https://github.com/CAR
 font: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L128)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/OverlayStore/OverlayStore.ts#L128)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:128](https://github.com/CAR
 fontSize: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L129)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/OverlayStore/OverlayStore.ts#L129)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:129](https://github.com/CAR
 hasCustomColor: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L130)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/OverlayStore/OverlayStore.ts#L130)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:130](https://github.com/CAR
 isHidden: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:127](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L127)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:127](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/OverlayStore/OverlayStore.ts#L127)
 
 Whether the toolbar button hid the title, the labels and the numbers. Each of them saves this flag.
 Then `isVisible` is the visibility that the button shows again.
@@ -65,4 +65,4 @@ Then `isVisible` is the visibility that the button shows again.
 isVisible: boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/stores/OverlayStore/OverlayStore.ts#L122)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/OverlayStore/OverlayStore.ts#L122)

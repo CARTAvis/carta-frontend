@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
 - Fixed the top WCS axis of the Spatial Profiler sometimes labelling every tick, so the labels ran together ([#3123](https://github.com/CARTAvis/carta-frontend/issues/3123)).
 - Fixed slow animation playback while the Spectral Profiler shows a profile with many channels ([#3093](https://github.com/CARTAvis/carta-frontend/issues/3093)).
+- Fixed repeated adjacent velocity slices appearing periodically in PV preview images ([#2562](https://github.com/CARTAvis/carta-frontend/issues/2562)).
 - Fixed the Contour dialog staying unlocked from the active image after opening a workspace in which it followed the active image ([#3035](https://github.com/CARTAvis/carta-frontend/issues/3035)).
 - Fixed an image opened after all images were closed with a PV preview in front having no world coordinates, such as when a workspace is opened ([#3037](https://github.com/CARTAvis/carta-frontend/issues/3037)).
 - Fixed a popped-out image viewer going back to the main window when an image is opened from the file browser with dynamic layout on. The layout now stays as it is while a widget is popped out ([#3185](https://github.com/CARTAvis/carta-frontend/issues/3185)).
@@ -109,11 +110,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed "Set rest frequency" in the Image List selecting another image when a color-blended image is above it.
 - Fixed incorrect color, size, and orientation mapping of catalog overlay sources after replotting with a new column filter ([#2849](https://github.com/CARTAvis/carta-frontend/issues/2849)).
 - Fixed catalog overlay sources with a latitude beyond a pole being plotted at an arbitrary position instead of being dropped ([#2954](https://github.com/CARTAvis/carta-frontend/issues/2954)).
+- Fixed the colorbar showing "undefined" as the unit when hovering over the colorbar of an image without a unit.
+- Fixed the missing ticks of a histogram with a log scale when it is zoomed in below 1.
+- Fixed the memory of the graphics card growing while a PV preview redraws.
+- Fixed lost telemetry entries when several are added at the same time or during a submission.
 - Fixed numeric catalog coordinate columns that declare hour or radian units being plotted as though their values were degrees ([#2954](https://github.com/CARTAvis/carta-frontend/issues/2954)).
 - Fixed a catalog's `COOSYS` declaration being misread when plotting its overlay: the standard VOTable ecliptic systems (`ecl_FK5`, `ecl_FK4`) were read as equatorial, and the declared equinox and epoch were ignored ([#2954](https://github.com/CARTAvis/carta-frontend/issues/2954)).
 - Fixed catalog row highlights sometimes updating only after scrolling ([#2737](https://github.com/CARTAvis/carta-frontend/issues/2737)).
 - Fixed the missing mean/RMS marker in the Histogram widget when the setting is enabled, and the marker being drawn in the wrong orientation in the exported PNG of histogram plots ([#2963](https://github.com/CARTAvis/carta-frontend/issues/2963)).
 - Fixed missing spectral coordinate conversions for images with a non-linear spectral axis such as `WAVE-LOG` in SDSS MaNGA cubes ([#2890](https://github.com/CARTAvis/carta-frontend/issues/2890)).
+- Fixed the Dynamic Layout dropdowns showing `Initial Layout` after a layout is saved or renamed, or after a change to `Initial Layout` is canceled ([#3151](https://github.com/CARTAvis/carta-frontend/issues/3151)).
 - Fixed the streaming indicator staying on, and scripted exports timing out, after closing an image whose tiles had not all arrived ([#3125](https://github.com/CARTAvis/carta-frontend/issues/3125)).
 - Fixed the missing world-coordinate region definition in the header of the histogram TSV export, and the `Invalid` region line written by the region-based TSV exports in IMG display mode, which now give the world definition in the image's own coordinate system; region coordinates in the degrees format are now marked with `deg` ([#2981](https://github.com/CARTAvis/carta-frontend/issues/2981)).
 - Fixed the 2D image fitting text exports putting the timestamp before the content name, unlike the other exports, and named all TSV, PNG and text exports with one `{file name}-{content}-{timestamp}` rule, which adds the image name to the profile fitting log ([#2984](https://github.com/CARTAvis/carta-frontend/issues/2984)).

@@ -2,7 +2,7 @@
 
 # Enumeration: BeamType
 
-Defined in: [src/enums/overlay.ts:46](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/overlay.ts#L46)
+Defined in: [src/enums/overlay.ts:46](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/overlay.ts#L46)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/overlay.ts:46](https://github.com/CARTAvis/carta-frontend
 Open: "open";
 ```
 
-Defined in: [src/enums/overlay.ts:47](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/overlay.ts#L47)
+Defined in: [src/enums/overlay.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/overlay.ts#L47)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/overlay.ts:47](https://github.com/CARTAvis/carta-frontend
 Solid: "solid";
 ```
 
-Defined in: [src/enums/overlay.ts:48](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/overlay.ts#L48)
+Defined in: [src/enums/overlay.ts:48](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/overlay.ts#L48)

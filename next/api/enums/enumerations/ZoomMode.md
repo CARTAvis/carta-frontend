@@ -2,7 +2,7 @@
 
 # Enumeration: ZoomMode
 
-Defined in: [src/enums/plot.ts:1](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/plot.ts#L1)
+Defined in: [src/enums/plot.ts:1](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/plot.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:1](https://github.com/CARTAvis/carta-frontend/blo
 NONE: 0;
 ```
 
-Defined in: [src/enums/plot.ts:2](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/plot.ts#L2)
+Defined in: [src/enums/plot.ts:2](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/plot.ts#L2)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:2](https://github.com/CARTAvis/carta-frontend/blo
 X: 1;
 ```
 
-Defined in: [src/enums/plot.ts:3](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/plot.ts#L3)
+Defined in: [src/enums/plot.ts:3](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/plot.ts#L3)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/plot.ts:3](https://github.com/CARTAvis/carta-frontend/blo
 XY: 3;
 ```
 
-Defined in: [src/enums/plot.ts:5](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/plot.ts#L5)
+Defined in: [src/enums/plot.ts:5](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/plot.ts#L5)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/plot.ts:5](https://github.com/CARTAvis/carta-frontend/blo
 Y: 2;
 ```
 
-Defined in: [src/enums/plot.ts:4](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/plot.ts#L4)
+Defined in: [src/enums/plot.ts:4](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/plot.ts#L4)

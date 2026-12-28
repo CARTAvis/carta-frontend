@@ -2,7 +2,7 @@
 
 # Enumeration: AnimationMode
 
-Defined in: [src/enums/animation.ts:1](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/animation.ts#L1)
+Defined in: [src/enums/animation.ts:1](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/animation.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/animation.ts:1](https://github.com/CARTAvis/carta-fronten
 CHANNEL: 0;
 ```
 
-Defined in: [src/enums/animation.ts:3](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/animation.ts#L3)
+Defined in: [src/enums/animation.ts:3](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/animation.ts#L3)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/animation.ts:3](https://github.com/CARTAvis/carta-fronten
 FRAME: 2;
 ```
 
-Defined in: [src/enums/animation.ts:5](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/animation.ts#L5)
+Defined in: [src/enums/animation.ts:5](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/animation.ts#L5)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/animation.ts:5](https://github.com/CARTAvis/carta-fronten
 NONE: -1;
 ```
 
-Defined in: [src/enums/animation.ts:2](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/animation.ts#L2)
+Defined in: [src/enums/animation.ts:2](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/animation.ts#L2)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/animation.ts:2](https://github.com/CARTAvis/carta-fronten
 STOKES: 1;
 ```
 
-Defined in: [src/enums/animation.ts:4](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/animation.ts#L4)
+Defined in: [src/enums/animation.ts:4](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/animation.ts#L4)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/enums/animation.ts:4](https://github.com/CARTAvis/carta-fronten
 TIME_SERIES: 3;
 ```
 
-Defined in: [src/enums/animation.ts:6](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/enums/animation.ts#L6)
+Defined in: [src/enums/animation.ts:6](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/animation.ts#L6)

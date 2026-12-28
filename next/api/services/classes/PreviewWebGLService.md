@@ -2,7 +2,7 @@
 
 # Class: PreviewWebGLService
 
-Defined in: [src/services/TileWebGLService.ts:194](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L194)
+Defined in: [src/services/TileWebGLService.ts:191](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L191)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/services/TileWebGLService.ts:194](https://github.com/CARTAvis/c
 cmapTexture: WebGLTexture;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:49](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L49)
+Defined in: [src/services/TileWebGLService.ts:48](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L48)
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: [src/services/TileWebGLService.ts:49](https://github.com/CARTAvis/ca
 readonly gl: WebGL2RenderingContext | null;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:48](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L48)
+Defined in: [src/services/TileWebGLService.ts:47](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L47)
 
 #### Inherited from
 
@@ -44,7 +44,7 @@ Defined in: [src/services/TileWebGLService.ts:48](https://github.com/CARTAvis/ca
 shaderProgram: WebGLProgram | null;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:57](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L57)
+Defined in: [src/services/TileWebGLService.ts:56](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L56)
 
 #### Inherited from
 
@@ -58,7 +58,7 @@ Defined in: [src/services/TileWebGLService.ts:57](https://github.com/CARTAvis/ca
 shaderUniforms: ShaderUniforms;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:58](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L58)
+Defined in: [src/services/TileWebGLService.ts:57](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L57)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [src/services/TileWebGLService.ts:58](https://github.com/CARTAvis/ca
 vertexPositionAttribute: number;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L54)
+Defined in: [src/services/TileWebGLService.ts:53](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L53)
 
 #### Inherited from
 
@@ -86,7 +86,7 @@ Defined in: [src/services/TileWebGLService.ts:54](https://github.com/CARTAvis/ca
 vertexPositionBuffer: WebGLBuffer | null;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:51](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L51)
+Defined in: [src/services/TileWebGLService.ts:50](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L50)
 
 #### Inherited from
 
@@ -100,7 +100,7 @@ Defined in: [src/services/TileWebGLService.ts:51](https://github.com/CARTAvis/ca
 vertexUVAttribute: number;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:55](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L55)
+Defined in: [src/services/TileWebGLService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L54)
 
 #### Inherited from
 
@@ -114,7 +114,7 @@ Defined in: [src/services/TileWebGLService.ts:55](https://github.com/CARTAvis/ca
 vertexUVBuffer: WebGLBuffer | null;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:52](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L52)
+Defined in: [src/services/TileWebGLService.ts:51](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L51)
 
 #### Inherited from
 
@@ -130,7 +130,7 @@ Defined in: [src/services/TileWebGLService.ts:52](https://github.com/CARTAvis/ca
 get static Instance(): PreviewWebGLService;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:197](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L197)
+Defined in: [src/services/TileWebGLService.ts:194](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L194)
 
 ##### Returns
 
@@ -148,7 +148,7 @@ Defined in: [src/services/TileWebGLService.ts:197](https://github.com/CARTAvis/c
 setCanvasSize(width, height): void;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:67](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L67)
+Defined in: [src/services/TileWebGLService.ts:66](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L66)
 
 #### Parameters
 
@@ -176,7 +176,7 @@ Defined in: [src/services/TileWebGLService.ts:67](https://github.com/CARTAvis/ca
 setCustomGradientUniforms(hex, startHex?): void;
 ```
 
-Defined in: [src/services/TileWebGLService.ts:172](https://github.com/CARTAvis/carta-frontend/blob/408a203122bb993c784fd11a53d3134120b00434/src/services/TileWebGLService.ts#L172)
+Defined in: [src/services/TileWebGLService.ts:169](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/services/TileWebGLService.ts#L169)
 
 #### Parameters
 

@@ -368,12 +368,12 @@
 - [Class: Deferred<T>](https://cartavis.org/carta-frontend/next/api/services/classes/Deferred.md): Defined in: src/services/BackendService.ts:43
 - [Class: ExecutionEntry](https://cartavis.org/carta-frontend/next/api/services/classes/ExecutionEntry.md): Defined in: src/services/ScriptingService.ts:43
 - [Class: MirrorTimeoutError](https://cartavis.org/carta-frontend/next/api/services/classes/MirrorTimeoutError.md): Defined in: src/services/CatalogApiService.ts:14 A mirror that did not answer an online catalog query in time.
-- [Class: PreviewWebGLService](https://cartavis.org/carta-frontend/next/api/services/classes/PreviewWebGLService.md): Defined in: src/services/TileWebGLService.ts:194
+- [Class: PreviewWebGLService](https://cartavis.org/carta-frontend/next/api/services/classes/PreviewWebGLService.md): Defined in: src/services/TileWebGLService.ts:191
 - [Class: ScriptingService](https://cartavis.org/carta-frontend/next/api/services/classes/ScriptingService.md): Defined in: src/services/ScriptingService.ts:244
 - [Class: SplatalogueService](https://cartavis.org/carta-frontend/next/api/services/classes/SplatalogueService.md): Defined in: src/services/SplatalogueService.ts:12
 - [Class: TelemetryService](https://cartavis.org/carta-frontend/next/api/services/classes/TelemetryService.md): Defined in: src/services/TelemetryService.ts:30
 - [Class: TileService](https://cartavis.org/carta-frontend/next/api/services/classes/TileService.md): Defined in: src/services/TileService.ts:62
-- [Class: TileWebGLService](https://cartavis.org/carta-frontend/next/api/services/classes/TileWebGLService.md): Defined in: src/services/TileWebGLService.ts:45
+- [Class: TileWebGLService](https://cartavis.org/carta-frontend/next/api/services/classes/TileWebGLService.md): Defined in: src/services/TileWebGLService.ts:44
 - [Class: VectorOverlayWebGLService](https://cartavis.org/carta-frontend/next/api/services/classes/VectorOverlayWebGLService.md): Defined in: src/services/VectorOverlayWebGLService.ts:38
 - [Interface: CompressedTile](https://cartavis.org/carta-frontend/next/api/services/interfaces/CompressedTile.md): Defined in: src/services/TileService.ts:20
 - [Interface: RasterTile](https://cartavis.org/carta-frontend/next/api/services/interfaces/RasterTile.md): Defined in: src/services/TileService.ts:13
