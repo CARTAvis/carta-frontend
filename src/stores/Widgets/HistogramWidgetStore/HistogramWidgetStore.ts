@@ -69,8 +69,8 @@ export class HistogramWidgetStore
 
     private readonly disposers: IReactionDisposer[] = [];
 
-    // Maximum number of histogram bins on the slider
-    @observable maxNumBins: number;
+    /** The maximum on the slider that the settings chose. Undefined until then. */
+    @observable private chosenMaxNumBins: number | undefined = undefined;
 
     // Config settings of the histogram that the widget asks for
     @observable isFixedNumBins: boolean;
@@ -201,8 +201,13 @@ export class HistogramWidgetStore
     };
 
     @action setMaxNumBins = (maxNumBins: number) => {
-        this.maxNumBins = maxNumBins;
+        this.chosenMaxNumBins = maxNumBins;
     };
+
+    /** The maximum number of bins on the slider. The histogram of the image can come after the widget, such as in a workspace restore. */
+    @computed get maxNumBins(): number {
+        return this.chosenMaxNumBins ?? (this.effectiveFrame?.renderConfig.histogram?.numBins ?? NaN) * 2;
+    }
 
     @computed get tabTitle(): string {
         if (!this.effectiveFrame) {
@@ -301,7 +306,6 @@ export class HistogramWidgetStore
         this.isFixedBounds = false;
         this.minPix = 0;
         this.maxPix = 0;
-        this.maxNumBins = (this.effectiveFrame?.renderConfig.histogram?.numBins ?? NaN) * 2;
 
         makeObservable(this);
 

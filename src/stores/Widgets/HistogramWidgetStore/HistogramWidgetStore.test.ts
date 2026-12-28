@@ -1,5 +1,8 @@
+import {rs} from "@rstest/core";
+import {observable, runInAction} from "mobx";
+
 // load the stores first: importing the widget store alone reaches ColormapComponent through a circular import before "utilities" is initialised
-import "stores";
+import {AppStore} from "stores";
 
 import {HistogramWidgetStore} from "./HistogramWidgetStore";
 
@@ -20,5 +23,25 @@ describe("HistogramWidgetStore mean/RMS setting", () => {
 
         store.applyConfig({meanRmsVisible: "yes"});
         expect(store.isMeanRmsVisible).toBe(true);
+    });
+});
+
+describe("HistogramWidgetStore maximum number of bins", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("follows a histogram that comes after the widget, until the settings choose one", () => {
+        const renderConfig = observable({histogram: undefined as {numBins: number} | undefined});
+        const frame = {frameInfo: {fileId: 0}, renderConfig, regionSet: {regions: []}};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, frames: [frame], getFrame: () => frame} as unknown as AppStore);
+        const store = new HistogramWidgetStore();
+        expect(store.maxNumBins).toBeNaN();
+
+        runInAction(() => (renderConfig.histogram = {numBins: 16}));
+        expect(store.maxNumBins).toBe(32);
+
+        store.setMaxNumBins(100);
+        expect(store.maxNumBins).toBe(100);
     });
 });
