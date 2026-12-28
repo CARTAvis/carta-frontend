@@ -32,15 +32,11 @@ export class SpatialProfileStore {
         this.y = y;
         profiles?.forEach((profile, index) => {
             const coordinate = coordinates[index];
-            this.profiles.set(coordinate, ProtobufProcessing.processSpatialProfile({...profile, coordinate}));
+            this.setProfile(coordinate, ProtobufProcessing.processSpatialProfile({...profile, coordinate}));
         });
     }
 
     @action setProfile(coordinate: Coordinate, profile: ProcessedSpatialProfile) {
         this.profiles.set(coordinate, profile);
-    }
-
-    @action setProfiles(profiles: Map<Coordinate, ProcessedSpatialProfile>) {
-        this.profiles = profiles;
     }
 }

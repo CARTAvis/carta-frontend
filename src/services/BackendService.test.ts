@@ -202,6 +202,23 @@ describe("BackendService connection", () => {
         expect(cancelledRequests(socket)).toEqual([3]);
     });
 
+    test("passes each result of an analysis with the ID of its request, until it is cancelled", async () => {
+        const socket = await connect();
+        const results: [number, number][] = [];
+        const subscription = service.regionAnalysisStream.subscribe(({requestId, message}) => results.push([requestId, message.progress]));
+        const requestId = service.sendRegionAnalysis({analysisId: 1, isLive: true, statistics: {}});
+        expect(requestId).toBe(2);
+        [0.5, 1].forEach(progress => socket.receive(CARTA.EventType.REGION_ANALYSIS_DATA, 2, CARTA.RegionAnalysisData.encode({progress}).finish()));
+        service.cancelRequest(2);
+        subscription.unsubscribe();
+
+        expect(results).toEqual([
+            [2, 0.5],
+            [2, 1]
+        ]);
+        expect(cancelledRequests(socket)).toEqual([2]);
+    });
+
     test.each([
         ["the PV image", undefined, [2]],
         ["the PV image and the preview with the ID 0", 0, [2, 3]]
