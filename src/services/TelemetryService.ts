@@ -82,14 +82,12 @@ export class TelemetryService {
         if (process.env.NODE_ENV !== "test") {
             this.telemetrySubmissionHandle = setInterval(this.flushTelemetry, TelemetryService.SubmissionIntervalSeconds * 1000);
         }
-        window.addEventListener("unload", this.dispose);
         makeObservable(this);
     }
 
     public dispose = () => {
         clearInterval(this.telemetrySubmissionHandle);
         this.telemetrySubmissionHandle = undefined;
-        window.removeEventListener("unload", this.dispose);
     };
 
     @flow.bound *checkAndGenerateId(shouldFlush: boolean = false, shouldForceNewId: boolean = false) {
