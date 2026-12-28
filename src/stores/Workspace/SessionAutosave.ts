@@ -56,6 +56,15 @@ export class SessionAutosave {
     /** Whether this page had an image open. */
     private hasHadImages = false;
     private hasWarned = false;
+    // A refresh can pick up another account after a sign-in in a different tab.
+    // null means the page started without an identifiable user.
+    private owner?: string | null;
+
+    private bindOwner(): void {
+        if (this.owner === undefined) {
+            this.owner = ApiService.Instance.signedInUser ?? null;
+        }
+    }
 
     /** The address of the page, without the token. The backend makes a new token each time it starts. */
     private static get address(): string {
@@ -71,9 +80,9 @@ export class SessionAutosave {
      * Returns undefined when the user is not known. Then no copy is kept or restored, because it could
      * be restored for another user of the same browser.
      */
-    private static get server(): string | undefined {
+    private get server(): string | undefined {
         const user = ApiService.Instance.signedInUser;
-        if (user === undefined) {
+        if (user === undefined || (this.owner !== undefined && user !== this.owner)) {
             return undefined;
         }
         const url = new URL(window.location.href);
@@ -88,9 +97,15 @@ export class SessionAutosave {
         return ["file", "files", "folder", "workspace", "key"].some(name => searchParams.has(name));
     }
 
-    private static parse(storage: Storage): AutosavedSession | undefined {
-        const stored: AutosavedSession | null = JSON.parse(storage.getItem(SessionAutosave.STORAGE_KEY) ?? "null");
-        return stored?.workspace ? stored : undefined;
+    private static parse(getStorage: () => Storage): AutosavedSession | undefined {
+        try {
+            const stored: AutosavedSession | null = JSON.parse(getStorage().getItem(SessionAutosave.STORAGE_KEY) ?? "null");
+            return stored?.workspace ? stored : undefined;
+        } catch (err) {
+            // An unavailable or damaged store must not hide the copy in the other store.
+            console.error(err);
+            return undefined;
+        }
     }
 
     /**
@@ -101,20 +116,25 @@ export class SessionAutosave {
      */
     public async find(): Promise<AutosavedSession | undefined> {
         try {
-            const server = SessionAutosave.server;
+            this.bindOwner();
+            const server = this.server;
             if (server === undefined) {
                 return undefined;
             }
-            const ofTab = SessionAutosave.parse(sessionStorage);
+            const ofTab = SessionAutosave.parse(() => sessionStorage);
+            const last = SessionAutosave.parse(() => localStorage);
             // Another user can sign in on the tab after a logout.
             if (ofTab?.server === server && ofTab.address === SessionAutosave.address) {
+                // The tab write can fail after the local write succeeds. Only compare copies of this page.
+                if (last?.server === server && last.pageId === ofTab.pageId && last.address === ofTab.address && last.savedAt > ofTab.savedAt) {
+                    return SessionAutosave.validate(last) ?? SessionAutosave.validate(ofTab);
+                }
                 return SessionAutosave.validate(ofTab);
             }
             if (SessionAutosave.isOpeningSomething) {
                 return undefined;
             }
-            const last = SessionAutosave.parse(localStorage);
-            if (last?.server !== server || (await this.isShownElsewhere(last.pageId))) {
+            if (last?.server !== server || (await this.isShownElsewhere(last.pageId)) || this.server !== server) {
                 return undefined;
             }
             return SessionAutosave.validate(last);
@@ -161,8 +181,13 @@ export class SessionAutosave {
     };
 
     /** Marks a copy as being restored. The mark is removed when the restored session is saved. */
-    public beginRestore(session: AutosavedSession): void {
+    public beginRestore(session: AutosavedSession): boolean {
+        // The retry prompt may have been open across a token refresh.
+        if (this.server !== session.server) {
+            return false;
+        }
         this.updateCopies(session, copy => ({...copy, isRestoring: true}));
+        return true;
     }
 
     /** Takes over a session that was restored. */
@@ -180,7 +205,7 @@ export class SessionAutosave {
     private updateCopies({pageId}: Pick<AutosavedSession, "pageId">, update: (copy: AutosavedSession) => AutosavedSession | undefined): void {
         for (const getStorage of [() => sessionStorage, () => localStorage]) {
             try {
-                const copy = SessionAutosave.parse(getStorage());
+                const copy = SessionAutosave.parse(getStorage);
                 if (copy?.pageId !== pageId) {
                     continue;
                 }
@@ -201,6 +226,7 @@ export class SessionAutosave {
         if (this.isStarted) {
             return;
         }
+        this.bindOwner();
         this.isStarted = true;
         document.addEventListener("visibilitychange", this.onVisibilityChange);
         window.addEventListener("pagehide", this.onPageHide);
@@ -224,7 +250,7 @@ export class SessionAutosave {
      */
     public save(isLastSession: boolean): void {
         const appStore = AppStore.Instance;
-        const server = SessionAutosave.server;
+        const server = this.server;
         if (appStore.sessionCaptureBlocker || server === undefined) {
             return;
         }
@@ -254,12 +280,17 @@ export class SessionAutosave {
                 workspace: {...workspace, id: activeWorkspace?.id, name: activeWorkspace?.name, editable: activeWorkspace?.editable}
             };
             const text = JSON.stringify(session);
-            // Write the last session first. The storage of the tab is a separate one, and can also be full.
+            // The two stores have separate quotas. A failed write must not prevent the other.
             if (isLastSession) {
                 if (text.length > SessionAutosave.MAX_LAST_SESSION_SIZE) {
                     this.warn("The session is too large to open again after CARTA is closed. Save it as a workspace to keep it.");
                 } else {
-                    localStorage.setItem(SessionAutosave.STORAGE_KEY, text);
+                    try {
+                        localStorage.setItem(SessionAutosave.STORAGE_KEY, text);
+                    } catch (err) {
+                        console.error(err);
+                        this.warn("Could not update the last session in the browser. Changes may be lost when this tab closes.");
+                    }
                 }
             }
             sessionStorage.setItem(SessionAutosave.STORAGE_KEY, text);

@@ -668,7 +668,14 @@ describe("AppStore.loadDefaultFiles", () => {
 
 describe("AppStore.loadDefaultFiles with an autosaved session", () => {
     const appStore = AppStore.Instance;
-    const autosaved = (overrides: Partial<AutosavedSession> = {}, name?: string): AutosavedSession => ({savedAt: 0, pageId: "1", address: "", workspace: {workspaceVersion: 2, frontendVersion: 0, name} as Workspace, ...overrides});
+    const autosaved = (overrides: Partial<AutosavedSession> = {}, name?: string): AutosavedSession => ({
+        savedAt: 0,
+        pageId: "1",
+        address: "",
+        server: JSON.stringify([window.location.origin, window.location.pathname, "", ""]),
+        workspace: {workspaceVersion: 2, frontendVersion: 0, name} as Workspace,
+        ...overrides
+    });
     let loadFile: ReturnType<typeof mockLoadFile>;
 
     const mockLoadFile = () => rs.spyOn(appStore.backendService, "loadFile").mockRejectedValue(new Error("no backend"));

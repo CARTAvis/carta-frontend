@@ -241,6 +241,53 @@ describe("SessionAutosave", () => {
         expect(stored().workspace).toMatchObject({id: "5", name: "survey", editable: true, preferences: WORKSPACE.preferences});
     });
 
+    test("does not save an open session under another account after a token refresh", async () => {
+        const user = rs.spyOn(ApiService.Instance, "signedInUser", "get").mockReturnValue("alice");
+        await autosave.find();
+        user.mockReturnValue("bob");
+        autosave.save(true);
+        expect([stored(), last()]).toEqual([null, null]);
+    });
+
+    test("does not assign an unidentified session to a later sign-in", async () => {
+        const user = rs.spyOn(ApiService.Instance, "signedInUser", "get").mockReturnValue(undefined);
+        await autosave.find();
+        user.mockReturnValue("bob");
+        autosave.save(true);
+        expect([stored(), last()]).toEqual([null, null]);
+    });
+
+    test("restores the newer local copy of this page when the tab store is full", async () => {
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        autosave.save(true);
+        rs.spyOn(Date, "now").mockReturnValue(stored().savedAt + 100);
+        rs.spyOn(WorkspaceSnapshotter.prototype, "capture").mockReturnValue({workspace: {...WORKSPACE, description: "later"}, issues: []});
+        const setItem = Storage.prototype.setItem;
+        rs.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+            if (this === sessionStorage) {
+                throw new DOMException("full", "QuotaExceededError");
+            }
+            setItem.call(this, key, value);
+        });
+        autosave.save(true);
+        await expect(find()).resolves.toMatchObject({workspace: {description: "later"}});
+    });
+
+    test("updates the tab copy when local storage is full", () => {
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        const setItem = Storage.prototype.setItem;
+        rs.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+            if (this === localStorage) {
+                throw new DOMException("full", "QuotaExceededError");
+            }
+            setItem.call(this, key, value);
+        });
+        autosave.save(true);
+        expect(stored()).not.toBeNull();
+        expect(last()).toBeNull();
+        expect(appStore.logStore.addWarning).toHaveBeenCalledTimes(1);
+    });
+
     test("keeps the last copy and warns once when the storage is full", () => {
         rs.spyOn(console, "error").mockImplementation(rs.fn());
         autosave.save(true);

@@ -450,7 +450,9 @@ export class AppStore {
                 return false;
             }
         }
-        this.sessionAutosave.beginRestore(session);
+        if (!this.sessionAutosave.beginRestore(session)) {
+            return false;
+        }
         const isRestored: boolean = yield this.loadWorkspace(session.workspace.name ?? "", false, {workspace: session.workspace}, {isAutosaved: true});
         if (isRestored) {
             this.sessionAutosave.finishRestore(session);
