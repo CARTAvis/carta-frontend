@@ -8,7 +8,6 @@ import {CARTA_INFO, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNS
 import {ApiService, TelemetryService} from "services";
 import {AppStore, PreferenceStore} from "stores";
 import {type RegionStore} from "stores/Frame";
-import {mapToObject} from "utilities";
 
 // protobufjs >= 8.7 rejects a whole message if any string field contains invalid UTF-8.
 // Backend strings may contain such bytes (e.g. Latin-1 characters in a FITS header or non-UTF-8 file names),
@@ -346,10 +345,10 @@ export class BackendService {
         type: CARTA.FileType,
         coordType: CARTA.CoordinateType,
         fileId: number,
-        regionStyles: Map<number, CARTA.RegionStyle.$Properties>,
+        styledRegions: CARTA.StyledRegion.$Properties[],
         shouldOverwrite: boolean = false
     ): Promise<CARTA.ExportRegionAck.$Properties> {
-        const message = CARTA.ExportRegion.create({directory, file, type, fileId, regionStyles: mapToObject(regionStyles), coordType, overwrite: shouldOverwrite});
+        const message = CARTA.ExportRegion.create({directory, file, type, fileId, styledRegions, coordType, overwrite: shouldOverwrite});
         return this.request<CARTA.ExportRegionAck.$Properties>(CARTA.EventType.EXPORT_REGION, CARTA.ExportRegion, message);
     }
 
@@ -398,7 +397,7 @@ export class BackendService {
         outputFileDirectory: string,
         outputFileName: string,
         outputFileType: CARTA.FileType,
-        regionId?: number,
+        region?: CARTA.RegionShape.$Properties,
         channels?: number[],
         stokes?: number[],
         shouldKeepDegenerate?: boolean,
@@ -408,7 +407,7 @@ export class BackendService {
         if (AppStore.Instance.getFrame(fileId)?.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, regionId, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite});
+        const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, region, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite});
         return this.request<CARTA.SaveFileAck.$Properties>(CARTA.EventType.SAVE_FILE, CARTA.SaveFile, message);
     }
 

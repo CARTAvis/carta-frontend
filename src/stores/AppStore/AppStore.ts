@@ -82,7 +82,18 @@ import {
     TimeSeriesStore,
     WidgetsStore
 } from "stores";
-import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type ImageGenerationRequest, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
+import {
+    type CompassAnnotationStore,
+    CURSOR_REGION_ID,
+    type ExistingRegionSettings,
+    type FrameInfo,
+    FrameStore,
+    type ImageGenerationRequest,
+    type PointAnnotationStore,
+    type RegionStore,
+    type RulerAnnotationStore,
+    type TextAnnotationStore
+} from "stores/Frame";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {
     fittingCalculationOf,
@@ -98,6 +109,7 @@ import {
     requestPlaneOf,
     requestShapeOf
 } from "stores/ImageGeneration/ImageGenerationRequests";
+import {regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -1148,7 +1160,8 @@ export class AppStore {
         this.startFileSaving();
         const fileId = this.activeFrame.frameInfo.fileId;
         try {
-            const ack = yield this.backendService.saveFile(fileId, directory, filename, fileType, regionId, channels, stokes, !shouldDropDegenerateAxes, restFreq, shouldOverwrite);
+            const region = regionId === undefined ? undefined : shownRegionShapeMessageOf(this.activeFrame, regionId);
+            const ack = yield this.backendService.saveFile(fileId, directory, filename, fileType, region, channels, stokes, !shouldDropDegenerateAxes, restFreq, shouldOverwrite);
             AppToaster.show({icon: "saved", message: `${filename} saved.`, intent: "success", timeout: 3000});
             this.fileBrowserStore.hideFileBrowser();
             this.endFileSaving();
@@ -1583,20 +1596,19 @@ export class AppStore {
 
         try {
             const ack = yield this.backendService.importRegion(directory, file, type, frame.frameInfo.fileId);
-            if (ack.regions) {
-                this.fileBrowserStore.setHasReceivedImportRegionAck(true);
-                const regions = Object.entries(ack.regions) as [string, CARTA.RegionInfo.$Properties][];
-                const regionStyleMap = new Map<string, CARTA.RegionStyle.$Properties>(Object.entries(ack.regionStyles));
-                let startIndex = 0;
-                while (startIndex < regions.length) {
-                    this.addRegionsInBatch(frame, regions, regionStyleMap, startIndex, IMPORT_REGION_BATCH_SIZE);
-                    startIndex += IMPORT_REGION_BATCH_SIZE;
-                    yield this.delay(0);
-                }
-                this.fileBrowserStore.setImportingRegions(false);
-                this.fileBrowserStore.resetLoadingStates();
-                this.fileBrowserStore.hideFileBrowser();
+            this.fileBrowserStore.setHasReceivedImportRegionAck(true);
+            const regions: CARTA.StyledRegion.$Properties[] = ack.styledRegions ?? [];
+            for (let startIndex = 0; startIndex < regions.length; startIndex += IMPORT_REGION_BATCH_SIZE) {
+                const batch = regions.slice(startIndex, startIndex + IMPORT_REGION_BATCH_SIZE);
+                // The backend keeps the regions for the widgets, and gives them their IDs.
+                yield frame.regionSet.addExistingRegionsAsync(batch.map(AppStore.regionSettingsOf));
+                const count = startIndex + batch.length;
+                this.fileBrowserStore.updateLoadingState(count / regions.length, count, regions.length);
+                yield this.delay(0);
             }
+            this.fileBrowserStore.setImportingRegions(false);
+            this.fileBrowserStore.resetLoadingStates();
+            this.fileBrowserStore.hideFileBrowser();
         } catch (err) {
             console.error(err);
             this.fileBrowserStore.setImportingRegions(false);
@@ -1605,30 +1617,19 @@ export class AppStore {
         }
     }
 
-    @action addRegionsInBatch = (frame: FrameStore, regions: [string, CARTA.RegionInfo.$Properties][], regionStyleMap: Map<string, CARTA.RegionStyle.$Properties>, startIndex: number, count: number) => {
-        if (!frame || !regions || !regionStyleMap || !isFinite(startIndex)) {
-            return;
-        }
-
-        const batchEnd = Math.min(startIndex + count, regions.length);
-        for (let i = startIndex; i < batchEnd; i++) {
-            const [regionIdString, regionInfo] = regions[i];
-            const styleInfo = regionStyleMap.get(regionIdString);
-            frame.regionSet.addExistingRegion(
-                regionInfo.controlPoints as Point2D[],
-                regionInfo.rotation ?? 0,
-                regionInfo.regionType ?? CARTA.RegionType.RECTANGLE,
-                parseInt(regionIdString),
-                styleInfo?.name ?? "",
-                styleInfo?.color ?? "",
-                styleInfo?.lineWidth ?? 1,
-                styleInfo?.dashList ?? [],
-                true,
-                styleInfo?.annotationStyle
-            );
-        }
-        this.fileBrowserStore.updateLoadingState(batchEnd / regions.length, batchEnd, regions.length);
-    };
+    /** Returns the settings of a region from a region file. */
+    private static regionSettingsOf({shape, style}: CARTA.StyledRegion.$Properties): ExistingRegionSettings {
+        return {
+            points: (shape?.controlPoints ?? []).map(({x, y}) => ({x: x ?? 0, y: y ?? 0})),
+            rotation: shape?.rotationDegrees ?? 0,
+            regionType: shape?.regionType ?? CARTA.RegionType.POINT,
+            name: style?.name ?? "",
+            color: style?.color ?? "",
+            lineWidth: style?.lineWidth ?? 1,
+            dashes: style?.dashList ?? [],
+            annotationStyles: style?.annotationStyle
+        };
+    }
 
     /**
      * Exports specified regions and saves a region file to the provided directory.
@@ -1649,7 +1650,8 @@ export class AppStore {
             return;
         }
 
-        const regionStyles = new Map<number, CARTA.RegionStyle.$Properties>();
+        const owner = frame.spatialReference ?? frame;
+        const styledRegions: CARTA.StyledRegion.$Properties[] = [];
         for (const region of exportRegions.map(value => frame.regionSet.regions[value])) {
             let annotationStyle: CARTA.AnnotationStyle.$Properties = {};
 
@@ -1670,17 +1672,20 @@ export class AppStore {
                     break;
             }
 
-            regionStyles.set(region.regionId, {
-                name: region.name,
-                color: region.color,
-                lineWidth: region.lineWidth,
-                dashList: region.dashLength ? [region.dashLength] : [],
-                annotationStyle
+            styledRegions.push({
+                shape: regionShapeMessageOf(region, owner),
+                style: {
+                    name: region.name,
+                    color: region.color,
+                    lineWidth: region.lineWidth,
+                    dashList: region.dashLength ? [region.dashLength] : [],
+                    annotationStyle
+                }
             });
         }
 
         try {
-            yield this.backendService.exportRegion(directory, file, fileType, coordType, frame.frameInfo.fileId, regionStyles, shouldOverwrite);
+            yield this.backendService.exportRegion(directory, file, fileType, coordType, frame.frameInfo.fileId, styledRegions, shouldOverwrite);
             AppToaster.show(SuccessToast("saved", `Exported regions for ${frame.filename} using ${coordType === CARTA.CoordinateType.WORLD ? "world" : "pixel"} coordinates`));
             this.fileBrowserStore.hideFileBrowser();
         } catch (err) {
