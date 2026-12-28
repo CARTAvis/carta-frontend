@@ -14,7 +14,8 @@ export const SUPPORTED_STATISTICS_TYPES = [
     CARTA.StatsType.SumSq,
     CARTA.StatsType.Min,
     CARTA.StatsType.Max,
-    CARTA.StatsType.Extrema
+    CARTA.StatsType.Extrema,
+    CARTA.StatsType.MeanOfComponents
 ];
 
 export const QUANTILE_STATISTICS_TYPES = [CARTA.StatsType.Median, CARTA.StatsType.Q1, CARTA.StatsType.Q3, CARTA.StatsType.Quartile];
@@ -35,6 +36,8 @@ export const STATISTICS_NAME_MAP = new Map<StatsDisplayType, string>([
     [CARTA.StatsType.Sum, "Sum"],
     [CARTA.StatsType.FluxDensity, "FluxDensity"],
     [CARTA.StatsType.Mean, "Mean"],
+    // Only for a computed polarization: that of the mean I, Q, U and V. TODO: a working label, the final one is not decided
+    [CARTA.StatsType.MeanOfComponents, "Mean (of components)"],
     [CARTA.StatsType.Sigma, "StdDev"],
     [CARTA.StatsType.Min, "Min"],
     [CARTA.StatsType.Max, "Max"],

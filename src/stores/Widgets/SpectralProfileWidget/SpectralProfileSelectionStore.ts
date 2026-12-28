@@ -6,6 +6,8 @@ import {GetFluxDensityFromSum, GetIntensityOptions, type IntensityConfig, type L
 import {EXTRA_STATISTICS_TYPES, STATISTICS_NAME_MAP, type StatsDisplayType, StatsTypeString, SUPPORTED_STATISTICS_TYPES} from "models/StatisticsDefinition/StatisticsDefinition";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
+import {stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {type StatsConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {ACTIVE_FILE_ID, SpectralProfileWidgetStore} from "stores/Widgets";
 import {AUTO_COLOR_OPTIONS, type ProcessedSpectralProfile} from "utilities";
@@ -384,11 +386,22 @@ export class SpectralProfileSelectionStore {
     }
 
     @computed get statsTypeOptions(): LineOption[] {
-        const enabledStatistics = AppStore.Instance.preferenceStore.statistics;
-        return SPECTRAL_STATISTICS_ORDER.map(key => {
-            return {value: key, label: STATISTICS_NAME_MAP.get(key), disabled: EXTRA_STATISTICS_TYPES.includes(key) && !enabledStatistics.includes(key)};
+        const isMeanOfComponentsShown = this.isPolarizationComputed || this.selectedStatsTypes.includes(CARTA.StatsType.MeanOfComponents);
+        return SPECTRAL_STATISTICS_ORDER.filter(key => key !== CARTA.StatsType.MeanOfComponents || isMeanOfComponentsShown).map(key => {
+            return {value: key, label: STATISTICS_NAME_MAP.get(key), disabled: !this.isStatisticEnabled(key)};
         });
     }
+
+    /** Whether a selected polarization is calculated from Stokes parameters. Only then the mean of the components means something. */
+    @computed private get isPolarizationComputed(): boolean {
+        const frame = this.selectedFrame;
+        return !!frame && this.selectedCoordinates.some(coordinate => stokesSelectionOf(frame, stokesOfCoordinate(frame, coordinate) ?? 0).computed !== undefined);
+    }
+
+    /** Preferences enables the extra statistics. */
+    private isStatisticEnabled = (statsType: CARTA.StatsType): boolean => {
+        return !EXTRA_STATISTICS_TYPES.includes(statsType) || AppStore.Instance.preferenceStore.statistics.includes(statsType);
+    };
 
     @computed get coordinateOptions(): LineOption[] {
         const options = [{value: "z", label: "Current"}];
@@ -742,7 +755,7 @@ export class SpectralProfileSelectionStore {
             this.selectedRegionIds = selection.regionIds.slice(0, MAXIMUM_PROFILES);
         }
         // An extra statistic comes back only when it is enabled in Preferences.
-        const statsTypes = selection.statsTypes?.filter(statsType => this.statsTypeOptions.some(option => option.value === statsType && !option.disabled));
+        const statsTypes = selection.statsTypes?.filter(statsType => SPECTRAL_STATISTICS_ORDER.includes(statsType) && this.isStatisticEnabled(statsType));
         if (statsTypes?.length) {
             this.selectedStatsTypes = statsTypes.slice(0, MAXIMUM_PROFILES);
         }

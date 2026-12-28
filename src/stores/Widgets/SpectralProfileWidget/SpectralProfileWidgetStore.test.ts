@@ -119,6 +119,24 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         expect(selection.statsTypeOptions).toContainEqual({value: CARTA.StatsType.Mean, label: "Mean", disabled: false});
     });
 
+    test("offers the mean of the components only for a computed polarization, and keeps a selected one", () => {
+        const {widgetStore, frame} = createWidgetStore(false);
+        const selection = widgetStore.profileSelectionStore;
+        const isOffered = () => selection.statsTypeOptions.some(option => option.value === CARTA.StatsType.MeanOfComponents && !option.disabled);
+        const coordinateOptionsZ = ["Iz", "Panglez"].map(value => ({value, label: value}));
+        runInAction(() => Object.assign(frame, {frameInfo: {fileId: 7, fileInfoExtended: {stokes: 4}}, hasStokes: true, coordinateOptionsZ, polarizations: [1, 2, 3, 4, Polarizations.Pangle], requiredStokes: 0}));
+        expect(isOffered()).toBe(false);
+
+        runInAction(() => selection.selectCoordinateSingleMode("Panglez"));
+        expect(isOffered()).toBe(true);
+        selection.selectStatSingleMode(CARTA.StatsType.MeanOfComponents);
+        runInAction(() => selection.selectCoordinateSingleMode("Iz"));
+        expect(selection.selectedStatsTypes).toEqual([CARTA.StatsType.MeanOfComponents]);
+        expect(isOffered()).toBe(true);
+        selection.selectStatSingleMode(CARTA.StatsType.Mean);
+        expect(isOffered()).toBe(false);
+    });
+
     test("assigns a color to Mean when disabled extras leave it as the multi-profile fallback", () => {
         const {widgetStore} = createWidgetStore(false);
         const selection = widgetStore.profileSelectionStore;

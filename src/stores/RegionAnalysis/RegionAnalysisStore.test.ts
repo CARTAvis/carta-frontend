@@ -384,6 +384,16 @@ describe("RegionAnalysisStore", () => {
             expect(appStore.logStore.addError).not.toHaveBeenCalled();
         });
 
+        test("of a computed polarization have the mean of the components, and others do not", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            expect(shown(StatsType.MeanOfComponents)).toBeUndefined();
+            frame.requiredStokes = Polarizations.Pangle;
+            answer(1, {statistics: {...STATISTICS, polarizationOfMeans: 5}}, 0, {computed: CARTA.PolarizationType.Pangle});
+            expect([StatsType.Mean, StatsType.MeanOfComponents].map(type => shown(type, 5, Polarizations.Pangle))).toEqual([5, 5]);
+        });
+
         test("of a failed histogram leave an empty plot", () => {
             histograms = want(5, {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0});
             store.refresh();
