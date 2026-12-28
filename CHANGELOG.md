@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for making moment and PV images from scripts, with their status, progress and cancel ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
+* Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
 * Fixed the top WCS axis of the Spatial Profiler sometimes labelling every tick, so the labels ran together ([#3123](https://github.com/CARTAvis/carta-frontend/issues/3123)).
 * Fixed slow animation playback while the Spectral Profiler shows a profile with many channels ([#3093](https://github.com/CARTAvis/carta-frontend/issues/3093)).
@@ -56,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed zooming the Stokes analysis scatter plot not graying out the out-of-range parts of the profile plots ([#2847](https://github.com/CARTAvis/carta-frontend/issues/2847)).
 * Fixed the file browser Size column sorting files by the leading digit instead of the numerical size ([#2859](https://github.com/CARTAvis/carta-frontend/issues/2859)).
 * Fixed persistent scrollbars in the region list and catalog scatter plot, and fixed the catalog plot widget toolbar being clipped without a scrollbar when the widget is too narrow ([#2848](https://github.com/CARTAvis/carta-frontend/issues/2848)).
+* Fixed Chromium logging two permissions policy errors each time CARTA starts ([#3160](https://github.com/CARTAvis/carta-frontend/issues/3160)).
 * Fixed incorrect color mapping in the Stokes QU scatter plot after applying data smoothing ([#2851](https://github.com/CARTAvis/carta-frontend/issues/2851)).
 * Fixed workspaces failing to load images from a non-zeroth HDU with "does not exist" ([#2934](https://github.com/CARTAvis/carta-frontend/issues/2934)).
 * Fixed incorrect color, size, and orientation mapping of catalog overlay sources after replotting with a new column filter ([#2849](https://github.com/CARTAvis/carta-frontend/issues/2849)).
@@ -85,7 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed spectral profile fitting guesses being cleared while the profile streams in or when the fitting settings open ([#3042](https://github.com/CARTAvis/carta-frontend/issues/3042)).
 * Fixed switching the unit of the PV preview cube size limit in the Preferences dialog changing the saved limit to the smallest or largest allowed size ([#3133](https://github.com/CARTAvis/carta-frontend/issues/3133)).
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
-* Fixed Chromium logging two permissions policy errors each time CARTA starts ([#3160](https://github.com/CARTAvis/carta-frontend/issues/3160)).
+* Fixed coordinate ticks extending outside the border of the image viewer ([#2337](https://github.com/CARTAvis/carta-frontend/issues/2337)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
