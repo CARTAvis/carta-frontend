@@ -1,4 +1,4 @@
-import {type CARTA} from "carta-protobuf";
+import {CARTA} from "carta-protobuf";
 
 import {planeKeyOf, planeOf} from "services/PlaneFrames";
 
@@ -9,7 +9,7 @@ export enum PartAction {
     Append,
     /** The calculation failed. All parts go. */
     Clear,
-    /** A part of data whose first part is not here. */
+    /** A part of data whose first part is not here, or the end of a cancelled calculation that newer data replaced. */
     Skip
 }
 
@@ -19,6 +19,9 @@ export class ResultInParts {
 
     accept({plane, part, outcome}: CARTA.PartOfResult.$Properties): PartAction {
         const key = planeKeyOf(planeOf(plane));
+        if (outcome?.code === CARTA.ErrorCode.ERROR_CANCELLED && this.planeKey !== undefined && key !== this.planeKey) {
+            return PartAction.Skip;
+        }
         if (outcome?.code) {
             this.planeKey = undefined;
             return PartAction.Clear;
