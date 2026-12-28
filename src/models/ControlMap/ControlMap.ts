@@ -15,7 +15,7 @@ export class ControlMap {
     gl: WebGL2RenderingContext;
     private grid: Float32Array;
 
-    constructor(src: FrameStore, dst: FrameStore, astTransform: AST.Mapping, width: number, height: number, shouldUpdateBoundary: boolean = true) {
+    constructor(src: FrameStore, dst: FrameStore, astTransform: AST.Mapping | null, width: number, height: number, shouldUpdateBoundary: boolean = true) {
         this.source = src;
         this.destination = dst;
         this.width = width;
@@ -33,10 +33,10 @@ export class ControlMap {
         this.maxPoint = {x: maxX + deltaX * 2, y: maxY + deltaY * 2};
     };
 
-    setGrid = (astTransform?: AST.Mapping) => {
+    setGrid = (astTransform?: AST.Mapping | null) => {
         let shouldCleanUpTransform: boolean = false;
 
-        if (!astTransform || (astTransform as number) < 0) {
+        if (!astTransform) {
             astTransform = AST.getSpatialMapping(this.source.wcsInfo, this.destination.wcsInfo);
             shouldCleanUpTransform = true;
         }

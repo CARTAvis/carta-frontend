@@ -184,6 +184,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed coordinate ticks extending outside the border of the image viewer ([#2337](https://github.com/CARTAvis/carta-frontend/issues/2337)).
 * Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
 ### Changed
+* Changed the astronomical coordinate library AST to its Rust version 9.6. Ecliptic coordinates can move by up to 0.02 arcsec ([#3221](https://github.com/CARTAvis/carta-frontend/issues/3221)).
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
 * Migrated catalog scatter and histogram plots from Plotly to Chart.js, with WebGL scatter rendering, box/lasso selection, Shift-drag panning, and updated export behavior ([#586](https://github.com/CARTAvis/carta-frontend/issues/586)).

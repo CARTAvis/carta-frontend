@@ -124,7 +124,7 @@ export function getRegionPixelProperties(regionType: CARTA.RegionType, controlPo
 }
 
 export interface RegionWcsContext {
-    wcsInfo: AST.FrameSet;
+    wcsInfo: AST.FrameSet | null;
     system: string;
     isDegreesX: boolean;
     isDegreesY: boolean;

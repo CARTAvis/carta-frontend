@@ -290,7 +290,7 @@ export class CatalogStore {
                     this.clearImageCoordsData(catalogFileId);
                     coords = profileStore.get2DCoordinateData(xColumn, yColumn, profileStore.rows.data, coordinateSystem.system, catalogFilter.subsetEndIndex);
                 }
-                const wcs = frame.isValidWcs ? frame.wcsInfo : 0;
+                const wcs = frame.isValidWcs ? frame.wcsInfo : null;
                 if (coords.wcsX && coords.wcsY) {
                     this.convertToImageCoordinate(
                         catalogFileId,
@@ -414,7 +414,7 @@ export class CatalogStore {
         fileId: number,
         xData: Array<number>,
         yData: Array<number>,
-        wcsInfo: AST.FrameSet,
+        wcsInfo: AST.FrameSet | null,
         xUnit: string,
         yUnit: string,
         catalogCoordinateSystem: CatalogCoordinateSystem,
@@ -646,7 +646,7 @@ export class CatalogStore {
             this.clearImageCoordsData(catalogFileId);
             // Rows asked for again are drawn as they arrive.
             const imageCoords = shouldReloadRows ? undefined : profileStore.get2DCoordinateData(xAxis, yAxis, profileStore.rows.data, system);
-            const wcs = frame.isValidWcs ? frame.wcsInfo : 0;
+            const wcs = frame.isValidWcs ? frame.wcsInfo : null;
             if (imageCoords?.wcsX && imageCoords.wcsY) {
                 this.convertToImageCoordinate(catalogFileId, imageCoords.wcsX, imageCoords.wcsY, wcs, imageCoords.xHeaderInfo?.units ?? "", imageCoords.yHeaderInfo?.units ?? "", coordinateSystem, 0, 0, maxRows);
             } else if (!profileStore.rows.canLoadMore) {
@@ -796,7 +796,7 @@ export class CatalogStore {
     private static transformCatalogData(
         xWcsData: Array<number>,
         yWcsData: Array<number>,
-        wcsInfo: AST.FrameSet,
+        wcsInfo: AST.FrameSet | null,
         xUnit: string,
         yUnit: string,
         catalogCoordinateSystem: CatalogCoordinateSystem
@@ -808,8 +808,12 @@ export class CatalogStore {
             const xFraction = CatalogStore.getFractionFromUnit(xUnit);
             const yFraction = CatalogStore.getFractionFromUnit(yUnit);
 
+            if (!wcsInfo) {
+                return {xImageCoords: new Float64Array(N).fill(NaN), yImageCoords: new Float64Array(N).fill(NaN)};
+            }
+
             const wcsCopy = AST.copy(wcsInfo);
-            if (wcsCopy !== 0 && overlay.isImgCoordinates) {
+            if (overlay.isImgCoordinates) {
                 AST.setI(wcsCopy, "Current", 2);
             }
 

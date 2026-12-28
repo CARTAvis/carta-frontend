@@ -179,7 +179,7 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
     };
 
     const zoom = getEffectiveZoomLevel(frame);
-    const wcsInfo = frame?.isValidWcs ? frame.wcsInfoForTransformation : 0;
+    const wcsInfo = frame?.isValidWcs ? frame.wcsInfoForTransformation : null;
     const approxPoints = region.getCompassApproximation(wcsInfo, frame.spatialReference ? true : false, frame.spatialTransformAST || undefined);
     const northApproxPoints = approxPoints.northApproximatePoints;
     const eastApproxPoints = approxPoints.eastApproximatePoints;

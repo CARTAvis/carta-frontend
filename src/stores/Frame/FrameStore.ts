@@ -203,7 +203,7 @@ export class FrameStore {
     public readonly pixelUnitSizeArcsec: Point2D | null;
 
     private spectralTransformAST: AST.FrameSet | null = null;
-    private cachedTransformedWcsInfo: AST.FrameSet = -1;
+    private cachedTransformedWcsInfo: AST.FrameSet | null = null;
     /** The image that the zoom was last fitted to, which can be a matched image, and the zoom of that fit. */
     private lastFit: {frame: FrameStore; zoom: number} | undefined;
     private zoomTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
@@ -536,9 +536,9 @@ export class FrameStore {
                 y: -this.spatialTransform.translation.y / this.spatialTransform.scale
             };
             adjTranslation = rotate2D(adjTranslation, -this.spatialTransform.rotation);
-            if ((this.cachedTransformedWcsInfo as number) > 0) {
+            if (this.cachedTransformedWcsInfo) {
                 AST.deleteObject(this.cachedTransformedWcsInfo);
-                this.cachedTransformedWcsInfo = -1;
+                this.cachedTransformedWcsInfo = null;
             }
 
             if (this.spatialReference.isOffsetCoord && !this.wcsInfoOffset) {
@@ -2630,7 +2630,7 @@ export class FrameStore {
         let controlMap = this.controlMaps.get(frame);
         if (!controlMap) {
             const tStart = performance.now();
-            controlMap = new ControlMap(this, frame, -1, preferenceStore.contourControlMapWidth, preferenceStore.contourControlMapWidth);
+            controlMap = new ControlMap(this, frame, null, preferenceStore.contourControlMapWidth, preferenceStore.contourControlMapWidth);
             this.controlMaps.set(frame, controlMap);
             const tEnd = performance.now();
             const dt = tEnd - tStart;
@@ -2655,7 +2655,7 @@ export class FrameStore {
         let controlMap = this.catalogControlMaps.get(frame);
         if (!controlMap) {
             const tStart = performance.now();
-            controlMap = new CatalogControlMap(this, frame, -1, preferenceStore.contourControlMapWidth, preferenceStore.contourControlMapWidth);
+            controlMap = new CatalogControlMap(this, frame, null, preferenceStore.contourControlMapWidth, preferenceStore.contourControlMapWidth);
             this.catalogControlMaps.set(frame, controlMap);
             const tEnd = performance.now();
             const dt = tEnd - tStart;
