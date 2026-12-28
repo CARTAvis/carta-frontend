@@ -2,7 +2,7 @@
 
 # Class: SpectralSettingsComponent
 
-Defined in: [src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx#L10)
+Defined in: [src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx#L10)
 
 ## Extends
 
@@ -41,7 +41,7 @@ new SpectralSettingsComponent(): SpectralSettingsComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx#L20)
+Defined in: [src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/components/Shared/SpectralSettings/SpectralSettingsComponent.tsx#L20)
 
 #### Returns
 

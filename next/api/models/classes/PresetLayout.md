@@ -2,7 +2,7 @@
 
 # Class: PresetLayout
 
-Defined in: [src/models/Layout/PresetLayout.ts:1](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Layout/PresetLayout.ts#L1)
+Defined in: [src/models/Layout/PresetLayout.ts:1](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Layout/PresetLayout.ts#L1)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new PresetLayout(): PresetLayout;
 readonly static CONTINUUMANALYSIS: "Continuum Analysis" = "Continuum Analysis";
 ```
 
-Defined in: [src/models/Layout/PresetLayout.ts:5](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Layout/PresetLayout.ts#L5)
+Defined in: [src/models/Layout/PresetLayout.ts:5](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Layout/PresetLayout.ts#L5)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Layout/PresetLayout.ts:5](https://github.com/CARTAvis/ca
 readonly static CUBEANALYSIS: "Cube Analysis" = "Cube Analysis";
 ```
 
-Defined in: [src/models/Layout/PresetLayout.ts:4](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Layout/PresetLayout.ts#L4)
+Defined in: [src/models/Layout/PresetLayout.ts:4](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Layout/PresetLayout.ts#L4)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Layout/PresetLayout.ts:4](https://github.com/CARTAvis/ca
 readonly static CUBEVIEW: "Cube View" = "Cube View";
 ```
 
-Defined in: [src/models/Layout/PresetLayout.ts:3](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Layout/PresetLayout.ts#L3)
+Defined in: [src/models/Layout/PresetLayout.ts:3](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Layout/PresetLayout.ts#L3)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/models/Layout/PresetLayout.ts:3](https://github.com/CARTAvis/ca
 readonly static DEFAULT: "Default" = "Default";
 ```
 
-Defined in: [src/models/Layout/PresetLayout.ts:2](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Layout/PresetLayout.ts#L2)
+Defined in: [src/models/Layout/PresetLayout.ts:2](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Layout/PresetLayout.ts#L2)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/models/Layout/PresetLayout.ts:2](https://github.com/CARTAvis/ca
 readonly static PRESET_CONFIGS: Map<string, any>;
 ```
 
-Defined in: [src/models/Layout/PresetLayout.ts:7](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Layout/PresetLayout.ts#L7)
+Defined in: [src/models/Layout/PresetLayout.ts:7](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Layout/PresetLayout.ts#L7)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/models/Layout/PresetLayout.ts:7](https://github.com/CARTAvis/ca
 readonly static PRESETS: string[];
 ```
 
-Defined in: [src/models/Layout/PresetLayout.ts:6](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Layout/PresetLayout.ts#L6)
+Defined in: [src/models/Layout/PresetLayout.ts:6](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Layout/PresetLayout.ts#L6)
 
 ## Methods
 
@@ -84,7 +84,7 @@ Defined in: [src/models/Layout/PresetLayout.ts:6](https://github.com/CARTAvis/ca
 static isPreset(layoutName): boolean;
 ```
 
-Defined in: [src/models/Layout/PresetLayout.ts:87](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Layout/PresetLayout.ts#L87)
+Defined in: [src/models/Layout/PresetLayout.ts:87](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/models/Layout/PresetLayout.ts#L87)
 
 #### Parameters
 

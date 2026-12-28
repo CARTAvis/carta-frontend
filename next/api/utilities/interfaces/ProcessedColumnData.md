@@ -2,7 +2,7 @@
 
 # Interface: ProcessedColumnData
 
-Defined in: [src/utilities/Processed/Processed.ts:31](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/utilities/Processed/Processed.ts#L31)
+Defined in: [src/utilities/Processed/Processed.ts:31](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/utilities/Processed/Processed.ts#L31)
 
 ## Properties
 
@@ -16,7 +16,7 @@ data:
   | undefined;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:33](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/utilities/Processed/Processed.ts#L33)
+Defined in: [src/utilities/Processed/Processed.ts:33](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/utilities/Processed/Processed.ts#L33)
 
 ***
 
@@ -26,4 +26,4 @@ Defined in: [src/utilities/Processed/Processed.ts:33](https://github.com/CARTAvi
 dataType: any;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:32](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/utilities/Processed/Processed.ts#L32)
+Defined in: [src/utilities/Processed/Processed.ts:32](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/utilities/Processed/Processed.ts#L32)

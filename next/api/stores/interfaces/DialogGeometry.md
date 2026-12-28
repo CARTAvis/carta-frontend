@@ -2,7 +2,7 @@
 
 # Interface: DialogGeometry
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/DialogStore/DialogStore.ts#L10)
+Defined in: [src/stores/DialogStore/DialogStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/DialogStore/DialogStore.ts#L10)
 
 Where a dialog is and how large it is, in pixels of the browser window.
 
@@ -14,7 +14,7 @@ Where a dialog is and how large it is, in pixels of the browser window.
 height: number;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/DialogStore/DialogStore.ts#L14)
+Defined in: [src/stores/DialogStore/DialogStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/DialogStore/DialogStore.ts#L14)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:14](https://github.com/CARTAv
 width: number;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/DialogStore/DialogStore.ts#L13)
+Defined in: [src/stores/DialogStore/DialogStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/DialogStore/DialogStore.ts#L13)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:13](https://github.com/CARTAv
 x: number;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/DialogStore/DialogStore.ts#L11)
+Defined in: [src/stores/DialogStore/DialogStore.ts:11](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/DialogStore/DialogStore.ts#L11)
 
 ***
 
@@ -44,4 +44,4 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:11](https://github.com/CARTAv
 y: number;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/DialogStore/DialogStore.ts#L12)
+Defined in: [src/stores/DialogStore/DialogStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/DialogStore/DialogStore.ts#L12)

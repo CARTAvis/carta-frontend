@@ -2,7 +2,7 @@
 
 # Enumeration: LayerListSettingsTabs
 
-Defined in: [src/enums/tab.ts:38](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/enums/tab.ts#L38)
+Defined in: [src/enums/tab.ts:38](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/tab.ts#L38)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/tab.ts:38](https://github.com/CARTAvis/carta-frontend/blo
 MATCHING: 0;
 ```
 
-Defined in: [src/enums/tab.ts:39](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/enums/tab.ts#L39)
+Defined in: [src/enums/tab.ts:39](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/tab.ts#L39)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/tab.ts:39](https://github.com/CARTAvis/carta-frontend/blo
 REST_FREQ: 1;
 ```
 
-Defined in: [src/enums/tab.ts:40](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/enums/tab.ts#L40)
+Defined in: [src/enums/tab.ts:40](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/enums/tab.ts#L40)

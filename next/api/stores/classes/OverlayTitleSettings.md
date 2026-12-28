@@ -2,7 +2,7 @@
 
 # Class: OverlayTitleSettings
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:401](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L401)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:401](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L401)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:401](https://github.com/CAR
 new OverlayTitleSettings(): OverlayTitleSettings;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:418](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L418)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:418](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L418)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:418](https://github.com/CAR
 color: string = AST_DEFAULT_COLOR;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:406](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L406)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:406](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L406)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:406](https://github.com/CAR
 font: number = 2;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:403](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L403)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:403](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L403)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:403](https://github.com/CAR
 fontSize: number = 18;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:404](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L404)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:404](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L404)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:404](https://github.com/CAR
 hasCustomColor: boolean = false;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:405](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L405)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:405](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L405)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:405](https://github.com/CAR
 hasCustomText: boolean = false;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:407](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L407)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:407](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L407)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:407](https://github.com/CAR
 isVisible: boolean = false;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:402](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L402)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:402](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L402)
 
 ## Accessors
 
@@ -88,7 +88,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:402](https://github.com/CAR
 get isShown(): boolean;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:422](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L422)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:422](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L422)
 
 ##### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:422](https://github.com/CAR
 get styleString(): string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:409](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L409)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:409](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L409)
 
 ##### Returns
 
@@ -118,7 +118,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:409](https://github.com/CAR
 applyConfig(config): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:455](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L455)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:455](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L455)
 
 #### Parameters
 
@@ -139,7 +139,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:455](https://github.com/CAR
 setColor(color): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:442](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L442)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:442](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L442)
 
 #### Parameters
 
@@ -159,7 +159,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:442](https://github.com/CAR
 setCustomColor(hasCustomColor): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:438](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L438)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:438](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L438)
 
 #### Parameters
 
@@ -179,7 +179,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:438](https://github.com/CAR
 setCustomText(hasCustomTitle): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:447](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L447)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:447](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L447)
 
 #### Parameters
 
@@ -199,7 +199,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:447](https://github.com/CAR
 setFont(font): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:430](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L430)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:430](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L430)
 
 #### Parameters
 
@@ -219,7 +219,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:430](https://github.com/CAR
 setFontSize(fontSize): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:434](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L434)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:434](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L434)
 
 #### Parameters
 
@@ -239,7 +239,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:434](https://github.com/CAR
 setVisible(isVisible?): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:426](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L426)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:426](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L426)
 
 #### Parameters
 
@@ -259,7 +259,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:426](https://github.com/CAR
 toConfig(): OverlayTitleConfig;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:451](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/stores/OverlayStore/OverlayStore.ts#L451)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:451](https://github.com/CARTAvis/carta-frontend/blob/5f8f8adbab9086ced3977bc4f2021c7e5ad2f3f3/src/stores/OverlayStore/OverlayStore.ts#L451)
 
 #### Returns
 
