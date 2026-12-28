@@ -1,3 +1,4 @@
+import type * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable, reaction} from "mobx";
 
@@ -504,8 +505,8 @@ export class ImageFittingStore {
                     fwhmErrorWCS.y = AngularSize.convertValueFromArcsec(fwhmErrorWCS.y, fwhmUnit);
                 }
 
-                results += toFixFormat("Center X       ", centerValueWCS?.x, centerErrorWCS?.x, centerXUnit, isCenterFixedX);
-                results += toFixFormat("Center Y       ", centerValueWCS?.y, centerErrorWCS?.y, centerYUnit, isCenterFixedY);
+                results += toFixFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
+                results += toFixFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 results += toFixFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
                 results += toFixFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
                 results += toFixFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
@@ -514,9 +515,9 @@ export class ImageFittingStore {
                     results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], "Jy", isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
 
-                log += toExpFormat("Center X       ", centerValueWCS?.x, centerErrorWCS?.x, centerXUnit, isCenterFixedX);
+                log += toExpFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
                 log += toExpFormat("               ", value.center?.x, error.center?.x, "px", isCenterFixedX);
-                log += toExpFormat("Center Y       ", centerValueWCS?.y, centerErrorWCS?.y, centerYUnit, isCenterFixedY);
+                log += toExpFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 log += toExpFormat("               ", value.center?.y, error.center?.y, "px", isCenterFixedY);
                 log += toExpFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
                 log += toExpFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
@@ -844,6 +845,16 @@ class ImageFittingIndividualStore {
         return this.fixedParams.every(p => p === true);
     }
 
+    /**
+     * Returns the world coordinate of the center while an axis is not set yet. That axis uses pixel 0, or the middle of the
+     * image when pixel 0 is outside the sky.
+     */
+    private getDefaultCenterWcs = (wcsInfo: AST.FrameSet): WCSPoint2D | null => {
+        const fileInfo = AppStore.Instance.imageFittingStore?.effectiveFrame?.frameInfo?.fileInfoExtended;
+        const withDefault = (x: number, y: number): Point2D => ({x: isFinite(this.center?.x) ? this.center.x : x, y: isFinite(this.center?.y) ? this.center.y : y});
+        return getFormattedWCSPoint(wcsInfo, withDefault(0, 0)) ?? (fileInfo ? getFormattedWCSPoint(wcsInfo, withDefault((fileInfo.width - 1) / 2, (fileInfo.height - 1) / 2)) : null);
+    };
+
     setCenterXWcs = (val: string): boolean => {
         if (!isWCSStringFormatValid(val, AppStore.Instance.overlaySettings.numbers.formatTypeX)) {
             return false;
@@ -852,9 +863,7 @@ class ImageFittingIndividualStore {
         if (!wcsInfo) {
             return false;
         }
-        // initialize center Y with the wcs coordinate of the origin (0, 0) if center Y is not set yet
-        // update center Y with the wcs coordinate of (0, center Y) if center Y is set and center X is not
-        const centerYWcs = this.centerWcs?.y ?? getFormattedWCSPoint(wcsInfo, {x: 0, y: isFinite(this.center?.y) ? this.center?.y : 0})?.y;
+        const centerYWcs = (this.centerWcs ?? this.getDefaultCenterWcs(wcsInfo))?.y;
         if (!centerYWcs) {
             return false;
         }
@@ -873,9 +882,7 @@ class ImageFittingIndividualStore {
         if (!wcsInfo) {
             return false;
         }
-        // initialize center X with the wcs coordinate of origin (0, 0) if center X is not set yet
-        // update center X with the wcs coordinate of (center X, 0) if center X is set and center Y is not
-        const centerXWcs = this.centerWcs?.x ?? getFormattedWCSPoint(wcsInfo, {x: isFinite(this.center?.x) ? this.center?.x : 0, y: 0})?.x;
+        const centerXWcs = (this.centerWcs ?? this.getDefaultCenterWcs(wcsInfo))?.x;
         if (!centerXWcs) {
             return false;
         }

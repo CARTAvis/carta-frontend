@@ -1,14 +1,18 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
-import {observable, reaction, runInAction} from "mobx";
+import {configure, observable, reaction, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
-import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, WorkspaceItemKind} from "enums";
+import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, SystemType, WorkspaceItemKind} from "enums";
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import {LayerListWidgetStore} from "stores/Widgets";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
+
+// Without this, the actions of the store are read-only, and a test cannot spy on them.
+configure({safeDescriptors: false});
 
 describe("AppStore.handleCatalogFilterStream", () => {
     const appStore = AppStore.Instance;
@@ -441,6 +445,22 @@ describe("AppStore.handleErrorStream", () => {
         } as any);
 
         expect(updateSpy).not.toHaveBeenCalled();
+    });
+});
+
+describe("AppStore.handleSpatialProfileStream", () => {
+    test("takes the cursor value of the displayed polarization only", () => {
+        rs.restoreAllMocks();
+        const appStore = AppStore.Instance;
+        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: 0}, requiredStokes: 0, setCursorValue: rs.fn()});
+        const {imageList} = appStore.imageViewConfigStore as any;
+        runInAction(() => imageList.replace([{type: ImageType.FRAME, store: frame}]));
+
+        appStore.handleSpatialProfileStream({fileId: 0, regionId: 0, x: 1, y: 2, channel: 3, stokes: 0, value: 1.25});
+        appStore.handleSpatialProfileStream({fileId: 0, regionId: 0, x: 1, y: 2, channel: 3, stokes: 1, value: 2.5});
+
+        expect(frame.setCursorValue.mock.calls).toEqual([[{x: 1, y: 2}, 3, 1.25]]);
+        runInAction(() => imageList.clear());
     });
 });
 
@@ -1238,6 +1258,40 @@ describe("AppStore.removeAllFrames", () => {
     });
 });
 
+describe("AppStore closing the image that the overlay takes its system from", () => {
+    test.each(["one image", "all images"])("clears the system with %s", closedImages => {
+        const appStore = AppStore.Instance;
+        const {overlaySettings} = appStore;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const frame = Object.assign(Object.create(FrameStore.prototype), {
+            frameInfo: {fileId: 8, fileInfoExtended: {depth: 1}},
+            isValidWcs: true,
+            defaultWcsSystem: SystemType.FK5,
+            secondarySpatialImages: [],
+            secondarySpectralImages: [],
+            updateWcsSystem: rs.fn(),
+            clearSpatialReference: rs.fn(),
+            clearSpectralReference: rs.fn(),
+            clearRasterScalingReference: rs.fn(),
+            clearContours: rs.fn(),
+            dispose: rs.fn()
+        }) as FrameStore;
+        runInAction(() => (appStore.imageViewConfigStore as any).imageList.push({type: ImageType.FRAME, store: frame}));
+        overlaySettings.setDefaultsFromFrame(frame);
+        expect(overlaySettings.global.explicitSystem).toBe(SystemType.FK5);
+
+        if (closedImages === "one image") {
+            (appStore as any).removeFrame(frame);
+        } else {
+            appStore.removeAllFrames();
+        }
+
+        expect(overlaySettings.global.explicitSystem).toBeUndefined();
+        rs.restoreAllMocks();
+    });
+});
+
 describe("AppStore closing one image", () => {
     const frameOf = (fileId: number) =>
         Object.assign(Object.create(FrameStore.prototype), {
@@ -1268,6 +1322,30 @@ describe("AppStore closing one image", () => {
         return hoveredFileId;
     };
 
+    test.each([
+        ["the selected image", 2, -1],
+        ["an image before the selected one", 0, 1]
+    ])("updates the image of the rest frequency panel when %s closes", (_name, closedIndex, expected) => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const frames = [0, 1, 2].map(fileId => Object.assign(frameOf(fileId), {updateWcsSystem: rs.fn()}));
+        const layerList = new LayerListWidgetStore();
+        layerList.setSelectedFrameIndex(2);
+        runInAction(() => {
+            (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store})));
+            appStore.widgetsStore.layerListWidgets.set("rest-freq-test", layerList);
+        });
+
+        (appStore as any).removeFrame(frames[closedIndex]);
+
+        expect(layerList.selectedFrameIndex).toBe(expected);
+        runInAction(() => {
+            (appStore.imageViewConfigStore as any).imageList.clear();
+            appStore.widgetsStore.layerListWidgets.delete("rest-freq-test");
+        });
+    });
+
     test("forgets the image under the mouse when that image closes", () => {
         const frame = frameOf(4);
         expect(closeWith(frame, frame, true)).toBeUndefined();
@@ -1293,6 +1371,22 @@ describe("AppStore closing one image", () => {
         expect(appStore.hoveredFrame).toBeNull();
         rs.restoreAllMocks();
     });
+
+    test("resets layer list rest-frequency frame selection when removing all frames", () => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const resetSelectedFrameIndex = rs.fn();
+        appStore.widgetsStore.layerListWidgets.set("layer-list-test", {resetSelectedFrameIndex} as any);
+
+        try {
+            appStore.removeAllFrames();
+            expect(resetSelectedFrameIndex).toHaveBeenCalledOnce();
+        } finally {
+            appStore.widgetsStore.layerListWidgets.delete("layer-list-test");
+            rs.restoreAllMocks();
+        }
+    });
 });
 
 describe("AppStore.startingWorkspace", () => {
@@ -1309,5 +1403,86 @@ describe("AppStore.startingWorkspace", () => {
 
         window.history.replaceState(null, "", "/?workspace=view");
         expect(AppStore.startingWorkspace()).toEqual({name: "view", isKey: false, checkWindowSize: false});
+    });
+});
+
+describe("AppStore.resumeSession", () => {
+    const appStore = AppStore.Instance;
+    const createFrame = (fileId: number, properties: object = {}) =>
+        Object.assign(Object.create(FrameStore.prototype), {
+            frameInfo: {fileId, directory: "data", lelExpr: false, hdu: "", fileInfo: {name: `image${fileId}.fits`}, fileInfoExtended: {width: 10, height: 10}},
+            frameRegionSet: {regions: []},
+            contourConfig: {isEnabled: false},
+            vectorOverlayConfig: {isEnabled: false},
+            ...properties
+        }) as FrameStore;
+
+    const resume = async (frames: FrameStore[], reply: Promise<unknown>) => {
+        const resumeSession = rs.spyOn(appStore.backendService, "resumeSession").mockReturnValue(reply as any);
+        runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store}))));
+        await (appStore as any).resumeSession();
+        return resumeSession;
+    };
+
+    beforeEach(() => {
+        rs.restoreAllMocks();
+        rs.spyOn(appStore, "onSessionResumed" as any).mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        runInAction(() => {
+            (appStore.imageViewConfigStore as any).imageList.clear();
+            appStore.isResumingSession = false;
+        });
+        rs.restoreAllMocks();
+    });
+
+    test("opens a complex image again by its file name, not by the expression of its amplitude", async () => {
+        rs.spyOn(appStore.backendService, "loadFile").mockResolvedValue({fileId: 0} as any);
+        const frame = createFrame(0);
+        frame.frameInfo.fileInfo.name = "AMPLITUDE(vis.image)";
+        rs.spyOn(appStore, "addFrame").mockImplementation(() => {
+            runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace([{type: ImageType.FRAME, store: frame}]));
+            return true;
+        });
+        await appStore.loadFile("data", "vis.image", "", false);
+
+        const resumeSession = await resume([frame], Promise.resolve());
+
+        expect(resumeSession.mock.calls[0][0].images?.[0]).toMatchObject({file: "vis.image", directory: "data", lelExpr: false});
+    });
+
+    test("names the image without a vector overlay, so that the overlay of file 0 stays", async () => {
+        const resumeSession = await resume([createFrame(0), createFrame(3)], Promise.resolve());
+
+        const settings = resumeSession.mock.calls[0][0].images?.map(image => {
+            const {fileId, stokesIntensity, stokesAngle} = CARTA.ImageProperties.decode(CARTA.ImageProperties.encode(image).finish()).vectorOverlaySettings;
+            return {fileId, stokesIntensity, stokesAngle};
+        });
+        expect(settings).toEqual([
+            {fileId: 0, stokesIntensity: -1, stokesAngle: -1},
+            {fileId: 3, stokesIntensity: -1, stokesAngle: -1}
+        ]);
+    });
+
+    test("closes the progress dialog when it fails, and tries again when the user wants to", async () => {
+        const isResumingStates: boolean[] = [];
+        const ask = rs
+            .spyOn(appStore.alertStore, "showInteractiveAlert")
+            .mockImplementationOnce(() => {
+                isResumingStates.push(appStore.isResumingSession);
+                return Promise.resolve(true);
+            })
+            .mockImplementationOnce(() => {
+                isResumingStates.push(appStore.isResumingSession);
+                return Promise.resolve(false);
+            });
+
+        const resumeSession = await resume([], Promise.reject(new Error("Problem loading files: 0")));
+
+        expect(isResumingStates).toEqual([false, false]);
+        expect(ask).toHaveBeenCalledTimes(2);
+        expect(resumeSession).toHaveBeenCalledTimes(2);
+        expect(appStore.isResumingSession).toBe(false);
     });
 });

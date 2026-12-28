@@ -332,10 +332,10 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
     dragBoundsFuncVertical = (pos: Point2D, marker: LineMarker) => {
         let xMin = this.chartArea.left;
         let xMax = this.chartArea.right;
-        if (marker.dragCustomBoundary && marker.dragCustomBoundary.xMin) {
+        if (marker.dragCustomBoundary?.xMin !== undefined) {
             xMin = this.getCanvasSpaceX(marker.dragCustomBoundary.xMin);
         }
-        if (marker.dragCustomBoundary && marker.dragCustomBoundary.xMax) {
+        if (marker.dragCustomBoundary?.xMax !== undefined) {
             xMax = this.getCanvasSpaceX(marker.dragCustomBoundary.xMax);
         }
         return {x: clamp(pos.x, xMin, xMax), y: 0};
@@ -344,10 +344,10 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
     dragBoundsFuncHorizontal = (pos: Point2D, marker: LineMarker) => {
         let yMin = this.chartArea.top;
         let yMax = this.chartArea.bottom;
-        if (marker.dragCustomBoundary && marker.dragCustomBoundary.yMin) {
+        if (marker.dragCustomBoundary?.yMin !== undefined) {
             yMin = this.getCanvasSpaceY(marker.dragCustomBoundary.yMin);
         }
-        if (marker.dragCustomBoundary && marker.dragCustomBoundary.yMax) {
+        if (marker.dragCustomBoundary?.yMax !== undefined) {
             yMax = this.getCanvasSpaceY(marker.dragCustomBoundary.yMax);
         }
         return {x: 0, y: clamp(pos.y, yMin, yMax)};

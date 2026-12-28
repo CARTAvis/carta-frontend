@@ -3,6 +3,8 @@ import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
+import {AppToaster} from "components/Shared";
+
 import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
 import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
@@ -177,15 +179,31 @@ describe("FrameStore", () => {
         rs.clearAllMocks();
     });
 
-    test("sets the WCS overlay settings that have a preference to the preferences when it is created", () => {
+    test("keeps the WCS overlay settings that the user changed when it is created", () => {
         const overlay = AppStore.Instance.overlaySettings;
         const isGridVisible = PreferenceStore.Instance.isAstGridVisible;
-        overlay.forgetRestoredSettings();
         overlay.grid.setVisible(!isGridVisible);
 
         new FrameStore(STOKES_CUBEFRAME_INFO);
 
-        expect(overlay.grid.isVisible).toBe(isGridVisible);
+        expect(overlay.grid.isVisible).toBe(!isGridVisible);
+        overlay.grid.setVisible(isGridVisible);
+    });
+
+    test("leaves the coordinate system and the number formats of the other images when it has no world coordinates", () => {
+        const overlay = AppStore.Instance.overlaySettings;
+        (AST.getString as Mock).mockImplementation((_frame: unknown, key: string) => (key === "System" ? SystemType.FK5 : "2000.0"));
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        expect(frame.isValidWcs).toBe(true);
+        (AST.getString as Mock).mockImplementation(() => "mock");
+        (AST.getFrameFromFitsChan as Mock).mockReturnValueOnce(0);
+
+        const frameWithoutWcs = new FrameStore(EMPTYFRAME_INFO);
+
+        expect(frameWithoutWcs.isValidWcs).toBe(false);
+        expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
+        expect(overlay.numbers.formatStringX).toBe("hms.*");
+        overlay.clearDefaults();
     });
 
     describe("offset coordinates", () => {
@@ -199,6 +217,29 @@ describe("FrameStore", () => {
 
             expect(frame.skyRefIs).toBe(SkyRefIs.Pole);
             expect(AST.createOffsetFrameset).toHaveBeenLastCalledWith(frame.wcsInfo, 0, 0, 1, 2, SkyRefIs.Pole);
+        });
+    });
+
+    describe("the time of the observation", () => {
+        const makeCube = (...entries: {name: string; value: string}[]): FrameInfo => ({
+            ...STOKES_CUBEFRAME_INFO,
+            fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, headerEntries: [...STOKES_CUBEFRAME_INFO.fileInfoExtended.headerEntries, ...entries]} as any
+        });
+
+        test("is set on the spectral axis, and is not in the cards of the sky coordinates", () => {
+            (AST.parseDateToMJD as Mock).mockReturnValueOnce(59000.25);
+
+            new FrameStore(makeCube({name: "DATE-OBS", value: "2020-05-31T06:00:00"}));
+
+            expect(AST.setSpectralEpoch).toHaveBeenCalledTimes(1);
+            expect((AST.setSpectralEpoch as Mock).mock.calls[0][1]).toBeCloseTo(59000.25, 6);
+            expect((AST.putFits as Mock).mock.calls.some(([, card]) => card.startsWith("DATE-OBS"))).toBe(false);
+        });
+
+        test("is not set when the header has none", () => {
+            new FrameStore(makeCube());
+
+            expect(AST.setSpectralEpoch).not.toHaveBeenCalled();
         });
     });
 
@@ -700,6 +741,21 @@ describe("FrameStore", () => {
                 generator.next();
 
                 expect(frame.effectiveZoomLevel).toEqual({x: 3, y: 4});
+            } finally {
+                decompressPreviewRasterData.mockRestore();
+            }
+        });
+
+        test("keeps the preview bounds when one of them is zero", () => {
+            const frame = new FrameStore({...EMPTYFRAME_INFO, preview: true});
+            const decompressPreviewRasterData = rs.spyOn(TileService.prototype, "decompressPreviewRasterData").mockImplementation(() => undefined);
+            const generator = frame.updatePreviewData({histogramBounds: {min: 0, max: 2}} as any);
+
+            try {
+                generator.next();
+                generator.next();
+
+                expect([frame.renderConfig.previewHistogramMin, frame.renderConfig.previewHistogramMax]).toEqual([0, 2]);
             } finally {
                 decompressPreviewRasterData.mockRestore();
             }
@@ -1663,5 +1719,115 @@ describe("FrameStore overlay preference sync", () => {
             imageViewConfigStore.removeFrame(firstFrame.frameInfo.fileId);
             labels.setVisible(isLabelsVisibleBefore);
         }
+    });
+});
+
+describe("FrameStore with points outside the sky", () => {
+    const bad = -Number.MAX_VALUE;
+    const isOnSky = (x: number, y: number) => Math.hypot(x, y) < 10;
+
+    beforeEach(() => {
+        rs.spyOn(AST, "transformPoint").mockImplementation((_transform: unknown, x: number, y: number) => (isOnSky(x, y) ? {x, y} : {x: bad, y: bad}));
+        rs.spyOn(AST, "normalizeCoordinates").mockImplementation((_transform: unknown, x: number, y: number) => ({x, y}));
+        rs.spyOn(AST, "getFormattedCoordinates").mockImplementation((_transform: unknown, x: number, y: number) => (x === bad ? {x: "<bad>", y: "<bad>"} : {x: `${x}`, y: `${y}`}));
+        (AST.createOffsetFrameset as Mock).mockClear();
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("refuses an offset center there, and keeps the last one", () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        expect(frame.setOffsetCenter(1, 2)).toBe(true);
+        (AST.createOffsetFrameset as Mock).mockClear();
+
+        expect(frame.setOffsetCenter(11, 0)).toBe(false);
+
+        expect(frame.offsetCenter).toEqual({x: 1, y: 2});
+        expect(AST.createOffsetFrameset).not.toHaveBeenCalled();
+    });
+
+    test("does not show offset coordinates around a view center there, and says why", () => {
+        const show = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        frame.setCenter(11, 0);
+
+        frame.toggleOffsetCoord();
+
+        expect(frame.isOffsetCoord).toBe(false);
+        expect(show).toHaveBeenCalledTimes(1);
+
+        frame.setCenter(1, 2);
+        frame.toggleOffsetCoord();
+        expect(frame.isOffsetCoord).toBe(true);
+        frame.toggleOffsetCoord();
+        expect(frame.isOffsetCoord).toBe(false);
+        expect(show).toHaveBeenCalledTimes(1);
+    });
+
+    test("has no world coordinate for a view center there", () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        frame.wcsInfoForTransformation = 1 as unknown as AST.FrameSet;
+        frame.setCenter(11, 0);
+        expect(frame.centerWCS).toBeNull();
+        frame.setCenter(1, 2);
+        expect(frame.centerWCS).toEqual({x: "1", y: "2"});
+    });
+
+    describe("in a matched image", () => {
+        const makeMatched = () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1});
+            runInAction(() => {
+                frame.spatialReference = reference;
+                frame.spatialTransformAST = 1 as unknown as AST.FrameSet;
+            });
+            return {frame};
+        };
+
+        test("zooms about the center of the view when the reference has no such point", () => {
+            const {frame} = makeMatched();
+            const zoomToPoint = rs.fn();
+            const zoomToPointAxis = rs.fn();
+            runInAction(() => (frame.spatialReference = {center: {x: 3, y: 4}, zoomToPoint, zoomToPointAxis, spatialReference: null} as unknown as FrameStore));
+
+            frame.zoomToPoint(11, 0, 2, true);
+            frame.zoomToPoint(1, 2, 2, true);
+            frame.zoomToPointAxis("x", {x: 11, y: 0}, 2);
+
+            expect(zoomToPoint.mock.calls).toEqual([
+                [3, 4, 2],
+                [1, 2, 2]
+            ]);
+            expect(zoomToPointAxis).toHaveBeenCalledWith("x", {x: 3, y: 4}, 2);
+        });
+
+        test("keeps its own cursor when the reference has no such point", () => {
+            const {frame} = makeMatched();
+            frame.setCursorPosition({x: 11, y: 0});
+            expect(frame.cursorInfo.posImageSpace).toEqual({x: 11, y: 0});
+        });
+
+        test("updates its own cursor region when the reference has no such point", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 20, height: 20}});
+            runInAction(() => {
+                frame.spatialReference = reference;
+                frame.spatialTransformAST = 1 as unknown as AST.FrameSet;
+            });
+            const updatePosition = rs.spyOn(frame.frameRegionSet, "updateCursorRegionPosition");
+
+            frame.updateCursorRegion({x: 11, y: 0});
+
+            expect(updatePosition).toHaveBeenCalledWith({x: 11, y: 0});
+        });
+    });
+
+    test("gives NaN for a channel with no spectral value", () => {
+        rs.spyOn(AST, "transform3DPointArrays").mockImplementation((_transform: unknown, x: Float64Array, y: Float64Array) => ({x, y, z: new Float64Array([1, bad, 3])}));
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        const getValues = (frame as unknown as {getSpectralValuesInNativeWcs: (indexes: number[]) => number[]}).getSpectralValuesInNativeWcs;
+        expect(getValues([0, 1, 2])).toEqual([1, NaN, 3]);
     });
 });

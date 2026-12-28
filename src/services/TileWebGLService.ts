@@ -1,7 +1,7 @@
 import allMaps from "static/allmaps.png";
 import tinycolor from "tinycolor2";
 
-import {TEXTURE_SIZE, TILE_SIZE} from "services";
+import {TILE_SIZE} from "services";
 import {getShaderProgram, GL2, initWebGL2, loadImageTexture} from "utilities";
 
 import {RASTER_SHADERS} from "./GLSL";
@@ -34,7 +34,6 @@ interface ShaderUniforms {
     TileOffset: WebGLUniformLocation | null;
     TileTextureOffset: WebGLUniformLocation | null;
     TileTextureSize: WebGLUniformLocation | null;
-    TextureSize: WebGLUniformLocation | null;
     TileBorder: WebGLUniformLocation | null;
     PixelGridCutoff: WebGLUniformLocation | null;
     PixelGridColor: WebGLUniformLocation | null;
@@ -114,7 +113,6 @@ export class TileWebGLService {
                 TileScaling: this.gl.getUniformLocation(this.shaderProgram, "uTileScaling"),
                 TileOffset: this.gl.getUniformLocation(this.shaderProgram, "uTileOffset"),
                 TileTextureOffset: this.gl.getUniformLocation(this.shaderProgram, "uTileTextureOffset"),
-                TextureSize: this.gl.getUniformLocation(this.shaderProgram, "uTextureSize"),
                 TileTextureSize: this.gl.getUniformLocation(this.shaderProgram, "uTileTextureSize"),
                 TileBorder: this.gl.getUniformLocation(this.shaderProgram, "uTileBorder"),
                 PixelGridCutoff: this.gl.getUniformLocation(this.shaderProgram, "uPixelGridCutoff"),
@@ -143,7 +141,6 @@ export class TileWebGLService {
         this.gl.uniform2f(this.shaderUniforms.TileScaling, 1, 1);
         this.gl.uniform2f(this.shaderUniforms.TileOffset, 0, 0);
         this.gl.uniform2f(this.shaderUniforms.TileTextureOffset, 0, 0);
-        this.gl.uniform2f(this.shaderUniforms.TextureSize, TEXTURE_SIZE, TEXTURE_SIZE);
         this.gl.uniform2f(this.shaderUniforms.TileTextureSize, TILE_SIZE, TILE_SIZE);
         this.gl.uniform4f(this.shaderUniforms.NaNColor, 0, 0, 1, 1);
         this.gl.uniform1f(this.shaderUniforms.PixelGridCutoff, 0);

@@ -553,15 +553,42 @@ describe("the settings of the WCS overlay that follow the preferences when an im
         rs.restoreAllMocks();
     });
 
-    test("take the preferences when no workspace restored the overlay", () => {
+    test("keep the values that the user set, and take a preference that changed", () => {
         const overlay = createOverlay();
         overlay.grid.setVisible(false);
         overlay.colorbar.setWidth(30);
 
         overlay.followPreferencesForNewImage();
 
-        expect(overlay.grid.isVisible).toBe(true);
-        expect(overlay.colorbar.width).toBe(15);
+        expect(overlay.grid.isVisible).toBe(false);
+        expect(overlay.colorbar.width).toBe(30);
+
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 20);
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(false);
+        expect(overlay.colorbar.width).toBe(20);
+    });
+
+    test("take the preferences that load after the overlay is created", () => {
+        const overlay = createOverlay();
+        setPreference(PreferenceKeys.WCS_OVERLAY_AST_GRID_VISIBLE, false);
+        setPreference(PreferenceKeys.WCS_OVERLAY_COLORBAR_WIDTH, 25);
+
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.grid.isVisible).toBe(false);
+        expect(overlay.colorbar.width).toBe(25);
+    });
+
+    test("keep the values that the user set when a workspace that restored nothing is given up", () => {
+        const overlay = createOverlay();
+        overlay.colorbar.setWidth(30);
+
+        overlay.forgetRestoredSettings();
+        overlay.followPreferencesForNewImage();
+
+        expect(overlay.colorbar.width).toBe(30);
     });
 
     test("keep what a workspace restored", () => {
@@ -612,10 +639,10 @@ describe("the settings of the WCS overlay that follow the preferences when an im
     });
 
     test("keep the labels that the toolbar button hid, and show them again as the preference says", () => {
-        setPreference(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, false);
         const overlay = createOverlay();
         overlay.labels.setVisible(true);
         overlay.toggleLabels();
+        setPreference(PreferenceKeys.WCS_OVERLAY_AST_LABELS_VISIBLE, false);
 
         overlay.followPreferencesForNewImage();
 
@@ -634,6 +661,96 @@ describe("the settings of the WCS overlay that follow the preferences when an im
 
         expect(overlay.grid.isVisible).toBe(true);
         expect(overlay.colorbar.width).toBe(15);
+    });
+});
+
+describe("the default system of the WCS overlay", () => {
+    const makeFrame = (system?: SystemType, extra = {}): any => ({
+        isValidWcs: system !== undefined,
+        defaultWcsSystem: system,
+        defaultWcsEquinox: "2000.0",
+        defaultWcsEpoch: "2000.0",
+        updateWcsSystem: rs.fn(),
+        ...extra
+    });
+
+    beforeEach(() => {
+        mockAppStore = {frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(mockAppStore as any);
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("stays when another image closes", () => {
+        const [fk5, galactic, pixel] = [makeFrame(SystemType.FK5), makeFrame(SystemType.Galactic), makeFrame()];
+        const overlay = createOverlay();
+        overlay.setDefaultsFromFrame(galactic);
+
+        // The list can have any order, because the user can move the images.
+        mockAppStore.frames = [galactic, fk5];
+        overlay.updateDefaultsAfterClose(pixel);
+
+        expect(overlay.global.explicitSystem).toBe(SystemType.Galactic);
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.Degrees);
+    });
+
+    test("uses load order after the image list is reordered and the newest image closes", () => {
+        const [first, second, third] = [makeFrame(SystemType.FK5), makeFrame(SystemType.Galactic), makeFrame(SystemType.FK4)];
+        const overlay = createOverlay();
+        for (const frame of [first, second, third]) {
+            overlay.setDefaultsFromFrame(frame);
+        }
+
+        mockAppStore.frames = [second, first];
+        overlay.updateDefaultsAfterClose(third);
+        expect(overlay.global.explicitSystem).toBe(SystemType.Galactic);
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.Degrees);
+
+        mockAppStore.frames = [first];
+        overlay.updateDefaultsAfterClose(second);
+        expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
+    });
+
+    test("comes from the last remaining image with world coordinates when its image closes", () => {
+        const [fk5, galactic, pixel] = [makeFrame(SystemType.FK5), makeFrame(SystemType.Galactic), makeFrame()];
+        const overlay = createOverlay();
+        overlay.setDefaultsFromFrame(galactic);
+
+        mockAppStore.frames = [fk5, pixel];
+        overlay.updateDefaultsAfterClose(galactic);
+
+        expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.HMS);
+        expect(fk5.updateWcsSystem).toHaveBeenLastCalledWith("hms.*", "dms.*", SystemType.FK5);
+    });
+
+    test("is cleared when no image with world coordinates remains", () => {
+        const fk5 = makeFrame(SystemType.FK5);
+        const overlay = createOverlay();
+        overlay.setDefaultsFromFrame(fk5);
+
+        mockAppStore.frames = [makeFrame()];
+        overlay.updateDefaultsAfterClose(fk5);
+
+        expect(overlay.global.explicitSystem).toBeUndefined();
+        expect(overlay.numbers.formatStringX).toBeUndefined();
+    });
+
+    test.each([
+        ["an image without world coordinates", {}, " (pixel)"],
+        ["a PV image", {isPVImage: true}, ""]
+    ])("gives %s its own labels while another image has a system", (_name, extra, suffix) => {
+        (AST.getString as Mock).mockImplementation((_frame: unknown, key: string) => (key.startsWith("Label") ? "X coordinate" : ""));
+        const overlay = createOverlay();
+        (mockAppStore as any).overlaySettings = overlay;
+        overlay.setDefaultsFromFrame(makeFrame(SystemType.FK5));
+
+        const style = overlay.global.styleString(makeFrame(undefined, {wcsInfo: 1, ...extra}));
+
+        expect(style).toContain(`Label(1)="X coordinate${suffix}"`);
+        (AST.getString as Mock).mockImplementation(() => "mock");
     });
 });
 

@@ -9,11 +9,11 @@ import {observer} from "mobx-react";
 
 import {LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, RegionSelectorComponent, ResizeDetector, VERTICAL_RANGE_PADDING} from "components/Shared";
 import {HelpType, PlotType, Polarizations, SmoothingType, TickType} from "enums";
-import {type Point2D} from "models";
+import {type Point2D, type WCSPoint2D} from "models";
 import {AppStore, type DefaultWidgetConfig, type SpatialProfileStore, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {SpatialProfileWidgetStore} from "stores/Widgets";
-import {ASTSettingsString, binarySearchByX, clamp, formattedExponential, getColorForTheme, setAstStringSystem, toFixed, transformPoint, TRANSPARENT_COLOR} from "utilities";
+import {ASTSettingsString, binarySearchByX, clamp, formattedExponential, getColorForTheme, isAstBadPoint, isAstBadWCSPoint, setAstStringSystem, toFixed, transformPoint, TRANSPARENT_COLOR} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -111,12 +111,10 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     xMin = this.autoScaleHorizontalMin;
                     xMax = this.autoScaleHorizontalMax;
                 } else {
-                    xMin = clamp(this.widgetStore.minX ?? 0, 0, this.frame.frameInfo.fileInfoExtended.width);
-                    xMax = clamp(
-                        this.widgetStore.maxX ?? (this.widgetStore.isXProfile ? this.frame.frameInfo.fileInfoExtended.width : this.frame.frameInfo.fileInfoExtended.height),
-                        0,
-                        this.widgetStore.isXProfile ? this.frame.frameInfo.fileInfoExtended.width : this.frame.frameInfo.fileInfoExtended.height
-                    );
+                    const {width, height} = this.frame.frameInfo.fileInfoExtended;
+                    const size = this.widgetStore.isXProfile ? width : height;
+                    xMin = clamp(this.widgetStore.minX ?? 0, 0, size);
+                    xMax = clamp(this.widgetStore.maxX ?? size, 0, size);
                 }
                 xMin = Math.floor(xMin);
                 xMax = Math.floor(xMax);
@@ -395,6 +393,17 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         this.height = height;
     };
 
+    private formatTick(pointWCS: Point2D, astString: ASTSettingsString): WCSPoint2D | null {
+        const wcsInfo = this.frame?.wcsInfo;
+        if (!wcsInfo || isAstBadPoint(pointWCS)) {
+            return null;
+        }
+        const normVals = AST.normalizeCoordinates(wcsInfo, pointWCS.x, pointWCS.y);
+        const formatted = AST.getFormattedCoordinates(wcsInfo, normVals.x, normVals.y, astString.toString(), true);
+        return isAstBadWCSPoint(formatted) ? null : formatted;
+    }
+
+    /** Formats the WCS label of each tick. A tick outside the sky gets an empty label. */
     private calculateFormattedValues(ticks: Tick[]) {
         if (!this.cachedFormattedCoordinates || this.cachedFormattedCoordinates.length !== ticks.length) {
             this.cachedFormattedCoordinates = new Array(ticks.length);
@@ -410,14 +419,12 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         if (this.widgetStore.isXProfile && this.profileStore?.y != null) {
             for (let i = 0; i < ticks.length; i++) {
                 const pointWCS = transformPoint(this.frame.wcsInfo, {x: ticks[i].value, y: this.profileStore.y});
-                const normVals = AST.normalizeCoordinates(this.frame.wcsInfo, pointWCS.x, pointWCS.y);
-                this.cachedFormattedCoordinates[i] = AST.getFormattedCoordinates(this.frame.wcsInfo, normVals.x, 0, astString.toString(), true).x;
+                this.cachedFormattedCoordinates[i] = this.formatTick(pointWCS, astString)?.x ?? "";
             }
         } else if (this.profileStore?.x != null) {
             for (let i = 0; i < ticks.length; i++) {
                 const pointWCS = transformPoint(this.frame.wcsInfo, {x: this.profileStore.x, y: ticks[i].value});
-                const normVals = AST.normalizeCoordinates(this.frame.wcsInfo, pointWCS.x, pointWCS.y);
-                this.cachedFormattedCoordinates[i] = AST.getFormattedCoordinates(this.frame.wcsInfo, 0, normVals.y, astString.toString(), true).y;
+                this.cachedFormattedCoordinates[i] = this.formatTick(pointWCS, astString)?.y ?? "";
             }
         }
         this.trimDecimals();
@@ -432,18 +439,22 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         if (SpatialProfilerComponent.hasRepeats(this.cachedFormattedCoordinates)) {
             return;
         }
-        const decimalIndex = this.cachedFormattedCoordinates[0].indexOf(".");
+        const firstLabel = this.cachedFormattedCoordinates.find(label => label);
+        if (!firstLabel) {
+            return;
+        }
+        const decimalIndex = firstLabel.indexOf(".");
         // Skip lists without decimals. This assumes that all ticks have the same number of decimals
         if (decimalIndex === -1) {
             return;
         }
         const pointInfoPrecision = this.widgetStore.isXProfile ? this.pointInfo?.precision.x : this.pointInfo?.precision.y;
         // Skip lists with no more decimals than pointInfo
-        if (pointInfoPrecision === undefined || this.cachedFormattedCoordinates[0].length - decimalIndex - 1 <= pointInfoPrecision) {
+        if (pointInfoPrecision === undefined || firstLabel.length - decimalIndex - 1 <= pointInfoPrecision) {
             return;
         }
         // Start trimming from the next digit of pointInfo to avoid offset between pointInfo and upper wcs axis value
-        const initialTrimLength = this.cachedFormattedCoordinates[0].length - decimalIndex - 1 - (pointInfoPrecision + 1);
+        const initialTrimLength = firstLabel.length - decimalIndex - 1 - (pointInfoPrecision + 1);
         for (let trim = initialTrimLength; trim > 0; trim--) {
             const trimmedArray = this.cachedFormattedCoordinates.slice();
             for (let i = 0; i < trimmedArray.length; i++) {
@@ -463,7 +474,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         let prevTick = ticks[0];
         for (let i = 1; i < ticks.length; i++) {
             const nextTick = ticks[i];
-            if (prevTick === nextTick) {
+            // Ticks outside the sky all have an empty label
+            if (nextTick && prevTick === nextTick) {
                 return true;
             }
             prevTick = nextTick;
@@ -510,7 +522,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     const imageLabel = `Image: ${toFixed(this.widgetStore.isXProfile ? this.pointInfo.posImageSpace.x : this.pointInfo.posImageSpace.y)} px, `;
                     const valueLabel = `${this.profileStore?.value != null ? formattedExponential(this.profileStore.value, 5) : ""}`;
 
-                    const smoothedProfilerInfo = this.profileStore && this.plotData?.smoothingValues ? this.genSmoothedProfilerInfo(this.plotData.smoothingValues, this.profileStore.x ?? undefined) : null;
+                    const smoothedProfilerInfo =
+                        this.profileStore && this.plotData?.smoothingValues ? this.genSmoothedProfilerInfo(this.plotData.smoothingValues, (this.widgetStore.isXProfile ? this.profileStore.x : this.profileStore.y) ?? undefined) : null;
 
                     if (smoothedProfilerInfo && this.widgetStore.smoothingStore.isOverlayOn) {
                         profilerInfo.push(`Data: (${wcsLabel}${imageLabel}${valueLabel}, Smoothed: ${smoothedProfilerInfo})`);
@@ -564,7 +577,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
 
         const isXProfile = widgetStore.isXProfile;
         const xLabel = this.lineAxis ? `${this.lineAxis.label} (${this.lineAxis.unit ?? ""})` : `${isXProfile ? "X" : "Y"} coordinate`;
-        const imageName = appStore.activeFrame ? appStore.activeFrame.filename : undefined;
+        const imageName = this.frame?.filename;
         const plotName = `${this.lineAxis ? "" : isXProfile ? "X " : "Y "}profile`;
         const linePlotProps: LinePlotComponentProps = {
             xLabel: xLabel,

@@ -1,10 +1,11 @@
 import * as React from "react";
 import {Intent} from "@blueprintjs/core";
 import {rs} from "@rstest/core";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {act, fireEvent, render, screen, within} from "@testing-library/react";
 import axios from "axios";
 import {observable, runInAction} from "mobx";
 
+import {CoordinateMode, SystemType} from "enums";
 import {BeamOverlayMode} from "enums/overlay";
 import {AppStore} from "stores";
 import {OverlayBeamStore} from "stores/Frame";
@@ -98,5 +99,95 @@ describe("ImageViewSettingsPanelComponent tab", () => {
 
         expect(imageViewConfigStore.setSettingsTab.mock.calls).toEqual(tabs.map(tab => [tab]));
         expect(imageViewConfigStore.setPanAndZoomCoordinate.mock.calls).toEqual(coordinates.map(coordinate => [coordinate]));
+    });
+});
+
+describe("ImageViewSettingsPanelComponent center outside the sky", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("avoids rendering 'WCS: undefined' in Image mode and disables World center inputs when centerWCS is null", () => {
+        rs.spyOn(axios, "get").mockResolvedValue({data: []});
+        const realApp = AppStore.Instance;
+        const coord = observable.box(CoordinateMode.Image);
+        const imageViewConfigStore = {
+            ...realApp.imageViewConfigStore,
+            settingsTab: "Pan and Zoom",
+            get panAndZoomCoordinate() {
+                return coord.get();
+            },
+            setSettingsTab: rs.fn(),
+            setPanAndZoomCoordinate: rs.fn()
+        };
+        const activeFrame = {
+            isPVImage: false,
+            center: {x: 11, y: 0},
+            centerWCS: null,
+            fovSize: {x: 10, y: 10},
+            fovSizeWCS: null,
+            isRestFreqEditable: false
+        };
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame,
+            overlaySettings: {...realApp.overlaySettings, global: {...realApp.overlaySettings.global, system: SystemType.ICRS, isValidWcs: true}},
+            preferenceStore: realApp.preferenceStore,
+            imageViewConfigStore,
+            channelMapStore: {isChannelMapEnabled: false},
+            getFrame: rs.fn(),
+            frameNames: [],
+            frameNum: 1,
+            widgetsStore: {},
+            isDarkTheme: false,
+            isLoadingWorkspace: true
+        } as unknown as AppStore);
+
+        render(React.createElement(ImageViewSettingsPanelComponent, {} as any));
+        expect(screen.queryByText(/undefined/)).toBeNull();
+
+        act(() => {
+            runInAction(() => coord.set(CoordinateMode.World));
+        });
+        const xInputs = screen.getAllByPlaceholderText("X WCS coordinate");
+        const yInputs = screen.getAllByPlaceholderText("Y WCS coordinate");
+        expect(xInputs[0]).toBeDisabled();
+        expect(yInputs[0]).toBeDisabled();
+    });
+});
+
+describe("ImageViewSettingsPanelComponent coordinate system", () => {
+    afterEach(() => {
+        AppStore.Instance.overlaySettings.clearDefaults();
+        rs.restoreAllMocks();
+    });
+
+    test.each([
+        ["is enabled for an image with world coordinates", {isNormalImage: true, isValidWcs: true}, false],
+        ["is disabled for an image without world coordinates, while another image has them", {isNormalImage: true, isValidWcs: false}, true],
+        ["is enabled for a PV image", {isNormalImage: false, isPVImage: true, isValidWcs: false}, false]
+    ])("%s", (_name, activeFrame, isDisabled) => {
+        rs.spyOn(axios, "get").mockResolvedValue({data: []});
+        const realApp = AppStore.Instance;
+        realApp.overlaySettings.setDefaultsFromFrame({isValidWcs: true, defaultWcsSystem: SystemType.FK5} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame,
+            frames: [],
+            overlaySettings: realApp.overlaySettings,
+            preferenceStore: realApp.preferenceStore,
+            imageViewConfigStore: realApp.imageViewConfigStore,
+            channelMapStore: realApp.channelMapStore,
+            getFrame: rs.fn(),
+            frameNames: [],
+            frameNum: 2,
+            widgetsStore: {},
+            isDarkTheme: false
+        } as unknown as AppStore);
+
+        render(React.createElement(ImageViewSettingsPanelComponent, {} as any));
+        fireEvent.click(screen.getByRole("tab", {name: "Global"}));
+
+        const globalPanel = within(screen.getByRole("tabpanel", {name: "Global"}));
+        expect(globalPanel.getByDisplayValue("Auto")).toHaveProperty("disabled", isDisabled);
+        expect(globalPanel.queryByText("This image has no valid WCS data.") !== null).toBe(isDisabled);
     });
 });

@@ -1,8 +1,9 @@
 import {rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
-import {CoordinateMode} from "enums";
+import {CoordinateMode, NumberFormatType} from "enums";
 import {AppStore, ImageFittingStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
@@ -109,5 +110,40 @@ describe("ImageFittingStore in a workspace", () => {
 
         expect(store.components.map(component => [component.center.x, component.fwhm.x])).toEqual([[NaN, NaN]]);
         expect([store.solverType, store.backgroundOffset, store.isAutoInitVal, store.isBackgroundOffsetFixed]).toEqual([CARTA.FittingSolverType.Cholesky, 0, true, true]);
+    });
+});
+
+describe("ImageFittingStore world center in an image whose corner is outside the sky", () => {
+    beforeEach(() => {
+        const isOnSky = (x: number, y: number) => Math.hypot(x - 50, y - 50) < 50;
+        const bad = {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE};
+        rs.spyOn(AST, "transformPoint").mockImplementation((_transform: unknown, x: number, y: number, isForward?: boolean) => (isForward === false || isOnSky(x, y) ? {x, y} : bad));
+        rs.spyOn(AST, "normalizeCoordinates").mockImplementation((_transform: unknown, x: number, y: number) => ({x, y}));
+        rs.spyOn(AST, "getFormattedCoordinates").mockImplementation((_transform: unknown, x: number, y: number) => ({x: `${x}`, y: `${y}`}));
+        rs.spyOn(AST, "getWCSValueFromFormattedString").mockImplementation((_transform: unknown, point: {x: string; y: string}) => ({x: Number(point.x), y: Number(point.y)}));
+        const effectiveFrame = {wcsInfoForTransformation: 1, frameInfo: {fileInfoExtended: {width: 101, height: 101}}};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            imageFittingStore: {effectiveFrame},
+            overlaySettings: {numbers: {formatTypeX: NumberFormatType.Degrees, formatTypeY: NumberFormatType.Degrees}, global: {}}
+        } as unknown as AppStore);
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("sets the axis that has no value yet to the middle of the image", () => {
+        const [first, second] = [new ImageFittingStore().components[0], new ImageFittingStore().components[0]];
+        expect(first.setCenterXWcs("40")).toBe(true);
+        expect(first.center).toEqual({x: 40, y: 50});
+        expect(second.setCenterYWcs("60")).toBe(true);
+        expect(second.center).toEqual({x: 50, y: 60});
+    });
+
+    test("keeps the axis that has a value", () => {
+        const component = new ImageFittingStore().components[0];
+        component.setCenterY(70);
+        expect(component.setCenterXWcs("40")).toBe(true);
+        expect(component.center).toEqual({x: 40, y: 70});
     });
 });
