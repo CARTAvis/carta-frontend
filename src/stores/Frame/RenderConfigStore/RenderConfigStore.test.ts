@@ -10,7 +10,7 @@ import {type FrameStore} from "stores/Frame";
 
 import {RenderConfigStore} from "./RenderConfigStore";
 
-const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
+const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
 interface RenderConfigPreferenceOverrides {
     scalingAlphaLog: number;

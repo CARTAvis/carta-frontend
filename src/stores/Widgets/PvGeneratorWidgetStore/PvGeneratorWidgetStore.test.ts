@@ -509,11 +509,11 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
 
         const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig(ids)));
         expect(config.preview.request.plane).toEqual({channel: 4, stokes: 1});
-        const validate = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/plot-widget-config", definitions: closedSchema(require("carta-schemas/workspace_schema_2.json")).definitions});
+        const validate = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/plot-widget-config", definitions: closedSchema(require("carta-schemas/workspace_schema_100.json")).definitions});
         expect(validate({type: "pv-generator", ...config})).toBe(true);
         // The schema itself, as the frontend checks a workspace before it sends it, with no field
         // counted as pending. A schema that rejects the plane would make the whole save fail.
-        const validateWorkspace = new Ajv({strictTypes: false, allErrors: true}).compile(require("carta-schemas/workspace_schema_2.json"));
+        const validateWorkspace = new Ajv({strictTypes: false, allErrors: true}).compile(require("carta-schemas/workspace_schema_100.json"));
         const workspace = {workspaceVersion: WORKSPACE_VERSION, frontendVersion: "6.1.0", files: [{id: 1, source: {type: "file", filename: "cube.fits"}}], plotWidgets: {"pv-generator-0": {type: "pv-generator", ...config}}};
         expect(validateWorkspace(workspace), JSON.stringify(validateWorkspace.errors)).toBe(true);
 

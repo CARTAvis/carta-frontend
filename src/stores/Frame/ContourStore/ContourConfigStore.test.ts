@@ -6,7 +6,7 @@ import {type PreferenceStore} from "stores/PreferenceStore/PreferenceStore";
 
 import {ContourConfigStore} from "./ContourConfigStore";
 
-const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
+const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
 function createStore(isDefaultInverted: boolean): ContourConfigStore {
     const preference = {

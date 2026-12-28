@@ -296,7 +296,7 @@ describe("AppStore workspace restore report", () => {
     });
 
     test("shows the report for a workspace that a newer version of CARTA saved, even when everything was restored", async () => {
-        rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue({...workspace, workspaceVersion: 3});
+        rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue({...workspace, workspaceVersion: 101});
         rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
             return [];
         });
@@ -304,8 +304,8 @@ describe("AppStore workspace restore report", () => {
 
         await expect(appStore.loadWorkspace("cubes")).resolves.toBe(true);
 
-        expect(appStore.workspaceRestoreReport).toMatchObject({name: "cubes", issues: [], newerVersion: 3});
-        expect(addWarning).toHaveBeenCalledWith(expect.stringContaining("workspace version 3"), ["workspace"]);
+        expect(appStore.workspaceRestoreReport).toMatchObject({name: "cubes", issues: [], newerVersion: 101});
+        expect(addWarning).toHaveBeenCalledWith(expect.stringContaining("workspace version 101"), ["workspace"]);
     });
 
     test("turns off the code snippets that a restore turned on for the session when the restore fails", async () => {

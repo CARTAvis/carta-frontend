@@ -1,7 +1,7 @@
 import {PENDING_SCHEMA_FIELDS, undeclaredFields} from "./pendingSchemaFields";
 
 const SCHEMAS: Record<string, {definitions: Record<string, {properties?: {widgetSettings?: {properties?: object}}}>}> = {
-    workspace: require("carta-schemas/workspace_schema_2.json"),
+    workspace: require("carta-schemas/workspace_schema_100.json"),
     layout: require("carta-schemas/layout_schema_2.json")
 };
 

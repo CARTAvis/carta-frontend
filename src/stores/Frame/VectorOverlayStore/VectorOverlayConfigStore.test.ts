@@ -7,7 +7,7 @@ import {type PreferenceStore} from "stores/PreferenceStore/PreferenceStore";
 
 import {VectorOverlayConfigStore} from "./VectorOverlayConfigStore";
 
-const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
+const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
 function createStore(isDefaultInverted: boolean): VectorOverlayConfigStore {
     const preference = {

@@ -6,7 +6,7 @@ import {findDeep} from "utilities";
 
 /* eslint-disable @typescript-eslint/naming-convention */
 const layoutSchema = require("carta-schemas/layout_schema_2.json");
-const workspaceSchema = require("carta-schemas/workspace_schema_2.json");
+const workspaceSchema = require("carta-schemas/workspace_schema_100.json");
 /* eslint-enable @typescript-eslint/naming-convention */
 
 export class LayoutConfig {

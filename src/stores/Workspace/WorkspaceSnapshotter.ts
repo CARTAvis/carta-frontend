@@ -76,10 +76,6 @@ export class WorkspaceSnapshotter {
             reason: "it cannot tell which moment each of its images is",
             hint: "Save the moment images as files, and open the files instead"
         },
-        sourceClosed: {
-            reason: "the image it was made from is closed",
-            hint: "Open the image it was made from, make the image again, and close the old one"
-        },
         sourceNotSaved: {
             reason: "the image it was made from was not saved",
             hint: "Fix the image it was made from first, or make the image again from an image that can be saved"
@@ -107,6 +103,8 @@ export class WorkspaceSnapshotter {
     private readonly generatedImageGroups: GeneratedImageGroup[] = [];
     /** The generated images saved with the request that made them. */
     private readonly savedGeneratedImages = new Set<FrameStore>();
+    /** The closed images that saved images were made from, or over a region in, with the IDs that this workspace gives them. */
+    private readonly closedImageIds = new Map<FrameStore, number>();
     private readonly workspace: WorkspaceUnderConstruction = {
         workspaceVersion: WORKSPACE_VERSION,
         frontendVersion: CARTA_INFO.version,
@@ -197,6 +195,12 @@ export class WorkspaceSnapshotter {
             this.workspace.files.push(this.captureImage(frame, workspaceImageId, WorkspaceSnapshotter.imageSourceOf(frame)));
         }
 
+        for (const [frame, id] of this.closedImageIds) {
+            if (!frame.frameInfo.generated) {
+                this.workspace.files.push({id, source: WorkspaceSnapshotter.imageSourceOf(frame), closed: true, aipsBeamSupport: frame.hasAipsBeamSupport});
+            }
+        }
+
         if (hasTemporaryFiles) {
             this.issues.push({
                 kind: WorkspaceItemKind.Image,
@@ -211,13 +215,14 @@ export class WorkspaceSnapshotter {
      * Stage 0: find the generated images that can be saved, by the request that made them.
      *
      * Save a request once, with the images from it that the session still shows. Save it only if it
-     * can be made again: its source image and its region are both saved. These can be images that
-     * another request made. So take a request only after everything it is made from is taken. This
+     * can be made again: its source image and its region are both saved. A closed source is saved too,
+     * so that a restore can open it for a while. These can be images that another request made. So take a request only after everything it is made from is taken. This
      * also puts the requests in an order in which they can be made again.
      */
     private collectGeneratedImages(): void {
+        this.collectClosedImages();
         const framesByRequest = new Map<ImageGenerationRequest, FrameStore[]>();
-        for (const frame of this.appStore.frames) {
+        for (const frame of [...this.appStore.frames, ...this.closedImageIds.keys()]) {
             const request = frame?.frameInfo?.generated ? frame.generation?.request : undefined;
             if (request) {
                 framesByRequest.set(request, [...(framesByRequest.get(request) ?? []), frame]);
@@ -250,6 +255,25 @@ export class WorkspaceSnapshotter {
         pending.forEach(group => this.reportUnsavedRequest(group.request, reasonsIfNotSaved.get(group) ?? "sourceNotSaved"));
     }
 
+    /** Finds the closed images that the shown images need to be made again, also those that a closed image was made from. */
+    private collectClosedImages(): void {
+        const usedIds = this.appStore.frames.map(frame => WorkspaceIdRegistry.Instance.workspaceIdOf(WorkspaceItemKind.Image, frame?.frameInfo.fileId) ?? 0);
+        let nextId = Math.max(0, ...usedIds) + 1;
+        const visit = (frame: FrameStore) => {
+            const request = frame?.frameInfo?.generated ? frame.generation?.request : undefined;
+            if (!request || request.type === "hips") {
+                return;
+            }
+            for (const image of [request.source, request.regionShapeOwner]) {
+                if (image && !this.appStore.frames.includes(image) && !this.closedImageIds.has(image)) {
+                    this.closedImageIds.set(image, nextId++);
+                    visit(image);
+                }
+            }
+        };
+        this.appStore.frames.forEach(visit);
+    }
+
     /**
      * Returns why a request cannot be saved. `isWaiting` is set when the request is made from a
      * generated image that may still be saved. Then the reason applies only if that image is not saved.
@@ -266,19 +290,18 @@ export class WorkspaceSnapshotter {
             return {reason: "momentsNotTold"};
         }
         const source = request.source;
-        if (!this.appStore.frames.includes(source)) {
-            return {reason: "sourceClosed"};
-        }
         // The image that the shape of the region is in. It is saved before the request, so that a
         // restore can make the region on it again.
         const shapeOwner = "regionShapeOwner" in request ? request.regionShapeOwner : undefined;
-        // Use the region of the image that the source is shown with. When the source is matched to
-        // another image, the region belongs to that image. A request over the whole image has no
+        // A request that kept the shape of its region is made again over that shape, also when the
+        // region was changed or deleted.
+        const hasShape = "regionShape" in request && !!request.regionShape && !!shapeOwner;
+        // Otherwise use the region of the image that the source is shown with. When the source is matched
+        // to another image, the region belongs to that image. A request over the whole image has no
         // region, so it does not need that image. Then a moment image can be the spatial reference
         // of its own source.
-        const hasRegion = request.regionId > RegionId.CURSOR || !!shapeOwner;
-        const regionOwner = hasRegion ? (source.spatialReference ?? source) : source;
-        for (const image of [source, regionOwner, ...(shapeOwner ? [shapeOwner] : [])]) {
+        const regionOwner = hasShape ? shapeOwner : request.regionId > RegionId.CURSOR ? (source.spatialReference ?? source) : source;
+        for (const image of [source, regionOwner]) {
             if (image.frameInfo.generated && !this.savedGeneratedImages.has(image)) {
                 return {reason: image === source ? "sourceNotSaved" : "referenceNotSaved", isWaiting: !!image.generation};
             }
@@ -289,9 +312,6 @@ export class WorkspaceSnapshotter {
         if (this.imageIdOf(regionOwner) === undefined) {
             return {reason: "referenceNotSaved"};
         }
-        // A request that kept the shape of its region is made again over that shape, also when the
-        // region was deleted.
-        const hasShape = "regionShape" in request && !!request.regionShape && !!shapeOwner && this.imageIdOf(shapeOwner) !== undefined;
         if (request.regionId > RegionId.CURSOR && !hasShape && !source.regionSet?.regions.some(region => region.regionId === request.regionId && !region.isTemporary)) {
             return {reason: "regionDeleted"};
         }
@@ -331,7 +351,8 @@ export class WorkspaceSnapshotter {
         if (frame?.frameInfo?.generated && !this.savedGeneratedImages.has(frame)) {
             return undefined;
         }
-        return WorkspaceIdRegistry.Instance.workspaceIdOf(WorkspaceItemKind.Image, frame?.frameInfo.fileId);
+        const closedImageId = frame ? this.closedImageIds.get(frame) : undefined;
+        return closedImageId ?? WorkspaceIdRegistry.Instance.workspaceIdOf(WorkspaceItemKind.Image, frame?.frameInfo.fileId);
     }
 
     /**
@@ -597,12 +618,16 @@ export class WorkspaceSnapshotter {
                 if (workspaceImageId === undefined) {
                     return [];
                 }
+                const origin = {name: frame.frameInfo.fileInfo.name ?? undefined, moment: frame.generation?.moment, fittingImage: frame.generation?.fittingImage};
+                if (this.closedImageIds.has(frame)) {
+                    return [{id: workspaceImageId, closed: true, ...origin}];
+                }
                 if (this.isCheckOnly) {
                     this.reportUnacceptedRegions(frame);
                     return [];
                 }
                 const image = this.captureImage(frame, workspaceImageId, undefined);
-                return [{...image, name: frame.frameInfo.fileInfo.name ?? undefined, moment: frame.generation?.moment, fittingImage: frame.generation?.fittingImage}];
+                return [{...image, ...origin}];
             });
             return images.length ? [{request: workspaceRequest, images}] : [];
         });
@@ -658,6 +683,7 @@ export class WorkspaceSnapshotter {
             channelRange: {...request.channelRange},
             mask: request.mask,
             pixelRange: {...request.pixelRange},
+            ...(request.restFreq !== undefined && isFinite(request.restFreq) ? {restFreq: request.restFreq} : {}),
             ...this.regionShapeFieldOf(request),
             ...WorkspaceSnapshotter.planeFieldOf(request)
         };

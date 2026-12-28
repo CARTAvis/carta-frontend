@@ -19,7 +19,7 @@ import {StatsWidgetStore} from "./StatsWidgetStore/StatsWidgetStore";
 import {StokesAnalysisWidgetStore} from "./StokesAnalysisWidgetStore/StokesAnalysisWidgetStore";
 
 const LAYOUT_SCHEMA = require("carta-schemas/layout_schema_2.json");
-const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
+const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
 const SMOOTHING = {
     type: SmoothingType.GAUSSIAN,

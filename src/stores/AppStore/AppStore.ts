@@ -1805,6 +1805,7 @@ export class AppStore {
                     channelRange: {...message.spectralRange},
                     mask: message.mask,
                     pixelRange: {...message.pixelRange},
+                    restFreq: message.restFreq,
                     regionShape: region?.shape,
                     regionShapeOwner: region?.owner,
                     plane

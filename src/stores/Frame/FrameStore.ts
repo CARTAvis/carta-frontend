@@ -129,6 +129,8 @@ export type ImageGenerationRequest =
           channelRange: {min: number; max: number};
           mask: CARTA.MomentMask;
           pixelRange: {min: number; max: number};
+          /** The rest frequency at the time of the request, in Hz. Left out if there was none. */
+          restFreq?: number;
           /** The shape of the region when the images were made. Left out for the whole image. */
           regionShape?: WorkspaceRegionShape;
           /** The image that the region belonged to then, in whose pixels `regionShape` is. */

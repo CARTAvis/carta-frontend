@@ -2870,6 +2870,68 @@ describe("WorkspaceRestorer", () => {
             expect(requestMoment).toHaveBeenCalledWith(expect.objectContaining({regionId: 105}), expect.anything(), expect.objectContaining({regionShape: madeOver}));
         });
 
+        describe("closed images that others were made from", () => {
+            const closedCube = {id: 2, closed: true, source: {type: "file" as const, filename: "cube.fits"}};
+            const wholeCube = {...momentRequest, sourceImageId: 2, regionId: RegionId.IMAGE, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM]};
+            const fitting = {
+                type: "fitting" as const,
+                sourceImageId: 3,
+                regionId: RegionId.IMAGE,
+                components: [{center: {x: 1, y: 2}, amp: 1, fwhm: {x: 3, y: 3}, pa: 0}],
+                fixedParams: [false, false, false, false, false, false, false],
+                offset: 0,
+                solver: CARTA.FittingSolverType.Cholesky
+            };
+
+            test("are opened, and closed as soon as no request needs them", async () => {
+                const {appStore, requestMoment, requestFitting} = createGeneratingSession();
+                // How many images are open when each request is made.
+                const openImages: number[] = [];
+                const [makeMoment, makeFit] = [requestMoment.getMockImplementation()!, requestFitting.getMockImplementation()!];
+                requestMoment.mockImplementation((...args) => {
+                    openImages.push(appStore.frames.length);
+                    return makeMoment(...args);
+                });
+                requestFitting.mockImplementation((...args) => {
+                    openImages.push(appStore.frames.length);
+                    return makeFit(...args);
+                });
+
+                const restorer = await restored(
+                    createWorkspace({
+                        files: [IMAGE, closedCube],
+                        generatedImages: [
+                            {request: wholeCube, images: [{id: 3, closed: true, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]},
+                            {request: fitting, images: [{id: 4, fittingImage: "residual"}]}
+                        ]
+                    })
+                );
+
+                // The cube is closed after the moment image is made from it, and the moment image after the fit.
+                expect(openImages).toEqual([2, 2]);
+                expect(appStore.frames.map(frame => frame.frameInfo.fileId)).toEqual([restorer.fileIdOf(1), restorer.fileIdOf(4)]);
+            });
+
+            test("are closed too when the user skips the image that was made from them", async () => {
+                const {appStore} = createGeneratingSession(Promise.reject(new Error("Out of memory")));
+                appStore.onRecovery = rs.fn((recovery: WorkspaceRecoveryStore) => recovery.skipAll());
+                await restoreIssues(createWorkspace({files: [IMAGE, closedCube], generatedImages: [{request: wholeCube, images: [{id: 3, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]}]}));
+                expect(appStore.frames).toHaveLength(1);
+            });
+        });
+
+        test.each([
+            [100, 1.4e9, 1.4e9],
+            [100, undefined, undefined],
+            [2, undefined, 5e9]
+        ])("uses the rest frequency of a workspace of version %s that saved %s", async (workspaceVersion, restFreq, sent) => {
+            const {requestMoment} = createGeneratingSession();
+            // The user changed the rest frequency of the source after the moment image was made.
+            frameOverrides = {...frameOverrides, restFreqStore: {restFreqInHz: 5e9}};
+            await restore(createWorkspace({workspaceVersion, generatedImages: [{request: {...momentRequest, regionId: RegionId.IMAGE, restFreq}, images: [{id: 2, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]}]}));
+            expect(requestMoment.mock.calls[0][0].restFreq).toBe(sent);
+        });
+
         describe("the plane that a request recorded", () => {
             test("is passed on to a moment request and an image fitting, so that the images made again record the saved plane", async () => {
                 const {requestMoment, requestFitting} = createGeneratingSession();

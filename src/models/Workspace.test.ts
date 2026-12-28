@@ -4,7 +4,7 @@ import {closedSchema} from "utilities/schema/closedSchema";
 
 import {describeCatalogSource, describeImageSource, getLelFileNames, newerWorkspaceVersion, type Workspace, WORKSPACE_VERSION, type WorkspaceCatalogQuerySource, WorkspaceConfig} from "./Workspace";
 
-const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
+const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
 describe("WorkspaceConfig.upgradeForRuntime", () => {
     test("upgrades legacy alpha without modifying the stored workspace", () => {

@@ -388,9 +388,9 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         }
     }
 
-    /** Every image the workspace shows: the files it opens, then the images its requests make. */
+    /** Every image the workspace shows: the files it opens, then the images its requests make. Leaves out images that were closed. */
     private get allImages(): WorkspaceFile[] {
-        return Array.from(this.images.values());
+        return Array.from(this.images.values()).filter(fileInfo => !fileInfo.closed);
     }
 
     /** How an image the workspace shows is named to the user. */
@@ -465,6 +465,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (!this.isCurrent) {
             return this.issues;
         }
+        this.closeClosedImages();
         this.restoreAutoSystem();
         this.restoreOffsetCoordinates();
         this.chooseFrontImage();
@@ -1467,6 +1468,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     /** Uses an image that was just opened or made again as the image that the workspace names by this ID. */
     private adoptImage(fileInfo: WorkspaceFile, frame: FrameStore): void {
         this.frameIds.set(fileInfo.id, frame.frameInfo.fileId);
+        // An image that was closed is only there to make others from. It is closed again after that.
+        if (fileInfo.closed) {
+            return;
+        }
         // The workspace is the authority on which image its own ID names.
         WorkspaceIdRegistry.Instance.adopt(WorkspaceItemKind.Image, frame.frameInfo.fileId, fileInfo.id);
 
@@ -1744,14 +1749,39 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         }
         // Make the request over the region by the ID that the backend gave the region.
         yield* awaited(regions);
+        const unfinished = new Set(requests);
         yield* this.runStage(
             "Making generated images",
             requests.map(generated => ({
                 subject: () => this.subjectOf(generated.request),
                 imageIds: generated.images.map(image => image.id),
-                attempt: () => this.attemptGeneratedImages(generated)
+                attempt: function* (this: WorkspaceRestorer) {
+                    const outcome = yield* this.attemptGeneratedImages(generated);
+                    if (outcome === "done" && this.isCurrent) {
+                        unfinished.delete(generated);
+                        this.closeClosedImages(unfinished);
+                    }
+                    return outcome;
+                }.bind(this)
             }))
         );
+    }
+
+    /** Closes the images that were closed when the workspace was saved, except those that a request still needs. */
+    private closeClosedImages(unfinished: Iterable<WorkspaceGeneratedImages> = []): void {
+        const neededIds = new Set<number>();
+        for (const {request} of unfinished) {
+            if (request.type !== "hips") {
+                neededIds.add(request.sourceImageId);
+                neededIds.add(request.regionShape?.imageId ?? request.sourceImageId);
+            }
+        }
+        for (const fileInfo of this.images.values()) {
+            const frame = fileInfo.closed && !neededIds.has(fileInfo.id) ? this.frameOf(fileInfo.id) : undefined;
+            if (frame) {
+                this.appStore.closeFile(frame, false);
+            }
+        }
     }
 
     private *attemptGeneratedImages(generated: WorkspaceGeneratedImages): Generator<Promise<unknown>, TaskOutcome, any> {
@@ -1778,7 +1808,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 dependents: this.dependentsOfImages(imageIds)
             };
         }
-        const images = this.adoptGeneratedImages(generated, outcome);
+        const images = this.adoptGeneratedImages(generated, outcome).filter(image => !image.closed);
         if (!images.length) {
             return "done";
         }
@@ -1859,6 +1889,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             // user retries after a later request made its images. The backend numbers the names of
             // kept images, as it did when the images were first made.
             const message = momentMessageOf(request, source, regionId, this.momentSources.has(source));
+            if (message && this.workspace.workspaceVersion >= 100) {
+                // Earlier versions did not save it. Their moments are made with the one of the source.
+                message.restFreq = typeof request.restFreq === "number" && request.restFreq > 0 ? request.restFreq : undefined;
+            }
             const problem = message && momentProblemOf(source, message.moments);
             if (problem) {
                 this.reportProblem(subject, problem, details);
@@ -2628,7 +2662,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * before it kept the places keeps the order in which the images were opened.
      */
     private putImagesInSavedListOrder(): void {
-        const images = [...(this.workspace.files ?? []), ...this.generatedImages.flatMap(generated => generated.images)];
+        const images = this.allImages;
         if (!images.length || !images.every(image => typeof image.imageListIndex === "number")) {
             return;
         }
@@ -3143,7 +3177,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      */
     private checkRestFrequencyImages(): void {
         const frameCount = this.appStore.frames.length;
-        const savedCount = (this.workspace.files?.length ?? 0) + this.generatedImages.reduce((count, generated) => count + (generated.images?.length ?? 0), 0);
+        const savedCount = this.allImages.length;
         this.appStore.widgetsStore.layerListWidgets?.forEach(store => {
             if (store.selectedFrameIndex >= 0 && (frameCount !== savedCount || store.selectedFrameIndex >= frameCount)) {
                 store.resetSelectedFrameIndex();
@@ -3205,8 +3239,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     private restoreImageFitting(): void {
         const isNumber = (value: unknown): value is number => typeof value === "number" && isFinite(value);
         const isPoint = (point: unknown): point is Point2D => isNumber((point as Point2D)?.x) && isNumber((point as Point2D)?.y);
-        const images = [...(this.workspace.files ?? []), ...this.generatedImages.flatMap(generated => generated.images)];
-        for (const image of images) {
+        for (const image of this.allImages) {
             const fitResult = image.fitResult;
             const frame = this.frameOf(image.id);
             if (!frame || !fitResult || typeof fitResult !== "object" || typeof fitResult.result !== "string") {

@@ -175,7 +175,7 @@ describe("CatalogDisplayStore display config", () => {
         store.setCatalogDisplayMode(CatalogDisplayMode.WORLD);
         store.setCatalogDisplayMode(finalMode);
 
-        const validate = new Ajv({strictTypes: false, allErrors: true}).compile(closedSchema(require("carta-schemas/workspace_schema_2.json")));
+        const validate = new Ajv({strictTypes: false, allErrors: true}).compile(closedSchema(require("carta-schemas/workspace_schema_100.json")));
         const workspace = {
             workspaceVersion: WORKSPACE_VERSION,
             frontendVersion: "6.1.0-dev",
@@ -209,7 +209,7 @@ describe("CatalogDisplayStore display config", () => {
 
         const validate = new Ajv({strictTypes: false, allErrors: true}).compile({
             $ref: "#/definitions/catalog-display-config",
-            definitions: closedSchema(require("carta-schemas/workspace_schema_2.json")).definitions
+            definitions: closedSchema(require("carta-schemas/workspace_schema_100.json")).definitions
         });
         expect(validate(store.toConfig())).toBe(true);
         expect(validate(JSON.parse(JSON.stringify(store.toConfig())))).toBe(true);

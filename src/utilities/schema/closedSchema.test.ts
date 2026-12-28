@@ -2,7 +2,7 @@ import Ajv from "ajv";
 
 import {closedSchema} from "./closedSchema";
 
-const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_2.json");
+const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
 describe("closedSchema", () => {
     const compile = (schema: object) => new Ajv({strictTypes: false, allErrors: true}).compile(schema);

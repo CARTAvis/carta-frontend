@@ -46,8 +46,8 @@ import {sanitizeScalingParameter, type ScalingParameters} from "utilities/scalin
 import {type Point2D} from "./Point2D/Point2D";
 import {type WidgetWorkspaceConfig} from "./Widget/WidgetWorkspaceConfig";
 
-/** The version written by this frontend, matching `workspace_schema_2.json`. */
-export const WORKSPACE_VERSION = 2;
+/** The version written by this frontend, matching `workspace_schema_100.json`. */
+export const WORKSPACE_VERSION = 100;
 
 /**
  * Returns the version of a workspace that a newer version of CARTA saved, such as 3. Returns
@@ -343,6 +343,11 @@ export type WorkspaceImageSource = WorkspaceFileImageSource | WorkspaceLelImageS
 export interface WorkspaceFile {
     id: number;
     source?: WorkspaceImageSource;
+    /**
+     * Whether the image was closed when the workspace was saved. Generated images were made from it, or over a region in it. A
+     * restore opens it only while it makes them.
+     */
+    closed?: boolean;
     // Superseded by `source`, and only read from workspaces written before version 2.
     directory?: string;
     filename?: string;
@@ -431,8 +436,7 @@ export interface WorkspaceRegionShape {
 
 /**
  * The channel and the Stokes that the source image showed when a request was sent, as the indices
- * that the frontend sends to the backend. The backend does not take the plane from the request yet
- * (CARTAvis/carta-frontend#3150), so this is the plane that the request was meant for.
+ * that the frontend uses. A moment or PV request reads the Stokes, and an image fitting reads both.
  */
 export interface WorkspaceImagePlane {
     channel: number;
@@ -453,6 +457,8 @@ export interface WorkspaceMomentRequest {
     /** How the pixel range masks the cube. */
     mask: CARTA.MomentMask;
     pixelRange: {min: number; max: number};
+    /** The rest frequency that the moments were made with, in Hz. Left out if there was none. */
+    restFreq?: number;
     /** The shape of the region when the moments were made. Left out for the whole image. */
     regionShape?: WorkspaceRegionShape;
     /** The plane of the source image when the moments were requested. Left out by earlier versions. */

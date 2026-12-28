@@ -8,7 +8,7 @@ import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {closedSchema} from "utilities/schema/closedSchema";
 
 // Closed, so that a field the schema does not declare fails the test.
-const WORKSPACE_SCHEMA = closedSchema(require("carta-schemas/workspace_schema_2.json"));
+const WORKSPACE_SCHEMA = closedSchema(require("carta-schemas/workspace_schema_100.json"));
 
 /** What the snapshotter reads off an image it is capturing. */
 function createFrame(fileId: number, overrides: Record<string, any> = {}) {
@@ -899,24 +899,65 @@ describe("WorkspaceSnapshotter", () => {
             expect(workspace.generatedImages?.[0].request).toEqual(expect.objectContaining({type: "moment", regionShape: {...regionShape, imageId: 1}}));
         });
 
-        test("reports a request whose region has been deleted when the image that the shape of the region is in is closed", () => {
-            const {appStore, frame} = createSession();
+        test("saves the closed images that an image was made from, only with how to open or make them", () => {
+            const {appStore} = createSession();
             const regionShape = {
                 regionType: CARTA.RegionType.RECTANGLE,
                 controlPoints: [
                     {x: 50, y: 50},
                     {x: 20, y: 20}
                 ],
-                rotation: 0
+                rotation: 30
             };
-            const closedImage = createFrame(8);
-            const momentImage = createMomentImage(3, {...momentRequestOf(frame), regionShape, regionShapeOwner: closedImage}, CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM);
-            appStore.frames.push(momentImage as never);
+            // The user made a moment image of a cube, over a region of another image, fitted the moment image, and closed all but the residual.
+            const cube = createFrame(8, {hasAipsBeamSupport: true});
+            const regionOwner = createFrame(9);
+            const moment = createMomentImage(10, {...momentRequestOf(cube), regionShape, regionShapeOwner: regionOwner, restFreq: 1.4e9, plane: {channel: 2, stokes: 1}}, CARTA.Moment.MAX_OF_THE_SPECTRUM);
+            WorkspaceIdRegistry.Instance.release(WorkspaceItemKind.Image, 10);
+            WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 11);
+            const fitting = {
+                type: "fitting",
+                source: moment,
+                regionId: -1,
+                initialValues: [{center: {x: NaN, y: NaN}, amp: NaN, fwhm: {x: NaN, y: NaN}, pa: NaN}],
+                fixedParams: Array(7).fill(false),
+                offset: 0,
+                solver: 0,
+                plane: {channel: 0, stokes: 0}
+            };
+            const residual = createFrame(11, {frameInfo: {fileId: 11, directory: "", hdu: "", fileInfo: {name: "residual.fits"}, generated: true}, generation: {request: fitting, fittingImage: "residual"}});
+            appStore.frames.push(residual as never);
 
             const {workspace, issues} = new WorkspaceSnapshotter().capture();
 
-            expect(issues.map(issue => issue.message)).toEqual(["Could not save the moment images of image0.fits: the region it was made over has been deleted"]);
-            expect(workspace.generatedImages).toBeUndefined();
+            expect(issues).toEqual([]);
+            const [, ...closedFiles] = workspace.files;
+            const idOf = (name: string) => closedFiles.find(({source}) => source?.type === "file" && source.filename === name)?.id;
+            expect(closedFiles).toEqual([
+                {id: expect.any(Number), closed: true, aipsBeamSupport: true, source: expect.objectContaining({filename: "image8.fits"})},
+                {id: expect.any(Number), closed: true, source: expect.objectContaining({filename: "image9.fits"})}
+            ]);
+            const [made, fitted] = workspace.generatedImages!;
+            expect(made.request).toEqual(
+                expect.objectContaining({sourceImageId: idOf("image8.fits"), regionShape: {...regionShape, imageId: idOf("image9.fits")}, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM], restFreq: 1.4e9, plane: {channel: 2, stokes: 1}})
+            );
+            expect(made.images).toEqual([{id: expect.any(Number), closed: true, name: expect.any(String), moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]);
+            expect(fitted.request).toEqual(expect.objectContaining({type: "fitting", sourceImageId: made.images[0].id}));
+            expect(fitted.images[0]).not.toHaveProperty("closed");
+            // Each image has an ID of its own.
+            const ids = [...workspace.files, ...workspace.generatedImages!.flatMap(({images}) => images)].map(({id}) => id);
+            expect(new Set(ids).size).toBe(5);
+            const validate = new Ajv().compile(WORKSPACE_SCHEMA);
+            expect([validate(workspace), validate.errors]).toEqual([true, null]);
+        });
+
+        test("saves no closed image that the shown images do not need, and no rest frequency when there was none", () => {
+            const {appStore, frame} = createSession();
+            const moment = createMomentImage(3, {...momentRequestOf(frame, RegionId.IMAGE), restFreq: undefined}, CARTA.Moment.MAX_OF_THE_SPECTRUM);
+            appStore.frames.push(moment as never);
+            const {workspace} = new WorkspaceSnapshotter().capture();
+            expect(workspace.files.map(({id}) => id)).toEqual([1]);
+            expect(workspace.generatedImages?.[0].request).not.toHaveProperty("restFreq");
         });
 
         test("saves a request made of an image another request made after that one, whatever order the session lists them in", () => {
