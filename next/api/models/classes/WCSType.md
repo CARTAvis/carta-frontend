@@ -2,7 +2,7 @@
 
 # Class: WCSType
 
-Defined in: [src/models/Wcs/WCSType.ts:1](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSType.ts#L1)
+Defined in: [src/models/Wcs/WCSType.ts:1](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/models/Wcs/WCSType.ts#L1)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new WCSType(): WCSType;
 readonly static AUTOMATIC: "automatic" = "automatic";
 ```
 
-Defined in: [src/models/Wcs/WCSType.ts:2](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSType.ts#L2)
+Defined in: [src/models/Wcs/WCSType.ts:2](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/models/Wcs/WCSType.ts#L2)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Wcs/WCSType.ts:2](https://github.com/CARTAvis/carta-fron
 readonly static DEGREES: "degrees" = "degrees";
 ```
 
-Defined in: [src/models/Wcs/WCSType.ts:3](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSType.ts#L3)
+Defined in: [src/models/Wcs/WCSType.ts:3](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/models/Wcs/WCSType.ts#L3)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Wcs/WCSType.ts:3](https://github.com/CARTAvis/carta-fron
 readonly static SEXAGESIMAL: "sexagesimal" = "sexagesimal";
 ```
 
-Defined in: [src/models/Wcs/WCSType.ts:4](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSType.ts#L4)
+Defined in: [src/models/Wcs/WCSType.ts:4](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/models/Wcs/WCSType.ts#L4)
 
 ## Methods
 
@@ -54,7 +54,7 @@ Defined in: [src/models/Wcs/WCSType.ts:4](https://github.com/CARTAvis/carta-fron
 static isValid(wcsType): boolean;
 ```
 
-Defined in: [src/models/Wcs/WCSType.ts:6](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Wcs/WCSType.ts#L6)
+Defined in: [src/models/Wcs/WCSType.ts:6](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/models/Wcs/WCSType.ts#L6)
 
 #### Parameters
 

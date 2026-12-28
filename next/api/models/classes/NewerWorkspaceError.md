@@ -2,7 +2,7 @@
 
 # Class: NewerWorkspaceError
 
-Defined in: [src/models/Workspace.ts:83](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Workspace.ts#L83)
+Defined in: [src/models/Workspace.ts:83](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/models/Workspace.ts#L83)
 
 Thrown when a newer version of CARTA saved a workspace that this version cannot read.
 
@@ -18,7 +18,7 @@ Thrown when a newer version of CARTA saved a workspace that this version cannot 
 new NewerWorkspaceError(version): NewerWorkspaceError;
 ```
 
-Defined in: [src/models/Workspace.ts:84](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Workspace.ts#L84)
+Defined in: [src/models/Workspace.ts:84](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/models/Workspace.ts#L84)
 
 #### Parameters
 
@@ -42,4 +42,4 @@ Defined in: [src/models/Workspace.ts:84](https://github.com/CARTAvis/carta-front
 readonly version: number;
 ```
 
-Defined in: [src/models/Workspace.ts:84](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/models/Workspace.ts#L84)
+Defined in: [src/models/Workspace.ts:84](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/models/Workspace.ts#L84)

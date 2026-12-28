@@ -2,7 +2,7 @@
 
 # Enumeration: RegionsType
 
-Defined in: [src/enums/region.ts:24](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/region.ts#L24)
+Defined in: [src/enums/region.ts:24](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/region.ts#L24)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/region.ts:24](https://github.com/CARTAvis/carta-frontend/
 CLOSED: 0;
 ```
 
-Defined in: [src/enums/region.ts:25](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/region.ts#L25)
+Defined in: [src/enums/region.ts:25](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/region.ts#L25)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/region.ts:25](https://github.com/CARTAvis/carta-frontend/
 CLOSED_AND_POINT: 1;
 ```
 
-Defined in: [src/enums/region.ts:26](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/region.ts#L26)
+Defined in: [src/enums/region.ts:26](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/region.ts#L26)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/region.ts:26](https://github.com/CARTAvis/carta-frontend/
 LINE: 3;
 ```
 
-Defined in: [src/enums/region.ts:28](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/region.ts#L28)
+Defined in: [src/enums/region.ts:28](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/region.ts#L28)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/region.ts:28](https://github.com/CARTAvis/carta-frontend/
 POINT_AND_LINES: 2;
 ```
 
-Defined in: [src/enums/region.ts:27](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/region.ts#L27)
+Defined in: [src/enums/region.ts:27](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/region.ts#L27)

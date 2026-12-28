@@ -2,7 +2,7 @@
 
 # Enumeration: NumericInputType
 
-Defined in: [src/enums/animation.ts:16](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/animation.ts#L16)
+Defined in: [src/enums/animation.ts:16](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/animation.ts#L16)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/animation.ts:16](https://github.com/CARTAvis/carta-fronte
 FrameRate: "Frame rate";
 ```
 
-Defined in: [src/enums/animation.ts:17](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/animation.ts#L17)
+Defined in: [src/enums/animation.ts:17](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/animation.ts#L17)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/animation.ts:17](https://github.com/CARTAvis/carta-fronte
 Step: "Step";
 ```
 
-Defined in: [src/enums/animation.ts:18](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/enums/animation.ts#L18)
+Defined in: [src/enums/animation.ts:18](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/animation.ts#L18)

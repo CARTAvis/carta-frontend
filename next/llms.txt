@@ -39,7 +39,7 @@
 - [Class: HelpDrawerComponent](https://cartavis.org/carta-frontend/next/api/components/classes/HelpDrawerComponent.md): Defined in: src/components/HelpDrawer/HelpDrawerComponent.tsx:127
 - [Class: HistogramComponent](https://cartavis.org/carta-frontend/next/api/components/classes/HistogramComponent.md): Defined in: src/components/Histogram/HistogramComponent.tsx:19
 - [Class: HistogramSettingsPanelComponent](https://cartavis.org/carta-frontend/next/api/components/classes/HistogramSettingsPanelComponent.md): Defined in: src/components/Histogram/HistogramSettingsPanelComponent/HistogramSettingsPanelComponent.tsx:18
-- [Class: ImageViewComponent](https://cartavis.org/carta-frontend/next/api/components/classes/ImageViewComponent.md): Defined in: src/components/ImageView/ImageViewComponent.tsx:201
+- [Class: ImageViewComponent](https://cartavis.org/carta-frontend/next/api/components/classes/ImageViewComponent.md): Defined in: src/components/ImageView/ImageViewComponent.tsx:200
 - [Class: ImageViewSettingsPanelComponent](https://cartavis.org/carta-frontend/next/api/components/classes/ImageViewSettingsPanelComponent.md): Defined in: src/components/ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponent.tsx:16
 - [Class: LayerListComponent](https://cartavis.org/carta-frontend/next/api/components/classes/LayerListComponent.md): Defined in: src/components/LayerList/LayerListComponent.tsx:18
 - [Class: LayerListSettingsPanelComponent](https://cartavis.org/carta-frontend/next/api/components/classes/LayerListSettingsPanelComponent.md): Defined in: src/components/LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent.tsx:18

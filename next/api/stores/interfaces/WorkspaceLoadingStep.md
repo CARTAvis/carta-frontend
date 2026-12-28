@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceLoadingStep
 
-Defined in: [src/stores/AppStore/AppStore.ts:202](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/AppStore/AppStore.ts#L202)
+Defined in: [src/stores/AppStore/AppStore.ts:202](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/stores/AppStore/AppStore.ts#L202)
 
 What a workspace load is waiting for.
 
@@ -14,7 +14,7 @@ What a workspace load is waiting for.
 deadline?: number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:208](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/AppStore/AppStore.ts#L208)
+Defined in: [src/stores/AppStore/AppStore.ts:208](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/stores/AppStore/AppStore.ts#L208)
 
 When the step stops waiting, in milliseconds since 1970, as `Date.now()` gives. The dialog counts down to it.
 
@@ -26,7 +26,7 @@ When the step stops waiting, in milliseconds since 1970, as `Date.now()` gives. 
 description: string;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/AppStore/AppStore.ts#L203)
+Defined in: [src/stores/AppStore/AppStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/stores/AppStore/AppStore.ts#L203)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:203](https://github.com/CARTAvis/ca
 onSkip?: () => void;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/AppStore/AppStore.ts#L206)
+Defined in: [src/stores/AppStore/AppStore.ts:206](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/stores/AppStore/AppStore.ts#L206)
 
 Skips this step and continues with the rest of the load, when that is possible.
 
@@ -52,4 +52,4 @@ Skips this step and continues with the rest of the load, when that is possible.
 progress: number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/f2f9ed4577d9bc3b460622fc004dcccc387dc143/src/stores/AppStore/AppStore.ts#L204)
+Defined in: [src/stores/AppStore/AppStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/stores/AppStore/AppStore.ts#L204)
