@@ -2,7 +2,7 @@
 
 # Class: HelpStore
 
-Defined in: [src/stores/HelpStore/HelpStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/HelpStore/HelpStore.ts#L6)
+Defined in: [src/stores/HelpStore/HelpStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/HelpStore/HelpStore.ts#L6)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/HelpStore/HelpStore.ts:6](https://github.com/CARTAvis/ca
 new HelpStore(): HelpStore;
 ```
 
-Defined in: [src/stores/HelpStore/HelpStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/HelpStore/HelpStore.ts#L9)
+Defined in: [src/stores/HelpStore/HelpStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/HelpStore/HelpStore.ts#L9)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/stores/HelpStore/HelpStore.ts:9](https://github.com/CARTAvis/ca
 isHelpVisible: boolean = false;
 ```
 
-Defined in: [src/stores/HelpStore/HelpStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/HelpStore/HelpStore.ts#L21)
+Defined in: [src/stores/HelpStore/HelpStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/HelpStore/HelpStore.ts#L21)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/HelpStore/HelpStore.ts:21](https://github.com/CARTAvis/c
 position: Position = Position.RIGHT;
 ```
 
-Defined in: [src/stores/HelpStore/HelpStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/HelpStore/HelpStore.ts#L22)
+Defined in: [src/stores/HelpStore/HelpStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/HelpStore/HelpStore.ts#L22)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/HelpStore/HelpStore.ts:22](https://github.com/CARTAvis/c
 type: HelpType | undefined = undefined;
 ```
 
-Defined in: [src/stores/HelpStore/HelpStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/HelpStore/HelpStore.ts#L20)
+Defined in: [src/stores/HelpStore/HelpStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/HelpStore/HelpStore.ts#L20)
 
 ## Accessors
 
@@ -58,7 +58,7 @@ Defined in: [src/stores/HelpStore/HelpStore.ts:20](https://github.com/CARTAvis/c
 get static Instance(): HelpStore;
 ```
 
-Defined in: [src/stores/HelpStore/HelpStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/HelpStore/HelpStore.ts#L13)
+Defined in: [src/stores/HelpStore/HelpStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/HelpStore/HelpStore.ts#L13)
 
 ##### Returns
 
@@ -72,7 +72,7 @@ Defined in: [src/stores/HelpStore/HelpStore.ts:13](https://github.com/CARTAvis/c
 hideHelpDrawer(): void;
 ```
 
-Defined in: [src/stores/HelpStore/HelpStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/HelpStore/HelpStore.ts#L31)
+Defined in: [src/stores/HelpStore/HelpStore.ts:31](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/HelpStore/HelpStore.ts#L31)
 
 #### Returns
 
@@ -90,7 +90,7 @@ showHelpDrawer(
 ): void;
 ```
 
-Defined in: [src/stores/HelpStore/HelpStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/stores/HelpStore/HelpStore.ts#L24)
+Defined in: [src/stores/HelpStore/HelpStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/HelpStore/HelpStore.ts#L24)
 
 #### Parameters
 

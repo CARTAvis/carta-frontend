@@ -2,7 +2,7 @@
 
 # Class: FilterableTableComponent
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/components/Shared/Tables/FilterableTableComponent.tsx#L47)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Shared/Tables/FilterableTableComponent.tsx#L47)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new FilterableTableComponent(): FilterableTableComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:330](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/components/Shared/Tables/FilterableTableComponent.tsx#L330)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:330](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Shared/Tables/FilterableTableComponent.tsx#L330)
 
 #### Returns
 

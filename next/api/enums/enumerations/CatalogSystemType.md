@@ -2,7 +2,7 @@
 
 # Enumeration: CatalogSystemType
 
-Defined in: [src/enums/catalog.ts:38](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/catalog.ts#L38)
+Defined in: [src/enums/catalog.ts:38](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L38)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:38](https://github.com/CARTAvis/carta-frontend
 Ecliptic: "ECLIPTIC";
 ```
 
-Defined in: [src/enums/catalog.ts:39](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/catalog.ts#L39)
+Defined in: [src/enums/catalog.ts:39](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L39)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:39](https://github.com/CARTAvis/carta-frontend
 FK4: "FK4";
 ```
 
-Defined in: [src/enums/catalog.ts:40](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/catalog.ts#L40)
+Defined in: [src/enums/catalog.ts:40](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L40)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/catalog.ts:40](https://github.com/CARTAvis/carta-frontend
 FK5: "FK5";
 ```
 
-Defined in: [src/enums/catalog.ts:41](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/catalog.ts#L41)
+Defined in: [src/enums/catalog.ts:41](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L41)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/catalog.ts:41](https://github.com/CARTAvis/carta-frontend
 Galactic: "GALACTIC";
 ```
 
-Defined in: [src/enums/catalog.ts:42](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/catalog.ts#L42)
+Defined in: [src/enums/catalog.ts:42](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L42)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/catalog.ts:42](https://github.com/CARTAvis/carta-frontend
 ICRS: "ICRS";
 ```
 
-Defined in: [src/enums/catalog.ts:43](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/catalog.ts#L43)
+Defined in: [src/enums/catalog.ts:43](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L43)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/catalog.ts:43](https://github.com/CARTAvis/carta-frontend
 Pixel0: "Pixel0";
 ```
 
-Defined in: [src/enums/catalog.ts:44](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/catalog.ts#L44)
+Defined in: [src/enums/catalog.ts:44](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L44)
 
 ***
 
@@ -72,4 +72,4 @@ Defined in: [src/enums/catalog.ts:44](https://github.com/CARTAvis/carta-frontend
 Pixel1: "Pixel1";
 ```
 
-Defined in: [src/enums/catalog.ts:45](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/catalog.ts#L45)
+Defined in: [src/enums/catalog.ts:45](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L45)

@@ -2,7 +2,7 @@
 
 # Class: Event
 
-Defined in: [src/models/Event/Event.ts:4](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Event/Event.ts#L4)
+Defined in: [src/models/Event/Event.ts:4](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Event/Event.ts#L4)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new Event(): Event;
 readonly static EVENT_NUMBER: number = Event.EVENT_TYPES.length;
 ```
 
-Defined in: [src/models/Event/Event.ts:6](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Event/Event.ts#L6)
+Defined in: [src/models/Event/Event.ts:6](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Event/Event.ts#L6)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Event/Event.ts:6](https://github.com/CARTAvis/carta-fron
 readonly static EVENT_TYPES: EventType[];
 ```
 
-Defined in: [src/models/Event/Event.ts:5](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Event/Event.ts#L5)
+Defined in: [src/models/Event/Event.ts:5](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Event/Event.ts#L5)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Event/Event.ts:5](https://github.com/CARTAvis/carta-fron
 static getNameFromType(eventType): string;
 ```
 
-Defined in: [src/models/Event/Event.ts:12](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Event/Event.ts#L12)
+Defined in: [src/models/Event/Event.ts:12](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Event/Event.ts#L12)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: [src/models/Event/Event.ts:12](https://github.com/CARTAvis/carta-fro
 static isTypeValid(eventType): boolean;
 ```
 
-Defined in: [src/models/Event/Event.ts:8](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Event/Event.ts#L8)
+Defined in: [src/models/Event/Event.ts:8](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Event/Event.ts#L8)
 
 #### Parameters
 

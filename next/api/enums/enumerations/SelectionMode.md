@@ -2,7 +2,7 @@
 
 # Enumeration: SelectionMode
 
-Defined in: [src/enums/fileBrowser.ts:15](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/fileBrowser.ts#L15)
+Defined in: [src/enums/fileBrowser.ts:15](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/fileBrowser.ts#L15)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/fileBrowser.ts:15](https://github.com/CARTAvis/carta-fron
 All: 0;
 ```
 
-Defined in: [src/enums/fileBrowser.ts:16](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/fileBrowser.ts#L16)
+Defined in: [src/enums/fileBrowser.ts:16](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/fileBrowser.ts#L16)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/fileBrowser.ts:16](https://github.com/CARTAvis/carta-fron
 Annotation: 1;
 ```
 
-Defined in: [src/enums/fileBrowser.ts:17](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/fileBrowser.ts#L17)
+Defined in: [src/enums/fileBrowser.ts:17](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/fileBrowser.ts#L17)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/fileBrowser.ts:17](https://github.com/CARTAvis/carta-fron
 Region: 2;
 ```
 
-Defined in: [src/enums/fileBrowser.ts:18](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/fileBrowser.ts#L18)
+Defined in: [src/enums/fileBrowser.ts:18](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/fileBrowser.ts#L18)

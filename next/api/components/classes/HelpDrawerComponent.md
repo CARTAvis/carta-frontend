@@ -2,7 +2,7 @@
 
 # Class: HelpDrawerComponent
 
-Defined in: [src/components/HelpDrawer/HelpDrawerComponent.tsx:127](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/components/HelpDrawer/HelpDrawerComponent.tsx#L127)
+Defined in: [src/components/HelpDrawer/HelpDrawerComponent.tsx:127](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/HelpDrawer/HelpDrawerComponent.tsx#L127)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new HelpDrawerComponent(): HelpDrawerComponent;
 render(): any;
 ```
 
-Defined in: [src/components/HelpDrawer/HelpDrawerComponent.tsx:128](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/components/HelpDrawer/HelpDrawerComponent.tsx#L128)
+Defined in: [src/components/HelpDrawer/HelpDrawerComponent.tsx:128](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/HelpDrawer/HelpDrawerComponent.tsx#L128)
 
 #### Returns
 

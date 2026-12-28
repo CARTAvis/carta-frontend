@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceImageFitResult
 
-Defined in: [src/models/Workspace.ts:1128](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Workspace.ts#L1128)
+Defined in: [src/models/Workspace.ts:1128](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Workspace.ts#L1128)
 
 The result of the last image fitting of an image, as the Image Fitting dialog shows it.
 
@@ -14,7 +14,7 @@ The result of the last image fitting of an image, as the Image Fitting dialog sh
 ellipses: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:1133](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Workspace.ts#L1133)
+Defined in: [src/models/Workspace.ts:1133](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Workspace.ts#L1133)
 
 The ellipse of each component, in the pixels of the image: the center, the half axes and the rotation in degrees.
 
@@ -44,7 +44,7 @@ size: Point2D;
 log: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1131](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Workspace.ts#L1131)
+Defined in: [src/models/Workspace.ts:1131](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Workspace.ts#L1131)
 
 ***
 
@@ -54,6 +54,6 @@ Defined in: [src/models/Workspace.ts:1131](https://github.com/CARTAvis/carta-fro
 result: string;
 ```
 
-Defined in: [src/models/Workspace.ts:1130](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/models/Workspace.ts#L1130)
+Defined in: [src/models/Workspace.ts:1130](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Workspace.ts#L1130)
 
 The text of the result.

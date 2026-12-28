@@ -2,7 +2,7 @@
 
 # Enumeration: MomentSelectingMode
 
-Defined in: [src/enums/spectral.ts:79](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/spectral.ts#L79)
+Defined in: [src/enums/spectral.ts:79](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/spectral.ts#L79)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:79](https://github.com/CARTAvis/carta-fronten
 CHANNEL: 2;
 ```
 
-Defined in: [src/enums/spectral.ts:81](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/spectral.ts#L81)
+Defined in: [src/enums/spectral.ts:81](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/spectral.ts#L81)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/spectral.ts:81](https://github.com/CARTAvis/carta-fronten
 MASK: 3;
 ```
 
-Defined in: [src/enums/spectral.ts:82](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/spectral.ts#L82)
+Defined in: [src/enums/spectral.ts:82](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/spectral.ts#L82)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/spectral.ts:82](https://github.com/CARTAvis/carta-fronten
 NONE: 1;
 ```
 
-Defined in: [src/enums/spectral.ts:80](https://github.com/CARTAvis/carta-frontend/blob/5240b32e2ab2dd370ae40145fdc3940b0133b51d/src/enums/spectral.ts#L80)
+Defined in: [src/enums/spectral.ts:80](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/spectral.ts#L80)
