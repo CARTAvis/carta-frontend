@@ -138,19 +138,34 @@ describe("SessionAutosave", () => {
         await expect(find(true)).resolves.toBeUndefined();
     });
 
-    test("keeps the last session apart by user, and keeps none when the user is not known", async () => {
+    test.each([
+        ["the tab", false],
+        ["the last session", true]
+    ])("restores the copy of %s only for the user who saved it", async (_, isNewTab) => {
         const user = rs.spyOn(ApiService.Instance, "signedInUser", "get").mockReturnValue("alice");
         open("");
         autosave.save(true);
-        await expect(find(true)).resolves.toBeDefined();
+        // Alice logs out, and Bob signs in at the same address.
         user.mockReturnValue("bob");
-        await expect(find(true)).resolves.toBeUndefined();
+        await expect(find(isNewTab)).resolves.toBeUndefined();
+        user.mockReturnValue(undefined);
+        await expect(find()).resolves.toBeUndefined();
+        user.mockReturnValue("alice");
+        await expect(find()).resolves.toBeDefined();
+    });
 
-        localStorage.clear();
+    test("keeps no copy when the user is not known, and leaves the copies from before", () => {
+        const user = rs.spyOn(ApiService.Instance, "signedInUser", "get").mockReturnValue(undefined);
+        autosave.save(true);
+        expect([stored(), last()]).toEqual([null, null]);
+
+        // The sign-in expires while CARTA is open.
+        user.mockReturnValue("alice");
+        autosave.save(true);
+        const before = stored();
         user.mockReturnValue(undefined);
         autosave.save(true);
-        expect(last()).toBeNull();
-        expect(stored()).not.toBeNull();
+        expect([stored(), last()]).toEqual([before, before]);
     });
 
     test("does not find the last session while another window shows it", async () => {

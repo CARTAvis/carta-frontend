@@ -11,7 +11,7 @@ export interface AutosavedSession {
     pageId: string;
     /** Where the copy can be restored. See {@link SessionAutosave.address} and {@link SessionAutosave.server}. */
     address: string;
-    server?: string;
+    server: string;
     /** Set while the copy is being restored. It stays set when the restore does not finish, such as when it crashes the page. */
     isRestoring?: boolean;
     workspace: Workspace;
@@ -65,11 +65,11 @@ export class SessionAutosave {
     }
 
     /**
-     * The server and the user that the last session belongs to. The desktop app starts each backend on
+     * The server and the user that a copy belongs to. The desktop app starts each backend on
      * another port of this computer, so the port of a local backend is left out.
      *
-     * Returns undefined when the user is not known. Then no last session is kept, because it could be
-     * restored for another user of the same browser.
+     * Returns undefined when the user is not known. Then no copy is kept or restored, because it could
+     * be restored for another user of the same browser.
      */
     private static get server(): string | undefined {
         const user = ApiService.Instance.signedInUser;
@@ -101,15 +101,20 @@ export class SessionAutosave {
      */
     public async find(): Promise<AutosavedSession | undefined> {
         try {
+            const server = SessionAutosave.server;
+            if (server === undefined) {
+                return undefined;
+            }
             const ofTab = SessionAutosave.parse(sessionStorage);
-            if (ofTab?.address === SessionAutosave.address) {
+            // Another user can sign in on the tab after a logout.
+            if (ofTab?.server === server && ofTab.address === SessionAutosave.address) {
                 return SessionAutosave.validate(ofTab);
             }
             if (SessionAutosave.isOpeningSomething) {
                 return undefined;
             }
             const last = SessionAutosave.parse(localStorage);
-            if (!last?.server || last.server !== SessionAutosave.server || (await this.isShownElsewhere(last.pageId))) {
+            if (last?.server !== server || (await this.isShownElsewhere(last.pageId))) {
                 return undefined;
             }
             return SessionAutosave.validate(last);
@@ -213,13 +218,14 @@ export class SessionAutosave {
 
     /**
      * Saves the session now. Keeps the copies when the session cannot be saved now, such as while an
-     * animation plays or a file loads.
+     * animation plays, a file loads or the user is not known.
      *
      * @param isLastSession - whether the user works in this window now, so that this is the last session.
      */
     public save(isLastSession: boolean): void {
         const appStore = AppStore.Instance;
-        if (appStore.sessionCaptureBlocker) {
+        const server = SessionAutosave.server;
+        if (appStore.sessionCaptureBlocker || server === undefined) {
             return;
         }
         if (!appStore.frames.length) {
@@ -244,12 +250,12 @@ export class SessionAutosave {
                 savedAt: Date.now(),
                 pageId: this.pageId,
                 address: SessionAutosave.address,
-                server: SessionAutosave.server,
+                server,
                 workspace: {...workspace, id: activeWorkspace?.id, name: activeWorkspace?.name, editable: activeWorkspace?.editable}
             };
             const text = JSON.stringify(session);
             // Write the last session first. The storage of the tab is a separate one, and can also be full.
-            if (isLastSession && session.server !== undefined) {
+            if (isLastSession) {
                 if (text.length > SessionAutosave.MAX_LAST_SESSION_SIZE) {
                     this.warn("The session is too large to open again after CARTA is closed. Save it as a workspace to keep it.");
                 } else {
