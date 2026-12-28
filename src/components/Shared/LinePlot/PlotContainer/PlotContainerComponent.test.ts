@@ -223,6 +223,26 @@ test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skippi
     expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
 });
 
+test("[unit] PlotContainerComponent draws empty bins on a log scale without changing the data", () => {
+    const data = [
+        {x: 0, y: 0},
+        {x: 1, y: 3}
+    ];
+    const multiPlotPropsMap = new Map<string, MultiPlotProps>([["line", {data: [{x: 0, y: 0}], type: PlotType.STEPS} as MultiPlotProps]]);
+
+    const {datasets} = new PlotContainerComponent({data, multiPlotPropsMap, isLogY: true}).render().props.data;
+
+    expect(datasets.map(dataset => dataset.data)).toEqual([
+        [
+            {x: 0, y: 0.5},
+            {x: 1, y: 3}
+        ],
+        [{x: 0, y: 0.5}]
+    ]);
+    expect(data[0].y).toBe(0);
+    expect(multiPlotPropsMap.get("line")?.data[0].y).toBe(0);
+});
+
 test.each([
     ["between round values", [0.51, 0.55, 0.59], [0.51, 0.59]],
     ["below 1", [0.05, 0.06, 0.07, 0.15, 0.2, 0.3, 0.7], [0.05, 0.06, 0.07, 0.2, 0.3, 0.7]],

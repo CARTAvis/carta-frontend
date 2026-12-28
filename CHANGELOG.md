@@ -119,6 +119,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the Dynamic Layout dropdowns showing `Initial Layout` after a layout is saved or renamed, or after a change to `Initial Layout` is canceled ([#3151](https://github.com/CARTAvis/carta-frontend/issues/3151)).
 * Fixed the streaming indicator staying on, and scripted exports timing out, after closing an image whose tiles had not all arrived ([#3125](https://github.com/CARTAvis/carta-frontend/issues/3125)).
 * Fixed the missing world-coordinate region definition in the header of the histogram TSV export, and the `Invalid` region line written by the region-based TSV exports in IMG display mode, which now give the world definition in the image's own coordinate system; region coordinates in the degrees format are now marked with `deg` ([#2981](https://github.com/CARTAvis/carta-frontend/issues/2981)).
+* Fixed smoothing a zoomed range of a spectral profile giving wrong values at the edges ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
+* Fixed the 100% clip limit in the Render Configuration going past the maximum of the image by one histogram bin ([#3031](https://github.com/CARTAvis/carta-frontend/issues/3031)).
+* Fixed profile fitting failing for spectral profiles with blank channels ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
+* Fixed zero being ignored as the limit of a range ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
+* Fixed empty bins being exported as 0.5 from a histogram on a log scale ([#3056](https://github.com/CARTAvis/carta-frontend/issues/3056)).
+* Fixed the sum of squares in the Spectral Profiler not using the squared factor when its unit is converted ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
+* Fixed the moment generator sending the mask range in the displayed unit instead of the unit of the image ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
 * Fixed the 2D image fitting text exports putting the timestamp before the content name, unlike the other exports, and named all TSV, PNG and text exports with one `{file name}-{content}-{timestamp}` rule, which adds the image name to the profile fitting log ([#2984](https://github.com/CARTAvis/carta-frontend/issues/2984)).
 * Fixed the misaligned column divider between the header and the rows of the Statistics widget for images with beam information ([#2979](https://github.com/CARTAvis/carta-frontend/issues/2979)).
 * Fixed the missing WCS for images whose FITS header contains an entry without a keyword ([#3024](https://github.com/CARTAvis/carta-frontend/issues/3024)).
