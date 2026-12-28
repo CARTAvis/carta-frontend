@@ -217,10 +217,8 @@ EMSCRIPTEN_KEEPALIVE AstFrameSet* createTransformedFrameset(AstFrameSet* wcsInfo
     AstCmpMap* combinedMap = astCmpMap(shiftMapToOrigin, matrixMap, 1, "");
     AstCmpMap* combinedMap2 = astCmpMap(combinedMap, shiftMapFromOrigin, 1, "");
 
-    auto cleanUpAfterFailure = [&]() {
-        if (wcsInfoTransformed) {
-            astDelete(wcsInfoTransformed);
-        }
+    // The frame set keeps its own references to these objects.
+    auto annulIntermediates = [&]() {
         if (combinedMap2) {
             astAnnul(combinedMap2);
         }
@@ -250,6 +248,13 @@ EMSCRIPTEN_KEEPALIVE AstFrameSet* createTransformedFrameset(AstFrameSet* wcsInfo
         }
     };
 
+    auto cleanUpAfterFailure = [&]() {
+        if (wcsInfoTransformed) {
+            astDelete(wcsInfoTransformed);
+        }
+        annulIntermediates();
+    };
+
     if (!astOK || !pixFrame || !pixFrameCopy || !skyFrame || !pixToSkyMapping || !wcsInfoTransformed || !shiftMapToOrigin || !shiftMapFromOrigin || !combinedMap || !combinedMap2) {
         cout << "Creating transformed frame set failed." << endl;
         cleanUpAfterFailure();
@@ -264,6 +269,7 @@ EMSCRIPTEN_KEEPALIVE AstFrameSet* createTransformedFrameset(AstFrameSet* wcsInfo
         cleanUpAfterFailure();
         return clearStatusAndReturnNull();
     }
+    annulIntermediates();
     return wcsInfoTransformed;
 }
 
