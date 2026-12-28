@@ -196,4 +196,39 @@ describe("StreamingRowSource", () => {
         expect(source.filteredRowCount).toBe(120);
         expect(shownRows(source, 2)).toEqual([0, 99]);
     });
+
+    test("keeps the missing values of integers and logical values in a part that starts at any row", () => {
+        // No value of the first 50 rows is missing, so the integers of the preview are an Int32Array
+        const source = new StreamingRowSource(
+            FILE_ID,
+            60,
+            new Map<number, ProcessedColumnData>([
+                [0, {dataType: CARTA.ColumnType.Int32, data: new Int32Array(50).fill(1)}],
+                [1, {dataType: CARTA.ColumnType.Bool, data: new Array<boolean>(50).fill(true)}]
+            ]),
+            [0, 1]
+        );
+        source.loadMore([0, 1]);
+        const respondWith = (start: number, count: number, progress: number, missingBits: Uint8Array) =>
+            source.accept(
+                new CARTA.CatalogFilterResponse({
+                    fileId: FILE_ID,
+                    filterDataSize: 60,
+                    requestEndIndex: 60,
+                    subsetDataSize: count,
+                    subsetEndIndex: start + count,
+                    progress,
+                    columns: {
+                        0: {dataType: CARTA.ColumnType.Int32, binaryData: new Uint8Array(new Int32Array(count).fill(2).buffer), missingBits},
+                        1: {dataType: CARTA.ColumnType.Bool, binaryData: new Uint8Array(count), missingBits}
+                    }
+                })
+            );
+        respondWith(50, 3, 0.5, Uint8Array.of(0b001));
+        respondWith(53, 7, 1, Uint8Array.of(0b100));
+
+        const rowsOf = (column: number) => Array.from(source.data.get(column)?.data as ArrayLike<unknown>).slice(49);
+        expect(rowsOf(0)).toEqual([1, NaN, 2, 2, 2, 2, NaN, 2, 2, 2, 2]);
+        expect(rowsOf(1)).toEqual([true, undefined, false, false, false, false, undefined, false, false, false, false]);
+    });
 });

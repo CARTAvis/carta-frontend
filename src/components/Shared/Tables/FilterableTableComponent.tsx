@@ -180,7 +180,9 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
         if (typeof cellContext === "boolean" && this.props.catalogType === CatalogType.FILE) {
             cellContext = cellContext.toString();
         } else if (typeof cellContext === "number" && isNaN(cellContext)) {
-            cellContext = "NaN";
+            // Only a float can be NaN in the file. In a column of integers, NaN stands for a missing value.
+            const isFloat = columnHeader.dataType === CARTA.ColumnType.Float || columnHeader.dataType === CARTA.ColumnType.Double;
+            cellContext = isFloat ? "NaN" : "";
         }
         let cell = cellContext;
         if (this.props.catalogType === CatalogType.SIMBAD) {

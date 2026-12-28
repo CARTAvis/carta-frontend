@@ -36,7 +36,7 @@ rs.mock("carta_computation", () => {
 });
 
 import * as CARTACompute from "carta_computation";
-import {type CARTA} from "carta-protobuf";
+import {CARTA} from "carta-protobuf";
 
 import {ProtobufProcessing} from "./Processed";
 
@@ -235,6 +235,39 @@ describe("ProtobufProcessing", () => {
             for (let i = 0; i < expectedVertices.length; i++) {
                 expect(decodedCoords[i]).toBeCloseTo(expectedVertices[i]);
             }
+        });
+    });
+
+    describe("getProcessedData with missing values", () => {
+        const bytesOf = (values: ArrayBufferView) => new Uint8Array(values.buffer);
+        // Rows 1 and 9 of the message
+        const missingBits = Uint8Array.of(0b00000010, 0b00000010);
+
+        test.each([
+            ["Uint8", CARTA.ColumnType.Uint8, Uint8Array],
+            ["Int16", CARTA.ColumnType.Int16, Int16Array],
+            ["Int32", CARTA.ColumnType.Int32, Int32Array],
+            ["Float", CARTA.ColumnType.Float, Float32Array],
+            ["Double", CARTA.ColumnType.Double, Float64Array]
+        ])("gives NaN for the missing rows of a column of %s", (_name, dataType, arrayType) => {
+            const values = Array.from({length: 10}, (_, i) => i);
+            const {data} = ProtobufProcessing.getProcessedData({dataType, binaryData: bytesOf(arrayType.from(values)), missingBits});
+            expect(Array.from(data as ArrayLike<number>)).toEqual([0, NaN, 2, 3, 4, 5, 6, 7, 8, NaN]);
+        });
+
+        test("gives NaN for the missing rows of 64-bit integers", () => {
+            const {data} = ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Int64, binaryData: bytesOf(BigInt64Array.of(-5n, 0n, 7n)), missingBits: Uint8Array.of(0b010)});
+            expect(Array.from(data as ArrayLike<number>)).toEqual([-5, NaN, 7]);
+        });
+
+        test("gives undefined for the missing rows of logical values", () => {
+            const {data} = ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Bool, binaryData: Uint8Array.of(1, 0, 0), missingBits: Uint8Array.of(0b010)});
+            expect(data).toEqual([true, undefined, false]);
+        });
+
+        test("keeps the type of integers if none is missing", () => {
+            const {data} = ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Int32, binaryData: bytesOf(Int32Array.of(1, 2)), missingBits: new Uint8Array()});
+            expect(data).toEqual(Int32Array.of(1, 2));
         });
     });
 });

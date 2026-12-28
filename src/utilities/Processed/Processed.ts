@@ -33,6 +33,25 @@ export interface ProcessedColumnData {
     data: ColumnArray | TypedArray | null | undefined;
 }
 
+/** Whether the bits of a column mark a row as missing. The first row is the lowest bit of the first byte. */
+function isRowMissing(missingBits: Uint8Array | null | undefined, row: number): boolean {
+    return missingBits ? ((missingBits[row >> 3] >> (row & 7)) & 1) === 1 : false;
+}
+
+/** Puts NaN in the missing rows. Integers become 64-bit floats if any row is missing, because they cannot hold NaN. */
+function markMissingNumbers(data: TypedArray, missingBits: Uint8Array | null | undefined): TypedArray {
+    if (!missingBits?.length) {
+        return data;
+    }
+    const values = data instanceof Float32Array || data instanceof Float64Array ? data : Float64Array.from(data);
+    for (let i = 0; i < values.length; i++) {
+        if (isRowMissing(missingBits, i)) {
+            values[i] = NaN;
+        }
+    }
+    return values;
+}
+
 export class ProtobufProcessing {
     public static processSpatialProfile(profile: CARTA.SpatialProfile.$Properties): ProcessedSpatialProfile {
         if (profile.rawValuesFp32 && profile.rawValuesFp32.length && profile.rawValuesFp32.length % 4 === 0) {
@@ -120,6 +139,7 @@ export class ProtobufProcessing {
         };
     }
 
+    /** Reads the values of a column. A missing number is NaN, and a missing logical value is undefined. */
     public static getProcessedData(column: CARTA.ColumnData.$Properties): ProcessedColumnData {
         let data: TypedArray;
         switch (column.dataType) {
@@ -155,9 +175,9 @@ export class ProtobufProcessing {
                 break;
             case CARTA.ColumnType.Bool:
                 const array = column.binaryData ? new Uint8Array(column.binaryData.slice().buffer) : new Uint8Array();
-                const boolData = new Array<boolean>(array.length);
+                const boolData = new Array<boolean | undefined>(array.length);
                 for (let i = boolData.length - 1; i >= 0; i--) {
-                    boolData[i] = array[i] !== 0;
+                    boolData[i] = isRowMissing(column.missingBits, i) ? undefined : array[i] !== 0;
                 }
                 return {dataType: column.dataType, data: boolData};
             case CARTA.ColumnType.String:
@@ -165,7 +185,7 @@ export class ProtobufProcessing {
             default:
                 return {dataType: CARTA.ColumnType.UnsupportedType, data: []};
         }
-        return {dataType: column.dataType, data: data};
+        return {dataType: column.dataType, data: markMissingNumbers(data, column.missingBits)};
     }
 
     public static processCatalogData(catalogData: {[k: string]: CARTA.ColumnData.$Properties}): Map<number, ProcessedColumnData> {
