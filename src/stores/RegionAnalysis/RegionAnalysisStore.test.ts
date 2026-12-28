@@ -672,4 +672,44 @@ describe("RegionAnalysisStore", () => {
             expect(appStore.logStore.addError).toHaveBeenCalledWith("The histogram of the cube of image1.fits: Not enough memory", ["analysis"]);
         });
     });
+
+    describe("a single calculation", () => {
+        const settle = () => new Promise(resolve => setTimeout(resolve));
+        const owned = () => ({shape: {regionType: region.regionType, controlPoints: region.controlPoints, rotation: region.rotation}, owner: frame}) as never;
+
+        test("answers once, changes nothing on the screen, and shares its result with the widgets", async () => {
+            const {result} = store.calculate({kind: "statistics", frame: frame as never, channel: 0, stokes: 0, region: owned()});
+            expect(sent()).toHaveLength(1);
+            expect(sent()[0]).not.toHaveProperty("isLive");
+            answer(1, {statistics: STATISTICS});
+            expect(await result).toMatchObject({result: {sum: 8}, firstChannel: 0});
+            expect(shown(StatsType.Sum)).toBeUndefined();
+
+            stats = want(5, {coordinate: "z", statsTypes: [StatsType.Sum]});
+            store.refresh();
+            expect(shown(StatsType.Sum)).toBe(8);
+        });
+
+        test("gives its progress, and the code of a failure", async () => {
+            const progress = rs.fn();
+            const {result} = store.calculate({kind: "spectrum", frame: frame as never, channel: 0, stokes: 0, channels: {min: 1, max: 2}}, progress);
+            expect(sent()[0].spectrum?.channels).toEqual({min: 1, max: 2});
+            answer(1, {progress: 0.5});
+            expect(progress).toHaveBeenCalledWith(0.5);
+            answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}});
+            await expect(result).rejects.toMatchObject({code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"});
+            expect(appStore.logStore.addError).not.toHaveBeenCalled();
+        });
+
+        test("can be stopped, and does nothing after its end", async () => {
+            const stopped = store.calculate({kind: "statistics", frame: frame as never, channel: 0, stokes: 0});
+            stopped.cancel();
+            expect(cancelled()).toEqual([1]);
+            const done = store.calculate({kind: "statistics", frame: frame as never, channel: 0, stokes: 0});
+            answer(2, {statistics: STATISTICS});
+            await settle();
+            done.cancel();
+            expect(cancelled()).toEqual([1]);
+        });
+    });
 });

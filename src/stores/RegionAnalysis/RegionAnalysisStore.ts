@@ -4,9 +4,10 @@ import {action, observable, type ObservableMap, reaction} from "mobx";
 
 import {AnimationMode, ConnectionStatus, RegionId} from "enums";
 import {FULL_POLARIZATIONS} from "models";
-import {type StreamedMessage, TelemetryService} from "services";
+import {RequestError, type StreamedMessage, TelemetryService} from "services";
 import {type AppStore, SpatialProfileStore, SpectralProfileStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
+import {type OwnedRegionShape} from "stores/ImageGeneration/ImageGenerationRequests";
 import {stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {HistogramWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {
@@ -48,10 +49,10 @@ export interface ShownHistogram {
     histogram: CARTA.Histogram.$Properties;
 }
 
-type AnalysisKind = "statistics" | "quantiles" | "spectrum" | "quantileSpectrum" | "histogram" | "point";
+export type AnalysisKind = "statistics" | "quantiles" | "spectrum" | "quantileSpectrum" | "histogram" | "point";
 
 /** A result as it is kept. The kind of the analysis says which one it is. */
-type AnalysisResult = BasicValues | QuantileValues | SpectralValues | SpectralQuantileValues | CARTA.Histogram.$Properties | CARTA.PointProfiles;
+export type AnalysisResult = BasicValues | QuantileValues | SpectralValues | SpectralQuantileValues | CARTA.Histogram.$Properties | CARTA.PointProfiles;
 
 /** Where a region is, for the message and for the key of the results */
 interface PlacedShape {
@@ -75,6 +76,8 @@ interface AnalysisWish {
     coordinate: string;
     /** Only for spectra */
     statsTypes?: CARTA.StatsType[];
+    /** Only for spectra. Undefined for all channels */
+    channels?: {min: number; max: number};
     /** Only for histograms */
     histogram?: HistogramConfig;
     /** Only for a point or a line */
@@ -96,11 +99,42 @@ interface LiveAnalysis {
     shownKey?: string;
 }
 
+/** Who waits for a calculation that no widget shows */
+interface SingleReceiver {
+    finish: (result: AnalysisResult) => void;
+    fail: (error: RequestError) => void;
+    onProgress?: (progress: number) => void;
+}
+
 interface SentRequest {
     wish: AnalysisWish;
     isDraft: boolean;
-    /** Undefined for the histogram of a cube, which is calculated only once */
+    /** Undefined for what is calculated only once: the histogram of a cube, and what `calculate` asks for */
     live?: LiveAnalysis;
+    single?: SingleReceiver;
+}
+
+/** One calculation of one plane, or of a spectrum, that no widget shows */
+export interface SingleAnalysis {
+    kind: AnalysisKind;
+    frame: FrameStore;
+    /** Not used for spectra */
+    channel: number;
+    stokes: number;
+    /** Undefined for the whole image */
+    region?: OwnedRegionShape;
+    /** Only for spectra. The first and the last channel. Undefined for all channels */
+    channels?: {min: number; max: number};
+    /** Only for histograms */
+    histogram?: HistogramConfig;
+    /** Only for a point or a line */
+    profiles?: SpatialConfig[];
+}
+
+/** The result of a single calculation. The lists of a spectrum begin with `firstChannel`. */
+export interface SingleResult {
+    result: AnalysisResult;
+    firstChannel: number;
 }
 
 const DEFAULT_HISTOGRAM: HistogramConfig = {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0};
@@ -282,6 +316,50 @@ export class RegionAnalysisStore {
         }
     }
 
+    /**
+     * Calculates one result, or takes it from the cache. It does not change what the widgets show, and the user can change the region
+     * meanwhile.
+     *
+     * @returns the result, and a function that stops the calculation. The promise is rejected with a `RequestError`. It does not end
+     * after the image is closed or the connection is lost, so the caller has to follow both.
+     */
+    calculate({kind, frame, channel, stokes, region, channels, histogram, profiles}: SingleAnalysis, onProgress?: (progress: number) => void): {result: Promise<SingleResult>; cancel: () => void} {
+        const shape = region ? this.placeShape(frame, region.shape, region.owner) : this.shapeOf(frame);
+        const isPart = channels && (channels.min > 0 || channels.max < frame.frameInfo.fileInfoExtended.depth - 1);
+        const wish: AnalysisWish = {kind, frame, regionId: RegionId.NONE, shape, stokes, isFollowingStokes: false, coordinate: "", histogram, profiles};
+        // A part of a complete spectrum needs no request.
+        const known = this.findResult(wish, channel);
+        if (known) {
+            return {result: Promise.resolve({result: known.result, firstChannel: 0}), cancel: () => {}};
+        }
+        const firstChannel = isPart ? channels.min : 0;
+        const wanted: AnalysisWish = isPart ? {...wish, channels} : wish;
+        const knownPart = isPart && this.findResult(wanted, channel);
+        if (knownPart) {
+            return {result: Promise.resolve({result: knownPart.result, firstChannel}), cancel: () => {}};
+        }
+        const {backendService} = this.appStore;
+        const requestId = backendService.sendRegionAnalysis({
+            plane: {fileId: frame.frameInfo.fileId, channel, stokes: stokesSelectionOf(frame, stokes)},
+            region: shape.message,
+            ...settingsMessageOf(wanted)
+        });
+        if (requestId === false) {
+            return {result: Promise.reject(new RequestError("Not connected")), cancel: () => {}};
+        }
+        const result = new Promise<SingleResult>((resolve, reject) => {
+            this.sent.set(requestId, {wish: wanted, isDraft: false, single: {finish: value => resolve({result: value, firstChannel}), fail: reject, onProgress}});
+        });
+        return {
+            result,
+            cancel: () => {
+                if (this.sent.delete(requestId)) {
+                    backendService.cancelRequest(requestId);
+                }
+            }
+        };
+    }
+
     @action handleResult = ({requestId, message}: StreamedMessage<CARTA.RegionAnalysisData>) => {
         const request = this.sent.get(requestId);
         // The request was cancelled or replaced.
@@ -293,12 +371,12 @@ export class RegionAnalysisStore {
             this.fail(requestId, request, message.outcome ?? {message: "The answer of the server is not complete", code: CARTA.ErrorCode.ERROR_INTERNAL});
             return;
         }
-        if (!request.live) {
+        const {wish, live, isDraft, single} = request;
+        if (!live && !single) {
             this.handleCubeHistogram(requestId, request, message);
             return;
         }
 
-        const {wish, live, isDraft} = request;
         const stokes = numberOfStokes(message.plane?.stokes);
         const channel = message.plane?.channel ?? 0;
         const result = resultOf(message);
@@ -306,7 +384,11 @@ export class RegionAnalysisStore {
         if (result && isComplete) {
             this.cache.set(resultKey, result, wish.shape.images);
         }
-        if (this.isShowable(requestId, request, stokes, channel)) {
+        if (single) {
+            this.handleSingle(requestId, single, message.progress, isComplete ? result : undefined);
+            return;
+        }
+        if (live && this.isShowable(requestId, request, stokes, channel)) {
             live.shownRequestId = requestId;
             // The next refresh finds a complete result in the cache, and does not need to show it again.
             live.shownKey = result && isComplete ? shownKeyOf(resultKey, live.wish) : undefined;
@@ -321,6 +403,19 @@ export class RegionAnalysisStore {
             }
         }
     };
+
+    private handleSingle(requestId: number, single: SingleReceiver, progress: number, result: AnalysisResult | undefined) {
+        if (progress < 1) {
+            single.onProgress?.(progress);
+            return;
+        }
+        this.sent.delete(requestId);
+        if (result) {
+            single.finish(result);
+        } else {
+            single.fail(new RequestError("The answer of the server is not complete"));
+        }
+    }
 
     // ---------- What is needed ----------
 
@@ -417,20 +512,28 @@ export class RegionAnalysisStore {
             return {key: "", images: [frame]};
         }
         const owner = region.regionId === RegionId.CURSOR ? frame : (frame.spatialReference ?? frame);
-        const {controlPoints, rotation, regionType} = region;
+        const {controlPoints, rotation} = region;
         // The text of a large polygon takes long to make, so it is kept until the region changes.
         const [first, second] = controlPoints;
         const stamp = [region.modifiedTimestamp, rotation, controlPoints.length, first?.x, first?.y, second?.x, second?.y].join();
         let known = this.shapes.get(region);
         if (known?.stamp !== stamp) {
-            const points = controlPoints.map(({x, y}) => ({x, y}));
-            known = {stamp, key: `${regionType},${rotation},${points.map(({x, y}) => `${x},${y}`).join()}`, message: {regionType, controlPoints: points, rotationDegrees: rotation}};
+            known = {stamp, ...describeShape(region)};
             this.shapes.set(region, known);
         }
+        return this.placeKnownShape(frame, known, owner);
+    }
+
+    /** The place of a shape that is in the pixels of `owner` */
+    private placeShape(frame: FrameStore, shape: OwnedRegionShape["shape"], owner: FrameStore): PlacedShape {
+        return this.placeKnownShape(frame, describeShape(shape), owner);
+    }
+
+    private placeKnownShape(frame: FrameStore, {message, key}: {message: CARTA.RegionShape.$Properties; key: string}, owner: FrameStore): PlacedShape {
         if (owner === frame) {
-            return {message: known.message, key: known.key, images: [frame]};
+            return {message, key, images: [frame]};
         }
-        return {message: {...known.message, referenceFileId: owner.frameInfo.fileId}, key: `${this.numberOf(owner)}:${known.key}`, images: [frame, owner]};
+        return {message: {...message, referenceFileId: owner.frameInfo.fileId}, key: `${this.numberOf(owner)}:${key}`, images: [frame, owner]};
     }
 
     // ---------- Requests ----------
@@ -481,45 +584,16 @@ export class RegionAnalysisStore {
     }
 
     private messageOf(analysisId: number, wish: AnalysisWish, isDraft: boolean): CARTA.RegionAnalysis.$Properties {
-        const {frame, kind, stokes, isFollowingStokes, shape, histogram, profiles} = wish;
-        const message: CARTA.RegionAnalysis.$Properties = {
+        const {frame, stokes, isFollowingStokes, shape} = wish;
+        return {
             analysisId,
             plane: {fileId: frame.frameInfo.fileId, channel: frame.requiredChannel, stokes: stokesSelectionOf(frame, stokes)},
             region: shape.message,
             isLive: true,
             isFollowingStokes,
-            isDraft
+            isDraft,
+            ...settingsMessageOf(wish)
         };
-        switch (kind) {
-            case "statistics":
-                return {...message, statistics: {}};
-            case "quantiles":
-                return {...message, quantiles: {}};
-            case "spectrum":
-                return {...message, spectrum: {shownTypes: wish.statsTypes}};
-            case "quantileSpectrum":
-                return {...message, quantileSpectrum: {shownTypes: wish.statsTypes}};
-            case "histogram":
-                return {
-                    ...message,
-                    histogram: {
-                        ...(histogram?.isFixedNumBins ? {numBins: histogram.numBins} : {}),
-                        ...(histogram?.isFixedBounds ? {bounds: {min: histogram.minPix, max: histogram.maxPix}} : {})
-                    }
-                };
-            case "point":
-                return {
-                    ...message,
-                    point: {
-                        profiles: profiles?.map(({axis, mip, start, end, width}) => ({
-                            coordinate: axis,
-                            mip,
-                            ...(start === undefined || end === undefined ? {} : {range: {min: start, max: end - 1}}),
-                            ...(width === undefined ? {} : {width})
-                        }))
-                    }
-                };
-        }
     }
 
     /** Large polygons are sent less often to a client with a slow connection. */
@@ -599,9 +673,9 @@ export class RegionAnalysisStore {
     }
 
     /** What a result is of. Spectra do not depend on the channel. */
-    private resultKeyOf({frame, kind, histogram, profiles, shape}: AnalysisWish, stokes: number, channel: number): string {
+    private resultKeyOf({frame, kind, channels, histogram, profiles, shape}: AnalysisWish, stokes: number, channel: number): string {
         const isSpectrum = kind === "spectrum" || kind === "quantileSpectrum";
-        const settings = histogram ? settingsKeyOf(histogram) : profiles ? profilesKeyOf(profiles) : "";
+        const settings = histogram ? settingsKeyOf(histogram) : profiles ? profilesKeyOf(profiles) : channels ? `${channels.min}-${channels.max}` : "";
         return [this.numberOf(frame), kind, stokes, isSpectrum ? "" : channel, settings, shape.key].join("|");
     }
 
@@ -610,8 +684,7 @@ export class RegionAnalysisStore {
     }
 
     /** The result for the plane that the image shows. The statistics of a channel are also in a complete spectrum. */
-    private findResult(wish: AnalysisWish): {key: string; result: AnalysisResult; isFromSpectrum?: boolean} | undefined {
-        const channel = wish.frame.requiredChannel;
+    private findResult(wish: AnalysisWish, channel: number = wish.frame.requiredChannel): {key: string; result: AnalysisResult; isFromSpectrum?: boolean} | undefined {
         if (wish.kind === "statistics" || wish.kind === "quantiles") {
             const key = this.resultKeyOf({...wish, kind: wish.kind === "statistics" ? "spectrum" : "quantileSpectrum"}, wish.stokes, channel);
             const spectrum = this.cache.get<SpectralValues | SpectralQuantileValues>(key);
@@ -750,7 +823,12 @@ export class RegionAnalysisStore {
         }
     }
 
-    private fail(requestId: number, {wish, live}: SentRequest, {code, message}: CARTA.Outcome.$Properties) {
+    private fail(requestId: number, {wish, live, single}: SentRequest, {code, message}: CARTA.Outcome.$Properties) {
+        if (single) {
+            this.sent.delete(requestId);
+            single.fail(new RequestError(message ?? "", code ?? undefined));
+            return;
+        }
         const {frame, regionId, kind, coordinate} = wish;
         const {fileId} = frame.frameInfo;
         if (!live) {
@@ -864,6 +942,45 @@ function numberOfStokes(stokes: CARTA.StokesSelection.$Properties | null | undef
 
 function isAngle(frame: FrameStore, stokes: number): boolean {
     return stokesSelectionOf(frame, stokes).computed === CARTA.PolarizationType.Pangle;
+}
+
+/** The shape of a region for a message, and its text for the keys of results */
+function describeShape({regionType, controlPoints, rotation}: OwnedRegionShape["shape"]): {key: string; message: CARTA.RegionShape.$Properties} {
+    const points = controlPoints.map(({x, y}) => ({x, y}));
+    return {key: `${regionType},${rotation},${points.map(({x, y}) => `${x},${y}`).join()}`, message: {regionType, controlPoints: points, rotationDegrees: rotation}};
+}
+
+/** The part of a message that says what to calculate */
+function settingsMessageOf({kind, statsTypes, channels, histogram, profiles}: AnalysisWish): CARTA.RegionAnalysis.$Properties {
+    const spectrum = {shownTypes: statsTypes, ...(channels ? {channels} : {})};
+    switch (kind) {
+        case "statistics":
+            return {statistics: {}};
+        case "quantiles":
+            return {quantiles: {}};
+        case "spectrum":
+            return {spectrum};
+        case "quantileSpectrum":
+            return {quantileSpectrum: spectrum};
+        case "histogram":
+            return {
+                histogram: {
+                    ...(histogram?.isFixedNumBins ? {numBins: histogram.numBins} : {}),
+                    ...(histogram?.isFixedBounds ? {bounds: {min: histogram.minPix, max: histogram.maxPix}} : {})
+                }
+            };
+        case "point":
+            return {
+                point: {
+                    profiles: profiles?.map(({axis, mip, start, end, width}) => ({
+                        coordinate: axis,
+                        mip,
+                        ...(start === undefined || end === undefined ? {} : {range: {min: start, max: end - 1}}),
+                        ...(width === undefined ? {} : {width})
+                    }))
+                }
+            };
+    }
 }
 
 /** The order of the statistics does not matter. */
