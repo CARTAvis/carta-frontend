@@ -1195,6 +1195,13 @@ describe("WorkspaceSnapshotter", () => {
         expect(new WorkspaceSnapshotter().capture().workspace.momentAutoMatching).toBe(false);
     });
 
+    test("saves a complex image by its file name, not by the expression of its amplitude", () => {
+        const {frame} = createSession();
+        Object.assign(frame.frameInfo, {openedFilename: "vis.image", fileInfo: {name: "AMPLITUDE(vis.image)"}});
+
+        expect(new WorkspaceSnapshotter().capture().workspace.files?.[0].source).toMatchObject({type: "file", directory: "/data", filename: "vis.image"});
+    });
+
     test("saves the image that the Beam tab shows only when it is not the image in front", () => {
         const other = createFrame(1);
         WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 1);

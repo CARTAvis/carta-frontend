@@ -1,13 +1,17 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
-import {isObservableArray, runInAction} from "mobx";
+import {configure, isObservableArray, runInAction} from "mobx";
 
-import {CatalogSystemType, CatalogType, PreferenceKeys} from "enums";
-import {PreferenceStore} from "stores";
+import {CatalogSystemType, CatalogType, CatalogUpdateMode, PreferenceKeys} from "enums";
+import {CatalogWebGLService} from "services";
+import {AppStore, CatalogStore, type FrameStore, PreferenceStore} from "stores";
 import {type ProcessedColumnData} from "utilities";
 
 import {CatalogOnlineQueryProfileStore} from "../CatalogOnlineQuery/CatalogOnlineQueryProfileStore";
 
 import {CatalogProfileStore} from "./CatalogProfileStore";
+
+configure({safeDescriptors: false});
 
 const DISPLAYED_COLUMN_SIZE = 3;
 
@@ -483,5 +487,48 @@ describe("CatalogProfileStore column update streams", () => {
         );
 
         expect(profileStore.rows.isFetchingColumns).toBe(false);
+    });
+});
+
+describe("CatalogProfileStore selected rows in the image", () => {
+    const setZoom = rs.fn();
+    const setCenter = rs.fn();
+
+    beforeEach(() => {
+        rs.spyOn(AppStore.Instance, "activeFrame", "get").mockReturnValue({renderWidth: 100, renderHeight: 200, setZoom, setCenter} as unknown as FrameStore);
+        rs.spyOn(CatalogWebGLService.Instance, "updateDataTexture").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        CatalogStore.Instance.catalogGLData.delete(1);
+        rs.restoreAllMocks();
+        setZoom.mockClear();
+        setCenter.mockClear();
+    });
+
+    const selectRowsAt = (x: number[], y: number[]) => {
+        const store = CreateProfileStore([{name: "ra"}, {name: "dec"}], undefined, x.length);
+        runInAction(() => {
+            store.rows.mode = CatalogUpdateMode.ViewUpdate;
+            CatalogStore.Instance.catalogGLData.set(1, {x: new Float32Array(x), y: new Float32Array(y)});
+        });
+        store.setSelectedPointIndices(
+            x.map((_value, index) => index),
+            true
+        );
+    };
+
+    test("zooms to fit rows at different positions", () => {
+        selectRowsAt([10, 20], [30, 30]);
+
+        expect(setZoom).toHaveBeenCalledWith(10);
+        expect(setCenter).toHaveBeenCalledWith(15, 30);
+    });
+
+    test("keeps the zoom for rows at the same position", () => {
+        selectRowsAt([10, 10], [30, 30]);
+
+        expect(setZoom).not.toHaveBeenCalled();
+        expect(setCenter).toHaveBeenCalledWith(10, 30);
     });
 });
