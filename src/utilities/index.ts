@@ -30,6 +30,7 @@ export * from "./scaling/scaling";
 export * from "./scripting/returnPath";
 export * from "./slider/slider";
 export * from "./sorting/sorting";
+export * from "./statistics/regionStatistics";
 export * from "./table/table";
 export * from "./templates/templates";
 export * from "./tiling/tiling";

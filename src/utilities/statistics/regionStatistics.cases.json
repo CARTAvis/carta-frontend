@@ -1,0 +1,340 @@
+{
+    "description": "Statistics of the pixels of a region, for the tests of carta-frontend and carta-engine. `basic` and `quantiles` are what the backend sends, and `expected` is what the frontend calculates. NaN is written as a text. For a computed polarization, `pixels` are calculated from `components`.",
+    "cases": [
+        {
+            "name": "no pixel with a value",
+            "pixels": ["NaN", "NaN", "NaN"],
+            "basic": {
+                "validPixelCount": 0,
+                "regionPixelCount": 3,
+                "sum": 0,
+                "squares": 0,
+                "min": 0,
+                "max": 0,
+                "fluxFactor": 0.5
+            },
+            "expected": {
+                "Sum": "NaN",
+                "Mean": "NaN",
+                "RMS": "NaN",
+                "Sigma": "NaN",
+                "SumSq": "NaN",
+                "Min": "NaN",
+                "Max": "NaN",
+                "Extrema": "NaN",
+                "FluxDensity": "NaN",
+                "MeanOfComponents": "NaN",
+                "NumPixels": 0,
+                "NanCount": 3
+            },
+            "histogramStdDev": "NaN",
+            "quantiles": {
+                "median": "NaN",
+                "q1": "NaN",
+                "q3": "NaN",
+                "mad": "NaN"
+            },
+            "expectedQuantiles": {
+                "Median": "NaN",
+                "Q1": "NaN",
+                "Q3": "NaN",
+                "Quartile": "NaN",
+                "MedAbsDevMed": "NaN"
+            }
+        },
+        {
+            "name": "one pixel",
+            "pixels": [-2.5],
+            "basic": {
+                "validPixelCount": 1,
+                "regionPixelCount": 1,
+                "sum": -2.5,
+                "squares": 0.0,
+                "min": -2.5,
+                "max": -2.5,
+                "fluxFactor": 0.25
+            },
+            "expected": {
+                "NumPixels": 1,
+                "NanCount": 0,
+                "Sum": -2.5,
+                "Mean": -2.5,
+                "RMS": 2.5,
+                "Sigma": 0,
+                "SumSq": 6.25,
+                "Min": -2.5,
+                "Max": -2.5,
+                "Extrema": -2.5,
+                "FluxDensity": -0.625,
+                "MeanOfComponents": "NaN"
+            },
+            "histogramStdDev": "NaN",
+            "quantiles": {
+                "median": -2.5,
+                "q1": -2.5,
+                "q3": -2.5,
+                "mad": 0.0
+            },
+            "expectedQuantiles": {
+                "Median": -2.5,
+                "Q1": -2.5,
+                "Q3": -2.5,
+                "Quartile": 0.0,
+                "MedAbsDevMed": 0.0
+            }
+        },
+        {
+            "name": "equal pixels, also one without a value",
+            "pixels": [0.75, 0.75, "NaN", 0.75],
+            "basic": {
+                "validPixelCount": 3,
+                "regionPixelCount": 4,
+                "sum": 2.25,
+                "squares": 0.0,
+                "min": 0.75,
+                "max": 0.75
+            },
+            "expected": {
+                "NumPixels": 3,
+                "NanCount": 1,
+                "Sum": 2.25,
+                "Mean": 0.75,
+                "RMS": 0.75,
+                "Sigma": 0,
+                "SumSq": 1.6875,
+                "Min": 0.75,
+                "Max": 0.75,
+                "Extrema": 0.75,
+                "FluxDensity": "NaN",
+                "MeanOfComponents": "NaN"
+            },
+            "histogramStdDev": 0.0,
+            "quantiles": {
+                "median": 0.75,
+                "q1": 0.75,
+                "q3": 0.75,
+                "mad": 0.0
+            },
+            "expectedQuantiles": {
+                "Median": 0.75,
+                "Q1": 0.75,
+                "Q3": 0.75,
+                "Quartile": 0.0,
+                "MedAbsDevMed": 0.0
+            }
+        },
+        {
+            "name": "opposite values",
+            "pixels": [-3, 3],
+            "basic": {
+                "validPixelCount": 2,
+                "regionPixelCount": 2,
+                "sum": 0.0,
+                "squares": 18.0,
+                "min": -3,
+                "max": 3,
+                "fluxFactor": 2
+            },
+            "expected": {
+                "NumPixels": 2,
+                "NanCount": 0,
+                "Sum": 0.0,
+                "Mean": 0.0,
+                "RMS": 3.0,
+                "Sigma": 4.242640687119285,
+                "SumSq": 18.0,
+                "Min": -3,
+                "Max": 3,
+                "Extrema": 3,
+                "FluxDensity": 0.0,
+                "MeanOfComponents": "NaN"
+            },
+            "histogramStdDev": 4.242640687119285,
+            "quantiles": {
+                "median": 0.0,
+                "q1": -3,
+                "q3": 3,
+                "mad": 3.0
+            },
+            "expectedQuantiles": {
+                "Median": 0.0,
+                "Q1": -3,
+                "Q3": 3,
+                "Quartile": 6,
+                "MedAbsDevMed": 3.0
+            }
+        },
+        {
+            "name": "the smallest value is farther from 0",
+            "pixels": [-5, 1, 2, 3],
+            "basic": {
+                "validPixelCount": 4,
+                "regionPixelCount": 4,
+                "sum": 1.0,
+                "squares": 38.75,
+                "min": -5,
+                "max": 3
+            },
+            "expected": {
+                "NumPixels": 4,
+                "NanCount": 0,
+                "Sum": 1.0,
+                "Mean": 0.25,
+                "RMS": 3.122498999199199,
+                "Sigma": 3.593976442141304,
+                "SumSq": 39.0,
+                "Min": -5,
+                "Max": 3,
+                "Extrema": -5,
+                "FluxDensity": "NaN",
+                "MeanOfComponents": "NaN"
+            },
+            "histogramStdDev": 3.593976442141304,
+            "quantiles": {
+                "median": 1.5,
+                "q1": -5,
+                "q3": 2,
+                "mad": 1.0
+            },
+            "expectedQuantiles": {
+                "Median": 1.5,
+                "Q1": -5,
+                "Q3": 2,
+                "Quartile": 7,
+                "MedAbsDevMed": 1.0
+            }
+        },
+        {
+            "name": "large values with small differences",
+            "pixels": [1000000, 1000000.0625, 1000000.125, 1000000.0625],
+            "basic": {
+                "validPixelCount": 4,
+                "regionPixelCount": 4,
+                "sum": 4000000.25,
+                "squares": 0.0078125,
+                "min": 1000000,
+                "max": 1000000.125
+            },
+            "expected": {
+                "NumPixels": 4,
+                "NanCount": 0,
+                "Sum": 4000000.25,
+                "Mean": 1000000.0625,
+                "RMS": 1000000.0625000009,
+                "Sigma": 0.05103103630798288,
+                "SumSq": 4000000500000.0234,
+                "Min": 1000000,
+                "Max": 1000000.125,
+                "Extrema": 1000000.125,
+                "FluxDensity": "NaN",
+                "MeanOfComponents": "NaN"
+            },
+            "histogramStdDev": 0.05103103630798288,
+            "quantiles": {
+                "median": 1000000.0625,
+                "q1": 1000000,
+                "q3": 1000000.0625,
+                "mad": 0.03125
+            },
+            "expectedQuantiles": {
+                "Median": 1000000.0625,
+                "Q1": 1000000,
+                "Q3": 1000000.0625,
+                "Quartile": 0.0625,
+                "MedAbsDevMed": 0.03125
+            }
+        },
+        {
+            "name": "polarized intensity",
+            "components": {
+                "Q": [6, 0],
+                "U": [0, 8]
+            },
+            "pixels": [6.0, 8.0],
+            "basic": {
+                "validPixelCount": 2,
+                "regionPixelCount": 2,
+                "sum": 14.0,
+                "squares": 2.0,
+                "min": 6.0,
+                "max": 8.0,
+                "fluxFactor": 0.5,
+                "polarizationOfMeans": 5.0
+            },
+            "expected": {
+                "NumPixels": 2,
+                "NanCount": 0,
+                "Sum": 14.0,
+                "Mean": 7.0,
+                "RMS": 7.0710678118654755,
+                "Sigma": 1.4142135623730951,
+                "SumSq": 100.0,
+                "Min": 6.0,
+                "Max": 8.0,
+                "Extrema": 8.0,
+                "FluxDensity": 7.0,
+                "MeanOfComponents": 5.0
+            },
+            "histogramStdDev": 1.4142135623730951,
+            "quantiles": {
+                "median": 7.0,
+                "q1": 6.0,
+                "q3": 8.0,
+                "mad": 1.0
+            },
+            "expectedQuantiles": {
+                "Median": 7.0,
+                "Q1": 6.0,
+                "Q3": 8.0,
+                "Quartile": 2.0,
+                "MedAbsDevMed": 1.0
+            }
+        },
+        {
+            "name": "polarization angle near 90 degrees",
+            "components": {
+                "Q": [-0.9396926164627075, -0.9396926164627075, -0.9396926164627075],
+                "U": [0.3420201539993286, -0.3420201539993286, 0.3420201539993286]
+            },
+            "isPolarizationAngle": true,
+            "pixels": [80.0, -80.0, 80.0],
+            "basic": {
+                "validPixelCount": 3,
+                "regionPixelCount": 3,
+                "sum": 80.0,
+                "squares": 17066.666666666668,
+                "min": -80.0,
+                "max": 80.0,
+                "polarizationOfMeans": 86.54124429436523
+            },
+            "expected": {
+                "NumPixels": 3,
+                "NanCount": 0,
+                "Sum": 80.0,
+                "Mean": 86.54124429436523,
+                "RMS": 80.0,
+                "Sigma": 92.37604307034013,
+                "SumSq": 19200.0,
+                "Min": -80.0,
+                "Max": 80.0,
+                "Extrema": 80.0,
+                "FluxDensity": "NaN",
+                "MeanOfComponents": 86.54124429436523
+            },
+            "histogramStdDev": 92.37604307034013,
+            "quantiles": {
+                "median": 80.0,
+                "q1": -80.0,
+                "q3": 80.0,
+                "mad": 0.0
+            },
+            "expectedQuantiles": {
+                "Median": 80.0,
+                "Q1": -80.0,
+                "Q3": 80.0,
+                "Quartile": 160.0,
+                "MedAbsDevMed": 0.0
+            }
+        }
+    ]
+}
