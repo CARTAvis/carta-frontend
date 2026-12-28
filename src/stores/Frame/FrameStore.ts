@@ -100,6 +100,11 @@ import {RegionSetStore} from "./Region/RegionSetStore";
 
 export interface FrameInfo {
     fileId: number;
+    /**
+     * The file name that opened the image. The backend opens a complex image as an expression of its
+     * amplitude, and `fileInfo` then has the expression. Undefined for an image that no file opened.
+     */
+    openedFilename?: string;
     /** The folder of the image file. It is empty for a generated image, which only the backend holds. */
     directory: string;
     lelExpr: boolean;
@@ -1537,7 +1542,7 @@ export class FrameStore {
         this.titleCustomText = this.defaultTitleText;
         this.intensityUnit = this.headerUnit;
 
-        // synchronize AST overlay's color/grid/label with preference when frame is created
+        // let the shared overlay settings take the preferences that changed since the last image opened
         const overlaySettings = AppStore.Instance.overlaySettings;
         overlaySettings.followPreferencesForNewImage();
 
@@ -1571,6 +1576,7 @@ export class FrameStore {
                     overlaySettings.global.setDefaultEquinox(equinox);
                     overlaySettings.global.setDefaultEpoch(epoch);
                     overlaySettings.global.setValidWcs(true);
+                    overlaySettings.defaultsFrame = this;
                 }
 
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
@@ -1599,7 +1605,6 @@ export class FrameStore {
         } else {
             // init WCS
             const astFrameSet = this.initFrame();
-            overlaySettings.global.setValidWcs(false); // initialize validWcs to false
             if (astFrameSet) {
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
                 if (frameInfo.fileInfoExtended.depth > 1) {

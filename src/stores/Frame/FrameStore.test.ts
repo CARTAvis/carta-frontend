@@ -177,15 +177,31 @@ describe("FrameStore", () => {
         rs.clearAllMocks();
     });
 
-    test("sets the WCS overlay settings that have a preference to the preferences when it is created", () => {
+    test("keeps the WCS overlay settings that the user changed when it is created", () => {
         const overlay = AppStore.Instance.overlaySettings;
         const isGridVisible = PreferenceStore.Instance.isAstGridVisible;
-        overlay.forgetRestoredSettings();
         overlay.grid.setVisible(!isGridVisible);
 
         new FrameStore(STOKES_CUBEFRAME_INFO);
 
-        expect(overlay.grid.isVisible).toBe(isGridVisible);
+        expect(overlay.grid.isVisible).toBe(!isGridVisible);
+        overlay.grid.setVisible(isGridVisible);
+    });
+
+    test("leaves the coordinate system and the number formats of the other images when it has no world coordinates", () => {
+        const overlay = AppStore.Instance.overlaySettings;
+        (AST.getString as Mock).mockImplementation((_frame: unknown, key: string) => (key === "System" ? SystemType.FK5 : "2000.0"));
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        expect(frame.isValidWcs).toBe(true);
+        (AST.getString as Mock).mockImplementation(() => "mock");
+        (AST.getFrameFromFitsChan as Mock).mockReturnValueOnce(0);
+
+        const frameWithoutWcs = new FrameStore(EMPTYFRAME_INFO);
+
+        expect(frameWithoutWcs.isValidWcs).toBe(false);
+        expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
+        expect(overlay.numbers.formatStringX).toBe("hms.*");
+        overlay.clearDefaults();
     });
 
     describe("offset coordinates", () => {
