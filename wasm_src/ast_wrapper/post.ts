@@ -100,6 +100,7 @@ addOnPostRun(function () {
     Module.emptyFitsChan = Module.cwrap("emptyFitsChan", "number");
     Module.putFits = Module.cwrap("putFits", null, ["number", "string"]);
     Module.getFrameFromFitsChan = Module.cwrap("getFrameFromFitsChan", "number", ["number", "number"]);
+    Module.setSpectralEpoch = Module.cwrap("setSpectralEpoch", null, ["number", "number"]);
     Module.getSpectralFrame = Module.cwrap("getSpectralFrame", "number", ["number"]);
     Module.getSkyFrameSet = Module.cwrap("getSkyFrameSet", "number", ["number"]);
     Module.getSpatialMapping = Module.cwrap("getSpatialMapping", "number", ["number", "number"]);
