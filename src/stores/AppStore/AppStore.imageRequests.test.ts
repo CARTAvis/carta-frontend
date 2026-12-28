@@ -64,13 +64,15 @@ describe("AppStore requests that make moment and PV images", () => {
         rs.spyOn(appStore.backendService, "requestPV").mockRejectedValue("PV generation failed");
 
         await expect(appStore.requestMoment(momentMessage, frame)).resolves.toEqual([]);
+        expect(AppToaster.show).toHaveBeenLastCalledWith(expect.objectContaining({message: "Moment images failed: Moment generation failed"}));
         await expect(appStore.requestMoment(momentMessage, frame, {shouldThrow: true})).rejects.toBe("Moment generation failed");
+        expect(AppToaster.show).toHaveBeenCalledTimes(1);
 
         await expect(appStore.requestPV(pvMessage, frame, true)).resolves.toBeUndefined();
-        expect(AppToaster.show).toHaveBeenCalledTimes(1);
+        expect(AppToaster.show).toHaveBeenCalledTimes(2);
         await expect(appStore.requestPV(pvMessage, frame, true, {shouldThrow: true})).rejects.toBe("PV generation failed");
         // A thrown error shows no toast.
-        expect(AppToaster.show).toHaveBeenCalledTimes(1);
+        expect(AppToaster.show).toHaveBeenCalledTimes(2);
     });
 
     test("throw an ImageRequestCancelledError for a cancelled request, only when they are asked to throw", async () => {

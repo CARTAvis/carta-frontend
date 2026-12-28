@@ -1761,7 +1761,8 @@ export class AppStore {
      * @throws When `momentProblemOf` finds a problem with the request. Also the error of the
      *         backend when `options.shouldThrow` is true, or during a workspace
      *         restore when `options.shouldThrow` is left out. Also an `ImageRequestCancelledError`
-     *         when the request is cancelled and `options.shouldThrow` is true.
+     *         when the request is cancelled and `options.shouldThrow` is true. A toast shows the
+     *         error of the backend only when the error is not thrown.
      */
     @flow.bound
     *requestMoment(message: MomentImageRequest, frame: FrameStore, options: ImageRequestOptions = {}) {
@@ -1847,6 +1848,7 @@ export class AppStore {
             if (shouldThrow) {
                 throw err;
             }
+            AppToaster.show(ErrorToast(`Moment images failed: ${err}`));
         }
         return momentImages;
     }
