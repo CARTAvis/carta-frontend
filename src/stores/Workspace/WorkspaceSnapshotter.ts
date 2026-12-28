@@ -26,7 +26,7 @@ import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryS
 import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
-import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, toRowRanges} from "utilities";
+import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toRowRanges} from "utilities";
 
 /** What a capture produced, and what it could not take with it. */
 export interface WorkspaceSnapshot {
@@ -1101,8 +1101,8 @@ export class WorkspaceSnapshotter {
         const cursorPosition = isOnSavedImage ? this.appStore.activeFrame?.cursorInfo?.posImageSpace : undefined;
         // Leave out a position that is not a number, such as a point that matching could not transform.
         // The workspace schema checks the position, so such a value would stop the workspace from saving.
-        const isFinitePosition = Number.isFinite(cursorPosition?.x) && Number.isFinite(cursorPosition?.y);
-        this.workspace.cursor = {frozen: isCursorFrozen, ...(cursorPosition && isFinitePosition ? {position: {x: cursorPosition.x, y: cursorPosition.y}} : {}), ...(this.appStore.isCursorMirrored === true ? {mirrored: true} : {})};
+        const isValidPosition = cursorPosition !== undefined && !isAstBadPoint(cursorPosition);
+        this.workspace.cursor = {frozen: isCursorFrozen, ...(cursorPosition && isValidPosition ? {position: {x: cursorPosition.x, y: cursorPosition.y}} : {}), ...(this.appStore.isCursorMirrored === true ? {mirrored: true} : {})};
         const beamFileId = this.appStore.overlaySettings?.beam?.selectedFileId;
         const beamImageId = typeof beamFileId === "number" && beamFileId !== this.appStore.activeFrame?.frameInfo.fileId ? this.imageIdOf(this.appStore.getFrame(beamFileId)) : undefined;
         if (beamImageId !== undefined) {

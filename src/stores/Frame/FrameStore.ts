@@ -3,6 +3,7 @@ import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
 
+import {AppToaster, WarningToast} from "components/Shared";
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
 import {
     CatalogControlMap,
@@ -71,7 +72,6 @@ import {
     getTransformedChannel,
     getTransformedRegionProperties,
     getUnformattedWCSPoint,
-    getValidFormattedWCSPoint,
     getValueFromArcsecString,
     isAstBad,
     isAstBadPoint,
@@ -1898,7 +1898,8 @@ export class FrameStore {
         const zIndexes = this.spectral === 3 ? new Float64Array(indexes) : new Float64Array(N).fill(this.dirX === 3 ? refPix?.x : refPix?.y);
 
         const values = AST.transform3DPointArrays(this.wcsInfo3D, xIndexes, yIndexes, zIndexes);
-        return Array.from(this.spectral === 1 ? values?.x : this.spectral === 2 ? values?.y : values?.z);
+        // AST's bad value is a finite number, which every use of the values would take for a real one
+        return Array.from(this.spectral === 1 ? values?.x : this.spectral === 2 ? values?.y : values?.z, value => (isAstBad(value) ? NaN : value));
     };
 
     private getSpectralIndexFromNativeWcs = (value: number): number => {
@@ -2516,7 +2517,7 @@ export class FrameStore {
      * world coordinate overflows, has null for x and y.
      */
     getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | {x: null; y: null})[] => {
-        return posList.map(p => getValidFormattedWCSPoint(this.wcsInfoForTransformation, p) ?? {x: null, y: null});
+        return posList.map(p => getFormattedWCSPoint(this.wcsInfoForTransformation, p) ?? {x: null, y: null});
     };
 
     public getRegion = (regionId: number): RegionStore | undefined => {
@@ -2738,8 +2739,8 @@ export class FrameStore {
             return undefined;
         }
         const native = this.isNativeSpectralValue(type, unit, system) ? x : AST.transformSpectralPoint(this.spectralFrame, type, unit, system, x, false);
-        const position = isFinite(native) ? this.getSpectralIndexFromNativeWcs(native) : NaN;
-        return isFinite(position) ? position : undefined;
+        const position = isAstBad(native) ? NaN : this.getSpectralIndexFromNativeWcs(native);
+        return isAstBad(position) ? undefined : position;
     };
 
     /** Returns whether a spectral value in the given type, unit and system needs no conversion to the native coordinate of the image. */
@@ -2859,10 +2860,14 @@ export class FrameStore {
 
     /**
      * Toggle of the offset coordinates. This function initially sets the current view center (instead of the image center) as the offset center.
+     * The offset coordinates stay off when that center is outside the sky.
      */
     @action toggleOffsetCoord = () => {
         const center = this.offsetCenter ?? this.center;
-        this.setOffsetCenter(center.x, center.y);
+        if (!this.setOffsetCenter(center.x, center.y) && !this.isOffsetCoord) {
+            AppToaster.show(WarningToast("The center of the view is outside the sky. Move it onto the sky to show offset coordinates."));
+            return;
+        }
         this.setIsOffsetCoord(!this.isOffsetCoord);
     };
 
@@ -2895,14 +2900,14 @@ export class FrameStore {
             return;
         }
 
-        if (this.wcsInfoOffset) {
-            AST.deleteObject(this.wcsInfoOffset);
-            this.wcsInfoOffset = undefined;
-        }
-
         const centerInRad = getUnformattedWCSPoint(this.wcsInfo, this.offsetCenter);
         if (!centerInRad) {
             return;
+        }
+
+        if (this.wcsInfoOffset) {
+            AST.deleteObject(this.wcsInfoOffset);
+            this.wcsInfoOffset = undefined;
         }
 
         this.wcsInfoOffset = AST.createOffsetFrameset(this.wcsInfo, centerInRad.x, centerInRad.y, this.offsetCenter.x, this.offsetCenter.y, this.skyRefIs);
@@ -2962,8 +2967,13 @@ export class FrameStore {
             if (shouldEnableSpatialTransform) {
                 centerPointRefImage = this.spatialTransform.transformCoordinate({x, y}, true);
             }
-            this.spatialReference.setOffsetCenter(centerPointRefImage.x, centerPointRefImage.y);
+            if (!this.spatialReference.setOffsetCenter(centerPointRefImage.x, centerPointRefImage.y)) {
+                return false;
+            }
         } else {
+            if (this.wcsInfo && !getUnformattedWCSPoint(this.wcsInfo, {x, y})) {
+                return false;
+            }
             this.offsetCenter = {x, y};
             for (const frame of this.secondarySpatialImages) {
                 if (frame.spatialTransform) {
@@ -3383,7 +3393,7 @@ export class FrameStore {
             return;
         }
         if (this.spatialReference && this.spatialTransform) {
-            const referenceAnchorPoint = this.spatialTransformAST ? transformPoint(this.spatialTransformAST, point, true) : point;
+            const referenceAnchorPoint = this.getZoomPointInReference(point);
             this.spatialReference.zoomToPointAxis(axis, referenceAnchorPoint, zoom);
         } else {
             const safeZoom = clamp(zoom, 1e-5, 1e5);
@@ -3499,7 +3509,13 @@ export class FrameStore {
 
     @action setCursorPosition = (posImageSpace: Point2D) => {
         if (this.spatialReference && this.spatialTransformAST) {
-            this.spatialReference.setCursorPosition(transformPoint(this.spatialTransformAST, posImageSpace, true));
+            const posRefImage = transformPoint(this.spatialTransformAST, posImageSpace, true);
+            this.spatialReference.setCursorPosition(posRefImage);
+            // The reference cannot show every point of a matched image, such as one on the far side of the sky. The cursor is
+            // then not shown on the other images, but it stays on this one.
+            if (isAstBadPoint(posRefImage)) {
+                this.cursorInfo = this.getCursorInfo(posImageSpace);
+            }
         } else {
             this.cursorInfo = this.getCursorInfo(posImageSpace);
             for (const frame of this.secondarySpatialImages) {
@@ -3529,6 +3545,9 @@ export class FrameStore {
         if (this.spatialReference && this.spatialTransformAST) {
             const pointRefImage = transformPoint(this.spatialTransformAST, pos, true);
             this.spatialReference.updateCursorRegion(pointRefImage);
+            if (isAstBadPoint(pointRefImage) && isHoverImage) {
+                this.frameRegionSet.updateCursorRegionPosition(pos);
+            }
         } else if (isHoverImage) {
             this.frameRegionSet.updateCursorRegionPosition(pos);
         }
@@ -3546,12 +3565,22 @@ export class FrameStore {
         }
     };
 
+    /**
+     * Returns a point to zoom at in the spatial reference. A point outside the sky, or in a part of the sky that the
+     * reference cannot show, has no place there. The zoom then keeps the center of the view.
+     */
+    private getZoomPointInReference = (point: Point2D): Point2D => {
+        const reference = this.spatialReference as FrameStore;
+        const pointRefImage = this.spatialTransformAST ? transformPoint(this.spatialTransformAST, point, true) : point;
+        return isAstBadPoint(pointRefImage) ? reference.center : pointRefImage;
+    };
+
     // Sets a new zoom level and pans to keep the given point fixed
     @action zoomToPoint = (x: number, y: number, zoom: number, isAbsolute: boolean = false) => {
         if (this.spatialReference && this.spatialTransform && this.spatialTransformAST) {
             // Adjust zoom by scaling factor if zoom level is not absolute
             const adjustedZoom = isAbsolute ? zoom : zoom / this.spatialTransform.scale;
-            const pointRefImage = transformPoint(this.spatialTransformAST, {x, y}, true);
+            const pointRefImage = this.getZoomPointInReference({x, y});
             this.spatialReference.zoomToPoint(pointRefImage.x, pointRefImage.y, adjustedZoom);
         } else {
             if (this.isAxisZoomable) {

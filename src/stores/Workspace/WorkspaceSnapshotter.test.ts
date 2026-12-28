@@ -1175,6 +1175,10 @@ describe("WorkspaceSnapshotter", () => {
         Object.assign(frame, {cursorInfo: {posImageSpace: {x: NaN, y: 4}}});
         expect(new WorkspaceSnapshotter().capture().workspace.cursor).toEqual({frozen: false});
 
+        // AST's value for a point that matching could not transform
+        Object.assign(frame, {cursorInfo: {posImageSpace: {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}}});
+        expect(new WorkspaceSnapshotter().capture().workspace.cursor).toEqual({frozen: false});
+
         // A restore puts the cursor back only on a saved image. A PV preview is not saved.
         const preview = createFrame(5);
         Object.assign(preview, {cursorInfo: {posImageSpace: {x: 1, y: 2}}});
