@@ -2,7 +2,7 @@
 
 # Enumeration: LayoutDialogMode
 
-Defined in: [src/enums/dialog.ts:23](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/dialog.ts#L23)
+Defined in: [src/enums/dialog.ts:23](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/enums/dialog.ts#L23)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/dialog.ts:23](https://github.com/CARTAvis/carta-frontend/
 DynamicLayout: 0;
 ```
 
-Defined in: [src/enums/dialog.ts:24](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/dialog.ts#L24)
+Defined in: [src/enums/dialog.ts:24](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/enums/dialog.ts#L24)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/dialog.ts:24](https://github.com/CARTAvis/carta-frontend/
 Layout: 1;
 ```
 
-Defined in: [src/enums/dialog.ts:25](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/enums/dialog.ts#L25)
+Defined in: [src/enums/dialog.ts:25](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/enums/dialog.ts#L25)

@@ -2,7 +2,7 @@
 
 # Class: SmoothingSettingsComponent
 
-Defined in: [src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx#L13)
+Defined in: [src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx#L13)
 
 ## Extends
 
@@ -37,7 +37,7 @@ new SmoothingSettingsComponent(): SmoothingSettingsComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx#L23)
+Defined in: [src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Shared/SmoothingSettings/SmoothingSettingsComponent.tsx#L23)
 
 #### Returns
 

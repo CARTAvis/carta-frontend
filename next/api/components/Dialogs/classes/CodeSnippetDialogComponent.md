@@ -2,7 +2,7 @@
 
 # Class: CodeSnippetDialogComponent
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L21)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L21)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 new CodeSnippetDialogComponent(props): CodeSnippetDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L30)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L30)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 isSaveDialogOpen: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L22)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L22)
 
 ## Methods
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 applyHighlight(code): any;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L51)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L51)
 
 #### Parameters
 
@@ -70,7 +70,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 handleDeleteClicked(): Promise<void>;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:86](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L86)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:86](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L86)
 
 #### Returns
 
@@ -84,7 +84,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 handleExecuteClicked(): Promise<void>;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L74)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L74)
 
 #### Returns
 
@@ -98,7 +98,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 handleNewClicked(): Promise<void>;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:98](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L98)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:98](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L98)
 
 #### Returns
 
@@ -112,7 +112,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 handleSaveClicked(snippetName, categories): Promise<void>;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:59](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L59)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:59](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L59)
 
 #### Parameters
 
@@ -136,7 +136,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 hideSaveDialog(): void;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L35)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L35)
 
 #### Returns
 
@@ -150,7 +150,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:116](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L116)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:116](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L116)
 
 #### Returns
 
@@ -164,7 +164,7 @@ Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent
 showSaveDialog(): void;
 ```
 
-Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/c54b48dfe688372192487884c2e6fd2e9b96435e/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L40)
+Defined in: [src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/00bf2baf52255fa301a4eb5c23602b365e3712b7/src/components/Dialogs/CodeSnippetDialog/CodeSnippetDialogComponent.tsx#L40)
 
 #### Returns
 
