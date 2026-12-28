@@ -10,6 +10,7 @@ import {ToolbarComponent} from "components/Shared/LinePlot/Toolbar/ToolbarCompon
 import {HelpType, Polarizations} from "enums";
 import {BEAM_AREA_STATS_TYPE, BEAM_PIXELS_STATS_TYPE, FULL_POLARIZATIONS, NUM_BEAMS_STATS_TYPE, STATISTICS_NAME_MAP, type StatsDisplayType} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {type ShownStatistics} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {StatsWidgetStore} from "stores/Widgets";
 import {exportTsvFile, pixelToFluxDensityUnit, toExponential} from "utilities";
 
@@ -46,7 +47,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
         return this.cachedWidgetStore;
     }
 
-    @computed get statsData(): CARTA.RegionStatsData | null {
+    @computed get statsData(): ShownStatistics | null {
         const appStore = AppStore.Instance;
         if (this.widgetStore.effectiveFrame) {
             const frame = this.widgetStore.effectiveFrame;
@@ -256,7 +257,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
             } else {
                 regionInfo += "# full image\n";
             }
-            const channelInfo = frame.channelInfo ? `# channel: ${frame.spectralInfo.channel}\n` : "";
+            const channelInfo = frame.channelInfo ? `# channel: ${this.statsData.channel}\n` : "";
             const polarization = frame.coordinateOptionsZ.find(option => option.value === this.widgetStore.coordinate)?.label ?? frame.requiredPolarizationInfo;
             const stokesInfo = frame.hasStokes ? `# stokes: ${polarization}\n` : "";
             const comment = `${channelInfo}${stokesInfo}${regionInfo}`;
@@ -303,8 +304,12 @@ export class StatsComponent extends React.Component<WidgetProps> {
                 </tr>
             ));
 
+            // The statistics can be slower than the image, such as during an animation.
+            const {channel} = this.statsData;
+            const isOtherChannel = widgetStore.effectiveFrame && channel !== widgetStore.effectiveFrame.requiredChannel;
             formContent = (
                 <HTMLTable data-testid="statistics-table">
+                    {isOtherChannel && <caption data-testid="statistics-channel">Channel {channel}</caption>}
                     <thead className={appStore.isDarkTheme ? "dark-theme" : ""}>
                         <tr>
                             <th style={{width: StatsComponent.NameColumnWidth}}>Statistic</th>

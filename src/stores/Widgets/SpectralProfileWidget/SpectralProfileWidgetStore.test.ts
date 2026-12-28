@@ -21,12 +21,12 @@ describe("SpectralProfileWidgetStore quantile requirements", () => {
         } as unknown as SpectralProfileWidgetStore;
         const widgets = new Map([["a", widget]]);
         const original = SpectralProfileWidgetStore.calculateRequirementsMap(widgets);
-        expect(original.get(0)?.get(1)?.spectralProfiles?.[0].statsTypes).toEqual([type]);
+        expect(original.get(0)?.get(1)?.[0].statsTypes).toEqual([type]);
 
         const nextType = QUANTILE_STATISTICS_TYPES.find(candidate => candidate !== type)!;
         statsTypes = [nextType];
         const updated = SpectralProfileWidgetStore.calculateRequirementsMap(widgets);
-        expect(SpectralProfileWidgetStore.diffSpectralRequirements(original, updated)[0]?.spectralProfiles?.[0].statsTypes).toEqual([nextType]);
+        expect(updated.get(0)?.get(1)?.[0].statsTypes).toEqual([nextType]);
     });
 });
 
@@ -168,12 +168,12 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median]));
         selection.selectStatSingleMode(CARTA.StatsType.Median);
         const original = SpectralProfileWidgetStore.calculateRequirementsMap(widgets);
-        expect(original.get(7)?.get(1)?.spectralProfiles?.[0].statsTypes).toEqual([CARTA.StatsType.Median]);
+        expect(original.get(7)?.get(1)?.[0].statsTypes).toEqual([CARTA.StatsType.Median]);
 
         runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.STATISTICS));
         const updated = SpectralProfileWidgetStore.calculateRequirementsMap(widgets);
         expect(selection.selectedStatsTypes).toEqual([CARTA.StatsType.Mean]);
-        expect(SpectralProfileWidgetStore.diffSpectralRequirements(original, updated)[0]?.spectralProfiles?.[0].statsTypes).toEqual([CARTA.StatsType.Mean]);
+        expect(updated.get(7)?.get(1)?.[0].statsTypes).toEqual([CARTA.StatsType.Mean]);
     });
 
     test("keeps remaining selected statistics and their colors when one extra statistic is disabled", () => {
@@ -282,29 +282,6 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         expect(widgetStore.supportedSelectedMoments).toEqual([]);
         widgetStore.requestMoment();
         expect(appStore.requestMoment).toHaveBeenCalledTimes(1);
-    });
-});
-
-describe("SpectralProfileWidgetStore spectral requirement diffs", () => {
-    test("compares statistic enums numerically without mutating either requirement", () => {
-        const original = new CARTA.SetSpectralRequirements({
-            fileId: 0,
-            regionId: 1,
-            spectralProfiles: [{coordinate: "z", statsTypes: [CARTA.StatsType.Extrema, CARTA.StatsType.Mean]}]
-        });
-        const updated = new CARTA.SetSpectralRequirements({
-            fileId: 0,
-            regionId: 1,
-            spectralProfiles: [{coordinate: "z", statsTypes: [CARTA.StatsType.Mean, CARTA.StatsType.Extrema]}]
-        });
-        const originalStats = [...original.spectralProfiles[0].statsTypes];
-        const updatedStats = [...updated.spectralProfiles[0].statsTypes];
-
-        const diff = SpectralProfileWidgetStore.diffSpectralRequirements(new Map([[0, new Map([[1, original]])]]), new Map([[0, new Map([[1, updated]])]]));
-
-        expect(diff).toEqual([]);
-        expect(original.spectralProfiles[0].statsTypes).toEqual(originalStats);
-        expect(updated.spectralProfiles[0].statsTypes).toEqual(updatedStats);
     });
 });
 

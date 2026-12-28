@@ -1,5 +1,4 @@
 import {CARTA} from "carta-protobuf";
-import * as _ from "lodash";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, override} from "mobx";
 import tinycolor from "tinycolor2";
 
@@ -17,6 +16,7 @@ import {
 } from "models";
 import {AppStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
+import {type RequirementsMap, requirementsOfRegion, type SpatialConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {clamp, isAutoColor} from "utilities";
 
 import {applyLinePlotDataRange, type LinePlotDataRangeField} from "../LinePlotDataRange";
@@ -230,148 +230,45 @@ export class SpatialProfileWidgetStore
         }
     }
 
-    private static getSpatialConfig(frame: FrameStore, coordinate: string, region: RegionStore, lineRegionSampleWidth: number): CARTA.SetSpatialRequirements.SpatialConfig.$Properties {
+    /** Which profile the widget shows of a region. While the cursor moves, only the part in view is needed, as coarse as the view. */
+    private static getSpatialConfig(widgetStore: SpatialProfileWidgetStore, frame: FrameStore, region: RegionStore): SpatialConfig {
+        const {fullCoordinate: coordinate, coordinate: axis} = widgetStore;
+        const isFollowingStokes = widgetStore.selectedStokes === DEFAULT_STOKES;
+        if (region.regionType === CARTA.RegionType.LINE || region.regionType === CARTA.RegionType.POLYLINE) {
+            return {coordinate, axis: "", isFollowingStokes, mip: 1, width: region.lineRegionSampleWidth};
+        }
         // Spatially matched images share the cursor. setCursorPosition always flags the spatial reference as moving,
         // so treat a secondary image as moving when its reference is moving.
         const isCursorMoving = frame.isCursorMoving || !!frame.spatialReference?.isCursorMoving;
-        if (isCursorMoving && !AppStore.Instance.isCursorFrozen && region?.regionId === RegionId.CURSOR) {
+        if (isCursorMoving && !AppStore.Instance.isCursorFrozen && region.regionId === RegionId.CURSOR) {
             const view = frame.requiredFrameView;
-            const isX = coordinate.includes("x");
+            const isX = axis === "x";
             const min = isX ? view.xMin : view.yMin;
             const max = isX ? view.xMax : view.yMax;
             const size = isX ? frame.frameInfo.fileInfoExtended.width : frame.frameInfo.fileInfoExtended.height;
-            return {
-                coordinate,
-                mip: clamp(view.mip, 1, frame.maxMip),
-                start: Math.floor(clamp(min, 0, size)),
-                end: Math.ceil(clamp(max, 0, size))
-            };
-        } else {
-            return {
-                coordinate,
-                mip: 1,
-                width: region?.regionType === CARTA.RegionType.LINE || region?.regionType === CARTA.RegionType.POLYLINE ? lineRegionSampleWidth : undefined
-            };
+            const [start, end] = [Math.floor(clamp(min, 0, size)), Math.ceil(clamp(max, 0, size))];
+            if (end > start) {
+                return {coordinate, axis, isFollowingStokes, mip: clamp(view.mip, 1, frame.maxMip), start, end};
+            }
         }
+        return {coordinate, axis, isFollowingStokes, mip: 1};
     }
 
-    public static calculateRequirementsMap(widgetsMap: Map<string, SpatialProfileWidgetStore>) {
-        const updatedRequirements = new Map<number, Map<number, CARTA.SetSpatialRequirements>>();
+    /** The profiles that the widgets show of each region */
+    public static calculateRequirementsMap(widgetsMap: Map<string, SpatialProfileWidgetStore>): RequirementsMap<SpatialConfig[]> {
+        const requirements: RequirementsMap<SpatialConfig[]> = new Map();
         widgetsMap.forEach(widgetStore => {
-            const frame = widgetStore.effectiveFrame;
-            const fileId = frame?.frameInfo.fileId;
-            const regionId = widgetStore.effectiveRegionId;
-
-            if (fileId === undefined || regionId === null || !frame?.regionSet) {
-                return;
-            }
-
-            const region = frame.regionSet.regions.find(r => r.regionId === regionId);
-            if (region && !region.isAnnotation) {
-                let frameRequirements = updatedRequirements.get(fileId);
-                if (!frameRequirements) {
-                    frameRequirements = new Map<number, CARTA.SetSpatialRequirements>();
-                    updatedRequirements.set(fileId, frameRequirements);
-                }
-
-                let regionRequirements = frameRequirements.get(regionId);
-                if (!regionRequirements) {
-                    regionRequirements = new CARTA.SetSpatialRequirements({regionId, fileId});
-                    frameRequirements.set(regionId, regionRequirements);
-                }
-
-                if (!regionRequirements.spatialProfiles) {
-                    regionRequirements.spatialProfiles = [];
-                }
-
-                const existingConfig = regionRequirements.spatialProfiles.find(c => c.coordinate === widgetStore.fullCoordinate);
-                if (existingConfig) {
-                    // TODO: Merge existing configs, rather than only allowing a single one
-                } else {
-                    regionRequirements.spatialProfiles.push(SpatialProfileWidgetStore.getSpatialConfig(frame, widgetStore.fullCoordinate, region, region.lineRegionSampleWidth));
+            const {effectiveFrame: frame, effectiveRegionId} = widgetStore;
+            const region = frame?.regionSet?.regions.find(r => r.regionId === effectiveRegionId);
+            if (frame && region && !region.isAnnotation) {
+                const configs = requirementsOfRegion(requirements, frame.frameInfo.fileId, region.regionId);
+                // TODO: Join the profiles of one coordinate, and do not only take the first one
+                if (!configs.some(config => config.coordinate === widgetStore.fullCoordinate)) {
+                    configs.push(SpatialProfileWidgetStore.getSpatialConfig(widgetStore, frame, region));
                 }
             }
         });
-
-        // With requirements, the backend sends the cursor value only for their polarizations. When none of
-        // them is the displayed one, request its shortest profile to receive the value of the image.
-        widgetsMap.forEach(({effectiveFrame}) => {
-            const configs = effectiveFrame?.hasStokes ? updatedRequirements.get(effectiveFrame.frameInfo.fileId)?.get(RegionId.CURSOR)?.spatialProfiles : undefined;
-            const displayedPolarization = effectiveFrame?.requiredPolarizationInfo?.replace("Stokes ", "");
-            if (configs && !configs.some(({coordinate}) => coordinate === "x" || coordinate?.slice(0, -1) === displayedPolarization)) {
-                configs.push({coordinate: "x", mip: 1, start: 0, end: 1});
-            }
-        });
-        return updatedRequirements;
-    }
-
-    // This function diffs the updated requirements map with the existing requirements map, and reacts to changes
-    // Three diff cases are checked:
-    // 1. The old map has an entry, but the new one does not => send an "empty" SetSpatialRequirements message
-    // 2. The old and new maps both have entries, but they are different => send the new SetSpatialRequirements message
-    // 3. The new map has an entry, but the old one does not => send the new SetSpatialRequirements message
-    // The easiest way to check all three is to first add any missing entries to the new map (as empty requirements), and then check the updated maps entries
-    public static diffSpatialRequirements(originalRequirements: Map<number, Map<number, CARTA.SetSpatialRequirements>>, updatedRequirements: Map<number, Map<number, CARTA.SetSpatialRequirements>>) {
-        const diffList: CARTA.SetSpatialRequirements[] = [];
-
-        // Fill updated requirements with missing entries
-        originalRequirements.forEach((frameRequirements, fileId) => {
-            let updatedFrameRequirements = updatedRequirements.get(fileId);
-            if (!updatedFrameRequirements) {
-                updatedFrameRequirements = new Map<number, CARTA.SetSpatialRequirements>();
-                updatedRequirements.set(fileId, updatedFrameRequirements);
-            }
-            frameRequirements.forEach((regionRequirements, regionId) => {
-                let updatedRegionRequirements = updatedFrameRequirements?.get(regionId);
-                if (!updatedRegionRequirements) {
-                    updatedRegionRequirements = new CARTA.SetSpatialRequirements({fileId, regionId, spatialProfiles: []});
-                    updatedFrameRequirements?.set(regionId, updatedRegionRequirements);
-                }
-            });
-        });
-
-        // Go through updated requirements entries and find differences
-        updatedRequirements.forEach((updatedFrameRequirements, fileId) => {
-            const frameRequirements = originalRequirements.get(fileId);
-            if (!frameRequirements) {
-                // If there are no existing requirements for this fileId, all entries for this file are new
-                updatedFrameRequirements.forEach(regionRequirements => diffList.push(regionRequirements));
-            } else {
-                updatedFrameRequirements.forEach((updatedRegionRequirements, regionId) => {
-                    const regionRequirements = frameRequirements?.get(regionId);
-                    if (!regionRequirements) {
-                        // If there are no existing requirements for this regionId, this is a new entry
-                        diffList.push(updatedRegionRequirements);
-                    } else {
-                        // Deep equality comparison with sorted arrays
-                        const configCount = regionRequirements.spatialProfiles ? regionRequirements.spatialProfiles.length : 0;
-                        const updatedConfigCount = updatedRegionRequirements.spatialProfiles ? updatedRegionRequirements.spatialProfiles.length : 0;
-
-                        if (configCount !== updatedConfigCount) {
-                            diffList.push(updatedRegionRequirements);
-                            return;
-                        }
-
-                        if (configCount === 0) {
-                            return;
-                        }
-                        const sortedUpdatedConfigs = updatedRegionRequirements.spatialProfiles.sort();
-                        const sortedConfigs = regionRequirements.spatialProfiles.sort();
-
-                        for (let i = 0; i < updatedConfigCount; i++) {
-                            const updatedConfig = sortedUpdatedConfigs[i];
-                            const config = sortedConfigs[i];
-                            if (!_.isEqual(config, updatedConfig)) {
-                                diffList.push(updatedRegionRequirements);
-                                return;
-                            }
-                        }
-                    }
-                });
-            }
-        });
-        // Sort list so that requirements clearing occurs first
-        return diffList.sort((a, b) => (a.spatialProfiles.length > b.spatialProfiles.length ? 1 : -1));
+        return requirements;
     }
 
     // settings

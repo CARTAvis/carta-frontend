@@ -44,6 +44,7 @@ import {
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, ProfileFittingStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
 import {type MomentImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
+import {addStatsTypes, type RequirementsMap, requirementsOfRegion, type StatsConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {RegionWidgetStore, type SpectralLine, SpectralProfileSelectionStore} from "stores/Widgets";
 import {applyLinePlotDataRange, type LinePlotDataRangeField} from "stores/Widgets/LinePlotDataRange";
 import {
@@ -1196,143 +1197,17 @@ export class SpectralProfileWidgetStore
         return "";
     }
 
-    public static calculateRequirementsMap(widgetsMap: Map<string, SpectralProfileWidgetStore>) {
-        const updatedRequirements = new Map<number, Map<number, CARTA.SetSpectralRequirements>>();
-
+    /** The spectra that the widgets show of each region */
+    public static calculateRequirementsMap(widgetsMap: Map<string, SpectralProfileWidgetStore>): RequirementsMap<StatsConfig[]> {
+        const requirements: RequirementsMap<StatsConfig[]> = new Map();
         widgetsMap.forEach(widgetStore => {
-            const spectralConfigs = widgetStore.profileSelectionStore.getFormattedSpectralConfigs();
-            spectralConfigs?.forEach(spectralConfig => {
-                // fileId
-                if (spectralConfig.fileId === undefined) {
-                    return;
-                }
-                let frameRequirements = updatedRequirements.get(spectralConfig.fileId);
-                if (!frameRequirements) {
-                    frameRequirements = new Map<number, CARTA.SetSpectralRequirements>();
-                    updatedRequirements.set(spectralConfig.fileId, frameRequirements);
-                }
-
-                // regionId
-                if (spectralConfig.regionId === undefined || spectralConfig.regionId === null) {
-                    return;
-                }
-                let regionRequirements = frameRequirements.get(spectralConfig.regionId);
-                if (!regionRequirements) {
-                    regionRequirements = new CARTA.SetSpectralRequirements({fileId: spectralConfig.fileId, regionId: spectralConfig.regionId});
-                    frameRequirements.set(spectralConfig.regionId, regionRequirements);
-                }
-
-                // coordinate & stats type
-                if (!regionRequirements.spectralProfiles) {
-                    regionRequirements.spectralProfiles = [];
-                }
-                const existingSpectralConfig = regionRequirements.spectralProfiles.find(profiles => profiles.coordinate === spectralConfig.coordinate);
-                const statsTypes = spectralConfig.statsTypes ?? [];
-                if (!existingSpectralConfig) {
-                    // create new spectral config
-                    regionRequirements.spectralProfiles.push({coordinate: spectralConfig.coordinate, statsTypes: [...statsTypes]});
-                } else {
-                    statsTypes.forEach(statsType => {
-                        if (!existingSpectralConfig?.statsTypes?.includes(statsType)) {
-                            // add to the stats type array
-                            existingSpectralConfig?.statsTypes?.push(statsType);
-                        }
-                    });
+            widgetStore.profileSelectionStore.getFormattedSpectralConfigs()?.forEach(({fileId, regionId, coordinate, statsTypes}) => {
+                if (fileId !== undefined && regionId !== undefined && regionId !== null) {
+                    addStatsTypes(requirementsOfRegion(requirements, fileId, regionId), coordinate, statsTypes ?? []);
                 }
             });
         });
-
-        return updatedRequirements;
-    }
-
-    // This function diffs the updated requirements map with the existing requirements map, and reacts to changes
-    // Three diff cases are checked:
-    // 1. The old map has an entry, but the new one does not => send an "empty" SetSpectralRequirements message
-    // 2. The old and new maps both have entries, but they are different => send the new SetSpectralRequirements message
-    // 3. The new map has an entry, but the old one does not => send the new SetSpectralRequirements message
-    // The easiest way to check all three is to first add any missing entries to the new map (as empty requirements), and then check the updated maps entries
-    public static diffSpectralRequirements(originalRequirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>, updatedRequirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>) {
-        const diffList: CARTA.SetSpectralRequirements[] = [];
-
-        // Fill updated requirements with missing entries
-        originalRequirements.forEach((frameRequirements, fileId) => {
-            let updatedFrameRequirements = updatedRequirements.get(fileId);
-            if (!updatedFrameRequirements) {
-                updatedFrameRequirements = new Map<number, CARTA.SetSpectralRequirements>();
-                updatedRequirements.set(fileId, updatedFrameRequirements);
-            }
-            frameRequirements.forEach((regionRequirements, regionId) => {
-                let updatedRegionRequirements = updatedFrameRequirements?.get(regionId);
-                if (!updatedRegionRequirements) {
-                    updatedRegionRequirements = new CARTA.SetSpectralRequirements({fileId, regionId, spectralProfiles: []});
-                    updatedFrameRequirements?.set(regionId, updatedRegionRequirements);
-                }
-            });
-        });
-
-        // Go through updated requirements entries and find differences
-        updatedRequirements.forEach((updatedFrameRequirements, fileId) => {
-            const frameRequirements = originalRequirements.get(fileId);
-            if (!frameRequirements) {
-                // If there are no existing requirements for this fileId, all entries for this file are new
-                updatedFrameRequirements.forEach(regionRequirements => diffList.push(regionRequirements));
-            } else {
-                updatedFrameRequirements.forEach((updatedRegionRequirements, regionId) => {
-                    const regionRequirements = frameRequirements?.get(regionId);
-                    if (!regionRequirements) {
-                        // If there are no existing requirements for this regionId, this is a new entry
-                        diffList.push(updatedRegionRequirements);
-                    } else {
-                        // Deep equality comparison with sorted arrays
-                        const configCount = regionRequirements.spectralProfiles ? regionRequirements.spectralProfiles.length : 0;
-                        const updatedConfigCount = updatedRegionRequirements.spectralProfiles ? updatedRegionRequirements.spectralProfiles.length : 0;
-
-                        if (configCount !== updatedConfigCount) {
-                            diffList.push(updatedRegionRequirements);
-                            return;
-                        }
-
-                        if (configCount === 0) {
-                            return;
-                        }
-                        const sortedUpdatedConfigs = [...updatedRegionRequirements.spectralProfiles].sort((a, b) => (a.coordinate ?? "").localeCompare(b.coordinate ?? ""));
-                        const sortedConfigs = [...regionRequirements.spectralProfiles].sort((a, b) => (a.coordinate ?? "").localeCompare(b.coordinate ?? ""));
-
-                        for (let i = 0; i < updatedConfigCount; i++) {
-                            const updatedConfig = sortedUpdatedConfigs[i];
-                            const config = sortedConfigs[i];
-                            if (updatedConfig.coordinate !== config.coordinate) {
-                                diffList.push(updatedRegionRequirements);
-                                return;
-                            }
-
-                            const statsCount = config.statsTypes ? config.statsTypes.length : 0;
-                            const updatedStatsCount = updatedConfig.statsTypes ? updatedConfig.statsTypes.length : 0;
-
-                            if (statsCount !== updatedStatsCount) {
-                                diffList.push(updatedRegionRequirements);
-                                return;
-                            }
-
-                            if (statsCount === 0) {
-                                return;
-                            }
-
-                            const sortedUpdatedStats = [...(updatedConfig.statsTypes ?? [])].sort((a, b) => a - b);
-                            const sortedStats = [...(config.statsTypes ?? [])].sort((a, b) => a - b);
-                            for (let j = 0; j < updatedStatsCount; j++) {
-                                if (sortedUpdatedStats?.[j] !== sortedStats?.[j]) {
-                                    diffList.push(updatedRegionRequirements);
-                                    return;
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-        });
-        // Sort list so that requirements clearing occurs first
-        return diffList.sort((a, b) => (a.spectralProfiles.length > b.spectralProfiles.length ? 1 : -1));
+        return requirements;
     }
 
     // settings

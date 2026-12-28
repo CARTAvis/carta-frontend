@@ -14,7 +14,7 @@ test("requests the total intensity only while the fractional polarization is sho
         return requirements
             .get(0)
             ?.get(RegionId.CURSOR)
-            ?.spectralProfiles.map(config => config.coordinate);
+            ?.map(config => config.coordinate);
     };
 
     expect(getCoordinates()).toEqual(["Qz", "Uz"]);

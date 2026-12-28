@@ -16,6 +16,7 @@ import {
     type WorkspaceStokesAnalysisWidgetConfig
 } from "models";
 import {AppStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
+import {addStatsTypes, type RequirementsMap, requirementsOfRegion, type StatsConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {getColorsForValues, isAutoColor} from "utilities";
 
 import {RegionWidgetStore} from "../RegionWidgetStore/RegionWidgetStore";
@@ -131,55 +132,19 @@ export class StokesAnalysisWidgetStore
         return widgetStore.isFractionalPolVisible ? [...requestDataType, StokesCoordinate.TotalIntensity] : requestDataType;
     }
 
-    public static addToRequirementsMap(updatedRequirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>, widgetsMap: Map<string, StokesAnalysisWidgetStore>): Map<number, Map<number, CARTA.SetSpectralRequirements>> {
+    /** Adds the spectra that the widgets show to those of other widgets. */
+    public static addToRequirementsMap(requirements: RequirementsMap<StatsConfig[]>, widgetsMap: Map<string, StokesAnalysisWidgetStore>): RequirementsMap<StatsConfig[]> {
         widgetsMap.forEach(widgetStore => {
             const frame = widgetStore.effectiveFrame;
-            if (frame && frame.hasStokes) {
-                const fileId = frame.frameInfo.fileId;
-                const regionId = widgetStore.effectiveRegionId;
-                const coordinates = StokesAnalysisWidgetStore.requiredCoordinate(widgetStore);
-                let statsType = widgetStore.statsType;
-
-                if (!frame.regionSet) {
-                    return;
-                }
-                const region = frame.regionSet.regions.find(r => r.regionId === regionId);
-                if (region) {
-                    // Point regions have no meaningful stats type, default to Sum
-                    if (region.regionType === CARTA.RegionType.POINT) {
-                        statsType = CARTA.StatsType.Sum;
-                    }
-
-                    let frameRequirements = updatedRequirements.get(fileId);
-                    if (!frameRequirements) {
-                        frameRequirements = new Map<number, CARTA.SetSpectralRequirements>();
-                        updatedRequirements.set(fileId, frameRequirements);
-                    }
-
-                    let regionRequirements = frameRequirements.get(regionId ?? NaN);
-                    if (!regionRequirements && regionId !== null) {
-                        regionRequirements = new CARTA.SetSpectralRequirements({regionId, fileId});
-                        frameRequirements.set(regionId, regionRequirements);
-                    }
-
-                    if (regionRequirements && !regionRequirements.spectralProfiles) {
-                        regionRequirements.spectralProfiles = [];
-                    }
-
-                    coordinates.forEach(coordinate => {
-                        const spectralConfig = regionRequirements?.spectralProfiles.find(profiles => profiles.coordinate === coordinate);
-                        if (!spectralConfig) {
-                            // create new spectral config
-                            regionRequirements?.spectralProfiles.push({coordinate, statsTypes: [statsType]});
-                        } else if (spectralConfig.statsTypes?.indexOf(statsType) === -1) {
-                            // add to the stats type array
-                            spectralConfig.statsTypes.push(statsType);
-                        }
-                    });
-                }
+            const region = frame?.regionSet?.regions.find(r => r.regionId === widgetStore.effectiveRegionId);
+            if (frame?.hasStokes && region) {
+                // Point regions have no meaningful stats type, default to Sum
+                const statsType = region.regionType === CARTA.RegionType.POINT ? CARTA.StatsType.Sum : widgetStore.statsType;
+                const configs = requirementsOfRegion(requirements, frame.frameInfo.fileId, region.regionId);
+                StokesAnalysisWidgetStore.requiredCoordinate(widgetStore).forEach(coordinate => addStatsTypes(configs, coordinate, [statsType]));
             }
         });
-        return updatedRequirements;
+        return requirements;
     }
 
     @action setScatterChartAres = (chartArea: ChartArea) => {

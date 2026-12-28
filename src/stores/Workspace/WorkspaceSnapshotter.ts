@@ -189,7 +189,7 @@ export class WorkspaceSnapshotter {
                 continue;
             }
             if (this.isCheckOnly) {
-                this.reportUnacceptedRegions(frame);
+                this.reportUnfinishedRegions(frame);
                 continue;
             }
             this.workspace.files.push(this.captureImage(frame, workspaceImageId, WorkspaceSnapshotter.imageSourceOf(frame)));
@@ -557,8 +557,8 @@ export class WorkspaceSnapshotter {
         return workspaceFile;
     }
 
-    /** Reports each region of an image that the backend has not accepted. Such a region has no ID from the backend, and a workspace saves each region by its ID. */
-    private reportUnacceptedRegions(frame: FrameStore): void {
+    /** Reports each region of an image that the user is still drawing. Such a region has no ID yet, and a workspace saves each region by its ID. */
+    private reportUnfinishedRegions(frame: FrameStore): void {
         frame.regionSet.regions
             .filter(region => region.regionId < CURSOR_REGION_ID)
             .forEach(region => {
@@ -566,19 +566,18 @@ export class WorkspaceSnapshotter {
                 this.issues.push({
                     kind: WorkspaceItemKind.Image,
                     subject: imageName,
-                    message: `Could not save ${region.name ? `the region "${region.name}"` : "a region"} of ${imageName}: the backend has not accepted the region`,
-                    hint: "Wait until the backend accepts the region, or delete the region and draw it again"
+                    message: `Could not save ${region.name ? `the region "${region.name}"` : "a region"} of ${imageName}: the region is not finished`,
+                    hint: "Finish drawing the region, then save the workspace again"
                 });
             });
     }
 
     /**
-     * Returns the regions of an image. Leaves out a region without an ID from the backend, and
-     * reports it. Such a region was refused by the backend, or the backend has not answered for it
-     * yet. A workspace saves each region by its ID.
+     * Returns the regions of an image. Leaves out a region that the user is still drawing, and
+     * reports it.
      */
     private captureRegions(frame: FrameStore): NonNullable<NonNullable<WorkspaceFile["regionsSet"]>["regions"]> {
-        this.reportUnacceptedRegions(frame);
+        this.reportUnfinishedRegions(frame);
         return frame.regionSet.regions
             .filter(region => region.regionId > CURSOR_REGION_ID)
             .map(region => ({
@@ -623,7 +622,7 @@ export class WorkspaceSnapshotter {
                     return [{id: workspaceImageId, closed: true, ...origin}];
                 }
                 if (this.isCheckOnly) {
-                    this.reportUnacceptedRegions(frame);
+                    this.reportUnfinishedRegions(frame);
                     return [];
                 }
                 const image = this.captureImage(frame, workspaceImageId, undefined);

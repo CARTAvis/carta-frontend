@@ -6,7 +6,6 @@ import {action, makeObservable, observable} from "mobx";
 
 import {Font, FontStyle} from "enums";
 import {type Point2D} from "models";
-import {type BackendService} from "services";
 import {type FrameStore} from "stores/Frame";
 import {getPixelSizes, isAstBad, isAstBadPoint, MIN_EDITED_REGION_DIMENSION, transformPoint} from "utilities";
 
@@ -32,7 +31,6 @@ export class PointAnnotationStore extends RegionStore {
     @observable pointWidth: number = 6;
 
     constructor(
-        backendService: BackendService,
         fileId: number,
         activeFrame: FrameStore,
         controlPoints: Point2D[],
@@ -44,7 +42,7 @@ export class PointAnnotationStore extends RegionStore {
         lineWidth: number = 2,
         dashLength: number = 0
     ) {
-        super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
+        super(fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         this.modifiedTimestamp = performance.now();
         makeObservable(this);
     }
@@ -87,7 +85,6 @@ export class TextAnnotationStore extends RegionStore {
     @observable position: CARTA.TextAnnotationPosition = CARTA.TextAnnotationPosition.CENTER;
 
     constructor(
-        backendService: BackendService,
         fileId: number,
         activeFrame: FrameStore,
         controlPoints: Point2D[],
@@ -99,7 +96,7 @@ export class TextAnnotationStore extends RegionStore {
         lineWidth: number = 2,
         dashLength: number = 0
     ) {
-        super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
+        super(fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         this.modifiedTimestamp = performance.now();
         makeObservable(this);
     }
@@ -175,7 +172,6 @@ export class VectorAnnotationStore extends RegionStore {
     @observable pointerLength: number = 10;
 
     constructor(
-        backendService: BackendService,
         fileId: number,
         activeFrame: FrameStore,
         controlPoints: Point2D[],
@@ -187,7 +183,7 @@ export class VectorAnnotationStore extends RegionStore {
         lineWidth: number = 2,
         dashLength: number = 0
     ) {
-        super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
+        super(fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         makeObservable(this);
         this.modifiedTimestamp = performance.now();
     }
@@ -246,7 +242,6 @@ export class CompassAnnotationStore extends RegionStore {
     @observable hasEastArrowhead: boolean = true;
 
     constructor(
-        backendService: BackendService,
         fileId: number,
         activeFrame: FrameStore,
         controlPoints: Point2D[],
@@ -258,7 +253,7 @@ export class CompassAnnotationStore extends RegionStore {
         lineWidth: number = 2,
         dashLength: number = 0
     ) {
-        super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
+        super(fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         this.modifiedTimestamp = performance.now();
         this.setLength(controlPoints[1].x, true);
         makeObservable(this);
@@ -460,7 +455,6 @@ export class RulerAnnotationStore extends RegionStore {
     @observable yTextOffset: Point2D = {x: 0, y: 0};
 
     constructor(
-        backendService: BackendService,
         fileId: number,
         activeFrame: FrameStore,
         controlPoints: Point2D[],
@@ -472,7 +466,7 @@ export class RulerAnnotationStore extends RegionStore {
         lineWidth: number = 2,
         dashLength: number = 0
     ) {
-        super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
+        super(fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         this.modifiedTimestamp = performance.now();
         makeObservable(this);
     }

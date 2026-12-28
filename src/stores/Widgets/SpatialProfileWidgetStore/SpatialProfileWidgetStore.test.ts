@@ -19,8 +19,9 @@ function mockFrame(fileId: number, isCursorMoving: boolean, spatialReference: an
     };
 }
 
+/** A widget for a coordinate such as "x", or "Ix" for a chosen polarization */
 function mockWidget(frame: any, coordinate: string, regionId: number = RegionId.CURSOR): any {
-    return {effectiveFrame: frame, effectiveRegionId: regionId, fullCoordinate: coordinate};
+    return {effectiveFrame: frame, effectiveRegionId: regionId, fullCoordinate: coordinate, coordinate: coordinate.slice(-1), selectedStokes: coordinate.length === 1 ? "current" : coordinate.slice(0, -1)};
 }
 
 describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
@@ -35,7 +36,7 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
     test("downsamples and crops profiles of a frame whose cursor is moving", () => {
         const frame = mockFrame(0, true);
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["x", mockWidget(frame, "x")]]));
-        expect(requirements.get(0)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 4, start: 100, end: 601}]);
+        expect(requirements.get(0)?.get(RegionId.CURSOR)).toEqual([{coordinate: "x", axis: "x", isFollowingStokes: true, mip: 4, start: 100, end: 601}]);
     });
 
     test("downsamples and crops profiles of every spatially matched frame while the cursor moves in another matched frame", () => {
@@ -51,33 +52,18 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         ]);
 
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(widgets);
-        expect(requirements.get(1)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 4, start: 100, end: 601}]);
-        expect(requirements.get(2)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([
-            {coordinate: "x", mip: 8, start: 200, end: 701},
-            {coordinate: "y", mip: 8, start: 75, end: 451}
+        expect(requirements.get(1)?.get(RegionId.CURSOR)).toEqual([{coordinate: "x", axis: "x", isFollowingStokes: true, mip: 4, start: 100, end: 601}]);
+        expect(requirements.get(2)?.get(RegionId.CURSOR)).toEqual([
+            {coordinate: "x", axis: "x", isFollowingStokes: true, mip: 8, start: 200, end: 701},
+            {coordinate: "y", axis: "y", isFollowingStokes: true, mip: 8, start: 75, end: 451}
         ]);
-    });
-
-    test.each([
-        [
-            "Stokes I",
-            [
-                {coordinate: "Qy", mip: 1, width: undefined},
-                {coordinate: "x", mip: 1, start: 0, end: 1}
-            ]
-        ],
-        ["Stokes Q", [{coordinate: "Qy", mip: 1, width: undefined}]]
-    ])("requests the cursor value of the displayed polarization, %s, with a Q profile", (requiredPolarizationInfo, expected) => {
-        const frame = {...mockFrame(0, false), hasStokes: true, requiredPolarizationInfo};
-        const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["y", mockWidget(frame, "Qy")]]));
-        expect(requirements.get(0)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual(expected);
     });
 
     test("requests full-resolution profiles when no matched frame is moving", () => {
         const reference = mockFrame(0, false);
         const other = mockFrame(2, false, reference);
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["x", mockWidget(other, "x")]]));
-        expect(requirements.get(2)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 1, width: undefined}]);
+        expect(requirements.get(2)?.get(RegionId.CURSOR)).toEqual([{coordinate: "x", axis: "x", isFollowingStokes: true, mip: 1}]);
     });
 
     test("keeps unmatched frames at full resolution while matched frames are moving", () => {
@@ -90,8 +76,8 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         ]);
 
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(widgets);
-        expect(requirements.get(1)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 4, start: 100, end: 601}]);
-        expect(requirements.get(2)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 1, width: undefined}]);
+        expect(requirements.get(1)?.get(RegionId.CURSOR)).toEqual([{coordinate: "x", axis: "x", isFollowingStokes: true, mip: 4, start: 100, end: 601}]);
+        expect(requirements.get(2)?.get(RegionId.CURSOR)).toEqual([{coordinate: "x", axis: "x", isFollowingStokes: true, mip: 1}]);
     });
 
     test("requests full-resolution profiles when the cursor is frozen even if the spatial reference is moving", () => {
@@ -99,7 +85,7 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         const reference = mockFrame(0, true);
         const matched = mockFrame(1, false, reference);
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["x", mockWidget(matched, "x")]]));
-        expect(requirements.get(1)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([{coordinate: "x", mip: 1, width: undefined}]);
+        expect(requirements.get(1)?.get(RegionId.CURSOR)).toEqual([{coordinate: "x", axis: "x", isFollowingStokes: true, mip: 1}]);
     });
 
     test("keeps non-cursor region profiles at full resolution with line sample width while moving", () => {
@@ -107,7 +93,7 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         const lineRegion = {regionId: 1, regionType: CARTA.RegionType.LINE, isAnnotation: false, lineRegionSampleWidth: 5};
         const matched = mockFrame(1, false, reference, [lineRegion]);
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["line", mockWidget(matched, "I", 1)]]));
-        expect(requirements.get(1)?.get(1)?.spatialProfiles).toEqual([{coordinate: "I", mip: 1, width: 5}]);
+        expect(requirements.get(1)?.get(1)).toEqual([{coordinate: "I", axis: "", isFollowingStokes: true, mip: 1, width: 5}]);
     });
 
     test("clamps mip and image bounds for Stokes coordinates on a moving spatially matched frame", () => {
@@ -120,9 +106,9 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         ]);
 
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(widgets);
-        expect(requirements.get(1)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual([
-            {coordinate: "Ix", mip: 16, start: 0, end: 1000},
-            {coordinate: "Iy", mip: 16, start: 0, end: 800}
+        expect(requirements.get(1)?.get(RegionId.CURSOR)).toEqual([
+            {coordinate: "Ix", axis: "x", isFollowingStokes: false, mip: 16, start: 0, end: 1000},
+            {coordinate: "Iy", axis: "y", isFollowingStokes: false, mip: 16, start: 0, end: 800}
         ]);
     });
 });

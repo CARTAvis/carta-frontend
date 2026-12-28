@@ -2,14 +2,14 @@ import {Colors, type IconName} from "@blueprintjs/core";
 import type * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {throttle} from "lodash";
-import {action, computed, flow, makeObservable, observable} from "mobx";
+import {action, computed, makeObservable, observable} from "mobx";
 
 import {CoordinateMode, PreferenceKeys, RegionOpacity} from "enums";
 import type {CustomIconName} from "icons/CustomIcons";
 import {IsValidWcsPoint, type Point2D} from "models";
-import {type BackendService} from "services";
 import {AppStore, PreferenceStore, WidgetsStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {newRegionId} from "stores/Frame/Region/RegionIds";
 import {
     add2D,
     getApproximateEllipsePoints,
@@ -90,7 +90,6 @@ export class RegionStore {
 
     private static readonly TargetVertexCount = 200;
 
-    private readonly backendService: BackendService;
     protected readonly regionApproximationMap: Map<AST.Mapping, Point2D[]>;
     public modifiedTimestamp: number;
 
@@ -486,7 +485,6 @@ export class RegionStore {
     };
 
     constructor(
-        backendService: BackendService,
         fileId: number,
         activeFrame: FrameStore,
         controlPoints: Point2D[],
@@ -509,7 +507,6 @@ export class RegionStore {
         this.lineWidth = lineWidth;
         this.dashLength = dashLength;
         this.rotation = rotation;
-        this.backendService = backendService;
         if (activeFrame.isValidWcs) {
             this.coordinate = CoordinateMode.World;
         } else {
@@ -605,8 +602,8 @@ export class RegionStore {
             this.controlPoints[index] = p;
             if (!this.isEditing && !shouldSkipUpdate) {
                 this.updateRegion();
-            } else if (this.regionType === CARTA.RegionType.LINE && this.regionId !== -1 && !this.isCreating && this.isPreviewCut) {
-                this.updateDraftPreviews();
+            } else {
+                this.updateDrafts();
             }
             if (this.regionType === CARTA.RegionType.POLYGON || this.regionType === CARTA.RegionType.ANNPOLYGON) {
                 this.simplePolygonTest(index);
@@ -643,8 +640,8 @@ export class RegionStore {
 
         if (!this.isEditing && !shouldSkipUpdate) {
             this.updateRegion();
-        } else if (this.regionType === CARTA.RegionType.LINE && this.regionId !== -1 && !this.isCreating && this.isPreviewCut) {
-            this.updateDraftPreviews();
+        } else {
+            this.updateDrafts();
         }
     };
 
@@ -699,6 +696,8 @@ export class RegionStore {
             this.modifiedTimestamp = performance.now();
             if (!this.isEditing && !shouldSkipUpdate) {
                 this.updateRegion();
+            } else {
+                this.updateDrafts();
             }
         }
     };
@@ -737,7 +736,7 @@ export class RegionStore {
         this.isEditing = true;
     };
 
-    @flow.bound *endCreating() {
+    @action endCreating = () => {
         this.isCreating = false;
         this.isEditing = false;
 
@@ -746,16 +745,11 @@ export class RegionStore {
             this.regionApproximationMap.clear();
         }
 
-        if (this.regionType !== CARTA.RegionType.POINT && this.regionType !== CARTA.RegionType.ANNPOINT) {
-            try {
-                const ack = yield this.backendService.setRegion(this.fileId, -1, this);
-                console.log(`Updating regionID from ${this.regionId} to ${ack.regionId}`);
-                this.setRegionId(ack.regionId);
-            } catch (err) {
-                console.error(err);
-            }
+        // Points have their ID from the start.
+        if (this.isTemporary) {
+            this.setRegionId(newRegionId());
         }
-    }
+    };
 
     @action beginEditing = () => {
         this.isEditing = true;
@@ -920,29 +914,29 @@ export class RegionStore {
         }
     };
 
-    // Update the region with the backend
-    // TODO: Determine whether we should await when calling this function from above
-    private updateRegion = async () => {
+    /** Asks for the results of this region again. */
+    private updateRegion = () => {
         if (this.isValid) {
             this.updatePreviews(false);
-            if (this.regionId === CURSOR_REGION_ID) {
-                // The backend has no image for a PV preview's file id: the preview reads its cursor value from its own data
-                if (this.activeFrame?.isPreview) {
-                    return;
-                }
-                AppStore.Instance.resetCursorRegionSpectralProfileProgress(this.fileId);
-                this.backendService.setCursor(this.fileId, this.center.x, this.center.y);
-            } else {
-                try {
-                    AppStore.Instance.resetRegionSpectralProfileProgress(this.regionId);
-                    await this.backendService.setRegion(this.fileId, this.regionId, this);
-                    console.log("Region updated");
-                } catch (err) {
-                    console.error(err);
-                }
+            const {regionAnalyses} = AppStore.Instance;
+            if (this.regionId !== CURSOR_REGION_ID) {
+                regionAnalyses.refresh();
+            } else if (!this.activeFrame?.isPreview) {
+                // A PV preview reads its cursor value from its own pixels.
+                regionAnalyses.moveCursor(AppStore.Instance.getFrame(this.fileId));
             }
         }
     };
+
+    /** While the user moves the region, its results follow it. */
+    private updateDrafts() {
+        if (this.isEditing && !this.isCreating && !this.isTemporary && this.regionId !== CURSOR_REGION_ID) {
+            AppStore.Instance.regionAnalyses.refreshDrafts();
+            if (this.regionType === CARTA.RegionType.LINE && this.isPreviewCut) {
+                this.updateDraftPreviews();
+            }
+        }
+    }
 
     /**
      * Makes the PV previews along this line again.

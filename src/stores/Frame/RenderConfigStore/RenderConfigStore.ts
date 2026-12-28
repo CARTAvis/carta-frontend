@@ -48,6 +48,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable cubeHistogramProgress: number = 0;
     /** Whether the cube histogram was requested after it was last cleared. Without a request, its progress means nothing. */
     @observable isCubeHistogramRequested: boolean = false;
+    /** Whether the last request for the cube histogram failed */
+    @observable hasCubeHistogramFailed: boolean = false;
     @observable selectedPercentile: number[];
     @observable histChannel: number = 0;
     @observable stokesIndex: number = 0;
@@ -605,6 +607,23 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     /** Record that the cube histogram has been asked for. */
     @action markCubeHistogramRequested = () => {
         this.isCubeHistogramRequested = true;
+        this.hasCubeHistogramFailed = false;
+    };
+
+    @action setCubeHistogramProgress = (progress: number) => {
+        this.cubeHistogramProgress = progress;
+    };
+
+    /** The cube histogram does not come. Use that of the channel, except in a workspace restore, which decides itself. */
+    @action failCubeHistogram = () => {
+        this.hasCubeHistogramFailed = true;
+        this.isCubeHistogramRequested = false;
+        this.cubeHistogram = null;
+        this.cubeHistogramProgress = 0;
+        this.isUsingCubeHistogramContours = false;
+        if (!this.isAwaitingCompleteCubeHistogram) {
+            this.setUseCubeHistogram(false);
+        }
     };
 
     /**

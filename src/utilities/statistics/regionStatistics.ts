@@ -46,7 +46,8 @@ export interface SpectralQuantileValues {
     mads: Float64Array;
 }
 
-const QUANTILE_TYPES = new Set([CARTA.StatsType.Median, CARTA.StatsType.Q1, CARTA.StatsType.Q3, CARTA.StatsType.Quartile, CARTA.StatsType.MedAbsDevMed]);
+/** The statistics that come from the quantiles */
+export const QUANTILE_TYPES = new Set([CARTA.StatsType.Median, CARTA.StatsType.Q1, CARTA.StatsType.Q3, CARTA.StatsType.Quartile, CARTA.StatsType.MedAbsDevMed]);
 
 /** The statistics that the frontend calculates from the basic values, in the order of the Statistics widget */
 export const BASIC_STATISTICS_TYPES = [

@@ -1,0 +1,617 @@
+import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+import {observable, type ObservableMap, runInAction} from "mobx";
+
+import {AnimationMode, ConnectionStatus, Polarizations, RegionId} from "enums";
+import {TelemetryService} from "services";
+import {type AppStore, type SpatialProfileStore, type SpectralProfileStore} from "stores";
+import {HistogramWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
+
+import {histogramKey, RegionAnalysisStore} from "./RegionAnalysisStore";
+import {type HistogramConfig, type RequirementsMap, type SpatialConfig, type StatsConfig} from "./RegionRequirements";
+
+import StatsType = CARTA.StatsType;
+
+const CANCELLED = {outcome: {code: CARTA.ErrorCode.ERROR_CANCELLED}, progress: 1};
+
+function makeRegion(regionId: number, x: number, settings: object = {}) {
+    return {
+        regionId,
+        regionType: CARTA.RegionType.RECTANGLE,
+        controlPoints: [
+            {x, y: 5},
+            {x: 4, y: 4}
+        ],
+        rotation: 30,
+        size: {x: 4, y: 4},
+        modifiedTimestamp: x,
+        isValid: true,
+        isEditing: false,
+        isCreating: false,
+        ...settings
+    };
+}
+
+function makeFrame(fileId: number, regions: ReturnType<typeof makeRegion>[], settings: object = {}) {
+    const cursorRegion = makeRegion(RegionId.CURSOR, 1, {regionType: CARTA.RegionType.POINT, controlPoints: [{x: 1, y: 2}], rotation: 0});
+    const frame = {
+        frameInfo: {fileId, fileInfoExtended: {stokes: 4, depth: 3}},
+        filename: `image${fileId}.fits`,
+        polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Pangle],
+        polarizationInfo: ["Stokes I", "Stokes Q", "Stokes U", "Stokes V", "Pangle"],
+        hasStokes: true,
+        requiredChannel: 0,
+        requiredStokes: 0,
+        spatialReference: null as unknown,
+        cursorRegion,
+        getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
+        setCursorValue: rs.fn(),
+        renderConfig: {isUsingCubeHistogram: true, isUsingCubeHistogramContours: false, updateCubeHistogram: rs.fn(), setCubeHistogramProgress: rs.fn(), failCubeHistogram: rs.fn()},
+        ...settings
+    };
+    return frame;
+}
+
+/** The numbers of a float64 or float32 list as a message has them */
+function doubles(...values: number[]) {
+    return new Uint8Array(new Float64Array(values).buffer);
+}
+function floats(...values: number[]) {
+    return new Uint8Array(new Float32Array(values).buffer);
+}
+
+/** The message as the browser reads it. Without the copy, the numbers would be views of a shared buffer of Node. */
+function decoded(message: CARTA.RegionAnalysisData.$Properties) {
+    return CARTA.RegionAnalysisData.decode(new Uint8Array(CARTA.RegionAnalysisData.encode(message).finish()));
+}
+
+const STATISTICS = {validPixelCount: 2, regionPixelCount: 3, sum: 8, squares: 2, min: 3, max: 5, fluxFactor: 0.5};
+/** Channel 1 has the same statistics. */
+const SPECTRUM = {
+    regionPixelCount: 3,
+    validPixelCountsFp64: doubles(1, 2, 0),
+    sumsFp64: doubles(1, 8, 0),
+    squaresFp64: doubles(0, 2, 0),
+    minsFp32: floats(1, 3, 0),
+    maxsFp32: floats(1, 5, 0)
+};
+
+describe("RegionAnalysisStore", () => {
+    let store: RegionAnalysisStore;
+    let region: ReturnType<typeof makeRegion>;
+    let frame: ReturnType<typeof makeFrame>;
+    let appStore: ReturnType<typeof makeAppStore>;
+    let stats: RequirementsMap<StatsConfig[]>;
+    let spectra: RequirementsMap<StatsConfig[]>;
+    let histograms: RequirementsMap<HistogramConfig[]>;
+    let profiles: RequirementsMap<SpatialConfig[]>;
+
+    function makeAppStore() {
+        let requestCount = 0;
+        const frames = [frame];
+        return {
+            activeFrame: frame,
+            frames,
+            getFrame: (fileId: number) => frames.find(({frameInfo}) => frameInfo.fileId === fileId),
+            backendService: {
+                connectionStatus: ConnectionStatus.ACTIVE,
+                connectionNumber: 1,
+                sendRegionAnalysis: rs.fn((message: CARTA.RegionAnalysis.$Properties) => {
+                    // The message must fit the protocol.
+                    CARTA.RegionAnalysis.encode(message).finish();
+                    return ++requestCount;
+                }),
+                cancelRequest: rs.fn()
+            },
+            widgetsStore: {},
+            preferenceStore: {isLowBandwidthMode: false},
+            animatorStore: {isServerAnimationActive: false, isAnimationActive: false, animationMode: AnimationMode.CHANNEL},
+            logStore: {addError: rs.fn()},
+            regionStats: new Map(),
+            regionHistograms: new Map(),
+            spectralProfiles: new Map<number, ObservableMap<number, SpectralProfileStore>>(),
+            spatialProfiles: new Map<string, SpatialProfileStore>(),
+            updateTaskProgress: rs.fn()
+        };
+    }
+
+    const want = <T>(regionId: number, ...configs: T[]): RequirementsMap<T[]> => new Map([[1, new Map([[regionId, configs]])]]);
+    const sent = () => appStore.backendService.sendRegionAnalysis.mock.calls.map(([message]) => message);
+    const cancelled = () => appStore.backendService.cancelRequest.mock.calls.map(([requestId]) => requestId);
+    /** Gives the store an answer as it comes from the backend. */
+    const answer = (requestId: number, message: CARTA.RegionAnalysisData.$Properties, channel: number = 0, stokes: CARTA.StokesSelection.$Properties = {index: 0}) =>
+        store.handleResult({requestId, message: decoded({outcome: {}, progress: 1, plane: {fileId: 1, channel, stokes}, ...message})});
+    const shown = (type: CARTA.StatsType, regionId = 5, stokes = 0) =>
+        appStore.regionStats
+            .get(1)
+            ?.get(regionId)
+            ?.get(stokes)
+            ?.statistics.find(({statsType}) => statsType === type)?.value;
+    const shownProfile = (coordinate: string, type: CARTA.StatsType) => appStore.spectralProfiles.get(1)?.get(5)?.getProfile(coordinate, type);
+
+    beforeEach(() => {
+        region = makeRegion(5, 10);
+        frame = makeFrame(1, [region]);
+        appStore = makeAppStore();
+        store = new RegionAnalysisStore(appStore as unknown as AppStore);
+        [stats, spectra, histograms, profiles] = [new Map(), new Map(), new Map(), new Map()];
+        rs.spyOn(StatsWidgetStore, "calculateRequirementsMap").mockImplementation(() => stats);
+        rs.spyOn(SpectralProfileWidgetStore, "calculateRequirementsMap").mockImplementation(() => spectra);
+        rs.spyOn(StokesAnalysisWidgetStore, "addToRequirementsMap").mockImplementation(requirements => requirements);
+        rs.spyOn(HistogramWidgetStore, "calculateRequirementsMap").mockImplementation(() => histograms);
+        rs.spyOn(SpatialProfileWidgetStore, "calculateRequirementsMap").mockImplementation(() => new Map(profiles));
+        rs.spyOn(TelemetryService.Instance, "addSpectralProfileEntry").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        rs.useRealTimers();
+        rs.restoreAllMocks();
+    });
+
+    describe("requests", () => {
+        test("have the whole shape of the region, and one calculation each", () => {
+            stats = want(5, {coordinate: "z", statsTypes: [StatsType.Mean, StatsType.Median]});
+            spectra = want(5, {coordinate: "Panglez", statsTypes: [StatsType.Mean, StatsType.Q1]});
+            store.refresh();
+            store.refresh();
+
+            const shape = {regionType: CARTA.RegionType.RECTANGLE, controlPoints: region.controlPoints, rotationDegrees: 30};
+            const [statistics, quantiles, spectrum, quantileSpectrum] = sent();
+            expect(sent()).toHaveLength(4);
+            expect(statistics).toEqual({analysisId: 1, plane: {fileId: 1, channel: 0, stokes: {index: 0}}, region: shape, isLive: true, isFollowingStokes: true, isDraft: false, statistics: {}});
+            expect(quantiles).toMatchObject({analysisId: 2, quantiles: {}});
+            expect(spectrum).toMatchObject({plane: {stokes: {computed: CARTA.PolarizationType.Pangle}}, isFollowingStokes: false, spectrum: {shownTypes: [StatsType.Mean]}});
+            expect(quantileSpectrum).toMatchObject({quantileSpectrum: {shownTypes: [StatsType.Q1]}});
+        });
+
+        test("name the image that the region belongs to, if it is another one", () => {
+            const reference = makeFrame(9, [region]);
+            frame.spatialReference = reference;
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            expect(sent()[0].region?.referenceFileId).toBe(9);
+        });
+
+        test("have no region for the whole image, and none for the usual histogram, which comes with the tiles", () => {
+            const usual = {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0};
+            stats = want(RegionId.IMAGE, {coordinate: "z", statsTypes: []});
+            histograms = want(RegionId.IMAGE, usual, {...usual, isFixedNumBins: true, numBins: 50}, {...usual, coordinate: "Qz", isFixedBounds: true, minPix: 1, maxPix: 2});
+            store.refresh();
+            expect(sent().map(({region: shape, histogram}) => [shape, histogram])).toEqual([
+                [undefined, undefined],
+                [undefined, {numBins: 50}],
+                [undefined, {bounds: {min: 1, max: 2}}]
+            ]);
+        });
+
+        test("are sent again with the same analysis when the region changes, and cancelled when no widget needs them", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            region.controlPoints = [{x: 11, y: 5}, region.controlPoints[1]];
+            store.refresh();
+            expect(sent().map(({analysisId}) => analysisId)).toEqual([1, 1]);
+            expect(cancelled()).toEqual([]);
+
+            stats = new Map();
+            store.refresh();
+            expect(cancelled()).toEqual([2]);
+            answer(2, {statistics: STATISTICS});
+            expect(shown(StatsType.Sum)).toBeUndefined();
+        });
+
+        test("are not sent again for another channel, or for the same statistics in another order", () => {
+            spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Mean, StatsType.Max]});
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            frame.requiredChannel = 2;
+            spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Max, StatsType.Mean]});
+            store.refresh();
+            expect(sent()).toHaveLength(2);
+        });
+
+        test("wait for a region that is not finished or not valid", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            region.isCreating = true;
+            store.refresh();
+            region.isCreating = false;
+            region.isValid = false;
+            store.refresh();
+            expect(sent()).toEqual([]);
+            region.isValid = true;
+            store.refresh();
+            expect(sent()).toHaveLength(1);
+        });
+
+        test("wait after a lost connection until the session is resumed", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            appStore.backendService.connectionNumber = 2;
+            store.refresh();
+            expect(sent()).toHaveLength(1);
+            store.reset();
+            store.refresh();
+            expect(sent()).toHaveLength(2);
+        });
+    });
+
+    describe("while the user drags a region", () => {
+        beforeEach(() => {
+            rs.useFakeTimers({toFake: ["performance"]});
+            stats = want(5, {coordinate: "z", statsTypes: []});
+        });
+
+        const dragTo = (x: number) => {
+            region.isEditing = true;
+            region.controlPoints = [{x, y: 5}, region.controlPoints[1]];
+            store.refresh();
+        };
+
+        test("sends drafts, not too often, and the last shape at the end", () => {
+            store.refresh();
+            rs.advanceTimersByTime(1000);
+            dragTo(11);
+            dragTo(12);
+            rs.advanceTimersByTime(100);
+            dragTo(13);
+            dragTo(14);
+            region.isEditing = false;
+            store.refresh();
+            expect(sent().map(message => [message.region?.controlPoints?.[0].x, message.isDraft])).toEqual([
+                [10, false],
+                [11, true],
+                [13, true],
+                [14, false]
+            ]);
+        });
+
+        test("sends large polygons less often over a slow connection", () => {
+            appStore.preferenceStore.isLowBandwidthMode = true;
+            const drag = (x: number) => {
+                region.isEditing = true;
+                region.controlPoints = Array.from({length: 10_000}, (_, y) => ({x, y}));
+                store.refresh();
+            };
+            drag(1);
+            rs.advanceTimersByTime(900);
+            drag(2);
+            expect(sent()).toHaveLength(1);
+            rs.advanceTimersByTime(100);
+            drag(3);
+            expect(sent()).toHaveLength(2);
+        });
+
+        test("shows a result of an older shape if it is newer than the shown one", () => {
+            [10, 11, 12].forEach(x => {
+                dragTo(x);
+                rs.advanceTimersByTime(100);
+            });
+            answer(2, {statistics: {...STATISTICS, sum: 2}});
+            expect(shown(StatsType.Sum)).toBe(2);
+            answer(1, {statistics: {...STATISTICS, sum: 1}});
+            expect(shown(StatsType.Sum)).toBe(2);
+            answer(3, {statistics: {...STATISTICS, sum: 3}});
+            expect(shown(StatsType.Sum)).toBe(3);
+        });
+
+        test("shows only the result of the last shape after the drag", () => {
+            dragTo(11);
+            region.isEditing = false;
+            region.controlPoints = [{x: 12, y: 5}, region.controlPoints[1]];
+            store.refresh();
+            answer(1, {statistics: {...STATISTICS, sum: 1}});
+            expect(shown(StatsType.Sum)).toBeUndefined();
+            answer(2, {statistics: {...STATISTICS, sum: 2}});
+            expect(shown(StatsType.Sum)).toBe(2);
+        });
+
+        test("does not keep an unfinished spectrum", () => {
+            stats = new Map();
+            spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Mean]});
+            dragTo(11);
+            answer(1, {progress: 0.5, shownSpectra: {profiles: [{statsType: StatsType.Mean, rawValuesFp64: doubles(1, NaN, NaN)}]}});
+            expect(shownProfile("z", StatsType.Mean)).toMatchObject({progress: 0.5, values: Float64Array.of(1, NaN, NaN)});
+            expect(store.cache.size).toBe(0);
+        });
+    });
+
+    describe("results", () => {
+        test("give the statistics that the widget shows, with the quantiles of the same plane", () => {
+            stats = want(5, {coordinate: "z", statsTypes: [StatsType.Median]});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            expect([StatsType.NumPixels, StatsType.Mean, StatsType.FluxDensity, StatsType.Extrema].map(type => shown(type))).toEqual([2, 4, 4, 5]);
+            expect(shown(StatsType.Median)).toBeUndefined();
+            answer(2, {quantiles: {median: 4, q1: 3, q3: 5, mad: 1}});
+            expect([shown(StatsType.Quartile), shown(StatsType.Mean)]).toEqual([2, 4]);
+
+            // The quantiles of the last channel do not stand next to the statistics of the next one.
+            frame.requiredChannel = 1;
+            answer(1, {statistics: {...STATISTICS, fluxFactor: undefined}}, 1);
+            expect([shown(StatsType.Mean), shown(StatsType.Median), shown(StatsType.FluxDensity)]).toEqual([4, undefined, undefined]);
+        });
+
+        test("of a channel that the image has left are kept, but not shown", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            frame.requiredChannel = 1;
+            answer(1, {statistics: STATISTICS}, 0);
+            expect(shown(StatsType.Sum)).toBeUndefined();
+
+            frame.requiredChannel = 0;
+            store.refresh();
+            expect(shown(StatsType.Sum)).toBe(8);
+            expect(sent()).toHaveLength(1);
+        });
+
+        test("are shown with their channel during playback, also if they are late", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            appStore.animatorStore.isServerAnimationActive = true;
+            frame.requiredChannel = 2;
+            answer(1, {statistics: STATISTICS}, 1);
+            expect(appStore.regionStats.get(1)?.get(5)?.get(0)).toMatchObject({channel: 1});
+        });
+
+        test("of another polarization than the shown one are not mixed", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS}, 0, {computed: CARTA.PolarizationType.Pangle});
+            expect(shown(StatsType.Sum, 5, 0)).toBeUndefined();
+            frame.requiredStokes = Polarizations.Pangle;
+            store.refresh();
+            expect(shown(StatsType.Sum, 5, Polarizations.Pangle)).toBe(8);
+        });
+
+        test("of a failed analysis are removed, and the log says why", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            frame.requiredChannel = 1;
+            answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}}, 1);
+            expect(shown(StatsType.Sum)).toBeUndefined();
+            expect(appStore.logStore.addError).toHaveBeenCalledWith("The statistics of image1.fits: The file is damaged", ["analysis"]);
+            // The same request is not sent again and again.
+            store.refresh();
+            expect(sent()).toHaveLength(1);
+        });
+
+        test("of a cancelled analysis change nothing", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            answer(1, CANCELLED);
+            expect(shown(StatsType.Sum)).toBe(8);
+            expect(appStore.logStore.addError).not.toHaveBeenCalled();
+        });
+
+        test("of a failed histogram leave an empty plot", () => {
+            histograms = want(5, {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0});
+            store.refresh();
+            answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}});
+            expect(appStore.regionHistograms.get(1)?.get(5)?.get(histogramKey(0))?.histogram.bins).toEqual([]);
+        });
+
+        test("without an outcome are errors of the protocol", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS, outcome: undefined});
+            expect(shown(StatsType.Sum)).toBeUndefined();
+            expect(appStore.logStore.addError).toHaveBeenCalledTimes(1);
+        });
+
+        test("give the histograms with other settings apart", () => {
+            const usual = {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0};
+            const fixed = {...usual, isFixedNumBins: true, numBins: 2};
+            histograms = want(5, usual, fixed);
+            store.refresh();
+            answer(1, {histogram: {bins: [1, 2, 3], binWidth: 1, firstBinCenter: 0.5, statistics: STATISTICS}});
+            answer(2, {histogram: {bins: [1, 5], binWidth: 2, firstBinCenter: 1, statistics: STATISTICS}});
+            const ofRegion = appStore.regionHistograms.get(1)?.get(5);
+            expect([ofRegion?.get(histogramKey(0, usual))?.histogram.bins, ofRegion?.get(histogramKey(0, fixed))?.histogram.bins]).toEqual([
+                [1, 2, 3],
+                [1, 5]
+            ]);
+        });
+    });
+
+    describe("cache", () => {
+        test("gives another statistic of a spectrum without a request, and the statistics of each channel", () => {
+            spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Mean]});
+            store.refresh();
+            answer(1, {spectrum: SPECTRUM});
+            expect(shownProfile("z", StatsType.Mean)).toMatchObject({progress: 1, values: Float64Array.of(1, 4, NaN)});
+
+            spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Mean, StatsType.Max]});
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            expect(shownProfile("z", StatsType.Max)?.values).toEqual(Float64Array.of(1, 5, NaN));
+            expect([shown(StatsType.NumPixels), shown(StatsType.Mean)]).toEqual([1, 1]);
+            frame.requiredChannel = 1;
+            store.refresh();
+            expect([shown(StatsType.NumPixels), shown(StatsType.NanCount), shown(StatsType.Mean)]).toEqual([2, 1, 4]);
+            frame.requiredChannel = 2;
+            store.refresh();
+            expect([shown(StatsType.NumPixels), shown(StatsType.Mean)]).toEqual([0, NaN]);
+            expect(sent()).toHaveLength(1);
+        });
+
+        test("stops the statistics of single channels when the spectrum is complete", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Mean]});
+            store.refresh();
+            answer(2, {spectrum: SPECTRUM});
+            store.refresh();
+            expect(cancelled()).toEqual([1]);
+            expect(shown(StatsType.Mean)).toBe(1);
+        });
+
+        test("gives the results of a region that is moved back, and asks for the next channel again", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            const original = region.controlPoints;
+            region.controlPoints = [{x: 11, y: 5}, original[1]];
+            store.refresh();
+            answer(2, {statistics: {...STATISTICS, sum: 1}});
+            region.controlPoints = original;
+            store.refresh();
+            expect(shown(StatsType.Sum)).toBe(8);
+            // The live request has the other shape.
+            expect(cancelled()).toEqual([2]);
+            expect(sent()).toHaveLength(2);
+
+            frame.requiredChannel = 1;
+            store.refresh();
+            expect(sent()).toHaveLength(3);
+            expect(sent()[2]).toMatchObject({plane: {channel: 1}, region: {controlPoints: original}});
+        });
+
+        test("shares a result between the shown polarization and the same one chosen by name", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            stats = want(5, {coordinate: "Iz", statsTypes: []});
+            store.refresh();
+            expect(sent()).toHaveLength(1);
+        });
+
+        test("is not used after the file has changed, and the results are asked for again", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            store.forgetResults(1);
+            expect(store.cache.size).toBe(0);
+            expect(cancelled()).toEqual([1]);
+            expect(sent()).toHaveLength(2);
+        });
+    });
+
+    test("follows the images: another channel gets its results at once, and a closed image leaves none", () => {
+        const followed = observable(frame, undefined, {deep: false});
+        const frames = observable.array([followed], {deep: false});
+        Object.assign(appStore, {activeFrame: followed, frames, getFrame: () => frames[0]});
+        stats = want(5, {coordinate: "z", statsTypes: []});
+        store.followImages();
+        store.refresh();
+        answer(1, {statistics: STATISTICS});
+        answer(1, {statistics: {...STATISTICS, sum: 9}}, 1);
+        expect(shown(StatsType.Sum)).toBe(8);
+        runInAction(() => (followed.requiredChannel = 1));
+        expect(shown(StatsType.Sum)).toBe(9);
+
+        runInAction(() => (followed.spatialReference = {}));
+        expect(store.cache.size).toBe(0);
+        answer(1, {statistics: STATISTICS}, 1);
+        runInAction(() => frames.clear());
+        expect([store.cache.size, appStore.regionStats.size]).toEqual([0, 0]);
+    });
+
+    describe("points and lines", () => {
+        const profile = (coordinate: string, settings: Partial<SpatialConfig> = {}): SpatialConfig => ({coordinate, axis: coordinate.slice(-1), isFollowingStokes: false, mip: 1, ...settings});
+
+        test("the cursor has its value without a widget", () => {
+            store.moveCursor(frame as never);
+            expect(sent()).toEqual([
+                {
+                    analysisId: 1,
+                    plane: {fileId: 1, channel: 0, stokes: {index: 0}},
+                    region: {regionType: CARTA.RegionType.POINT, controlPoints: [{x: 1, y: 2}], rotationDegrees: 0},
+                    isLive: true,
+                    isFollowingStokes: true,
+                    isDraft: false,
+                    point: {profiles: []}
+                }
+            ]);
+            answer(1, {point: {x: 1, y: 2, value: 1.5}});
+            expect(frame.setCursorValue).toHaveBeenCalledWith({x: 1, y: 2}, 0, 1.5);
+        });
+
+        test("profiles of one polarization come together, and the value is that of the shown polarization", () => {
+            profiles = want(RegionId.CURSOR, profile("Qx"), profile("Qy", {mip: 4, start: 100, end: 601}));
+            store.refresh();
+            expect(sent()).toHaveLength(2);
+            expect(sent()[0]).toMatchObject({
+                plane: {stokes: {index: 1}},
+                point: {
+                    profiles: [
+                        {coordinate: "x", mip: 1},
+                        {coordinate: "y", mip: 4, range: {min: 100, max: 600}}
+                    ]
+                }
+            });
+            expect(sent()[1]).toMatchObject({isFollowingStokes: true, point: {profiles: []}});
+
+            answer(
+                1,
+                {
+                    point: {
+                        x: 1,
+                        y: 2,
+                        value: 7,
+                        profiles: [
+                            {coordinate: "x", rawValuesFp32: floats(1, 2)},
+                            {coordinate: "y", rawValuesFp32: floats(3)}
+                        ]
+                    }
+                },
+                0,
+                {index: 1}
+            );
+            expect(frame.setCursorValue).not.toHaveBeenCalled();
+            const shownProfiles = appStore.spatialProfiles.get("1-0");
+            expect([shownProfiles?.getProfile("Qx")?.values, shownProfiles?.getProfile("Qy")?.values, shownProfiles?.x]).toEqual([Float32Array.of(1, 2), Float32Array.of(3), 1]);
+        });
+
+        test("a profile that follows the image has the name of the polarization in the answer", () => {
+            profiles = want(5, profile("I", {axis: "", isFollowingStokes: true, width: 3}));
+            store.refresh();
+            expect(sent()[0]).toMatchObject({isFollowingStokes: true, point: {profiles: [{coordinate: "", width: 3}]}});
+            frame.requiredStokes = 2;
+            answer(1, {point: {profiles: [{rawValuesFp32: floats(4)}]}}, 0, {index: 2});
+            expect(appStore.spatialProfiles.get("1-5")?.getProfile("U")?.values).toEqual(Float32Array.of(4));
+        });
+
+        test("a matched image uses its own cursor", () => {
+            frame.spatialReference = makeFrame(9, []);
+            store.moveCursor(frame as never);
+            expect(sent()[0].region).not.toHaveProperty("referenceFileId");
+        });
+    });
+
+    describe("the histogram of the cube", () => {
+        const histogram = {bins: [1, 2], binWidth: 1, firstBinCenter: 0.5, statistics: STATISTICS};
+
+        test("shows its progress, and is calculated only once", () => {
+            store.requestCubeHistogram(frame as never, 0);
+            expect(sent()).toEqual([{plane: {fileId: 1, stokes: {index: 0}}, histogram: {isCube: true}}]);
+            answer(1, {progress: 0.25});
+            expect(frame.renderConfig.setCubeHistogramProgress).toHaveBeenCalledWith(0.25);
+            answer(1, {histogram});
+            expect(frame.renderConfig.updateCubeHistogram).toHaveBeenLastCalledWith(expect.objectContaining({bins: [1, 2]}), 1);
+
+            store.requestCubeHistogram(frame as never, 0);
+            expect(frame.renderConfig.updateCubeHistogram).toHaveBeenCalledTimes(2);
+            expect(sent()).toHaveLength(1);
+        });
+
+        test("of a polarization that the image has left is kept for later", () => {
+            store.requestCubeHistogram(frame as never, 1);
+            answer(1, {histogram}, 0, {index: 1});
+            expect(frame.renderConfig.updateCubeHistogram).not.toHaveBeenCalled();
+            expect(store.cache.size).toBe(1);
+        });
+
+        test("can be cancelled, and says when it fails", () => {
+            store.requestCubeHistogram(frame as never, 0);
+            store.cancelCubeHistogram(frame as never);
+            expect(cancelled()).toEqual([1]);
+            answer(1, CANCELLED);
+            expect(frame.renderConfig.failCubeHistogram).not.toHaveBeenCalled();
+
+            store.requestCubeHistogram(frame as never, 0);
+            answer(2, {outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY, message: "Not enough memory"}});
+            expect(frame.renderConfig.failCubeHistogram).toHaveBeenCalledTimes(1);
+            expect(appStore.logStore.addError).toHaveBeenCalledWith("The histogram of the cube of image1.fits: Not enough memory", ["analysis"]);
+        });
+    });
+});

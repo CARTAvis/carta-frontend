@@ -78,8 +78,8 @@ import {
     PreferenceStore,
     type RegionFileType,
     SnippetStore,
-    SpatialProfileStore,
-    SpectralProfileStore,
+    type SpatialProfileStore,
+    type SpectralProfileStore,
     TimeSeriesStore,
     WidgetsStore
 } from "stores";
@@ -95,6 +95,7 @@ import {
     type RulerAnnotationStore,
     type TextAnnotationStore
 } from "stores/Frame";
+import {resetRegionIds} from "stores/Frame/Region/RegionIds";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {
     fittingCalculationOf,
@@ -111,7 +112,8 @@ import {
     requestShapeOf
 } from "stores/ImageGeneration/ImageGenerationRequests";
 import {regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
-import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
+import {histogramKey, RegionAnalysisStore, type ShownHistogram, type ShownStatistics, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
+import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
@@ -124,7 +126,6 @@ import {
     getExportFileName,
     getPasteRegionOffset,
     GetRequiredTiles,
-    mapToObject,
     markAsScriptingMap,
     offsetPointsToAvoidCollision,
     ProtobufProcessing,
@@ -342,8 +343,11 @@ export class AppStore {
     // Profiles and region data
     @observable spatialProfiles: Map<string, SpatialProfileStore> = new Map();
     @observable spectralProfiles: Map<FileId, ObservableMap<RegionId, SpectralProfileStore>> = new Map();
-    @observable regionStats: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>> = new Map();
-    @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>> = new Map();
+    /** By image, region and polarization */
+    @observable regionStats: Map<number, ObservableMap<number, ObservableMap<number, ShownStatistics>>> = new Map();
+    /** By image, region, and polarization with the settings, see `histogramKey` */
+    @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<string, ShownHistogram>>> = new Map();
+    readonly regionAnalyses = new RegionAnalysisStore(this);
     @observable regionClipboard: RegionClipboardData | null = null;
 
     // Reference images
@@ -1291,12 +1295,6 @@ export class AppStore {
             this.widgetsStore.pvGeneratorWidgets.get(pvGeneratorWidgetId)?.removePreviewFrame(parseInt(pvGeneratorWidgetId.split("-")[2]));
             this.previewFrames.delete(fileId);
 
-            // clear existing requirements for the frame
-            this.spectralRequirements.delete(fileId);
-            this.spatialRequirements.delete(fileId);
-            this.statsRequirements.delete(fileId);
-            this.histogramRequirements.delete(fileId);
-
             this.tileService.handleFileClosed(fileId);
             this.telemetryService.addFileCloseEntry(fileId);
 
@@ -1408,6 +1406,7 @@ export class AppStore {
             // Nothing this session opened is left to name, so give every workspace ID back. A close
             // that did not go through leaves everything loaded, still to be named by a later save.
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);
+            resetRegionIds();
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
             this.tileService.clearCompressedCache(-1);
             this.previewFrames.forEach((previewFrameStore, previewFrameId) => {
@@ -1601,8 +1600,7 @@ export class AppStore {
             const regions: CARTA.StyledRegion.$Properties[] = ack.styledRegions ?? [];
             for (let startIndex = 0; startIndex < regions.length; startIndex += IMPORT_REGION_BATCH_SIZE) {
                 const batch = regions.slice(startIndex, startIndex + IMPORT_REGION_BATCH_SIZE);
-                // The backend keeps the regions for the widgets, and gives them their IDs.
-                yield frame.regionSet.addExistingRegionsAsync(batch.map(AppStore.regionSettingsOf));
+                frame.regionSet.addExistingRegions(batch.map(AppStore.regionSettingsOf));
                 const count = startIndex + batch.length;
                 this.fileBrowserStore.updateLoadingState(count / regions.length, count, regions.length);
                 yield this.delay(0);
@@ -1733,16 +1731,16 @@ export class AppStore {
      * Ask the backend for the cube histogram of an image.
      *
      * @param fileId - The image. When it is left out, the active image is used.
-     * @param coordinate - The polarization to compute the histogram for, such as "Qz". When it is left out, the backend uses the Stokes that the frontend last sent for the image.
+     * @param coordinate - The polarization to compute the histogram for, such as "Qz". When it is left out, it is the one that the image shows.
      *
      * Send nothing when the histogram is complete, or while an earlier request is still being computed. Otherwise the backend would compute the histogram twice.
      */
     @action requestCubeHistogram = (fileId: number = -1, coordinate?: string) => {
         const frame = this.getFrame(fileId);
         if (frame && frame.renderConfig.cubeHistogramProgress < 1.0 && !frame.renderConfig.isCubeHistogramRequested) {
-            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: -2, histograms: [{coordinate, channel: -2, fixedNumBins: false, numBins: -1, fixedBounds: false, bounds: {min: 0, max: 0}}]});
             frame.renderConfig.markCubeHistogramRequested();
             this.restartTaskProgress();
+            this.regionAnalyses.requestCubeHistogram(frame, stokesOfCoordinate(frame, coordinate ?? "z") ?? frame.requiredStokes);
         }
     };
 
@@ -1750,7 +1748,7 @@ export class AppStore {
         const frame = this.getFrame(fileId);
         if (frame && frame.renderConfig.cubeHistogramProgress < 1.0) {
             frame.renderConfig.updateCubeHistogram(null, 0);
-            this.backendService.setHistogramRequirements({fileId: frame.frameInfo.fileId, regionId: -2, histograms: []});
+            this.regionAnalyses.cancelCubeHistogram(frame);
         }
     };
 
@@ -2253,10 +2251,6 @@ export class AppStore {
     private static readonly ImageChannelThrottleTime = 500;
     private static readonly RequirementsCheckInterval = 200;
 
-    private spectralRequirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>;
-    private spatialRequirements: Map<number, Map<number, CARTA.SetSpatialRequirements>>;
-    private statsRequirements: Map<number, Map<number, CARTA.SetStatsRequirements>>;
-    private histogramRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>;
     private pendingChannelHistograms: Map<string, CARTA.RegionHistogramData.$Properties>;
 
     @action updateChannels = (updates: ChannelUpdate[]) => {
@@ -2421,10 +2415,9 @@ export class AppStore {
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
-        this.regionStats = new Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>>();
-        this.regionHistograms = new Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>>();
+        this.regionStats = new Map<number, ObservableMap<number, ObservableMap<number, ShownStatistics>>>();
+        this.regionHistograms = new Map<number, ObservableMap<number, ObservableMap<string, ShownHistogram>>>();
         this.pendingChannelHistograms = new Map<string, CARTA.RegionHistogramData.$Properties>();
-        this.initRequirements();
         this.shouldMatchMoment = true;
 
         this.devicePixelRatio = devicePixelRatio;
@@ -2631,19 +2624,18 @@ export class AppStore {
             }
         });
 
-        // Update requirements every 200 ms
+        // The widgets can need other results of regions at any time.
         if (process.env.NODE_ENV !== "test") {
-            setInterval(this.recalculateRequirements, AppStore.RequirementsCheckInterval);
+            setInterval(this.regionAnalyses.refresh, AppStore.RequirementsCheckInterval);
+            this.regionAnalyses.followImages();
         }
 
         // Subscribe to frontend streams
-        this.backendService.spatialProfileStream.subscribe(this.handleSpatialProfileStream);
-        this.backendService.spectralProfileStream.subscribe(this.handleSpectralProfileStream);
+        this.backendService.regionAnalysisStream.subscribe(this.regionAnalyses.handleResult);
         this.backendService.histogramStream.subscribe(this.handleRegionHistogramStream);
         this.backendService.contourStream.subscribe(this.handleContourImageStream);
         this.backendService.catalogStream.subscribe(this.handleCatalogFilterStream);
         this.backendService.errorStream.subscribe(this.handleErrorStream);
-        this.backendService.statsStream.subscribe(this.handleRegionStatsStream);
         this.backendService.scriptingStream.subscribe(this.handleScriptingRequest);
         this.tileService.tileStream.subscribe(this.handleTileStream);
         this.backendService.progressStream.subscribe(this.handleProgressStream);
@@ -2706,97 +2698,25 @@ export class AppStore {
     }
 
     // region Subscription handlers
-    @action handleSpatialProfileStream = (spatialProfileData: CARTA.SpatialProfileData.$Properties) => {
-        if (this.frames.find(frame => frame.frameInfo.fileId === spatialProfileData.fileId)) {
-            const key = `${spatialProfileData.fileId}-${spatialProfileData.regionId}`;
-            let profileStore = this.spatialProfiles.get(key);
-            if (!profileStore) {
-                profileStore = new SpatialProfileStore(spatialProfileData.fileId ?? -1, spatialProfileData.regionId ?? -1);
-                this.spatialProfiles.set(key, profileStore);
-            }
-            profileStore.updateFromStream(spatialProfileData);
-
-            // The backend sends a cursor value for each polarization that a spatial profiler shows. Use
-            // the one of the displayed polarization. A polarization animation sends it before the image.
-            const frame = this.getFrame(spatialProfileData.fileId ?? -1);
-            const isAnimatingStokes = this.animatorStore.isServerAnimationActive && this.animatorStore.animationMode === AnimationMode.STOKES;
-            if (spatialProfileData.regionId === CURSOR_REGION_ID && (isAnimatingStokes || (spatialProfileData.stokes ?? 0) === frame?.requiredStokes)) {
-                frame?.setCursorValue({x: spatialProfileData.x ?? 0, y: spatialProfileData.y ?? 0}, spatialProfileData.channel ?? 0, spatialProfileData.value ?? 0);
-            }
-        }
-    };
-
-    @action handleSpectralProfileStream = (spectralProfileData: CARTA.SpectralProfileData) => {
-        const frame = this.frames.find(frame => frame.frameInfo.fileId === spectralProfileData.fileId);
-        if (frame) {
-            let frameMap = this.spectralProfiles.get(spectralProfileData.fileId);
-            if (!frameMap) {
-                frameMap = new ObservableMap<number, SpectralProfileStore>();
-                this.spectralProfiles.set(spectralProfileData.fileId, frameMap);
-            }
-            let profileStore = frameMap.get(spectralProfileData.regionId);
-            if (!profileStore) {
-                profileStore = new SpectralProfileStore(spectralProfileData.fileId, spectralProfileData.regionId);
-                frameMap.set(spectralProfileData.regionId, profileStore);
-            }
-
-            if (spectralProfileData.progress >= 1 && spectralProfileData.regionId !== CURSOR_REGION_ID && !this.animatorStore.isAnimationActive) {
-                const region = frame.getRegion(spectralProfileData.regionId);
-                if (region) {
-                    TelemetryService.Instance.addSpectralProfileEntry(spectralProfileData.profiles.length, region.regionType, region.regionId, region.size.x, region.size.y, frame.frameInfo.fileInfoExtended.depth);
-                }
-            }
-
-            for (const profile of spectralProfileData.profiles) {
-                profileStore.setProfile(ProtobufProcessing.processSpectralProfile(profile, spectralProfileData.progress));
-            }
-        }
-    };
-
+    /** The histogram of the plane that an image shows. It comes by itself, before the tiles of the plane. */
     @action handleRegionHistogramStream = (regionHistogramData: CARTA.RegionHistogramData) => {
-        if (!regionHistogramData) {
+        if (!regionHistogramData?.histograms || regionHistogramData.regionId !== RegionIdType.IMAGE) {
             return;
         }
-
-        let frameHistogramMap = this.regionHistograms.get(regionHistogramData.fileId);
-        if (!frameHistogramMap) {
-            frameHistogramMap = new ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>();
-            this.regionHistograms.set(regionHistogramData.fileId, frameHistogramMap);
-        }
-
-        let regionHistogramMap = frameHistogramMap.get(regionHistogramData.regionId);
-
-        if (!regionHistogramMap) {
-            regionHistogramMap = new ObservableMap<number, CARTA.RegionHistogramData.$Properties>();
-            frameHistogramMap.set(regionHistogramData.regionId, regionHistogramMap);
-        }
-
-        regionHistogramMap.set(regionHistogramData.stokes, regionHistogramData);
+        const {fileId, stokes, channel, histograms} = regionHistogramData;
+        this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, histogram: histograms});
         // TODO: update histograms directly if the image is not active!
 
         // Add histogram to pending histogram list
-        if (regionHistogramData.regionId === RegionIdType.IMAGE && !regionHistogramData.config?.fixedNumBins && !regionHistogramData.config?.fixedBounds) {
-            const key = `${regionHistogramData.fileId}_${regionHistogramData.stokes}_${regionHistogramData.channel}`;
-            this.pendingChannelHistograms.set(key, regionHistogramData);
-            const frame = this.getFrame(regionHistogramData.fileId);
-            if (frame) {
-                this.applyHiddenFrameHistogram(frame);
-            }
-        } else if (regionHistogramData.regionId === -2) {
-            // Update cube histogram if it is still required
-            const updatedFrame = this.getFrame(regionHistogramData.fileId);
-            if (updatedFrame) {
-                const cubeHist = regionHistogramData.histograms;
-                if (cubeHist && (updatedFrame.renderConfig.isUsingCubeHistogram || updatedFrame.renderConfig.isUsingCubeHistogramContours)) {
-                    updatedFrame.renderConfig.updateCubeHistogram(cubeHist, regionHistogramData.progress);
-                    this.updateTaskProgress(regionHistogramData.progress);
-                }
-            }
+        this.pendingChannelHistograms.set(`${fileId}_${stokes}_${channel}`, regionHistogramData);
+        const frame = this.getFrame(fileId);
+        if (frame) {
+            this.applyHiddenFrameHistogram(frame);
         }
 
         // update the render config widget histogram for channel map view mode
-        if (this.channelMapStore.isChannelMapEnabled && regionHistogramData.regionId === RegionIdType.IMAGE && regionHistogramData.stokes === this.activeFrame?.stokes) {
-            this.updateHistogram(regionHistogramData.fileId, regionHistogramData.stokes, regionHistogramData.channel);
+        if (this.channelMapStore.isChannelMapEnabled && stokes === this.activeFrame?.stokes) {
+            this.updateHistogram(fileId, stokes, channel);
         }
     };
 
@@ -2865,26 +2785,6 @@ export class AppStore {
         }
     };
 
-    @action handleRegionStatsStream = (regionStatsData: CARTA.RegionStatsData) => {
-        if (!regionStatsData) {
-            return;
-        }
-
-        let frameStatsMap = this.regionStats.get(regionStatsData.fileId);
-        if (!frameStatsMap) {
-            frameStatsMap = new ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>();
-            this.regionStats.set(regionStatsData.fileId, frameStatsMap);
-        }
-
-        let regionStatsMap = frameStatsMap.get(regionStatsData.regionId);
-        if (!regionStatsMap) {
-            regionStatsMap = new ObservableMap<number, CARTA.RegionStatsData>();
-            frameStatsMap.set(regionStatsData.regionId, regionStatsMap);
-        }
-
-        regionStatsMap.set(regionStatsData.stokes, regionStatsData);
-    };
-
     handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
         const updatedFrame = this.getFrame(contourImageData.fileId);
         if (updatedFrame) {
@@ -2932,6 +2832,10 @@ export class AppStore {
 
     handleErrorStream = (errorData: CARTA.ErrorData) => {
         if (errorData) {
+            // The results in the cache are of the old pixels.
+            if (errorData.tags?.includes("file_changed") && errorData.data) {
+                this.regionAnalyses.forgetResults(Number(errorData.data));
+            }
             const logEntry: LogEntry = {
                 level: errorData.severity,
                 message: errorData.message,
@@ -2981,20 +2885,6 @@ export class AppStore {
 
         const images: CARTA.ImageProperties.$Properties[] = this.frames.map(frame => {
             const info = frame.frameInfo;
-
-            let regions = new Map<string, CARTA.RegionInfo.$Properties>();
-            // Spatially matched images don't have their own regions
-            if (!frame.spatialReference) {
-                regions = new Map<string, CARTA.RegionInfo.$Properties>();
-
-                for (const region of frame.regionSet.regions) {
-                    regions.set(region.regionId.toFixed(), {
-                        regionType: region.regionType,
-                        controlPoints: region.controlPoints,
-                        rotation: region.rotation
-                    });
-                }
-            }
 
             let contourSettings: CARTA.SetContourParameters.$Properties = {};
             if (frame.contourConfig.isEnabled) {
@@ -3047,7 +2937,6 @@ export class AppStore {
                 renderMode: info.renderMode,
                 channel: frame.requiredChannel,
                 stokes: frame.requiredStokes,
-                regions: mapToObject(regions),
                 contourSettings,
                 stokesFiles: frame.stokesFiles,
                 supportAipsBeam: frame.hasAipsBeamSupport ?? AppStore.Instance.preferenceStore.hasAipsBeamSupport,
@@ -3095,8 +2984,8 @@ export class AppStore {
 
     @action private onSessionResumed = () => {
         console.log(`Resumed successfully`);
-        // Clear requirements once session has resumed
-        this.initRequirements();
+        // The backend knows no analysis of this session yet.
+        this.regionAnalyses.reset();
         this.isResumingSession = false;
         this.backendService.hasConnectionDropped = false;
 
@@ -3775,35 +3664,27 @@ export class AppStore {
         const shouldApplyInitialOffset = clipboard.sourceFileId === targetRegionFrame.frameInfo.fileId;
         const pasteOffset = getPasteRegionOffset(this.preferenceStore.regionPasteOffsetUnit, targetRegionFrame.zoomLevel);
 
-        const pastedRegions = clipboard.regions
-            .map(regionData => {
-                const targetPoints = offsetPointsToAvoidCollision(
-                    regionData.controlPoints.map(point => ({...point})),
-                    regionData.regionType,
-                    targetRegionSet.regions,
-                    shouldApplyInitialOffset,
-                    pasteOffset
-                );
-                const region = targetRegionSet.addExistingRegion(
-                    targetPoints,
-                    regionData.rotation,
-                    regionData.regionType,
-                    targetRegionSet.getTempRegionId(),
-                    regionData.name,
-                    regionData.color,
-                    regionData.lineWidth,
-                    regionData.dashLength ? [regionData.dashLength] : [],
-                    false,
-                    _.cloneDeep(regionData.annotationStyles)
-                );
-                region?.setLocked(false);
-                return region;
-            })
-            .filter((region): region is RegionStore => !!region);
-
-        if (!pastedRegions.length) {
-            return false;
-        }
+        const pastedRegions = clipboard.regions.map(regionData => {
+            const targetPoints = offsetPointsToAvoidCollision(
+                regionData.controlPoints.map(point => ({...point})),
+                regionData.regionType,
+                targetRegionSet.regions,
+                shouldApplyInitialOffset,
+                pasteOffset
+            );
+            const region = targetRegionSet.addExistingRegion({
+                points: targetPoints,
+                rotation: regionData.rotation,
+                regionType: regionData.regionType,
+                name: regionData.name,
+                color: regionData.color,
+                lineWidth: regionData.lineWidth,
+                dashes: regionData.dashLength ? [regionData.dashLength] : [],
+                annotationStyles: _.cloneDeep(regionData.annotationStyles)
+            });
+            region.setLocked(false);
+            return region;
+        });
 
         targetRegionSet.setSelectionByIds(
             pastedRegions.map(region => region.regionId),
@@ -4292,87 +4173,6 @@ export class AppStore {
         return await this.backendService.getFileList(directory, ToFileListFilterMode(this.preferenceStore.fileFilterMode));
     };
 
-    // region requirements calculations
-
-    private initRequirements = () => {
-        this.spectralRequirements = new Map<number, Map<number, CARTA.SetSpectralRequirements>>();
-        this.spatialRequirements = new Map<number, Map<number, CARTA.SetSpatialRequirements>>();
-        this.statsRequirements = new Map<number, Map<number, CARTA.SetStatsRequirements>>();
-        this.histogramRequirements = new Map<number, Map<number, CARTA.SetHistogramRequirements>>();
-    };
-
-    recalculateRequirements = () => {
-        this.recalculateSpatialRequirements();
-        this.recalculateSpectralRequirements();
-        this.recalculateStatsRequirements();
-        this.recalculateHistogramRequirements();
-    };
-
-    private recalculateStatsRequirements() {
-        if (!this.activeFrame) {
-            return;
-        }
-
-        const updatedRequirements = StatsWidgetStore.calculateRequirementsMap(this.widgetsStore.statsWidgets);
-        const diffList = StatsWidgetStore.diffStatsRequirements(this.statsRequirements, updatedRequirements);
-        this.statsRequirements = updatedRequirements;
-
-        if (diffList.length) {
-            for (const requirements of diffList) {
-                this.backendService.setStatsRequirements(requirements);
-            }
-        }
-    }
-
-    private recalculateHistogramRequirements() {
-        if (!this.activeFrame) {
-            return;
-        }
-
-        const updatedRequirements = HistogramWidgetStore.calculateRequirementsMap(this.widgetsStore.histogramWidgets);
-        const diffList = HistogramWidgetStore.diffHistoRequirements(this.histogramRequirements, updatedRequirements);
-        this.histogramRequirements = updatedRequirements;
-
-        if (diffList.length) {
-            for (const requirements of diffList) {
-                this.backendService.setHistogramRequirements(requirements);
-            }
-        }
-    }
-
-    private recalculateSpectralRequirements() {
-        if (!this.activeFrame) {
-            return;
-        }
-
-        const updatedRequirements = SpectralProfileWidgetStore.calculateRequirementsMap(this.widgetsStore.spectralProfileWidgets);
-        if (this.widgetsStore.stokesAnalysisWidgets.size > 0) {
-            StokesAnalysisWidgetStore.addToRequirementsMap(updatedRequirements, this.widgetsStore.stokesAnalysisWidgets);
-        }
-        const diffList = SpectralProfileWidgetStore.diffSpectralRequirements(this.spectralRequirements, updatedRequirements);
-        this.spectralRequirements = updatedRequirements;
-
-        if (diffList.length) {
-            diffList.forEach(requirements => this.backendService.setSpectralRequirements(requirements));
-        }
-    }
-
-    private recalculateSpatialRequirements() {
-        if (!this.activeFrame) {
-            return;
-        }
-
-        const updatedRequirements = SpatialProfileWidgetStore.calculateRequirementsMap(this.widgetsStore.spatialProfileWidgets);
-        const diffList = SpatialProfileWidgetStore.diffSpatialRequirements(this.spatialRequirements, updatedRequirements);
-        this.spatialRequirements = updatedRequirements;
-
-        if (diffList.length) {
-            diffList.forEach(requirements => this.backendService.setSpatialRequirements(requirements));
-        }
-    }
-
-    // endregion
-
     private activateStatsPanel = (isStatsPanelEnabled: boolean) => {
         if (isStatsPanelEnabled) {
             import("stats-js")
@@ -4396,17 +4196,5 @@ export class AppStore {
                     console.error(err);
                 });
         }
-    };
-
-    // Reset spectral profile's progress to 0 instead of cleaning the entire out-dated profile to avoid flashy effect in spectral profiler.
-    // Flashy effect: render empty profile and then render the coming profile, repeatedly.
-    public resetCursorRegionSpectralProfileProgress = (fileId: FileId) => {
-        this.spectralProfiles.get(fileId)?.get(CURSOR_REGION_ID)?.resetProfilesProgress();
-    };
-
-    public resetRegionSpectralProfileProgress = (regionId: RegionId) => {
-        this.spectralProfiles?.forEach(regionProfileStoreMap => {
-            regionProfileStoreMap.get(regionId)?.resetProfilesProgress();
-        });
     };
 }

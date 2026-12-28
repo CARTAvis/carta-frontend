@@ -51,7 +51,7 @@ test("displays and exports only enabled statistics with the image intensity unit
     ];
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
         preferenceStore: PreferenceStore.Instance,
-        regionStats: new Map([[0, new Map([[-1, new Map([[0, {statistics}]])]])]]),
+        regionStats: new Map([[0, new Map([[-1, new Map([[0, {channel: 0, stokes: 0, statistics}]])]])]]),
         widgetsStore: {statsWidgets: new Map([["stats", widget]]), setWidgetTitle: rs.fn()}
     } as unknown as AppStore);
     runInAction(() => PreferenceStore.Instance.preferences.set(PreferenceKeys.STATISTICS, [CARTA.StatsType.Median, CARTA.StatsType.Q1, CARTA.StatsType.Q3, CARTA.StatsType.Quartile]));
@@ -75,6 +75,33 @@ test("displays and exports only enabled statistics with the image intensity unit
 });
 
 test.each([
+    [4, false],
+    [3, true]
+])("names channel %s of the statistics only if the image shows another one", (channel, isNamed) => {
+    const frame = {
+        frameInfo: {fileId: 0, fileInfoExtended: {stokes: 1}},
+        getBeamProperties: () => null,
+        filename: "cube.fits",
+        requiredStokes: 0,
+        requiredChannel: 4,
+        polarizations: [],
+        polarizationInfo: [],
+        coordinateOptionsZ: [],
+        regionSet: {regions: []}
+    };
+    const widget = {effectiveFrame: frame, effectiveRegionId: -1, coordinate: "z", setCoordinate: rs.fn()};
+    const statistics = [{statsType: CARTA.StatsType.Mean, value: 1}];
+    rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+        preferenceStore: PreferenceStore.Instance,
+        regionStats: new Map([[0, new Map([[-1, new Map([[0, {channel, stokes: 0, statistics}]])]])]]),
+        widgetsStore: {statsWidgets: new Map([["stats", widget]]), setWidgetTitle: rs.fn()}
+    } as unknown as AppStore);
+
+    render(<StatsComponent id="stats" docked />);
+    expect(screen.queryByText("Channel 3") !== null).toBe(isNamed);
+});
+
+test.each([
     ["z", "Stokes I"],
     ["Qz", "Stokes Q"]
 ])("exports the polarization of the %s statistics", (coordinate, polarization) => {
@@ -95,7 +122,7 @@ test.each([
     };
     const widget = {effectiveFrame: frame, effectiveRegionId: -1, coordinate, setCoordinate: rs.fn()};
     const statistics = [{statsType: CARTA.StatsType.Mean, value: 1}];
-    const stokesStats = new Map([0, 1].map(stokes => [stokes, {statistics}]));
+    const stokesStats = new Map([0, 1].map(stokes => [stokes, {channel: 0, stokes, statistics}]));
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
         preferenceStore: PreferenceStore.Instance,
         regionStats: new Map([[0, new Map([[-1, stokesStats]])]]),

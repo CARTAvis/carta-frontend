@@ -1,10 +1,10 @@
-import {CARTA} from "carta-protobuf";
-import {action, autorun, computed, type IReactionDisposer, makeObservable, observable} from "mobx";
+import {action, autorun, comparer, computed, type IReactionDisposer, makeObservable, observable} from "mobx";
 import tinycolor from "tinycolor2";
 
-import {HistogramSettingsTabs, LineSettings, PlotType, Polarizations, RegionsType} from "enums";
+import {HistogramSettingsTabs, LineSettings, PlotType, Polarizations, RegionId, RegionsType} from "enums";
 import {type ConfigurableStore, type Persisted, VALID_COORDINATES, type WorkspaceConfigurableWidget, type WorkspaceHistogramWidgetConfig, type WorkspaceIdReader, type WorkspaceIdWriter, type WorkspaceLayoutConfigurable} from "models";
-import {closeTo, isAutoColor} from "utilities";
+import {type HistogramConfig, type RequirementsMap, requirementsOfRegion} from "stores/RegionAnalysis/RegionRequirements";
+import {isAutoColor} from "utilities";
 
 import {applyLinePlotDataRange, type LinePlotDataRangeField} from "../LinePlotDataRange";
 import {RegionWidgetStore} from "../RegionWidgetStore/RegionWidgetStore";
@@ -72,12 +72,12 @@ export class HistogramWidgetStore
     // Maximum number of histogram bins on the slider
     @observable maxNumBins: number;
 
-    // Config settings in the protobuf message
-    public isFixedNumBins: boolean;
-    public numBins: number | null | undefined;
-    public isFixedBounds: boolean;
-    public minPix: number | undefined;
-    public maxPix: number | undefined;
+    // Config settings of the histogram that the widget asks for
+    @observable isFixedNumBins: boolean;
+    @observable numBins: number | null | undefined;
+    @observable isFixedBounds: boolean;
+    @observable minPix: number | undefined;
+    @observable maxPix: number | undefined;
 
     // Cached histogram config settings
     private cachedMinPix: number;
@@ -264,143 +264,31 @@ export class HistogramWidgetStore
         return !(!this.isCurrentAutoBins && this.currentNumBins !== null && this.currentNumBins !== undefined && this.currentNumBins <= 0);
     }
 
-    public static calculateRequirementsMap(widgetsMap: Map<string, HistogramWidgetStore>) {
-        const updatedRequirements = new Map<number, Map<number, CARTA.SetHistogramRequirements>>();
-
-        widgetsMap.forEach(widgetStore => {
-            const frame = widgetStore.effectiveFrame;
-            if (!frame || !frame.regionSet) {
-                return;
-            }
-            const fileId = frame.frameInfo.fileId;
-            const regionId = widgetStore.effectiveRegionId;
-            const coordinate = widgetStore.coordinate;
-            const region = frame.regionSet.regions.find(r => r.regionId === regionId);
-            if (regionId === -1 || (region && region.isClosedRegion)) {
-                let frameRequirements = updatedRequirements.get(fileId);
-                if (!frameRequirements) {
-                    frameRequirements = new Map<number, CARTA.SetHistogramRequirements>();
-                    updatedRequirements.set(fileId, frameRequirements);
-                }
-
-                let regionRequirements = frameRequirements.get(regionId ?? NaN);
-                if (!regionRequirements) {
-                    regionRequirements = new CARTA.SetHistogramRequirements({fileId, regionId});
-                    if (regionId !== null) {
-                        frameRequirements.set(regionId, regionRequirements);
-                    }
-                }
-
-                if (!regionRequirements.histograms) {
-                    regionRequirements.histograms = [];
-                }
-
-                const isFixedNumBins = widgetStore.isFixedNumBins;
-                const numBins = widgetStore.numBins;
-                const isFixedBounds = widgetStore.isFixedBounds;
-                const minPix = widgetStore.minPix;
-                const maxPix = widgetStore.maxPix;
-
-                const histogramConfig = regionRequirements.histograms.find(
-                    config =>
-                        config.coordinate === coordinate &&
-                        config.fixedNumBins === isFixedNumBins &&
-                        config.numBins === numBins &&
-                        config.fixedBounds === isFixedBounds &&
-                        closeTo(config.bounds?.min ?? NaN, minPix ?? NaN) &&
-                        closeTo(config.bounds?.max ?? NaN, maxPix ?? NaN)
-                );
-
-                if (!histogramConfig) {
-                    regionRequirements.histograms.push({
-                        coordinate: coordinate,
-                        channel: -1,
-                        fixedNumBins: isFixedNumBins,
-                        numBins: numBins,
-                        fixedBounds: isFixedBounds,
-                        bounds: {min: minPix, max: maxPix}
-                    });
-                }
-            }
-        });
-        return updatedRequirements;
+    /** Which histogram the widget shows */
+    @computed get histogramConfig(): HistogramConfig {
+        return {
+            coordinate: this.coordinate,
+            isFixedNumBins: this.isFixedNumBins,
+            numBins: this.isFixedNumBins ? (this.numBins ?? -1) : -1,
+            isFixedBounds: this.isFixedBounds,
+            minPix: this.isFixedBounds ? (this.minPix ?? 0) : 0,
+            maxPix: this.isFixedBounds ? (this.maxPix ?? 0) : 0
+        };
     }
 
-    // This function diffs the updated requirements map with the existing requirements map, and reacts to changes
-    // Three diff cases are checked:
-    // 1. The old map has an entry, but the new one does not => send an "empty" SetHistogramRequirements message
-    // 2. The old and new maps both have entries, but they are different => send the new SetHistogramRequirements message
-    // 3. The new map has an entry, but the old one does not => send the new SetHistogramRequirements message
-    // The easiest way to check all three is to first add any missing entries to the new map (as empty requirements), and then check the updated maps entries
-    public static diffHistoRequirements(originalRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>, updatedRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>) {
-        const diffList: CARTA.SetHistogramRequirements[] = [];
-
-        // Fill updated requirements with missing entries
-        originalRequirements.forEach((frameRequirements, fileId) => {
-            let updatedFrameRequirements = updatedRequirements.get(fileId);
-            if (!updatedFrameRequirements) {
-                updatedFrameRequirements = new Map<number, CARTA.SetHistogramRequirements>();
-                updatedRequirements.set(fileId, updatedFrameRequirements);
-            }
-            frameRequirements.forEach((regionRequirements, regionId) => {
-                let updatedRegionRequirements = updatedFrameRequirements?.get(regionId);
-                if (!updatedRegionRequirements) {
-                    updatedRegionRequirements = new CARTA.SetHistogramRequirements({fileId, regionId, histograms: []});
-                    updatedFrameRequirements?.set(regionId, updatedRegionRequirements);
+    /** The histograms that the widgets show of each region */
+    public static calculateRequirementsMap(widgetsMap: Map<string, HistogramWidgetStore>): RequirementsMap<HistogramConfig[]> {
+        const requirements: RequirementsMap<HistogramConfig[]> = new Map();
+        widgetsMap.forEach(({effectiveFrame, effectiveRegionId, histogramConfig}) => {
+            const region = effectiveFrame?.regionSet?.regions.find(r => r.regionId === effectiveRegionId);
+            if (effectiveFrame?.regionSet && effectiveRegionId !== null && (effectiveRegionId === RegionId.IMAGE || region?.isClosedRegion)) {
+                const configs = requirementsOfRegion(requirements, effectiveFrame.frameInfo.fileId, effectiveRegionId);
+                if (!configs.some(config => comparer.structural(config, histogramConfig))) {
+                    configs.push(histogramConfig);
                 }
-            });
-        });
-
-        // Go through updated requirements entries and find differences
-        updatedRequirements.forEach((updatedFrameRequirements, fileId) => {
-            const frameRequirements = originalRequirements.get(fileId);
-            if (!frameRequirements) {
-                // If there are no existing requirements for this fileId, all entries for this file are new
-                updatedFrameRequirements.forEach(regionRequirements => diffList.push(regionRequirements));
-            } else {
-                updatedFrameRequirements.forEach((updatedRegionRequirements, regionId) => {
-                    const regionRequirements = frameRequirements?.get(regionId);
-                    if (!regionRequirements) {
-                        // If there are no existing requirements for this regionId, this is a new entry
-                        diffList.push(updatedRegionRequirements);
-                    } else {
-                        // Deep equality comparison with sorted arrays
-                        const configCount = regionRequirements.histograms ? regionRequirements.histograms.length : 0;
-                        const updatedConfigCount = updatedRegionRequirements.histograms ? updatedRegionRequirements.histograms.length : 0;
-
-                        if (configCount !== updatedConfigCount) {
-                            diffList.push(updatedRegionRequirements);
-                            return;
-                        }
-
-                        if (configCount === 0) {
-                            return;
-                        }
-                        const sortedUpdatedConfigs = updatedRegionRequirements.histograms;
-                        const sortedConfigs = regionRequirements.histograms;
-
-                        for (let i = 0; i < updatedConfigCount; i++) {
-                            const updatedConfig = sortedUpdatedConfigs[i];
-                            const config = sortedConfigs[i];
-                            if (
-                                updatedConfig.coordinate !== config.coordinate ||
-                                updatedConfig.channel !== config.channel ||
-                                updatedConfig.fixedNumBins !== config.fixedNumBins ||
-                                updatedConfig.numBins !== config.numBins ||
-                                updatedConfig.fixedBounds !== config.fixedBounds ||
-                                !closeTo(updatedConfig.bounds?.min ?? NaN, config.bounds?.min ?? NaN) ||
-                                !closeTo(updatedConfig.bounds?.max ?? NaN, config.bounds?.max ?? NaN)
-                            ) {
-                                diffList.push(updatedRegionRequirements);
-                                return;
-                            }
-                        }
-                    }
-                });
             }
         });
-        // Sort list so that requirements clearing occurs first
-        return diffList.sort((a, b) => (a.histograms.length > b.histograms.length ? 1 : -1));
+        return requirements;
     }
 
     constructor() {

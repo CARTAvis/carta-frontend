@@ -1,12 +1,12 @@
 import type * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
-import {action, computed, makeObservable, observable, runInAction} from "mobx";
+import {action, computed, makeObservable, observable} from "mobx";
 
-import {RegionId, RegionMode, RegionOpacity} from "enums";
+import {RegionMode, RegionOpacity} from "enums";
 import {type Point2D, Transform2D} from "models";
-import {type BackendService} from "services";
 import {FileBrowserStore, type PreferenceStore} from "stores";
 import {CompassAnnotationStore, CURSOR_REGION_ID, type FrameStore, PointAnnotationStore, RulerAnnotationStore, TextAnnotationStore, VectorAnnotationStore} from "stores/Frame";
+import {newRegionId} from "stores/Frame/Region/RegionIds";
 import {getNextRegionOpacity, isAstBadPoint, scale2D, transformPoint} from "utilities";
 
 import {RegionStore} from "./RegionStore";
@@ -19,7 +19,7 @@ type AdjacentRegionOptions = {
     preserveSelection?: boolean;
 };
 
-/** The settings of a region that {@link RegionSetStore.addExistingRegionsAsync} adds. */
+/** The settings of a region that {@link RegionSetStore.addExistingRegion} adds. */
 export interface ExistingRegionSettings {
     points: Point2D[];
     rotation: number;
@@ -32,7 +32,7 @@ export interface ExistingRegionSettings {
     /** Undefined or an empty list gives the default of the region type. */
     dashes: number[] | undefined;
     annotationStyles?: any;
-    /** A positive ID to ask the backend for, or -1 for a new ID. */
+    /** A positive ID that no region has. Left out for a new one. */
     requestedId?: number;
 }
 
@@ -46,7 +46,6 @@ export class RegionSetStore {
     @observable isHoverImage: Boolean = false;
 
     private readonly frame: FrameStore;
-    private readonly backendService: BackendService;
     private readonly preference: PreferenceStore;
     private activeRegionDragTargets: RegionStore[] | null = null;
     private selectionPivotRegionId: number | null = null;
@@ -54,9 +53,8 @@ export class RegionSetStore {
     private keyboardRangeDisplacement: number = 0;
     private keyboardRangeBaseSelection: Set<number> = new Set();
 
-    constructor(frame: FrameStore, preference: PreferenceStore, backendService: BackendService) {
+    constructor(frame: FrameStore, preference: PreferenceStore) {
         this.frame = frame;
-        this.backendService = backendService;
         this.preference = preference;
         this.newRegionType = preference.regionType;
         this.addPointRegion(frame.center, true);
@@ -484,7 +482,7 @@ export class RegionSetStore {
     }
 
     @action addPointRegion = (center: Point2D, isCursorRegion = false) => {
-        return this.addRegion([center], 0, CARTA.RegionType.POINT, isCursorRegion, isCursorRegion ? CURSOR_REGION_ID : this.getTempRegionId());
+        return this.addRegion([center], 0, CARTA.RegionType.POINT, isCursorRegion, isCursorRegion ? CURSOR_REGION_ID : undefined);
     };
 
     @action addRectangularRegion = (center: Point2D, width: number, height: number, isTemporary: boolean = false) => {
@@ -507,7 +505,7 @@ export class RegionSetStore {
         return this.addRegion(points, 0, CARTA.RegionType.POLYLINE, isTemporary);
     };
     @action addAnnPointRegion = (center: Point2D, shape?: CARTA.PointAnnotationShape, isCursorRegion = false) => {
-        return this.addRegion([center], 0, CARTA.RegionType.ANNPOINT, isCursorRegion, this.getTempRegionId(), "", shape);
+        return this.addRegion([center], 0, CARTA.RegionType.ANNPOINT, isCursorRegion, undefined, "", shape);
     };
 
     @action addAnnRectangularRegion = (center: Point2D, width: number, height: number, isTemporary: boolean = false) => {
@@ -546,19 +544,9 @@ export class RegionSetStore {
         return this.addRegion(points, 0, CARTA.RegionType.ANNRULER, isTemporary);
     };
 
-    @action addExistingRegion = (
-        points: Point2D[],
-        rotation: number,
-        regionType: CARTA.RegionType,
-        regionId: number,
-        name: string,
-        color: string | undefined,
-        lineWidth: number | undefined,
-        dashes: number[] | undefined,
-        isTemporary = true,
-        annotationStyles?: any
-    ) => {
-        const region = this.addRegion(points, rotation, regionType, isTemporary, regionId, name);
+    /** Adds a region with its styles, such as one from a file, from a workspace or from another image. */
+    @action addExistingRegion = ({points, rotation, regionType, name, color, lineWidth, dashes, annotationStyles, requestedId}: ExistingRegionSettings): RegionStore => {
+        const region = this.addRegion(points, rotation, regionType, false, newRegionId(requestedId), name);
         // additional imported style properties;
         if (color) {
             region.color = color;
@@ -595,75 +583,8 @@ export class RegionSetStore {
         return region;
     };
 
-    /**
-     * Adds a region like {@link addExistingRegion}, and resolves when the backend answers. See
-     * {@link addExistingRegionsAsync}.
-     *
-     * @param requestedId - a positive ID to ask the backend for, or -1 (the default) for a new ID.
-     */
-    addExistingRegionAsync = async (
-        points: Point2D[],
-        rotation: number,
-        regionType: CARTA.RegionType,
-        name: string,
-        color: string,
-        lineWidth: number,
-        dashes: number[],
-        annotationStyles?: any,
-        requestedId: number = -1
-    ): Promise<RegionStore | undefined> => {
-        const [region] = await this.addExistingRegionsAsync([{points, rotation, regionType, name, color, lineWidth, dashes, annotationStyles, requestedId}]);
-        return region;
-    };
-
-    /**
-     * Adds regions like {@link addExistingRegion}, and resolves when the backend has answered for
-     * all of them. The regions are added at once and get their IDs at once, so that the views draw
-     * them once instead of once for each region.
-     *
-     * Each region has a temporary ID until the backend gives it one. Then it cannot share an ID with
-     * another region, even while the backend has not answered yet. The temporary ID is below every
-     * ID in {@link RegionId}. An ID such as -1 would be taken for the whole image. A region that the
-     * backend does not give an ID is removed again.
-     *
-     * A positive `requestedId` asks the backend for that ID. When no region has it, the backend uses
-     * it for the new region. Otherwise the backend updates that region instead, so the caller must
-     * make sure that the ID is free. Leave it out, or give -1, for a new ID.
-     *
-     * @returns the regions in the given order, with undefined for each region the backend refused.
-     */
-    addExistingRegionsAsync = async (regions: ExistingRegionSettings[]): Promise<(RegionStore | undefined)[]> => {
-        const added = runInAction(() => {
-            let temporaryId = Math.min(RegionId.NONE, ...this.regions.map(r => r.regionId)) - 1;
-            return regions.map(({points, rotation, regionType, name, color, lineWidth, dashes, annotationStyles}) =>
-                this.addExistingRegion(points, rotation, regionType, temporaryId--, name, color, lineWidth, dashes, true, annotationStyles)
-            );
-        });
-        const fileId = this.frame.frameInfo.fileId;
-        const ids = await Promise.all(
-            added.map((region, index) =>
-                this.backendService.setRegion(fileId, regions[index].requestedId ?? -1, region).then(
-                    ack => ack.regionId ?? undefined,
-                    err => {
-                        console.error(err);
-                        return undefined;
-                    }
-                )
-            )
-        );
-        return runInAction(() =>
-            added.map((region, index) => {
-                const regionId = ids[index];
-                if (regionId === undefined) {
-                    // The region has no ID on the backend, so only remove it here.
-                    this.deleteRegion(region);
-                    return undefined;
-                }
-                region.setRegionId(regionId);
-                return region;
-            })
-        );
-    };
+    /** Adds regions like {@link addExistingRegion}, all at once. So the views draw them once, and not once for each region. */
+    @action addExistingRegions = (regions: ExistingRegionSettings[]): RegionStore[] => regions.map(this.addExistingRegion);
 
     /**
      * Adds a new region and returns the corresponding RegionStore object.
@@ -680,34 +601,28 @@ export class RegionSetStore {
         if (points.some(point => isAstBadPoint(point))) {
             throw new Error("Cannot add a region with a point that is not finite, such as a world coordinate outside the image projection");
         }
-        const tempRegionId = this.getTempRegionId();
-        const region = this.initRegion(points, rotation, regionType, tempRegionId, regionName);
-        this.regions.push(region);
-
-        try {
-            await this.requestSetRegion(this.frame.frameInfo.fileId, region);
-        } catch (err) {
-            console.error(err);
-        }
-
-        return region;
+        return this.addRegion(points, rotation, regionType, false, undefined, regionName);
     };
 
-    private addRegion = (points: Point2D[], rotation: number, regionType: CARTA.RegionType, isTemporary: boolean = false, regionId: number = this.getTempRegionId(), regionName: string = "", pointShape?: CARTA.PointAnnotationShape) => {
+    /** Adds a region. A temporary one gets its ID when the user has finished it. */
+    private addRegion = (
+        points: Point2D[],
+        rotation: number,
+        regionType: CARTA.RegionType,
+        isTemporary: boolean = false,
+        regionId: number = isTemporary ? this.getTempRegionId() : newRegionId(),
+        regionName: string = "",
+        pointShape?: CARTA.PointAnnotationShape
+    ) => {
         const region = this.initRegion(points, rotation, regionType, regionId, regionName, pointShape);
         this.regions.push(region);
-
-        if (!isTemporary) {
-            this.requestSetRegion(this.frame.frameInfo.fileId, region);
-        }
-
         return region;
     };
 
     private initRegion = (points: Point2D[], rotation: number, regionType: CARTA.RegionType, regionId: number, regionName: string, pointShape?: CARTA.PointAnnotationShape): RegionStore => {
-        type CommonInputs = [BackendService, number, FrameStore, Point2D[], CARTA.RegionType, number, number, string];
+        type CommonInputs = [number, FrameStore, Point2D[], CARTA.RegionType, number, number, string];
         type StyleInputs = [string, number, number];
-        const commonInputs: CommonInputs = [this.backendService, this.frame.frameInfo.fileId, this.frame, points, regionType, regionId, rotation, regionName];
+        const commonInputs: CommonInputs = [this.frame.frameInfo.fileId, this.frame, points, regionType, regionId, rotation, regionName];
         const regionStyles: StyleInputs = [this.preference.regionColor, this.preference.regionLineWidth, this.preference.regionDashLength];
         const annotationStyles: StyleInputs = [this.preference.annotationColor, this.preference.annotationLineWidth, this.preference.annotationDashLength];
 
@@ -733,21 +648,6 @@ export class RegionSetStore {
                 return new RegionStore(...commonInputs, ...annotationStyles);
             default:
                 return new RegionStore(...commonInputs, ...regionStyles);
-        }
-    };
-
-    private requestSetRegion = async (fileId: number, region: RegionStore) => {
-        try {
-            const ack = await this.backendService.setRegion(fileId, -1, region);
-            console.log(`Updating regionID from ${region.regionId} to ${ack.regionId}`);
-            if (ack.regionId != null) {
-                const regionId = ack.regionId;
-                runInAction(() => {
-                    region.setRegionId(regionId);
-                });
-            }
-        } catch (err) {
-            console.error(err);
         }
     };
 
@@ -838,9 +738,6 @@ export class RegionSetStore {
             const exportRegionIndexes = FileBrowserStore.Instance.exportRegionIndexes.filter(x => x !== selectedInd).map(x => (x > selectedInd ? x - 1 : x));
             FileBrowserStore.Instance.updateExportRegionIndexes(exportRegionIndexes);
             this.regions = this.regions.filter(r => r !== region);
-            if (!region.isTemporary) {
-                this.backendService.removeRegion(region.regionId);
-            }
         }
     };
 
@@ -862,7 +759,6 @@ export class RegionSetStore {
         }
 
         const dstRegionTimestamps = this.regions.map(r => r.modifiedTimestamp);
-        let newId = -1;
         for (const region of sourceRegionSet.regions) {
             // skip duplicates
             const duplicateRegion = dstRegionTimestamps.find(t => t === region.modifiedTimestamp);
@@ -951,14 +847,21 @@ export class RegionSetStore {
                         newRegion.setColor(region.color);
                         (newRegion as PointAnnotationStore).initializeStyles(annotationStyles);
                     } else {
-                        newRegion = this.addExistingRegion(newControlPoints, rotation, region.regionType, newId, region.name, region.color, region.lineWidth, region.dashLength ? [region.dashLength] : [], true, annotationStyles);
-                        newRegion.endCreating();
+                        newRegion = this.addExistingRegion({
+                            points: newControlPoints,
+                            rotation,
+                            regionType: region.regionType,
+                            name: region.name,
+                            color: region.color,
+                            lineWidth: region.lineWidth,
+                            dashes: region.dashLength ? [region.dashLength] : [],
+                            annotationStyles
+                        });
                     }
                     newRegion.setLocked(region.isLocked);
                     newRegion.setOpacity(region.opacity);
                     // Link the two regions together
                     newRegion.modifiedTimestamp = region.modifiedTimestamp;
-                    newId--;
                 }
             }
         }

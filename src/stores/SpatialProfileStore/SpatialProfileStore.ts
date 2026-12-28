@@ -24,14 +24,16 @@ export class SpatialProfileStore {
         return this.profiles?.get(coordinate);
     };
 
-    @action updateFromStream(spatialProfileData: CARTA.SpatialProfileData.$Properties) {
-        if (spatialProfileData) {
-            this.channel = spatialProfileData.channel;
-            this.value = spatialProfileData.value;
-            this.x = spatialProfileData.x;
-            this.y = spatialProfileData.y;
-            spatialProfileData.profiles?.forEach(profile => this.profiles.set(profile.coordinate, ProtobufProcessing.processSpatialProfile(profile)));
-        }
+    /** Takes the value of the point and its profiles. `coordinates` has a name for each profile. */
+    @action update(channel: number, {x, y, value, profiles}: CARTA.PointProfiles.$Properties, coordinates: string[]) {
+        this.channel = channel;
+        this.value = value;
+        this.x = x;
+        this.y = y;
+        profiles?.forEach((profile, index) => {
+            const coordinate = coordinates[index];
+            this.profiles.set(coordinate, ProtobufProcessing.processSpatialProfile({...profile, coordinate}));
+        });
     }
 
     @action setProfile(coordinate: Coordinate, profile: ProcessedSpatialProfile) {

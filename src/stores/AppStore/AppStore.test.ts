@@ -458,22 +458,6 @@ describe("AppStore.handleErrorStream", () => {
     });
 });
 
-describe("AppStore.handleSpatialProfileStream", () => {
-    test("takes the cursor value of the displayed polarization only", () => {
-        rs.restoreAllMocks();
-        const appStore = AppStore.Instance;
-        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: 0}, requiredStokes: 0, setCursorValue: rs.fn()});
-        const {imageList} = appStore.imageViewConfigStore as any;
-        runInAction(() => imageList.replace([{type: ImageType.FRAME, store: frame}]));
-
-        appStore.handleSpatialProfileStream({fileId: 0, regionId: 0, x: 1, y: 2, channel: 3, stokes: 0, value: 1.25});
-        appStore.handleSpatialProfileStream({fileId: 0, regionId: 0, x: 1, y: 2, channel: 3, stokes: 1, value: 2.5});
-
-        expect(frame.setCursorValue.mock.calls).toEqual([[{x: 1, y: 2}, 3, 1.25]]);
-        runInAction(() => imageList.clear());
-    });
-});
-
 describe("AppStore.isOpenFileDisabled", () => {
     const appStore = AppStore.Instance;
 
@@ -1082,14 +1066,14 @@ describe("AppStore.requestCubeHistogram", () => {
 
     test("asks only once for a cube histogram that is still being computed", () => {
         const renderConfig = {cubeHistogramProgress: 0, isCubeHistogramRequested: false, markCubeHistogramRequested: rs.fn(() => (renderConfig.isCubeHistogramRequested = true))};
-        rs.spyOn(appStore, "getFrame").mockReturnValue({frameInfo: {fileId: 3}, renderConfig} as any);
-        const setHistogramRequirements = rs.spyOn(appStore.backendService, "setHistogramRequirements").mockImplementation(() => undefined as any);
+        const frame = {frameInfo: {fileId: 3, fileInfoExtended: {stokes: 4}}, polarizations: [1, 2, 3, 4], requiredStokes: 0, renderConfig} as any;
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        const request = rs.spyOn(appStore.regionAnalyses, "requestCubeHistogram").mockImplementation(() => {});
 
         appStore.requestCubeHistogram(3, "Qz");
         appStore.requestCubeHistogram(3);
 
-        expect(setHistogramRequirements).toHaveBeenCalledTimes(1);
-        expect(setHistogramRequirements).toHaveBeenCalledWith(expect.objectContaining({fileId: 3, regionId: -2, histograms: [expect.objectContaining({coordinate: "Qz", channel: -2})]}));
+        expect(request.mock.calls).toEqual([[frame, 1]]);
     });
 });
 

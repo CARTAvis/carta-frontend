@@ -369,6 +369,11 @@ export class FrameStore {
         }
     }
 
+    /** The cursor in the pixels of this image. A matched image has its own one. */
+    get cursorRegion(): RegionStore | undefined {
+        return this.frameRegionSet.regions[0];
+    }
+
     @computed get hasSharedRegions(): boolean {
         return !!this.spatialReference;
     }
@@ -1449,7 +1454,7 @@ export class FrameStore {
         const overlaySettings = AppStore.Instance.overlaySettings;
         overlaySettings.followPreferencesForNewImage();
 
-        this.frameRegionSet = new RegionSetStore(this, PreferenceStore.Instance, BackendService.Instance);
+        this.frameRegionSet = new RegionSetStore(this, PreferenceStore.Instance);
         this.currentFrameView = {
             xMin: 0,
             xMax: 0,

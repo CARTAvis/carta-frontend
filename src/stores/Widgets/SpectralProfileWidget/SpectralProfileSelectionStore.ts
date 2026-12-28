@@ -6,6 +6,7 @@ import {GetFluxDensityFromSum, GetIntensityOptions, type IntensityConfig, type L
 import {EXTRA_STATISTICS_TYPES, STATISTICS_NAME_MAP, type StatsDisplayType, StatsTypeString, SUPPORTED_STATISTICS_TYPES} from "models/StatisticsDefinition/StatisticsDefinition";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {type StatsConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {ACTIVE_FILE_ID, SpectralProfileWidgetStore} from "stores/Widgets";
 import {AUTO_COLOR_OPTIONS, type ProcessedSpectralProfile} from "utilities";
 
@@ -19,7 +20,7 @@ interface ProfileConfig {
     label: {image: string | undefined; plot: string};
 }
 
-interface SpectralConfig extends CARTA.SetSpectralRequirements.SpectralConfig.$Properties {
+interface SpectralConfig extends StatsConfig {
     fileId: number | undefined;
     regionId: number | null;
 }

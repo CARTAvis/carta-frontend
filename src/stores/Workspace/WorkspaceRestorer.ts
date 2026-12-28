@@ -318,7 +318,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     private readonly failedMirrorRounds = new Map<string, number>();
     /** The number of rounds of the catalog stage so far. */
     private catalogRound = 0;
-    /** For each Workspace image ID, maps the saved ID of each region to the ID that the backend gave the restored region. */
+    /** For each Workspace image ID, maps the saved ID of each region to the ID of the restored region. */
     private readonly regionIds = new Map<number, Map<number, number>>();
     /** The number of images that opened with each AIPS beam support other than the value in effect for the session. */
     private readonly aipsBeamSupportOverrides = new Map<boolean, number>();
@@ -457,11 +457,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         // workspace only. A workspace that saved none, such as one of workspace version 1, sets them
         // back to the defaults.
         this.appStore.overlaySettings.applyTextConfig(this.workspace.wcsOverlay);
-        // The backend registers the regions while the images are configured. Moment and PV images
-        // wait for the regions. The cube histograms are computed while the catalogs open. The
-        // restore waits for both before it applies the layout.
-        const regions = this.configureImages(this.allImages);
-        yield* this.generateImages(regions);
+        // The cube histograms are computed while the catalogs open. The restore waits for them before
+        // it applies the layout.
+        this.configureImages(this.allImages);
+        yield* this.generateImages();
         if (!this.isCurrent) {
             return this.issues;
         }
@@ -494,7 +493,6 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         }
         this.showProgress("Finishing the images");
         yield* awaited(cubeHistograms);
-        yield* awaited(regions);
         if (!this.isCurrent) {
             return this.issues;
         }
@@ -1643,8 +1641,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * Stage 3: apply the display settings of each image when the image exists. Apply them first to
      * every opened image, then to the images of each request as the request makes them.
      */
-    private configureImages(images: WorkspaceFile[]): Promise<unknown> {
-        const regions: Promise<void>[] = [];
+    private configureImages(images: WorkspaceFile[]): void {
         for (const fileInfo of images) {
             const frame = this.frameOf(fileInfo.id);
             if (!frame) {
@@ -1700,9 +1697,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             restoreWorkspaceZoom(frame, fileInfo);
             this.zoomPixelRatios.set(fileInfo.id, this.appStore.devicePixelRatio);
 
-            regions.push(this.restoreRegions(frame, fileInfo));
+            this.restoreRegions(frame, fileInfo);
         }
-        return Promise.all(regions);
     }
 
     /**
@@ -1742,13 +1738,13 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * an earlier request made. So configure the images of each request before the next request is
      * made.
      */
-    private *generateImages(regions: Promise<unknown>): Generator<Promise<unknown>, void, any> {
+    private *generateImages(): Generator<Promise<unknown>, void, any> {
         const requests = this.generatedImages.filter(({request}) => request.type === "moment" || request.type === "pv" || request.type === "fitting");
         if (!requests.length) {
             return;
         }
-        // Make the request over the region by the ID that the backend gave the region.
-        yield* awaited(regions);
+        // End this step, so that the images follow their settings before the first request.
+        yield* awaited(Promise.resolve());
         const unfinished = new Set(requests);
         yield* this.runStage(
             "Making generated images",
@@ -1817,7 +1813,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (!this.isCurrent) {
             return "done";
         }
-        yield* awaited(this.configureImages(images));
+        this.configureImages(images);
         return "done";
     }
 
@@ -2317,12 +2313,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * Restores the regions of the image, and the type of a new region and the region mode of the
      * image. An image that is matched to another image has no regions of its own.
      *
-     * Each restored region asks the backend for the ID it was saved with, so that a name such as
-     * "Region 3" stays the same. Map the saved ID of each region to the ID that the backend gives.
-     * A region that the backend does not accept is left out and reported, so that no saved ID
-     * points at it.
+     * Each restored region gets the ID it was saved with, if no region of the session has it, so that a name such as
+     * "Region 3" stays the same. Map the saved ID of each region to the ID that it gets.
      */
-    private async restoreRegions(frame: FrameStore, fileInfo: WorkspaceFile): Promise<void> {
+    private restoreRegions(frame: FrameStore, fileInfo: WorkspaceFile): void {
         if (frame.spatialReference || !fileInfo.regionsSet) {
             return;
         }
@@ -2348,7 +2342,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         const nameOf = (regionInfo: (typeof regionInfos)[number]) => (regionInfo.name ? `the region ${regionInfo.name}` : `region ${regionInfo.id}`);
         // A style that the workspace did not save is left out. Then the region gets the default of its
         // type from the preferences, such as the annotation color for an annotation.
-        const regions = await frame.regionSet.addExistingRegionsAsync(
+        const regions = frame.regionSet.addExistingRegions(
             regionInfos.map(regionInfo => ({
                 points: regionInfo.points,
                 rotation: regionInfo.rotation,
@@ -2365,11 +2359,6 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         runInAction(() => {
             regionInfos.forEach((regionInfo, index) => {
                 const region = regions[index];
-                if (!region) {
-                    const regionName = nameOf(regionInfo);
-                    this.report(WorkspaceItemKind.Image, imageName, `Could not restore ${regionName} of ${imageName}: the backend did not accept it`);
-                    return;
-                }
                 regionIds.set(regionInfo.id, region.regionId);
                 region.setLocked(regionInfo.locked ?? false);
                 // A solid region is saved with no dashes. Make it solid again. Otherwise it keeps the
@@ -2402,8 +2391,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     }
 
     /**
-     * Marks the IDs of the regions in the session as taken. A region that a script adds during the
-     * restore is not seen until the backend has given it an ID.
+     * Marks the IDs of the regions in the session as taken.
      */
     private takeSessionRegionIds() {
         for (const frame of this.appStore.frames) {
@@ -2416,13 +2404,12 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     }
 
     /**
-     * Returns the region ID to ask the backend for. It is the saved ID when no region has it yet.
+     * Returns the ID for a restored region. It is the saved ID when no region has it yet.
      * Otherwise it is a new ID above every saved ID, so that it cannot take the saved ID of a region
-     * restored later. Each ID is given once, because the backend updates the region that already
-     * has an ID instead of adding one. Call {@link takeSessionRegionIds} first.
+     * restored later. Each ID is given once. Call {@link takeSessionRegionIds} first.
      */
     private regionIdToRequest(savedId: unknown): number {
-        // A larger ID would leave the backend no room for the 32-bit IDs of new regions.
+        // A larger ID would leave no room for the 32-bit IDs of new regions.
         const isRegionId = (id: unknown): id is number => Number.isInteger(id) && (id as number) > RegionId.CURSOR && (id as number) <= MAX_SAVED_REGION_ID;
         if (this.nextRegionId === undefined) {
             const savedIds = this.allImages.flatMap(image => (image.regionsSet?.regions ?? []).map(regionInfo => regionInfo.id)).filter(isRegionId);
@@ -2498,11 +2485,15 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             frame.renderConfig.setStokesIndex(stokesIndex);
             this.appStore.requestCubeHistogram(frame.frameInfo.fileId, `${FULL_POLARIZATIONS.get(frame.polarizations[stokesIndex]) ?? ""}z`);
             const outcome = await this.waitForCubeHistogram(frame, `Computing the cube histogram of ${imageName}`);
-            if ((outcome === "skipped" || outcome === "superseded") && isOpen()) {
+            if (outcome !== "complete" && outcome !== "closed" && isOpen()) {
                 frame.renderConfig.keepRangeWithoutCubeHistogram(stokesIndex);
                 this.appStore.cancelCubeHistogramRequest(frame.frameInfo.fileId);
-                if (outcome === "skipped" && this.isCurrent) {
-                    this.report(WorkspaceItemKind.Image, imageName, `Skipped computing the cube histogram of ${imageName}; its percentile range is kept as a custom range; select Per-cube to compute it again`);
+                if (outcome !== "superseded" && this.isCurrent) {
+                    this.report(
+                        WorkspaceItemKind.Image,
+                        imageName,
+                        `${outcome === "failed" ? "Could not compute" : "Skipped computing"} the cube histogram of ${imageName}; its percentile range is kept as a custom range; select Per-cube to compute it again`
+                    );
                 }
             }
         }
@@ -2511,17 +2502,18 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     /**
      * Wait for the cube histogram of an image, and return how the wait ends:
      * - "complete": the histogram is complete;
+     * - "failed": the backend could not calculate it;
      * - "closed": the image was closed. A later workspace load closes every image;
      * - "superseded": a later workspace load started;
      * - "skipped": the user skipped the wait.
      *
      * The wait has no time limit. The user decides when to stop waiting, with the Skip button.
      */
-    private waitForCubeHistogram(frame: FrameStore, description: string): Promise<"complete" | "closed" | "superseded" | "skipped"> {
+    private waitForCubeHistogram(frame: FrameStore, description: string): Promise<"complete" | "closed" | "failed" | "superseded" | "skipped"> {
         return new Promise(resolve => {
             let isSettled = false;
             const step = this.startStep();
-            const finish = (outcome: "complete" | "closed" | "superseded" | "skipped", dispose: () => void) => {
+            const finish = (outcome: "complete" | "closed" | "failed" | "superseded" | "skipped", dispose: () => void) => {
                 if (isSettled) {
                     return;
                 }
@@ -2532,10 +2524,14 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             };
             const skip = () => finish("skipped", disposeReaction);
             const disposeReaction = reaction(
-                () => ({progress: frame.renderConfig.cubeHistogramProgress, isOpen: this.appStore.frames.includes(frame), isCurrent: this.isCurrent}),
-                ({progress, isOpen, isCurrent}, _previous, self) => {
+                () => ({progress: frame.renderConfig.cubeHistogramProgress, hasFailed: frame.renderConfig.hasCubeHistogramFailed, isOpen: this.appStore.frames.includes(frame), isCurrent: this.isCurrent}),
+                ({progress, hasFailed, isOpen, isCurrent}, _previous, self) => {
                     if (!isOpen || progress >= 1) {
                         finish(isOpen ? "complete" : "closed", () => self.dispose());
+                        return;
+                    }
+                    if (hasFailed) {
+                        finish("failed", () => self.dispose());
                         return;
                     }
                     if (!isCurrent) {

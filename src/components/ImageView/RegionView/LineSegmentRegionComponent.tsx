@@ -87,7 +87,7 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
             konvaEvent.cancelBubble = true;
             const currentControlPoints = region.controlPoints.slice(0);
             currentControlPoints.splice(this.hoverIndex + 1, 0, this.hoverIntersection);
-            // Skip SET_REGION update, since the new control point lies on the line between two existing points.
+            // No new results are needed, since the new control point lies on the line between two existing points.
             region.setControlPoints(currentControlPoints, true, false);
             this.hoverIntersection = null;
             return;

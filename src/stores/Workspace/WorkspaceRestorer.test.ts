@@ -69,8 +69,8 @@ function createRenderConfig() {
     };
 }
 
-/** The ID that the backend gives a restored region. It is a new ID, not related to the saved ID. */
-const RegisterRegion = rs.fn((savedRegionId: number): Promise<number | undefined> => Promise.resolve(savedRegionId + 100));
+/** The ID of a restored region in the session. It differs from the saved ID, so that the tests see which one is used. */
+const RegisterRegion = rs.fn((savedRegionId: number) => savedRegionId + 100);
 
 /** The properties that a test sets on every image that the restorer opens, such as whether the image has a beam or supports a rest frame. */
 let frameOverrides: Record<string, unknown> = {};
@@ -122,14 +122,14 @@ function createFrame(fileId: number) {
         regionSet: {
             setNewRegionType: rs.fn(),
             setMode: rs.fn(),
-            addExistingRegionAsync: rs.fn(async (points: unknown) => {
-                const regionId = await RegisterRegion(savedRegionIdOf(points));
-                return regionId === undefined ? undefined : {regionId, setLocked: rs.fn(), setLineRegionSampleWidth: rs.fn(), setCoordinate: rs.fn(), setOpacity: rs.fn(), setDashLength: rs.fn()};
+            addOneRegion: rs.fn((points: unknown) => {
+                const regionId = RegisterRegion(savedRegionIdOf(points));
+                return {regionId, setLocked: rs.fn(), setLineRegionSampleWidth: rs.fn(), setCoordinate: rs.fn(), setOpacity: rs.fn(), setDashLength: rs.fn()};
             }),
-            // Adds each region through addExistingRegionAsync, so that the tests can check each one.
-            addExistingRegionsAsync: rs.fn((regions: {points: unknown; rotation: unknown; regionType: unknown; name: unknown; color: unknown; lineWidth: unknown; dashes: unknown; annotationStyles?: unknown; requestedId?: number}[]) => {
-                const addOne = frame.regionSet.addExistingRegionAsync as (...args: unknown[]) => Promise<unknown>;
-                return Promise.all(regions.map(r => addOne(r.points, r.rotation, r.regionType, r.name, r.color, r.lineWidth, r.dashes, r.annotationStyles, r.requestedId)));
+            // Adds each region through addOneRegion, so that the tests can check each one.
+            addExistingRegions: rs.fn((regions: {points: unknown; rotation: unknown; regionType: unknown; name: unknown; color: unknown; lineWidth: unknown; dashes: unknown; annotationStyles?: unknown; requestedId?: number}[]) => {
+                const addOne = frame.regionSet.addOneRegion as (...args: unknown[]) => unknown;
+                return regions.map(r => addOne(r.points, r.rotation, r.regionType, r.name, r.color, r.lineWidth, r.dashes, r.annotationStyles, r.requestedId));
             }),
             selectSingleRegion: rs.fn(),
             setSelectionByIds: rs.fn()
@@ -389,7 +389,7 @@ const IMAGE = {id: 1, source: {type: "file" as const, filename: "image.fits"}};
 const CATALOG = {id: 1, source: {type: "file" as const, filename: "sources.vot"}, associatedImageId: 1};
 const LAYOUT = {layoutVersion: 2, docked: {type: "row", content: [{type: "component", id: "image-view"}]}, floating: []};
 
-/** The saved ID of each region of a workspace made by {@link createWorkspace}, by its points. A test makes the backend refuse a region by having RegisterRegion return undefined. The restore passes on the points, not the saved ID. */
+/** The saved ID of each region of a workspace made by {@link createWorkspace}, by its points. The restore passes on the points, not the saved ID. */
 const SAVED_REGION_IDS = new WeakMap<object, number>();
 
 /** Returns the ID that a region was saved with, from the points that the restore passes on. */
@@ -2330,7 +2330,7 @@ describe("WorkspaceRestorer", () => {
     describe("the regions of an image", () => {
         const region = (id: number) => ({id, name: `Region ${id}`, points: [{x: id, y: 0}], rotation: 0, type: 3});
 
-        test("maps each region's saved ID to the one the backend gave it", async () => {
+        test("maps each region's saved ID to the one that it has in the session", async () => {
             createSession();
 
             const restorer = await restored(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [region(1), region(2)]}}]}));
@@ -2345,7 +2345,7 @@ describe("WorkspaceRestorer", () => {
 
             await restore(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [region(1), styled]}}]}));
 
-            const styles = appStore.frames[0].regionSet.addExistingRegionAsync.mock.calls.map(call => (call as unknown[]).slice(4, 7));
+            const styles = appStore.frames[0].regionSet.addOneRegion.mock.calls.map(call => (call as unknown[]).slice(4, 7));
             expect(styles).toEqual([
                 [undefined, undefined, undefined],
                 ["#ff0000", 3, [4]]
@@ -2358,14 +2358,14 @@ describe("WorkspaceRestorer", () => {
 
             const problems = await restore(createWorkspace({files: [{...IMAGE, regionsSet: {regions: widths.map((lineWidth, index) => ({...region(index + 1), lineWidth}))}}]}));
 
-            expect(appStore.frames[0].regionSet.addExistingRegionAsync.mock.calls.map(call => (call as unknown[])[5])).toEqual([0.5, 0.5, 10, 10]);
+            expect(appStore.frames[0].regionSet.addOneRegion.mock.calls.map(call => (call as unknown[])[5])).toEqual([0.5, 0.5, 10, 10]);
             expect(problems).toEqual([
                 "The line width of the region Region 1 of image.fits is 0.5, because the saved width 0 is not between 0.5 and 10",
                 "The line width of the region Region 4 of image.fits is 10, because the saved width 50 is not between 0.5 and 10"
             ]);
         });
 
-        test("asks the backend for each region's saved ID, so that its name stays the same", async () => {
+        test("asks for each region's saved ID, so that its name stays the same", async () => {
             const {appStore} = createSession();
             const second = {id: 2, source: {type: "file" as const, filename: "second.fits"}};
             const generated = {request: {type: "other"} as never, images: [{id: 3, regionsSet: {regions: [region(9)]}}]};
@@ -2380,27 +2380,9 @@ describe("WorkspaceRestorer", () => {
                 })
             );
 
-            const requestedIds = appStore.frames.map(frame => frame.regionSet.addExistingRegionAsync.mock.calls.map(call => (call as unknown[])[8]));
+            const requestedIds = appStore.frames.map(frame => frame.regionSet.addOneRegion.mock.calls.map(call => (call as unknown[])[8]));
             // A repeated or invalid ID gets a new ID above every saved ID, also those of generated images.
             expect(requestedIds.slice(0, 2)).toEqual([[2, 10, 11, 12], [3]]);
-        });
-
-        test("waits for the backend to give the regions their IDs before restoring the layout", async () => {
-            const {calls} = createSession();
-            RegisterRegion.mockImplementationOnce(
-                savedRegionId =>
-                    new Promise(resolve =>
-                        setTimeout(() => {
-                            calls.push("regionRegistered");
-                            resolve(savedRegionId + 100);
-                        }, 0)
-                    )
-            );
-
-            await restore(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [region(1)]}}], layout: LAYOUT}));
-
-            expect(calls.indexOf("regionRegistered")).toBeGreaterThanOrEqual(0);
-            expect(calls.indexOf("applyLayout")).toBeGreaterThan(calls.indexOf("regionRegistered"));
         });
 
         test("keeps the cursor, the whole image and the other fixed region IDs as they are", async () => {
@@ -2409,19 +2391,6 @@ describe("WorkspaceRestorer", () => {
             const restorer = await restored(createWorkspace());
 
             expect([RegionId.CURSOR, RegionId.IMAGE, RegionId.ACTIVE].map(regionId => restorer.regionIdOf(1, regionId))).toEqual([RegionId.CURSOR, RegionId.IMAGE, RegionId.ACTIVE]);
-        });
-
-        test("leaves out and reports a region that the backend does not accept, so that its saved ID points at no region", async () => {
-            createSession();
-            RegisterRegion.mockImplementationOnce(() => Promise.resolve(undefined));
-
-            const workspace = createWorkspace({files: [{...IMAGE, regionsSet: {regions: [region(1), region(2)]}}]});
-            const restorer = await restored(workspace);
-
-            expect(restorer.regionIdOf(1, 1)).toBeUndefined();
-            expect(restorer.regionIdOf(1, 2)).toBe(102);
-            RegisterRegion.mockImplementationOnce(() => Promise.resolve(undefined));
-            expect(await restore(workspace)).toContain("Could not restore the region Region 1 of image.fits: the backend did not accept it");
         });
 
         test("gives no ID for a region that was not restored", async () => {
@@ -2452,7 +2421,7 @@ describe("WorkspaceRestorer", () => {
                 })
             );
 
-            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setLineRegionSampleWidth: Mock}[];
+            const restoredRegions = appStore.frames[0].regionSet.addOneRegion.mock.results.map(result => result.value) as {setLineRegionSampleWidth: Mock}[];
             expect(restoredRegions.map(restoredRegion => restoredRegion.setLineRegionSampleWidth.mock.calls)).toEqual([[[7]], []]);
         });
 
@@ -2461,7 +2430,7 @@ describe("WorkspaceRestorer", () => {
             const workspace = createWorkspace({files: [{...IMAGE, regionsSet: {regions: [{...region(1), coordinate: "Image" as never}, {...region(2), coordinate: "World" as never}, region(3)]}}]});
 
             await restore(workspace);
-            const regionsOf = async () => (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setCoordinate: Mock}[];
+            const regionsOf = async () => appStore.frames[0].regionSet.addOneRegion.mock.results.map(result => result.value) as {setCoordinate: Mock}[];
             expect((await regionsOf()).map(restoredRegion => restoredRegion.setCoordinate.mock.calls)).toEqual([[["Image"]], [], []]);
 
             appStore.appendFile.mockImplementationOnce(() => {
@@ -2483,7 +2452,7 @@ describe("WorkspaceRestorer", () => {
                 })
             );
 
-            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setOpacity: Mock}[];
+            const restoredRegions = appStore.frames[0].regionSet.addOneRegion.mock.results.map(result => result.value) as {setOpacity: Mock}[];
             expect(restoredRegions.map(restoredRegion => restoredRegion.setOpacity.mock.calls)).toEqual([[[0]], [[0.5]], [], []]);
         });
 
@@ -2492,7 +2461,7 @@ describe("WorkspaceRestorer", () => {
 
             await restore(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [{...region(1), dashes: []}, {...region(2), dashes: [4]}, region(3)]}}]}));
 
-            const restoredRegions = (await Promise.all(appStore.frames[0].regionSet.addExistingRegionAsync.mock.results.map(result => result.value))) as {setDashLength: Mock}[];
+            const restoredRegions = appStore.frames[0].regionSet.addOneRegion.mock.results.map(result => result.value) as {setDashLength: Mock}[];
             expect(restoredRegions.map(restoredRegion => restoredRegion.setDashLength.mock.calls)).toEqual([[[0]], [], []]);
         });
 
@@ -2520,7 +2489,7 @@ describe("WorkspaceRestorer", () => {
             createResidualImage: false
         };
 
-        test("shows the fit result of an image again, and applies the dialog settings over the ID the backend gave the region", async () => {
+        test("shows the fit result of an image again, and applies the dialog settings over the ID of the restored region", async () => {
             const {appStore} = createSession();
             const fitResult = {result: "Component #1", log: "the log", ellipses: [{center: {x: 1, y: 2}, size: {x: 2, y: 2.5}, rotation: 6}]};
 
@@ -2711,7 +2680,7 @@ describe("WorkspaceRestorer", () => {
             return {...session, ...generating};
         }
 
-        test("makes moment images again once the regions are back, over the ID the backend gave the region", async () => {
+        test("makes moment images again once the regions are back, over the ID of the restored region", async () => {
             const {appStore, requestMoment} = createGeneratingSession();
             const workspace = createWorkspace({
                 files: [{...IMAGE, regionsSet: {regions: [savedRegion]}}],
@@ -2772,7 +2741,7 @@ describe("WorkspaceRestorer", () => {
                 solver: CARTA.FittingSolverType.Qr
             };
 
-            test("is made again over the ID the backend gave the region, with only the images that the workspace saves", async () => {
+            test("is made again over the ID of the restored region, with only the images that the workspace saves", async () => {
                 const {appStore, requestFitting} = createGeneratingSession();
                 const workspace = createWorkspace({
                     files: [{...IMAGE, regionsSet: {regions: [savedRegion]}}],

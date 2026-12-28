@@ -27,8 +27,8 @@ const STYLE = {name: "source", color: "#ff0000", lineWidth: 2, dashList: [5], an
 
 describe("AppStore regions in files", () => {
     const appStore = AppStore.Instance;
-    const addExistingRegionsAsync = rs.fn((regions: ExistingRegionSettings[]) => Promise.resolve(regions.map(() => undefined)));
-    const reference = {frameInfo: {fileId: 2}, regionSet: {addExistingRegionsAsync, regions: [{regionId: 0}, ELLIPSE]}} as unknown as FrameStore;
+    const addExistingRegions = rs.fn((regions: ExistingRegionSettings[]) => regions.map(() => undefined));
+    const reference = {frameInfo: {fileId: 2}, regionSet: {addExistingRegions, regions: [{regionId: 0}, ELLIPSE]}} as unknown as FrameStore;
     // The regions of a matched image are in the pixels of its spatial reference.
     const matched = {frameInfo: {fileId: 5}, filename: "matched.fits", spatialReference: reference, regionSet: reference.regionSet, getRegion: (regionId: number) => (regionId === 3 ? ELLIPSE : undefined)} as unknown as FrameStore;
 
@@ -37,7 +37,7 @@ describe("AppStore regions in files", () => {
         rs.spyOn(console, "error").mockImplementation(() => {});
         rs.spyOn(appStore, "activeFrame", "get").mockReturnValue(matched);
         rs.spyOn(appStore.fileBrowserStore, "hideFileBrowser").mockImplementation(() => {});
-        addExistingRegionsAsync.mockClear();
+        addExistingRegions.mockClear();
     });
 
     afterEach(() => {
@@ -58,8 +58,8 @@ describe("AppStore regions in files", () => {
         await appStore.importRegion("data", "regions.crtf", CARTA.FileType.CRTF);
 
         expect(importRegion).toHaveBeenCalledWith("data", "regions.crtf", CARTA.FileType.CRTF, 2);
-        expect(addExistingRegionsAsync.mock.calls.map(([regions]) => regions.length)).toEqual([1000, 500]);
-        expect(addExistingRegionsAsync.mock.calls[0][0][0]).toEqual({
+        expect(addExistingRegions.mock.calls.map(([regions]) => regions.length)).toEqual([1000, 500]);
+        expect(addExistingRegions.mock.calls[0][0][0]).toEqual({
             points: ELLIPSE.controlPoints,
             rotation: 30,
             regionType: CARTA.RegionType.ELLIPSE,
@@ -80,7 +80,7 @@ describe("AppStore regions in files", () => {
         rs.spyOn(appStore.backendService, "importRegion").mockRejectedValue(new RequestError("Not a region file", CARTA.ErrorCode.ERROR_UNSUPPORTED));
         await appStore.importRegion("data", "regions.crtf", CARTA.FileType.CRTF);
         expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({message: "Not a region file"}));
-        expect(addExistingRegionsAsync).not.toHaveBeenCalled();
+        expect(addExistingRegions).not.toHaveBeenCalled();
     });
 
     test.each([

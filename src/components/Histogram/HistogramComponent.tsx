@@ -8,8 +8,9 @@ import {observer} from "mobx-react";
 import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent} from "components/Shared";
 import {HelpType, Polarizations, TickType} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {histogramKey, type ShownHistogram, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {HistogramWidgetStore} from "stores/Widgets";
-import {binarySearchByX, closeTo, getColorForTheme, getHistogramPlotData, type HistogramPlotData, toExponential, toFixed} from "utilities";
+import {binarySearchByX, getColorForTheme, getHistogramPlotData, type HistogramPlotData, toExponential, toFixed} from "utilities";
 
 import {HistogramToolbarComponent} from "./HistogramToolbarComponent/HistogramToolbarComponent";
 
@@ -42,28 +43,13 @@ export class HistogramComponent extends React.Component<WidgetProps> {
         return this.cachedWidgetStore;
     }
 
+    /** Whether the histogram that the settings of the widget ask for is there */
     @computed get isTargetData(): boolean {
-        const regionHistogramData = this.getRegionHistogramData();
-        if (!regionHistogramData || !regionHistogramData.config) {
-            return false;
-        }
-
-        // Check whether the histogram data matches the widget's configuration
-        if (regionHistogramData.config.fixedNumBins !== this.widgetStore.isFixedNumBins || regionHistogramData.config.fixedBounds !== this.widgetStore.isFixedBounds) {
-            return false;
-        }
-        if (regionHistogramData.config.fixedNumBins && regionHistogramData.config.numBins !== this.widgetStore.numBins) {
-            return false;
-        }
-        return (
-            !(regionHistogramData.config.fixedBounds ?? false) ||
-            (regionHistogramData.config.bounds ? closeTo(regionHistogramData.config.bounds.min ?? 0, this.widgetStore.minPix ?? 0) && closeTo(regionHistogramData.config.bounds.max ?? 0, this.widgetStore.maxPix ?? 0) : false)
-        );
+        return !!this.shownHistogram;
     }
 
     @computed get histogramData(): CARTA.Histogram.$Properties | null {
-        const regionHistogramData = this.getRegionHistogramData();
-        return regionHistogramData?.histograms ?? null;
+        return this.shownHistogram?.histogram ?? null;
     }
 
     get plotData(): HistogramPlotData | null {
@@ -156,6 +142,11 @@ export class HistogramComponent extends React.Component<WidgetProps> {
 
     private genProfilerInfo = (unit: string): string[] => {
         const profilerInfo: string[] = [];
+        // The histogram can be slower than the image, such as during an animation.
+        const channel = this.shownHistogram?.channel;
+        if (channel !== undefined && channel !== this.widgetStore.effectiveFrame?.requiredChannel) {
+            profilerInfo.push(`Channel ${channel}`);
+        }
         if (this.plotData) {
             if (this.widgetStore.isMouseMoveIntoLinePlots) {
                 const nearest = binarySearchByX(this.plotData.values, this.widgetStore.cursorX);
@@ -181,35 +172,14 @@ export class HistogramComponent extends React.Component<WidgetProps> {
         return profilerInfo;
     };
 
-    private getRegionHistogramData = (): CARTA.RegionHistogramData.$Properties | null => {
-        if (!this.widgetStore.effectiveFrame) {
-            return null;
+    @computed private get shownHistogram(): ShownHistogram | undefined {
+        const {effectiveFrame: frame, effectiveRegionId: regionId, coordinate, histogramConfig} = this.widgetStore;
+        const stokes = frame ? stokesOfCoordinate(frame, coordinate) : undefined;
+        if (!frame || regionId === null || stokes === undefined) {
+            return undefined;
         }
-
-        const fileId = this.widgetStore.effectiveFrame.frameInfo.fileId;
-        if (fileId === undefined) {
-            return null;
-        }
-        const regionId = this.widgetStore.effectiveRegionId;
-        const coordinate = this.widgetStore.coordinate;
-        const appStore = AppStore.Instance;
-
-        const frameMap = appStore.regionHistograms.get(fileId);
-        if (!frameMap || regionId === null) {
-            return null;
-        }
-
-        const regionMap = frameMap.get(regionId);
-        if (!regionMap) {
-            return null;
-        }
-
-        const stokesIndex = this.widgetStore.effectiveFrame.polarizationInfo.findIndex(polarization => polarization.replace("Stokes ", "") === coordinate.slice(0, coordinate.length - 1));
-        const stokes = stokesIndex >= this.widgetStore.effectiveFrame.frameInfo.fileInfoExtended.stokes ? this.widgetStore.effectiveFrame.polarizations[stokesIndex] : stokesIndex;
-        const regionHistogramData = regionMap.get(stokes === -1 ? this.widgetStore.effectiveFrame.requiredStokes : stokes);
-
-        return regionHistogramData ?? null;
-    };
+        return AppStore.Instance.regionHistograms.get(frame.frameInfo.fileId)?.get(regionId)?.get(histogramKey(stokes, histogramConfig));
+    }
 
     render() {
         const appStore = AppStore.Instance;
@@ -236,7 +206,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
         }
 
         const imageName = frame.filename;
-        const plotName = `channel ${frame.channel} histogram`;
+        const plotName = `channel ${this.shownHistogram?.channel ?? frame.channel} histogram`;
 
         if (this.isTargetData || !this.currentLinePlotProps) {
             const linePlotProps: LinePlotComponentProps = {

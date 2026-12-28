@@ -10,8 +10,8 @@ rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             imageRatio: 1,
-            resetCursorRegionSpectralProfileProgress: rs.fn(),
-            resetRegionSpectralProfileProgress: rs.fn()
+            getFrame: rs.fn(),
+            regionAnalyses: {moveCursor: rs.fn(), refresh: rs.fn(), refreshDrafts: rs.fn()}
         }
     },
     FileBrowserStore: {
@@ -55,14 +55,9 @@ rs.mock("models", () => ({
 
 import {Transform2D} from "models";
 
+import {newRegionId, resetRegionIds} from "./RegionIds";
 import {RegionSetStore} from "./RegionSetStore";
 import {CURSOR_REGION_ID} from "./RegionStore";
-
-const BACKEND_SERVICE = {
-    removeRegion: rs.fn(),
-    setCursor: rs.fn(),
-    setRegion: rs.fn(() => Promise.resolve({regionId: 100}))
-};
 
 const PREFERENCE = {
     annotationColor: "#f00",
@@ -88,7 +83,7 @@ const MakeFrame = () =>
 
 const MakeRegionSet = () => {
     const frame = MakeFrame();
-    const regionSet = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+    const regionSet = new RegionSetStore(frame, PREFERENCE as any);
     frame.regionSet = regionSet;
     const first = regionSet.addRectangularRegion({x: 10, y: 10}, 4, 4, true);
     first.setRegionId(1);
@@ -138,14 +133,14 @@ describe("RegionSetStore multi-selection behavior", () => {
         expect(regionSet.focusedRegion).toBe(region);
     });
 
-    test("endCreating preserves selection after backend assigns the created region id", async () => {
-        BACKEND_SERVICE.setRegion.mockResolvedValueOnce({regionId: 101});
+    test("endCreating gives the created region its ID and preserves the selection", () => {
+        newRegionId(100);
         const {regionSet} = MakeRegionSet();
         const region = regionSet.addRectangularRegion({x: 50, y: 50}, 4, 4, true);
 
         region.beginCreating();
         regionSet.selectSingleRegion(region);
-        await region.endCreating();
+        region.endCreating();
 
         expect(region.regionId).toBe(101);
         expect(Array.from(regionSet.selectedRegionIds)).toEqual([101]);
@@ -366,7 +361,6 @@ describe("RegionSetStore multi-selection behavior", () => {
             ])
         ).rejects.toThrow("not finite");
         expect(regionSet.regions).toHaveLength(regionCount);
-        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
     });
 
     test("bulk locking skips hidden regions", () => {
@@ -391,79 +385,47 @@ describe("RegionSetStore restoring an existing region", () => {
         rs.restoreAllMocks();
     });
 
-    test("resolves once the backend has given the region the ID it keeps", async () => {
-        let sentRegionId: number | undefined;
-        BACKEND_SERVICE.setRegion.mockImplementationOnce(((_fileId: number, _previousId: number, region: {regionId: number}) => {
-            sentRegionId = region.regionId;
-            return Promise.resolve({regionId: 105});
-        }) as any);
-        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
+    const settings = {points: [{x: 1, y: 1}], rotation: 0, regionType: CARTA.RegionType.POINT, name: "saved", color: "#123456", lineWidth: 2, dashes: [0]};
 
-        const region = await regionSet.addExistingRegionAsync(
-            [
-                {x: 1, y: 1},
-                {x: 2, y: 2}
-            ],
-            0,
-            CARTA.RegionType.RECTANGLE,
-            "saved",
-            "#123456",
-            2,
-            [0]
-        );
+    test("gives each region the requested ID, or a new one that no region had", () => {
+        resetRegionIds();
+        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
+        const otherSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
 
-        expect(BACKEND_SERVICE.setRegion).toHaveBeenCalledTimes(1);
-        // The temporary ID is below every special region ID, such as -1 for the whole image.
-        expect(sentRegionId).toBeLessThan(-4);
-        expect(region?.regionId).toBe(105);
-        expect(region?.color).toBe("#123456");
+        const regions = regionSet.addExistingRegions([settings, {...settings, requestedId: 7}, settings]);
+        const [other] = otherSet.addExistingRegions([settings]);
+
+        expect(regions.map(region => region.regionId)).toEqual([1, 7, 8]);
+        expect(other.regionId).toBe(9);
+        expect([regions[0].name, regions[0].color]).toEqual(["saved", "#123456"]);
+        // A region that is deleted does not give its ID back.
+        otherSet.deleteRegion(other);
+        expect(otherSet.addExistingRegions([settings])[0].regionId).toBe(10);
     });
 
-    test("asks the backend for the given ID, or for a new ID", async () => {
-        BACKEND_SERVICE.setRegion.mockClear();
-        BACKEND_SERVICE.setRegion.mockImplementationOnce((() => Promise.resolve({regionId: 7})) as any).mockImplementationOnce((() => Promise.resolve({regionId: 8})) as any);
-        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
-
-        await regionSet.addExistingRegionAsync([{x: 1, y: 1}], 0, CARTA.RegionType.POINT, "", "#123456", 2, [0], undefined, 7);
-        await regionSet.addExistingRegionAsync([{x: 1, y: 1}], 0, CARTA.RegionType.POINT, "", "#123456", 2, [0]);
-
-        expect(BACKEND_SERVICE.setRegion.mock.calls.map(call => (call as unknown[])[1])).toEqual([7, -1]);
-    });
-
-    test("adds several regions at once, and removes each region that the backend refuses", async () => {
-        BACKEND_SERVICE.setRegion
-            .mockImplementationOnce((() => Promise.resolve({regionId: 11})) as any)
-            .mockImplementationOnce((() => Promise.reject(new Error("refused"))) as any)
-            .mockImplementationOnce((() => Promise.resolve({regionId: 13})) as any);
-        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
+    test("adds several regions at once", () => {
+        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
         const before = regionSet.regions.length;
-        const settings = {points: [{x: 1, y: 1}], rotation: 0, regionType: CARTA.RegionType.POINT, name: "", color: "#123456", lineWidth: 2, dashes: [0]};
         let changes = 0;
         const dispose = reaction(
             () => regionSet.regions.map(region => region.regionId),
             () => changes++
         );
 
-        const regions = await regionSet.addExistingRegionsAsync([settings, settings, settings]);
+        regionSet.addExistingRegions([settings, settings, settings]);
         dispose();
 
-        expect(regions.map(region => region?.regionId)).toEqual([11, undefined, 13]);
-        expect(regionSet.regions.length).toBe(before + 2);
-        // The regions are added at once, and get their IDs at once.
-        expect(changes).toBe(2);
+        expect(regionSet.regions.length).toBe(before + 3);
+        expect(changes).toBe(1);
     });
 
-    test("removes a region that the backend does not accept, without asking the backend to remove another region", async () => {
-        BACKEND_SERVICE.setRegion.mockImplementationOnce(() => Promise.reject(new Error("refused")));
-        BACKEND_SERVICE.removeRegion.mockClear();
-        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
-        const before = regionSet.regions.length;
+    test("a region from a script has its ID when the call ends", async () => {
+        resetRegionIds();
+        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
 
-        const region = await regionSet.addExistingRegionAsync([{x: 1, y: 1}], 0, CARTA.RegionType.POINT, "saved", "#123456", 2, [0]);
+        const region = await regionSet.addRegionAsync(CARTA.RegionType.POINT, [{x: 1, y: 1}], 0, "target");
 
-        expect(region).toBeUndefined();
-        expect(regionSet.regions.length).toBe(before);
-        expect(BACKEND_SERVICE.removeRegion).not.toHaveBeenCalled();
+        expect([region.regionId, region.name]).toEqual([1, "target"]);
     });
 });
 
@@ -478,7 +440,7 @@ describe("RegionSetStore migration to a matched image", () => {
     ])("takes the scale at the center in the matched image (forward: %s)", (isForward, newCenter, newSize) => {
         const {regionSet: source} = MakeRegionSet();
         const frame = MakeFrame();
-        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        const target = new RegionSetStore(frame, PREFERENCE as any);
         frame.regionSet = target;
         // the matched image is shifted by 100 pixels
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number, isForwardTransform: boolean) => ({x: x + (isForwardTransform ? 100 : -100), y}));

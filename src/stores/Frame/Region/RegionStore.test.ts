@@ -9,8 +9,8 @@ rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             imageRatio: 1,
-            resetCursorRegionSpectralProfileProgress: rs.fn(),
-            resetRegionSpectralProfileProgress: rs.fn()
+            getFrame: (fileId: number) => ({fileId}),
+            regionAnalyses: {moveCursor: rs.fn(), refresh: rs.fn(), refreshDrafts: rs.fn()}
         }
     },
     PreferenceStore: {
@@ -29,17 +29,14 @@ rs.mock("models", () => ({
     isValidWcsPoint: rs.fn(() => true)
 }));
 
-import {WidgetsStore} from "stores";
+import {AppStore, WidgetsStore} from "stores";
 import {MIN_EDITED_REGION_DIMENSION, SIMPLE_SHAPE_RIGHT_POINT_INDEX, SIMPLE_SHAPE_ROTATION_POINT_INDEX, SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX, SIMPLE_SHAPE_TOP_POINT_INDEX, SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX} from "utilities";
 
 import {CompassAnnotationStore, RulerAnnotationStore} from "../AnnotationStore";
 
 import {CURSOR_REGION_ID, RegionStore} from "./RegionStore";
 
-const BACKEND_SERVICE = {
-    setCursor: rs.fn(),
-    setRegion: rs.fn(() => Promise.resolve({regionId: 1}))
-};
+const REGION_ANALYSES = AppStore.Instance.regionAnalyses as unknown as {moveCursor: Mock; refresh: Mock; refreshDrafts: Mock};
 
 const MakeFrame = (overrides: Partial<any> = {}) =>
     ({
@@ -54,7 +51,7 @@ const MakeFrame = (overrides: Partial<any> = {}) =>
     }) as any;
 
 const MakeRegion = (regionType: CARTA.RegionType, controlPoints: Array<{x: number; y: number}>, overrides: Partial<any> = {}) => {
-    const region = new RegionStore(BACKEND_SERVICE as any, 1, MakeFrame(overrides.frame), controlPoints, regionType, overrides.regionId ?? 1, overrides.rotation ?? 0);
+    const region = new RegionStore(1, MakeFrame(overrides.frame), controlPoints, regionType, overrides.regionId ?? 1, overrides.rotation ?? 0);
     region.beginEditing();
     return region;
 };
@@ -321,7 +318,6 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
 
     test("moves selected compass point by updating compass length", () => {
         const compass = new CompassAnnotationStore(
-            BACKEND_SERVICE as any,
             1,
             MakeFrame(),
             [
@@ -348,7 +344,6 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
         [NaN, 10]
     ])("keeps the length and the control point of a compass equal and positive when it is set to %s", (length, expected) => {
         const compass = new CompassAnnotationStore(
-            BACKEND_SERVICE as any,
             1,
             MakeFrame(),
             [
@@ -368,18 +363,18 @@ describe("RegionStore selection and keyboard-edit helpers", () => {
 
 describe("RegionStore cursor region", () => {
     beforeEach(() => {
-        BACKEND_SERVICE.setCursor.mockClear();
+        REGION_ANALYSES.moveCursor.mockClear();
     });
 
-    const makeCursorRegion = (frame: Partial<any>) => new RegionStore(BACKEND_SERVICE as any, frame.fileId ?? 0, MakeFrame(frame), [{x: 1, y: 1}], CARTA.RegionType.POINT, CURSOR_REGION_ID);
+    const makeCursorRegion = (frame: Partial<any>) => new RegionStore(frame.fileId ?? 0, MakeFrame(frame), [{x: 1, y: 1}], CARTA.RegionType.POINT, CURSOR_REGION_ID);
 
-    test("sends the moved cursor of an image to the backend", () => {
+    test("asks for the results at the moved cursor of an image", () => {
         const cursor = makeCursorRegion({fileId: 0, isPreview: false});
 
         cursor.setCenter({x: 4, y: 5});
 
         expect(cursor.center).toEqual({x: 4, y: 5});
-        expect(BACKEND_SERVICE.setCursor).toHaveBeenCalledWith(0, 4, 5);
+        expect(REGION_ANALYSES.moveCursor).toHaveBeenCalledWith({fileId: 0});
     });
 
     test("moves the cursor of a PV preview without asking the backend, which has no image of that file id", () => {
@@ -388,14 +383,13 @@ describe("RegionStore cursor region", () => {
         cursor.setCenter({x: 4, y: 5});
 
         expect(cursor.center).toEqual({x: 4, y: 5});
-        expect(BACKEND_SERVICE.setCursor).not.toHaveBeenCalled();
+        expect(REGION_ANALYSES.moveCursor).not.toHaveBeenCalled();
     });
 });
 
 describe("RulerAnnotationStore styles", () => {
     const makeRuler = () =>
         new RulerAnnotationStore(
-            BACKEND_SERVICE as any,
             1,
             MakeFrame(),
             [
@@ -468,7 +462,7 @@ describe("annotations outside the sky", () => {
         restore = [];
     });
 
-    const makeRuler = (start: Point2D, finish: Point2D) => new RulerAnnotationStore(BACKEND_SERVICE as any, 1, frame, [start, finish], CARTA.RegionType.ANNRULER, 1);
+    const makeRuler = (start: Point2D, finish: Point2D) => new RulerAnnotationStore(1, frame, [start, finish], CARTA.RegionType.ANNRULER, 1);
 
     test("a ruler on the sky has its three lines", () => {
         const curve = makeRuler({x: 1, y: 2}, {x: 3, y: 4}).getCurveApproximation(wcsInfo);
@@ -488,7 +482,7 @@ describe("annotations outside the sky", () => {
         expect(curve).toEqual({xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints: [0, 9, 9, 0], corner: {x: NaN, y: NaN}});
     });
 
-    const makeCompass = (origin: Point2D) => new CompassAnnotationStore(BACKEND_SERVICE as any, 1, frame, [origin, {x: 5, y: 5}], CARTA.RegionType.ANNCOMPASS, 1);
+    const makeCompass = (origin: Point2D) => new CompassAnnotationStore(1, frame, [origin, {x: 5, y: 5}], CARTA.RegionType.ANNCOMPASS, 1);
 
     test("a compass has no arrows when its origin is outside the sky", () => {
         expect(makeCompass({x: 11, y: 0}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [], eastApproximatePoints: []});
@@ -511,7 +505,8 @@ describe("RegionStore PV previews along a line", () => {
     beforeEach(() => {
         rs.useFakeTimers();
         updates.mockClear();
-        BACKEND_SERVICE.setRegion.mockClear();
+        REGION_ANALYSES.refresh.mockClear();
+        REGION_ANALYSES.refreshDrafts.mockClear();
         pvGeneratorWidgets.set("pv-generator-0", {pvCutRegionId: 1, updatePreview: updates} as never);
     });
 
@@ -525,13 +520,14 @@ describe("RegionStore PV previews along a line", () => {
         region.setControlPoint(1, {x: 11, y: 0});
         region.setControlPoint(1, {x: 12, y: 0});
         expect(drafts()).toEqual([true]);
-        // The region itself changes for the backend only at the end.
-        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
+        // The other results of the region follow it as drafts too.
+        expect(REGION_ANALYSES.refreshDrafts).toHaveBeenCalledTimes(2);
+        expect(REGION_ANALYSES.refresh).not.toHaveBeenCalled();
 
         region.endEditing();
         rs.advanceTimersByTime(1000);
         expect(drafts()).toEqual([true, false]);
-        expect(BACKEND_SERVICE.setRegion).toHaveBeenCalledTimes(1);
+        expect(REGION_ANALYSES.refresh).toHaveBeenCalledTimes(1);
     });
 
     test("follow only their own line", () => {

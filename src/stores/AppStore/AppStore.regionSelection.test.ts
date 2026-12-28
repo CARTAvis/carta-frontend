@@ -59,11 +59,9 @@ rs.mock("services", () => ({
             histogramStream: {subscribe: rs.fn()},
             noteStream: {subscribe: rs.fn()},
             progressStream: {subscribe: rs.fn()},
+            regionAnalysisStream: {subscribe: rs.fn()},
             pvPreviewStream: {subscribe: rs.fn()},
             scriptingStream: {subscribe: rs.fn()},
-            spatialProfileStream: {subscribe: rs.fn()},
-            spectralProfileStream: {subscribe: rs.fn()},
-            statsStream: {subscribe: rs.fn()},
             vectorTileStream: {subscribe: rs.fn()}
         }
     },
@@ -293,10 +291,10 @@ describe("AppStore region copy-paste", () => {
     test("pastes copied regions with each region's own offset and selects the pasted group", () => {
         const existingRegion = MakeRegion(1, false, {center: {x: 10, y: 10}});
         const pastedRegions: any[] = [];
-        let nextRegionId = -1;
+        let nextRegionId = 11;
         const regionSet = {
-            addExistingRegion: rs.fn((points, rotation, regionType, regionId, name, color, lineWidth, dashes, isTemporary, annotationStyles) => {
-                const region = MakeRegion(regionId, false, {
+            addExistingRegion: rs.fn(({points, rotation, regionType, name, color, lineWidth, dashes, annotationStyles}) => {
+                const region = MakeRegion(nextRegionId++, false, {
                     annotationStyles,
                     color,
                     controlPoints: points,
@@ -310,7 +308,6 @@ describe("AppStore region copy-paste", () => {
                 pastedRegions.push(region);
                 return region;
             }),
-            getTempRegionId: rs.fn(() => nextRegionId--),
             regions: [existingRegion],
             selectedRegionIds: new Set(),
             setSelectionByIds: rs.fn()
@@ -348,17 +345,17 @@ describe("AppStore region copy-paste", () => {
         expect(regionSet.addExistingRegion).toHaveBeenCalledTimes(2);
         expect(pastedRegions[0].controlPoints).toEqual([{x: 30, y: -10}]);
         expect(pastedRegions[1].controlPoints).toEqual([{x: 50, y: -10}]);
-        expect(regionSet.setSelectionByIds).toHaveBeenCalledWith([-1, -2], -1);
+        expect(regionSet.setSelectionByIds).toHaveBeenCalledWith([11, 12], 11);
         expect(pastedRegions[0].setLocked).toHaveBeenCalledWith(false);
         expect(pastedRegions[1].setLocked).toHaveBeenCalledWith(false);
     });
 
     test("pastes mixed line and point regions using their single-region paste directions", () => {
         const pastedRegions: any[] = [];
-        let nextRegionId = -1;
+        let nextRegionId = 11;
         const regionSet = {
-            addExistingRegion: rs.fn((points, rotation, regionType, regionId, name, color, lineWidth, dashes, isTemporary, annotationStyles) => {
-                const region = MakeRegion(regionId, false, {
+            addExistingRegion: rs.fn(({points, rotation, regionType, name, color, lineWidth, dashes, annotationStyles}) => {
+                const region = MakeRegion(nextRegionId++, false, {
                     annotationStyles,
                     color,
                     controlPoints: points,
@@ -372,7 +369,6 @@ describe("AppStore region copy-paste", () => {
                 pastedRegions.push(region);
                 return region;
             }),
-            getTempRegionId: rs.fn(() => nextRegionId--),
             regions: [],
             selectedRegionIds: new Set(),
             setSelectionByIds: rs.fn()
@@ -415,6 +411,6 @@ describe("AppStore region copy-paste", () => {
             {x: 20, y: -20}
         ]);
         expect(pastedRegions[1].controlPoints).toEqual([{x: 70, y: 30}]);
-        expect(regionSet.setSelectionByIds).toHaveBeenCalledWith([-1, -2], -1);
+        expect(regionSet.setSelectionByIds).toHaveBeenCalledWith([11, 12], 11);
     });
 });

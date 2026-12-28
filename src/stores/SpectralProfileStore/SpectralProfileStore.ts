@@ -23,14 +23,19 @@ export class SpectralProfileStore {
         return null;
     };
 
-    @action resetProfilesProgress = () => {
-        this.profiles.forEach(statsProfilesMap => {
-            statsProfilesMap?.forEach(processedSpectralProfile => {
-                if (processedSpectralProfile) {
-                    processedSpectralProfile.progress = 0;
-                }
-            });
+    /** The profiles stay until the new ones come, but they say that they are not complete. */
+    @action resetProgress = (coordinate: Coordinate, statsTypes: CARTA.StatsType[]) => {
+        const profiles = this.profiles.get(coordinate);
+        statsTypes.forEach(statsType => {
+            const profile = profiles?.get(statsType);
+            if (profile) {
+                profile.progress = 0;
+            }
         });
+    };
+
+    @action removeProfiles = (coordinate: Coordinate, statsTypes: CARTA.StatsType[]) => {
+        statsTypes.forEach(statsType => this.profiles.get(coordinate)?.delete(statsType));
     };
 
     @action setProfile = (profile: ProcessedSpectralProfile) => {

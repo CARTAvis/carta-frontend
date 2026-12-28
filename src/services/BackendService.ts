@@ -7,7 +7,6 @@ import {ConnectionStatus, TelemetryAction} from "enums";
 import {CARTA_INFO, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS} from "models";
 import {ApiService, TelemetryService} from "services";
 import {AppStore, PreferenceStore} from "stores";
-import {type RegionStore} from "stores/Frame";
 
 // protobufjs >= 8.7 rejects a whole message if any string field contains invalid UTF-8.
 // Backend strings may contain such bytes (e.g. Latin-1 characters in a FITS header or non-UTF-8 file names),
@@ -136,10 +135,8 @@ export class BackendService {
     readonly rasterSyncStream: Subject<CARTA.RasterTileSync>;
     readonly histogramStream: Subject<CARTA.RegionHistogramData>;
     readonly errorStream: Subject<CARTA.ErrorData>;
-    readonly spatialProfileStream: Subject<CARTA.SpatialProfileData>;
-    readonly spectralProfileStream: Subject<CARTA.SpectralProfileData>;
-    readonly statsStream: Subject<CARTA.RegionStatsData>;
     readonly contourStream: Subject<CARTA.ContourImageData>;
+    readonly regionAnalysisStream: Subject<StreamedMessage<CARTA.RegionAnalysisData>>;
     readonly catalogStream: Subject<StreamedMessage<CARTA.CatalogFilterResponse>>;
     /** What the user should know about requests that worked. */
     readonly noteStream: Subject<string[]>;
@@ -161,13 +158,11 @@ export class BackendService {
         this.rasterSyncStream = new Subject<CARTA.RasterTileSync>();
         this.histogramStream = new Subject<CARTA.RegionHistogramData>();
         this.errorStream = new Subject<CARTA.ErrorData>();
-        this.spatialProfileStream = new Subject<CARTA.SpatialProfileData>();
-        this.spectralProfileStream = new Subject<CARTA.SpectralProfileData>();
-        this.statsStream = new Subject<CARTA.RegionStatsData>();
         this.contourStream = new Subject<CARTA.ContourImageData>();
         this.noteStream = new Subject<string[]>();
         this.progressStream = new Subject<ProgressOfRequest>();
         this.scriptingStream = new Subject<CARTA.ScriptingRequest>();
+        this.regionAnalysisStream = new Subject<StreamedMessage<CARTA.RegionAnalysisData>>();
         this.catalogStream = new Subject<StreamedMessage<CARTA.CatalogFilterResponse>>();
         this.vectorTileStream = new Subject<CARTA.VectorOverlayTileData>();
 
@@ -185,16 +180,13 @@ export class BackendService {
             [CARTA.EventType.OPEN_CATALOG_FILE_ACK, {messageClass: CARTA.OpenCatalogFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.IMPORT_REGION_ACK, {messageClass: CARTA.ImportRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.EXPORT_REGION_ACK, {messageClass: CARTA.ExportRegionAck, handler: this.onDeferredResponse}],
-            [CARTA.EventType.SET_REGION_ACK, {messageClass: CARTA.SetRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.RESUME_SESSION_ACK, {messageClass: CARTA.ResumeSessionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.START_ANIMATION_ACK, {messageClass: CARTA.StartAnimationAck, handler: this.onStartAnimationAck}],
             [CARTA.EventType.RASTER_TILE_DATA, {messageClass: CARTA.RasterTileData, handler: this.onStreamedRasterTileData}],
             [CARTA.EventType.REGION_HISTOGRAM_DATA, {messageClass: CARTA.RegionHistogramData, handler: this.onStreamedRegionHistogramData}],
             [CARTA.EventType.ERROR_DATA, {messageClass: CARTA.ErrorData, handler: this.onStreamedErrorData}],
-            [CARTA.EventType.SPATIAL_PROFILE_DATA, {messageClass: CARTA.SpatialProfileData, handler: this.onStreamedSpatialProfileData}],
-            [CARTA.EventType.SPECTRAL_PROFILE_DATA, {messageClass: CARTA.SpectralProfileData, handler: this.onStreamedSpectralProfileData}],
-            [CARTA.EventType.REGION_STATS_DATA, {messageClass: CARTA.RegionStatsData, handler: this.onStreamedRegionStatsData}],
             [CARTA.EventType.CONTOUR_IMAGE_DATA, {messageClass: CARTA.ContourImageData, handler: this.onStreamedContourData}],
+            [CARTA.EventType.REGION_ANALYSIS_DATA, {messageClass: CARTA.RegionAnalysisData, handler: this.onStreamedRegionAnalysisData}],
             [CARTA.EventType.CATALOG_FILTER_RESPONSE, {messageClass: CARTA.CatalogFilterResponse, handler: this.onStreamedCatalogData}],
             [CARTA.EventType.RASTER_TILE_SYNC, {messageClass: CARTA.RasterTileSync, handler: this.onStreamedRasterSync}],
             [CARTA.EventType.REQUEST_PROGRESS, {messageClass: CARTA.RequestProgress, handler: this.onRequestProgress}],
@@ -443,43 +435,6 @@ export class BackendService {
         return false;
     }
 
-    @action("set cursor")
-    setCursor(fileId: number, x: number, y: number): boolean {
-        if (this.connectionStatus === ConnectionStatus.ACTIVE) {
-            const message = CARTA.SetCursor.create({fileId, point: {x, y}});
-            this.logEvent(CARTA.EventType.SET_CURSOR, this.eventCounter, message, false);
-            if (this.sendEvent(CARTA.EventType.SET_CURSOR, CARTA.SetCursor.encode(message).finish())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    async setRegion(fileId: number, regionId: number, region: RegionStore): Promise<CARTA.SetRegionAck.$Properties> {
-        const message = CARTA.SetRegion.create({
-            fileId,
-            regionId,
-            regionInfo: {
-                regionType: region.regionType,
-                rotation: region.rotation,
-                controlPoints: region.controlPoints.slice()
-            }
-        });
-        return this.request<CARTA.SetRegionAck.$Properties>(CARTA.EventType.SET_REGION, CARTA.SetRegion, message);
-    }
-
-    @action("remove region")
-    removeRegion(regionId: number) {
-        if (this.connectionStatus === ConnectionStatus.ACTIVE) {
-            const message = CARTA.RemoveRegion.create({regionId});
-            this.logEvent(CARTA.EventType.REMOVE_REGION, this.eventCounter, message, false);
-            if (this.sendEvent(CARTA.EventType.REMOVE_REGION, CARTA.RemoveRegion.encode(message).finish())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     @action("set catalog filter")
     setCatalogFilterRequest(filterRequest: CARTA.CatalogFilterRequest.$Properties): number | false {
         if (this.connectionStatus === ConnectionStatus.ACTIVE) {
@@ -492,48 +447,14 @@ export class BackendService {
         return false;
     }
 
-    @action("set spatial requirements")
-    setSpatialRequirements(requirementsMessage: CARTA.SetSpatialRequirements.$Properties) {
-        if (this.connectionStatus === ConnectionStatus.ACTIVE) {
-            this.logEvent(CARTA.EventType.SET_SPATIAL_REQUIREMENTS, this.eventCounter, requirementsMessage, false);
-            if (this.sendEvent(CARTA.EventType.SET_SPATIAL_REQUIREMENTS, CARTA.SetSpatialRequirements.encode(requirementsMessage).finish())) {
-                return true;
-            }
+    /** Returns the ID of the request, or false if it could not be sent. The results come in `regionAnalysisStream`. */
+    sendRegionAnalysis(message: CARTA.RegionAnalysis.$Properties): number | false {
+        if (this.connectionStatus !== ConnectionStatus.ACTIVE) {
+            return false;
         }
-        return false;
-    }
-
-    @action("set spectral requirements")
-    setSpectralRequirements(requirementsMessage: CARTA.SetSpectralRequirements.$Properties) {
-        if (this.connectionStatus === ConnectionStatus.ACTIVE) {
-            this.logEvent(CARTA.EventType.SET_SPECTRAL_REQUIREMENTS, this.eventCounter, requirementsMessage, false);
-            if (this.sendEvent(CARTA.EventType.SET_SPECTRAL_REQUIREMENTS, CARTA.SetSpectralRequirements.encode(requirementsMessage).finish())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @action("set stats requirements")
-    setStatsRequirements(requirementsMessage: CARTA.SetStatsRequirements.$Properties) {
-        if (this.connectionStatus === ConnectionStatus.ACTIVE) {
-            this.logEvent(CARTA.EventType.SET_STATS_REQUIREMENTS, this.eventCounter, requirementsMessage, false);
-            if (this.sendEvent(CARTA.EventType.SET_STATS_REQUIREMENTS, CARTA.SetStatsRequirements.encode(requirementsMessage).finish())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @action("set histogram requirements")
-    setHistogramRequirements(requirementsMessage: CARTA.SetHistogramRequirements.$Properties) {
-        if (this.connectionStatus === ConnectionStatus.ACTIVE) {
-            this.logEvent(CARTA.EventType.SET_HISTOGRAM_REQUIREMENTS, this.eventCounter, requirementsMessage, false);
-            if (this.sendEvent(CARTA.EventType.SET_HISTOGRAM_REQUIREMENTS, CARTA.SetHistogramRequirements.encode(requirementsMessage).finish())) {
-                return true;
-            }
-        }
-        return false;
+        const requestId = this.eventCounter;
+        this.logEvent(CARTA.EventType.REGION_ANALYSIS, requestId, message, false);
+        return this.sendEvent(CARTA.EventType.REGION_ANALYSIS, CARTA.RegionAnalysis.encode(message).finish()) && requestId;
     }
 
     @action("add required tiles")
@@ -791,10 +712,17 @@ export class BackendService {
     private cancelRequests(eventType: CARTA.EventType, isMeant: (message: any) => boolean = () => true) {
         for (const [requestId, pending] of Array.from(this.pendingRequests)) {
             if (pending.eventType === eventType && isMeant(pending.message)) {
-                const message = CARTA.CancelRequest.create({requestId});
-                this.logEvent(CARTA.EventType.CANCEL_REQUEST, this.eventCounter, message, false);
-                this.sendEvent(CARTA.EventType.CANCEL_REQUEST, CARTA.CancelRequest.encode(message).finish());
+                this.cancelRequest(requestId);
             }
+        }
+    }
+
+    /** Asks the backend to stop a request. One that has ended is left alone. */
+    cancelRequest(requestId: number) {
+        if (this.connectionStatus === ConnectionStatus.ACTIVE) {
+            const message = CARTA.CancelRequest.create({requestId});
+            this.logEvent(CARTA.EventType.CANCEL_REQUEST, this.eventCounter, message, false);
+            this.sendEvent(CARTA.EventType.CANCEL_REQUEST, CARTA.CancelRequest.encode(message).finish());
         }
     }
 
@@ -874,16 +802,8 @@ export class BackendService {
         this.errorStream.next(errorData);
     }
 
-    private onStreamedSpatialProfileData(_eventId: number, spatialProfileData: CARTA.SpatialProfileData) {
-        this.spatialProfileStream.next(spatialProfileData);
-    }
-
-    private onStreamedSpectralProfileData(_eventId: number, spectralProfileData: CARTA.SpectralProfileData) {
-        this.spectralProfileStream.next(spectralProfileData);
-    }
-
-    private onStreamedRegionStatsData(_eventId: number, regionStatsData: CARTA.RegionStatsData) {
-        this.statsStream.next(regionStatsData);
+    private onStreamedRegionAnalysisData(requestId: number, message: CARTA.RegionAnalysisData) {
+        this.regionAnalysisStream.next({requestId, message});
     }
 
     private onStreamedContourData(_eventId: number, contourData: CARTA.ContourImageData) {

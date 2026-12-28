@@ -1,0 +1,874 @@
+import {CARTA} from "carta-protobuf";
+import {throttle} from "lodash";
+import {action, observable, type ObservableMap, reaction} from "mobx";
+
+import {AnimationMode, ConnectionStatus, RegionId} from "enums";
+import {FULL_POLARIZATIONS} from "models";
+import {type StreamedMessage, TelemetryService} from "services";
+import {type AppStore, SpatialProfileStore, SpectralProfileStore} from "stores";
+import {type FrameStore, type RegionStore} from "stores/Frame";
+import {stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
+import {HistogramWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
+import {
+    BASIC_STATISTICS_TYPES,
+    basicSpectrum,
+    basicStatistic,
+    type BasicValues,
+    basicValuesOf,
+    basicValuesOfChannel,
+    histogramOf,
+    IsQuantileType,
+    ProtobufProcessing,
+    QUANTILE_TYPES,
+    quantileSpectrum,
+    quantileStatistic,
+    type QuantileValues,
+    quantileValuesOf,
+    quantileValuesOfChannel,
+    type SpectralQuantileValues,
+    spectralQuantileValuesOf,
+    type SpectralValues,
+    spectralValuesOf
+} from "utilities";
+
+import {AnalysisCache} from "./AnalysisCache";
+import {type HistogramConfig, type SpatialConfig} from "./RegionRequirements";
+
+/** The statistics of a region that the widgets show, and the plane that they are of */
+export interface ShownStatistics {
+    channel: number;
+    stokes: number;
+    statistics: {statsType: CARTA.StatsType; value: number}[];
+}
+
+/** The histogram of a region that the widgets show, and the plane that it is of */
+export interface ShownHistogram {
+    channel: number;
+    stokes: number;
+    histogram: CARTA.Histogram.$Properties;
+}
+
+type AnalysisKind = "statistics" | "quantiles" | "spectrum" | "quantileSpectrum" | "histogram" | "point";
+
+/** A result as it is kept. The kind of the analysis says which one it is. */
+type AnalysisResult = BasicValues | QuantileValues | SpectralValues | SpectralQuantileValues | CARTA.Histogram.$Properties | CARTA.PointProfiles;
+
+/** Where a region is, for the message and for the key of the results */
+interface PlacedShape {
+    /** Undefined for the whole image */
+    message?: CARTA.RegionShape.$Properties;
+    key: string;
+    images: FrameStore[];
+}
+
+/** One calculation that the widgets need */
+interface AnalysisWish {
+    kind: AnalysisKind;
+    frame: FrameStore;
+    regionId: number;
+    /** The region of the session, also the cursor. Undefined for the whole image. */
+    region?: RegionStore;
+    shape: PlacedShape;
+    stokes: number;
+    isFollowingStokes: boolean;
+    /** What the widgets call the polarization, such as "z" or "Iz" */
+    coordinate: string;
+    /** Only for spectra */
+    statsTypes?: CARTA.StatsType[];
+    /** Only for histograms */
+    histogram?: HistogramConfig;
+    /** Only for a point or a line */
+    profiles?: SpatialConfig[];
+}
+
+/** The analysis of a wish. The backend calculates it again when the image shows another channel. */
+interface LiveAnalysis {
+    analysisId: number;
+    wish: AnalysisWish;
+    /** The newest request. Undefined if none is needed, because the result was in the cache. */
+    requestId?: number;
+    /** What the newest request asks for */
+    requestKey?: string;
+    sentAt: number;
+    /** The request of the result that is shown */
+    shownRequestId: number;
+    /** The result from the cache that is shown */
+    shownKey?: string;
+}
+
+interface SentRequest {
+    wish: AnalysisWish;
+    isDraft: boolean;
+    /** Undefined for the histogram of a cube, which is calculated only once */
+    live?: LiveAnalysis;
+}
+
+const DEFAULT_HISTOGRAM: HistogramConfig = {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0};
+
+/** The same for all histograms with these settings, whatever their polarization is */
+function settingsKeyOf({isFixedNumBins, numBins, isFixedBounds, minPix, maxPix}: HistogramConfig): string {
+    return `${isFixedNumBins ? numBins : "auto"},${isFixedBounds ? `${minPix},${maxPix}` : "auto"}`;
+}
+
+/** Where `AppStore.regionHistograms` has the histogram with these settings */
+export function histogramKey(stokes: number, config: HistogramConfig = DEFAULT_HISTOGRAM): string {
+    return `${stokes}|${settingsKeyOf(config)}`;
+}
+
+/**
+ * Asks the backend for what the widgets show of regions, of the cursor and of whole images, and gives them the results.
+ *
+ * Each calculation is one request with the whole shape of the region, so the backend knows no regions. A request is live: the
+ * backend calculates it again for each channel that the image shows. The ID of the request says what a result is, and the result says
+ * which plane it is of. So a late result is never taken for another one, and each complete result goes into the cache.
+ */
+export class RegionAnalysisStore {
+    private static readonly DraftInterval = 100;
+    private static readonly LowBandwidthDraftInterval = 200;
+
+    readonly cache = new AnalysisCache();
+    private readonly live = new Map<string, LiveAnalysis>();
+    private readonly sent = new Map<number, SentRequest>();
+    /** The request for the cube histogram of each image */
+    private readonly cubeRequests = new Map<FrameStore, number>();
+    /** The images whose cursor has moved. Their value under the cursor is shown, also without a widget. */
+    private readonly cursorImages = new Set<FrameStore>();
+    /** The basic statistics and the quantiles that make the shown statistics together */
+    private readonly shownParts = new Map<string, {basic?: ShownPart<BasicValues>; quantiles?: ShownPart<QuantileValues>}>();
+    private readonly imageNumbers = new WeakMap<FrameStore, number>();
+    private readonly shapes = new WeakMap<RegionStore, {stamp: string; key: string; message: CARTA.RegionShape.$Properties}>();
+    private imageCount = 0;
+    private analysisCount = 0;
+    /** The connection that the requests were sent on. Requests on the next one wait until the session is resumed. */
+    private connectionNumber?: number;
+
+    constructor(private readonly appStore: AppStore) {}
+
+    /** Follows the images of the session: a closed image and a changed matching make results useless, and another plane needs others. */
+    followImages() {
+        reaction(
+            () => this.appStore.frames.map(frame => ({frame, reference: frame.spatialReference})),
+            (images, previous) => {
+                for (const {frame, reference} of previous) {
+                    const current = images.find(image => image.frame === frame);
+                    if (!current) {
+                        this.forgetImage(frame);
+                    } else if (current.reference !== reference) {
+                        this.cache.clearImage(frame);
+                    }
+                }
+            }
+        );
+        reaction(
+            () => this.appStore.frames.map(frame => `${frame.requiredChannel},${frame.requiredStokes}`).join(),
+            () => this.refresh()
+        );
+    }
+
+    /** The cursor of an image has moved. */
+    moveCursor(frame: FrameStore | null | undefined) {
+        if (frame) {
+            this.cursorImages.add(frame);
+            this.refresh();
+        }
+    }
+
+    /** The user drags a region. */
+    refreshDrafts = throttle(() => this.refresh(), RegionAnalysisStore.DraftInterval);
+
+    /** Sends the requests that the widgets need now, stops the others, and shows results that are in the cache. */
+    @action refresh = () => {
+        const {backendService} = this.appStore;
+        if (backendService.connectionStatus !== ConnectionStatus.ACTIVE) {
+            return;
+        }
+        if (this.connectionNumber !== backendService.connectionNumber) {
+            if (this.connectionNumber !== undefined) {
+                return;
+            }
+            this.connectionNumber = backendService.connectionNumber;
+        }
+
+        const wishes = new Map(this.collectWishes().map(wish => [this.identityOf(wish), wish]));
+        for (const [identity, live] of this.live) {
+            if (!wishes.has(identity)) {
+                this.stop(live);
+                this.live.delete(identity);
+            }
+        }
+        wishes.forEach((wish, identity) => this.follow(identity, wish));
+    };
+
+    /** Starts anew after a reconnect. The backend has forgotten all requests, and the files can have changed. */
+    reset() {
+        this.live.clear();
+        this.sent.clear();
+        this.cubeRequests.clear();
+        this.cache.clear();
+        this.connectionNumber = undefined;
+    }
+
+    /** Another program has changed the file of an image. */
+    forgetResults(fileId: number) {
+        const frame = this.appStore.getFrame(fileId);
+        if (!frame) {
+            return;
+        }
+        this.cache.clearImage(frame);
+        this.live.forEach(live => {
+            if (live.wish.shape.images.includes(frame)) {
+                this.stop(live);
+                live.shownKey = undefined;
+            }
+        });
+        this.refresh();
+    }
+
+    /** Asks for the histogram of all channels, or takes it from the cache. */
+    @action requestCubeHistogram(frame: FrameStore, stokes: number) {
+        const wish: AnalysisWish = {
+            kind: "histogram",
+            frame,
+            regionId: RegionId.IMAGE,
+            shape: this.shapeOf(frame),
+            stokes,
+            isFollowingStokes: false,
+            coordinate: "",
+            histogram: DEFAULT_HISTOGRAM
+        };
+        const cached = this.cache.get<CARTA.Histogram.$Properties>(this.cubeKeyOf(wish));
+        if (cached) {
+            frame.renderConfig.updateCubeHistogram(cached, 1);
+            return;
+        }
+        this.cancelCubeHistogram(frame);
+        const requestId = this.appStore.backendService.sendRegionAnalysis({
+            plane: {fileId: frame.frameInfo.fileId, stokes: stokesSelectionOf(frame, stokes)},
+            histogram: {isCube: true}
+        });
+        if (requestId !== false) {
+            this.sent.set(requestId, {wish, isDraft: false});
+            this.cubeRequests.set(frame, requestId);
+        }
+    }
+
+    cancelCubeHistogram(frame: FrameStore) {
+        const requestId = this.cubeRequests.get(frame);
+        if (requestId !== undefined) {
+            this.appStore.backendService.cancelRequest(requestId);
+            this.sent.delete(requestId);
+            this.cubeRequests.delete(frame);
+        }
+    }
+
+    @action handleResult = ({requestId, message}: StreamedMessage<CARTA.RegionAnalysisData>) => {
+        const request = this.sent.get(requestId);
+        // The request was cancelled or replaced.
+        if (!request) {
+            return;
+        }
+        const isComplete = message.progress >= 1;
+        if (message.outcome?.code || (isComplete && !message.outcome)) {
+            this.fail(requestId, request, message.outcome ?? {message: "The answer of the server is not complete", code: CARTA.ErrorCode.ERROR_INTERNAL});
+            return;
+        }
+        if (!request.live) {
+            this.handleCubeHistogram(requestId, request, message);
+            return;
+        }
+
+        const {wish, live, isDraft} = request;
+        const stokes = numberOfStokes(message.plane?.stokes);
+        const channel = message.plane?.channel ?? 0;
+        const result = resultOf(message);
+        if (result && isComplete) {
+            this.cache.set(this.resultKeyOf(wish, stokes, channel), result, wish.shape.images);
+        }
+        if (this.isShowable(requestId, request, stokes, channel)) {
+            live.shownRequestId = requestId;
+            live.shownKey = undefined;
+            this.forgetOlder(live, requestId);
+            if (result) {
+                this.show(wish, result, stokes, channel);
+                if (isComplete && !isDraft) {
+                    this.recordSpectrum(wish);
+                }
+            } else if (message.shownSpectra) {
+                this.showUnfinished(wish, message.shownSpectra, message.progress);
+            }
+        }
+    };
+
+    // ---------- What is needed ----------
+
+    private collectWishes(): AnalysisWish[] {
+        const {widgetsStore} = this.appStore;
+        if (!this.appStore.activeFrame) {
+            return [];
+        }
+        const wishes: AnalysisWish[] = [];
+        const add = (kind: AnalysisKind, fileId: number, regionId: number, coordinate: string, settings: Partial<AnalysisWish> = {}) => {
+            const frame = this.appStore.getFrame(fileId);
+            if (!frame) {
+                return;
+            }
+            const region = regionId === RegionId.CURSOR ? frame.cursorRegion : regionId === RegionId.IMAGE ? undefined : frame.getRegion(regionId);
+            if (!region && regionId !== RegionId.IMAGE) {
+                return;
+            }
+            const stokes = stokesOfCoordinate(frame, coordinate);
+            if (stokes !== undefined) {
+                wishes.push({kind, frame, regionId, region, shape: this.shapeOf(frame, region), stokes, isFollowingStokes: isShownPolarization(coordinate), coordinate, ...settings});
+            }
+        };
+
+        StatsWidgetStore.calculateRequirementsMap(widgetsStore.statsWidgets).forEach((regions, fileId) =>
+            regions.forEach((configs, regionId) =>
+                configs.forEach(({coordinate, statsTypes}) => {
+                    add("statistics", fileId, regionId, coordinate);
+                    if (statsTypes.some(IsQuantileType)) {
+                        add("quantiles", fileId, regionId, coordinate);
+                    }
+                })
+            )
+        );
+
+        HistogramWidgetStore.calculateRequirementsMap(widgetsStore.histogramWidgets).forEach((regions, fileId) =>
+            regions.forEach((configs, regionId) =>
+                configs.forEach(histogram => {
+                    // The usual histogram of the shown plane comes with its tiles.
+                    if (regionId !== RegionId.IMAGE || !isShownPolarization(histogram.coordinate) || settingsKeyOf(histogram) !== settingsKeyOf(DEFAULT_HISTOGRAM)) {
+                        add("histogram", fileId, regionId, histogram.coordinate, {histogram});
+                    }
+                })
+            )
+        );
+
+        const spectra = SpectralProfileWidgetStore.calculateRequirementsMap(widgetsStore.spectralProfileWidgets);
+        StokesAnalysisWidgetStore.addToRequirementsMap(spectra, widgetsStore.stokesAnalysisWidgets);
+        spectra.forEach((regions, fileId) =>
+            regions.forEach((configs, regionId) =>
+                configs.forEach(({coordinate, statsTypes}) => {
+                    const quantiles = statsTypes.filter(IsQuantileType);
+                    const others = statsTypes.filter(type => !IsQuantileType(type));
+                    if (others.length) {
+                        add("spectrum", fileId, regionId, coordinate, {statsTypes: others});
+                    }
+                    if (quantiles.length) {
+                        add("quantileSpectrum", fileId, regionId, coordinate, {statsTypes: quantiles});
+                    }
+                })
+            )
+        );
+
+        const profiles = SpatialProfileWidgetStore.calculateRequirementsMap(widgetsStore.spatialProfileWidgets);
+        for (const frame of this.cursorImages) {
+            const {fileId} = frame.frameInfo;
+            if (!profiles.get(fileId)?.has(RegionId.CURSOR)) {
+                profiles.set(fileId, new Map(profiles.get(fileId)).set(RegionId.CURSOR, []));
+            }
+        }
+        profiles.forEach((regions, fileId) =>
+            regions.forEach((configs, regionId) => {
+                const byStokes = new Map<string, SpatialConfig[]>();
+                for (const config of configs) {
+                    const polarization = config.isFollowingStokes ? "" : config.coordinate.slice(0, config.coordinate.length - config.axis.length);
+                    byStokes.set(polarization, [...(byStokes.get(polarization) ?? []), config]);
+                }
+                // The value under the cursor is that of the polarization that the image shows.
+                const frame = this.appStore.getFrame(fileId);
+                const isShownIncluded = Array.from(byStokes.keys()).some(name => !name || (frame && stokesOfCoordinate(frame, `${name}z`) === frame.requiredStokes));
+                if (regionId === RegionId.CURSOR && !isShownIncluded) {
+                    byStokes.set("", []);
+                }
+                byStokes.forEach((ofStokes, polarization) => add("point", fileId, regionId, `${polarization}z`, {profiles: ofStokes}));
+            })
+        );
+        return wishes;
+    }
+
+    private shapeOf(frame: FrameStore, region?: RegionStore): PlacedShape {
+        if (!region) {
+            return {key: "", images: [frame]};
+        }
+        const owner = region.regionId === RegionId.CURSOR ? frame : (frame.spatialReference ?? frame);
+        const {controlPoints, rotation, regionType} = region;
+        // The text of a large polygon takes long to make, so it is kept until the region changes.
+        const [first, second] = controlPoints;
+        const stamp = [region.modifiedTimestamp, rotation, controlPoints.length, first?.x, first?.y, second?.x, second?.y].join();
+        let known = this.shapes.get(region);
+        if (known?.stamp !== stamp) {
+            const points = controlPoints.map(({x, y}) => ({x, y}));
+            known = {stamp, key: `${regionType},${rotation},${points.map(({x, y}) => `${x},${y}`).join()}`, message: {regionType, controlPoints: points, rotationDegrees: rotation}};
+            this.shapes.set(region, known);
+        }
+        if (owner === frame) {
+            return {message: known.message, key: known.key, images: [frame]};
+        }
+        return {message: {...known.message, referenceFileId: owner.frameInfo.fileId}, key: `${this.numberOf(owner)}:${known.key}`, images: [frame, owner]};
+    }
+
+    // ---------- Requests ----------
+
+    /** Shows the result of a wish if it is in the cache, or makes sure that the backend calculates it. */
+    private follow(identity: string, wish: AnalysisWish) {
+        let live = this.live.get(identity);
+        if (!live) {
+            live = {analysisId: ++this.analysisCount, wish, sentAt: -Infinity, shownRequestId: 0};
+            this.live.set(identity, live);
+        }
+        // A region that is not finished, or a polygon that crosses itself. What is shown stays.
+        if (wish.region && (!wish.region.isValid || wish.region.isCreating)) {
+            return;
+        }
+        live.wish = wish;
+        const isDraft = isDragged(wish);
+        const requestKey = this.requestKeyOf(wish, isDraft);
+        const known = this.findResult(wish);
+        if (known) {
+            const shownKey = `${known.key}|${typesKeyOf(wish)}`;
+            if (live.shownKey !== shownKey) {
+                this.show(wish, known.result, wish.stokes, wish.frame.requiredChannel);
+                live.shownKey = shownKey;
+            }
+            // The next channel needs a request with the present settings. A complete spectrum has all channels.
+            if (live.requestId !== undefined && (known.isFromSpectrum || live.requestKey !== requestKey)) {
+                this.stop(live);
+            }
+            return;
+        }
+        if (live.requestId !== undefined && live.requestKey === requestKey) {
+            return;
+        }
+        if (isDraft && performance.now() - live.sentAt < this.draftIntervalOf(wish)) {
+            return;
+        }
+        const requestId = this.appStore.backendService.sendRegionAnalysis(this.messageOf(live.analysisId, wish, isDraft));
+        if (requestId === false) {
+            return;
+        }
+        Object.assign(live, {requestId, requestKey, sentAt: performance.now(), shownKey: undefined});
+        this.sent.set(requestId, {wish, isDraft, live});
+        if (wish.kind === "spectrum" || wish.kind === "quantileSpectrum") {
+            // The old profile stays until the new one comes, but it says that it is not complete.
+            this.spectralStoreOf(wish).resetProgress(wish.coordinate, wish.statsTypes ?? []);
+        }
+    }
+
+    private messageOf(analysisId: number, wish: AnalysisWish, isDraft: boolean): CARTA.RegionAnalysis.$Properties {
+        const {frame, kind, stokes, isFollowingStokes, shape, histogram, profiles} = wish;
+        const message: CARTA.RegionAnalysis.$Properties = {
+            analysisId,
+            plane: {fileId: frame.frameInfo.fileId, channel: frame.requiredChannel, stokes: stokesSelectionOf(frame, stokes)},
+            region: shape.message,
+            isLive: true,
+            isFollowingStokes,
+            isDraft
+        };
+        switch (kind) {
+            case "statistics":
+                return {...message, statistics: {}};
+            case "quantiles":
+                return {...message, quantiles: {}};
+            case "spectrum":
+                return {...message, spectrum: {shownTypes: wish.statsTypes}};
+            case "quantileSpectrum":
+                return {...message, quantileSpectrum: {shownTypes: wish.statsTypes}};
+            case "histogram":
+                return {
+                    ...message,
+                    histogram: {
+                        ...(histogram?.isFixedNumBins ? {numBins: histogram.numBins} : {}),
+                        ...(histogram?.isFixedBounds ? {bounds: {min: histogram.minPix, max: histogram.maxPix}} : {})
+                    }
+                };
+            case "point":
+                return {
+                    ...message,
+                    point: {
+                        profiles: profiles?.map(({axis, mip, start, end, width}) => ({
+                            coordinate: axis,
+                            mip,
+                            ...(start === undefined || end === undefined ? {} : {range: {min: start, max: end - 1}}),
+                            ...(width === undefined ? {} : {width})
+                        }))
+                    }
+                };
+        }
+    }
+
+    /** Large polygons are sent less often to a client with a slow connection. */
+    private draftIntervalOf({shape}: AnalysisWish): number {
+        if (!this.appStore.preferenceStore.isLowBandwidthMode) {
+            return RegionAnalysisStore.DraftInterval;
+        }
+        return Math.max(RegionAnalysisStore.LowBandwidthDraftInterval, (shape.message?.controlPoints?.length ?? 0) / 10);
+    }
+
+    private stop(live: LiveAnalysis) {
+        if (live.requestId !== undefined) {
+            this.appStore.backendService.cancelRequest(live.requestId);
+            this.forgetOlder(live, Infinity);
+            live.requestId = undefined;
+            live.requestKey = undefined;
+        }
+    }
+
+    private forgetOlder(live: LiveAnalysis, requestId: number) {
+        for (const [id, request] of this.sent) {
+            if (request.live === live && id < requestId) {
+                this.sent.delete(id);
+            }
+        }
+    }
+
+    private forgetImage(frame: FrameStore) {
+        this.cache.clearImage(frame);
+        this.cursorImages.delete(frame);
+        this.cubeRequests.delete(frame);
+        for (const [identity, {wish}] of this.live) {
+            if (wish.frame === frame) {
+                this.live.delete(identity);
+            }
+        }
+        for (const [id, {wish}] of this.sent) {
+            if (wish.frame === frame) {
+                this.sent.delete(id);
+            }
+        }
+        const {fileId} = frame.frameInfo;
+        this.appStore.regionStats.delete(fileId);
+        this.appStore.regionHistograms.delete(fileId);
+        this.appStore.spectralProfiles.delete(fileId);
+        for (const key of this.appStore.spatialProfiles.keys()) {
+            if (key.startsWith(`${fileId}-`)) {
+                this.appStore.spatialProfiles.delete(key);
+            }
+        }
+        for (const key of this.shownParts.keys()) {
+            if (key.startsWith(`${fileId}|`)) {
+                this.shownParts.delete(key);
+            }
+        }
+    }
+
+    // ---------- Keys ----------
+
+    /** An opened image has its own number. File IDs can be used again. */
+    private numberOf(frame: FrameStore): number {
+        let number = this.imageNumbers.get(frame);
+        if (number === undefined) {
+            number = ++this.imageCount;
+            this.imageNumbers.set(frame, number);
+        }
+        return number;
+    }
+
+    /** Which analysis a wish is. A new shape does not make another one. */
+    private identityOf({frame, regionId, kind, stokes, isFollowingStokes, coordinate, histogram}: AnalysisWish): string {
+        return [this.numberOf(frame), regionId, kind, isFollowingStokes ? "shown" : stokes, coordinate, histogram ? settingsKeyOf(histogram) : ""].join("|");
+    }
+
+    private requestKeyOf({kind, shape, statsTypes, profiles}: AnalysisWish, isDraft: boolean): string {
+        return [isDraft, kind === "point" ? profilesKeyOf(profiles) : typesKeyOf({statsTypes}), shape.key].join("|");
+    }
+
+    /** What a result is of. Spectra do not depend on the channel. */
+    private resultKeyOf({frame, kind, histogram, profiles, shape}: AnalysisWish, stokes: number, channel: number): string {
+        const isSpectrum = kind === "spectrum" || kind === "quantileSpectrum";
+        const settings = histogram ? settingsKeyOf(histogram) : profiles ? profilesKeyOf(profiles) : "";
+        return [this.numberOf(frame), kind, stokes, isSpectrum ? "" : channel, settings, shape.key].join("|");
+    }
+
+    private cubeKeyOf(wish: AnalysisWish): string {
+        return `cube|${this.resultKeyOf(wish, wish.stokes, 0)}`;
+    }
+
+    /** The result for the plane that the image shows. The statistics of a channel are also in a complete spectrum. */
+    private findResult(wish: AnalysisWish): {key: string; result: AnalysisResult; isFromSpectrum?: boolean} | undefined {
+        const channel = wish.frame.requiredChannel;
+        if (wish.kind === "statistics" || wish.kind === "quantiles") {
+            const key = this.resultKeyOf({...wish, kind: wish.kind === "statistics" ? "spectrum" : "quantileSpectrum"}, wish.stokes, channel);
+            const spectrum = this.cache.get<SpectralValues | SpectralQuantileValues>(key);
+            if (spectrum) {
+                const result = "medians" in spectrum ? quantileValuesOfChannel(spectrum, channel) : basicValuesOfChannel(spectrum, channel);
+                return {key: `${key}|${channel}`, result, isFromSpectrum: true};
+            }
+        }
+        const key = this.resultKeyOf(wish, wish.stokes, channel);
+        const result = this.cache.get<AnalysisResult>(key);
+        return result && {key, result};
+    }
+
+    // ---------- Results ----------
+
+    /** Whether a result is what the screen shows now. */
+    private isShowable(requestId: number, {wish, live}: SentRequest, stokes: number, channel: number): boolean {
+        if (!live || live.requestId === undefined) {
+            return false;
+        }
+        // While the user drags a region, a result only has to be newer than the shown one. Otherwise a slow connection would show nothing.
+        if (requestId !== live.requestId && !(isMoving(live.wish) && requestId > live.shownRequestId)) {
+            return false;
+        }
+        // The images change by themselves during playback, so the newest result is shown.
+        if (this.appStore.animatorStore.isServerAnimationActive) {
+            return true;
+        }
+        const isSpectrum = wish.kind === "spectrum" || wish.kind === "quantileSpectrum";
+        return stokes === (wish.isFollowingStokes ? wish.frame.requiredStokes : wish.stokes) && (isSpectrum || channel === wish.frame.requiredChannel);
+    }
+
+    private show(wish: AnalysisWish, result: AnalysisResult, stokes: number, channel: number) {
+        switch (wish.kind) {
+            case "statistics":
+                this.showStatistics(wish, {basic: {channel, shapeKey: wish.shape.key, values: result as BasicValues}}, stokes);
+                break;
+            case "quantiles":
+                this.showStatistics(wish, {quantiles: {channel, shapeKey: wish.shape.key, values: result as QuantileValues}}, stokes);
+                break;
+            case "spectrum":
+                this.showSpectrum(wish, type => basicSpectrum(type, result as SpectralValues, isAngle(wish.frame, stokes)));
+                break;
+            case "quantileSpectrum":
+                this.showSpectrum(wish, type => quantileSpectrum(type, result as SpectralQuantileValues));
+                break;
+            case "histogram":
+                this.showHistogram(wish.frame.frameInfo.fileId, wish.regionId, histogramKey(stokes, wish.histogram), {channel, stokes, histogram: result as CARTA.Histogram.$Properties});
+                break;
+            case "point":
+                this.showPoint(wish, result as CARTA.PointProfiles, stokes, channel);
+                break;
+        }
+    }
+
+    private showStatistics({frame, regionId, region}: AnalysisWish, part: {basic?: ShownPart<BasicValues>; quantiles?: ShownPart<QuantileValues>}, stokes: number) {
+        const {fileId} = frame.frameInfo;
+        const partsKey = `${fileId}|${regionId}|${stokes}`;
+        const parts = {...this.shownParts.get(partsKey), ...part};
+        this.shownParts.set(partsKey, parts);
+
+        const {basic, quantiles} = parts;
+        const statistics: ShownStatistics["statistics"] = [];
+        if (basic) {
+            for (const statsType of BASIC_STATISTICS_TYPES) {
+                const isMissing = (statsType === CARTA.StatsType.FluxDensity && basic.values.fluxFactor === undefined) || (statsType === CARTA.StatsType.MeanOfComponents && basic.values.polarizationOfMeans === undefined);
+                if (!isMissing) {
+                    statistics.push({statsType, value: basicStatistic(statsType, basic.values, isAngle(frame, stokes))});
+                }
+            }
+        }
+        // The quantiles need longer. Those of another channel or region are not shown next to the others, except while the user moves it.
+        if (quantiles && (!basic || (quantiles.channel === basic.channel && (quantiles.shapeKey === basic.shapeKey || region?.isEditing)))) {
+            QUANTILE_TYPES.forEach(statsType => statistics.push({statsType, value: quantileStatistic(statsType, quantiles.values)}));
+        }
+        nestedMap(nestedMap(this.appStore.regionStats, fileId), regionId).set(stokes, {channel: (basic ?? quantiles)?.channel ?? 0, stokes, statistics});
+    }
+
+    /** Shows a histogram of a region or of the shown plane. */
+    @action showHistogram = (fileId: number, regionId: number, key: string, histogram: ShownHistogram) => {
+        nestedMap(nestedMap(this.appStore.regionHistograms, fileId), regionId).set(key, histogram);
+    };
+
+    private showSpectrum(wish: AnalysisWish, valuesOf: (type: CARTA.StatsType) => Float32Array | Float64Array) {
+        const store = this.spectralStoreOf(wish);
+        // The widgets can show other statistics than at the time of the request.
+        const statsTypes = this.live.get(this.identityOf(wish))?.wish.statsTypes ?? wish.statsTypes ?? [];
+        statsTypes.forEach(statsType => store.setProfile({coordinate: wish.coordinate, statsType, values: valuesOf(statsType), progress: 1}));
+    }
+
+    private showUnfinished(wish: AnalysisWish, {profiles}: CARTA.ShownSpectra.$Properties, progress: number) {
+        const store = this.spectralStoreOf(wish);
+        profiles?.forEach(profile => store.setProfile(ProtobufProcessing.processSpectralProfile({...profile, coordinate: wish.coordinate}, progress)));
+    }
+
+    private showPoint({frame, regionId, profiles}: AnalysisWish, point: CARTA.PointProfiles, stokes: number, channel: number) {
+        const {fileId} = frame.frameInfo;
+        const key = `${fileId}-${regionId}`;
+        let store = this.appStore.spatialProfiles.get(key);
+        if (!store) {
+            store = new SpatialProfileStore(fileId, regionId);
+            this.appStore.spatialProfiles.set(key, store);
+        }
+        const polarization = polarizationName(frame, stokes);
+        const coordinates = profiles?.map(({coordinate, axis, isFollowingStokes}) => (isFollowingStokes ? `${polarization}${axis}` : coordinate)) ?? [];
+        store.update(channel, point, coordinates);
+
+        // A spatial profiler can show another polarization than the image. A polarization animation gives the value before the image.
+        const {animatorStore} = this.appStore;
+        const isAnimatingStokes = animatorStore.isServerAnimationActive && animatorStore.animationMode === AnimationMode.STOKES;
+        if (regionId === RegionId.CURSOR && (isAnimatingStokes || stokes === frame.requiredStokes)) {
+            frame.setCursorValue({x: point.x ?? 0, y: point.y ?? 0}, channel, point.value ?? 0);
+        }
+    }
+
+    private handleCubeHistogram(requestId: number, {wish}: SentRequest, {histogram, progress}: CARTA.RegionAnalysisData) {
+        const {frame, stokes} = wish;
+        const isComplete = progress >= 1;
+        const result = histogram && histogramOf(histogram);
+        if (isComplete) {
+            this.sent.delete(requestId);
+            this.cubeRequests.delete(frame);
+            if (result) {
+                this.cache.set(this.cubeKeyOf(wish), result, [frame]);
+            }
+        }
+        const {renderConfig} = frame;
+        if (stokes === frame.requiredStokes && (renderConfig.isUsingCubeHistogram || renderConfig.isUsingCubeHistogramContours)) {
+            if (result) {
+                renderConfig.updateCubeHistogram(result, progress);
+            } else {
+                // The limits are searched first.
+                renderConfig.setCubeHistogramProgress(progress);
+            }
+            this.appStore.updateTaskProgress(progress);
+        }
+    }
+
+    private fail(requestId: number, {wish, live}: SentRequest, {code, message}: CARTA.Outcome.$Properties) {
+        const {frame, regionId, kind, coordinate} = wish;
+        const {fileId} = frame.frameInfo;
+        if (!live) {
+            this.sent.delete(requestId);
+            this.cubeRequests.delete(frame);
+        }
+        if (code === CARTA.ErrorCode.ERROR_CANCELLED || (live && live.requestId !== requestId)) {
+            return;
+        }
+        this.appStore.logStore.addError(`${KIND_NAMES[live ? kind : "cube"]} of ${frame.filename}: ${message}`, ["analysis"]);
+        if (!live) {
+            frame.renderConfig.failCubeHistogram();
+            return;
+        }
+        // What is shown does not belong to the region or the channel any more.
+        live.shownKey = undefined;
+        const stokes = wish.isFollowingStokes ? frame.requiredStokes : wish.stokes;
+        switch (kind) {
+            case "statistics":
+            case "quantiles":
+                this.shownParts.delete(`${fileId}|${regionId}|${stokes}`);
+                this.appStore.regionStats.get(fileId)?.get(regionId)?.delete(stokes);
+                break;
+            case "histogram":
+                // Without an entry, the widget would keep the last plot.
+                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel: frame.requiredChannel, stokes, histogram: {bins: []}});
+                break;
+            case "spectrum":
+            case "quantileSpectrum":
+                this.spectralStoreOf(wish).removeProfiles(coordinate, wish.statsTypes ?? []);
+                break;
+            case "point":
+                this.appStore.spatialProfiles.delete(`${fileId}-${regionId}`);
+                break;
+        }
+    }
+
+    private spectralStoreOf({frame, regionId}: AnalysisWish): SpectralProfileStore {
+        const {fileId} = frame.frameInfo;
+        const ofFile = nestedMap(this.appStore.spectralProfiles, fileId);
+        let store = ofFile.get(regionId);
+        if (!store) {
+            store = new SpectralProfileStore(fileId, regionId);
+            ofFile.set(regionId, store);
+        }
+        return store;
+    }
+
+    private recordSpectrum({kind, region, regionId, frame, statsTypes}: AnalysisWish) {
+        if ((kind === "spectrum" || kind === "quantileSpectrum") && region && regionId !== RegionId.CURSOR && !this.appStore.animatorStore.isAnimationActive) {
+            TelemetryService.Instance.addSpectralProfileEntry(statsTypes?.length ?? 0, region.regionType, regionId, region.size.x, region.size.y, frame.frameInfo.fileInfoExtended.depth);
+        }
+    }
+}
+
+interface ShownPart<T> {
+    channel: number;
+    shapeKey: string;
+    values: T;
+}
+
+const KIND_NAMES: Record<AnalysisKind | "cube", string> = {
+    statistics: "The statistics",
+    quantiles: "The median and the quartiles",
+    spectrum: "The spectral profile",
+    quantileSpectrum: "The spectral profile of the median and the quartiles",
+    histogram: "The histogram",
+    point: "The spatial profile",
+    cube: "The histogram of the cube"
+};
+
+/** Whether the user drags the region. The cursor is not sent as a draft, because its results are small. */
+function isDragged({region, regionId}: AnalysisWish): boolean {
+    return regionId !== RegionId.CURSOR && !!region?.isEditing;
+}
+
+function isMoving(wish: AnalysisWish): boolean {
+    return wish.regionId === RegionId.CURSOR || isDragged(wish);
+}
+
+/** Whether a coordinate has no polarization, so that it means the one that the image shows. */
+function isShownPolarization(coordinate: string): boolean {
+    return coordinate === "z";
+}
+
+/** The number of the polarization that a coordinate such as "Iz" names. Undefined if the image does not have it. */
+export function stokesOfCoordinate(frame: FrameStore, coordinate: string): number | undefined {
+    if (isShownPolarization(coordinate)) {
+        return frame.requiredStokes;
+    }
+    const name = coordinate.slice(0, -1);
+    const index = frame.polarizations.findIndex(polarization => FULL_POLARIZATIONS.get(polarization) === name);
+    if (index === -1) {
+        return undefined;
+    }
+    return index < frame.frameInfo.fileInfoExtended.stokes ? index : frame.polarizations[index];
+}
+
+/** How the spatial profiler names a polarization. Empty for an image without polarizations. */
+function polarizationName(frame: FrameStore, stokes: number): string {
+    if (!frame.hasStokes) {
+        return "";
+    }
+    const index = stokes < frame.frameInfo.fileInfoExtended.stokes ? stokes : frame.polarizations.indexOf(stokes);
+    return frame.polarizationInfo[index]?.replace("Stokes ", "") ?? "";
+}
+
+function numberOfStokes(stokes: CARTA.StokesSelection.$Properties | null | undefined): number {
+    return stokes?.computed ? stokes.computed : (stokes?.index ?? 0);
+}
+
+function isAngle(frame: FrameStore, stokes: number): boolean {
+    return stokesSelectionOf(frame, stokes).computed === CARTA.PolarizationType.Pangle;
+}
+
+/** The order of the statistics does not matter. */
+function typesKeyOf({statsTypes}: Pick<AnalysisWish, "statsTypes">): string {
+    return [...(statsTypes ?? [])].sort((a, b) => a - b).join();
+}
+
+function profilesKeyOf(profiles: SpatialConfig[] | undefined): string {
+    return profiles?.map(({axis, mip, start, end, width}) => [axis, mip, start, end, width].join()).join(";") ?? "";
+}
+
+/** The complete result in a message. Undefined for progress and for unfinished spectra. */
+function resultOf({statistics, quantiles, spectrum, quantileSpectrum: spectralQuantiles, histogram, point}: CARTA.RegionAnalysisData): AnalysisResult | undefined {
+    return (
+        (statistics && basicValuesOf(statistics)) ??
+        (quantiles && quantileValuesOf(quantiles)) ??
+        (spectrum && spectralValuesOf(spectrum)) ??
+        (spectralQuantiles && spectralQuantileValuesOf(spectralQuantiles)) ??
+        (histogram && histogramOf(histogram)) ??
+        (point as CARTA.PointProfiles | null) ??
+        undefined
+    );
+}
+
+function nestedMap<K, V>(maps: Map<number, ObservableMap<K, V>>, key: number): ObservableMap<K, V> {
+    let map = maps.get(key);
+    if (!map) {
+        // The results are replaced as a whole. Their numbers do not have to be observed one by one.
+        map = observable.map<K, V>([], {deep: false});
+        maps.set(key, map);
+    }
+    return map;
+}
