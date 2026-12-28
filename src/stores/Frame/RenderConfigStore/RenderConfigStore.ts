@@ -322,9 +322,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     };
 
-    @action updateChannelHistogram = (histogram: CARTA.Histogram.$Properties) => {
+    /** @param histogram - Leave it out for a channel that could not be read. */
+    @action updateChannelHistogram = (histogram: CARTA.Histogram.$Properties | undefined) => {
         this.channelHistogram = histogram;
-        if (this.selectedPercentile[this.stokesIndex] > 0 && !this.isUsingCubeHistogram) {
+        if (histogram && this.selectedPercentile[this.stokesIndex] > 0 && !this.isUsingCubeHistogram) {
             this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
         }
     };

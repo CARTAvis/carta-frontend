@@ -1,221 +1,444 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {LRUCache} from "mnemonist";
 
-const AddRequiredTiles = rs.fn();
-const SetChannels = rs.fn();
-
-rs.mock("services", () => ({
-    BackendService: {
-        Instance: {
-            addRequiredTiles: (...args: unknown[]) => AddRequiredTiles(...args),
-            animationId: 3,
+const {BACKEND} = rs.hoisted(() => {
+    const rxjs = require("rxjs");
+    return {
+        BACKEND: {
+            animationRequestId: undefined as number | undefined,
             connectionNumber: 2,
-            sendChannelMapFlowControl: () => {},
-            setChannels: (...args: unknown[]) => SetChannels(...args),
-            rasterTileStream: {subscribe: () => {}},
-            rasterSyncStream: {subscribe: () => {}}
+            rasterTileStream: new rxjs.Subject(),
+            frameSyncStream: new rxjs.Subject(),
+            planeHistogramStream: new rxjs.Subject(),
+            sendFrameReceived: rs.fn(),
+            setImageView: rs.fn(),
+            setChannelMapView: rs.fn()
         }
-    },
-    TileWebGLService: {Instance: {gl: null}}
-}));
-rs.mock("stores", () => ({AppStore: {Instance: {channelMapStore: {isChannelMapEnabled: false}}}, PREVIEW_NO_VALUE: -3}));
-
-import {TileCoordinate} from "models";
-
-import {type RasterTile, TileService} from "./TileService";
-
-type TileServiceInternals = {
-    cachedTiles: LRUCache<bigint, RasterTile>;
-    channelMap: Map<number, {channel: number; stokes: number}>;
-    completedChannels: Map<string, boolean>;
-    lruCapacitySystem: number;
-    pendingDecompressions: Map<string, Map<number, Map<number, boolean>>>;
-    pendingRequests: Map<string, Map<number, boolean>>;
-    textureCoordinateQueue: number[];
-    handleStreamSync: (message: CARTA.RasterTileSync.$Properties) => void;
-    handleStreamedTiles: (message: CARTA.RasterTileData.$Properties) => void;
-};
-
-describe("TileService pending requests of a file", () => {
-    let service: TileService;
-    let internals: TileServiceInternals;
-
-    beforeEach(() => {
-        service = TileService.Instance;
-        internals = service as unknown as TileServiceInternals;
-        internals.cachedTiles = new LRUCache<bigint, RasterTile>(BigInt64Array, ArrayBuffer, 4);
-        internals.lruCapacitySystem = 4;
-        internals.channelMap.clear();
-        internals.pendingRequests.clear();
-        internals.completedChannels.clear();
-        internals.pendingDecompressions.clear();
-
-        // File 1 waits for two tiles, file 10 for one tile.
-        internals.pendingRequests.set(
-            "1_0_0",
-            new Map([
-                [5, true],
-                [6, true]
-            ])
-        );
-        internals.pendingRequests.set("10_0_0", new Map([[7, true]]));
-        internals.completedChannels.set("1_0_0", true);
-        internals.completedChannels.set("10_0_0", true);
-        internals.pendingDecompressions.set("1_0_0", new Map());
-        internals.pendingDecompressions.set("10_0_0", new Map());
-        service.updateRemainingTileCount();
-    });
-
-    test("closing a file removes its pending tiles from the remaining count", () => {
-        expect(service.remainingTiles).toBe(3);
-
-        service.handleFileClosed(1);
-
-        expect(service.remainingTiles).toBe(1);
-        expect(internals.pendingRequests.has("1_0_0")).toBe(false);
-    });
-
-    test("sends a changed channel to the backend when the image is out of view", () => {
-        service.requestTiles([], 2, 5, 1, {x: 0, y: 0}, 11, true);
-        expect(SetChannels).toHaveBeenCalledWith(2, 5, 1, expect.objectContaining({fileId: 2, tiles: []}));
-
-        SetChannels.mockClear();
-        service.requestTiles([], 2, 5, 1, {x: 0, y: 0}, 11);
-        expect(SetChannels).not.toHaveBeenCalled();
-    });
-
-    test("closing a file removes the tiles that it requested", () => {
-        service.requestTiles([new TileCoordinate(0, 0, 0)], 2, 0, 0, {x: 0, y: 0}, 11);
-        expect(AddRequiredTiles).toHaveBeenCalledWith(2, [TileCoordinate.encode(0, 0, 0)], 11);
-        expect(service.remainingTiles).toBe(4);
-
-        service.handleFileClosed(2);
-
-        expect(service.remainingTiles).toBe(3);
-    });
-
-    test("closing file 1 keeps the entries of file 10", () => {
-        service.handleFileClosed(1);
-
-        expect(internals.pendingRequests.get("10_0_0")?.size).toBe(1);
-        expect(internals.completedChannels.has("1_0_0")).toBe(false);
-        expect(internals.completedChannels.has("10_0_0")).toBe(true);
-        expect(internals.pendingDecompressions.has("1_0_0")).toBe(false);
-        expect(internals.pendingDecompressions.has("10_0_0")).toBe(true);
-    });
-
-    test("a new connection waits for no tile of the old one", () => {
-        internals.pendingDecompressions.get("1_0_0")?.set(3, new Map([[5, true]]));
-
-        service.forgetConnection();
-
-        expect(service.remainingTiles).toBe(0);
-        expect(internals.pendingDecompressions.size).toBe(0);
-        expect(internals.completedChannels.size).toBe(0);
-    });
-
-    test("ignores a tile of the old connection that a worker finishes late", () => {
-        const worker = (service as unknown as {workers: Worker[]}).workers[0];
-        const updateStream = rs.spyOn(service as any, "updateStream").mockImplementation(() => {});
-        const finish = (connectionNumber: number) => worker.onmessage?.({data: ["decompress", new ArrayBuffer(4), {fileId: 1, width: 1, subsetHeight: 1, connectionNumber}]} as MessageEvent);
-
-        finish(1);
-        expect(updateStream).not.toHaveBeenCalled();
-        finish(2);
-        expect(updateStream).toHaveBeenCalledTimes(1);
-        updateStream.mockRestore();
-    });
-
-    test("clearing the request queue of file 1 keeps the requests of file 10", () => {
-        service.clearRequestQueue(1);
-
-        expect(service.remainingTiles).toBe(1);
-        expect(internals.pendingRequests.get("10_0_0")?.size).toBe(1);
-    });
+    };
 });
 
-describe("TileService groups of tiles", () => {
-    const fileId = 20;
-    const coarseTiles = [new TileCoordinate(0, 0, 1), new TileCoordinate(1, 0, 1)];
-    const fineTiles = [new TileCoordinate(0, 0, 2), new TileCoordinate(1, 0, 2), new TileCoordinate(2, 0, 2)];
-    let service: TileService;
-    let internals: TileServiceInternals;
+rs.mock("services", () => ({BackendService: {Instance: BACKEND}, TileWebGLService: {Instance: {gl: null}}}));
+rs.mock("stores", () => ({PREVIEW_NO_VALUE: -3}));
 
-    const request = (tiles: TileCoordinate[], areChannelsChanged: boolean) => service.requestTiles(tiles, fileId, 0, 0, {x: 0, y: 0}, 11, areChannelsChanged);
-    const startGroup = (syncId: number, tileCount: number, animationId = 0) => internals.handleStreamSync({fileId, channel: 0, stokes: 0, syncId, animationId, tileCount, endSync: false});
-    const receive = (syncId: number, {x, y, layer}: TileCoordinate, animationId = 0) =>
-        internals.handleStreamedTiles({fileId, channel: 0, stokes: 0, syncId, animationId, compressionType: CARTA.CompressionType.NONE, tiles: [{x, y, layer, width: 1, height: 1, imageData: new Uint8Array(4)}]});
-    const shownTiles = (tiles: TileCoordinate[]) => tiles.filter(tile => service.getTile(tile.encode(), fileId, 0, true));
+import {TileCoordinate} from "models";
+import {type FrameStore} from "stores/Frame";
+
+import {type CompleteFrame} from "./PlaneFrames";
+import {type RasterTile, TileService} from "./TileService";
+
+describe("TileService", () => {
+    const fileId = 20;
+    const [coarse, right, fine] = [new TileCoordinate(0, 0, 1), new TileCoordinate(1, 0, 1), new TileCoordinate(0, 0, 2)];
+    const service = TileService.Instance;
+    const internals = service as unknown as {cachedTiles: LRUCache<bigint, RasterTile>; lruCapacitySystem: number; textureCoordinateQueue: number[]; workers: Worker[]};
+    const focusPoint = {x: 0, y: 0};
+    const quality = 11;
+    const codes = CARTA.ErrorCode;
+
+    let nextRequest = 1;
+    let nextFrame = 1;
+    let shown: CompleteFrame[];
+    let subscription: {unsubscribe: () => void};
+    let decompressions: {coordinate: number; finish: (isFailed?: boolean) => void}[];
+
+    const imageAt = (channel: number, stokes = 0, id = fileId) => ({channel, stokes, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
+    const view = (channel: number, tiles: TileCoordinate[], isNewPlane = false, stokes = 0) => {
+        service.requestTiles(imageAt(channel, stokes), {tiles, focusPoint, quality}, isNewPlane);
+        return nextRequest - 1;
+    };
+    const planeMessage = (channel: number, stokes = 0, id = fileId): CARTA.ImagePlane.$Properties => ({fileId: id, channel, stokes: stokes > 12 ? {computed: stokes} : {index: stokes}});
+    const start = (requestId: number, planes: CARTA.ImagePlane.$Properties[]) => {
+        const frameId = nextFrame++;
+        BACKEND.frameSyncStream.next({requestId, message: {frameId, planes: planes.map(plane => ({plane}))}});
+        return (outcome?: CARTA.Outcome.$Properties) => {
+            planes.forEach(plane => !outcome?.code && BACKEND.planeHistogramStream.next({frameId, plane, histogram: {bins: [plane.channel ?? 0]}}));
+            BACKEND.frameSyncStream.next({requestId, message: {frameId, isEnd: true, planes: planes.map(plane => ({plane, outcome: outcome ?? {}}))}});
+            return frameId;
+        };
+    };
+    const receive = (channel: number, tile: TileCoordinate, {stokes = 0, isCompressed = false, precision = quality} = {}) =>
+        BACKEND.rasterTileStream.next({
+            plane: planeMessage(channel, stokes),
+            compressionType: isCompressed ? CARTA.CompressionType.ZFP : CARTA.CompressionType.NONE,
+            compressionQuality: precision,
+            tiles: [{x: tile.x, y: tile.y, layer: tile.layer, width: 1, height: 1, imageData: new Uint8Array(4)}]
+        });
+    /** What the image view draws. */
+    const drawn = (channel: number, tiles = [coarse, right, fine], stokes = 0) => tiles.filter(tile => service.getTile(tile.encode(), {fileId, channel, stokes}, true));
+    const shownChannels = () => shown.map(({planes}) => planes.map(({channel}) => channel));
+    const lastView = () => BACKEND.setImageView.mock.lastCall?.[0] as CARTA.SetImageView.$Properties;
+    const codesOf = (...tiles: TileCoordinate[]) => tiles.map(tile => tile.encode());
 
     beforeEach(() => {
-        service = TileService.Instance;
-        internals = service as unknown as TileServiceInternals;
         internals.cachedTiles = new LRUCache<bigint, RasterTile>(BigInt64Array, ArrayBuffer, 16);
         internals.lruCapacitySystem = 16;
-        internals.pendingRequests.clear();
         internals.textureCoordinateQueue = Array.from({length: 16}, (_, i) => i);
+        BACKEND.animationRequestId = undefined;
+        BACKEND.connectionNumber = 2;
+        BACKEND.sendFrameReceived.mockClear();
+        for (const send of [BACKEND.setImageView, BACKEND.setChannelMapView]) {
+            send.mockReset();
+            send.mockImplementation(() => nextRequest++);
+        }
+        shown = [];
+        subscription = service.frameStream.subscribe(({frame, showHeld}) => {
+            shown.push(frame);
+            showHeld();
+        });
+        decompressions = [];
+        internals.workers.forEach(worker =>
+            rs.spyOn(worker, "postMessage").mockImplementation((message: any) => {
+                const [name, buffer, eventArgs] = message;
+                decompressions.push({
+                    coordinate: eventArgs.tileCoordinate,
+                    finish: (isFailed = false) => worker.onmessage?.({data: [name, buffer, eventArgs, isFailed]} as MessageEvent)
+                });
+            })
+        );
     });
 
     afterEach(() => {
-        service.setAnimationEnabled(false);
+        subscription.unsubscribe();
         service.handleFileClosed(fileId);
+        service.handleFileClosed(fileId + 1);
+        service.forgetConnection();
+        rs.restoreAllMocks();
     });
 
-    test("tiles of a new channel are shown together", () => {
-        request(coarseTiles, true);
-        startGroup(1, 2);
+    describe("views of an image", () => {
+        test("names the plane at first and for a new channel, and asks for the nearest tiles first", () => {
+            view(0, [right, coarse]);
+            expect(lastView()).toEqual({fileId, newPlane: planeMessage(0), newTiles: codesOf(coarse, right), visibleTiles: codesOf(right, coarse), compression: {type: CARTA.CompressionType.ZFP, quality}});
+            expect(service.remainingTiles).toBe(2);
 
-        receive(1, coarseTiles[0]);
-        expect(shownTiles(coarseTiles)).toEqual([]);
+            view(0, [right, fine]);
+            expect(lastView().newPlane).toBeUndefined();
+            expect(lastView().newTiles).toEqual(codesOf(fine));
 
-        receive(1, coarseTiles[1]);
-        expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
+            view(1, [fine], true, 17);
+            expect(lastView().newPlane).toEqual({fileId, channel: 1, stokes: {computed: 17}});
+        });
+
+        test("forgets the tiles that left the view, and tells the backend also without a new tile", () => {
+            view(0, [coarse, right]);
+            view(0, [coarse]);
+            expect(lastView()).toMatchObject({newTiles: [], visibleTiles: codesOf(coarse)});
+            expect(service.remainingTiles).toBe(1);
+
+            const calls = BACKEND.setImageView.mock.calls.length;
+            view(0, [coarse]);
+            expect(BACKEND.setImageView).toHaveBeenCalledTimes(calls);
+
+            view(0, [coarse, right]);
+            expect(lastView().newTiles).toEqual(codesOf(right));
+        });
+
+        test("asks for the same tiles again when a request could not be sent", () => {
+            BACKEND.setImageView.mockReturnValueOnce(false);
+            view(0, [coarse]);
+            expect(service.remainingTiles).toBe(0);
+            view(0, [coarse]);
+            expect(lastView()).toMatchObject({newPlane: planeMessage(0), newTiles: codesOf(coarse)});
+        });
+
+        test("draws a new channel only when its frame has ended and all of its tiles are decompressed", () => {
+            const end = start(view(0, [coarse, right]), [planeMessage(0)]);
+            receive(0, coarse);
+            receive(0, right, {isCompressed: true});
+            expect(drawn(0)).toEqual([]);
+            end();
+            expect([shown, drawn(0)]).toEqual([[], []]);
+
+            decompressions[0].finish();
+            expect(drawn(0)).toEqual([coarse, right]);
+            expect(shown).toEqual([expect.objectContaining({planes: [{fileId, channel: 0, stokes: 0, histogram: {bins: [0]}}]})]);
+
+            // More tiles of the same channel appear one by one.
+            view(0, [coarse, right, fine]);
+            receive(0, fine);
+            expect(drawn(0)).toEqual([coarse, right, fine]);
+        });
+
+        test("keeps the tiles of the last channel that are on their way, and does not ask for them again", () => {
+            const endOfFirst = start(view(0, [coarse, right]), [planeMessage(0)]);
+            const second = view(1, [coarse], true);
+            expect(service.remainingTiles).toBe(1);
+            receive(0, coarse);
+            endOfFirst({code: codes.ERROR_CANCELLED});
+            expect(service.remainingTiles).toBe(1);
+            receive(1, coarse);
+            start(second, [planeMessage(1)])();
+            expect(drawn(1)).toEqual([coarse]);
+
+            view(0, [coarse, right], true);
+            expect(lastView().newTiles).toEqual(codesOf(right));
+        });
+
+        test("the end of a dropped frame does not touch the tiles that a later request asks for", () => {
+            const endOfFirst = start(view(0, [coarse]), [planeMessage(0)]);
+            view(1, [], true);
+            view(0, [coarse], true);
+            endOfFirst({code: codes.ERROR_CANCELLED});
+            expect(service.remainingTiles).toBe(1);
+        });
+
+        test("keeps the two Stokes of a channel apart", () => {
+            const first = view(0, [coarse]);
+            receive(0, coarse);
+            start(first, [planeMessage(0)])();
+            const second = view(0, [coarse], true, 1);
+            expect(lastView().newTiles).toEqual(codesOf(coarse));
+            receive(0, coarse, {stokes: 1});
+            expect([drawn(0), drawn(0, undefined, 1)]).toEqual([[coarse], []]);
+            start(second, [planeMessage(0, 1)])();
+            expect(drawn(0, undefined, 1)).toEqual([coarse]);
+        });
+
+        test("shows a plane without pixels, says why, and does not ask for its tiles again", () => {
+            const end = start(view(0, [coarse]), [planeMessage(0)]);
+            const failure = {code: codes.ERROR_READ_FAILED, message: "The file is cut off"};
+            end(failure);
+            expect(shown[0].planes[0].failure).toMatchObject(failure);
+            expect(service.remainingTiles).toBe(0);
+            view(0, [coarse, right]);
+            expect(lastView().newTiles).toEqual([]);
+
+            view(0, [coarse], true);
+            expect(lastView().newTiles).toEqual(codesOf(coarse));
+        });
+
+        test("ignores the tiles and frames of a closed image", () => {
+            const end = start(view(0, [coarse]), [planeMessage(0)]);
+            receive(0, coarse, {isCompressed: true});
+            service.handleFileClosed(fileId);
+            decompressions[0].finish();
+            receive(0, coarse);
+            end();
+            expect([drawn(0), service.remainingTiles]).toEqual([[], 0]);
+        });
     });
 
-    test("tiles of a second group that arrive before the end of the first group are kept", () => {
-        request(coarseTiles, true);
-        request(fineTiles, false);
-        startGroup(1, 2);
-        receive(1, coarseTiles[0]);
-        startGroup(2, 3);
-        receive(2, fineTiles[0]);
-        receive(2, fineTiles[1]);
+    describe("tiles that cannot be decompressed", () => {
+        test("are asked for again, but not for ever", () => {
+            const end = start(view(0, [coarse, right]), [planeMessage(0)]);
+            receive(0, right);
+            receive(0, coarse, {isCompressed: true});
+            end();
+            const error = rs.spyOn(console, "error").mockImplementation(() => {});
+            decompressions[0].finish(true);
+            // The rest of the channel does not wait for the tile.
+            expect(drawn(0)).toEqual([right]);
+            expect(lastView()).toMatchObject({newTiles: codesOf(coarse), visibleTiles: codesOf(coarse, right)});
+            expect(service.remainingTiles).toBe(1);
 
-        receive(1, coarseTiles[1]);
-        expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
-        expect(shownTiles(fineTiles)).toEqual(fineTiles.slice(0, 2));
+            for (let i = 1; i <= 2; i++) {
+                receive(0, coarse, {isCompressed: true});
+                decompressions[i].finish(true);
+            }
+            expect(error).toHaveBeenCalledTimes(1);
+            expect(service.remainingTiles).toBe(0);
+            view(0, [coarse, right, fine]);
+            expect(lastView().newTiles).toEqual(codesOf(fine));
+        });
 
-        receive(2, fineTiles[2]);
-        expect(shownTiles(fineTiles)).toEqual(fineTiles);
+        test("are not asked for again when they left the view", () => {
+            view(0, [coarse]);
+            receive(0, coarse, {isCompressed: true});
+            view(1, [coarse], true);
+            const calls = BACKEND.setImageView.mock.calls.length;
+            decompressions[0].finish(true);
+            expect(BACKEND.setImageView).toHaveBeenCalledTimes(calls);
+        });
+    });
+
+    describe("animations", () => {
+        const animationRequest = 1000;
+        const playedFrame = (channel: number, others: CARTA.ImagePlane.$Properties[] = []) => start(animationRequest, [planeMessage(channel), ...others]);
+
+        beforeEach(() => {
+            const first = view(0, [coarse]);
+            receive(0, coarse);
+            start(first, [planeMessage(0)])();
+            shown = [];
+            BACKEND.sendFrameReceived.mockClear();
+            BACKEND.animationRequestId = animationRequest;
+        });
+
+        test("show their frames in order, and confirm each of them", () => {
+            const ends = [playedFrame(1), playedFrame(2)];
+            receive(1, coarse, {isCompressed: true});
+            const first = ends[0]();
+            receive(2, coarse);
+            const second = ends[1]();
+            expect(shownChannels()).toEqual([]);
+
+            decompressions[0].finish();
+            expect(shownChannels()).toEqual([[1], [2]]);
+            expect(BACKEND.sendFrameReceived.mock.calls).toEqual([[first], [second]]);
+            expect(drawn(2)).toEqual([coarse]);
+        });
+
+        test("show the same channel again in a loop", () => {
+            for (const channel of [1, 2, 1]) {
+                const end = playedFrame(channel);
+                receive(channel, coarse);
+                end();
+            }
+            expect(shownChannels()).toEqual([[1], [2], [1]]);
+            expect(drawn(1)).toEqual([coarse]);
+        });
+
+        test("change all images of a frame together, also one without tiles", () => {
+            service.requestTiles(imageAt(0, 0, fileId + 1), {tiles: [], focusPoint, quality});
+            const end = playedFrame(1, [planeMessage(5, 0, fileId + 1)]);
+            receive(1, coarse, {isCompressed: true});
+            end();
+            expect(shown).toEqual([]);
+            decompressions[0].finish();
+            expect(shownChannels()).toEqual([[1, 5]]);
+        });
+
+        test("hold the contours of a frame until it is shown", () => {
+            const order: string[] = [];
+            const contour = (name: string) => () => order.push(`${name} at ${shownChannels().join()}`);
+            const frameId = nextFrame;
+            const end = playedFrame(1);
+            expect(service.holdForFrame(frameId, contour("contour"))).toBe(true);
+            expect(order).toEqual([]);
+            end();
+            expect(order).toEqual(["contour at 1"]);
+            // Without a frame, the caller shows it at once.
+            expect(service.holdForFrame(frameId, contour("late"))).toBe(false);
+            expect(service.holdForFrame(0, contour("still"))).toBe(false);
+        });
+
+        test("also confirm frames that were dropped, that have failed, and that come after the stop", () => {
+            const ends = [playedFrame(1), playedFrame(2), playedFrame(3)];
+            const ids = [ends[0]({code: codes.ERROR_READ_FAILED}), ends[1]({code: codes.ERROR_CANCELLED})];
+            BACKEND.animationRequestId = undefined;
+            view(1, [coarse], true);
+            ids.push(ends[2]());
+            expect(BACKEND.sendFrameReceived.mock.calls.flat()).toEqual(ids);
+            // The late frame does not change what the image shows.
+            receive(3, coarse);
+            expect(drawn(1)).toEqual([]);
+        });
+
+        test("only tell the backend the tiles in view, and get better tiles after the stop", () => {
+            service.setAnimationView(fileId, [right], 5);
+            expect(lastView()).toEqual({fileId, visibleTiles: codesOf(right), compression: {type: CARTA.CompressionType.ZFP, quality: 5}});
+            const end = playedFrame(1);
+            receive(1, right, {isCompressed: true, precision: 5});
+            decompressions[0].finish();
+            end();
+
+            BACKEND.animationRequestId = undefined;
+            view(1, [right], true);
+            expect(lastView().newTiles).toEqual(codesOf(right));
+            // The coarse tile stays until the better one is here.
+            expect(drawn(1)).toEqual([right]);
+        });
+
+        test("go on when one of their images is closed", () => {
+            const end = playedFrame(1, [planeMessage(5, 0, fileId + 1)]);
+            receive(1, coarse);
+            service.handleFileClosed(fileId + 1);
+            end();
+            expect(shown).toHaveLength(1);
+        });
+    });
+
+    describe("channel maps", () => {
+        const map = (channels: {min: number; max: number}, tiles = [coarse, right], stokes = 0) => service.requestChannelMapTiles(imageAt(0, stokes), {tiles, focusPoint, quality}, channels);
+        const mapViews = () => BACKEND.setChannelMapView.mock.calls.map(([message]) => message as CARTA.SetChannelMapView.$Properties);
+
+        test("ask for the tiles that each channel misses", () => {
+            view(0, []);
+            map({min: 0, max: 2}, [coarse]);
+            expect(mapViews()).toEqual([
+                {fileId, isShown: true, visibleChannels: {min: 0, max: 2}, newChannels: {min: 0, max: 2}, newTiles: codesOf(coarse), visibleTiles: codesOf(coarse), compression: {type: CARTA.CompressionType.ZFP, quality}}
+            ]);
+            receive(1, coarse);
+            expect(drawn(1)).toEqual([coarse]);
+
+            BACKEND.setChannelMapView.mockClear();
+            receive(0, right);
+            map({min: 0, max: 3});
+            expect(mapViews().map(({newChannels, newTiles}) => [newChannels, newTiles])).toEqual([
+                [{min: 1, max: 2}, codesOf(right)],
+                [{min: 3, max: 3}, codesOf(coarse, right)]
+            ]);
+            expect(service.remainingTiles).toBe(6);
+        });
+
+        test("forget what is not in view, and tell the backend also without a new tile", () => {
+            view(0, []);
+            map({min: 0, max: 3});
+            BACKEND.setChannelMapView.mockClear();
+            map({min: 1, max: 2}, [coarse]);
+            expect(mapViews()).toEqual([expect.objectContaining({visibleChannels: {min: 1, max: 2}, visibleTiles: codesOf(coarse)})]);
+            expect(service.remainingTiles).toBe(2);
+            map({min: 1, max: 2}, [coarse]);
+            expect(mapViews()).toHaveLength(1);
+        });
+
+        test("keep their tiles when the image goes to another channel, and lose them with another Stokes", () => {
+            view(0, []);
+            map({min: 0, max: 1}, [coarse]);
+            view(1, [], true);
+            expect(service.remainingTiles).toBe(2);
+            view(1, [], true, 1);
+            map({min: 0, max: 1}, [coarse], 1);
+            expect(service.remainingTiles).toBe(2);
+            receive(0, coarse);
+            expect(service.remainingTiles).toBe(2);
+            receive(0, coarse, {stokes: 1});
+            expect(service.remainingTiles).toBe(1);
+        });
+
+        test("confirm their frames also after they are closed, and wait for nothing then", () => {
+            view(0, []);
+            map({min: 0, max: 1}, [coarse]);
+            const end = start(nextRequest - 1, [planeMessage(1)]);
+            service.hideChannelMap();
+            expect(mapViews().at(-1)).toEqual({fileId, isShown: false});
+            expect(service.remainingTiles).toBe(0);
+            receive(1, coarse);
+            const frameId = end({code: codes.ERROR_CANCELLED});
+            expect(BACKEND.sendFrameReceived).toHaveBeenLastCalledWith(frameId);
+            // The tile that was on its way is used when the image goes there.
+            view(1, [coarse], true);
+            expect(lastView().newTiles).toEqual([]);
+        });
+
+        test("end when the map shows another image", () => {
+            view(0, []);
+            map({min: 0, max: 1}, [coarse]);
+            service.requestChannelMapTiles(imageAt(0, 0, fileId + 1), {tiles: [coarse], focusPoint, quality}, {min: 0, max: 0});
+            expect(mapViews().map(message => [message.fileId, message.isShown])).toEqual([
+                [fileId, true],
+                [fileId, false],
+                [fileId + 1, true]
+            ]);
+        });
+    });
+
+    test("a new connection waits for nothing of the old one, and names the planes again", () => {
+        const end = start(view(0, [coarse, right]), [planeMessage(0)]);
+        receive(0, coarse, {isCompressed: true});
+        service.forgetConnection();
+        BACKEND.connectionNumber = 3;
         expect(service.remainingTiles).toBe(0);
-        // A tile that is still listed here would not be decompressed again after it leaves the GPU cache
-        const waiting = Array.from(internals.pendingDecompressions.get(`${fileId}_0_0`)?.values() ?? []).flatMap(tiles => Array.from(tiles.keys()));
-        expect(waiting).toEqual([]);
-    });
+        // A worker finishes late.
+        decompressions[0].finish();
+        end();
+        expect(drawn(0)).toEqual([]);
 
-    test("tiles of the first group are kept if the second group ends first", () => {
-        request(coarseTiles, true);
-        request(fineTiles, false);
-        startGroup(1, 2);
-        startGroup(2, 3);
-        receive(1, coarseTiles[0]);
-        fineTiles.forEach(tile => receive(2, tile));
-        receive(1, coarseTiles[1]);
-
-        expect(shownTiles(fineTiles)).toEqual(fineTiles);
-        expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
-    });
-
-    test("an animation does not show the tiles of a frame that is not complete", () => {
-        service.setAnimationEnabled(true);
-        startGroup(1, 2, 3);
-        startGroup(2, 3, 3);
-        receive(1, coarseTiles[0], 3);
-        receive(2, fineTiles[0], 3);
-        receive(1, coarseTiles[1], 3);
-
-        expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
-        expect(shownTiles(fineTiles)).toEqual([]);
+        expect(service.hasPlane(fileId)).toBe(false);
+        view(0, [coarse, right]);
+        expect(lastView().newPlane).toEqual(planeMessage(0));
+        expect(lastView().newTiles).toEqual(codesOf(right));
     });
 });
 
@@ -230,6 +453,15 @@ describe("TileService previews of PV images", () => {
         bytes.set(new Uint8Array(new Float32Array([1.5, NaN]).buffer), 1);
         const pixels = await service.decompressPreview({pixels: {imageData: bytes.subarray(1), width: 2, height: 1}, compressionType: CARTA.CompressionType.NONE});
         expect(Array.from(pixels!)).toEqual([1.5, -3]);
+    });
+
+    test("fails for pixels that a worker cannot read", async () => {
+        const postMessage = rs.spyOn(worker, "postMessage").mockImplementation(() => {});
+        const request = service.decompressPreview({pixels: {imageData: new Uint8Array(3), width: 1, height: 1}, compressionType: CARTA.CompressionType.ZFP, compressionQuality: 11});
+        const {requestId} = (postMessage.mock.calls[0][0] as unknown as [string, ArrayBuffer, {requestId: number}])[2];
+        postMessage.mockRestore();
+        worker.onmessage?.({data: ["preview decompress", new ArrayBuffer(4), {requestId, width: 1, subsetHeight: 1}, true]} as MessageEvent);
+        await expect(request).rejects.toThrow("could not be decompressed");
     });
 
     test("gives each request its own pixels, and none after the connection ends", async () => {

@@ -102,18 +102,14 @@ export class ChannelMapStore {
         }
     }, 200);
 
-    /**
-     * Clears the cache and requests new tiles when the polarization changes.
-     * @param frame - the frame to request tiles for.
-     */
-    handlePolarizationChanged = (frame: FrameStore) => this.requestChannels(frame, true);
-
-    private requestChannels = (frame: FrameStore, isPolarizationChanged: boolean = false) => {
-        const [tiles, midPointTileCoords] = frame.requiredTiles;
-        const preferenceStore = AppStore.Instance.preferenceStore;
-        const bunitVariant = ["km/s", "km s-1", "km s^-1", "km.s-1"];
-        const compressionQuality = frame.headerUnit && bunitVariant.includes(frame.headerUnit) ? Math.max(preferenceStore.imageCompressionQuality, 32) : preferenceStore.imageCompressionQuality;
-        TileService.Instance.requestChannelMapTiles(tiles, frame, midPointTileCoords, compressionQuality, {min: this.startChannel, max: this.endChannel}, isPolarizationChanged);
+    /** Asks for the tiles of the channels in view. */
+    requestChannels = (frame: FrameStore) => {
+        // A throttled request can run after the map is closed.
+        if (!this.isChannelMapEnabled) {
+            return;
+        }
+        const [tiles, focusPoint] = frame.requiredTiles;
+        TileService.Instance.requestChannelMapTiles(frame, {tiles, focusPoint, quality: AppStore.Instance.compressionQualityOf(frame.headerUnit)}, {min: this.startChannel, max: this.endChannel});
     };
 
     /**
@@ -124,6 +120,7 @@ export class ChannelMapStore {
         this.isChannelMapEnabled = isEnabled;
         if (!isEnabled) {
             this.debouncedSetActiveChannel.cancel();
+            TileService.Instance.hideChannelMap();
         }
     };
 

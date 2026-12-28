@@ -49,9 +49,27 @@ test("decompresses a tile after a larger tile grows the memory", () => {
 
 test.each(["decompress", "preview decompress"])("gives back which connection a tile belongs to (%s)", eventName => {
     loadPostModule();
-    const eventArgs = {width: 1, subsetHeight: 1, subsetLength: 1, compression: 11, nanEncodings: [], syncId: 5, connectionNumber: 3};
+    const eventArgs = {width: 1, subsetHeight: 1, subsetLength: 1, compression: 11, nanEncodings: [], tileCoordinate: 5, connectionNumber: 3};
 
     self.onmessage?.({data: [eventName, new Uint8Array([7, 0, 0, 0]).buffer, eventArgs]} as MessageEvent);
 
-    expect(postMessage).toHaveBeenLastCalledWith([eventName, expect.any(ArrayBuffer), expect.objectContaining({syncId: 5, connectionNumber: 3}), undefined], expect.anything());
+    expect(postMessage).toHaveBeenLastCalledWith([eventName, expect.any(ArrayBuffer), expect.objectContaining({tileCoordinate: 5, connectionNumber: 3}), false], expect.anything());
+});
+
+test("says that a tile could not be read, and reads the next one", () => {
+    const module = loadPostModule();
+    rs.spyOn(console, "error").mockImplementation(() => {});
+    const eventArgs = {width: 1, subsetHeight: 1, subsetLength: 1, compression: 11, nanEncodings: [], tileCoordinate: 5, connectionNumber: 3};
+    const send = () => self.onmessage?.({data: ["decompress", new Uint8Array([7, 0, 0, 0]).buffer, eventArgs]} as MessageEvent);
+
+    const decompress = module.zfpDecompressUint8WASM;
+    module.zfpDecompressUint8WASM = () => {
+        throw new Error("ZFP cannot read the data");
+    };
+    send();
+    expect(postMessage).toHaveBeenLastCalledWith(["decompress", expect.any(ArrayBuffer), expect.objectContaining({tileCoordinate: 5}), true], expect.anything());
+
+    module.zfpDecompressUint8WASM = decompress;
+    send();
+    expect(postMessage).toHaveBeenLastCalledWith(["decompress", expect.any(ArrayBuffer), expect.objectContaining({tileCoordinate: 5}), false], expect.anything());
 });

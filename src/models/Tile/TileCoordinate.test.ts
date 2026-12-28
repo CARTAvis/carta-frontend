@@ -19,19 +19,15 @@ test("returns identical round trip coordinates", () => {
         const layerWidth = 2 ** layer;
         const x = Math.floor(Math.random() * layerWidth);
         const y = Math.floor(Math.random() * layerWidth);
-        const id = Math.floor(Math.random() * 2 ** 16);
-        const channel = Math.floor(Math.random() * 2 ** 16);
+        const plane = Math.floor(Math.random() * 2 ** 31);
         const coordinate = new TileCoordinate(x, y, layer);
         const encodedVal = coordinate.encode();
         const roundTripCoordinate = TileCoordinate.decode(encodedVal);
         expect(roundTripCoordinate).toEqual(coordinate);
-        const encodedValWithId = TileCoordinate.addFileIdAndChannel(coordinate.encode(), id, channel);
-        const roundTripCoordinateWithId = TileCoordinate.decode(TileCoordinate.removeFileIdAndChannel(encodedValWithId));
-        const roundTripId = TileCoordinate.getFileId(encodedValWithId);
-        const roundTripChannel = TileCoordinate.getChannel(encodedValWithId);
-        expect(roundTripCoordinateWithId).toEqual(coordinate);
-        expect(roundTripChannel).toEqual(channel);
-        expect(roundTripId).toEqual(id);
+        const encodedValWithPlane = TileCoordinate.addPlane(encodedVal, plane);
+        expect(BigInt.asIntN(64, encodedValWithPlane)).toBe(encodedValWithPlane);
+        expect(Number(encodedValWithPlane % BigInt(2 ** 32))).toBe(encodedVal);
+        expect(TileCoordinate.getPlane(encodedValWithPlane)).toBe(plane);
     }
 });
 

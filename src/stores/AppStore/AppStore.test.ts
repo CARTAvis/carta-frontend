@@ -1029,31 +1029,79 @@ describe("AppStore.fetchParameter", () => {
     });
 });
 
-describe("AppStore.updateView", () => {
+describe("AppStore.updateViews", () => {
     const appStore = AppStore.Instance;
     const tiles = [{x: 0, y: 0, layer: 0}] as any[];
-    const updateView = (fileId: number) => (appStore as any).updateView(tiles, fileId, 0, 0, {x: 0, y: 0}, "");
+    const focusPoint = {x: 0, y: 0};
+    const frame = {frameInfo: {fileId: 3}, headerUnit: "km/s"} as any;
+    const updateViews = () => (appStore as any).updateViews([{frame, tiles, focusPoint}]);
+    let requestTiles: any;
+
+    beforeEach(() => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
+    });
 
     afterEach(() => {
+        runInAction(() => {
+            appStore.animatorStore.isAnimationActive = false;
+            appStore.channelMapStore.isChannelMapEnabled = false;
+        });
         rs.restoreAllMocks();
     });
 
-    test("requests the tiles of an open image", () => {
-        rs.spyOn(appStore, "getFrame").mockReturnValue({} as any);
-        const requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
-
-        updateView(3);
-
-        expect(requestTiles).toHaveBeenCalledWith(tiles, 3, 0, 0, {x: 0, y: 0}, expect.any(Number));
+    test("requests the tiles of an open image, with a higher precision for a map of velocities", () => {
+        updateViews();
+        expect(requestTiles.mock.calls).toEqual([[frame, {tiles, focusPoint, quality: 32}]]);
     });
 
-    test("does not request tiles for an image that is closed", () => {
-        rs.spyOn(appStore, "getFrame").mockReturnValue(undefined);
-        const requestTiles = rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => {});
-
-        updateView(3);
-
+    test.each([
+        ["closed", undefined],
+        ["closed and its ID is used again", {frameInfo: {fileId: 3}}]
+    ])("does not request tiles for an image that is %s", (_name, found) => {
+        rs.spyOn(appStore, "getFrame").mockReturnValue(found as any);
+        updateViews();
         expect(requestTiles).not.toHaveBeenCalled();
+    });
+
+    test("only tells an animation which tiles are in view", () => {
+        const setAnimationView = rs.spyOn(appStore.tileService, "setAnimationView").mockImplementation(() => {});
+        runInAction(() => (appStore.animatorStore.isAnimationActive = true));
+        updateViews();
+        expect(setAnimationView.mock.calls).toEqual([[3, tiles, appStore.preferenceStore.animationCompressionQuality]]);
+        expect(requestTiles).not.toHaveBeenCalled();
+    });
+
+    test("asks for the histogram of an image that opens in a channel map, but not for its tiles", () => {
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
+        updateViews();
+        expect(requestTiles.mock.calls).toEqual([[frame, {tiles: [], focusPoint, quality: 32}]]);
+
+        rs.spyOn(appStore.tileService, "hasPlane").mockReturnValue(true);
+        updateViews();
+        expect(requestTiles).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("AppStore.updateChannels in a channel map", () => {
+    test("tells the backend the map before the new channel", () => {
+        const appStore = AppStore.Instance;
+        const frame = {frameInfo: {fileId: 3}, channel: 0, stokes: 0} as any;
+        const calls: string[] = [];
+        rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => calls.push("plane"));
+        rs.spyOn(appStore.channelMapStore, "displayedFrame", "get").mockReturnValue(frame);
+        rs.spyOn(appStore.channelMapStore, "requestChannels").mockImplementation(() => calls.push("map"));
+        const isShown = rs.spyOn(appStore.tileService, "isChannelMapShown").mockReturnValue(false);
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
+
+        appStore.updateChannels([{frame, channel: 5, stokes: 0}]);
+        isShown.mockReturnValue(true);
+        appStore.updateChannels([{frame, channel: 6, stokes: 0}]);
+
+        expect(calls).toEqual(["map", "plane", "plane"]);
+        expect(frame.channel).toBe(6);
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
+        rs.restoreAllMocks();
     });
 });
 
@@ -1077,116 +1125,124 @@ describe("AppStore.requestCubeHistogram", () => {
     });
 });
 
-describe("AppStore channel histogram of an image that no view shows", () => {
+describe("AppStore.handleFrameStream", () => {
     const appStore = AppStore.Instance;
-    const histograms = {numBins: 2, binWidth: 1, firstBinCenter: 0.5, bins: [1, 2]};
-    const makeFrame = () =>
-        ({
-            frameInfo: {fileId: 7},
-            requiredStokes: 0,
-            requiredChannel: 2,
-            renderConfig: {setStokesIndex: rs.fn(), setHistChannel: rs.fn(), updateChannelHistogram: rs.fn()}
-        }) as any;
-    const histogramOf = (channel: number) => ({fileId: 7, regionId: -1, stokes: 0, channel, histograms}) as unknown as CARTA.RegionHistogramData;
+    const histogram = {binWidth: 1, firstBinCenter: 0.5, bins: [1, 2], statistics: {validPixelCount: 3, sum: 6, squares: 8}};
+    const shown = {binWidth: 1, firstBinCenter: 0.5, bins: [1, 2], numBins: 2, mean: 2, stdDev: 2};
+    const animationRequest = 9;
+    const showHeld = rs.fn();
+    let show: any;
 
-    // No image is open, so no view shows the image.
-    afterEach(() => {
-        rs.restoreAllMocks();
-        runInAction(() => (appStore.contourDataSource = null));
-        if (!appStore.isFrameLockedToContour) {
-            appStore.toggleFrameContourLock();
-        }
+    const makeFrame = (properties: object = {}) => {
+        const frame = {
+            frameInfo: {fileId: 7},
+            filename: "a.fits",
+            channel: 3,
+            stokes: 0,
+            requiredChannel: 32,
+            requiredStokes: 0,
+            polarizations: [1, 17],
+            setChannels: rs.fn((channel: number, stokes: number) => Object.assign(frame, {requiredChannel: channel, requiredStokes: stokes})),
+            renderConfig: {setStokesIndex: rs.fn(), setHistChannel: rs.fn(), updateChannelHistogram: rs.fn()},
+            ...properties
+        };
+        return frame as any;
+    };
+    const arrive = (planes: object[], requestId = 1) => appStore.handleFrameStream({frame: {frameId: 1, requestId, planes: planes.map(plane => ({fileId: 7, stokes: 0, ...plane})) as any}, showHeld});
+
+    beforeEach(() => {
+        showHeld.mockClear();
+        appStore.backendService.animationRequestId = animationRequest;
+        show = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
     });
 
-    test("applies the histogram of the channel that the image is set to when it arrives", () => {
+    afterEach(() => {
+        appStore.backendService.animationRequestId = undefined;
+        rs.restoreAllMocks();
+    });
+
+    test.each([
+        ["shows", 3],
+        ["is set to", 32]
+    ])("shows the channel that the image %s", (_name, channel) => {
         const frame = makeFrame();
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
-
-        appStore.handleRegionHistogramStream(histogramOf(1));
-        expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
-        appStore.handleRegionHistogramStream(histogramOf(2));
-
-        expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
-        expect(frame.channel).toBe(2);
+        arrive([{channel, histogram}]);
+        expect(frame.renderConfig.updateChannelHistogram.mock.calls).toEqual([[shown]]);
+        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(channel);
+        expect(frame.channel).toBe(channel);
+        expect(showHeld).toHaveBeenCalledTimes(1);
     });
 
-    describe("when the tiles of a channel arrive after the image was set to another channel", () => {
-        // The image shows channel 3 and is set to channel 32. The histogram waits for the tiles of its channel.
-        const arrive = (histogram: CARTA.RegionHistogramData, channel: number, stokes = 0) => {
-            const frame = {...makeFrame(), channel: 3, stokes: 0, requiredChannel: 32, requiredStokes: 0};
-            rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
-            appStore.handleRegionHistogramStream(histogram);
-            appStore.updateHistogram(7, stokes, channel);
-            return frame;
-        };
-        const histogramAt = (channel: number, stokes: number) => ({...histogramOf(channel), stokes}) as unknown as CARTA.RegionHistogramData;
-
-        test.each([
-            ["a channel", 0, 0],
-            ["a Stokes", 32, 1],
-            ["the shown channel with the Stokes it is set to", 3, 1]
-        ])("skips the histogram of %s that the image has left, and keeps its channel", (_name, channel, stokes) => {
-            const frame = arrive(histogramAt(channel, stokes), channel, stokes);
-            expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
-            expect(frame.renderConfig.setHistChannel).not.toHaveBeenCalled();
-            expect([frame.channel, frame.stokes]).toEqual([3, 0]);
-        });
-
-        test("drops a skipped histogram, so that it is not applied when the image returns to its channel", () => {
-            const frame = arrive(histogramOf(0), 0);
-            Object.assign(frame, {channel: 0, requiredChannel: 0});
-            appStore.updateHistogram(7, 0, 0);
-            expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
-        });
-
-        test("applies the histogram of the channel that the image shows, such as a channel passed while dragging the slider", () => {
-            expect(arrive(histogramOf(3), 3).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
-        });
-
-        test("applies the histogram of the channel that the image is set to", () => {
-            const frame = arrive(histogramOf(32), 32);
-            expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
-            expect(frame.channel).toBe(32);
-        });
-
-        test("applies the histogram of a computed polarization that the image is set to", () => {
-            const frame = {...makeFrame(), channel: 3, stokes: 0, requiredChannel: 32, requiredStokes: 17, polarizations: [17]};
-            rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
-            appStore.handleRegionHistogramStream(histogramAt(32, 17));
-            appStore.updateHistogram(7, 17, 32);
-            expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
-        });
-
-        test("applies every histogram during an animation, so that a matched image follows the active image", () => {
-            runInAction(() => (appStore.animatorStore.isAnimationActive = true));
-            try {
-                expect(appStore.animatorStore.isServerAnimationActive).toBe(true);
-                expect(arrive(histogramOf(40), 40).channel).toBe(40);
-            } finally {
-                runInAction(() => (appStore.animatorStore.isAnimationActive = false));
-            }
-        });
-
-        test("applies every histogram in the channel map", () => {
-            runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
-            try {
-                expect(arrive(histogramOf(40), 40).renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
-            } finally {
-                runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
-            }
-        });
-    });
-
-    test("applies a waiting histogram when the Contour dialog is set to the image", () => {
+    test.each([
+        ["a channel", {channel: 0}],
+        ["a Stokes", {channel: 32, stokes: 1}],
+        ["the shown channel with another Stokes", {channel: 3, stokes: 1}]
+    ])("skips the frame of %s that the image has left", (_name, plane) => {
         const frame = makeFrame();
-        // The image is not known yet when its histogram arrives, so the histogram waits.
-        const getFrame = rs.spyOn(appStore, "getFrame").mockReturnValue(undefined);
-        appStore.handleRegionHistogramStream(histogramOf(2));
-        getFrame.mockReturnValue(frame);
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        arrive([{...plane, histogram}]);
+        expect(frame.renderConfig.setHistChannel).not.toHaveBeenCalled();
+        expect([frame.channel, frame.stokes]).toEqual([3, 0]);
+    });
 
-        appStore.setContourDataSourceUnlocked(frame);
+    test("uses the place of a computed polarization in the list of the image", () => {
+        const frame = makeFrame({requiredStokes: 17});
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        arrive([{channel: 32, stokes: 17, histogram}]);
+        expect(frame.renderConfig.setStokesIndex).toHaveBeenCalledWith(1);
+        expect(frame.stokes).toBe(17);
+    });
 
-        expect(frame.renderConfig.updateChannelHistogram).toHaveBeenCalledWith(histograms);
+    test("keeps the histogram when a frame only has more tiles of the shown plane", () => {
+        const frame = makeFrame();
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        arrive([{channel: 3}]);
+        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(3);
+        expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
+    });
+
+    test("moves all images of an animation together, also a hidden one, and not those of a stopped animation", () => {
+        const frames = [makeFrame(), makeFrame()];
+        rs.spyOn(appStore, "getFrame").mockImplementation(fileId => frames[(fileId ?? 0) - 7]);
+        const planes = [
+            {channel: 40, histogram},
+            {fileId: 8, channel: 41, histogram}
+        ];
+        arrive(planes, animationRequest - 1);
+        expect(frames.map(({channel}) => channel)).toEqual([3, 3]);
+        arrive(planes, animationRequest);
+        expect(frames.map(({channel, requiredChannel}) => [channel, requiredChannel])).toEqual([
+            [40, 40],
+            [41, 41]
+        ]);
+    });
+
+    test("says why a plane has no pixels, and does not keep the old histogram", () => {
+        const frame = makeFrame();
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        const addError = rs.spyOn(appStore.logStore, "addError").mockImplementation(() => {});
+        const failure = {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is cut off"};
+
+        arrive([{channel: 32, failure}]);
+        expect(frame.renderConfig.updateChannelHistogram.mock.calls).toEqual([[undefined]]);
+        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(32);
+        const message = "Channel 32 of a.fits cannot be shown: The file is cut off";
+        expect(addError).toHaveBeenCalledWith(message, ["server-sent"]);
+        expect(show.mock.calls).toEqual([[expect.objectContaining({message})]]);
+
+        // An animation only writes it into the log.
+        arrive([{channel: 33, failure}], animationRequest);
+        expect(addError).toHaveBeenCalledTimes(2);
+        expect(show).toHaveBeenCalledTimes(1);
+    });
+
+    test("does not move an image to a plane that was dropped", () => {
+        const frame = makeFrame();
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
+        arrive([{channel: 40, failure: {code: CARTA.ErrorCode.ERROR_CANCELLED}}], animationRequest);
+        expect(frame.channel).toBe(3);
+        expect(show).not.toHaveBeenCalled();
     });
 });
 

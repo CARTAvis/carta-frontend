@@ -48,7 +48,9 @@ addOnPostRun(() => {
         // So keep the pointers, and take the memory from HEAPU8 each time.
         Module.HEAPU8.set(new Uint8Array(u8.buffer, u8.byteOffset, compressedSize), Module.dataPtrUint);
         // Call function and get result
-        zfpDecompress(Math.floor(precision), Module.dataPtr, nx, ny, Module.dataPtrUint, compressedSize);
+        if (zfpDecompress(Math.floor(precision), Module.dataPtr, nx, ny, Module.dataPtrUint, compressedSize) && compressedSize > 0) {
+            throw new Error("ZFP cannot read the data");
+        }
 
         return new Float32Array(Module.HEAPU8.buffer, Module.dataPtr, nx * ny);
         // END WASM
@@ -70,12 +72,20 @@ ctx.onmessage = (event => {
             if (Module.debugOutput) {
                 performance.mark("decompressStart");
             }
-            let imageData = Module.zfpDecompressUint8WASM(compressedView, eventArgs.subsetLength, eventArgs.width, eventArgs.subsetHeight, eventArgs.compression);
+            let imageData: Float32Array | undefined;
+            try {
+                imageData = Module.zfpDecompressUint8WASM(compressedView, eventArgs.subsetLength, eventArgs.width, eventArgs.subsetHeight, eventArgs.compression);
+            } catch (err) {
+                console.error(err);
+            }
             if (Module.debugOutput) {
                 performance.mark("decompressEnd");
             }
             let outputView = new Float32Array(event.data[1], 0, eventArgs.width * eventArgs.subsetHeight);
-            outputView.set(imageData);
+            // The pixels of data that cannot be read are undefined, and the last item of the answer says so.
+            if (imageData) {
+                outputView.set(imageData);
+            }
 
             // put NaNs back into data
             let decodedIndex = 0;
@@ -100,13 +110,8 @@ ctx.onmessage = (event => {
                 fileId: eventArgs.fileId,
                 channel: eventArgs.channel,
                 stokes: eventArgs.stokes,
-                previewId: eventArgs.previewId,
-                oldAspectRatio: eventArgs.oldAspectRatio,
-                oldHeight: eventArgs.oldHeight,
-                oldWidth: eventArgs.oldWidth,
-                syncId: eventArgs.syncId,
                 connectionNumber: eventArgs.connectionNumber
-            }, event.data[3]], [event.data[1]]);
+            }, !imageData], [event.data[1]]);
 
             if (Module.debugOutput) {
                 performance.measure("dtDecompress", "decompressStart", "decompressEnd");

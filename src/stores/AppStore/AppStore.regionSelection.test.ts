@@ -56,7 +56,6 @@ rs.mock("services", () => ({
             connectionStatus: 0,
             contourStream: {subscribe: rs.fn()},
             errorStream: {subscribe: rs.fn()},
-            histogramStream: {subscribe: rs.fn()},
             noteStream: {subscribe: rs.fn()},
             progressStream: {subscribe: rs.fn()},
             regionAnalysisStream: {subscribe: rs.fn()},
@@ -73,7 +72,7 @@ rs.mock("services", () => ({
     },
     TileService: {
         Instance: {
-            tileStream: {subscribe: rs.fn()},
+            frameStream: {subscribe: rs.fn()},
             zfpReady: false
         }
     }

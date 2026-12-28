@@ -157,13 +157,7 @@ export class AnimatorStore {
             mip: reqView.mip
         };
         const imageSize: Point2D = {x: activeFrame.frameInfo.fileInfoExtended.width, y: activeFrame.frameInfo.fileInfoExtended.height};
-        const tiles = GetRequiredTiles(croppedReq, imageSize, {x: 256, y: 256}).map(tile => tile.encode());
-        const requiredTiles: CARTA.AddRequiredTiles.$Properties = {
-            fileId: activeFrame.frameInfo.fileId,
-            tiles: tiles,
-            compressionType: CARTA.CompressionType.ZFP,
-            compressionQuality: preferenceStore.animationCompressionQuality
-        };
+        const visibleTiles = GetRequiredTiles(croppedReq, imageSize, {x: 256, y: 256}).map(tile => tile.encode());
 
         // Calculate matched frames for the animation range
         const matchedFrames = new Map<number, CARTA.MatchedFrameList.$Properties>();
@@ -180,7 +174,8 @@ export class AnimatorStore {
             firstFrame: animationFrames.firstFrame,
             lastFrame: animationFrames.lastFrame,
             deltaFrame: animationFrames.deltaFrame,
-            requiredTiles: requiredTiles,
+            visibleTiles,
+            compression: {type: CARTA.CompressionType.ZFP, quality: preferenceStore.animationCompressionQuality},
             looping: true,
             reverse: this.playMode === PlayMode.BOUNCING,
             frameRate: this.frameRate,
@@ -200,13 +195,11 @@ export class AnimatorStore {
             if (isStale()) {
                 return;
             }
-            appStore.tileService.setAnimationEnabled(true);
             console.log("Animation started successfully");
         } catch (err) {
             console.error(err);
             if (!isStale()) {
                 this.isAnimationActive = false;
-                appStore.tileService.setAnimationEnabled(false);
             }
             return;
         }
@@ -233,7 +226,6 @@ export class AnimatorStore {
             return;
         }
 
-        appStore.tileService.setAnimationEnabled(false);
         if (this.isFrontendAnimationMode) {
             if (this.animateHandle !== undefined) {
                 clearInterval(this.animateHandle);

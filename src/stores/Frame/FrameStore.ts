@@ -1711,7 +1711,7 @@ export class FrameStore {
                 () => {
                     const channelMapStore = AppStore.Instance.channelMapStore;
                     if (this.requiredFrameView && channelMapStore.isChannelMapEnabled) {
-                        channelMapStore.handlePolarizationChanged(this);
+                        channelMapStore.requestChannels(this);
                     }
                 }
             )

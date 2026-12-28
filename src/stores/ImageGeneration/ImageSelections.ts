@@ -42,3 +42,8 @@ export function stokesSelectionOf(frame: FrameStore, stokes: number = frame.requ
     const isStored = stokes < (frame.frameInfo?.fileInfoExtended?.stokes ?? 0);
     return !isStored && COMPUTED_POLARIZATIONS.has(stokes) ? {computed: stokes as CARTA.PolarizationType} : {index: stokes};
 }
+
+/** Returns the number that the frontend uses for a Stokes: the index in the file, or the type of a computed polarization. */
+export function stokesNumberOf(selection: CARTA.StokesSelection.$Properties | null | undefined): number {
+    return selection?.computed || selection?.index || 0;
+}

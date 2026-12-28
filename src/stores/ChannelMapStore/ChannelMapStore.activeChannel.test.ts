@@ -7,6 +7,7 @@ import {AppStore} from "stores";
 import {ChannelMapStore} from "./ChannelMapStore";
 
 rs.mock("stores", () => ({AppStore: {Instance: {}}}));
+rs.mock("services", () => ({TileService: {Instance: {hideChannelMap: rs.fn(), requestChannelMapTiles: rs.fn()}}}));
 
 test("a delayed channel change does not reach the image that the user switches to", () => {
     rs.useFakeTimers();

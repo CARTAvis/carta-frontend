@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
 
 import * as AnimationPlayback from "models/AnimationPlayback/AnimationPlayback" with {rstest: "importActual"};
 
@@ -149,21 +150,22 @@ describe("AnimatorStore frame rate and step", () => {
 describe("AnimatorStore channel playback", () => {
     let store: AnimatorStore;
     let replies: {resolve: () => void; reject: (error: Error) => void}[];
-    const setAnimationEnabled = rs.fn();
+    const startAnimation = rs.fn(() => new Promise<void>((resolve, reject) => replies.push({resolve, reject})));
+    const updateChannels = rs.fn();
 
     beforeEach(() => {
         replies = [];
-        setAnimationEnabled.mockClear();
+        startAnimation.mockClear();
+        updateChannels.mockClear();
         store = new AnimatorStore();
         rs.spyOn(store as any, "genAnimationFrames").mockReturnValue({firstFrame: {}, lastFrame: {}});
         rs.spyOn(console, "error").mockImplementation(() => {});
         Object.assign(MOCK_APP_STORE, {
             backendService: {
-                startAnimation: () => new Promise<void>((resolve, reject) => replies.push({resolve, reject})),
+                startAnimation,
                 stopAnimation: rs.fn()
             },
-            tileService: {setAnimationEnabled},
-            updateChannels: rs.fn()
+            updateChannels
         });
         MOCK_APP_STORE.activeFrame = {
             frameInfo: {fileId: 0, fileInfoExtended: {depth: 10, stokes: 1, width: 10, height: 10}},
@@ -181,11 +183,15 @@ describe("AnimatorStore channel playback", () => {
         rs.restoreAllMocks();
     });
 
-    test("enables the tiles of the animation when the backend starts it", async () => {
+    test("tells the backend the tiles in view, so that it counts the confirmed frames", async () => {
+        rs.mocked(GetRequiredTiles).mockReturnValue([{encode: () => 5}] as any);
         const start = store.startAnimation();
         replies[0].resolve();
         await start;
-        expect(setAnimationEnabled.mock.calls).toEqual([[true]]);
+        expect(store.isAnimationActive).toBe(true);
+        const [message] = startAnimation.mock.calls[0] as unknown as [CARTA.StartAnimation.$Properties];
+        expect(message).toMatchObject({visibleTiles: [5], compression: {type: CARTA.CompressionType.ZFP}});
+        expect(message).not.toHaveProperty("requiredTiles");
     });
 
     test("ignores the answer of the backend after the user stops the animation", async () => {
@@ -193,18 +199,18 @@ describe("AnimatorStore channel playback", () => {
         store.stopAnimation();
         replies[0].resolve();
         await start;
-        expect(setAnimationEnabled.mock.calls).toEqual([[false]]);
+        expect(store.isAnimationActive).toBe(false);
+        // The images go back to their own planes.
+        expect(updateChannels).toHaveBeenCalledTimes(1);
     });
 
     test("ignores the answer to an animation that the user stopped after another one started", async () => {
         const first = store.startAnimation();
         store.stopAnimation();
         store.startAnimation();
-        setAnimationEnabled.mockClear();
         replies[0].reject(new Error("cancelled"));
         await first;
         expect(store.isAnimationActive).toBe(true);
-        expect(setAnimationEnabled).not.toHaveBeenCalled();
     });
 
     test("stops when the backend cannot start the animation", async () => {
@@ -212,7 +218,6 @@ describe("AnimatorStore channel playback", () => {
         replies[0].reject(new Error("failed"));
         await start;
         expect(store.isAnimationActive).toBe(false);
-        expect(setAnimationEnabled.mock.calls).toEqual([[false]]);
     });
 
     test.each(["reject", "resolve"] as const)("ignores a stale server animation %s after switching to frame playback", async outcome => {
@@ -225,7 +230,6 @@ describe("AnimatorStore channel playback", () => {
         store.stopAnimation();
         store.setAnimationMode(AnimationMode.FRAME);
         await store.startAnimation();
-        setAnimationEnabled.mockClear();
 
         if (outcome === "reject") {
             replies[0].reject(new Error("cancelled"));
@@ -235,6 +239,5 @@ describe("AnimatorStore channel playback", () => {
         await first;
 
         expect(store.isAnimationActive).toBe(true);
-        expect(setAnimationEnabled).not.toHaveBeenCalled();
     });
 });
