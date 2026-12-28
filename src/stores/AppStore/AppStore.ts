@@ -7,7 +7,6 @@ import * as _ from "lodash";
 import Long from "long";
 import {action, autorun, computed, flow, makeObservable, observable, ObservableMap, reaction, runInAction, when} from "mobx";
 import * as Path from "path-browserify";
-import * as Semver from "semver";
 
 import {getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
@@ -79,12 +78,16 @@ import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 import {
     Distinct,
     exportScreenshot,
+    findNewReleases,
     getColorForTheme,
     getExportFileName,
     getPasteRegionOffset,
     GetRequiredTiles,
+    isBetaVersion,
+    isNewerVersion,
     mapToObject,
     markAsScriptingMap,
+    type NewReleases,
     offsetPointsToAvoidCollision,
     ProtobufProcessing,
     type RegionClipboardData,
@@ -369,13 +372,32 @@ export class AppStore {
 
     // New release notification
     @observable shouldShowNewRelease: boolean = false;
+    /** The new stable release to announce, or an empty string when there is none. */
     @observable newRelease: string = "";
+    /** The new beta release to announce, or an empty string when there is none. */
+    @observable newBetaRelease: string = "";
     @action setShowNewRelease = (shouldShow: boolean) => {
         this.shouldShowNewRelease = shouldShow;
     };
-    @action private updateNewRelease = (release: string) => {
-        this.newRelease = release;
-        this.shouldShowNewRelease = true;
+    @action private updateNewReleases = ({stable, beta}: NewReleases) => {
+        this.newRelease = stable ?? "";
+        this.newBetaRelease = beta ?? "";
+        this.shouldShowNewRelease = !!(stable || beta);
+    };
+
+    /** Closes the notice of new releases, and saves the releases that it showed, so that they are not announced again. */
+    @action dismissNewReleases = () => {
+        const {latestRelease, latestBetaRelease, setPreference} = this.preferenceStore;
+        if (this.newBetaRelease) {
+            setPreference(PreferenceKeys.LATEST_BETA_RELEASE, this.newBetaRelease);
+        } else if (this.newRelease && this.preferenceStore.preferences.has(PreferenceKeys.LATEST_RELEASE) && isBetaVersion(latestRelease) && isNewerVersion(latestRelease, latestBetaRelease)) {
+            // An older CARTA version saved a dismissed beta release here. Keep it before the stable release replaces it.
+            setPreference(PreferenceKeys.LATEST_BETA_RELEASE, latestRelease);
+        }
+        if (this.newRelease) {
+            setPreference(PreferenceKeys.LATEST_RELEASE, this.newRelease);
+        }
+        this.setShowNewRelease(false);
     };
 
     private connectToServer = async () => {
@@ -2307,12 +2329,8 @@ export class AppStore {
     private checkNewRelease = async () => {
         try {
             const response = await axios("https://api.github.com/repos/CARTAvis/carta/releases", {headers: {Accept: "application/vnd.github+json"}});
-            const latestRelease = response?.data?.[0]?.tag_name;
-
-            if (latestRelease && Semver.gt(latestRelease, this.preferenceStore.latestRelease)) {
-                console.log("new release available: ", latestRelease);
-                this.updateNewRelease(latestRelease);
-            }
+            const {latestRelease, latestBetaRelease} = this.preferenceStore;
+            this.updateNewReleases(findNewReleases(response?.data ?? [], CARTA_INFO.version, {stable: latestRelease, beta: latestBetaRelease}));
         } catch (err) {
             console.error("Failed to check new releases: ", err);
         }
