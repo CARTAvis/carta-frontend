@@ -4,6 +4,13 @@
     width: 100%;
     height: 100%;
 
+    .channel-map-blend-note {
+        display: block;
+        max-width: 220px;
+        text-align: left;
+        white-space: normal;
+    }
+
     .channel-map-control-panel {
         margin: 20px;
         display: flex;

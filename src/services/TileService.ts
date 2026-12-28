@@ -88,8 +88,7 @@ export class TileService {
     private readonly gl: WebGL2RenderingContext | null;
     private syncIdMap: Map<number, boolean>;
     private syncIdTileCountMap: Map<number, number>;
-    private currentlyStreamingChannelRange: {min: number; max: number};
-    private currentlyStreamingTileRange: number[];
+    private streamingTileRanges = new Map<number, number[]>();
 
     @observable remainingTiles: number = 0;
     @observable workersReady: boolean[] | undefined;
@@ -274,6 +273,10 @@ export class TileService {
         const key = `${fileId}_${stokes}_${channel}`;
 
         if (areChannelsChanged || !this.channelMap.has(fileId)) {
+            const previous = this.channelMap.get(fileId);
+            if (previous && previous.stokes !== stokes) {
+                this.clearGPUCache(fileId);
+            }
             this.pendingSynchronisedTiles.set(key, new Set(tiles.map(tile => tile.encode())));
             this.receivedSynchronisedTiles.delete(key);
             this.clearRequestQueue(fileId);
@@ -326,34 +329,64 @@ export class TileService {
         return result;
     }
 
-    requestChannelMapTiles(tiles: TileCoordinate[], frame: FrameStore, focusPoint: Point2D, compressionQuality: number, fullChannelRange: {min: number; max: number}, isPolarizationChanged: boolean = false) {
+    private channelMapRequestedChannels = new Map<number, Set<number>>();
+
+    cancelChannelMapRequests(fileId?: number) {
+        if (fileId === undefined) {
+            this.channelMapRequestedChannels.clear();
+            this.streamingTileRanges.clear();
+        } else {
+            // Tell the backend to stop streaming this file's channel-map range
+            const current = this.channelMap.get(fileId);
+            if (this.channelMapRequestedChannels.has(fileId) && current?.channel != null && current.stokes != null) {
+                this.backendService.setChannels(fileId, current.channel, current.stokes, {}, false);
+            }
+            this.channelMapRequestedChannels.delete(fileId);
+            this.streamingTileRanges.delete(fileId);
+        }
+        this.clearRequestQueue(fileId);
+    }
+
+    /** Stops the backend stream of every file with channel-map requests, then clears all request queues. */
+    cancelAllChannelMapRequests() {
+        Array.from(this.channelMapRequestedChannels.keys()).forEach(fileId => this.cancelChannelMapRequests(fileId));
+        this.cancelChannelMapRequests();
+    }
+
+    requestChannelMapTiles(tiles: TileCoordinate[], frame: FrameStore, focusPoint: Point2D, compressionQuality: number, requestedChannels: number[], isPolarizationChanged: boolean = false) {
         if (!frame) {
             return;
         }
         const fileId = frame.frameInfo.fileId;
         const stokes = frame.stokes;
         const requiredChannel = frame.channel;
+        this.channelMap.set(fileId, {channel: requiredChannel, stokes});
+        const requestedChannelSet = new Set(requestedChannels);
+        this.channelMapRequestedChannels.set(fileId, requestedChannelSet);
+        const fullChannelRange = {min: Math.min(...requestedChannels), max: Math.max(...requestedChannels)};
         const currentTiles = tiles.map(tile => tile.encode());
 
         if (isPolarizationChanged) {
-            for (let i = fullChannelRange.min; i <= fullChannelRange.max; i++) {
+            for (const i of requestedChannels) {
                 const key = `${fileId}_${stokes}_${i}`;
-                this.pendingSynchronisedTiles.set(key, new Set(tiles.map(tile => tile.encode())));
+                this.pendingSynchronisedTiles.set(key, new Set(currentTiles));
                 this.receivedSynchronisedTiles.delete(key);
             }
             this.clearRequestQueue(fileId);
             this.clearCompressedCache(fileId);
+            this.clearGPUCache(fileId);
         }
 
-        if (this.currentlyStreamingChannelRange && this.currentlyStreamingTileRange) {
-            this.clearQueueForChannelMap(this.pendingRequests, fileId, fullChannelRange, currentTiles, this.currentlyStreamingTileRange);
+        const previousTiles = this.streamingTileRanges.get(fileId);
+        if (previousTiles) {
+            this.clearQueueForChannelMap(this.pendingRequests, fileId, requestedChannelSet, currentTiles, previousTiles);
         }
 
         const channelToTilesArray: {channel: number; tiles: TileCoordinate[]}[] = [];
 
         if (fullChannelRange) {
             // Loop through range of channel
-            for (let i = fullChannelRange.min; i <= fullChannelRange.max; i++) {
+            for (const i of requestedChannels) {
                 const newRequests = this.getRequiredRequestTiles(tiles, fileId, i, stokes);
                 channelToTilesArray.push({channel: i, tiles: newRequests});
             }
@@ -387,14 +420,24 @@ export class TileService {
                     fullChannelRange
                 );
                 if (isRequestSentSuccessfully) {
-                    this.currentlyStreamingChannelRange = fullChannelRange;
-                    this.currentlyStreamingTileRange = currentTiles;
+                    this.streamingTileRanges.set(fileId, currentTiles);
+                } else {
+                    for (let channel = range.min; channel <= range.max; channel++) {
+                        const pending = this.pendingRequests.get(`${fileId}_${stokes}_${channel}`);
+                        tiles.forEach(tile => pending?.delete(tile));
+                    }
+                    this.updateRemainingTileCount();
                 }
             }
         }
     }
 
     updateChannelMapActiveChannel(fileId: number, channel: number, stokes: number) {
+        const previous = this.channelMap.get(fileId);
+        if (previous && previous.stokes !== stokes) {
+            this.clearCompressedCache(fileId);
+            this.clearGPUCache(fileId);
+        }
         this.channelMap.set(fileId, {channel, stokes});
         this.backendService.setChannels(fileId, channel, stokes, {}, true);
     }
@@ -453,27 +496,19 @@ export class TileService {
         this.updateRemainingTileCount();
     }
 
-    clearQueueForChannelMap(pendingRequests: Map<string | undefined, Map<number, boolean>>, fileId: number, currentChannelRange: {min: number; max: number}, currentTileRange: number[], previousTileRange: number[]) {
-        pendingRequests.forEach((value, key) => {
+    clearQueueForChannelMap(pendingRequests: Map<string | undefined, Map<number, boolean>>, fileId: number, requestedChannels: ReadonlySet<number>, currentTileRange: number[], previousTileRange: number[]) {
+        const previousTiles = new Set(previousTileRange);
+        const hasNewTiles = currentTileRange.some(tile => !previousTiles.has(tile));
+        pendingRequests.forEach((_value, key) => {
             if (!key) {
                 return;
             }
-            for (const tile of currentTileRange) {
-                if (!previousTileRange.includes(tile)) {
-                    pendingRequests.delete(key);
-                    return;
-                }
-            }
-            const splitKey = key?.split("_");
-            if (splitKey.length <= 0) {
+            const [keyFileId, , channel] = key.split("_").map(Number);
+            if (keyFileId !== fileId) {
                 return;
             }
-            const keyFileId = parseInt(splitKey[0]);
-            const channel = parseInt(splitKey[splitKey.length - 1]);
-            if (keyFileId === fileId && isFinite(channel) && channel >= 0) {
-                if (channel < currentChannelRange.min || channel > currentChannelRange.max) {
-                    pendingRequests.delete(key);
-                }
+            if (hasNewTiles || (Number.isFinite(channel) && channel >= 0 && !requestedChannels.has(channel))) {
+                pendingRequests.delete(key);
             }
         });
 
@@ -485,6 +520,8 @@ export class TileService {
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
         this.channelMap.delete(fileId);
+        this.channelMapRequestedChannels.delete(fileId);
+        this.streamingTileRanges.delete(fileId);
         // remove all entries from the map with fileId in the key
         this.completedChannels.forEach((isCompleted, key) => {
             if (isTileKeyForFile(key, fileId)) {
@@ -595,8 +632,15 @@ export class TileService {
             return;
         }
 
-        if (appStore.channelMapStore.isChannelMapEnabled && !appStore.channelMapStore.channelArray.includes(tileMessage?.channel ?? NaN)) {
+        if (appStore.channelMapStore.isChannelMapEnabled && (currentChannels?.stokes !== tileMessage.stokes || !this.channelMapRequestedChannels.get(tileMessage.fileId ?? NaN)?.has(tileMessage.channel ?? NaN))) {
             console.log(`Skipping stale tile during channel map for key=${key}`);
+            // The tile answers a request that is no longer shown, such as a panel outside the channel map: stop
+            // counting it as pending. Leaving channel map requests the tiles that are still missing.
+            const pendingRequestsMap = this.pendingRequests.get(key);
+            if (pendingRequestsMap?.size) {
+                (tileMessage.tiles ?? []).forEach(tile => pendingRequestsMap.delete(TileCoordinate.encode(tile.x ?? NaN, tile.y ?? NaN, tile.layer ?? NaN)));
+                this.updateRemainingTileCount();
+            }
             return;
         }
 
@@ -705,6 +749,11 @@ export class TileService {
         const pendingCompressionMap = this.pendingDecompressions.get(key)?.get(syncId || SINGLE_TILE_DECOMPRESION_SYNC_ID);
         if (!pendingCompressionMap) {
             console.warn(`Problem decompressing tile. Missing pending decompression map ${key}!`);
+            return;
+        }
+
+        if (!this.isAnimationEnabled && this.channelMap.get(fileId ?? NaN)?.stokes !== stokes) {
+            pendingCompressionMap.delete(encodedCoordinate);
             return;
         }
 
