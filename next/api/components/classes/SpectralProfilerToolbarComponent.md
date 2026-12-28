@@ -2,7 +2,7 @@
 
 # Class: SpectralProfilerToolbarComponent
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx:287](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx#L287)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx:287](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx#L287)
 
 ## Extends
 
@@ -35,7 +35,7 @@ new SpectralProfilerToolbarComponent(): SpectralProfilerToolbarComponent;
 render(): any;
 ```
 
-Defined in: [src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx:303](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx#L303)
+Defined in: [src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx:303](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/SpectralProfiler/SpectralProfilerToolbarComponent/SpectralProfilerToolbarComponent.tsx#L303)
 
 #### Returns
 

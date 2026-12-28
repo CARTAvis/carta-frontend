@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSnapshot
 
-Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:32](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/stores/Workspace/WorkspaceSnapshotter.ts#L32)
+Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:32](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Workspace/WorkspaceSnapshotter.ts#L32)
 
 What a capture produced, and what it could not take with it.
 
@@ -14,7 +14,7 @@ What a capture produced, and what it could not take with it.
 issues: WorkspaceIssue[];
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:35](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/stores/Workspace/WorkspaceSnapshotter.ts#L35)
+Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:35](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Workspace/WorkspaceSnapshotter.ts#L35)
 
 One entry per item that could not be captured as it stands.
 
@@ -26,4 +26,4 @@ One entry per item that could not be captured as it stands.
 workspace: Workspace;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:33](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/stores/Workspace/WorkspaceSnapshotter.ts#L33)
+Defined in: [src/stores/Workspace/WorkspaceSnapshotter.ts:33](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Workspace/WorkspaceSnapshotter.ts#L33)

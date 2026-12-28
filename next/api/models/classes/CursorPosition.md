@@ -2,7 +2,7 @@
 
 # Class: CursorPosition
 
-Defined in: [src/models/Cursor/CursorPosition.ts:1](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Cursor/CursorPosition.ts#L1)
+Defined in: [src/models/Cursor/CursorPosition.ts:1](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/Cursor/CursorPosition.ts#L1)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new CursorPosition(): CursorPosition;
 readonly static FIXED: "fixed" = "fixed";
 ```
 
-Defined in: [src/models/Cursor/CursorPosition.ts:2](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Cursor/CursorPosition.ts#L2)
+Defined in: [src/models/Cursor/CursorPosition.ts:2](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/Cursor/CursorPosition.ts#L2)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Cursor/CursorPosition.ts:2](https://github.com/CARTAvis/
 readonly static TRACKING: "tracking" = "tracking";
 ```
 
-Defined in: [src/models/Cursor/CursorPosition.ts:3](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Cursor/CursorPosition.ts#L3)
+Defined in: [src/models/Cursor/CursorPosition.ts:3](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/Cursor/CursorPosition.ts#L3)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Cursor/CursorPosition.ts:3](https://github.com/CARTAvis/
 static isValid(cursorPosition): boolean;
 ```
 
-Defined in: [src/models/Cursor/CursorPosition.ts:5](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/Cursor/CursorPosition.ts#L5)
+Defined in: [src/models/Cursor/CursorPosition.ts:5](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/Cursor/CursorPosition.ts#L5)
 
 #### Parameters
 

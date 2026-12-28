@@ -2,7 +2,7 @@
 
 # Class: FloatingWidgetManagerComponent
 
-Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx#L50)
+Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx#L50)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new FloatingWidgetManagerComponent(): FloatingWidgetManagerComponent;
 onFloatingWidgetClosed(widget): void;
 ```
 
-Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:159](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx#L159)
+Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:159](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx#L159)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent
 onFloatingWidgetSelected(widget): void;
 ```
 
-Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx#L153)
+Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx#L153)
 
 #### Parameters
 
@@ -72,7 +72,7 @@ Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent
 render(): any;
 ```
 
-Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:216](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx#L216)
+Defined in: [src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx:216](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/FloatingWidgetManager/FloatingWidgetManagerComponent.tsx#L216)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Class: FloatingObjzIndexManager
 
-Defined in: [src/models/zindex/zindex.ts:3](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/zindex/zindex.ts#L3)
+Defined in: [src/models/zindex/zindex.ts:3](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/zindex/zindex.ts#L3)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/models/zindex/zindex.ts:3](https://github.com/CARTAvis/carta-fr
 new FloatingObjzIndexManager(): FloatingObjzIndexManager;
 ```
 
-Defined in: [src/models/zindex/zindex.ts:6](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/zindex/zindex.ts#L6)
+Defined in: [src/models/zindex/zindex.ts:6](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/zindex/zindex.ts#L6)
 
 #### Returns
 
@@ -28,7 +28,7 @@ Defined in: [src/models/zindex/zindex.ts:6](https://github.com/CARTAvis/carta-fr
 get floatingObjsNum(): number;
 ```
 
-Defined in: [src/models/zindex/zindex.ts:10](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/zindex/zindex.ts#L10)
+Defined in: [src/models/zindex/zindex.ts:10](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/zindex/zindex.ts#L10)
 
 ##### Returns
 
@@ -42,7 +42,7 @@ Defined in: [src/models/zindex/zindex.ts:10](https://github.com/CARTAvis/carta-f
 assignIndex(id): void;
 ```
 
-Defined in: [src/models/zindex/zindex.ts:14](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/zindex/zindex.ts#L14)
+Defined in: [src/models/zindex/zindex.ts:14](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/zindex/zindex.ts#L14)
 
 #### Parameters
 
@@ -62,7 +62,7 @@ Defined in: [src/models/zindex/zindex.ts:14](https://github.com/CARTAvis/carta-f
 findIndex(id): number | undefined;
 ```
 
-Defined in: [src/models/zindex/zindex.ts:19](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/zindex/zindex.ts#L19)
+Defined in: [src/models/zindex/zindex.ts:19](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/zindex/zindex.ts#L19)
 
 #### Parameters
 
@@ -82,7 +82,7 @@ Defined in: [src/models/zindex/zindex.ts:19](https://github.com/CARTAvis/carta-f
 updateIndexOnRemove(id): void;
 ```
 
-Defined in: [src/models/zindex/zindex.ts:41](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/zindex/zindex.ts#L41)
+Defined in: [src/models/zindex/zindex.ts:41](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/zindex/zindex.ts#L41)
 
 #### Parameters
 
@@ -102,7 +102,7 @@ Defined in: [src/models/zindex/zindex.ts:41](https://github.com/CARTAvis/carta-f
 updateIndexOnSelect(id): void;
 ```
 
-Defined in: [src/models/zindex/zindex.ts:23](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/models/zindex/zindex.ts#L23)
+Defined in: [src/models/zindex/zindex.ts:23](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/models/zindex/zindex.ts#L23)
 
 #### Parameters
 

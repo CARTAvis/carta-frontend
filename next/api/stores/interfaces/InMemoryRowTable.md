@@ -2,7 +2,7 @@
 
 # Interface: InMemoryRowTable
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:11](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L11)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:11](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L11)
 
 What an in-memory source reads from the catalog's table to filter and sort its rows.
 
@@ -14,7 +14,7 @@ What an in-memory source reads from the catalog's table to filter and sort its r
 readonly catalogControlHeader: Map<string, ControlHeader>;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:12](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L12)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:12](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L12)
 
 ***
 
@@ -24,6 +24,6 @@ Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:12](https://githu
 readonly hasFilter: boolean;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:14](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L14)
+Defined in: [src/stores/Catalog/RowSource/InMemoryRowSource.ts:14](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/stores/Catalog/RowSource/InMemoryRowSource.ts#L14)
 
 Whether any filter text in the table would filter rows.

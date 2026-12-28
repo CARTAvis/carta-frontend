@@ -2,7 +2,7 @@
 
 # Class: ColorPickerComponent
 
-Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L23)
+Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L23)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:23](http
 new ColorPickerComponent(props): ColorPickerComponent;
 ```
 
-Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L28)
+Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L28)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:28](http
 shouldDisplayColorPicker: boolean = false;
 ```
 
-Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L26)
+Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L26)
 
 ## Methods
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:26](http
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L47)
+Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L47)
 
 #### Returns
 
@@ -64,7 +64,7 @@ Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:47](http
 render(): any;
 ```
 
-Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/69500acd8f675a3e43edd80ee82e4bcd8d5bc6a2/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L51)
+Defined in: [src/components/Shared/ColorPicker/ColorPickerComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/3e10df3949639ecf04174fa583728c4a1116c58f/src/components/Shared/ColorPicker/ColorPickerComponent.tsx#L51)
 
 #### Returns
 
