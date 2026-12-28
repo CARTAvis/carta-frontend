@@ -253,7 +253,7 @@ const ParseWavelengthDensityUnit = (unitStr: string | undefined): WavelengthDens
 
     const takePower = (name: string, power: number): boolean => powers.get(name) === power && powers.delete(name);
     const wavelengthUnit = Array.from(powers.keys()).find(name => WAVELENGTH_UNITS_IN_ANGSTROM.has(name));
-    if (!wavelengthUnit || !takePower(wavelengthUnit, -1) || !takePower("erg", 1) || !takePower("s", -1) || !takePower("cm", -2)) {
+    if (!wavelengthUnit || !takePower(wavelengthUnit, -1) || !(takePower("erg", 1) || takePower("ergs", 1)) || !takePower("s", -1) || !takePower("cm", -2)) {
         return undefined;
     }
     const isPerArcsec2 = takePower("arcsec", -2);

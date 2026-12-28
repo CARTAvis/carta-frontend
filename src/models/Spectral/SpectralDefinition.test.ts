@@ -211,6 +211,7 @@ describe("flux density per unit wavelength", () => {
         "1E-17 erg/(s cm^2 Angstrom)",
         "1E-17 erg/s/(cm2.Angstrom)/pix",
         "1E-17 erg s-1 cm-2 A-1 spaxel-1",
+        "1E-17 ergs/s/cm^2/Angstrom",
         "1E-16 erg/s/cm^2/nm",
         "1E-13 erg/s/cm^2/um/spaxel"
     ])("converts %s to Jy/pixel with the wavelength of each channel", unit => {
@@ -232,6 +233,7 @@ describe("flux density per unit wavelength", () => {
         "1E999 erg/s/cm^2/Angstrom",
         "erg/s/cm2/Angstrom/",
         "erg//s/cm2/Angstrom",
+        "erg ergs/s/cm2/Angstrom",
         "erg/(s cm2 Angstrom*)",
         "erg/s/cm2/Angstrom()"
     ])("does not take %s as flux density per unit wavelength", unit => {
