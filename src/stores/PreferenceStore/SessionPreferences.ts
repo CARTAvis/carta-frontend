@@ -70,6 +70,7 @@ export const SESSION_PREFERENCES: Partial<Record<PreferenceKeys, SessionPreferen
         isValid: isOneOf(Object.values(VelocityConvention))
     },
 
+    [PreferenceKeys.RENDER_CONFIG_AUTO_SCALING]: {label: "Render: auto scaling and clip range", valueOf: p => p.isAutoScaling, isValid: isBoolean},
     [PreferenceKeys.RENDER_CONFIG_SCALING]: {label: "Render: default scaling", valueOf: p => p.scaling, isValid: value => isSupportedFrameScaling(value as FrameScaling)},
     // The Preferences dialog also offers the custom colormap of one color for new images.
     [PreferenceKeys.RENDER_CONFIG_COLORMAP]: {label: "Render: default colormap", valueOf: p => p.colormap, isValid: value => isColormap(value) || value === CUSTOM_COLORMAP},

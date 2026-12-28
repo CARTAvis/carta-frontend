@@ -84,6 +84,7 @@ const DEFAULTS = {
         lastUsedFolder: ""
     },
     RENDER_CONFIG: {
+        autoScaling: false,
         scaling: FrameScaling.LINEAR,
         colormap: ColorMap.Inferno,
         colormapInverted: false,
@@ -404,6 +405,10 @@ export class PreferenceStore {
     }
 
     // getters for render config
+    @computed get isAutoScaling(): boolean {
+        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_AUTO_SCALING) ?? DEFAULTS.RENDER_CONFIG.autoScaling;
+    }
+
     @computed get scaling(): FrameScaling {
         const scaling = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_SCALING);
         return isSupportedFrameScaling(scaling) ? scaling : DEFAULTS.RENDER_CONFIG.scaling;
@@ -991,6 +996,7 @@ export class PreferenceStore {
      */
     @action resetRenderConfigSettings = () => {
         this.clearPreferences([
+            PreferenceKeys.RENDER_CONFIG_AUTO_SCALING,
             PreferenceKeys.RENDER_CONFIG_COLORMAP,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX,

@@ -31,6 +31,9 @@ function createRenderConfig(scaling: FrameScaling, colorMap: string = "inferno")
         setScaling: rs.fn((newScaling: FrameScaling) => {
             renderConfig.scaling = newScaling;
         }),
+        previewScaling: rs.fn((newScaling: FrameScaling) => {
+            renderConfig.scaling = newScaling;
+        }),
         setColorMap: rs.fn((newColorMap: string) => {
             renderConfig.colorMap = newColorMap;
         }),

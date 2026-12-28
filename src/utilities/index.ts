@@ -24,6 +24,7 @@ export * from "./Processed/Processed";
 export * from "./region/region";
 export * from "./region/simpleShapePointEdit";
 export * from "./requests/PendingRequestTracker";
+export * from "./scaling/autoScaling";
 export * from "./scaling/scaling";
 export * from "./scripting/returnPath";
 export * from "./slider/slider";

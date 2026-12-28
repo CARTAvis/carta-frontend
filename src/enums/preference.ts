@@ -21,6 +21,7 @@ export enum PreferenceKeys {
     GLOBAL_KEEP_LAST_USED_FOLDER = "keepLastUsedFolder",
     GLOBAL_SAVED_LAST_FOLDER = "lastUsedFolder",
 
+    RENDER_CONFIG_AUTO_SCALING = "autoScaling",
     RENDER_CONFIG_SCALING = "scaling",
     RENDER_CONFIG_COLORMAP = "colormap",
     RENDER_CONFIG_COLORMAP_INVERTED = "colormapInverted",
