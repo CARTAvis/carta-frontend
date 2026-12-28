@@ -33,8 +33,9 @@ rs.mock("stores", () => ({
 import {RegionMode} from "enums";
 
 import {RegionComponents, RegionViewComponent} from "./RegionViewComponent";
+import {adjustPosToUnityStage, transformedImageToCanvasPos} from "./shared";
 
-describe("RegionViewComponent shift+drag box selection click suppression", () => {
+describe("RegionViewComponent", () => {
     let mockFrame: any;
     let mockRegionSet: any;
     let component: RegionViewComponent;
@@ -82,6 +83,121 @@ describe("RegionViewComponent shift+drag box selection click suppression", () =>
 
     afterEach(() => {
         component.componentWillUnmount();
+    });
+
+    test("ends the movement of the reference that a drag of a matched image starts", () => {
+        const reference = {center: {x: 0, y: 0}, requiredFrameView: {}, startMoving: rs.fn(), endMoving: rs.fn()};
+        const [startMoving, endMoving] = [rs.fn(), rs.fn()];
+        Object.assign((component as any).frame, {spatialReference: reference, startMoving, endMoving});
+        const stage = {getStage: () => ({getPointerPosition: () => ({x: 1, y: 1})})};
+        const konvaEvent = {evt: {}, target: stage, currentTarget: stage} as any;
+
+        component.handleDragStart(konvaEvent);
+        component.handleDragEnd(konvaEvent);
+
+        expect(reference.startMoving).toHaveBeenCalledTimes(1);
+        expect(reference.endMoving).toHaveBeenCalledTimes(1);
+        expect(startMoving).not.toHaveBeenCalled();
+        expect(endMoving).not.toHaveBeenCalled();
+    });
+
+    test("pinches a matched image from the zoom of its reference", () => {
+        const zoomToPoint = rs.fn();
+        const requiredFrameView = {xMin: 0, xMax: 800, yMin: 0, yMax: 600, mip: 1};
+        Object.assign((component as any).frame, {spatialReference: {effectiveZoomLevel: {x: 4, y: 4}, requiredFrameView}, requiredFrameView, zoomToPoint});
+
+        component.handlePinch({x: 100, y: 100}, {x: 200, y: 100});
+        component.handlePinch({x: 50, y: 100}, {x: 250, y: 100});
+
+        // zoomToPoint divides a zoom that is not absolute by the scale between the two images
+        expect(zoomToPoint).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 8, true);
+    });
+
+    test("pinches around the transformed pixel of a rotated matched image", () => {
+        const zoomToPoint = rs.fn();
+        const view = {xMin: -400, xMax: 400, yMin: -300, yMax: 300, mip: 1};
+        Object.assign((component as any).frame, {
+            spatialReference: {effectiveZoomLevel: {x: 4, y: 4}, requiredFrameView: view},
+            spatialTransform: {rotation: Math.PI / 2, scale: 1, transformCoordinate: (p: {x: number; y: number}, isForward: boolean) => (isForward ? {x: -p.y, y: p.x} : {x: p.y, y: -p.x})},
+            requiredFrameView: view,
+            zoomToPoint
+        });
+
+        component.handlePinch({x: 550, y: 300}, {x: 650, y: 300});
+        component.handlePinch({x: 500, y: 300}, {x: 700, y: 300});
+
+        const [x, y, zoom, isAbsolute] = zoomToPoint.mock.calls[0];
+        expect(x).toBeCloseTo(0);
+        expect(y).toBeCloseTo(-200);
+        expect(zoom).toBe(8);
+        expect(isAbsolute).toBe(true);
+    });
+
+    test("continues panning the frame that started the drag if the active frame changes mid-drag", () => {
+        const frameA = {center: {x: 100, y: 100}, requiredFrameView: {xMin: 0, xMax: 200, yMin: 0, yMax: 200, mip: 1}, startMoving: rs.fn(), endMoving: rs.fn(), setCenter: rs.fn()};
+        const frameB = {center: {x: 500, y: 500}, requiredFrameView: {xMin: 400, xMax: 600, yMin: 400, yMax: 600, mip: 1}, startMoving: rs.fn(), endMoving: rs.fn(), setCenter: rs.fn()};
+        (component as any).frame = frameA;
+        const stage = {getStage: () => ({getPointerPosition: () => ({x: 10, y: 10})})};
+        const konvaEvent = {evt: {}, target: stage, currentTarget: stage} as any;
+
+        component.handleDragStart(konvaEvent);
+        (component as any).frame = frameB;
+        component.handlePan({x: 20, y: 10});
+        component.handleDragEnd(konvaEvent);
+
+        expect(frameA.setCenter).toHaveBeenCalledTimes(1);
+        expect(frameB.setCenter).not.toHaveBeenCalled();
+        expect(frameA.endMoving).toHaveBeenCalledTimes(1);
+    });
+
+    test("ends movement on unmount if a drag is in progress", () => {
+        const startMoving = rs.fn();
+        const endMoving = rs.fn();
+        Object.assign((component as any).frame, {center: {x: 0, y: 0}, requiredFrameView: {}, startMoving, endMoving});
+        const stage = {getStage: () => ({getPointerPosition: () => ({x: 1, y: 1})})};
+        const konvaEvent = {evt: {}, target: stage, currentTarget: stage} as any;
+
+        component.handleDragStart(konvaEvent);
+        component.componentWillUnmount();
+
+        expect(endMoving).toHaveBeenCalledTimes(1);
+    });
+
+    test.each([
+        [1.25, 1, 1200],
+        [0.75, 0.5, 600],
+        [1.25, 2, 1200],
+        [1, 2, 1200]
+    ])("keeps a region centered when resizing with pixel aspect ratio %f at zoom %f to width %i", (aspectRatio, zoom, width) => {
+        const view = component as any;
+        const frame = view.frame;
+        frame.aspectRatio = aspectRatio;
+        frame.effectiveZoomLevel = {x: zoom, y: zoom};
+        let origin = {x: 0, y: 0};
+        const stage = {
+            getPosition: () => origin,
+            position: (point: typeof origin) => {
+                origin = point;
+            },
+            scale: rs.fn(),
+            scaleX: () => zoom,
+            scaleY: () => zoom
+        };
+        view.stageRef.current = stage;
+        view.syncStage(frame.centerMovement, frame.effectiveZoomLevel);
+
+        // React renders the new view against the previous stage transform before componentDidUpdate moves the stage.
+        const previous = component.props;
+        const height = previous.height;
+        view.props = {...previous, width};
+        const halfWidth = width / (2 * zoom * aspectRatio);
+        const halfHeight = height / (2 * zoom);
+        frame.requiredFrameViewForRegionRender = {xMin: -halfWidth, xMax: halfWidth, yMin: -halfHeight, yMax: halfHeight};
+        const local = transformedImageToCanvasPos({x: 0, y: 0}, frame, width, height, stage);
+        component.componentDidUpdate(previous);
+        const rendered = adjustPosToUnityStage(local, stage);
+        expect(rendered.x).toBeCloseTo(width / 2);
+        expect(rendered.y).toBeCloseTo(height / 2);
     });
 
     test("shift+drag box selection suppresses subsequent stage click to prevent clearSelection", () => {
@@ -262,5 +378,46 @@ describe("RegionComponents", () => {
 
     test("draws nothing for a closed image", () => {
         expect(new RegionComponents(makeProps(true)).render()).toBeNull();
+    });
+});
+
+describe("RegionViewComponent stretched image resize", () => {
+    test.each([
+        [810, 600],
+        [800, 450],
+        [1200, 900]
+    ])("keeps the rendered stage origin stable at %i × %i and pans at the new pixel scale", (width, height) => {
+        const zoom = {x: 3, y: 2};
+        const movement = {x: 12, y: -4};
+        const frame = {isStretchedToView: true, aspectRatio: 800 / 600, centerMovement: movement, effectiveZoomLevel: zoom};
+        const component = new RegionViewComponent({frame, width: 800, height: 600});
+        const view = component as any;
+        let origin = {x: 0, y: 0};
+        view.stageRef.current = {
+            getPosition: () => origin,
+            position: (point: typeof origin) => {
+                origin = point;
+            },
+            scale: rs.fn(),
+            scaleX: () => zoom.x,
+            scaleY: () => zoom.y
+        };
+        try {
+            view.syncStage(movement, zoom);
+            const initial = origin;
+            const previous = component.props;
+            view.props = {...previous, width, height};
+            view.frame.aspectRatio = width / height;
+            component.componentDidUpdate(previous);
+            // The new canvas coordinates already include the resize. Moving the stage again shifts every region.
+            expect(origin.x).toBeCloseTo(initial.x);
+            expect(origin.y).toBeCloseTo(initial.y);
+
+            view.syncStage({x: movement.x + 1, y: movement.y + 1}, zoom);
+            expect(origin.x - initial.x).toBeCloseTo((zoom.x * width) / height);
+            expect(origin.y - initial.y).toBeCloseTo(-zoom.y);
+        } finally {
+            component.componentWillUnmount();
+        }
     });
 });

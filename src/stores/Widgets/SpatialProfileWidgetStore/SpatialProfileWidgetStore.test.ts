@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, describe, expect, rs, test} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
-import {RegionId} from "enums";
+import {Polarizations, RegionId} from "enums";
 // load the stores first: importing the widget store alone reaches ColormapComponent through a circular import before "utilities" is initialised
 import {AppStore} from "stores";
 
@@ -58,6 +58,21 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         ]);
     });
 
+    test.each([
+        [
+            "Stokes I",
+            [
+                {coordinate: "Qy", mip: 1, width: undefined},
+                {coordinate: "x", mip: 1, start: 0, end: 1}
+            ]
+        ],
+        ["Stokes Q", [{coordinate: "Qy", mip: 1, width: undefined}]]
+    ])("requests the cursor value of the displayed polarization, %s, with a Q profile", (requiredPolarizationInfo, expected) => {
+        const frame = {...mockFrame(0, false), hasStokes: true, requiredPolarizationInfo};
+        const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["y", mockWidget(frame, "Qy")]]));
+        expect(requirements.get(0)?.get(RegionId.CURSOR)?.spatialProfiles).toEqual(expected);
+    });
+
     test("requests full-resolution profiles when no matched frame is moving", () => {
         const reference = mockFrame(0, false);
         const other = mockFrame(2, false, reference);
@@ -109,5 +124,26 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
             {coordinate: "Ix", mip: 16, start: 0, end: 1000},
             {coordinate: "Iy", mip: 16, start: 0, end: 800}
         ]);
+    });
+});
+
+describe("SpatialProfileWidgetStore.effectivePolarization", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test.each([
+        ["a point", CARTA.RegionType.POINT],
+        ["a line", CARTA.RegionType.LINE],
+        ["a polyline", CARTA.RegionType.POLYLINE]
+    ])("is the selected polarization of %s", (_name, regionType) => {
+        const region = {regionId: 1, regionType, isAnnotation: false};
+        const frame = {...mockFrame(0, false, null, [region]), hasStokes: true, getRegion: () => region};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, getFrame: () => frame} as any);
+        const widget = new SpatialProfileWidgetStore();
+        widget.setFileId(0);
+        widget.setRegionId(0, 1);
+        widget.setSelectedStokes("Pangle");
+        expect(widget.effectivePolarization).toBe(Polarizations.Pangle);
     });
 });
