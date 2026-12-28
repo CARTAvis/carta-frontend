@@ -461,7 +461,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
                             <MenuItem disabled={appStore.spectralReference === frame || !canSetSpectralReference} text="Set as spectral reference" onClick={() => appStore.setSpectralReference(frame)} />
                             <MenuItem disabled={appStore.rasterScalingReference === frame} text="Set as raster scaling reference" onClick={() => appStore.setRasterScalingReference(frame)} />
                             <MenuDivider />
-                            <MenuItem disabled={!frame.isRestFreqEditable} text="Set rest frequency" onClick={() => this.restFreqShortCutOnClick(rows[0])} />
+                            <MenuItem disabled={!frame.isRestFreqEditable} text="Set rest frequency" onClick={() => this.restFreqShortCutOnClick(appStore.frames.indexOf(frame))} />
                             <MenuDivider />
                             <MenuItem text="Close image" onClick={() => appStore.closeImage(image)} />
                             <MenuItem text="Close other images" disabled={appStore.imageViewConfigStore?.imageNum <= 1} onClick={() => appStore.closeOtherImages(frame)} />
