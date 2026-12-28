@@ -96,6 +96,7 @@ rs.mock("stores", () => ({
     LogStore: {Instance: MockMakeStore({addDebug: rs.fn(), addInfo: rs.fn()})},
     OverlaySettings: {Instance: MockMakeStore()},
     PreferenceStore: {Instance: MockMakeStore({autoLaunch: false})},
+    ScriptingStore: rs.fn(),
     SnippetStore: {Instance: MockMakeStore()},
     SpatialProfileStore: rs.fn(),
     SpectralProfileStore: rs.fn(),

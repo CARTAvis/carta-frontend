@@ -1,0 +1,152 @@
+import {CARTA} from "carta-protobuf";
+import {action, makeObservable, observable} from "mobx";
+
+import {errorCodeOf, messageOf} from "utilities/scripting/errors";
+
+/** The kinds of work that a script can start as a job. */
+export type ScriptingJobKind = "moment" | "pv" | "imageFitting" | "regionStatistics" | "spectralProfile" | "spatialProfile" | "histogram";
+
+/** The status of a job. Only a running job changes its status. */
+export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
+
+/**
+ * Why something failed, in more detail than the `ErrorCode` of the protocol. The state of a job has both, so that a script can tell
+ * a closed image from a lost connection.
+ */
+const ERROR_CODES = {
+    unknown_job: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    job_running: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    workspace_loading: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    image_not_open: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    animation_running: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    image_busy: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    invalid_settings: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    unsupported_region: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    not_a_cube: CARTA.ErrorCode.ERROR_UNSUPPORTED,
+    image_closed: CARTA.ErrorCode.ERROR_CANCELLED,
+    workspace_loaded: CARTA.ErrorCode.ERROR_CANCELLED,
+    connection_lost: CARTA.ErrorCode.ERROR_CANCELLED,
+    request_failed: CARTA.ErrorCode.ERROR_INTERNAL
+};
+
+export type ScriptingErrorReason = keyof typeof ERROR_CODES;
+
+/** An error that a scripting method throws. The code goes into the outcome of the response, and the message is for people. */
+export class ScriptingError extends Error {
+    readonly code: CARTA.ErrorCode;
+
+    constructor(
+        readonly reason: ScriptingErrorReason,
+        message: string
+    ) {
+        super(message);
+        this.name = "ScriptingError";
+        this.code = ERROR_CODES[reason];
+    }
+}
+
+/** What a script reads about a job. Every value is plain JSON. */
+export interface ScriptingJobState {
+    id: number;
+    kind: ScriptingJobKind;
+    status: ScriptingJobStatus;
+    /** The progress of the job, from 0 to 1. */
+    progress: number;
+    /** Why the job failed, or null. */
+    error: string | null;
+    /** Why the job failed, as one of the reasons, such as "image_closed", or null. */
+    code: ScriptingErrorReason | null;
+    /** The name of the `ErrorCode` of the protocol, such as "ERROR_OUT_OF_MEMORY". It is null for a job that runs or is done. */
+    errorCode: string | null;
+    /** What the user should know about the work, although it was done. */
+    notes: string[];
+    /** What the job made. Analysis jobs give null until they are done. */
+    result: unknown;
+    /** What the job used, after the defaults are filled in. */
+    settings: unknown;
+}
+
+/** What a script reads about a job in the list of jobs. It leaves out the result, which can be large. */
+export type ScriptingJobSummary = Pick<ScriptingJobState, "id" | "kind" | "status" | "progress">;
+
+/** A piece of work that a script started. Each kind of job adds what it computes. */
+export abstract class ScriptingJob {
+    @observable status: ScriptingJobStatus = "running";
+    private error: string | null = null;
+    private reason: ScriptingErrorReason | null = null;
+    private errorCode: CARTA.ErrorCode | null = null;
+    protected notes: string[] = [];
+    /** Resolves when the job ends. */
+    readonly ended: Promise<void>;
+    private resolveEnded: () => void = () => {};
+
+    constructor(
+        readonly id: number,
+        readonly kind: ScriptingJobKind
+    ) {
+        makeObservable(this);
+        this.ended = new Promise(resolve => (this.resolveEnded = resolve));
+    }
+
+    get isRunning(): boolean {
+        return this.status === "running";
+    }
+
+    abstract get progress(): number;
+    abstract get result(): unknown;
+    abstract get settings(): unknown;
+
+    /** Stops a running job. Does nothing when the job has ended. */
+    abstract cancel(): void;
+
+    /** Ends a running job as failed. Does nothing when the job has already ended. */
+    fail(reason: ScriptingErrorReason, message: string, errorCode: CARTA.ErrorCode = ERROR_CODES[reason]) {
+        if (this.isRunning) {
+            this.error = message;
+            this.reason = reason;
+            this.errorCode = errorCode;
+            this.end("failed");
+        }
+    }
+
+    /** Ends a running job because the backend refused or could not do the work. */
+    failRequest(err: unknown) {
+        this.fail("request_failed", messageOf(err), errorCodeOf(err));
+    }
+
+    /** Ends a running job. Does nothing when the job has already ended. */
+    @action end(status: Exclude<ScriptingJobStatus, "running">) {
+        if (this.status !== "running") {
+            return;
+        }
+        this.status = status;
+        if (status === "cancelled") {
+            this.errorCode = CARTA.ErrorCode.ERROR_CANCELLED;
+        }
+        try {
+            this.onEnd();
+        } finally {
+            // A script that waits for the job must not wait in vain when the clean-up fails.
+            this.resolveEnded();
+        }
+    }
+
+    /** Lets a kind of job clean up when it ends. */
+    protected onEnd(): void {}
+
+    get summary(): ScriptingJobSummary {
+        return {id: this.id, kind: this.kind, status: this.status, progress: this.progress};
+    }
+
+    get state(): ScriptingJobState {
+        return {
+            ...this.summary,
+            error: this.error,
+            code: this.reason,
+            errorCode: this.errorCode === null ? null : CARTA.ErrorCode[this.errorCode],
+            notes: [...this.notes],
+            result: this.result,
+            settings: this.settings
+        };
+    }
+}

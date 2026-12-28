@@ -1,0 +1,480 @@
+import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+import {observable, runInAction} from "mobx";
+import {Subject} from "rxjs";
+
+import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
+import {RequestError} from "services";
+import {type AppStore, type HistogramResult, type ImageFittingResult, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult} from "stores";
+import {RegionAnalysisStore} from "stores/RegionAnalysis/RegionAnalysisStore";
+
+import ErrorCode = CARTA.ErrorCode;
+import RegionType = CARTA.RegionType;
+
+const CLOSED_REGION = 5;
+const LINE_REGION = 6;
+const POINT_REGION = 7;
+const TEXT_REGION = 8;
+const RECTANGLE_POINTS = [
+    {x: 10, y: 5},
+    {x: 4, y: 4}
+];
+const LINE_POINTS = [
+    {x: 1, y: 1},
+    {x: 9, y: 9}
+];
+const STATISTICS = {validPixelCount: 2, regionPixelCount: 3, sum: 8, squares: 2, min: 3, max: 5, fluxFactor: 0.5};
+
+/** Lets the pending promise callbacks run. */
+function settle() {
+    return new Promise(resolve => setTimeout(resolve));
+}
+
+function doubles(...values: number[]) {
+    return new Uint8Array(new Float64Array(values).buffer);
+}
+
+function floats(...values: number[]) {
+    return new Uint8Array(new Float32Array(values).buffer);
+}
+
+function createSession() {
+    const makeRegion = (regionId: number, regionType: CARTA.RegionType, controlPoints: {x: number; y: number}[], settings: object = {}) => ({
+        regionId,
+        regionType,
+        controlPoints,
+        rotation: 0,
+        modifiedTimestamp: 1,
+        isClosedRegion: false,
+        isAnnotation: false,
+        lineRegionSampleWidth: 5,
+        ...settings
+    });
+    const regions = new Map([
+        [CLOSED_REGION, makeRegion(CLOSED_REGION, RegionType.RECTANGLE, RECTANGLE_POINTS, {isClosedRegion: true})],
+        [LINE_REGION, makeRegion(LINE_REGION, RegionType.LINE, LINE_POINTS)],
+        [POINT_REGION, makeRegion(POINT_REGION, RegionType.POINT, [{x: 3, y: 4}])],
+        [TEXT_REGION, makeRegion(TEXT_REGION, RegionType.ANNTEXT, RECTANGLE_POINTS, {isClosedRegion: true, isAnnotation: true})]
+    ]);
+    const frame = observable(
+        {
+            frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100}},
+            hasStokes: true,
+            polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal, Polarizations.Pangle],
+            requiredPolarization: Polarizations.I,
+            requiredChannel: 2,
+            requiredStokes: 0,
+            requiredUnit: "Jy/beam",
+            numChannels: 4,
+            headerUnit: "Jy/beam",
+            isCoordChannel: false,
+            channelValues: [100, 101, -1.7e308, 103],
+            spectralUnitStr: "km/s",
+            spectralType: SpectralType.VRAD,
+            spectralSystem: SpectralSystem.LSRK,
+            spatialReference: null,
+            cursorRegion: regions.get(POINT_REGION),
+            renderConfig: {},
+            getRegion: (regionId: number) => regions.get(regionId)
+        },
+        {},
+        {deep: false}
+    );
+    const state = observable({frames: [frame] as unknown[], isLoadingWorkspace: false, connectionStatus: ConnectionStatus.ACTIVE}, {frames: observable.shallow});
+    const progressStream = new Subject<{request: unknown; progress: {progress: number}}>();
+    let requestCount = 0;
+    const fits: {message: CARTA.FittingCalculation.$Properties; resolve: (ack: CARTA.FittingCalculationAck.$Properties) => void; reject: (err: unknown) => void}[] = [];
+    const backendService = {
+        get connectionStatus() {
+            return state.connectionStatus;
+        },
+        connectionNumber: 1,
+        progressStream,
+        sendRegionAnalysis: rs.fn((message: CARTA.RegionAnalysis.$Properties) => {
+            // The message must fit the protocol.
+            CARTA.RegionAnalysis.encode(message).finish();
+            return ++requestCount;
+        }),
+        cancelRequest: rs.fn(),
+        cancelMessages: rs.fn((_isMeant: (message: object) => boolean) => {}),
+        closeFile: rs.fn(),
+        requestFitting: rs.fn((message: CARTA.FittingCalculation.$Properties) => new Promise<CARTA.FittingCalculationAck.$Properties>((resolve, reject) => fits.push({message, resolve, reject})))
+    };
+    let nextFileId = 20;
+    const appStore = {
+        get frames() {
+            return state.frames;
+        },
+        get isLoadingWorkspace() {
+            return state.isLoadingWorkspace;
+        },
+        activeFrame: frame,
+        activeImage: {type: ImageType.FRAME, store: {id: 1}},
+        setActiveImageById: rs.fn(),
+        reserveFileId: () => nextFileId++,
+        addFittingImages: rs.fn((_frame: unknown, _message: unknown, ack: CARTA.FittingCalculationAck.$Properties) => [ack.modelImage, ack.residualImage].filter(image => !!image).map(image => ({frameInfo: {fileId: image.fileId}}))),
+        imageFittingStore: {isFitting: false, effectiveFrame: null as unknown},
+        isImageAvailable: () => true,
+        backendService,
+        widgetsStore: {},
+        preferenceStore: {isLowBandwidthMode: false},
+        animatorStore: {isServerAnimationActive: false, isAnimationActive: false, animationMode: AnimationMode.CHANNEL},
+        logStore: {addError: rs.fn()},
+        regionStats: new Map(),
+        regionHistograms: new Map(),
+        spectralProfiles: new Map(),
+        spatialProfiles: new Map(),
+        updateTaskProgress: rs.fn()
+    } as unknown as AppStore & {imageFittingStore: {isFitting: boolean; effectiveFrame: unknown}; addFittingImages: ReturnType<typeof rs.fn>; setActiveImageById: ReturnType<typeof rs.fn>};
+    const analyses = new RegionAnalysisStore(appStore);
+    Object.assign(appStore, {regionAnalyses: analyses});
+    const store = new ScriptingStore(appStore);
+    const answer = (requestId: number, message: CARTA.RegionAnalysisData.$Properties) => {
+        const plane = backendService.sendRegionAnalysis.mock.calls[requestId - 1][0].plane;
+        const bytes = new Uint8Array(CARTA.RegionAnalysisData.encode({outcome: {}, progress: 1, plane, ...message}).finish());
+        analyses.handleResult({requestId, message: CARTA.RegionAnalysisData.decode(bytes)});
+    };
+    const sent = () => backendService.sendRegionAnalysis.mock.calls.map(([message]) => message);
+    return {store, appStore, state, frame, regions, backendService, progressStream, fits, answer, sent};
+}
+
+/** The error that `action` throws */
+function errorOf(action: () => unknown): {message: string; code: CARTA.ErrorCode; reason: string} {
+    try {
+        action();
+    } catch (err) {
+        return err as {message: string; code: CARTA.ErrorCode; reason: string};
+    }
+    throw new Error("It did not throw");
+}
+
+describe("ScriptingStore", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("describes its version and methods", () => {
+        const {store} = createSession();
+        const description = store.describe();
+        expect(description.apiVersion).toBe(2);
+        expect(description.methods.startRegionStatistics).toEqual({params: ["fileId", "regionId", "settings", "options"], job: true});
+        expect(description.methods.getJob).toEqual({params: ["jobId"], job: false});
+        const functions = Object.entries(store).filter(([, value]) => typeof value === "function");
+        expect(Object.keys(description.methods).sort()).toEqual(functions.map(([name]) => name).sort());
+    });
+
+    test("throws errors with a code beside the message", () => {
+        const {store, state} = createSession();
+        expect(errorOf(() => store.getJob(3))).toMatchObject({message: "There is no job with the ID 3", code: ErrorCode.ERROR_NOT_FOUND, reason: "unknown_job"});
+        expect(errorOf(() => store.startRegionStatistics(9, RegionId.IMAGE))).toMatchObject({message: "No image with the file ID 9 is open", code: ErrorCode.ERROR_NOT_FOUND});
+        expect(errorOf(() => store.startRegionStatistics(1, LINE_REGION))).toMatchObject({code: ErrorCode.ERROR_INVALID_REQUEST, reason: "unsupported_region"});
+        expect(errorOf(() => store.startRegionStatistics(1, TEXT_REGION))).toMatchObject({reason: "unsupported_region"});
+        expect(errorOf(() => store.startRegionStatistics(1, CLOSED_REGION, {channel: 4}))).toMatchObject({message: "The channel must be from 0 to 3", code: ErrorCode.ERROR_INVALID_REQUEST});
+        expect(errorOf(() => store.startRegionStatistics(1, CLOSED_REGION, {stokes: "RR"}))).toMatchObject({message: "Image 1 has no Stokes RR"});
+        runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
+        expect(errorOf(() => store.startRegionStatistics(1, CLOSED_REGION))).toMatchObject({reason: "connection_lost"});
+    });
+
+    describe("statistics jobs", () => {
+        test("ask for one plane that the image does not show, and give the values with their units", async () => {
+            const {store, appStore, frame, sent, answer} = createSession();
+            const state = await store.startRegionStatistics(1, CLOSED_REGION, {channel: 1, stokes: "Q"});
+            const shape = {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS, rotation: 0, fileId: 1};
+            expect(state).toMatchObject({kind: "regionStatistics", status: "running", progress: 0, result: null, settings: {fileId: 1, regionId: CLOSED_REGION, channel: 1, stokes: "Q", quantiles: false, shape}});
+            expect(sent()).toEqual([{plane: {fileId: 1, channel: 1, stokes: {index: 1}}, region: {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS, rotationDegrees: 0}, statistics: {}}]);
+
+            answer(1, {statistics: STATISTICS});
+            await settle();
+            const done = store.getJob(state.id);
+            expect(done).toMatchObject({status: "done", progress: 1, error: null, code: null, errorCode: null, notes: []});
+            const result = done.result as RegionStatisticsResult;
+            expect(result).toMatchObject({fileId: 1, regionId: CLOSED_REGION, channel: 1, stokes: "Q", values: {NumPixels: 2, NanCount: 1, Sum: 8, Mean: 4, FluxDensity: 4, Extrema: 5}});
+            expect(result.units).toMatchObject({NumPixels: "pixel(s)", Mean: "Jy/beam", SumSq: "(Jy/beam)^2", FluxDensity: "Jy"});
+            expect(result.values).not.toHaveProperty("Median");
+            expect(JSON.parse(JSON.stringify(done))).toEqual(done);
+            // The widgets and the image stay as they are.
+            expect(appStore.regionStats.size).toBe(0);
+            expect(frame.requiredChannel).toBe(2);
+        });
+
+        test("take the quantiles too when the script asks for them", async () => {
+            const {store, sent, answer} = createSession();
+            const {id} = await store.startRegionStatistics(1, RegionId.IMAGE, {quantiles: true});
+            expect(sent()).toMatchObject([{statistics: {}}, {quantiles: {}}]);
+            expect(sent()[0].region).toBeUndefined();
+            answer(1, {statistics: STATISTICS});
+            await settle();
+            expect(store.getJob(id).status).toBe("running");
+            answer(2, {quantiles: {median: 4, q1: 3, q3: 5, mad: 1}});
+            await settle();
+            expect(store.getJob(id).result).toMatchObject({values: {Mean: 4, Median: 4, Quartile: 2, MedAbsDevMed: 1}});
+        });
+
+        test("give the mean of the components for a computed polarization, and null for an area without values", async () => {
+            const {store, sent, answer} = createSession();
+            const {id} = await store.startRegionStatistics(1, CLOSED_REGION, {stokes: "Pangle"});
+            expect(sent()[0].plane?.stokes).toEqual({computed: Polarizations.Pangle});
+            answer(1, {statistics: {...STATISTICS, polarizationOfMeans: 30}});
+            await settle();
+            expect(store.getJob(id).result).toMatchObject({stokes: "Pangle", values: {Mean: 30, MeanOfComponents: 30}, units: {Mean: "degree"}});
+
+            const empty = await store.startRegionStatistics(1, CLOSED_REGION);
+            answer(2, {statistics: {validPixelCount: 0, regionPixelCount: 3}});
+            await settle();
+            expect(store.getJob(empty.id).result).toMatchObject({values: {NumPixels: 0, NanCount: 3, Mean: null, Max: null}});
+        });
+
+        test("use a shape without a region of the session", async () => {
+            const {store, sent} = createSession();
+            const shape = {regionType: RegionType.ELLIPSE, controlPoints: RECTANGLE_POINTS};
+            const state = await store.startRegionStatistics(1, null, {shape});
+            expect(sent()[0].region).toEqual({regionType: RegionType.ELLIPSE, controlPoints: RECTANGLE_POINTS, rotationDegrees: 0});
+            expect(state.settings).toMatchObject({regionId: null, shape: {...shape, rotation: 0, fileId: 1}});
+            const given = {code: ErrorCode.ERROR_INVALID_REQUEST, reason: "invalid_settings"};
+            expect(errorOf(() => store.startRegionStatistics(1, CLOSED_REGION, {shape}))).toMatchObject(given);
+            expect(errorOf(() => store.startRegionStatistics(1, null, {shape: {...shape, controlPoints: [{x: 1, y: 1}]}}))).toMatchObject(given);
+            expect(errorOf(() => store.startRegionStatistics(1, null, {shape: {regionType: RegionType.LINE, controlPoints: LINE_POINTS}}))).toMatchObject(given);
+            expect(errorOf(() => store.startRegionStatistics(1, null))).toMatchObject({reason: "unsupported_region"});
+        });
+
+        test("take a result that is known without a request, and return it within the wait", async () => {
+            const {store, answer, sent} = createSession();
+            const first = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
+            answer(1, {statistics: STATISTICS});
+            expect(await first).toMatchObject({status: "done", result: {values: {Mean: 4}}});
+            expect(await store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000})).toMatchObject({status: "done", result: {values: {Mean: 4}}});
+            expect(sent()).toHaveLength(1);
+        });
+
+        test("go on when the user changes the region or the channel", async () => {
+            const {store, regions, frame, answer} = createSession();
+            const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
+            regions.delete(CLOSED_REGION);
+            runInAction(() => (frame.requiredChannel = 0));
+            answer(1, {statistics: STATISTICS});
+            await settle();
+            expect(store.getJob(id)).toMatchObject({status: "done", result: {channel: 2}});
+        });
+    });
+
+    describe("the end of a job", () => {
+        test("has the code of the backend after a failure", async () => {
+            const {store, answer} = createSession();
+            const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
+            answer(1, {outcome: {code: ErrorCode.ERROR_OUT_OF_MEMORY, message: "There is not enough memory."}});
+            await settle();
+            expect(store.getJob(id)).toMatchObject({status: "failed", error: "There is not enough memory", code: "request_failed", errorCode: "ERROR_OUT_OF_MEMORY"});
+        });
+
+        test("tells a closed image, a workspace and a lost connection apart, and stops the request", async () => {
+            const cases = [
+                ["image_closed", (state: ReturnType<typeof createSession>["state"]) => state.frames.splice(0, 1)],
+                ["workspace_loaded", (state: ReturnType<typeof createSession>["state"]) => (state.isLoadingWorkspace = true)],
+                ["connection_lost", (state: ReturnType<typeof createSession>["state"]) => (state.connectionStatus = ConnectionStatus.CLOSED)]
+            ] as const;
+            for (const [code, change] of cases) {
+                const {store, state} = createSession();
+                const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
+                runInAction(() => change(state));
+                expect(store.getJob(id)).toMatchObject({status: "failed", code, errorCode: "ERROR_CANCELLED", progress: 0});
+            }
+        });
+
+        test("stops the request when the script cancels, and ignores a late answer", async () => {
+            const {store, backendService, answer} = createSession();
+            const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
+            expect(errorOf(() => store.deleteJob(id))).toMatchObject({reason: "job_running"});
+            store.cancelJob(id);
+            expect(backendService.cancelRequest).toHaveBeenCalledWith(1);
+            answer(1, {statistics: STATISTICS});
+            await settle();
+            expect(store.getJob(id)).toMatchObject({status: "cancelled", errorCode: "ERROR_CANCELLED", result: null});
+            expect(store.listJobs()).toEqual([{id, kind: "regionStatistics", status: "cancelled", progress: 0}]);
+            store.deleteJob(id);
+            expect(store.listJobs()).toEqual([]);
+        });
+
+        test("keeps at most 100 ended jobs", async () => {
+            const {store} = createSession();
+            for (let i = 0; i < 103; i++) {
+                store.cancelJob((await store.startRegionStatistics(1, CLOSED_REGION)).id);
+            }
+            await store.startRegionStatistics(1, CLOSED_REGION);
+            expect(store.listJobs()).toHaveLength(101);
+            expect(store.listJobs()[0].id).toBe(4);
+        });
+    });
+
+    describe("spectral profile jobs", () => {
+        const spectrum = (sums: number[]) => ({
+            regionPixelCount: 2,
+            validPixelCountsFp64: doubles(...sums.map(() => 2)),
+            sumsFp64: doubles(...sums),
+            squaresFp64: doubles(...sums.map(() => 0)),
+            minsFp32: floats(...sums),
+            maxsFp32: floats(...sums)
+        });
+
+        test("ask for the channels that the script wants, and give their spectral values", async () => {
+            const {store, sent, answer} = createSession();
+            const {id} = await store.startSpectralProfile(1, CLOSED_REGION, {channels: {min: 3, max: 1}});
+            expect(sent()[0].spectrum?.channels).toEqual({min: 1, max: 3});
+            answer(1, {progress: 0.4});
+            expect(store.getJob(id).progress).toBeCloseTo(0.4);
+            answer(1, {spectrum: spectrum([2, 4, 6])});
+            await settle();
+            const result = store.getJob(id).result as SpectralProfileResult;
+            expect(result).toEqual({
+                fileId: 1,
+                regionId: CLOSED_REGION,
+                statistic: "Mean",
+                stokes: "I",
+                channels: [1, 2, 3],
+                x: [101, null, 103],
+                xUnit: "km/s",
+                xType: "VRAD",
+                xSystem: "LSRK",
+                y: [1, 2, 3],
+                yUnit: "Jy/beam"
+            });
+        });
+
+        test("take a part of a complete spectrum without a request, but not the reverse", async () => {
+            const {store, sent, answer} = createSession();
+            void store.startSpectralProfile(1, CLOSED_REGION, {channels: {min: 0, max: 1}});
+            answer(1, {spectrum: spectrum([2, 4])});
+            void store.startSpectralProfile(1, CLOSED_REGION);
+            expect(sent()).toHaveLength(2);
+            expect(sent()[1].spectrum).not.toHaveProperty("channels");
+            answer(2, {spectrum: spectrum([2, 4, 6, 8])});
+            const part = await store.startSpectralProfile(1, CLOSED_REGION, {statistic: "Sum", channels: {min: 2, max: 3}}, {waitMs: 1000});
+            expect(sent()).toHaveLength(2);
+            expect(part).toMatchObject({status: "done", result: {channels: [2, 3], y: [6, 8]}});
+        });
+
+        test("ask for quantiles apart from the other statistics", async () => {
+            const {store, sent, answer} = createSession();
+            const {id} = await store.startSpectralProfile(1, CLOSED_REGION, {statistic: "Median"});
+            expect(sent()[0].quantileSpectrum).toBeDefined();
+            const values = doubles(1, 2, 3, NaN);
+            answer(1, {quantileSpectrum: {mediansFp64: values, q1Fp64: values, q3Fp64: values, madsFp64: values}});
+            await settle();
+            expect(store.getJob(id).result).toMatchObject({y: [1, 2, 3, null]});
+        });
+
+        test("give only the value for a point, and refuse an image with one channel", async () => {
+            const {store, frame, answer} = createSession();
+            const {id} = await store.startSpectralProfile(1, POINT_REGION);
+            answer(1, {spectrum: {regionPixelCount: 1, valuesFp32: floats(1, NaN, 3, 4)}});
+            await settle();
+            expect(store.getJob(id).result).toMatchObject({statistic: "Sum", y: [1, null, 3, 4]});
+            expect(errorOf(() => store.startSpectralProfile(1, POINT_REGION, {statistic: "Mean"}))).toMatchObject({reason: "invalid_settings"});
+            expect(errorOf(() => store.startSpectralProfile(1, CLOSED_REGION, {statistic: "MeanOfComponents"}))).toMatchObject({reason: "invalid_settings"});
+            runInAction(() => (frame.numChannels = 1));
+            expect(errorOf(() => store.startSpectralProfile(1, POINT_REGION))).toMatchObject({code: ErrorCode.ERROR_UNSUPPORTED, reason: "not_a_cube"});
+        });
+    });
+
+    test("spatial profile jobs give the values along a line, with the width of the region", async () => {
+        const {store, sent, answer} = createSession();
+        const {id} = await store.startSpatialProfile(1, LINE_REGION, {channel: 3});
+        expect(sent()[0]).toMatchObject({plane: {channel: 3}, region: {regionType: RegionType.LINE}, point: {profiles: [{coordinate: "", mip: 1, width: 5}]}});
+        const lineAxis = {axisType: CARTA.ProfileAxisType.Offset, crpix: 1, cdelt: 0.5, unit: "arcsec"};
+        answer(1, {point: {value: NaN, profiles: [{start: 0, end: 3, rawValuesFp32: floats(1, NaN, 3), coordinate: "", lineAxis}]}});
+        await settle();
+        const result = store.getJob(id).result as SpatialProfileResult;
+        expect(result).toEqual({fileId: 1, regionId: LINE_REGION, channel: 3, stokes: "I", x: [-0.5, 0, 0.5], xUnit: "arcsec", xType: "Offset", y: [1, null, 3], yUnit: "Jy/beam", width: 5});
+        expect(errorOf(() => store.startSpatialProfile(1, CLOSED_REGION))).toMatchObject({reason: "unsupported_region"});
+        expect(errorOf(() => store.startSpatialProfile(1, LINE_REGION, {width: 21}))).toMatchObject({reason: "invalid_settings"});
+    });
+
+    test("histogram jobs give the bins of a region in one channel", async () => {
+        const {store, sent, answer} = createSession();
+        const {id} = await store.startHistogram(1, CLOSED_REGION, {bins: 2, bounds: [0, 4]});
+        expect(sent()[0].histogram).toEqual({numBins: 2, bounds: {min: 0, max: 4}});
+        answer(1, {histogram: {binWidth: 2, firstBinCenter: 1, bins: [3, 4], statistics: STATISTICS}});
+        await settle();
+        const result = store.getJob(id).result as HistogramResult;
+        expect(result).toEqual({fileId: 1, regionId: CLOSED_REGION, channel: 2, stokes: "I", binWidth: 2, firstBinCenter: 1, bins: [3, 4], mean: 4, stdDev: Math.SQRT2, unit: "Jy/beam"});
+        expect(errorOf(() => store.startHistogram(1, POINT_REGION))).toMatchObject({reason: "unsupported_region"});
+        expect(errorOf(() => store.startHistogram(1, CLOSED_REGION, {bounds: [4, 0]}))).toMatchObject({reason: "invalid_settings"});
+        expect(errorOf(() => store.startHistogram(1, CLOSED_REGION, {bins: 0}))).toMatchObject({reason: "invalid_settings"});
+    });
+
+    describe("image fitting jobs", () => {
+        const component = {center: {x: 5, y: 6}, amp: 2, fwhm: {x: 3, y: 3}, pa: 0};
+        const ack = {
+            outcome: {notes: ["The beam is not known."]},
+            initialValues: [component],
+            resultValues: [component],
+            resultErrors: [component],
+            integratedFluxValues: [7],
+            integratedFluxErrors: [1],
+            integratedFluxUnit: "mJy",
+            offsetValue: 0.5,
+            log: "log"
+        };
+
+        test("give the initial values that were used, the unit of the flux, the notes and the plane", async () => {
+            const {store, appStore, fits, progressStream} = createSession();
+            const {id, settings} = await store.startImageFitting(1, CLOSED_REGION, {count: 2, channel: 1, stokes: "Q", createModelImage: true});
+            expect(store.hasRunningImageJobs()).toBe(true);
+            expect(settings).toMatchObject({channel: 1, stokes: "Q", shape: {regionType: RegionType.RECTANGLE}, solver: "Cholesky", offsetFixed: true, components: [{amplitude: null}, {amplitude: null}]});
+            expect(fits[0].message).toMatchObject({plane: {fileId: 1, channel: 1, stokes: {index: 1}}, region: {regionType: RegionType.RECTANGLE}, modelFileId: 20});
+            progressStream.next({request: {}, progress: {progress: 0.9}});
+            expect(store.getJob(id).progress).toBe(0);
+            progressStream.next({request: fits[0].message, progress: {progress: 0.3}});
+            expect(store.getJob(id).progress).toBe(0.3);
+
+            fits[0].resolve({...ack, modelImage: {fileId: 20}});
+            await settle();
+            const state = store.getJob(id);
+            const notes = ["The beam is not known.", "The fit has 1 component(s) instead of 2."];
+            expect(state).toMatchObject({status: "done", notes});
+            const result = state.result as ImageFittingResult;
+            expect(result).toMatchObject({
+                channel: 1,
+                stokes: "Q",
+                initialValues: [{center: {x: 5, y: 6}, amplitude: 2}],
+                integratedFlux: [{value: 7, error: 1, unit: "mJy"}],
+                modelImage: 20,
+                residualImage: null,
+                message: notes.join(" "),
+                log: "log"
+            });
+            expect(result.components[0].values).toMatchObject({amplitude: 2, centerWorld: null, fwhmArcsec: null});
+            // The next fit of the dialog does not close the image, and the active image stays.
+            expect(appStore.addFittingImages.mock.calls[0][5]).toBe(false);
+            expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
+            expect(store.hasRunningImageJobs()).toBe(false);
+        });
+
+        test("cancel only their own request, and close images that still come", async () => {
+            const {store, backendService, appStore, fits} = createSession();
+            const {id} = await store.startImageFitting(1, RegionId.IMAGE, {count: 1, createResidualImage: true});
+            store.cancelJob(id);
+            const isMeant = backendService.cancelMessages.mock.calls[0][0];
+            expect(isMeant(fits[0].message)).toBe(true);
+            expect(isMeant({...fits[0].message})).toBe(false);
+            fits[0].resolve({...ack, residualImage: {fileId: 20}});
+            await settle();
+            expect(backendService.closeFile).toHaveBeenCalledWith(20);
+            expect(appStore.addFittingImages).not.toHaveBeenCalled();
+            expect(store.getJob(id).status).toBe("cancelled");
+        });
+
+        test("report the error of the backend, and refuse settings that are not valid", async () => {
+            const {store, appStore, frame, fits} = createSession();
+            const {id} = await store.startImageFitting(1, CLOSED_REGION, {count: 1});
+            expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {count: 1}))).toMatchObject({reason: "image_busy"});
+            fits[0].reject(new RequestError("The fit did not converge.", ErrorCode.ERROR_UNSUPPORTED));
+            await settle();
+            expect(store.getJob(id)).toMatchObject({status: "failed", error: "The fit did not converge", errorCode: "ERROR_UNSUPPORTED"});
+            expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {}))).toMatchObject({reason: "invalid_settings"});
+            expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {count: 1, solver: "toString"}))).toMatchObject({reason: "invalid_settings"});
+            expect(errorOf(() => store.startImageFitting(1, TEXT_REGION, {count: 1}))).toMatchObject({reason: "unsupported_region"});
+            Object.assign(appStore.imageFittingStore, {isFitting: true, effectiveFrame: frame});
+            expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {count: 1}))).toMatchObject({reason: "image_busy"});
+        });
+    });
+});

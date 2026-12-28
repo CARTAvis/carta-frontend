@@ -398,6 +398,8 @@ export interface ImageRequestOptions {
      * when the saved request has none.
      */
     plane?: WorkspaceImagePlane | null;
+    /** Called with the answer of the backend, also when the images are not wanted any more. */
+    onAnswer?: (answer: CARTA.MomentCalculationAck.$Properties | CARTA.PvCalculationAck.$Properties) => void;
 }
 
 /** The error of a request that makes images, when the request is cancelled. */

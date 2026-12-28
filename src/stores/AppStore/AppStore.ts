@@ -35,6 +35,7 @@ import {
     WORKSPACE_VERSION,
     WorkspaceConfig,
     type WorkspaceFile,
+    type WorkspaceImagePlane,
     type WorkspaceIssue,
     WorkspaceWriteError
 } from "models";
@@ -60,6 +61,7 @@ import {
     OverlaySettings,
     PreferenceStore,
     type RegionFileType,
+    ScriptingStore,
     SnippetStore,
     type SpatialProfileStore,
     type SpectralProfileStore,
@@ -79,7 +81,6 @@ import {
     type TextAnnotationStore
 } from "stores/Frame";
 import {resetRegionIds} from "stores/Frame/Region/RegionIds";
-import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {
     fittingCalculationOf,
     type FittingImageRequest,
@@ -88,6 +89,7 @@ import {
     momentCalculationOf,
     type MomentImageRequest,
     momentProblemOf,
+    type OwnedRegionShape,
     pvCalculationOf,
     type PvImageRequest,
     pvProblemOf,
@@ -306,8 +308,8 @@ export class AppStore {
     readonly hipsQueryStore = HipsQueryStore.Instance;
     /** Configuration of the images in the image view widget. */
     readonly imageViewConfigStore = ImageViewConfigStore.Instance;
-    /** The jobs that make moment images and PV images for scripts. */
-    readonly imageGenerationJobs: ImageGenerationJobStore = new ImageGenerationJobStore(this);
+    /** The interface that scripts use. */
+    readonly scripting: ScriptingStore = new ScriptingStore(this);
 
     // WebAssembly Module status
     @observable isAstReady: boolean = false;
@@ -1790,6 +1792,7 @@ export class AppStore {
         const momentImages: FrameStore[] = [];
         try {
             const ack: CARTA.MomentCalculationAck.$Properties = yield this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId));
+            options.onAnswer?.(ack);
             const made = (ack.images ?? []).filter(({image, outcome}) => image && !outcome?.code);
             if (!isStillWanted()) {
                 this.discardGeneratedImages(made.map(({image}) => image!));
@@ -1866,7 +1869,7 @@ export class AppStore {
     }
 
     /** Returns the file ID for an image that the backend is asked to make. */
-    private reserveFileId = (): number => this.fileCounter++;
+    readonly reserveFileId = (): number => this.fileCounter++;
 
     @action cancelRequestingMoment = (fileId: number = -1) => {
         const frame = this.getFrame(fileId);
@@ -1912,7 +1915,9 @@ export class AppStore {
 
         let pvImage: FrameStore | undefined;
         try {
-            const {image}: CARTA.PvCalculationAck.$Properties = yield this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId));
+            const ack: CARTA.PvCalculationAck.$Properties = yield this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId));
+            options.onAnswer?.(ack);
+            const {image} = ack;
             if (!image) {
                 throw new Error("the backend made no image");
             }
@@ -2047,6 +2052,63 @@ export class AppStore {
     };
 
     /**
+     * Adds the model and residual images of a fit to the session.
+     *
+     * @param isReplacedByNextFit - whether the next fit of the Image Fitting dialog closes the images.
+     */
+    @action addFittingImages(
+        frame: FrameStore,
+        message: FittingImageRequest,
+        {modelImage, residualImage}: CARTA.FittingCalculationAck.$Properties,
+        region: OwnedRegionShape | undefined,
+        plane: WorkspaceImagePlane | undefined,
+        isReplacedByNextFit: boolean = true
+    ): FrameStore[] {
+        const request: ImageGenerationRequest = {
+            type: "fitting",
+            source: frame,
+            regionId: message.regionId,
+            fovInfo: message.fovInfo ?? undefined,
+            initialValues: message.initialValues,
+            fixedParams: message.fixedParams,
+            offset: message.offset,
+            solver: message.solver,
+            regionShape: region?.shape,
+            regionShapeOwner: region?.owner,
+            plane
+        };
+        const images: FrameStore[] = [];
+        for (const [image, fittingImage] of [
+            [modelImage, "model"],
+            [residualImage, "residual"]
+        ] as const) {
+            if (!image) {
+                continue;
+            }
+            if (!this.addFrame(CARTA.OpenFileAck.create(image), "", false, "", true)) {
+                AppToaster.show({icon: "warning-sign", message: `Load ${fittingImage} image failed.`, intent: "danger", timeout: 3000});
+                continue;
+            }
+            const newFrame = this.getFrame(image.fileId!);
+            if (newFrame) {
+                newFrame.generation = {request, fittingImage};
+                images.push(newFrame);
+                if (isReplacedByNextFit) {
+                    if (fittingImage === "model") {
+                        frame.addFittingModelImage(newFrame);
+                    } else {
+                        frame.addFittingResidualImage(newFrame);
+                    }
+                }
+                if (this.spatialReference && frame === this.spatialReference && !this.isLoadingWorkspace) {
+                    newFrame.setSpatialReference(this.spatialReference);
+                }
+            }
+        }
+        return images;
+    }
+
+    /**
      * Request an image fitting.
      *
      * @param options - when `isStillWanted` returns false after the fit, the model and residual images
@@ -2088,50 +2150,8 @@ export class AppStore {
             if (!isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else {
-                const request: ImageGenerationRequest = {
-                    type: "fitting",
-                    source: frame,
-                    regionId: message.regionId,
-                    fovInfo: message.fovInfo ?? undefined,
-                    initialValues: message.initialValues,
-                    fixedParams: message.fixedParams,
-                    offset: message.offset,
-                    solver: message.solver,
-                    regionShape: region?.shape,
-                    regionShapeOwner: region?.owner,
-                    plane
-                };
                 this.imageFittingStore.setResultString(frame, message, ack);
-                if (ack.modelImage) {
-                    if (this.addFrame(CARTA.OpenFileAck.create(ack.modelImage), "", false, "", true)) {
-                        const newModelFrame = this.getFrame(ack.modelImage.fileId!);
-                        if (newModelFrame) {
-                            newModelFrame.generation = {request, fittingImage: "model"};
-                            fittingImages.push(newModelFrame);
-                            frame.addFittingModelImage(newModelFrame);
-                            if (this.spatialReference && frame === this.spatialReference && !isRestoring) {
-                                newModelFrame.setSpatialReference(this.spatialReference);
-                            }
-                        }
-                    } else {
-                        AppToaster.show({icon: "warning-sign", message: "Load model image failed.", intent: "danger", timeout: 3000});
-                    }
-                }
-                if (ack.residualImage) {
-                    if (this.addFrame(CARTA.OpenFileAck.create(ack.residualImage), "", false, "", true)) {
-                        const newResidualFrame = this.getFrame(ack.residualImage.fileId!);
-                        if (newResidualFrame) {
-                            newResidualFrame.generation = {request, fittingImage: "residual"};
-                            fittingImages.push(newResidualFrame);
-                            frame.addFittingResidualImage(newResidualFrame);
-                            if (this.spatialReference && frame === this.spatialReference && !isRestoring) {
-                                newResidualFrame.setSpatialReference(this.spatialReference);
-                            }
-                        }
-                    } else {
-                        AppToaster.show({icon: "warning-sign", message: "Load residual image failed.", intent: "danger", timeout: 3000});
-                    }
-                }
+                fittingImages.push(...this.addFittingImages(frame, message, ack, region, plane));
             }
             const madeCount = ack.resultValues?.length ?? 0;
             if (madeCount < message.initialValues.length && !isRestoring) {
@@ -3221,7 +3241,7 @@ export class AppStore {
         // request from the GUI and each script job, because the shared loading flag is cleared by the
         // first of them that ends. Check them before the loading flag, which they also set, so that
         // the message names them.
-        if (this.frames.some(frame => frame.isRequestingMoments || frame.isRequestingPV) || this.imageFittingStore.isFitting || this.imageGenerationJobs.hasRunningJobs()) {
+        if (this.frames.some(frame => frame.isRequestingMoments || frame.isRequestingPV) || this.imageFittingStore.isFitting || this.scripting.hasRunningImageJobs()) {
             return "Cannot save workspace while a moment or PV image is still being made or an image fitting is still running. Please wait for it to finish.";
         }
 
