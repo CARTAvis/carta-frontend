@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for saving the preferences that set up new regions, images, contours and overlays in workspaces. Opening a workspace uses them for that session only, and the Preferences dialog offers to use your own preferences instead ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Added support for making moment and PV images from scripts, with their status, progress and cancel ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
+* Added an Export button to the Catalog widget that saves the result of an online catalog query as a VOTable file, which can be opened again without a new query ([#2970](https://github.com/CARTAvis/carta-frontend/issues/2970)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).

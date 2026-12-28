@@ -45,6 +45,13 @@ export enum CatalogSystemType {
     Pixel1 = "Pixel1"
 }
 
+/** Which rows of a catalog an export writes. */
+export enum CatalogExportRows {
+    All = "all",
+    Filtered = "filtered",
+    Selected = "selected"
+}
+
 export enum CatalogOverlay {
     X = "X",
     Y = "Y",

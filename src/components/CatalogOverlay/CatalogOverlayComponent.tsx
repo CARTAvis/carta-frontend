@@ -16,6 +16,8 @@ import {AppStore, CatalogDisplayStore, type CatalogOnlineQueryProfileStore, type
 import {type CatalogWidgetStore} from "stores/Widgets";
 import {clamp, getCatalogDataTypeDisplayName, type ProcessedColumnData, toFixed} from "utilities";
 
+import {CatalogExportButtonComponent} from "./CatalogExportButtonComponent/CatalogExportButtonComponent";
+
 import "./CatalogOverlayComponent.scss";
 
 @observer
@@ -804,6 +806,7 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
                         </div>
                         <div className={Classes.DIALOG_FOOTER}>
                             <div className={Classes.DIALOG_FOOTER_ACTIONS}>
+                                <CatalogExportButtonComponent profileStore={profileStore} />
                                 <AnchorButton
                                     intent={Intent.SUCCESS}
                                     text="Apply filter"

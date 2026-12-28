@@ -2,7 +2,7 @@ import {Classes} from "@blueprintjs/core";
 import {type Mock, rs} from "@rstest/core";
 import html2canvas from "html2canvas-pro";
 
-import {exportScreenshot, exportTsvFile, getExportFileName} from "./export";
+import {exportScreenshot, exportTsvFile, exportVotableFile, getExportFileName} from "./export";
 
 rs.mock("html2canvas-pro", () => rs.fn());
 
@@ -38,6 +38,23 @@ describe("export file names", () => {
         });
         exportTsvFile("image IQU.fits", "Q profile", "# x\ty\n");
         expect(downloadName).toBe("image__IQU.fits-Q-profile-2026-09-23-21-40-14.tsv");
+    });
+
+    test("are used for the VOTable download, without the slashes of a VizieR table name", async () => {
+        let downloadName = "";
+        rs.spyOn(HTMLAnchorElement.prototype, "dispatchEvent").mockImplementation(function (this: HTMLAnchorElement) {
+            downloadName = this.download;
+            return true;
+        });
+        const createObjectURL = rs.fn((_blob: Blob) => "blob:catalog");
+        const revokeObjectURL = rs.fn();
+        rs.stubGlobal("URL", Object.assign(URL, {createObjectURL, revokeObjectURL}));
+        exportVotableFile("VizieR_FK5_J/A+A/500/1_5arcmin", ["<VOTABLE>", "</VOTABLE>"]);
+        expect(downloadName).toBe("VizieR_FK5_J_A+A_500_1_5arcmin-catalog-2026-09-23-21-40-14.vot");
+        expect(createObjectURL.mock.calls[0][0].size).toBe("<VOTABLE></VOTABLE>".length);
+        rs.runAllTimers();
+        expect(revokeObjectURL).toHaveBeenCalledWith("blob:catalog");
+        rs.unstubAllGlobals();
     });
 });
 
