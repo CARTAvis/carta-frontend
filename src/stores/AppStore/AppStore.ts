@@ -1344,6 +1344,8 @@ export class AppStore {
                         this.clearRasterScalingReference();
                     }
                 }
+                // Choosing a new reference links the old one to it, so unlink the closed image last.
+                frame.clearRasterScalingReference();
 
                 if (!this.frames?.length) {
                     this.activeWorkspace = undefined;
@@ -1405,6 +1407,7 @@ export class AppStore {
             this.setActiveImage(null);
             // Cursor Info shows the image under the mouse. No image is left under it.
             this.hoveredFrame = null;
+            this.contourDataSource = null;
             this.widgetsStore.pvGeneratorWidgets.forEach((value, key) => {
                 this.widgetsStore.removeFloatingWidget(key);
             });
