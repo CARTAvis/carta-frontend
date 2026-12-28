@@ -102,3 +102,54 @@ export function forwardPopoutPointingEvents(popoutWindow: Window): () => void {
         touchEventTypes.forEach(eventType => popoutDoc.removeEventListener(eventType, forwardTouchEvent));
     };
 }
+
+function getForwardedKeyboardEventInit(event: KeyboardEvent): KeyboardEventInit {
+    return {
+        bubbles: true,
+        cancelable: true,
+        key: event.key,
+        code: event.code,
+        location: event.location,
+        repeat: event.repeat,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+        isComposing: event.isComposing
+    };
+}
+
+export function isEditableTarget(target: EventTarget | null): boolean {
+    const element = target as Element | null;
+    return Boolean(element && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element.closest?.("input, textarea, [contenteditable]")));
+}
+
+/**
+ * Forwards the key events of a popout window to the main window's document, where the hotkeys listen.
+ * It listens in the bubble phase, so that a widget that handles a key first, such as the copy of a
+ * table, can stop it as it does in the main window.
+ *
+ * @returns a function that stops forwarding.
+ */
+export function forwardPopoutKeyboardEvents(popoutWindow: Window): () => void {
+    const popoutDoc = popoutWindow.document;
+
+    const forwardKeyboardEvent = (event: KeyboardEvent) => {
+        if (isEditableTarget(event.target)) {
+            return;
+        }
+
+        const forwardedEvent = new KeyboardEvent(event.type, getForwardedKeyboardEventInit(event));
+        const shouldContinueDefaultHandling = document.dispatchEvent(forwardedEvent);
+        if (!shouldContinueDefaultHandling) {
+            event.preventDefault();
+        }
+    };
+
+    const keyboardEventTypes = ["keydown", "keyup"] as const;
+    keyboardEventTypes.forEach(eventType => popoutDoc.addEventListener(eventType, forwardKeyboardEvent));
+
+    return () => {
+        keyboardEventTypes.forEach(eventType => popoutDoc.removeEventListener(eventType, forwardKeyboardEvent));
+    };
+}

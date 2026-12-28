@@ -1,7 +1,6 @@
 import {rs} from "@rstest/core";
-import {forwardPopoutKeyboardEvents} from "HotkeyWrapper";
 
-import {forwardPopoutPointingEvents} from "./PopoutEventForwarder";
+import {forwardPopoutKeyboardEvents, forwardPopoutPointingEvents} from "./PopoutEventForwarder";
 
 describe("popout event forwarding", () => {
     let popoutWindow: Window & typeof globalThis;

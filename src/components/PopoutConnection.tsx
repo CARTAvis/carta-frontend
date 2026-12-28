@@ -1,10 +1,10 @@
 import * as React from "react";
 import {Clipboard} from "@blueprintjs/table";
-import {forwardPopoutKeyboardEvents} from "HotkeyWrapper";
 
-import {connectPopoutWindow, copyToClipboard} from "utilities";
+import {copyToClipboard} from "utilities/export/export";
+import {connectPopoutWindow} from "utilities/popout/popout";
 
-import {forwardPopoutPointingEvents} from "./PopoutEventForwarder";
+import {forwardPopoutKeyboardEvents, forwardPopoutPointingEvents} from "./PopoutEventForwarder";
 
 // A Blueprint table copies with the clipboard of the main window, which refuses while a popout window has the focus.
 Clipboard.copyString = async (value: string) => {
