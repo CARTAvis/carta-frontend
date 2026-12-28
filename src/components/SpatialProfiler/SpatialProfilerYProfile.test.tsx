@@ -1,6 +1,7 @@
 import * as React from "react";
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
+import {observable, runInAction} from "mobx";
 
 import {RegionId, SmoothingType} from "enums";
 import {AppStore, SpatialProfileStore} from "stores";
@@ -19,6 +20,13 @@ const CreateFrame = (fileId: number, filename: string): any => {
         getRegionProperties: () => [],
         getCursorInfo: (posImageSpace: {x: number; y: number}) => ({posImageSpace})
     };
+};
+
+const FindPlot = (node: React.ReactNode): React.ReactElement<{imageName: string; topAxisTickFormatter?: unknown}> | undefined => {
+    if (!React.isValidElement<{children?: React.ReactNode; plotName?: string}>(node)) {
+        return undefined;
+    }
+    return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(FindPlot).find(Boolean);
 };
 
 /** Shows the Y profile of cube.fits, which is 10 pixels wide and 100 pixels high, while iquv.fits is the active image. */
@@ -52,13 +60,31 @@ describe("SpatialProfilerComponent", () => {
 
     test("names the image of the profile in the export, not the active image", () => {
         component = CreateProfiler().component;
-        const findPlot = (node: React.ReactNode): React.ReactElement<{imageName: string}> | undefined => {
-            if (!React.isValidElement<{children?: React.ReactNode; plotName?: string}>(node)) {
-                return undefined;
-            }
-            return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(findPlot).find(Boolean);
+        expect(FindPlot(component.render())?.props.imageName).toBe("cube.fits");
+    });
+
+    test("draws the plot again when the precision, the system or the format of the WCS labels changes", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        const cursor = observable({precision: 2, text: "1"});
+        const overlaySettings = observable({global: {explicitSystem: "ICRS"}, numbers: {formatStringX: "hms.*", formatStringY: "dms.*"}});
+        Object.assign(AppStore.Instance, {overlaySettings});
+        Object.assign(profiler.frames[0], {isValidWcs: true, getCursorInfo: () => ({infoWCS: {x: cursor.text, y: cursor.text}, precision: {x: 0, y: cursor.precision}})});
+        Object.assign(profiler.frames[0].regionSet.regions[0], {regionType: CARTA.RegionType.POINT});
+
+        // The plot is drawn again for another function.
+        const render = () => FindPlot(component!.render())?.props.topAxisTickFormatter;
+        const isDrawnAgainAfter = (change: () => void) => {
+            const previous = render();
+            runInAction(change);
+            return render() !== previous;
         };
-        expect(findPlot(component.render())?.props.imageName).toBe("cube.fits");
+        expect(render()).toBeInstanceOf(Function);
+        expect(isDrawnAgainAfter(() => (cursor.text = "2"))).toBe(false);
+        expect(isDrawnAgainAfter(() => (overlaySettings.numbers.formatStringX = "d.*"))).toBe(false);
+        expect(isDrawnAgainAfter(() => (cursor.precision = 3))).toBe(true);
+        expect(isDrawnAgainAfter(() => (overlaySettings.global.explicitSystem = "GALACTIC"))).toBe(true);
+        expect(isDrawnAgainAfter(() => (overlaySettings.numbers.formatStringY = "d.*"))).toBe(true);
     });
 
     test("zooms a Y profile past the width of the image", () => {

@@ -483,6 +483,26 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         return false;
     }
 
+    /** What the WCS labels depend on, besides the ticks */
+    @computed private get wcsLabelKey(): string {
+        const {isXProfile} = this.widgetStore;
+        const {global, numbers} = AppStore.Instance.overlaySettings;
+        return [
+            this.frame?.frameInfo.fileId,
+            global.explicitSystem,
+            isXProfile ? numbers.formatStringX : numbers.formatStringY,
+            isXProfile ? this.pointInfo?.precision.x : this.pointInfo?.precision.y,
+            isXProfile ? this.profileStore?.y : this.profileStore?.x
+        ].join();
+    }
+
+    /** Formats the WCS labels. It is another function when the labels change, because the plot is drawn again only for other props. */
+    @computed private get wcsTickFormatter(): (v: number, i: number, values: Tick[]) => string | number {
+        // Read the key, so that a change of it makes another function.
+        void this.wcsLabelKey;
+        return (v, i, values) => this.formatProfileAst(v, i, values);
+    }
+
     private formatProfileAst = (v: number, i: number, values: Tick[]) => {
         if (!this.frame || !this.profileStore) {
             return v;
@@ -619,7 +639,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                 if (!this.widgetStore.isLineOrPolyline) {
                     linePlotProps.shouldShowTopAxis = true;
                     if (this.frame.isValidWcs && widgetStore.isWcsAxisVisible) {
-                        linePlotProps.topAxisTickFormatter = this.formatProfileAst;
+                        linePlotProps.topAxisTickFormatter = this.wcsTickFormatter;
                     }
                 }
 
