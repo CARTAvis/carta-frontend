@@ -2,7 +2,7 @@
 
 # Class: AlertStore
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L9)
+Defined in: [src/stores/AlertStore/AlertStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L9)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:9](https://github.com/CARTAvis/
 alertIcon: any = undefined;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L21)
+Defined in: [src/stores/AlertStore/AlertStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L21)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:21](https://github.com/CARTAvis
 alertText: any = "";
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L20)
+Defined in: [src/stores/AlertStore/AlertStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L20)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:20](https://github.com/CARTAvis
 alertType: AlertType = AlertType.Info;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L22)
+Defined in: [src/stores/AlertStore/AlertStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L22)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:22](https://github.com/CARTAvis
 interactiveAlertText: any = "";
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L23)
+Defined in: [src/stores/AlertStore/AlertStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L23)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:23](https://github.com/CARTAvis
 isAlertVisible: boolean = false;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L19)
+Defined in: [src/stores/AlertStore/AlertStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L19)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:19](https://github.com/CARTAvis
 shouldShowDashboardLink: boolean = false;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L24)
+Defined in: [src/stores/AlertStore/AlertStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L24)
 
 ## Accessors
 
@@ -74,7 +74,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:24](https://github.com/CARTAvis
 get static Instance(): AlertStore;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L12)
+Defined in: [src/stores/AlertStore/AlertStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L12)
 
 ##### Returns
 
@@ -88,7 +88,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:12](https://github.com/CARTAvis
 dismissAlert(): void;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L59)
+Defined in: [src/stores/AlertStore/AlertStore.ts:59](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L59)
 
 #### Returns
 
@@ -102,7 +102,7 @@ Defined in: [src/stores/AlertStore/AlertStore.ts:59](https://github.com/CARTAvis
 handleInteractiveAlertClosed(isConfirmed): void;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L91)
+Defined in: [src/stores/AlertStore/AlertStore.ts:91](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L91)
 
 #### Parameters
 
@@ -126,7 +126,7 @@ showAlert(
 ): void;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L49)
+Defined in: [src/stores/AlertStore/AlertStore.ts:49](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L49)
 
 #### Parameters
 
@@ -158,7 +158,7 @@ showInteractiveAlert(
 ): Promise<boolean>;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L65)
+Defined in: [src/stores/AlertStore/AlertStore.ts:65](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L65)
 
 #### Parameters
 
@@ -190,7 +190,7 @@ showRetryAlert(
 ): Promise<boolean>;
 ```
 
-Defined in: [src/stores/AlertStore/AlertStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/stores/AlertStore/AlertStore.ts#L78)
+Defined in: [src/stores/AlertStore/AlertStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/AlertStore/AlertStore.ts#L78)
 
 #### Parameters
 

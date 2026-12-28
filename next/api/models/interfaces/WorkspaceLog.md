@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceLog
 
-Defined in: [src/models/Workspace.ts:972](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Workspace.ts#L972)
+Defined in: [src/models/Workspace.ts:972](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/Workspace.ts#L972)
 
 What the Log widget shows: the lowest level of the entries that it shows, and the tags that it hides.
 
@@ -14,7 +14,7 @@ What the Log widget shows: the lowest level of the entries that it shows, and th
 hiddenTags: string[];
 ```
 
-Defined in: [src/models/Workspace.ts:974](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Workspace.ts#L974)
+Defined in: [src/models/Workspace.ts:974](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/Workspace.ts#L974)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/models/Workspace.ts:974](https://github.com/CARTAvis/carta-fron
 level: ErrorSeverity;
 ```
 
-Defined in: [src/models/Workspace.ts:973](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/models/Workspace.ts#L973)
+Defined in: [src/models/Workspace.ts:973](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/Workspace.ts#L973)

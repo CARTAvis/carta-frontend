@@ -2,7 +2,7 @@
 
 # Enumeration: CatalogUpdateMode
 
-Defined in: [src/enums/catalog.ts:82](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L82)
+Defined in: [src/enums/catalog.ts:82](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/enums/catalog.ts#L82)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:82](https://github.com/CARTAvis/carta-frontend
 PlotsUpdate: "PlotsUpdate";
 ```
 
-Defined in: [src/enums/catalog.ts:85](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L85)
+Defined in: [src/enums/catalog.ts:85](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/enums/catalog.ts#L85)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:85](https://github.com/CARTAvis/carta-frontend
 TableUpdate: "TableUpdate";
 ```
 
-Defined in: [src/enums/catalog.ts:83](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L83)
+Defined in: [src/enums/catalog.ts:83](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/enums/catalog.ts#L83)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/catalog.ts:83](https://github.com/CARTAvis/carta-frontend
 ViewUpdate: "ViewUpdate";
 ```
 
-Defined in: [src/enums/catalog.ts:84](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/enums/catalog.ts#L84)
+Defined in: [src/enums/catalog.ts:84](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/enums/catalog.ts#L84)

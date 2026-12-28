@@ -2,7 +2,7 @@
 
 # Class: TileService
 
-Defined in: [src/services/TileService.ts:62](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L62)
+Defined in: [src/services/TileService.ts:62](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L62)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/TileService.ts:62](https://github.com/CARTAvis/carta-f
 remainingTiles: number = 0;
 ```
 
-Defined in: [src/services/TileService.ts:94](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L94)
+Defined in: [src/services/TileService.ts:94](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L94)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/TileService.ts:94](https://github.com/CARTAvis/carta-f
 readonly tileStream: Subject<TileStreamDetails>;
 ```
 
-Defined in: [src/services/TileService.ts:78](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L78)
+Defined in: [src/services/TileService.ts:78](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L78)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/services/TileService.ts:78](https://github.com/CARTAvis/carta-f
 workersReady: boolean[] | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:95](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L95)
+Defined in: [src/services/TileService.ts:95](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L95)
 
 ## Accessors
 
@@ -44,7 +44,7 @@ Defined in: [src/services/TileService.ts:95](https://github.com/CARTAvis/carta-f
 get isZfpReady(): boolean | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:97](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L97)
+Defined in: [src/services/TileService.ts:97](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L97)
 
 ##### Returns
 
@@ -60,7 +60,7 @@ Defined in: [src/services/TileService.ts:97](https://github.com/CARTAvis/carta-f
 get static Instance(): TileService;
 ```
 
-Defined in: [src/services/TileService.ts:65](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L65)
+Defined in: [src/services/TileService.ts:65](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L65)
 
 ##### Returns
 
@@ -74,7 +74,7 @@ Defined in: [src/services/TileService.ts:65](https://github.com/CARTAvis/carta-f
 clearCompressedCache(fileId): void;
 ```
 
-Defined in: [src/services/TileService.ts:436](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L436)
+Defined in: [src/services/TileService.ts:436](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L436)
 
 #### Parameters
 
@@ -94,7 +94,7 @@ Defined in: [src/services/TileService.ts:436](https://github.com/CARTAvis/carta-
 clearGPUCache(fileId): void;
 ```
 
-Defined in: [src/services/TileService.ts:414](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L414)
+Defined in: [src/services/TileService.ts:414](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L414)
 
 #### Parameters
 
@@ -120,7 +120,7 @@ clearQueueForChannelMap(
 ): void;
 ```
 
-Defined in: [src/services/TileService.ts:460](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L460)
+Defined in: [src/services/TileService.ts:460](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L460)
 
 #### Parameters
 
@@ -162,7 +162,7 @@ Defined in: [src/services/TileService.ts:460](https://github.com/CARTAvis/carta-
 clearRequestQueue(fileId?): void;
 ```
 
-Defined in: [src/services/TileService.ts:444](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L444)
+Defined in: [src/services/TileService.ts:444](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L444)
 
 #### Parameters
 
@@ -182,7 +182,7 @@ Defined in: [src/services/TileService.ts:444](https://github.com/CARTAvis/carta-
 decompressPreviewRasterData(previewData): void;
 ```
 
-Defined in: [src/services/TileService.ts:108](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L108)
+Defined in: [src/services/TileService.ts:108](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L108)
 
 #### Parameters
 
@@ -207,7 +207,7 @@ getTile(
 ): any;
 ```
 
-Defined in: [src/services/TileService.ts:221](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L221)
+Defined in: [src/services/TileService.ts:221](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L221)
 
 #### Parameters
 
@@ -239,7 +239,7 @@ Defined in: [src/services/TileService.ts:221](https://github.com/CARTAvis/carta-
 getTileTextureParameters(tile): object;
 ```
 
-Defined in: [src/services/TileService.ts:521](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L521)
+Defined in: [src/services/TileService.ts:521](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L521)
 
 #### Parameters
 
@@ -283,7 +283,7 @@ texture: WebGLTexture | null;
 groupChannels(channelToTilesArray): object[];
 ```
 
-Defined in: [src/services/TileService.ts:312](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L312)
+Defined in: [src/services/TileService.ts:312](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L312)
 
 #### Parameters
 
@@ -303,7 +303,7 @@ Defined in: [src/services/TileService.ts:312](https://github.com/CARTAvis/carta-
 handleFileClosed(fileId): void;
 ```
 
-Defined in: [src/services/TileService.ts:487](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L487)
+Defined in: [src/services/TileService.ts:487](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L487)
 
 #### Parameters
 
@@ -330,7 +330,7 @@ requestChannelMapTiles(
 ): void;
 ```
 
-Defined in: [src/services/TileService.ts:333](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L333)
+Defined in: [src/services/TileService.ts:333](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L333)
 
 #### Parameters
 
@@ -384,7 +384,7 @@ requestTiles(
 ): void;
 ```
 
-Defined in: [src/services/TileService.ts:273](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L273)
+Defined in: [src/services/TileService.ts:273](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L273)
 
 #### Parameters
 
@@ -428,7 +428,7 @@ Defined in: [src/services/TileService.ts:273](https://github.com/CARTAvis/carta-
 setAnimationEnabled(isEnabled): void;
 ```
 
-Defined in: [src/services/TileService.ts:132](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L132)
+Defined in: [src/services/TileService.ts:132](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L132)
 
 #### Parameters
 
@@ -448,7 +448,7 @@ Defined in: [src/services/TileService.ts:132](https://github.com/CARTAvis/carta-
 setCache(lruCapacityGPU, lruCapacitySystem): void;
 ```
 
-Defined in: [src/services/TileService.ts:136](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L136)
+Defined in: [src/services/TileService.ts:136](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L136)
 
 #### Parameters
 
@@ -472,7 +472,7 @@ Defined in: [src/services/TileService.ts:136](https://github.com/CARTAvis/carta-
 setWorkerReady(index): void;
 ```
 
-Defined in: [src/services/TileService.ts:101](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L101)
+Defined in: [src/services/TileService.ts:101](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L101)
 
 #### Parameters
 
@@ -496,7 +496,7 @@ updateChannelMapActiveChannel(
 ): void;
 ```
 
-Defined in: [src/services/TileService.ts:401](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L401)
+Defined in: [src/services/TileService.ts:401](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L401)
 
 #### Parameters
 
@@ -528,7 +528,7 @@ updateHiddenFileChannels(
 ): void;
 ```
 
-Defined in: [src/services/TileService.ts:406](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L406)
+Defined in: [src/services/TileService.ts:406](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L406)
 
 #### Parameters
 
@@ -556,7 +556,7 @@ Defined in: [src/services/TileService.ts:406](https://github.com/CARTAvis/carta-
 updateRemainingTileCount(): void;
 ```
 
-Defined in: [src/services/TileService.ts:534](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L534)
+Defined in: [src/services/TileService.ts:534](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L534)
 
 #### Returns
 
@@ -570,7 +570,7 @@ Defined in: [src/services/TileService.ts:534](https://github.com/CARTAvis/carta-
 uploadTileToGPU(tile): void;
 ```
 
-Defined in: [src/services/TileService.ts:514](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/services/TileService.ts#L514)
+Defined in: [src/services/TileService.ts:514](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/services/TileService.ts#L514)
 
 #### Parameters
 

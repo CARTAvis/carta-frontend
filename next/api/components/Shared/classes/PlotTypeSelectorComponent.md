@@ -2,7 +2,7 @@
 
 # Class: PlotTypeSelectorComponent
 
-Defined in: [src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx#L12)
+Defined in: [src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx#L12)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new PlotTypeSelectorComponent(): PlotTypeSelectorComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx#L32)
+Defined in: [src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/Shared/PlotTypeSelector/PlotTypeSelectorComponent.tsx#L32)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Interface: SwappedDirAxisInfo
 
-Defined in: [src/utilities/wcs/wcs.ts:16](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/utilities/wcs/wcs.ts#L16)
+Defined in: [src/utilities/wcs/wcs.ts:16](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/wcs/wcs.ts#L16)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/wcs/wcs.ts:16](https://github.com/CARTAvis/carta-fron
 depthAxisFormat: string;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:20](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/utilities/wcs/wcs.ts#L20)
+Defined in: [src/utilities/wcs/wcs.ts:20](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/wcs/wcs.ts#L20)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/utilities/wcs/wcs.ts:20](https://github.com/CARTAvis/carta-fron
 dirAxis: number;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:17](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/utilities/wcs/wcs.ts#L17)
+Defined in: [src/utilities/wcs/wcs.ts:17](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/wcs/wcs.ts#L17)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/wcs/wcs.ts:17](https://github.com/CARTAvis/carta-fron
 dirAxisFormat: string;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:19](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/utilities/wcs/wcs.ts#L19)
+Defined in: [src/utilities/wcs/wcs.ts:19](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/wcs/wcs.ts#L19)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/utilities/wcs/wcs.ts:19](https://github.com/CARTAvis/carta-fron
 dirAxisSize: number;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:18](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/utilities/wcs/wcs.ts#L18)
+Defined in: [src/utilities/wcs/wcs.ts:18](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/wcs/wcs.ts#L18)

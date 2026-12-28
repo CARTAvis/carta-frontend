@@ -2,7 +2,7 @@
 
 # Class: LogComponent
 
-Defined in: [src/components/Log/LogComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Log/LogComponent.tsx#L14)
+Defined in: [src/components/Log/LogComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/Log/LogComponent.tsx#L14)
 
 ## Extends
 
@@ -34,7 +34,7 @@ new LogComponent(): LogComponent;
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/Log/LogComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Log/LogComponent.tsx#L15)
+Defined in: [src/components/Log/LogComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/Log/LogComponent.tsx#L15)
 
 ##### Returns
 
@@ -48,7 +48,7 @@ Defined in: [src/components/Log/LogComponent.tsx:15](https://github.com/CARTAvis
 onClearClicked(): void;
 ```
 
-Defined in: [src/components/Log/LogComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Log/LogComponent.tsx#L29)
+Defined in: [src/components/Log/LogComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/Log/LogComponent.tsx#L29)
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: [src/components/Log/LogComponent.tsx:29](https://github.com/CARTAvis
 onLogLevelChanged(event): void;
 ```
 
-Defined in: [src/components/Log/LogComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Log/LogComponent.tsx#L37)
+Defined in: [src/components/Log/LogComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/Log/LogComponent.tsx#L37)
 
 #### Parameters
 
@@ -82,7 +82,7 @@ Defined in: [src/components/Log/LogComponent.tsx:37](https://github.com/CARTAvis
 onTagClicked(tag): void;
 ```
 
-Defined in: [src/components/Log/LogComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Log/LogComponent.tsx#L33)
+Defined in: [src/components/Log/LogComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/Log/LogComponent.tsx#L33)
 
 #### Parameters
 
@@ -102,7 +102,7 @@ Defined in: [src/components/Log/LogComponent.tsx:33](https://github.com/CARTAvis
 render(): any;
 ```
 
-Defined in: [src/components/Log/LogComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/fe15d95c02f7ccab9fdf55caaec4ab8ffee7078b/src/components/Log/LogComponent.tsx#L69)
+Defined in: [src/components/Log/LogComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/Log/LogComponent.tsx#L69)
 
 #### Returns
 
