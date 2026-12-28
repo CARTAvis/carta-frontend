@@ -8,7 +8,7 @@ import {AppStore} from "stores";
 import {SpatialProfileWidgetStore} from "./SpatialProfileWidgetStore";
 
 function mockFrame(fileId: number, isCursorMoving: boolean, spatialReference: any = null, extraRegions: any[] = []): any {
-    const cursorRegion = {regionId: RegionId.CURSOR, isAnnotation: false, lineRegionSampleWidth: 3};
+    const cursorRegion = {regionId: RegionId.CURSOR, regionType: CARTA.RegionType.POINT, isAnnotation: false, lineRegionSampleWidth: 3};
     return {
         frameInfo: {fileId, fileInfoExtended: {width: 1000, height: 800}},
         regionSet: {regions: [cursorRegion, ...extraRegions]},
@@ -94,6 +94,18 @@ describe("SpatialProfileWidgetStore.calculateRequirementsMap", () => {
         const matched = mockFrame(1, false, reference, [lineRegion]);
         const requirements = SpatialProfileWidgetStore.calculateRequirementsMap(new Map([["line", mockWidget(matched, "I", 1)]]));
         expect(requirements.get(1)?.get(1)).toEqual([{coordinate: "I", axis: "", isFollowingStokes: true, mip: 1, width: 5}]);
+    });
+
+    test("requests no profile of a region with an area", () => {
+        const regionTypes = [CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.POLYGON, CARTA.RegionType.ANNLINE];
+        const frame = mockFrame(
+            1,
+            false,
+            null,
+            regionTypes.map((regionType, index) => ({regionId: index + 1, regionType}))
+        );
+        const widgets = new Map(regionTypes.map((_, index) => [`w${index}`, mockWidget(frame, "x", index + 1)]));
+        expect(SpatialProfileWidgetStore.calculateRequirementsMap(widgets).size).toBe(0);
     });
 
     test("clamps mip and image bounds for Stokes coordinates on a moving spatially matched frame", () => {

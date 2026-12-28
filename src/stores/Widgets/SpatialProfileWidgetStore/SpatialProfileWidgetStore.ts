@@ -260,7 +260,8 @@ export class SpatialProfileWidgetStore
         widgetsMap.forEach(widgetStore => {
             const {effectiveFrame: frame, effectiveRegionId} = widgetStore;
             const region = frame?.regionSet?.regions.find(r => r.regionId === effectiveRegionId);
-            if (frame && region && !region.isAnnotation) {
+            // A widget that follows the selected region can show one with an area, which has no such profile.
+            if (frame && region && [CARTA.RegionType.POINT, CARTA.RegionType.LINE, CARTA.RegionType.POLYLINE].includes(region.regionType)) {
                 const configs = requirementsOfRegion(requirements, frame.frameInfo.fileId, region.regionId);
                 // TODO: Join the profiles of one coordinate, and do not only take the first one
                 if (!configs.some(config => config.coordinate === widgetStore.fullCoordinate)) {
