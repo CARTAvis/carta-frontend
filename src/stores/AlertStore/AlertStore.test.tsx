@@ -1,6 +1,8 @@
 import {Alert} from "@blueprintjs/core";
 import {fireEvent, render, screen} from "@testing-library/react";
 
+import {AlertType} from "enums";
+
 import {AlertStore} from "./AlertStore";
 
 describe("AlertStore keyboard", () => {
@@ -38,5 +40,22 @@ describe("AlertStore keyboard", () => {
         pressEnter(document.body);
 
         await expect(answer).resolves.toBe(true);
+    });
+});
+
+describe("AlertStore during a question whether to reconnect", () => {
+    test("keeps the question when a request fails with the connection", async () => {
+        const alertStore = AlertStore.Instance;
+        rs.spyOn(console, "warn").mockImplementation(() => {});
+        const answer = alertStore.showRetryAlert("Reconnect?");
+        alertStore.showAlert("Error loading file");
+
+        expect(alertStore.alertType).toBe(AlertType.Retry);
+        alertStore.handleInteractiveAlertClosed(true);
+        await expect(answer).resolves.toBe(true);
+
+        alertStore.showAlert("Error loading file");
+        expect([alertStore.alertType, alertStore.alertText]).toEqual([AlertType.Info, "Error loading file"]);
+        alertStore.dismissAlert();
     });
 });

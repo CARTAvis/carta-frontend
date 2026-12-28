@@ -47,6 +47,11 @@ export class AlertStore {
     };
 
     @action showAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
+        // Requests that fail with the connection show their errors after the question whether to reconnect. Keep the question.
+        if (this.isAlertVisible && this.alertType === AlertType.Retry) {
+            console.warn(text);
+            return;
+        }
         this.alertText = text;
         this.alertIcon = icon;
         this.alertType = AlertType.Info;

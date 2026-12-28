@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {configure, observable, reaction, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
-import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, SystemType, WorkspaceItemKind} from "enums";
+import {CatalogOverlay, CatalogSystemType, CatalogType, ConnectionStatus, ImageType, SystemType, WorkspaceItemKind} from "enums";
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
@@ -1529,12 +1529,14 @@ describe("AppStore.resumeSession", () => {
     beforeEach(() => {
         rs.restoreAllMocks();
         rs.spyOn(appStore, "onSessionResumed" as any).mockImplementation(() => {});
+        runInAction(() => (appStore.backendService.connectionStatus = ConnectionStatus.ACTIVE));
     });
 
     afterEach(() => {
         runInAction(() => {
             (appStore.imageViewConfigStore as any).imageList.clear();
             appStore.isResumingSession = false;
+            appStore.backendService.connectionStatus = ConnectionStatus.CLOSED;
         });
         rs.restoreAllMocks();
     });
@@ -1586,5 +1588,37 @@ describe("AppStore.resumeSession", () => {
         expect(ask).toHaveBeenCalledTimes(2);
         expect(resumeSession).toHaveBeenCalledTimes(2);
         expect(appStore.isResumingSession).toBe(false);
+    });
+
+    test("asks nothing when the connection is lost again, because the next connection resumes the session", async () => {
+        const ask = rs.spyOn(appStore.alertStore, "showInteractiveAlert").mockResolvedValue(true);
+        runInAction(() => (appStore.backendService.connectionStatus = ConnectionStatus.CLOSED));
+
+        const resumeSession = await resume([], Promise.reject("The connection to the server was lost"));
+
+        expect(ask).not.toHaveBeenCalled();
+        expect(resumeSession).toHaveBeenCalledTimes(1);
+        expect(appStore.isResumingSession).toBe(false);
+    });
+});
+
+describe("AppStore.handleScriptingRequest", () => {
+    test.each([
+        ["sends the response on the same connection", 0, 1],
+        ["sends no response to the server of another connection", 1, 0]
+    ])("%s", async (_name, newConnections, sent) => {
+        const {backendService, scriptingService} = AppStore.Instance;
+        let finish = (_response: CARTA.ScriptingResponse.$Properties) => {};
+        rs.spyOn(scriptingService, "handleScriptingRequest").mockReturnValue(new Promise(resolve => (finish = resolve)));
+        const send = rs.spyOn(backendService, "sendScriptingResponse").mockReturnValue(true);
+
+        AppStore.Instance.handleScriptingRequest({scriptingRequestId: 1});
+        backendService.connectionNumber += newConnections;
+        finish({scriptingRequestId: 1, success: true});
+        await Promise.resolve();
+        await Promise.resolve();
+
+        expect(send).toHaveBeenCalledTimes(sent);
+        rs.restoreAllMocks();
     });
 });

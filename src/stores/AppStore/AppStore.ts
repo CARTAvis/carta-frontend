@@ -425,7 +425,7 @@ export class AppStore {
             this.setAstReady(true);
             const ack = await this.backendService.connect(wsURL);
             console.log(`Connected with session ID ${ack.sessionId}`);
-            this.logStore.addInfo(`Connected to server ${wsURL} with session ID ${ack.sessionId}`, ["network"]);
+            this.logStore.addInfo(`Connected to server ${wsURL} (${this.backendService.serverName} ${this.backendService.serverVersion}) with session ID ${ack.sessionId}`, ["network"]);
         } catch (err) {
             console.error(err);
         }
@@ -2457,7 +2457,10 @@ export class AppStore {
                     break;
                 case ConnectionStatus.CLOSED:
                     this.catalogStore?.resetRequests("The server connection was lost while restoring catalog data");
-                    if (this.previousConnectionStatus === ConnectionStatus.ACTIVE || this.previousConnectionStatus === ConnectionStatus.PENDING) {
+                    if (this.backendService.incompatibility) {
+                        AppToaster.clear();
+                        this.alertStore.showAlert(this.backendService.incompatibility, "offline");
+                    } else if (this.previousConnectionStatus === ConnectionStatus.ACTIVE || this.previousConnectionStatus === ConnectionStatus.PENDING) {
                         AppToaster.show(ErrorToast("Disconnected from server"));
                         this.alertStore
                             .showRetryAlert(
@@ -2954,7 +2957,13 @@ export class AppStore {
     };
 
     handleScriptingRequest = (request: CARTA.ScriptingRequest.$Properties) => {
-        this.scriptingService.handleScriptingRequest(request).then(this.backendService.sendScriptingResponse);
+        const connectionNumber = this.backendService.connectionNumber;
+        this.scriptingService.handleScriptingRequest(request).then(response => {
+            // The server of another connection does not know this request.
+            if (this.backendService.connectionNumber === connectionNumber) {
+                this.backendService.sendScriptingResponse(response);
+            }
+        });
     };
 
     // endregion
@@ -2978,7 +2987,7 @@ export class AppStore {
     private *resumeSession() {
         // Some things should be reset when the user reconnects
         this.animatorStore.stopAnimation();
-        this.tileService.clearRequestQueue();
+        this.tileService.forgetConnection();
 
         // Ignore & remove generated in-memory images
         const inMemoryImages = this.frames.filter(frame => frame?.frameInfo?.generated);
@@ -3077,6 +3086,8 @@ export class AppStore {
         });
 
         this.isResumingSession = true;
+        const connectionNumber = this.backendService.connectionNumber;
+        const isConnectionLost = () => this.backendService.connectionNumber !== connectionNumber || this.backendService.connectionStatus !== ConnectionStatus.ACTIVE;
 
         try {
             yield this.backendService.resumeSession({images, catalogFiles});
@@ -3085,8 +3096,12 @@ export class AppStore {
             console.error(err);
             // The progress dialog covers the page and has no cancel button, so close it before the question.
             this.isResumingSession = false;
+            // The user is asked to reconnect, and the next connection resumes the session.
+            if (isConnectionLost()) {
+                return;
+            }
             const shouldRetry: boolean = yield this.alertStore.showInteractiveAlert("Could not resume the session. Do you want to try again?");
-            if (shouldRetry) {
+            if (shouldRetry && !isConnectionLost()) {
                 yield this.resumeSession();
             }
         }

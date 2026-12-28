@@ -4,7 +4,7 @@ import * as protobuf from "protobufjs/minimal";
 import {Subject, throwError} from "rxjs";
 
 import {ConnectionStatus, TelemetryAction} from "enums";
-import {NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS} from "models";
+import {CARTA_INFO, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS} from "models";
 import {ApiService, TelemetryService} from "services";
 import {AppStore, PreferenceStore} from "stores";
 import {type RegionStore} from "stores/Frame";
@@ -62,6 +62,8 @@ export class Deferred<T> {
     }
 }
 
+const CONNECTION_LOST_MESSAGE = "The connection to the server was lost";
+
 export class BackendService {
     private static staticInstance: BackendService;
 
@@ -72,7 +74,7 @@ export class BackendService {
         return BackendService.staticInstance;
     }
 
-    private static readonly IcdVersion = 30;
+    private static readonly IcdVersion = 100;
     private static readonly DefaultFeatureFlags = CARTA.ClientFeatureFlags.WEB_ASSEMBLY | CARTA.ClientFeatureFlags.WEB_GL;
     private static readonly MaxConnectionAttempts = 15;
     private static readonly ConnectionAttemptDelay = 1000;
@@ -81,7 +83,13 @@ export class BackendService {
     readonly isLoggingEnabled: boolean;
     @observable hasConnectionDropped: boolean = false;
     @observable endToEndPing: number = NaN;
+    @observable serverName: string = "";
+    @observable serverVersion: string = "";
+    /** Why this frontend cannot work with the server. Empty if it can. */
+    @observable incompatibility: string = "";
 
+    /** Counts the calls of `connect`. Work that started with another number belongs to an earlier connection. */
+    public connectionNumber: number = 0;
     public animationId: number;
     public sessionId: number;
     @observable serverFeatureFlags: number = CARTA.ServerFeatureFlags.SERVER_FEATURE_NONE;
@@ -193,8 +201,13 @@ export class BackendService {
     async connect(url: string): Promise<CARTA.RegisterViewerAck.$Properties> {
         if (this.connection) {
             this.connection.onclose = null;
+            this.connection.onmessage = null;
             this.connection.close();
         }
+        this.connectionNumber++;
+        this.failPendingRequests(CONNECTION_LOST_MESSAGE);
+        this.animationId = INVALID_ANIMATION_ID;
+        this.incompatibility = "";
 
         const isReconnection: boolean = url === this.serverUrl;
         let connectionAttempts = 0;
@@ -210,6 +223,7 @@ export class BackendService {
                 // Only change to closed connection if the connection was originally active or this is a reconnection
                 if (this.connectionStatus === ConnectionStatus.ACTIVE || isReconnection || connectionAttempts >= BackendService.MaxConnectionAttempts) {
                     this.connectionStatus = ConnectionStatus.CLOSED;
+                    this.failPendingRequests(CONNECTION_LOST_MESSAGE);
                 } else {
                     connectionAttempts++;
                     setTimeout(() => {
@@ -224,7 +238,6 @@ export class BackendService {
                 }
             });
 
-        this.deferredMap.clear();
         this.eventCounter = 1;
         const requestId = this.eventCounter;
 
@@ -958,7 +971,8 @@ export class BackendService {
         const eventId = eventHeader32[0];
 
         if (eventIcdVersion !== BackendService.IcdVersion) {
-            console.warn(`Server event has ICD version ${eventIcdVersion}, which differs from frontend version ${BackendService.IcdVersion}. Errors may occur`);
+            this.refuseServer(eventIcdVersion);
+            return;
         }
         try {
             const decoderEntry = this.decoderMap.get(eventType);
@@ -978,9 +992,30 @@ export class BackendService {
         }
     }
 
+    /** Ends the connection to a server whose messages this frontend cannot read. */
+    @action private refuseServer(serverIcdVersion: number) {
+        this.connection.onclose = null;
+        this.connection.onmessage = null;
+        this.connection.close();
+        this.incompatibility =
+            `This CARTA frontend (${CARTA_INFO.version}) cannot work with this server. ` +
+            `The frontend uses version ${BackendService.IcdVersion} of the interface, and the server uses version ${serverIcdVersion}. ` +
+            "Please install a frontend and a server that belong together.";
+        this.connectionStatus = ConnectionStatus.CLOSED;
+        this.failPendingRequests(this.incompatibility);
+    }
+
+    /** Rejects all requests that wait for an answer. None of them gets one after the connection ends. */
+    private failPendingRequests(reason: string) {
+        const pending = Array.from(this.deferredMap.values());
+        this.deferredMap.clear();
+        pending.forEach(deferred => deferred.reject(reason));
+    }
+
     private onDeferredResponse(eventId: number, response: IBackendResponse) {
         const def = this.deferredMap.get(eventId);
         if (def) {
+            this.deferredMap.delete(eventId);
             if (response.success) {
                 def.resolve(response);
             } else {
@@ -996,17 +1031,23 @@ export class BackendService {
         if (!ack.success) {
             const def = this.deferredMap.get(eventId);
             if (def) {
+                this.deferredMap.delete(eventId);
                 def.reject(ack);
             } else {
                 console.log(`Can't find deferred for request ${eventId}`);
             }
+            return;
         }
         this.onDeferredResponse(eventId, ack);
     }
 
     private onRegisterViewerAck(eventId: number, ack: CARTA.RegisterViewerAck) {
         this.sessionId = ack.sessionId;
-        runInAction(() => (this.serverFeatureFlags = ack.serverFeatureFlags));
+        runInAction(() => {
+            this.serverFeatureFlags = ack.serverFeatureFlags;
+            this.serverName = ack.serverName;
+            this.serverVersion = ack.serverVersion;
+        });
 
         TelemetryService.Instance.addTelemetryEntry(TelemetryAction.Connection, {serverFeatureFlags: ack.serverFeatureFlags, platformInfo: ack.platformStrings});
         this.onDeferredResponse(eventId, ack);

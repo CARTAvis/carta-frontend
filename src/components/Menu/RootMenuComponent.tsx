@@ -395,6 +395,8 @@ export class RootMenuComponent extends React.Component {
                             <br />
                             <i>
                                 <small>
+                                    Server: {appStore.backendService.serverName} {appStore.backendService.serverVersion}
+                                    <br />
                                     Latency: {latencyString}
                                     <br />
                                     Session ID: {appStore.backendService.sessionId}

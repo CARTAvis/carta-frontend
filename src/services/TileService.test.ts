@@ -9,6 +9,7 @@ rs.mock("services", () => ({
         Instance: {
             addRequiredTiles: (...args: unknown[]) => AddRequiredTiles(...args),
             animationId: 3,
+            connectionNumber: 2,
             sendChannelMapFlowControl: () => {},
             setChannels: (...args: unknown[]) => SetChannels(...args),
             rasterTileStream: {subscribe: () => {}},
@@ -101,6 +102,28 @@ describe("TileService pending requests of a file", () => {
         expect(internals.completedChannels.has("10_0_0")).toBe(true);
         expect(internals.pendingDecompressions.has("1_0_0")).toBe(false);
         expect(internals.pendingDecompressions.has("10_0_0")).toBe(true);
+    });
+
+    test("a new connection waits for no tile of the old one", () => {
+        internals.pendingDecompressions.get("1_0_0")?.set(3, new Map([[5, true]]));
+
+        service.forgetConnection();
+
+        expect(service.remainingTiles).toBe(0);
+        expect(internals.pendingDecompressions.size).toBe(0);
+        expect(internals.completedChannels.size).toBe(0);
+    });
+
+    test("ignores a tile of the old connection that a worker finishes late", () => {
+        const worker = (service as unknown as {workers: Worker[]}).workers[0];
+        const updateStream = rs.spyOn(service as any, "updateStream").mockImplementation(() => {});
+        const finish = (connectionNumber: number) => worker.onmessage?.({data: ["decompress", new ArrayBuffer(4), {fileId: 1, width: 1, subsetHeight: 1, connectionNumber}]} as MessageEvent);
+
+        finish(1);
+        expect(updateStream).not.toHaveBeenCalled();
+        finish(2);
+        expect(updateStream).toHaveBeenCalledTimes(1);
+        updateStream.mockRestore();
     });
 
     test("clearing the request queue of file 1 keeps the requests of file 10", () => {

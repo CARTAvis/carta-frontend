@@ -46,3 +46,12 @@ test("decompresses a tile after a larger tile grows the memory", () => {
     const small = module.zfpDecompressUint8WASM(new Uint8Array([9]), 1, 2, 2, 11);
     expect(Array.from(small)).toEqual([9, 9, 9, 9]);
 });
+
+test.each(["decompress", "preview decompress"])("gives back which connection a tile belongs to (%s)", eventName => {
+    loadPostModule();
+    const eventArgs = {width: 1, subsetHeight: 1, subsetLength: 1, compression: 11, nanEncodings: [], syncId: 5, connectionNumber: 3};
+
+    self.onmessage?.({data: [eventName, new Uint8Array([7, 0, 0, 0]).buffer, eventArgs]} as MessageEvent);
+
+    expect(postMessage).toHaveBeenLastCalledWith([eventName, expect.any(ArrayBuffer), expect.objectContaining({syncId: 5, connectionNumber: 3}), undefined], expect.anything());
+});

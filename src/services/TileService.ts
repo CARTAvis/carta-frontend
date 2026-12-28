@@ -53,6 +53,7 @@ interface TileMessageArgs {
     compression?: number | null;
     nanEncodings?: Int32Array;
     syncId?: number | null;
+    connectionNumber: number;
 }
 
 function isTileKeyForFile(key: string | undefined, fileId: number) {
@@ -123,7 +124,8 @@ export class TileService {
             tileCoordinate: 0,
             layer: 0,
             requestId: 0,
-            previewId: previewData.previewId
+            previewId: previewData.previewId,
+            connectionNumber: this.backendService.connectionNumber
         };
 
         this.workers[0].postMessage(["preview decompress", compressedView.buffer, eventArgs, previewData], [compressedView.buffer, nanEncodings32.buffer]);
@@ -180,12 +182,18 @@ export class TileService {
                 } else if (event.data?.[0] === "decompress") {
                     const buffer = event.data[1];
                     const eventArgs = event.data[2] as TileMessageArgs;
+                    if (eventArgs.connectionNumber !== this.backendService.connectionNumber) {
+                        return;
+                    }
                     const length = (eventArgs.width ?? NaN) * (eventArgs.subsetHeight ?? NaN);
                     const resultArray = new Float32Array(buffer, 0, length);
                     this.updateStream(eventArgs.fileId, eventArgs.channel, eventArgs.stokes, resultArray, eventArgs.width, eventArgs.subsetHeight, eventArgs.layer, eventArgs.tileCoordinate, eventArgs.syncId);
                 } else if (event.data?.[0] === "preview decompress") {
                     const buffer = event.data[1];
                     const eventArgs = event.data[2];
+                    if (eventArgs.connectionNumber !== this.backendService.connectionNumber) {
+                        return;
+                    }
                     const frame = AppStore.Instance.previewFrames.get(eventArgs.previewId);
                     const length = eventArgs.width * eventArgs.subsetHeight;
                     const resultArray = new Float32Array(buffer, 0, length);
@@ -441,6 +449,17 @@ export class TileService {
         }
     }
 
+    /** Forgets the tiles that an earlier connection still owed. A new connection counts its groups of tiles from the start. */
+    forgetConnection() {
+        this.clearRequestQueue();
+        this.pendingDecompressions.clear();
+        this.completedChannels.clear();
+        this.receivedSynchronisedTiles.clear();
+        this.pendingSynchronisedTiles.clear();
+        this.syncIdMap.clear();
+        this.syncIdTileCountMap.clear();
+    }
+
     clearRequestQueue(fileId?: number) {
         if (fileId !== undefined) {
             // Clear all requests with the given file ID
@@ -687,7 +706,8 @@ export class TileService {
             tileCoordinate,
             layer: tile.layer,
             requestId: this.compressionRequestCounter,
-            syncId
+            syncId,
+            connectionNumber: this.backendService.connectionNumber
         };
 
         this.workers[workerIndex].postMessage(["decompress", compressedView.buffer, eventArgs], [compressedView.buffer, nanEncodings32.buffer]);
