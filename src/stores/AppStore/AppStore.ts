@@ -2819,7 +2819,14 @@ export class AppStore {
 
     handleScriptingRequest = (request: CARTA.ScriptingRequest.$Properties) => {
         const connectionNumber = this.backendService.connectionNumber;
+        const notes: string[] = [];
+        // Work of the user at the same time can add its notes too, because a note does not say what asked for it.
+        const subscription = this.backendService.noteStream.subscribe(texts => notes.push(...texts));
         this.scriptingService.handleScriptingRequest(request).then(response => {
+            subscription.unsubscribe();
+            if (notes.length) {
+                response.outcome = {...response.outcome, notes};
+            }
             // The server of another connection does not know this request.
             if (this.backendService.connectionNumber === connectionNumber) {
                 this.backendService.sendScriptingResponse(response);

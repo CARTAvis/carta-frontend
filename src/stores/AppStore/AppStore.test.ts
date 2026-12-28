@@ -1730,6 +1730,25 @@ describe("AppStore.handleScriptingRequest", () => {
         expect(send).toHaveBeenCalledTimes(sent);
         rs.restoreAllMocks();
     });
+
+    test("sends the notes of the requests that the call made", async () => {
+        const {backendService, scriptingService} = AppStore.Instance;
+        rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+        rs.spyOn(scriptingService, "handleScriptingRequest").mockImplementation(async () => {
+            backendService.noteStream.next(["Line 2 was left out."]);
+            return {scriptingRequestId: 1, success: true, outcome: {}};
+        });
+        const send = rs.spyOn(backendService, "sendScriptingResponse").mockReturnValue(true);
+
+        AppStore.Instance.handleScriptingRequest({scriptingRequestId: 1});
+        await Promise.resolve();
+        await Promise.resolve();
+        // A later note is not of this call.
+        backendService.noteStream.next(["Line 5 was left out."]);
+
+        expect(send).toHaveBeenCalledWith({scriptingRequestId: 1, success: true, outcome: {notes: ["Line 2 was left out."]}});
+        rs.restoreAllMocks();
+    });
 });
 
 describe("AppStore.handleProgressStream", () => {

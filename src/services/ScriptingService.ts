@@ -3,6 +3,7 @@ import * as _ from "lodash";
 import {isObservableMap, toJS} from "mobx";
 
 import {AppStore} from "stores";
+import {errorCodeOf, InvalidScriptingRequestError} from "utilities/scripting/errors";
 import {isScriptingMap, markAsScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath, ScriptingMapKeyCollisionError, scriptingMapToObject} from "utilities/scripting/returnPath";
 
 /**
@@ -114,12 +115,12 @@ export class ExecutionEntry {
     execute() {
         const {hasTarget, value: targetObject, reason} = ExecutionEntry.resolveTargetObject(AppStore.Instance, this.target);
         if (!hasTarget || targetObject == null) {
-            throw new Error(`Missing target object: ${this.target}${reason ? ` (${reason})` : ""}`);
+            throw new InvalidScriptingRequestError(`Missing target object: ${this.target}${reason ? ` (${reason})` : ""}`);
         }
         const currentParameters = this.parameters.map(this.mapMacro);
         const actionFunction = targetObject[this.action ?? NaN];
         if (!actionFunction || typeof actionFunction !== "function") {
-            throw new Error(`Missing action function: ${this.action}`);
+            throw new InvalidScriptingRequestError(`Missing action function: ${this.action}`);
         }
         return actionFunction.apply(targetObject, currentParameters);
     }
@@ -139,7 +140,7 @@ export class ExecutionEntry {
             nameRegex.lastIndex = position;
             const nameMatch = nameRegex.exec(targetString);
             if (!nameMatch) {
-                throw new Error(`Invalid target path: ${targetString}`);
+                throw new InvalidScriptingRequestError(`Invalid target path: ${targetString}`);
             }
             position = nameRegex.lastIndex;
             const indices: (number | string)[] = [];
@@ -152,14 +153,14 @@ export class ExecutionEntry {
                 if (indexMatch[1] !== undefined) {
                     const index = Number(indexMatch[1]);
                     if (!Number.isSafeInteger(index)) {
-                        throw new Error(`Invalid target path: ${targetString}`);
+                        throw new InvalidScriptingRequestError(`Invalid target path: ${targetString}`);
                     }
                     indices.push(index);
                 } else if (indexMatch[2] !== undefined) {
                     try {
                         indices.push(JSON.parse(`"${indexMatch[2]}"`));
                     } catch {
-                        throw new Error(`Invalid target path: ${targetString}`);
+                        throw new InvalidScriptingRequestError(`Invalid target path: ${targetString}`);
                     }
                 } else {
                     indices.push(indexMatch[3]);
@@ -171,7 +172,7 @@ export class ExecutionEntry {
                 return segments;
             }
             if (targetString[position] !== ".") {
-                throw new Error(`Invalid target path: ${targetString}`);
+                throw new InvalidScriptingRequestError(`Invalid target path: ${targetString}`);
             }
             position++;
         }
@@ -223,14 +224,14 @@ export class ExecutionEntry {
             }
             if (parameter.macroVariable === APP_STORE_MACRO && !parameter.macroTarget) {
                 if (!this.canUseAppStoreMacro) {
-                    throw new Error(`The ${APP_STORE_MACRO} macro is allowed only as the parameter of fetchParameter with a list or dict return path`);
+                    throw new InvalidScriptingRequestError(`The ${APP_STORE_MACRO} macro is allowed only as the parameter of fetchParameter with a list or dict return path`);
                 }
                 return AppStore.Instance;
             }
             const targetString = parameter?.macroTarget ? `${parameter.macroTarget}.${parameter.macroVariable}` : parameter.macroVariable;
             const {hasTarget, value, reason} = ExecutionEntry.resolveTargetObject(AppStore.Instance, targetString);
             if (!hasTarget) {
-                throw new Error(`Missing macro target: ${targetString}${reason ? ` (${reason})` : ""}`);
+                throw new InvalidScriptingRequestError(`Missing macro target: ${targetString}${reason ? ` (${reason})` : ""}`);
             }
             if (value === undefined) {
                 this.hasResolvedUndefinedMacro = true;
@@ -301,7 +302,7 @@ export class ScriptingService {
                 // Lodash treats a hole at a valid final array index as an existing path.
                 return null;
             } else {
-                throw new Error(`Response path not found: ${returnPath}`);
+                throw new InvalidScriptingRequestError(`Response path not found: ${returnPath}`);
             }
         }
         // JSON cannot represent undefined. Preserve the distinction between a
@@ -366,8 +367,14 @@ export class ScriptingService {
                 throw error;
             }
             console.error("Failed to serialize scripting response:", error);
-            throw new Error("Response cannot be serialized to JSON because it contains a circular reference or unsupported value. Use return_path to select JSON-serializable fields.");
+            throw new InvalidScriptingRequestError("Response cannot be serialized to JSON because it contains a circular reference or unsupported value. Use return_path to select JSON-serializable fields.");
         }
+    }
+
+    /** Returns the message of an error as it is, and its code. The code is not in the message, which a user can read. */
+    private static failureOf(err: unknown): {message: string; outcome: CARTA.Outcome.$Properties} {
+        const message = err instanceof Error ? err.message : String(err);
+        return {message, outcome: {code: errorCodeOf(err), message}};
     }
 
     handleScriptingRequest = async (requestMessage: CARTA.ScriptingRequest.$Properties): Promise<CARTA.ScriptingResponse.$Properties> => {
@@ -376,7 +383,7 @@ export class ScriptingService {
             return {
                 scriptingRequestId: requestMessage.scriptingRequestId,
                 success: false,
-                message: entry.parseError ?? "Failed to parse scripting request"
+                ...ScriptingService.failureOf(new InvalidScriptingRequestError(entry.parseError ?? "Failed to parse scripting request"))
             };
         }
 
@@ -395,7 +402,7 @@ export class ScriptingService {
             // Adjust the response to just the specified path if it is non-empty
             if (returnPath !== undefined) {
                 if (response === null || typeof response !== "object") {
-                    throw new Error(`Cannot read response path from a non-object response: ${requestMessage.returnPath}`);
+                    throw new InvalidScriptingRequestError(`Cannot read response path from a non-object response: ${requestMessage.returnPath}`);
                 }
                 response = ScriptingService.applyReturnPath(response, returnPath);
             }
@@ -407,6 +414,7 @@ export class ScriptingService {
             return {
                 scriptingRequestId: requestMessage.scriptingRequestId,
                 success: true,
+                outcome: {},
                 response: ScriptingService.serializeResponse(response)
             };
         } catch (err) {
@@ -414,7 +422,7 @@ export class ScriptingService {
             return {
                 scriptingRequestId: requestMessage.scriptingRequestId,
                 success: false,
-                message: err instanceof Error ? err.message : String(err)
+                ...ScriptingService.failureOf(err)
             };
         }
     };

@@ -4,6 +4,10 @@ const MOCK_APP_STORE = rs.hoisted(() => {
     const undefinedTarget = Object.create({value: undefined});
     return {
         acceptUndefined: (value: unknown) => value === undefined,
+        failPlainly: () => {
+            throw new Error("It broke");
+        },
+        failRequest: () => Promise.reject(Object.assign(new Error("Not allowed"), {code: 3})),
         fetchParameter: (value: unknown) => value,
         getObject: () => ({nested: {id: 7}}),
         getResponse: (): any => [],
@@ -19,7 +23,7 @@ rs.mock("stores", () => ({
     AppStore: {Instance: MOCK_APP_STORE}
 }));
 
-import type {CARTA} from "carta-protobuf";
+import {CARTA} from "carta-protobuf";
 import {observable} from "mobx";
 
 import {markAsScriptingMap} from "utilities/scripting/returnPath";
@@ -37,6 +41,26 @@ const MakeRequest = (action: string, parameters: unknown[] = [], returnPath = ""
 
 describe("ScriptingService", () => {
     const scriptingService = new ScriptingService();
+
+    test.each([
+        ["an unknown function", MakeRequest("missingAction"), "ERROR_INVALID_REQUEST"],
+        ["a missing return path", MakeRequest("getObject", [], "missing"), "ERROR_INVALID_REQUEST"],
+        ["a return path that cannot be read", MakeRequest("getObject", [], '[""]'), "ERROR_INVALID_REQUEST"],
+        ["parameters that are not JSON", {...MakeRequest("getObject"), parameters: "["}, "ERROR_INVALID_REQUEST"],
+        ["a failed request", MakeRequest("failRequest"), "ERROR_NO_PERMISSION"],
+        ["an error without a code", MakeRequest("failPlainly"), "ERROR_INTERNAL"]
+    ])("gives the code of %s in the outcome, and only text in the message", async (_name, request, code) => {
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        const response = await scriptingService.handleScriptingRequest(request);
+        expect(response.success).toBe(false);
+        expect(CARTA.ErrorCode[response.outcome?.code ?? 0]).toBe(code);
+        expect(response.outcome?.message).toBe(response.message);
+        expect(response.message).not.toMatch(/^\[/);
+    });
+
+    test("gives an outcome without a code for a call that worked", async () => {
+        expect((await scriptingService.handleScriptingRequest(MakeRequest("getScalar"))).outcome).toEqual({});
+    });
 
     beforeEach(() => {
         rs.spyOn(console, "error").mockImplementation(() => undefined);

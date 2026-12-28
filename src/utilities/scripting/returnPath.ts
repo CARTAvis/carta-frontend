@@ -1,6 +1,8 @@
+import {InvalidScriptingRequestError} from "./errors";
+
 const SCRIPTING_MAP_MARKER = Symbol("cartaScriptingMap");
 
-export class ScriptingMapKeyCollisionError extends Error {}
+export class ScriptingMapKeyCollisionError extends InvalidScriptingRequestError {}
 
 export function scriptingMapToObject(entries: Iterable<readonly [unknown, unknown]>): Record<string, unknown> {
     const stringEntries = new Map<string, unknown>();
@@ -66,12 +68,12 @@ export function parseReturnPath(value: string): ReturnPath {
         if (Array.isArray(parsed)) {
             const invalidIndex = parsed.findIndex(path => typeof path !== "string");
             if (invalidIndex !== -1) {
-                throw new Error(`Invalid return path at index ${invalidIndex}: expected a string, got ${JSON.stringify(parsed[invalidIndex])}`);
+                throw new InvalidScriptingRequestError(`Invalid return path at index ${invalidIndex}: expected a string, got ${JSON.stringify(parsed[invalidIndex])}`);
             }
             parsed.forEach((path, index) => {
                 const reason = invalidStructuredPath(path);
                 if (reason) {
-                    throw new Error(`Invalid return path at index ${index}: ${reason}`);
+                    throw new InvalidScriptingRequestError(`Invalid return path at index ${index}: ${reason}`);
                 }
             });
             return parsed as string[];
@@ -80,12 +82,12 @@ export function parseReturnPath(value: string): ReturnPath {
         if (parsed && typeof parsed === "object") {
             const invalidEntry = Object.entries(parsed).find(([, path]) => typeof path !== "string");
             if (invalidEntry) {
-                throw new Error(`Invalid return path for key "${invalidEntry[0]}": expected a string, got ${JSON.stringify(invalidEntry[1])}`);
+                throw new InvalidScriptingRequestError(`Invalid return path for key "${invalidEntry[0]}": expected a string, got ${JSON.stringify(invalidEntry[1])}`);
             }
             for (const [key, path] of Object.entries(parsed as Record<string, string>)) {
                 const reason = invalidStructuredPath(path);
                 if (reason) {
-                    throw new Error(`Invalid return path for key "${key}": ${reason}`);
+                    throw new InvalidScriptingRequestError(`Invalid return path for key "${key}": ${reason}`);
                 }
             }
             return parsed as Record<string, string>;
