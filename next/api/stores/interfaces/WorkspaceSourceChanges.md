@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceSourceChanges
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:147](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/stores/Workspace/WorkspaceRestorer.ts#L147)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:147](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/Workspace/WorkspaceRestorer.ts#L147)
 
 The new sources of images and catalogs, and the new mirrors of online databases, to write to a
 stored workspace. The user chooses them during a restore, or before the workspace opens.
@@ -18,7 +18,7 @@ catalogs: Map<number, {
 }>;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:151](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/stores/Workspace/WorkspaceRestorer.ts#L151)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:151](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/Workspace/WorkspaceRestorer.ts#L151)
 
 The saved source and the new source of each catalog, by its workspace ID.
 
@@ -34,7 +34,7 @@ images: Map<number, {
 }>;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:149](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/stores/Workspace/WorkspaceRestorer.ts#L149)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:149](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/Workspace/WorkspaceRestorer.ts#L149)
 
 The saved source and the new source of each image, by its workspace ID.
 
@@ -49,6 +49,6 @@ mirrors?: Map<CatalogDatabase, {
 }>;
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:153](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/stores/Workspace/WorkspaceRestorer.ts#L153)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:153](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/Workspace/WorkspaceRestorer.ts#L153)
 
 The saved mirror and the new mirror of each online database.

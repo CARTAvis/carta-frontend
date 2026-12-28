@@ -2,7 +2,7 @@
 
 # Class: ScatterPlotSettingsPanelComponent
 
-Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx#L33)
+Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx#L33)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new ScatterPlotSettingsPanelComponent(): ScatterPlotSettingsPanelComponent;
 componentDidUpdate(prevProps): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx#L36)
+Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx#L36)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsP
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx#L42)
+Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx#L42)
 
 #### Returns
 
@@ -66,7 +66,7 @@ Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsP
 render(): any;
 ```
 
-Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx#L74)
+Defined in: [src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/Shared/ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent.tsx#L74)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Class: DraggableDialogComponent
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L38)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L38)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new DraggableDialogComponent(): DraggableDialogComponent;
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L43)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L43)
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:62](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L62)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:62](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L62)
 
 #### Returns
 
@@ -60,7 +60,7 @@ Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:200](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L200)
+Defined in: [src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx:200](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/Dialogs/DraggableDialog/DraggableDialogComponent.tsx#L200)
 
 #### Returns
 

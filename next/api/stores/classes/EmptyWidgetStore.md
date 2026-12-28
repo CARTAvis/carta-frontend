@@ -2,7 +2,7 @@
 
 # Class: EmptyWidgetStore
 
-Defined in: [src/stores/Widgets/EmptyWidgetStore.ts:1](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/stores/Widgets/EmptyWidgetStore.ts#L1)
+Defined in: [src/stores/Widgets/EmptyWidgetStore.ts:1](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/stores/Widgets/EmptyWidgetStore.ts#L1)
 
 ## Constructors
 

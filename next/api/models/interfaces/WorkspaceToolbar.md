@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceToolbar
 
-Defined in: [src/models/Workspace.ts:1018](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L1018)
+Defined in: [src/models/Workspace.ts:1018](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Workspace.ts#L1018)
 
 The image toolbar: whether it is expanded, the layer that the mouse works on, and the region that a new region gets.
 
@@ -14,7 +14,7 @@ The image toolbar: whether it is expanded, the layer that the mouse works on, an
 activeLayer: ImageViewLayer;
 ```
 
-Defined in: [src/models/Workspace.ts:1020](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L1020)
+Defined in: [src/models/Workspace.ts:1020](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Workspace.ts#L1020)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/models/Workspace.ts:1020](https://github.com/CARTAvis/carta-fro
 expanded: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:1019](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L1019)
+Defined in: [src/models/Workspace.ts:1019](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Workspace.ts#L1019)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Workspace.ts:1019](https://github.com/CARTAvis/carta-fro
 newRegionType?: any;
 ```
 
-Defined in: [src/models/Workspace.ts:1022](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L1022)
+Defined in: [src/models/Workspace.ts:1022](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Workspace.ts#L1022)
 
 The image in front: the type of a new region, and whether the mouse creates regions. Each image also saves its own in `regionsSet`.
 
@@ -46,4 +46,4 @@ The image in front: the type of a new region, and whether the mouse creates regi
 regionMode?: RegionMode;
 ```
 
-Defined in: [src/models/Workspace.ts:1023](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L1023)
+Defined in: [src/models/Workspace.ts:1023](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/models/Workspace.ts#L1023)

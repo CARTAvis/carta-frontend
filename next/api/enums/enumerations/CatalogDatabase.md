@@ -2,7 +2,7 @@
 
 # Enumeration: CatalogDatabase
 
-Defined in: [src/enums/catalog.ts:7](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/enums/catalog.ts#L7)
+Defined in: [src/enums/catalog.ts:7](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/enums/catalog.ts#L7)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:7](https://github.com/CARTAvis/carta-frontend/
 SIMBAD: "SIMBAD";
 ```
 
-Defined in: [src/enums/catalog.ts:8](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/enums/catalog.ts#L8)
+Defined in: [src/enums/catalog.ts:8](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/enums/catalog.ts#L8)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/catalog.ts:8](https://github.com/CARTAvis/carta-frontend/
 VIZIER: "VizieR";
 ```
 
-Defined in: [src/enums/catalog.ts:9](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/enums/catalog.ts#L9)
+Defined in: [src/enums/catalog.ts:9](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/enums/catalog.ts#L9)

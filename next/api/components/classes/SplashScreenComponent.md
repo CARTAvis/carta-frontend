@@ -2,7 +2,7 @@
 
 # Class: SplashScreenComponent
 
-Defined in: [src/components/SplashScreen/SplashScreenComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/SplashScreen/SplashScreenComponent.tsx#L13)
+Defined in: [src/components/SplashScreen/SplashScreenComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/SplashScreen/SplashScreenComponent.tsx#L13)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new SplashScreenComponent(): SplashScreenComponent;
 render(): any;
 ```
 
-Defined in: [src/components/SplashScreen/SplashScreenComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/SplashScreen/SplashScreenComponent.tsx#L14)
+Defined in: [src/components/SplashScreen/SplashScreenComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/3b8c3707317fb7c1a0a945656a9ba61416b573e9/src/components/SplashScreen/SplashScreenComponent.tsx#L14)
 
 #### Returns
 
