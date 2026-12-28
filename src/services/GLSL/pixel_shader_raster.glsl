@@ -1,9 +1,11 @@
 precision highp float;
+precision highp int;
 
 in vec2 vUV;
 out vec4 outColor;
 // Textures
-uniform sampler2D uDataTexture;
+// Preserve FP32 raster values, including the -FLT_MAX placeholder for NaNs.
+uniform highp sampler2D uDataTexture;
 uniform sampler2D uCmapTexture;
 // Render parameters
 uniform int uNumCmaps;
@@ -25,7 +27,7 @@ uniform vec4 uNaNColor;
 // Tile texture parameters in pixels
 uniform float uTileBorder;
 uniform vec2 uTileTextureOffset;
-uniform vec2 uTextureSize;
+uniform vec2 uTileSize;
 uniform vec2 uTileTextureSize;
 
 // Pixel grid
@@ -66,12 +68,7 @@ void main(void) {
         outColor = vec4(1.0, 1.0, 1.0, 1.0);
         return;
     }
-    vec2 texCoords;
-
-    // Mimics texel fetch in WebGL1
     vec2 tileCoordsPixel = vUV * uTileTextureSize;
-    // Prevent edge artefacts
-    vec2 texCoordsPixel = clamp(floor(tileCoordsPixel), 0.5, max(uTileTextureSize.x, uTileTextureSize.y) - 0.5) + uTileTextureOffset;
     vec2 f = fract(tileCoordsPixel);
 
     // Pixel grid: 1.1px feather on line width. 1.1 instead of 1.0 to reduce Moire effects
@@ -82,10 +79,12 @@ void main(void) {
     float opB = smoothstep(uPixelGridCutoff * (1.0 + featherWidth / 2.0), uPixelGridCutoff * (1.0 - featherWidth / 2.0), edgeY);
     float gridOpacity = max(opA, opB) * uPixelGridOpacity;
 
-    texCoords = texCoordsPixel / uTextureSize;
+    // Clamp to valid tile bounds before adding atlas offset to prevent edge bleed and preserve precision at high zoom
+    ivec2 maxTilePixel = max(min(ivec2(uTileSize), ivec2(uTileTextureSize)) - 1, ivec2(0));
+    ivec2 texCoordsPixel = clamp(ivec2(floor(tileCoordsPixel)), ivec2(0), maxTilePixel) + ivec2(uTileTextureOffset);
 
     float range = uMaxVal - uMinVal;
-    float rawVal = texture(uDataTexture, texCoords).r;
+    float rawVal = texelFetch(uDataTexture, texCoordsPixel, 0).r;
 
     // Scaling types
     // LINEAR (Default: uScaleType == LINEAR)

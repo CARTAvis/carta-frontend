@@ -5,13 +5,29 @@ import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import Long from "long";
-import {action, autorun, computed, flow, makeObservable, observable, ObservableMap, reaction, runInAction, when} from "mobx";
+import {action, autorun, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, when} from "mobx";
 import * as Path from "path-browserify";
 import * as Semver from "semver";
 
 import {getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
-import {AnimationMode, BrowserMode, CatalogType, ConnectionStatus, DialogId, ImageType, ImageViewLayer, PreferenceKeys, RegionId as RegionIdType, SpectralType, SystemType, TelemetryAction, WCSMatchingType, WorkspaceItemKind} from "enums";
+import {
+    AnimationMode,
+    BrowserMode,
+    CatalogType,
+    ConnectionStatus,
+    DialogId,
+    ImageType,
+    ImageViewLayer,
+    PreferenceKeys,
+    RegionId as RegionIdType,
+    SpectralType,
+    SystemType,
+    TelemetryAction,
+    VectorOverlaySource,
+    WCSMatchingType,
+    WorkspaceItemKind
+} from "enums";
 import * as Enums from "enums";
 import {
     CARTA_INFO,
@@ -454,10 +470,18 @@ export class AppStore {
         try {
             if (fileList?.length) {
                 this.setLoadingMultipleFiles(true);
-                for (const file of fileList) {
-                    yield this.loadFile(folderSearchParam ?? "", file, "", false);
+                try {
+                    for (const file of fileList) {
+                        // `loadFile` alerts the user. A file that cannot be opened keeps none of the others from opening.
+                        try {
+                            yield this.loadFile(folderSearchParam ?? "", file, "", false);
+                        } catch (err) {
+                            console.error(err);
+                        }
+                    }
+                } finally {
+                    this.setLoadingMultipleFiles(false);
                 }
-                this.setLoadingMultipleFiles(false);
             } else if (this.preferenceStore.shouldAutoLaunch && !hasWorkspaceParam) {
                 if (folderSearchParam) {
                     this.fileBrowserStore.setStartingDirectory(folderSearchParam);
@@ -958,6 +982,9 @@ export class AppStore {
             const frame = this.getFrame(ack.fileId);
             if (frame) {
                 frame.hasAipsBeamSupport = hasAipsBeamSupport;
+                if (!isImageArithmetic) {
+                    frame.frameInfo.openedFilename = filename;
+                }
             }
             this.endFileLoading();
             this.fileBrowserStore.hideFileBrowser();
@@ -1229,7 +1256,6 @@ export class AppStore {
             const isRemovedFrameSpectralReference = frame === this.spectralReference;
             const isRemovedFrameRasterScalingReference = frame === this.rasterScalingReference;
             const fileId = frame.frameInfo.fileId;
-            const isRemovedFrameLastFrame = this.frames[this.frames.length - 1].frameInfo.fileId === fileId;
 
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets(fileId);
@@ -1324,12 +1350,8 @@ export class AppStore {
                     for (const colorBlendingImage of colorBlendingImages) {
                         this.imageViewConfigStore?.removeColorBlending(colorBlendingImage);
                     }
-                } else {
-                    // update overlay defaults from the last frame
-                    if (isRemovedFrameLastFrame) {
-                        this.overlaySettings.setDefaultsFromFrame(this.frames[this.frames.length - 1]);
-                    }
                 }
+                this.overlaySettings.updateDefaultsAfterClose(frame);
 
                 this.setTimeSeriesMember(frame, false);
 
@@ -1392,6 +1414,7 @@ export class AppStore {
             });
             this.imageViewConfigStore.removeAllImages();
             this.widgetsStore.layerListWidgets.forEach(widgetStore => widgetStore.resetSelectedFrameIndex());
+            this.overlaySettings.clearDefaults();
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets();
         }
@@ -2287,14 +2310,20 @@ export class AppStore {
                 this.telemetryService.checkAndGenerateId(true);
                 await this.connectToServer();
                 await this.fileBrowserStore.restoreStartingDirectory();
-                await this.layoutStore.fetchLayouts();
+                const hasLoadedLayouts = await flowResult(this.layoutStore.fetchLayouts());
                 await this.snippetStore.fetchSnippets();
 
                 this.tileService.setCache(this.preferenceStore.gpuTileCache, this.preferenceStore.systemTileCache);
-                if (!this.layoutStore.applyLayout(this.preferenceStore.layout)) {
-                    AlertStore.Instance.showAlert(`Applying preference layout "${this.preferenceStore.layout}" failed! Resetting preference layout to default.`);
+                const startupLayout = this.preferenceStore.layout;
+                if (!this.layoutStore.applyLayout(startupLayout)) {
                     this.layoutStore.applyLayout(PresetLayout.DEFAULT);
-                    this.preferenceStore.setPreference(PreferenceKeys.LAYOUT, PresetLayout.DEFAULT);
+                    if (hasLoadedLayouts) {
+                        AlertStore.Instance.showAlert(`Applying preference layout "${startupLayout}" failed! Resetting preference layout to default.`);
+                        this.preferenceStore.setPreference(PreferenceKeys.LAYOUT, PresetLayout.DEFAULT);
+                    } else {
+                        // The layout can still be on the server, so keep it as the preference.
+                        AlertStore.Instance.showAlert(`Loading user-defined layouts failed! The default layout is used instead of "${startupLayout}" in this session.`);
+                    }
                 }
                 await this.loadDefaultFiles();
                 this.updateASTColors();
@@ -2972,7 +3001,12 @@ export class AppStore {
                 };
             }
 
-            let vectorOverlaySettings: CARTA.SetVectorOverlayParameters.$Properties = {};
+            // The backend reads absent settings as the settings of file 0, so name the image and no source.
+            let vectorOverlaySettings: CARTA.SetVectorOverlayParameters.$Properties = {
+                fileId: frame.frameInfo.fileId,
+                stokesIntensity: VectorOverlaySource.None,
+                stokesAngle: VectorOverlaySource.None
+            };
             if (frame.vectorOverlayConfig.isEnabled) {
                 vectorOverlaySettings = {
                     fileId: frame.frameInfo.fileId,
@@ -2997,7 +3031,7 @@ export class AppStore {
             }
 
             return {
-                file: info.fileInfo.name,
+                file: info.openedFilename ?? info.fileInfo.name,
                 directory: info.directory,
                 lelExpr: info.lelExpr,
                 hdu: info.hdu,
@@ -3036,7 +3070,12 @@ export class AppStore {
             this.onSessionResumed();
         } catch (err) {
             console.error(err);
-            this.alertStore.showAlert("Error resuming session");
+            // The progress dialog covers the page and has no cancel button, so close it before the question.
+            this.isResumingSession = false;
+            const shouldRetry: boolean = yield this.alertStore.showInteractiveAlert("Could not resume the session. Do you want to try again?");
+            if (shouldRetry) {
+                yield this.resumeSession();
+            }
         }
     }
 

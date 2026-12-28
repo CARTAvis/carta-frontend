@@ -54,6 +54,21 @@ describe("InMemoryRowSource", () => {
         expect(source.activeQuery.filters).toBe(aboveOne);
     });
 
+    test.each([
+        [CARTA.ComparisonOperator.Lesser, 5, 0],
+        [CARTA.ComparisonOperator.Equal, 0, 0],
+        [CARTA.ComparisonOperator.NotEqual, 5, 0],
+        [CARTA.ComparisonOperator.RangeClosed, -1, 5]
+    ])("leaves out rows without a value (operator %s)", (comparisonOperator, value, secondaryValue) => {
+        const catalogControlHeader = new Map<string, ControlHeader>([["MAG", {columnIndex: 0, dataIndex: 0, display: true, filter: "", columnWidth: null}]]);
+        const data = new Map<number, ProcessedColumnData>([[0, {dataType: CARTA.ColumnType.Double, data: [null, 0, undefined, NaN] as unknown as number[]}]]);
+        const source = new InMemoryRowSource(4, data, {catalogControlHeader, hasFilter: false});
+
+        source.applyFilters(filters("MAG", {comparisonOperator, value, secondaryValue}));
+
+        expect(source.filterIndexMap).toEqual([1]);
+    });
+
     test("filters text by what it contains", () => {
         const {source} = openSource();
 
