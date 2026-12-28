@@ -196,7 +196,7 @@ describe("FrameStore", () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         expect(frame.isValidWcs).toBe(true);
         (AST.getString as Mock).mockImplementation(() => "mock");
-        (AST.getFrameFromFitsChan as Mock).mockReturnValueOnce(0);
+        (AST.readFrameSet as Mock).mockReturnValueOnce(null);
 
         const frameWithoutWcs = new FrameStore(EMPTYFRAME_INFO);
 
@@ -261,29 +261,6 @@ describe("FrameStore", () => {
             expect(secondary.spatialReference).toBeNull();
             expect(secondary.secondarySpatialImages).toEqual([reference]);
             expect(reference.secondarySpatialImages).toEqual([]);
-        });
-    });
-
-    describe("the time of the observation", () => {
-        const makeCube = (...entries: {name: string; value: string}[]): FrameInfo => ({
-            ...STOKES_CUBEFRAME_INFO,
-            fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, headerEntries: [...STOKES_CUBEFRAME_INFO.fileInfoExtended.headerEntries, ...entries]} as any
-        });
-
-        test("is set on the spectral axis, and is not in the cards of the sky coordinates", () => {
-            (AST.parseDateToMJD as Mock).mockReturnValueOnce(59000.25);
-
-            new FrameStore(makeCube({name: "DATE-OBS", value: "2020-05-31T06:00:00"}));
-
-            expect(AST.setSpectralEpoch).toHaveBeenCalledTimes(1);
-            expect((AST.setSpectralEpoch as Mock).mock.calls[0][1]).toBeCloseTo(59000.25, 6);
-            expect((AST.putFits as Mock).mock.calls.some(([, card]) => card.startsWith("DATE-OBS"))).toBe(false);
-        });
-
-        test("is not set when the header has none", () => {
-            new FrameStore(makeCube());
-
-            expect(AST.setSpectralEpoch).not.toHaveBeenCalled();
         });
     });
 
@@ -1059,30 +1036,6 @@ describe("FrameStore", () => {
             expect(frame["spectralFrame"]).toBe(1);
         });
 
-        test("releases the PV FitsChan after building a FrameSet", () => {
-            const frame = new FrameStore(pvFrameInfo) as Record<string, any>;
-            const fitsChan = 41;
-            (AST.emptyFitsChan as Mock).mockReturnValue(fitsChan);
-            (AST.deleteObject as Mock).mockClear();
-
-            frame["initPVFrame"]();
-
-            expect(AST.deleteObject).toHaveBeenCalledWith(fitsChan);
-        });
-
-        test("releases the PV FitsChan when building a FrameSet fails", () => {
-            const frame = new FrameStore(pvFrameInfo) as Record<string, any>;
-            const fitsChan = 42;
-            (AST.emptyFitsChan as Mock).mockReturnValue(fitsChan);
-            (AST.getFrameFromFitsChan as Mock).mockImplementationOnce(() => {
-                throw new Error("failed to parse PV WCS");
-            });
-            (AST.deleteObject as Mock).mockClear();
-
-            expect(() => frame["initPVFrame"]()).toThrow("failed to parse PV WCS");
-            expect(AST.deleteObject).toHaveBeenCalledWith(fitsChan);
-        });
-
         test("uses the actual FrameSet indices when adding rest-frame mappings", () => {
             const frame = new FrameStore(pvFrameInfo) as Record<string, any>;
             frame["spectralType"] = SpectralType.VRAD;
@@ -1536,17 +1489,31 @@ describe("FrameStore.genRegionWcsProperties output", () => {
     });
 });
 
-describe("FrameStore WCS header cards", () => {
-    test("does not send header entries without a keyword to AST", () => {
-        const putFits = AST.putFits as Mock;
-        putFits.mockClear();
-        const headerEntries = [...STOKES_CUBEFRAME_INFO.fileInfoExtended.headerEntries!, {name: "", value: "0", entryType: 1, numericValue: 0}, {name: "   ", value: "1"}];
-        new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, headerEntries}} as FrameInfo);
+describe("FrameStore coordinates from the backend", () => {
+    const readFrameSet = AST.readFrameSet as Mock;
+    const makeFrame = (axesNumbers: CARTA.AxesNumbers.$Properties, depth: number, ctypes: string[]) => {
+        const headerEntries = ctypes.map((value, i) => ({name: `CTYPE${i + 1}`, value}));
+        readFrameSet.mockClear();
+        return new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, headerEntries, axesNumbers, depth, astFrameSet: "text"}} as unknown as FrameInfo);
+    };
 
-        const cards = putFits.mock.calls.map(([, card]) => card as string);
-        expect(cards.length).toBeGreaterThan(0);
-        expect(cards.filter(card => /^\s*=/.test(card))).toEqual([]);
-        expect(cards.every(card => /^[A-Z0-9_-][A-Z0-9_ -]{7}=/.test(card))).toBe(true);
+    test.each([
+        ["a cube", {spatialX: 1, spatialY: 2, spectral: 4, stokes: 3, depth: 4}, 10, ["RA---SIN", "DEC--SIN", "STOKES", "FREQ"], [["text", 3, [3], true]]],
+        ["an image", {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3}, 1, ["RA---SIN", "DEC--SIN", "FREQ", "STOKES"], [["text", 2, [4], true]]],
+        [
+            "a cube with the declination first",
+            {spatialX: 2, spatialY: 1, spectral: 3, stokes: 0, depth: 3},
+            10,
+            ["DEC--SIN", "RA---SIN", "FREQ"],
+            [
+                ["text", 3, [0], true],
+                ["text", 2, [0, 3], undefined]
+            ]
+        ],
+        ["a cube with the spectral axis in the image", {spatialX: 1, spatialY: 3, spectral: 2, stokes: 0, depth: 3}, 10, ["RA---SIN", "FREQ", "DEC--SIN"], [["text", 3, [0], undefined]]]
+    ])("reads the axes of %s without the Stokes axis", (_name, axesNumbers, depth, ctypes, calls) => {
+        makeFrame(axesNumbers, depth, ctypes);
+        expect(readFrameSet.mock.calls).toEqual(calls);
     });
 });
 

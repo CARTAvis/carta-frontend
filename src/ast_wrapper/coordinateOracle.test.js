@@ -12,11 +12,10 @@
  * If either of those is ever fixed, the "documents why AST is not the parser" block below starts
  * failing, which is the intended prompt to revisit the decision.
  */
-import {readFileSync} from "node:fs";
-import {initSync} from "starlink-ast";
 
 import {parseCoordinateValue} from "../utilities/catalog/coordinateFormat";
 
+import {loadAst, readCards} from "./readCards.testUtils";
 import * as AST from "./wrapper";
 
 const DEGREES_PER_RADIAN = 180 / Math.PI;
@@ -34,33 +33,27 @@ function astUnformat(axis, text) {
 /** A gnomonic (TAN) frame set whose tangent point is the given sky position. */
 function createSkyFrameSet(referenceRa, referenceDec) {
     const quote = String.fromCharCode(39);
-    const fitsChan = AST.emptyFitsChan();
-    try {
-        [
-            "NAXIS   = 2",
-            "NAXIS1  = 100",
-            "NAXIS2  = 100",
-            `CTYPE1  = ${quote}RA---TAN${quote}`,
-            `CTYPE2  = ${quote}DEC--TAN${quote}`,
-            `CUNIT1  = ${quote}deg${quote}`,
-            `CUNIT2  = ${quote}deg${quote}`,
-            "CRPIX1  = 50",
-            "CRPIX2  = 50",
-            `CRVAL1  = ${referenceRa}`,
-            `CRVAL2  = ${referenceDec}`,
-            "CDELT1  = -0.001",
-            "CDELT2  = 0.001",
-            `RADESYS = ${quote}ICRS${quote}`,
-            "EQUINOX = 2000.0"
-        ].forEach(card => AST.putFits(fitsChan, card));
-        return AST.getFrameFromFitsChan(fitsChan, false);
-    } finally {
-        AST.deleteObject(fitsChan);
-    }
+    return readCards([
+        "NAXIS   = 2",
+        "NAXIS1  = 100",
+        "NAXIS2  = 100",
+        `CTYPE1  = ${quote}RA---TAN${quote}`,
+        `CTYPE2  = ${quote}DEC--TAN${quote}`,
+        `CUNIT1  = ${quote}deg${quote}`,
+        `CUNIT2  = ${quote}deg${quote}`,
+        "CRPIX1  = 50",
+        "CRPIX2  = 50",
+        `CRVAL1  = ${referenceRa}`,
+        `CRVAL2  = ${referenceDec}`,
+        "CDELT1  = -0.001",
+        "CDELT2  = 0.001",
+        `RADESYS = ${quote}ICRS${quote}`,
+        "EQUINOX = 2000.0"
+    ]);
 }
 
 beforeAll(() => {
-    initSync(readFileSync("node_modules/starlink-ast/dist/wasm/ast_js_bg.wasm"));
+    loadAst();
     frameSet = createSkyFrameSet(187.5, -21.9);
 });
 

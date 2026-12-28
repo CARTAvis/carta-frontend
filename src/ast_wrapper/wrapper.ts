@@ -4,12 +4,11 @@ import {CanvasGrf} from "./canvasGrf";
 
 export {fonts, setColor, setColors} from "./canvasGrf";
 
-export type FitsChan = Ast.FitsChan;
 export type FrameSet = Ast.FrameSet;
 export type Frame = Ast.Frame;
 export type SpecFrame = Ast.Frame;
 export type Mapping = Ast.Mapping | Ast.FrameSet;
-export type AstObject = FitsChan | FrameSet | Frame | Mapping;
+export type AstObject = FrameSet | Frame | Mapping;
 
 type Point = {x: number; y: number};
 type Point3D = {x: number; y: number; z: number};
@@ -105,82 +104,52 @@ export function plot(
     );
 }
 
-export function emptyFitsChan(): FitsChan {
-    // Without RADESYS and EQUINOX, the FITS standard gives ICRS. AST gives FK4 to headers in an older
-    // style, such as those with CROTA2, unless DefB1950 is 0.
-    return new Ast.FitsChan("DefB1950=0");
-}
-
-export function putFits(fitsChan: FitsChan, card: string): void {
-    attempt(() => fitsChan.putFits(card, true), undefined);
-}
-
-/** Reads the coordinates of the header cards. Returns null if there are none, or if `shouldCheckSkyDomain` and they are not on the sky. */
-export function getFrameFromFitsChan(fitsChan: FitsChan, shouldCheckSkyDomain: boolean): FrameSet {
-    const frameSet = attempt(() => {
-        fitsChan.clear("Card");
-        const object = fitsChan.read();
-        if (!(object instanceof Ast.FrameSet)) {
-            object?.free();
-            return null;
-        }
-        if (shouldCheckSkyDomain && !object.get("Domain").includes("SKY")) {
-            object.free();
-            return null;
-        }
-        return object;
-    }, null);
-    if (frameSet) {
-        ["X", "Y"].slice(0, frameSet.nin).forEach((name, i) => attempt(() => frameSet.setFrameAttr("base", `Label(${i + 1})=${name} coordinate`), undefined));
-    }
-    return frameSet!;
-}
-
-/** Replaces the current frame without a change of the values of its axes. A change through the frame set would convert them. */
-function replaceCurrentFrame(frameSet: FrameSet, newFrame: Frame): void {
-    const current = frameSet.current;
-    const count = frameSet.nframe;
-    scoped(keep => {
-        // Add the frames behind the current one again too, so that all frames keep their order
-        for (let i = current; i <= count; i++) {
-            const mapping = keep(frameSet.mapping(current, i));
-            frameSet.addFrame(current, mapping, i === current ? newFrame : keep(frameSet.frame(i)));
-        }
-    });
-    for (let i = count; i >= current; i--) {
-        frameSet.removeFrame(i);
-    }
-    frameSet.current = current;
-}
-
 /**
- * Sets the epoch of the spectral axes only, from the observation time as a UTC MJD. The epoch of the sky
- * axes does not change. An epoch that comes from the header is kept.
+ * Reads the coordinates that the backend sends for an image, for some of its pixel axes. The pixels of the text
+ * start at 1, and those of the result at 0. Returns null if there are no coordinates, or if `isOnlySky` and they
+ * are not on the sky.
+ *
+ * @param axisCount - the number of axes to read, from the first one that is not skipped
+ * @param skippedAxes - the axes to leave out, from 1. They stay at their first pixel
  */
-export function setSpectralEpoch(frameSet: FrameSet, mjdUtc: number): void {
-    // AST takes the epoch in TDB
-    const mjd = convertMJD(mjdUtc, "UTC", "TDB");
-    if (!frameSet || !isFinite(mjd)) {
-        return;
+export function readFrameSet(text: string | null | undefined, axisCount: number, skippedAxes: number[] = [], isOnlySky: boolean = false): FrameSet | null {
+    if (!text) {
+        return null;
     }
-    attempt(
+    return attempt(
         () =>
             scoped(keep => {
-                const frame = keep(frameSet.frame("current"));
-                let isChanged = false;
-                for (let axis = 1; axis <= frame.naxes; axis++) {
-                    const picked = frame.pickAxes([axis]);
-                    keep(picked.map);
-                    if (keep(picked.frame).isA("SpecFrame") && !frame.test(`Epoch(${axis})`)) {
-                        frame.set(`Epoch(${axis})=MJD ${mjd.toFixed(12)}`);
-                        isChanged = true;
-                    }
+                const image = keep(Ast.fromNative(text));
+                if (!(image instanceof Ast.FrameSet)) {
+                    return null;
                 }
-                if (isChanged) {
-                    replaceCurrentFrame(frameSet, frame);
+                const axes = Array.from({length: image.nin}, (_, i) => i + 1)
+                    .filter(axis => !skippedAxes.includes(axis))
+                    .slice(0, axisCount);
+
+                // Axes that do not depend on others can be converted back to pixels in all cases
+                const split = image.mapSplit(axes);
+                const splitMapping = split && keep(split.map);
+                const isIndependent = split?.outAxes.length === axes.length && split.outAxes.every((axis, i) => axis === axes[i]);
+                const world = keep(image.frame("current")).pickAxes(axes);
+                [world.frame, world.map].forEach(keep);
+                let mapping = splitMapping;
+                if (!isIndependent) {
+                    const outAxes = Array.from({length: image.nin}, (_, i) => axes.indexOf(i + 1) + 1 || -1);
+                    const allAxes = keep(Ast.Mapping.perm(axes, outAxes, [1]));
+                    mapping = keep(Ast.Mapping.series(keep(Ast.Mapping.series(allAxes, image)), world.map));
                 }
+                if (isOnlySky && !world.frame.get("Domain").includes("SKY")) {
+                    return null;
+                }
+
+                const fromZero = keep(Ast.Mapping.series(keep(Ast.Mapping.shift(axes.map(() => 1))), mapping!));
+                const labels = ["X", "Y"].slice(0, axes.length).map((name, i) => `,Label(${i + 1})=${name} coordinate`);
+                const frameSet = new Ast.FrameSet(keep(new Ast.Frame(axes.length, `Domain=GRID${labels.join("")}`)));
+                frameSet.addFrame("base", keep(fromZero.simplify()), world.frame);
+                return frameSet;
             }),
-        undefined
+        null
     );
 }
 

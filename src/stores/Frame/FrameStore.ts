@@ -1559,14 +1559,14 @@ export class FrameStore {
         this.animationChannelRange = [0, frameInfo.fileInfoExtended.depth - 1];
 
         if (this.isPVImage) {
-            const astFrameSet = this.initPVFrame();
+            const astFrameSet = this.readFrameSet(2);
             if (astFrameSet) {
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
                 this.wcsInfo = AST.copy(astFrameSet);
                 AST.deleteObject(astFrameSet);
             }
         } else if (this.isSwappedZ) {
-            const astFrameSet = this.initSpectralVsDirectionFrame();
+            const astFrameSet = this.readFrameSet(3);
             if (astFrameSet) {
                 // update default system from the header
                 const entries = this.frameInfo.fileInfoExtended.headerEntries;
@@ -1589,8 +1589,8 @@ export class FrameStore {
             }
         } else if (this.isUVImage) {
             // TODO: Refactor the code to avoid redundancy between astFrameSet and astFrameSet2D
-            const astFrameSet = this.initFrame(false);
-            const astFrameSet2D = this.initFrame2D();
+            const astFrameSet = this.readFrameSet(Number(this.dimension));
+            const astFrameSet2D = this.readFrameSet(2, {isWithoutSpectral: true});
             if (astFrameSet && astFrameSet2D) {
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
                 if (frameInfo.fileInfoExtended.depth > 1) {
@@ -1606,14 +1606,14 @@ export class FrameStore {
             AST.deleteObject(astFrameSet2D);
         } else {
             // init WCS
-            const astFrameSet = this.initFrame();
+            const astFrameSet = this.readFrameSet(Number(this.dimension), {isOnlySky: true});
             if (astFrameSet) {
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
                 if (frameInfo.fileInfoExtended.depth > 1) {
                     // 3D frame
                     this.wcsInfo3D = AST.copy(astFrameSet);
                     if (this.isYX) {
-                        this.wcsInfo = this.initFrame2D();
+                        this.wcsInfo = this.readFrameSet(2, {isWithoutSpectral: true})!;
                     } else {
                         this.wcsInfo = AST.getSkyFrameSet(this.wcsInfo3D);
                     }
@@ -1868,18 +1868,6 @@ export class FrameStore {
         }
     };
 
-    // This function shifts the pixel axis by 1, so that it starts at 0, rather than 1
-    // For entries that are not related to the reference pixel location, the current value is returned
-    private static shiftASTCoords = (entry: CARTA.HeaderEntry.$Properties, currentValue: string) => {
-        if (entry.name?.match(/CRPIX\d+/)) {
-            const numericValue = parseFloat(entry.value ?? "");
-            if (isFinite(numericValue)) {
-                return (numericValue - 1).toString();
-            }
-        }
-        return currentValue;
-    };
-
     private getDirAxisLabel = (axisNumber: number) => {
         const entries = this.frameInfo.fileInfoExtended.headerEntries;
         const dirXAxis = entries.find(entry => entry.name?.includes(`CTYPE${axisNumber}`));
@@ -2072,7 +2060,7 @@ export class FrameStore {
             return;
         }
 
-        const astFrameSet = this.initPVFrame();
+        const astFrameSet = this.readFrameSet(2);
         if (!astFrameSet) {
             return;
         }
@@ -2134,302 +2122,15 @@ export class FrameStore {
         return AST.transformSpectralPoint(this.spectralFrame, type, unit, system, value);
     };
 
-    private initPVFrame = (): AST.FrameSet | undefined => {
-        if (!this.isPVImage) {
-            return undefined;
-        }
-
-        const regOtherAxes = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)[4-9]`);
-        const regDirXNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.dirXNumber}`);
-        const regDirYNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.dirYNumber}`);
-        const regSpectralNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.spectralNumber}`);
-        const regStokesNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.stokesNumber}`);
-
-        const fitsChan = AST.emptyFitsChan();
-        try {
-            let system = "";
-            let epoch = "";
-
-            for (const entry of this.frameInfo.fileInfoExtended.headerEntries) {
-                let name = entry.name;
-                if (!name?.trim() || name.match(regOtherAxes) || name?.match(regStokesNumber) || name === "HISTORY") {
-                    continue;
-                }
-
-                if (name?.match(regSpectralNumber) && this.spectralNumber !== this.spectral) {
-                    name = entry.name?.replace(`${this.spectralNumber}`, `${this.spectral}`);
-                } else if (name?.match(regDirXNumber) && this.dirXNumber !== this.dirX) {
-                    name = entry.name?.replace(`${this.dirXNumber}`, `${this.dirX}`);
-                } else if (name?.match(regDirYNumber) && this.dirYNumber !== this.dirY) {
-                    name = entry.name?.replace(`${this.dirYNumber}`, `${this.dirY}`);
-                }
-
-                let value = trimFitsComment(entry.value);
-                if (entry.name?.toUpperCase() === "NAXIS" || entry.name?.toUpperCase() === "WCSAXES") {
-                    value = "2";
-                }
-                if (entry.entryType === CARTA.EntryType.STRING) {
-                    value = `'${value}'`;
-                } else {
-                    value = FrameStore.shiftASTCoords(entry, value);
-                }
-
-                while (name && name.length < 8) {
-                    name += " ";
-                }
-
-                const entryString = `${name}=  ${value}`;
-
-                const nameKey = name?.trim().toUpperCase() ?? "";
-                const valueKey = value.replace(/^'+|'+$/g, "").toUpperCase();
-                if (nameKey === "RADESYS" && valueKey === "FK4") {
-                    system = SystemType.FK4;
-                }
-                if (nameKey === "DATE-OBS") {
-                    epoch = entryString;
-                    continue;
-                }
-
-                AST.putFits(fitsChan, entryString);
-            }
-
-            if (system === SystemType.FK4 && epoch) {
-                // Only add epoch if the native system is FK4.
-                // Otherwise, coordinate conversion will be incorrect.
-                AST.putFits(fitsChan, epoch);
-            }
-            return this.readFrameSet(fitsChan, false);
-        } finally {
-            AST.deleteObject(fitsChan);
-        }
-    };
-
     /**
-     * Reads the frame set of the header cards. DATE-OBS is left out of the cards, because the sky
-     * coordinates do not use it. The spectral axis needs it to convert between topocentric and
-     * other velocity frames, so the observation time is set on that axis only.
+     * Reads the coordinates of the first pixel axes of the file, without the Stokes axis. The pixels start at 0.
+     *
+     * @param axisCount - the number of axes to read
+     * @param options - `isWithoutSpectral` leaves out the spectral axis too, and `isOnlySky` gives null if the coordinates are not on the sky
      */
-    private readFrameSet(fitsChan: AST.FitsChan, shouldCheckSkyDomain: boolean): AST.FrameSet {
-        const frameSet = AST.getFrameFromFitsChan(fitsChan, shouldCheckSkyDomain);
-        const obsTimeMjdUtc = this.obsTimeMjdUtc;
-        if (frameSet && obsTimeMjdUtc !== undefined) {
-            AST.setSpectralEpoch(frameSet, obsTimeMjdUtc);
-        }
-        return frameSet;
-    }
-
-    private initFrame2D = (): AST.FrameSet => {
-        // Define regular expressions
-        let regOtherAxes;
-        if (this.dimension === "2") {
-            regOtherAxes = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)[3-9]`);
-        } else {
-            regOtherAxes = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)[5-9]`);
-        }
-        const regDirXNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.dirXNumber}`);
-        const regDirYNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.dirYNumber}`);
-        const regSpectralNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.spectralNumber}`);
-        const regStokesNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.stokesNumber}`);
-
-        const fitsChan = AST.emptyFitsChan();
-
-        let system = "";
-        let epoch = "";
-
-        for (const entry of this.frameInfo.fileInfoExtended.headerEntries) {
-            let name = entry.name;
-
-            if (!name?.trim() || name.match(regOtherAxes) || name?.match(regStokesNumber) || name?.match(regSpectralNumber) || name === "HISTORY") {
-                continue;
-            }
-
-            // Remove the stokes axis (if any), and reset axis numbers for x or y
-            if (name?.match(regDirXNumber) && this.dirXNumber !== this.dirX) {
-                name = entry.name?.replace(`${this.dirXNumber}`, `${this.dirX}`);
-            } else if (name?.match(regDirYNumber) && this.dirYNumber !== this.dirY) {
-                name = entry.name?.replace(`${this.dirYNumber}`, `${this.dirY}`);
-            }
-
-            let value = trimFitsComment(entry.value);
-            if (entry.name?.toUpperCase() === "NAXIS" || entry.name?.toUpperCase() === "WCSAXES") {
-                value = "2";
-            }
-            if (entry.entryType === CARTA.EntryType.STRING) {
-                value = `'${value}'`;
-            } else {
-                value = FrameStore.shiftASTCoords(entry, value);
-            }
-
-            while (name && name.length < 8) {
-                name += " ";
-            }
-
-            const entryString = `${name}=  ${value}`;
-
-            const nameKey = name?.trim().toUpperCase() ?? "";
-            const valueKey = value.replace(/^'+|'+$/g, "").toUpperCase();
-            if (nameKey === "RADESYS" && valueKey === "FK4") {
-                system = SystemType.FK4;
-            }
-            if (nameKey === "DATE-OBS") {
-                epoch = entryString;
-                continue;
-            }
-
-            AST.putFits(fitsChan, entryString);
-        }
-
-        if (system === SystemType.FK4 && epoch) {
-            // Only add epoch if the native system is FK4.
-            // Otherwise, coordinate conversion will be incorrect.
-            AST.putFits(fitsChan, epoch);
-        }
-        return AST.getFrameFromFitsChan(fitsChan, false);
-    };
-
-    private initFrame = (shouldCheckSkyDomain: boolean = true): AST.FrameSet => {
-        const fitsChan = AST.emptyFitsChan();
-
-        // Define regular expressions
-        let regOtherAxes;
-        if (this.dimension === "2") {
-            regOtherAxes = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)[3-9]`);
-        } else {
-            regOtherAxes = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)[5-9]`);
-        }
-        const regDirXNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.dirXNumber}`);
-        const regDirYNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.dirYNumber}`);
-        const regSpectralNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.spectralNumber}`);
-        const regStokesNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.stokesNumber}`);
-
-        let system = "";
-        let epoch = "";
-
-        for (const entry of this.frameInfo.fileInfoExtended.headerEntries) {
-            let name = entry.name;
-
-            if (!name?.trim() || name.match(regOtherAxes) || name?.match(regStokesNumber) || name === "HISTORY") {
-                continue;
-            }
-
-            // Remove the stokes axis (if any), and reset axis numbers for x, y, or spectral
-            if (name?.match(regDirXNumber) && this.dirXNumber !== this.dirX) {
-                name = entry.name?.replace(`${this.dirXNumber}`, `${this.dirX}`);
-            } else if (name?.match(regDirYNumber) && this.dirYNumber !== this.dirY) {
-                name = entry.name?.replace(`${this.dirYNumber}`, `${this.dirY}`);
-            } else if (name?.match(regSpectralNumber) && this.spectralNumber !== this.spectral) {
-                name = entry.name?.replace(`${this.spectralNumber}`, `${this.spectral}`);
-            }
-
-            // Skip empty header entries
-            if (!entry.value?.length) {
-                continue;
-            }
-
-            let value = trimFitsComment(entry.value);
-            if (entry.name?.toUpperCase() === "NAXIS" || entry.name?.toUpperCase() === "WCSAXES") {
-                value = this.dimension;
-            }
-            if (entry.entryType === CARTA.EntryType.STRING) {
-                value = `'${value}'`;
-            } else {
-                value = FrameStore.shiftASTCoords(entry, value);
-            }
-
-            while (name && name.length < 8) {
-                name += " ";
-            }
-
-            const entryString = `${name}=  ${value}`;
-
-            const nameKey = name?.trim().toUpperCase() ?? "";
-            const valueKey = value.replace(/^'+|'+$/g, "").toUpperCase();
-            if (nameKey === "RADESYS" && valueKey === "FK4") {
-                system = SystemType.FK4;
-            }
-            if (nameKey === "DATE-OBS") {
-                epoch = entryString;
-                continue;
-            }
-
-            AST.putFits(fitsChan, entryString);
-        }
-
-        if (system === SystemType.FK4 && epoch) {
-            // Only add epoch if the native system is FK4.
-            // Otherwise, coordinate conversion will be incorrect.
-            AST.putFits(fitsChan, epoch);
-        }
-        return this.readFrameSet(fitsChan, shouldCheckSkyDomain);
-    };
-
-    private initSpectralVsDirectionFrame = (): AST.FrameSet => {
-        const fitsChan = AST.emptyFitsChan();
-        const regOtherAxes = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)[5-9]`);
-        const regDirXNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.dirXNumber}`);
-        const regDirYNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.dirYNumber}`);
-        const regSpectralNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.spectralNumber}`);
-        const regStokesNumber = new RegExp(`(CTYPE|CDELT|CRPIX|CRVAL|CUNIT|NAXIS|CROTA)${this.stokesNumber}`);
-
-        let system = "";
-        let epoch = "";
-
-        for (const entry of this.frameInfo.fileInfoExtended.headerEntries) {
-            let name = entry.name;
-
-            if (!name?.trim() || name.match(regOtherAxes) || name?.match(regStokesNumber) || name === "HISTORY") {
-                continue;
-            }
-
-            // Remove the stokes axis (if any), and reset axis numbers for x, y, and spectral.
-            if (name?.match(regDirXNumber) && this.dirXNumber !== this.dirX) {
-                name = entry.name?.replace(`${this.dirXNumber}`, `${this.dirX}`);
-            } else if (name?.match(regDirYNumber) && this.dirYNumber !== this.dirY) {
-                name = entry.name?.replace(`${this.dirYNumber}`, `${this.dirY}`);
-            } else if (name?.match(regSpectralNumber) && this.spectralNumber !== this.spectral) {
-                name = entry.name?.replace(`${this.spectralNumber}`, `${this.spectral}`);
-            }
-
-            if (!entry.value?.length) {
-                continue;
-            }
-
-            let value = trimFitsComment(entry.value);
-            if (name?.toUpperCase() === "NAXIS" || name?.toUpperCase() === "WCSAXES") {
-                value = "3";
-            }
-
-            if (entry.entryType === CARTA.EntryType.STRING) {
-                value = `'${value}'`;
-            } else {
-                value = FrameStore.shiftASTCoords(entry, value);
-            }
-
-            while (name && name.length < 8) {
-                name += " ";
-            }
-
-            const entryString = `${name}=  ${value}`;
-
-            const nameKey = name?.trim().toUpperCase() ?? "";
-            const valueKey = value.replace(/^'+|'+$/g, "").toUpperCase();
-            if (nameKey === "RADESYS" && valueKey === "FK4") {
-                system = SystemType.FK4;
-            }
-            if (nameKey === "DATE-OBS") {
-                epoch = entryString;
-                continue;
-            }
-
-            AST.putFits(fitsChan, entryString);
-        }
-
-        if (system === SystemType.FK4 && epoch) {
-            // Only add epoch if the native system is FK4.
-            // Otherwise, coordinate conversion will be incorrect.
-            AST.putFits(fitsChan, epoch);
-        }
-        return this.readFrameSet(fitsChan, false);
+    private readFrameSet = (axisCount: number, options: {isWithoutSpectral?: boolean; isOnlySky?: boolean} = {}): AST.FrameSet | null => {
+        const skippedAxes = [this.stokesNumber, ...(options.isWithoutSpectral ? [this.spectralNumber] : [])];
+        return AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, axisCount, skippedAxes, options.isOnlySky);
     };
 
     private updateSpectralVsDirectionWcs = () => {
