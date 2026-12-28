@@ -2,7 +2,7 @@
 
 # Enumeration: StokesCoordinate
 
-Defined in: [src/enums/polarization.ts:21](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L21)
+Defined in: [src/enums/polarization.ts:21](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L21)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/polarization.ts:21](https://github.com/CARTAvis/carta-fro
 CircularPolarization: "Vz";
 ```
 
-Defined in: [src/enums/polarization.ts:26](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L26)
+Defined in: [src/enums/polarization.ts:26](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L26)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/polarization.ts:26](https://github.com/CARTAvis/carta-fro
 CurrentZ: "z";
 ```
 
-Defined in: [src/enums/polarization.ts:22](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L22)
+Defined in: [src/enums/polarization.ts:22](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L22)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/polarization.ts:22](https://github.com/CARTAvis/carta-fro
 LinearPolarizationQ: "Qz";
 ```
 
-Defined in: [src/enums/polarization.ts:24](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L24)
+Defined in: [src/enums/polarization.ts:24](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L24)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/polarization.ts:24](https://github.com/CARTAvis/carta-fro
 LinearPolarizationU: "Uz";
 ```
 
-Defined in: [src/enums/polarization.ts:25](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L25)
+Defined in: [src/enums/polarization.ts:25](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L25)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/polarization.ts:25](https://github.com/CARTAvis/carta-fro
 PolarizationAngle: "PAz";
 ```
 
-Defined in: [src/enums/polarization.ts:28](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L28)
+Defined in: [src/enums/polarization.ts:28](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L28)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/polarization.ts:28](https://github.com/CARTAvis/carta-fro
 PolarizationQU: "QvsU";
 ```
 
-Defined in: [src/enums/polarization.ts:29](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L29)
+Defined in: [src/enums/polarization.ts:29](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L29)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/polarization.ts:29](https://github.com/CARTAvis/carta-fro
 PolarizedIntensity: "PIz";
 ```
 
-Defined in: [src/enums/polarization.ts:27](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L27)
+Defined in: [src/enums/polarization.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L27)
 
 ***
 
@@ -82,4 +82,4 @@ Defined in: [src/enums/polarization.ts:27](https://github.com/CARTAvis/carta-fro
 TotalIntensity: "Iz";
 ```
 
-Defined in: [src/enums/polarization.ts:23](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/polarization.ts#L23)
+Defined in: [src/enums/polarization.ts:23](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/polarization.ts#L23)

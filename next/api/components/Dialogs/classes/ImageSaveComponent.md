@@ -2,7 +2,7 @@
 
 # Class: ImageSaveComponent
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L15)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L15)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 new ImageSaveComponent(props): ImageSaveComponent;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L18)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L18)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 get isValidSaveSpectralRangeEnd(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L46)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L46)
 
 ##### Returns
 
@@ -58,7 +58,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 get isValidSaveSpectralRangeStart(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L40)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:40](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L40)
 
 ##### Returns
 
@@ -74,7 +74,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 get stokesOptions(): OptionProps[];
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:88](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L88)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:88](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L88)
 
 ##### Returns
 
@@ -88,7 +88,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L35)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L35)
 
 #### Returns
 
@@ -102,7 +102,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:139](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L139)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:139](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L139)
 
 #### Returns
 
@@ -116,7 +116,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 updateSpectralCoordinate(coordStr): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L69)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L69)
 
 #### Parameters
 
@@ -136,7 +136,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 updateSpectralSystem(specsys): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:76](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L76)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:76](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L76)
 
 #### Parameters
 
@@ -156,7 +156,7 @@ Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx
 updateStokes(option): void;
 ```
 
-Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:83](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L83)
+Defined in: [src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx:83](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/Dialogs/FileBrowser/ImageSave/ImageSaveComponent.tsx#L83)
 
 #### Parameters
 

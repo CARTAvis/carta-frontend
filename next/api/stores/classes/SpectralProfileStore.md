@@ -2,7 +2,7 @@
 
 # Class: SpectralProfileStore
 
-Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L7)
+Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L7)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:7](https://
 new SpectralProfileStore(fileId?, regionId?): SpectralProfileStore;
 ```
 
-Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L12)
+Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L12)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:12](https:/
 readonly fileId: number;
 ```
 
-Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L8)
+Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L8)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:8](https://
 profiles: Map<string, ObservableMap<StatsType, ProcessedSpectralProfile>>;
 ```
 
-Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L10)
+Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L10)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:10](https:/
 readonly regionId: number;
 ```
 
-Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L9)
+Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L9)
 
 ## Methods
 
@@ -69,7 +69,7 @@ getProfile(coordinate, statsType):
   | undefined;
 ```
 
-Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L18)
+Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L18)
 
 #### Parameters
 
@@ -95,7 +95,7 @@ Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:18](https:/
 resetProfilesProgress(): void;
 ```
 
-Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L26)
+Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L26)
 
 #### Returns
 
@@ -109,7 +109,7 @@ Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:26](https:/
 setProfile(profile): void;
 ```
 
-Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L36)
+Defined in: [src/stores/SpectralProfileStore/SpectralProfileStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/SpectralProfileStore/SpectralProfileStore.ts#L36)
 
 #### Parameters
 

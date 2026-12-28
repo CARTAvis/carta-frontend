@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceImagePlane
 
-Defined in: [src/models/Workspace.ts:437](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/models/Workspace.ts#L437)
+Defined in: [src/models/Workspace.ts:437](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L437)
 
 The channel and the Stokes that the source image showed when a request was sent, as the indices
 that the frontend sends to the backend. The backend does not take the plane from the request yet
@@ -16,7 +16,7 @@ that the frontend sends to the backend. The backend does not take the plane from
 channel: number;
 ```
 
-Defined in: [src/models/Workspace.ts:438](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/models/Workspace.ts#L438)
+Defined in: [src/models/Workspace.ts:438](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L438)
 
 ***
 
@@ -26,4 +26,4 @@ Defined in: [src/models/Workspace.ts:438](https://github.com/CARTAvis/carta-fron
 stokes: number;
 ```
 
-Defined in: [src/models/Workspace.ts:439](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/models/Workspace.ts#L439)
+Defined in: [src/models/Workspace.ts:439](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Workspace.ts#L439)

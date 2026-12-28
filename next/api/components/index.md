@@ -60,7 +60,7 @@ function getImageViewCanvas(
 ): HTMLCanvasElement;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/ImageView/ImageViewComponent.tsx#L43)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/ImageView/ImageViewComponent.tsx#L43)
 
 #### Parameters
 
@@ -96,7 +96,7 @@ function getPanelCanvas(
 ): HTMLCanvasElement | null;
 ```
 
-Defined in: [src/components/ImageView/ImageViewComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/ImageView/ImageViewComponent.tsx#L74)
+Defined in: [src/components/ImageView/ImageViewComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/ImageView/ImageViewComponent.tsx#L74)
 
 #### Parameters
 
@@ -140,7 +140,7 @@ Defined in: [src/components/ImageView/ImageViewComponent.tsx:74](https://github.
 function getSmoothedStokesExportName(name): StokesExportName;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L45)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L45)
 
 #### Parameters
 
@@ -160,7 +160,7 @@ Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:45](https
 function getStokesExportNames(isFractional): object;
 ```
 
-Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L33)
+Defined in: [src/components/StokesAnalysis/StokesAnalysisComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/StokesAnalysis/StokesAnalysisComponent.tsx#L33)
 
 #### Parameters
 
@@ -210,7 +210,7 @@ u: StokesExportName;
 function OffsetCoordinateControlsComponent(__namedParameters): ReactElement;
 ```
 
-Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L17)
+Defined in: [src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/components/ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent.tsx#L17)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Interface: ISelectedFile
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/FileBrowserStore/FileBrowserStore.ts#L26)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/FileBrowserStore/FileBrowserStore.ts#L26)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:26](https://github.
 fileInfo?: any;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/FileBrowserStore/FileBrowserStore.ts#L27)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/FileBrowserStore/FileBrowserStore.ts#L27)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:27](https://github.
 hdu?: string;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/FileBrowserStore/FileBrowserStore.ts#L28)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:28](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/FileBrowserStore/FileBrowserStore.ts#L28)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:28](https://github.
 isFile?: boolean;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/stores/FileBrowserStore/FileBrowserStore.ts#L29)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:29](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/stores/FileBrowserStore/FileBrowserStore.ts#L29)

@@ -2,7 +2,7 @@
 
 # Interface: CursorInfo
 
-Defined in: [src/models/Cursor/CursorInfo.ts:3](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/models/Cursor/CursorInfo.ts#L3)
+Defined in: [src/models/Cursor/CursorInfo.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Cursor/CursorInfo.ts#L3)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Cursor/CursorInfo.ts:3](https://github.com/CARTAvis/cart
 infoWCS: object;
 ```
 
-Defined in: [src/models/Cursor/CursorInfo.ts:7](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/models/Cursor/CursorInfo.ts#L7)
+Defined in: [src/models/Cursor/CursorInfo.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Cursor/CursorInfo.ts#L7)
 
 #### x
 
@@ -34,7 +34,7 @@ y: string;
 isInsideImage: boolean;
 ```
 
-Defined in: [src/models/Cursor/CursorInfo.ts:5](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/models/Cursor/CursorInfo.ts#L5)
+Defined in: [src/models/Cursor/CursorInfo.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Cursor/CursorInfo.ts#L5)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Cursor/CursorInfo.ts:5](https://github.com/CARTAvis/cart
 posImageSpace: Point2D;
 ```
 
-Defined in: [src/models/Cursor/CursorInfo.ts:4](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/models/Cursor/CursorInfo.ts#L4)
+Defined in: [src/models/Cursor/CursorInfo.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Cursor/CursorInfo.ts#L4)
 
 ***
 
@@ -54,4 +54,4 @@ Defined in: [src/models/Cursor/CursorInfo.ts:4](https://github.com/CARTAvis/cart
 posWCS: Point2D;
 ```
 
-Defined in: [src/models/Cursor/CursorInfo.ts:6](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/models/Cursor/CursorInfo.ts#L6)
+Defined in: [src/models/Cursor/CursorInfo.ts:6](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/models/Cursor/CursorInfo.ts#L6)

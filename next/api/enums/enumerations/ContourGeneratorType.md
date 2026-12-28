@@ -2,7 +2,7 @@
 
 # Enumeration: ContourGeneratorType
 
-Defined in: [src/enums/contour.ts:1](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/contour.ts#L1)
+Defined in: [src/enums/contour.ts:1](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/contour.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/contour.ts:1](https://github.com/CARTAvis/carta-frontend/
 MeanSigmaList: "mean-sigma-list";
 ```
 
-Defined in: [src/enums/contour.ts:5](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/contour.ts#L5)
+Defined in: [src/enums/contour.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/contour.ts#L5)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/contour.ts:5](https://github.com/CARTAvis/carta-frontend/
 MinMaxNScaling: "min-max-scaling";
 ```
 
-Defined in: [src/enums/contour.ts:3](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/contour.ts#L3)
+Defined in: [src/enums/contour.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/contour.ts#L3)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/contour.ts:3](https://github.com/CARTAvis/carta-frontend/
 PercentagesRefValue: "percentages-ref.value";
 ```
 
-Defined in: [src/enums/contour.ts:4](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/contour.ts#L4)
+Defined in: [src/enums/contour.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/contour.ts#L4)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/contour.ts:4](https://github.com/CARTAvis/carta-frontend/
 StartStepMultiplier: "start-step-multiplier";
 ```
 
-Defined in: [src/enums/contour.ts:2](https://github.com/CARTAvis/carta-frontend/blob/e65bae3dc9d2983afc2fb7d3eb4c057d8c2a5195/src/enums/contour.ts#L2)
+Defined in: [src/enums/contour.ts:2](https://github.com/CARTAvis/carta-frontend/blob/a86d731ea3783b0e3927247de6b3b9adf193391a/src/enums/contour.ts#L2)
