@@ -115,7 +115,11 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
 
         const disabledIfInterior = isInterior && "Does not apply to interior labelling.";
         const disabledIfExterior = !isInterior && "Does not apply to exterior labelling.";
-        const disabledIfNoWcs = !global.isValidWcs && "This image has no valid WCS data.";
+        // The settings are for all images, but they have no effect on an image without world coordinates.
+        const isFrameWithoutWcs = Boolean(frame?.isNormalImage && !frame.isValidWcs);
+        const isSystemDisabled = !global.isValidWcs || isFrameWithoutWcs;
+        const isNumberFormatDisabled = !numbers.isValidWcs || isFrameWithoutWcs;
+        const disabledIfNoWcs = isSystemDisabled && "This image has no valid WCS data.";
 
         const isPVImage = frame?.isPVImage;
 
@@ -268,11 +272,11 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                         onChange={(event: React.ChangeEvent<HTMLSelectElement>) => global.setLabelType(event.currentTarget.value as LabelType)}
                     />
                 </FormGroup>
-                <FormGroup inline={true} label="Coordinate system" disabled={!global.isValidWcs} helperText={disabledIfNoWcs}>
+                <FormGroup inline={true} label="Coordinate system" disabled={isSystemDisabled} helperText={disabledIfNoWcs}>
                     <HTMLSelect
                         options={Object.keys(SystemType).map(key => ({label: key, value: SystemType[key]}))}
                         value={global.system}
-                        disabled={!global.isValidWcs}
+                        disabled={isSystemDisabled}
                         onChange={(event: React.ChangeEvent<HTMLSelectElement>) => global.setSystem(event.currentTarget.value as SystemType)}
                     />
                 </FormGroup>
@@ -453,10 +457,10 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                         {numbers.isVisible && <AutoColorPickerComponent color={numbers.color} presetColors={SWATCH_COLORS} setColor={numbers.setColor} disableAlpha={true} />}
                     </FormGroup>
                 </Collapse>
-                <FormGroup inline={true} label="Custom format" disabled={!numbers.isValidWcs} helperText={disabledIfNoWcs}>
-                    <Switch checked={numbers.hasCustomFormat} disabled={!numbers.isValidWcs} onChange={ev => numbers.setCustomFormat(ev.currentTarget.checked)} />
+                <FormGroup inline={true} label="Custom format" disabled={isNumberFormatDisabled} helperText={disabledIfNoWcs}>
+                    <Switch checked={numbers.hasCustomFormat} disabled={isNumberFormatDisabled} onChange={ev => numbers.setCustomFormat(ev.currentTarget.checked)} />
                 </FormGroup>
-                <Collapse isOpen={numbers.hasCustomFormat && numbers.isValidWcs}>
+                <Collapse isOpen={numbers.hasCustomFormat && !isNumberFormatDisabled}>
                     <FormGroup inline={true} label="Format" labelInfo="(X)">
                         <HTMLSelect
                             options={[
@@ -480,10 +484,10 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                         />
                     </FormGroup>
                 </Collapse>
-                <FormGroup inline={true} label="Custom precision" disabled={!numbers.isValidWcs} helperText={disabledIfNoWcs}>
-                    <Switch checked={numbers.hasCustomPrecision} disabled={!numbers.isValidWcs} onChange={ev => numbers.setCustomPrecision(ev.currentTarget.checked)} />
+                <FormGroup inline={true} label="Custom precision" disabled={isNumberFormatDisabled} helperText={disabledIfNoWcs}>
+                    <Switch checked={numbers.hasCustomPrecision} disabled={isNumberFormatDisabled} onChange={ev => numbers.setCustomPrecision(ev.currentTarget.checked)} />
                 </FormGroup>
-                <Collapse isOpen={numbers.hasCustomPrecision && numbers.isValidWcs}>
+                <Collapse isOpen={numbers.hasCustomPrecision && !isNumberFormatDisabled}>
                     <FormGroup inline={true} label="Precision">
                         <SafeNumericInput placeholder="Precision" min={0} value={numbers.precision} onValueChange={(value: number) => numbers.setPrecision(value)} />
                     </FormGroup>
