@@ -341,6 +341,23 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         void AppStore.Instance.updatePreviewPV(message, this);
     };
 
+    /** The images that the shown preview is made from, or none without a preview. */
+    public get previewFileIds(): number[] {
+        const message = this.previewFrame ? this.previewMessage : undefined;
+        return [message?.cube?.fileId, message?.cube?.region?.referenceFileId, message?.line?.referenceFileId].filter(fileId => typeof fileId === "number");
+    }
+
+    /** Makes the shown preview again, along its line as it is now, after the backend has lost the small cube. */
+    public remakePreview = (): Promise<void> => {
+        const message = this.previewMessage;
+        if (!message) {
+            return Promise.resolve();
+        }
+        const line = this.pvCutRegionId === null ? undefined : AppStore.Instance.getFrame(message.cube?.fileId ?? NaN)?.getRegion(this.pvCutRegionId);
+        const current = line ? {...message, line: {...regionShapeMessageOf(line), referenceFileId: message.line?.referenceFileId}} : message;
+        return AppStore.Instance.updatePreviewPV(current, this);
+    };
+
     /** Returns the number of the next request for an image of the preview. */
     public takePreviewNumber = (): number => ++this.previewNumber;
 

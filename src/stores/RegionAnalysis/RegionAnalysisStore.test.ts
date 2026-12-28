@@ -78,6 +78,8 @@ const SPECTRUM = {
 
 describe("RegionAnalysisStore", () => {
     let store: RegionAnalysisStore;
+    /** The images that the backend does not have. */
+    let missing: Set<unknown>;
     let region: ReturnType<typeof makeRegion>;
     let frame: ReturnType<typeof makeFrame>;
     let appStore: ReturnType<typeof makeAppStore>;
@@ -89,10 +91,12 @@ describe("RegionAnalysisStore", () => {
     function makeAppStore() {
         let requestCount = 0;
         const frames = [frame];
+        missing = new Set();
         return {
             activeFrame: frame,
             frames,
             getFrame: (fileId: number) => frames.find(({frameInfo}) => frameInfo.fileId === fileId),
+            isImageAvailable: (image: unknown) => !missing.has(image),
             backendService: {
                 connectionStatus: ConnectionStatus.ACTIVE,
                 connectionNumber: 1,
@@ -220,6 +224,22 @@ describe("RegionAnalysisStore", () => {
             region.isValid = true;
             store.refresh();
             expect(sent()).toHaveLength(1);
+        });
+
+        test("wait for each image that is being restored, also for the one that the region belongs to", () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            const reference = makeFrame(2, [region]);
+            frame.spatialReference = reference;
+            missing.add(frame).add(reference);
+            store.reset();
+            expect(sent()).toHaveLength(1);
+            missing.delete(frame);
+            store.resume();
+            expect(sent()).toHaveLength(1);
+            missing.delete(reference);
+            store.resume();
+            expect(sent()).toHaveLength(2);
         });
 
         test("wait after a lost connection until the session is resumed", () => {

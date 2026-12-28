@@ -3,7 +3,7 @@ import type {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {CatalogOverlay, CatalogPlotType, CatalogSystemType, WorkspaceItemKind} from "enums";
+import {CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogUpdateMode, WorkspaceItemKind} from "enums";
 import {type WorkspaceCatalogImageOverlay, type WorkspaceCatalogSelection} from "models";
 import {CatalogWebGLService, type StreamedMessage} from "services";
 import {AppStore, CatalogDisplayStore, type CatalogOnlineQueryProfileStore, type CatalogProfileStore, WidgetsStore} from "stores";
@@ -327,9 +327,44 @@ export class CatalogStore {
         this.catalogRequests.failAll(message);
     }
 
+    /** The catalogs whose rows were on their way when the connection was lost. */
+    private readonly interruptedCatalogs = new WeakSet<CatalogProfileStore | CatalogOnlineQueryProfileStore>();
+
     /** A new connection can reuse request IDs from the old one. */
     resetRequests(message: string): void {
+        this.catalogProfileStores.forEach(profileStore => {
+            const {isFileBasedCatalog, rows} = profileStore;
+            if (isFileBasedCatalog && (rows.isLoading || rows.isStreaming || rows.isFetchingColumns)) {
+                this.interruptedCatalogs.add(profileStore);
+            }
+        });
         this.catalogRequests.reset(message);
+    }
+
+    /**
+     * Asks again for the rows that a lost connection interrupted, after the backend has the catalog again. Each request
+     * has the filters, the sorting and the columns, so a catalog that has its rows needs none.
+     */
+    @action requestInterruptedRows(catalogFileId: number): void {
+        const profileStore = this.catalogProfileStores.get(catalogFileId);
+        if (!profileStore || !this.interruptedCatalogs.delete(profileStore)) {
+            return;
+        }
+        const {rows, columnIndices} = profileStore;
+        let request: CARTA.CatalogFilterRequest | undefined | void;
+        const {filters, overlayAxes} = rows.activeQuery;
+        if (rows.isFetchingColumns && overlayAxes) {
+            request = rows.fetchColumns(filters, overlayAxes, columnIndices);
+        } else if (rows.isLoadingForOverlay) {
+            request = rows.loadForOverlay();
+        } else if (rows.mode === CatalogUpdateMode.PlotsUpdate) {
+            request = rows.loadForPlot();
+        } else {
+            request = rows.loadMore(columnIndices);
+        }
+        if (request) {
+            this.sendFilterRequest(catalogFileId, request);
+        }
     }
 
     /**

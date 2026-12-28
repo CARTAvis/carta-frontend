@@ -569,6 +569,25 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             ]);
         });
 
+        test("is made again after a reconnect along the line as it is now, and names the images that it needs", async () => {
+            const {store, appStore} = createSession(1);
+            await store.requestPV(true, "pv-generator-0");
+            store.setPvCutRegionId(1);
+            expect(store.previewFileIds).toEqual([3, 3]);
+
+            rs.spyOn(appStore, "getFrame").mockReturnValue({getRegion: () => movedLine} as never);
+            await store.remakePreview();
+            expect(appStore.updatePreviewPV.mock.calls.map(([message]) => message.line?.controlPoints)).toEqual([movedLine.controlPoints]);
+
+            // The line was deleted: the preview keeps the one that it was made with.
+            rs.spyOn(appStore, "getFrame").mockReturnValue({getRegion: () => undefined} as never);
+            await store.remakePreview();
+            const first = (appStore.requestPreviewPV.mock.calls[0] as unknown[])[0];
+            expect(appStore.updatePreviewPV.mock.lastCall?.[0]).toBe(first);
+            store.removePreviewFrame(0);
+            expect(store.previewFileIds).toEqual([]);
+        });
+
         test("stays when another line moves, or when it is closed", async () => {
             const {store, appStore} = createSession(1);
             await store.requestPV(true, "pv-generator-0");

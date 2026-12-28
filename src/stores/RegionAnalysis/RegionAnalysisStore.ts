@@ -131,6 +131,8 @@ export class RegionAnalysisStore {
     private readonly sent = new Map<number, SentRequest>();
     /** The request for the cube histogram of each image */
     private readonly cubeRequests = new Map<FrameStore, number>();
+    /** The cube histograms that a lost connection interrupted, until their images are there again */
+    private lostCubeWishes: AnalysisWish[] = [];
     /** The images whose cursor has moved. Their value under the cursor is shown, also without a widget. */
     private readonly cursorImages = new Set<FrameStore>();
     /** The basic statistics and the quantiles that make the shown statistics together */
@@ -199,19 +201,32 @@ export class RegionAnalysisStore {
         wishes.forEach((wish, identity) => this.follow(identity, wish));
     };
 
-    /** Starts anew after a reconnect. The backend has forgotten all requests, and the files can have changed. */
+    /** Starts anew after a reconnect. The backend has forgotten all requests, and the files can have changed. An image has no request until the backend has it again. */
     reset() {
-        const cubeWishes = Array.from(this.cubeRequests.values(), requestId => this.sent.get(requestId)?.wish);
+        this.cubeRequests.forEach(requestId => {
+            const wish = this.sent.get(requestId)?.wish;
+            if (wish) {
+                this.lostCubeWishes.push(wish);
+            }
+        });
         this.live.clear();
         this.sent.clear();
         this.cubeRequests.clear();
         this.cache.clear();
         this.connectionNumber = undefined;
-        for (const wish of cubeWishes) {
-            if (wish && this.appStore.frames.includes(wish.frame)) {
-                this.requestCubeHistogram(wish.frame, wish.stokes);
+        this.resume();
+    }
+
+    /** Sends the requests of images that the backend has again. */
+    resume() {
+        const wishes = this.lostCubeWishes;
+        this.lostCubeWishes = wishes.filter(({frame}) => !this.appStore.isImageAvailable(frame));
+        for (const {frame, stokes} of wishes) {
+            if (this.appStore.frames.includes(frame) && this.appStore.isImageAvailable(frame)) {
+                this.requestCubeHistogram(frame, stokes);
             }
         }
+        this.refresh();
     }
 
     /** Another program has changed the file of an image. */
@@ -325,8 +340,10 @@ export class RegionAnalysisStore {
                 return;
             }
             const stokes = stokesOfCoordinate(frame, coordinate);
-            if (stokes !== undefined) {
-                wishes.push({kind, frame, regionId, region, shape: this.shapeOf(frame, region), stokes, isFollowingStokes: isShownPolarization(coordinate), coordinate, ...settings});
+            const shape = this.shapeOf(frame, region);
+            // The backend knows no image that is still being restored.
+            if (stokes !== undefined && shape.images.every(image => this.appStore.isImageAvailable(image))) {
+                wishes.push({kind, frame, regionId, region, shape, stokes, isFollowingStokes: isShownPolarization(coordinate), coordinate, ...settings});
             }
         };
 

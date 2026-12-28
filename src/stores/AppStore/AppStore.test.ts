@@ -463,7 +463,7 @@ describe("AppStore.isOpenFileDisabled", () => {
 
     afterEach(() => {
         appStore.isLoadingWorkspace = false;
-        appStore.isResumingSession = false;
+        appStore.sessionRestore.suspend();
     });
 
     test("turns the file actions off while a workspace is being restored", () => {
@@ -476,7 +476,7 @@ describe("AppStore.isOpenFileDisabled", () => {
     });
 
     test("turns them off while a session is being resumed", () => {
-        appStore.isResumingSession = true;
+        runInAction(() => (appStore.sessionRestore.isRunning = true));
 
         expect(appStore.isOpenFileDisabled).toBe(true);
     });
@@ -910,7 +910,7 @@ describe("AppStore.saveWorkspace", () => {
         const images = [image(true), image(false)];
         images.forEach(frame => appStore.imageViewConfigStore.addFrame(frame));
 
-        (appStore as any).onSessionResumed();
+        (appStore as any).forgetLostRequests();
 
         images.forEach(frame => {
             expect(frame.resetPvRequestState).toHaveBeenCalledTimes(1);
@@ -929,7 +929,7 @@ describe("AppStore.saveWorkspace", () => {
         appStore.appendCatalog("folder", "catalog.xml", 50, 0).catch(() => {});
         expect(appStore.workspaceSaveBlocker).toBeDefined();
 
-        (appStore as any).onSessionResumed();
+        (appStore as any).forgetLostRequests();
 
         expect(appStore.workspaceSaveBlocker).toBeUndefined();
         appStore.imageViewConfigStore.removeAllImages();
@@ -1597,97 +1597,117 @@ describe("AppStore.startingWorkspace", () => {
     });
 });
 
-describe("AppStore.resumeSession", () => {
+describe("AppStore after a reconnect", () => {
     const appStore = AppStore.Instance;
+    const {backendService, tileService} = appStore;
     const createFrame = (fileId: number, properties: object = {}) =>
         Object.assign(Object.create(FrameStore.prototype), {
-            frameInfo: {fileId, directory: "data", lelExpr: false, hdu: "", fileInfo: {name: `image${fileId}.fits`}, fileInfoExtended: {width: 10, height: 10}},
-            frameRegionSet: {regions: []},
+            frameInfo: {fileId, directory: "data", lelExpr: false, hdu: "", generated: false, fileInfo: {name: `image${fileId}.fits`}, fileInfoExtended: {width: 10, height: 10, depth: 9, stokes: 1}},
+            channel: 1,
+            stokes: 0,
+            requiredChannel: 4,
+            requiredStokes: 0,
             contourConfig: {isEnabled: false},
             vectorOverlayConfig: {isEnabled: false},
+            applyContours: rs.fn(),
+            applyVectorOverlay: rs.fn(),
             ...properties
         }) as FrameStore;
-
-    const resume = async (frames: FrameStore[], reply: Promise<unknown>) => {
-        const resumeSession = rs.spyOn(appStore.backendService, "resumeSession").mockReturnValue(reply as any);
-        runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store}))));
-        await (appStore as any).resumeSession();
-        return resumeSession;
-    };
+    const openImages = (...frames: FrameStore[]) => runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store}))));
+    const setStatus = (status: ConnectionStatus) => runInAction(() => (backendService.connectionStatus = status));
+    let connect: MockInstance;
+    let requestTiles: MockInstance;
 
     beforeEach(() => {
         rs.restoreAllMocks();
-        rs.spyOn(appStore, "onSessionResumed" as any).mockImplementation(() => {});
-        runInAction(() => (appStore.backendService.connectionStatus = ConnectionStatus.ACTIVE));
+        rs.spyOn(console, "log").mockImplementation(() => {});
+        rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+        rs.spyOn(FrameStore.prototype, "requiredTiles", "get").mockReturnValue([[], {x: 0, y: 0}]);
+        rs.spyOn(appStore.regionAnalyses, "resume").mockImplementation(() => {});
+        rs.spyOn(appStore.animatorStore, "stopAnimation").mockImplementation(() => {});
+        requestTiles = rs.spyOn(tileService, "requestTiles").mockImplementation(() => {});
+        connect = rs.spyOn(backendService, "connect").mockImplementation(async () => {
+            setStatus(ConnectionStatus.ACTIVE);
+            return {sessionId: 5};
+        });
+        rs.spyOn(backendService, "loadFile").mockImplementation(async (_directory, _file, _hdu, fileId) => ({fileId, fileInfoExtended: {width: 10, height: 10, depth: 9, stokes: 1}}));
     });
 
     afterEach(() => {
-        runInAction(() => {
-            (appStore.imageViewConfigStore as any).imageList.clear();
-            appStore.isResumingSession = false;
-            appStore.backendService.connectionStatus = ConnectionStatus.CLOSED;
-        });
+        openImages();
+        setStatus(ConnectionStatus.CLOSED);
+        appStore.alertStore.dismissAlert();
+        appStore.sessionRestore.suspend();
         rs.restoreAllMocks();
     });
 
-    test("opens a complex image again by its file name, not by the expression of its amplitude", async () => {
-        rs.spyOn(appStore.backendService, "loadFile").mockResolvedValue({fileId: 0} as any);
-        const frame = createFrame(0);
-        frame.frameInfo.fileInfo.name = "AMPLITUDE(vis.image)";
-        rs.spyOn(appStore, "addFrame").mockImplementation(() => {
-            runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace([{type: ImageType.FRAME, store: frame}]));
-            return true;
-        });
-        await appStore.loadFile("data", "vis.image", "", false);
+    test("sends the images and all that they show to the new connection, and keeps their stores", async () => {
+        const [plain, drawn] = [createFrame(0), createFrame(3, {contourConfig: {isEnabled: true}, vectorOverlayConfig: {isEnabled: true}})];
+        openImages(plain, drawn);
+        const forgetConnection = rs.spyOn(tileService, "forgetConnection");
+        const reset = rs.spyOn(appStore.regionAnalyses, "reset");
 
-        const resumeSession = await resume([frame], Promise.resolve());
+        await appStore.onReconnectAlertClosed();
 
-        expect(resumeSession.mock.calls[0][0].images?.[0]).toMatchObject({file: "vis.image", directory: "data", lelExpr: false});
-    });
-
-    test("names the image without a vector overlay, so that the overlay of file 0 stays", async () => {
-        const resumeSession = await resume([createFrame(0), createFrame(3)], Promise.resolve());
-
-        const settings = resumeSession.mock.calls[0][0].images?.map(image => {
-            const {fileId, stokesIntensity, stokesAngle} = CARTA.ImageProperties.decode(CARTA.ImageProperties.encode(image).finish()).vectorOverlaySettings;
-            return {fileId, stokesIntensity, stokesAngle};
-        });
-        expect(settings).toEqual([
-            {fileId: 0, stokesIntensity: -1, stokesAngle: -1},
-            {fileId: 3, stokesIntensity: -1, stokesAngle: -1}
+        expect(connect).toHaveBeenCalledTimes(1);
+        expect([forgetConnection.mock.calls.length, reset.mock.calls.length]).toEqual([1, 1]);
+        expect(appStore.frames).toEqual([plain, drawn]);
+        // Each image tells its plane again, at the channel that the user chose last.
+        expect(requestTiles.mock.calls.map(([frame, , isNewPlane]) => [frame, isNewPlane])).toEqual([
+            [plain, true],
+            [drawn, true]
+        ]);
+        expect(plain.channel).toBe(4);
+        expect([plain, drawn].map(({applyContours, applyVectorOverlay}) => [applyContours, applyVectorOverlay].map(apply => (apply as unknown as MockInstance).mock.calls.length))).toEqual([
+            [0, 0],
+            [1, 1]
         ]);
     });
 
-    test("closes the progress dialog when it fails, and tries again when the user wants to", async () => {
-        const isResumingStates: boolean[] = [];
-        const ask = rs
-            .spyOn(appStore.alertStore, "showInteractiveAlert")
-            .mockImplementationOnce(() => {
-                isResumingStates.push(appStore.isResumingSession);
-                return Promise.resolve(true);
-            })
-            .mockImplementationOnce(() => {
-                isResumingStates.push(appStore.isResumingSession);
-                return Promise.resolve(false);
-            });
+    test("asks for no view of an image that is not there again", async () => {
+        const frame = createFrame(0);
+        openImages(frame);
+        setStatus(ConnectionStatus.ACTIVE);
+        appStore.updateChannels([{frame, channel: 2, stokes: 0}]);
+        expect(requestTiles).toHaveBeenCalledTimes(1);
 
-        const resumeSession = await resume([], Promise.reject(new Error("Problem loading files: 0")));
-
-        expect(isResumingStates).toEqual([false, false]);
-        expect(ask).toHaveBeenCalledTimes(2);
-        expect(resumeSession).toHaveBeenCalledTimes(2);
-        expect(appStore.isResumingSession).toBe(false);
+        setStatus(ConnectionStatus.CLOSED);
+        expect(appStore.isImageAvailable(frame)).toBe(false);
+        appStore.updateChannels([{frame, channel: 3, stokes: 0}]);
+        expect(requestTiles).toHaveBeenCalledTimes(1);
+        // The restored image takes the last channel.
+        expect(frame.channel).toBe(3);
     });
 
-    test("asks nothing when the connection is lost again, because the next connection resumes the session", async () => {
-        const ask = rs.spyOn(appStore.alertStore, "showInteractiveAlert").mockResolvedValue(true);
-        runInAction(() => (appStore.backendService.connectionStatus = ConnectionStatus.CLOSED));
+    test("restores nothing when the connection fails", async () => {
+        openImages(createFrame(0));
+        connect.mockRejectedValue("no server");
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        await appStore.onReconnectAlertClosed();
+        expect(backendService.loadFile).not.toHaveBeenCalled();
+    });
 
-        const resumeSession = await resume([], Promise.reject("The connection to the server was lost"));
+    test("closes the images that an interrupted workspace restore had open in the background", async () => {
+        const [shown, background] = [createFrame(0), createFrame(1)];
+        openImages(shown, background);
+        appStore.addBackgroundImage(background);
+        const removed: FrameStore[] = [];
+        rs.spyOn(appStore as any, "removeFrame").mockImplementation((...args: unknown[]) => {
+            removed.push(args[0] as FrameStore);
+            openImages(shown);
+        });
+        await appStore.onReconnectAlertClosed();
+        expect(removed).toEqual([background]);
+        expect(rs.mocked(backendService.loadFile).mock.calls.map(call => call[3])).toEqual([0]);
+    });
 
-        expect(ask).not.toHaveBeenCalled();
-        expect(resumeSession).toHaveBeenCalledTimes(1);
-        expect(appStore.isResumingSession).toBe(false);
+    test("names failures in one alert, and a cancel only in a toast", () => {
+        const {alertStore} = appStore;
+        appStore.showRestoreFailure("Could not restore a.fits", false);
+        expect([alertStore.isAlertVisible, alertStore.alertText, rs.mocked(AppToaster.show).mock.calls.length]).toEqual([true, "Could not restore a.fits", 0]);
+        alertStore.dismissAlert();
+        appStore.showRestoreFailure("Not restored: b.fits", true);
+        expect([alertStore.isAlertVisible, rs.mocked(AppToaster.show).mock.calls.length]).toEqual([false, 1]);
     });
 });
 

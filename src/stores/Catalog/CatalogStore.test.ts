@@ -1394,6 +1394,41 @@ describe("CatalogStore request lifecycle", () => {
         expect(catalogStore.streamingCatalogNames).toEqual([]);
     });
 
+    test("asks again for the rows that a lost connection interrupted, for the same purpose and with the same query", () => {
+        const profileStore = openCatalog();
+        const {rows} = profileStore;
+        const lose = () => catalogStore.resetRequests("The server connection was lost");
+        const lastRequest = () => sendFilter.mock.lastCall?.[0] as CARTA.CatalogFilterRequest;
+
+        // All rows are there: the backend needs no request.
+        runInAction(() => Object.assign(rows, {loadedRowCount: 50, visibleRowCount: 50, isLoading: false}));
+        lose();
+        catalogStore.requestInterruptedRows(catalogFileId);
+        expect(sendFilter).not.toHaveBeenCalled();
+
+        // A sorted table loses its first rows on their way.
+        catalogStore.requestSortedRows(catalogFileId, "FLUX", CARTA.SortingType.Descending);
+        lose();
+        catalogStore.requestInterruptedRows(catalogFileId);
+        expect(sendFilter).toHaveBeenCalledTimes(2);
+        expect(lastRequest()).toMatchObject({sortColumn: "FLUX", sortingType: CARTA.SortingType.Descending, subsetStartIndex: 0, subsetDataSize: 50});
+
+        // Also when the connection is lost again before the catalog is open.
+        lose();
+        lose();
+        catalogStore.requestInterruptedRows(catalogFileId);
+        catalogStore.requestInterruptedRows(catalogFileId);
+        expect(sendFilter).toHaveBeenCalledTimes(3);
+
+        // A plot needs all rows.
+        runInAction(() => Object.assign(rows, {isLoading: false}));
+        catalogStore.requestPlotRows(catalogFileId);
+        lose();
+        catalogStore.requestInterruptedRows(catalogFileId);
+        expect(sendFilter).toHaveBeenCalledTimes(5);
+        expect(lastRequest().subsetDataSize).toBe(100);
+    });
+
     test("asks for a catalog's rows while no image is in front, as a restore can", () => {
         const profileStore = openCatalog();
         runInAction(() => (profileStore.rows.loadedRowCount = 2));

@@ -178,7 +178,6 @@ export class BackendService {
             [CARTA.EventType.OPEN_CATALOG_FILE_ACK, {messageClass: CARTA.OpenCatalogFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.IMPORT_REGION_ACK, {messageClass: CARTA.ImportRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.EXPORT_REGION_ACK, {messageClass: CARTA.ExportRegionAck, handler: this.onDeferredResponse}],
-            [CARTA.EventType.RESUME_SESSION_ACK, {messageClass: CARTA.ResumeSessionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.START_ANIMATION_ACK, {messageClass: CARTA.StartAnimationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.RASTER_TILE_DATA, {messageClass: CARTA.RasterTileData, handler: this.onStreamedRasterTileData}],
             [CARTA.EventType.PLANE_HISTOGRAM, {messageClass: CARTA.PlaneHistogram, handler: this.onPlaneHistogram}],
@@ -502,10 +501,6 @@ export class BackendService {
         return false;
     }
 
-    async resumeSession(message: CARTA.ResumeSession.$Properties): Promise<CARTA.ResumeSessionAck.$Properties> {
-        return this.request<CARTA.ResumeSessionAck.$Properties>(CARTA.EventType.RESUME_SESSION, CARTA.ResumeSession, message);
-    }
-
     @action("set auth token")
     setAuthToken = (token: string) => {
         document.cookie = `CARTA-Authorization=${token}; path=/`;
@@ -673,6 +668,15 @@ export class BackendService {
     private cancelRequests(eventType: CARTA.EventType, isMeant: (message: any) => boolean = () => true) {
         for (const [requestId, pending] of Array.from(this.pendingRequests)) {
             if (pending.eventType === eventType && isMeant(pending.message)) {
+                this.cancelRequest(requestId);
+            }
+        }
+    }
+
+    /** Asks the backend to stop the requests whose message is meant, as `cancelRequests` does. */
+    cancelMessages(isMeant: (message: object) => boolean) {
+        for (const [requestId, {message}] of Array.from(this.pendingRequests)) {
+            if (message && isMeant(message)) {
                 this.cancelRequest(requestId);
             }
         }

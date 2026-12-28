@@ -76,7 +76,16 @@ export class App extends React.Component {
             <div className={className}>
                 <UIControllerComponent />
                 {alertComponent}
-                <TaskProgressDialogComponent progress={0} timeRemaining={0} isOpen={appStore.isResumingSession} cancellable={false} text="Resuming session..." />
+                <TaskProgressDialogComponent
+                    progress={appStore.sessionRestore.progress}
+                    timeRemaining={0}
+                    isOpen={appStore.isResumingSession}
+                    cancellable={true}
+                    onCancel={appStore.sessionRestore.cancel}
+                    isCancelling={appStore.sessionRestore.isCancelling}
+                    text="Restoring the session"
+                    contentText={appStore.sessionRestore.task}
+                />
                 <WorkspaceRestoreDialogComponent />
                 <WorkspaceRestoreReportDialogComponent />
                 <div className={layoutClassName}>

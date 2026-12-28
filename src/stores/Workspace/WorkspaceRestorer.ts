@@ -1468,6 +1468,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         this.frameIds.set(fileInfo.id, frame.frameInfo.fileId);
         // An image that was closed is only there to make others from. It is closed again after that.
         if (fileInfo.closed) {
+            this.appStore.addBackgroundImage(frame);
             return;
         }
         // The workspace is the authority on which image its own ID names.

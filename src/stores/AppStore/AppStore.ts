@@ -10,23 +10,7 @@ import * as Semver from "semver";
 
 import {getImageViewCanvas} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
-import {
-    AnimationMode,
-    BrowserMode,
-    CatalogType,
-    ConnectionStatus,
-    DialogId,
-    ImageType,
-    ImageViewLayer,
-    PreferenceKeys,
-    RegionId as RegionIdType,
-    SpectralType,
-    SystemType,
-    TelemetryAction,
-    VectorOverlaySource,
-    WCSMatchingType,
-    WorkspaceItemKind
-} from "enums";
+import {AnimationMode, BrowserMode, CatalogType, ConnectionStatus, DialogId, ImageType, ImageViewLayer, PreferenceKeys, RegionId as RegionIdType, SpectralType, SystemType, TelemetryAction, WCSMatchingType, WorkspaceItemKind} from "enums";
 import * as Enums from "enums";
 import {
     CARTA_INFO,
@@ -112,6 +96,7 @@ import {
 } from "stores/ImageGeneration/ImageGenerationRequests";
 import {regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {histogramKey, RegionAnalysisStore, type ShownHistogram, type ShownStatistics, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
+import {SessionRestoreStore} from "stores/SessionRestore/SessionRestoreStore";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -345,6 +330,17 @@ export class AppStore {
     /** By image, region, and polarization with the settings, see `histogramKey` */
     @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<string, ShownHistogram>>> = new Map();
     readonly regionAnalyses = new RegionAnalysisStore(this);
+    readonly sessionRestore = new SessionRestoreStore(this);
+
+    /** Whether the images are being restored after a reconnect. */
+    get isResumingSession(): boolean {
+        return this.sessionRestore.isRunning;
+    }
+
+    /** Whether the backend has an image. It has none while the connection is lost. */
+    isImageAvailable(frame: FrameStore): boolean {
+        return this.sessionRestore.isAvailable(frame);
+    }
     @observable regionClipboard: RegionClipboardData | null = null;
 
     // Reference images
@@ -547,7 +543,6 @@ export class AppStore {
      */
     @observable private openingImageCount = 0;
     @observable isFileSaving: boolean = false;
-    @observable isResumingSession: boolean = false;
     @observable isLoadingWorkspace: boolean = false;
     /** The step that a workspace load is waiting for, with its progress and its Skip. It is undefined when the load waits for nothing. */
     @observable.ref workspaceLoadingStep: WorkspaceLoadingStep | undefined = undefined;
@@ -2273,6 +2268,10 @@ export class AppStore {
             frame.channel = update.channel;
             frame.stokes = update.stokes;
 
+            if (!this.isImageAvailable(frame)) {
+                continue;
+            }
+
             const quality = this.compressionQualityOf(frame.headerUnit);
             if (this.channelMapStore.isChannelMapEnabled) {
                 // The backend must know the map before the new channel. Otherwise it drops the tiles that it still owes.
@@ -2318,7 +2317,7 @@ export class AppStore {
     private updateViews = (updates: ViewUpdate[]) => {
         for (const {frame, tiles, focusPoint} of updates) {
             // A throttled view update can run after its image is closed.
-            if (this.getFrame(frame.frameInfo.fileId) !== frame) {
+            if (this.getFrame(frame.frameInfo.fileId) !== frame || !this.isImageAvailable(frame)) {
                 continue;
             }
             if (this.channelMapStore.isChannelMapEnabled) {
@@ -2476,7 +2475,11 @@ export class AppStore {
                     }
                     break;
                 case ConnectionStatus.CLOSED:
-                    this.catalogStore?.resetRequests("The server connection was lost while restoring catalog data");
+                    untracked(() => {
+                        this.catalogStore?.resetRequests("The server connection was lost while restoring catalog data");
+                        this.interruptLoadingWorkspace();
+                        this.sessionRestore.suspend();
+                    });
                     if (this.backendService.incompatibility) {
                         AppToaster.clear();
                         this.alertStore.showAlert(this.backendService.incompatibility, "offline");
@@ -2484,7 +2487,7 @@ export class AppStore {
                         AppToaster.show(ErrorToast("Disconnected from server"));
                         this.alertStore
                             .showRetryAlert(
-                                "You have been disconnected from the server. Do you want to reconnect? Please note that temporary images such as moment images, PV images, or fitting model/residual images generated via the GUI will be unloaded.",
+                                "You have been disconnected from the server. Do you want to reconnect? Your images are then opened again, and moment images, PV images, and fitting model/residual images are made again.",
                                 "offline",
                                 true
                             )
@@ -2765,6 +2768,9 @@ export class AppStore {
     };
 
     handleProgressStream = ({eventType, request, progress: {progress, checkedCount, totalCount}}: ProgressOfRequest) => {
+        if (this.sessionRestore.noteProgress(request, progress)) {
+            return;
+        }
         switch (eventType) {
             case CARTA.EventType.MOMENT_CALCULATION:
                 this.getFrame(request.selection.fileId)?.updateRequestingMomentsProgress(progress);
@@ -2826,135 +2832,66 @@ export class AppStore {
     onReconnectAlertClosed = async () => {
         try {
             const ack = await this.backendService.connect(this.backendService.serverUrl);
-            if (ack.sessionType === CARTA.SessionType.RESUMED) {
-                console.log(`Reconnected with session ID ${ack.sessionId}`);
-                this.logStore.addInfo(`Reconnected to server with session ID ${ack.sessionId}`, ["network"]);
-                this.telemetryService.addTelemetryEntry(TelemetryAction.RetryConnection, {status: "success"});
-                this.resumeSession();
-            } else {
-                // A new session, which knows none of the analyses.
-                this.regionAnalyses.reset();
-            }
+            console.log(`Reconnected with session ID ${ack.sessionId}`);
+            this.logStore.addInfo(`Reconnected to server with session ID ${ack.sessionId}`, ["network"]);
+            this.telemetryService.addTelemetryEntry(TelemetryAction.RetryConnection, {status: "success"});
         } catch (err) {
             this.telemetryService.addTelemetryEntry(TelemetryAction.RetryConnection, {status: "failed"});
             console.error(err);
+            return;
+        }
+        await this.restoreSession();
+    };
+
+    /** Sends the session to the backend again after a reconnect. */
+    private restoreSession = async () => {
+        this.animatorStore.stopAnimation();
+        this.tileService.forgetConnection();
+        this.forgetLostRequests();
+        this.closeBackgroundImages();
+        this.regionAnalyses.reset();
+        if (this.frames.length || this.catalogNum) {
+            await this.sessionRestore.restore();
         }
     };
 
-    @flow.bound
-    private *resumeSession() {
-        // Some things should be reset when the user reconnects
-        this.animatorStore.stopAnimation();
-        this.tileService.forgetConnection();
+    /** The images that a workspace restore opened only to make others from. */
+    private readonly backgroundImages = new Set<FrameStore>();
 
-        // Ignore & remove generated in-memory images
-        const inMemoryImages = this.frames.filter(frame => frame?.frameInfo?.generated);
-        inMemoryImages.forEach(frame => this.removeFrame(frame));
+    addBackgroundImage(frame: FrameStore) {
+        this.backgroundImages.add(frame);
+    }
 
-        const images: CARTA.ImageProperties.$Properties[] = this.frames.map(frame => {
-            const info = frame.frameInfo;
+    /** Closes what an interrupted workspace restore left open in the background. */
+    private closeBackgroundImages() {
+        this.frames.filter(frame => this.backgroundImages.has(frame)).forEach(this.removeFrame);
+        this.backgroundImages.clear();
+    }
 
-            let contourSettings: CARTA.SetContourParameters.$Properties = {};
-            if (frame.contourConfig.isEnabled) {
-                contourSettings = {
-                    fileId: frame.frameInfo.fileId,
-                    levels: frame.contourConfig.levels,
-                    smoothingMode: frame.contourConfig.smoothingMode,
-                    smoothingFactor: frame.contourConfig.smoothingFactor,
-                    decimationFactor: this.preferenceStore.contourDecimation,
-                    compressionLevel: this.preferenceStore.contourCompressionLevel,
-                    contourChunkSize: this.preferenceStore.contourChunkSize
-                };
-            }
+    /** Asks for all that an image shows, after the backend has the image again. */
+    @action showRestoredImage = (frame: FrameStore) => {
+        this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
+        if (frame.contourConfig?.isEnabled) {
+            frame.applyContours();
+        }
+        if (frame.vectorOverlayConfig?.isEnabled) {
+            frame.applyVectorOverlay();
+        }
+        this.regionAnalyses.resume();
+    };
 
-            // The backend reads absent settings as the settings of file 0, so name the image and no source.
-            let vectorOverlaySettings: CARTA.SetVectorOverlayParameters.$Properties = {
-                fileId: frame.frameInfo.fileId,
-                stokesIntensity: VectorOverlaySource.None,
-                stokesAngle: VectorOverlaySource.None
-            };
-            if (frame.vectorOverlayConfig.isEnabled) {
-                vectorOverlaySettings = {
-                    fileId: frame.frameInfo.fileId,
-                    imageBounds: {
-                        xMin: 0,
-                        xMax: frame.frameInfo.fileInfoExtended.width,
-                        yMin: 0,
-                        yMax: frame.frameInfo.fileInfoExtended.height
-                    },
-                    smoothingFactor: frame.vectorOverlayConfig.pixelAveraging,
-                    fractional: frame.vectorOverlayConfig.isFractionalIntensity,
-                    threshold: frame.vectorOverlayConfig.isThresholdEnabled ? frame.vectorOverlayConfig.threshold : NaN,
-                    thresholdOption: frame.vectorOverlayConfig.isThresholdEnabled ? frame.vectorOverlayConfig.thresholdOption : NaN,
-                    debiasing: frame.vectorOverlayConfig.isDebiasing,
-                    qError: frame.vectorOverlayConfig.qError,
-                    uError: frame.vectorOverlayConfig.uError,
-                    stokesIntensity: frame.vectorOverlayConfig.intensitySource,
-                    stokesAngle: frame.vectorOverlayConfig.angularSource,
-                    compressionType: CARTA.CompressionType.NONE,
-                    compressionQuality: this.preferenceStore.contourCompressionLevel
-                };
-            }
-
-            return {
-                file: info.openedFilename ?? info.fileInfo.name,
-                directory: info.directory,
-                lelExpr: info.lelExpr,
-                hdu: info.hdu,
-                fileId: info.fileId,
-                renderMode: info.renderMode,
-                channel: frame.requiredChannel,
-                stokes: frame.requiredStokes,
-                contourSettings,
-                stokesFiles: frame.stokesFiles,
-                supportAipsBeam: frame.hasAipsBeamSupport ?? AppStore.Instance.preferenceStore.hasAipsBeamSupport,
-                vectorOverlaySettings
-            };
-        });
-
-        const catalogFiles: CARTA.OpenCatalogFile.$Properties[] = [];
-
-        this.catalogStore.catalogProfileStores.forEach(profileStore => {
-            const catalogInfo = profileStore.catalogInfo;
-            const existingEntry = catalogFiles.find(entry => entry.fileId === catalogInfo.fileId);
-            // Skip duplicates
-            if (existingEntry) {
-                return;
-            }
-            catalogFiles.push({
-                fileId: catalogInfo.fileId,
-                name: catalogInfo.fileInfo.name,
-                directory: catalogInfo.directory
-            });
-        });
-
-        this.isResumingSession = true;
-        const connectionNumber = this.backendService.connectionNumber;
-        const isConnectionLost = () => this.backendService.connectionNumber !== connectionNumber || this.backendService.connectionStatus !== ConnectionStatus.ACTIVE;
-
-        try {
-            yield this.backendService.resumeSession({images, catalogFiles});
-            this.onSessionResumed();
-        } catch (err) {
-            console.error(err);
-            // The progress dialog covers the page and has no cancel button, so close it before the question.
-            this.isResumingSession = false;
-            // The user is asked to reconnect, and the next connection resumes the session.
-            if (isConnectionLost()) {
-                return;
-            }
-            const shouldRetry: boolean = yield this.alertStore.showInteractiveAlert("Could not resume the session. Do you want to try again?");
-            if (shouldRetry && !isConnectionLost()) {
-                yield this.resumeSession();
-            }
+    /** Names the images and catalogs that a reconnect could not bring back. */
+    showRestoreFailure(message: string, isCancelled: boolean) {
+        this.logStore.addWarning(message, ["network"]);
+        if (isCancelled) {
+            AppToaster.show(WarningToast(message));
+        } else {
+            this.alertStore.showAlert(message);
         }
     }
 
-    @action private onSessionResumed = () => {
-        console.log(`Resumed successfully`);
-        // The backend knows no analysis of this session yet.
-        this.regionAnalyses.reset();
-        this.isResumingSession = false;
+    /** Ends what waited for an answer on the lost connection. Otherwise it would refuse every workspace save for the rest of the session. */
+    @action private forgetLostRequests = () => {
         this.backendService.hasConnectionDropped = false;
 
         // The backend service drops the requests that wait for an answer when it reconnects, so an
@@ -2986,21 +2923,6 @@ export class AppStore {
                 image.resetMomentRequestState();
                 this.endFileLoading();
             }
-        }
-
-        const frame = this.activeFrame;
-
-        // Reset cube histogram states
-        if (frame?.renderConfig?.isUsingCubeHistogram) {
-            frame.renderConfig.setUseCubeHistogram(false);
-            this.cancelCubeHistogramRequest();
-        }
-
-        // Reset cube histogram states for contour
-        const dataSource = this.contourDataSource;
-        if (dataSource?.renderConfig?.isUsingCubeHistogramContours) {
-            dataSource.renderConfig.setUseCubeHistogramContours(false);
-            this.cancelCubeHistogramRequest(dataSource.frameInfo.fileId);
         }
 
         // Reset fitting states
@@ -3238,6 +3160,20 @@ export class AppStore {
         }
         this.finishLoadingWorkspace();
         AppToaster.show({icon: "disable", message: name ? `Cancelled opening workspace "${name}"` : "Cancelled opening the workspace", timeout: 3000});
+    };
+
+    /** Stop a workspace load because the connection is lost. What it has opened stays, and is restored with the session. */
+    @action private interruptLoadingWorkspace = () => {
+        if (!this.isLoadingWorkspace) {
+            return;
+        }
+        const name = this.loadingWorkspaceName;
+        WorkspaceRestorer.claimGeneration();
+        this.workspaceRecovery?.abandon();
+        this.finishLoadingWorkspace();
+        const message = `Opening workspace${name ? ` "${name}"` : ""} was stopped, because the connection to the server was lost. Please open it again`;
+        this.logStore.addWarning(message, ["workspace"]);
+        AppToaster.show(ErrorToast(message));
     };
 
     /** Set the step that a workspace load is waiting for. Pass undefined when the load no longer waits for anything. */

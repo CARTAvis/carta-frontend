@@ -2665,6 +2665,7 @@ describe("WorkspaceRestorer", () => {
                 return frame;
             };
             const generating = {
+                addBackgroundImage: rs.fn(),
                 requestMoment: rs.fn((message: MomentImageRequest, _frame?: unknown, _options?: {isStillWanted?: () => boolean}) => momentsMade ?? Promise.resolve((message.moments ?? []).map(moment => addFrame({moment})))),
                 cancelRequestingMoment: rs.fn(),
                 requestPV: rs.fn((_message: PvImageRequest, _frame: unknown, _shouldKeep: boolean, _options?: ImageRequestOptions) => Promise.resolve(addFrame({}))),
@@ -2878,6 +2879,8 @@ describe("WorkspaceRestorer", () => {
 
                 // The cube is closed after the moment image is made from it, and the moment image after the fit.
                 expect(openImages).toEqual([2, 2]);
+                // A reconnect in the middle closes them.
+                expect(appStore.addBackgroundImage).toHaveBeenCalledTimes(2);
                 expect(appStore.frames.map(frame => frame.frameInfo.fileId)).toEqual([restorer.fileIdOf(1), restorer.fileIdOf(4)]);
             });
 

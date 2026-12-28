@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
-import {BrowserMode, PreferenceKeys, SpectralType, WorkspaceIssueOutcome, WorkspaceItemKind} from "enums";
+import {BrowserMode, ConnectionStatus, PreferenceKeys, SpectralType, WorkspaceIssueOutcome, WorkspaceItemKind} from "enums";
 import {CursorPosition, NewerWorkspaceError, type Workspace, type WorkspaceIssue} from "models";
 import {AppStore, WorkspaceRecoveryStore, WorkspaceRestorer} from "stores";
 
@@ -236,6 +236,33 @@ describe("AppStore.cancelLoadingWorkspace", () => {
         expect(appStore.workspaceRecovery).toBeUndefined();
         await expect(recovery.decided).resolves.toEqual([{action: "skip"}]);
         await expect(load).resolves.toBe(false);
+    });
+
+    test("a lost connection ends the load, and keeps the images that it has opened", async () => {
+        const stage = deferred<void>();
+        let notifyStarted!: () => void;
+        const started = new Promise<void>(resolve => (notifyStarted = resolve));
+        rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(workspace);
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+            notifyStarted();
+            yield stage.promise;
+            return [];
+        });
+        const clearSession = rs.spyOn(WorkspaceRestorer, "clearSession").mockImplementation(rs.fn());
+        const toaster = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        runInAction(() => (appStore.backendService.connectionStatus = ConnectionStatus.ACTIVE));
+
+        const load = appStore.loadWorkspace("cubes");
+        await started;
+        runInAction(() => (appStore.backendService.connectionStatus = ConnectionStatus.CLOSED));
+
+        appStore.alertStore.dismissAlert();
+        expect(appStore.isLoadingWorkspace).toBe(false);
+        expect(toaster).toHaveBeenCalledWith(expect.objectContaining({message: 'Opening workspace "cubes" was stopped, because the connection to the server was lost. Please open it again'}));
+        expect(clearSession).not.toHaveBeenCalled();
+        stage.resolve();
+        await expect(load).resolves.toBe(false);
+        expect(appStore.activeWorkspace).toBeUndefined();
     });
 
     test("does nothing when no workspace is loading", () => {
