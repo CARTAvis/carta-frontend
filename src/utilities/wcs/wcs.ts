@@ -1,11 +1,10 @@
 import * as AST from "ast_wrapper";
-import {CARTA} from "carta-protobuf";
 
 import {NumberFormatType, type SpectralSystem, SpectralType, SpectralUnit, SystemType} from "enums";
 import {type Point2D, SPECTRAL_DEFAULT_UNIT, SPECTRAL_TYPE_STRING, type WCSPoint2D, WCSType} from "models";
 import {OverlaySettings} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {add2D, magDir2D, polygonPerimeter, rotate2D, scale2D, subtract2D, trimFitsComment} from "utilities";
+import {add2D, magDir2D, polygonPerimeter, rotate2D, scale2D, subtract2D} from "utilities";
 
 export const NUMBER_FORMAT_LABEL = new Map<NumberFormatType, string>([
     [NumberFormatType.HMS, "H:M:S"],
@@ -133,12 +132,10 @@ export function convertSettingWCSToFreqMHzArray(spectralFrame: AST.SpecFrame | n
     return convertSpectralValues(spectralFrame, spectralType, spectralUnit, SpectralType.FREQ, SpectralUnit.MHZ, spectralSystem, values);
 }
 
-export function getSwappedDirAxisInfo(dirX: number, dirY: number, width: number, height: number, headerEntries: CARTA.HeaderEntry.$Properties[], wcsPrecision: number): SwappedDirAxisInfo {
+export function getSwappedDirAxisInfo(dirX: number, dirY: number, width: number, height: number, dirAxisType: string | null | undefined, wcsPrecision: number): SwappedDirAxisInfo {
     const dirAxis = dirX < dirY ? dirX : dirY;
     const dirAxisSize = dirAxis === 1 ? width : height;
-    const axisName = headerEntries.find(entry => entry.name?.includes(`CTYPE${dirAxis}`));
-    const axisValue = axisName?.value ?? "Unknown";
-    if (axisValue.match(/^GLON/) || axisValue.match(/^GLAT/)) {
+    if (dirAxisType?.match(/^GL(ON|AT)/)) {
         return {
             dirAxis,
             dirAxisSize,
@@ -203,57 +200,27 @@ export function isWCSStringFormatValid(wcsString: string | null, format: NumberF
     return decimalRegExp.test(wcsString);
 }
 
-export function getHeaderNumericValue(headerEntry: CARTA.HeaderEntry.$Properties | undefined): number {
-    if (!headerEntry) {
-        return NaN;
-    }
-
-    if (headerEntry.entryType === CARTA.EntryType.FLOAT || headerEntry.entryType === CARTA.EntryType.INT) {
-        return headerEntry.numericValue ?? NaN;
-    } else {
-        return parseFloat(trimFitsComment(headerEntry.value));
-    }
-}
-
-export function getPixelScale(headerEntries: CARTA.HeaderEntry.$Properties[], axisNumber: number): number | null {
-    const unitHeader = headerEntries.find(entry => entry.name?.indexOf(`CUNIT${axisNumber}`) !== -1);
-    const deltaHeader = headerEntries.find(entry => entry.name?.indexOf(`CDELT${axisNumber}`) !== -1);
-    const unit = unitHeader?.value?.trim() || "deg";
-    const delta = deltaHeader ? getHeaderNumericValue(deltaHeader) : NaN;
-    if (!isFinite(delta) || delta === 0 || (unit !== "deg" && unit !== "rad")) {
-        return null;
-    }
-    return Math.abs(delta) * (unit === "deg" ? 3600 : (180 * 3600) / Math.PI);
-}
-
 export function transformPoint(astTransform: AST.FrameSet | AST.Mapping, point: Point2D, isForward: boolean = true) {
     return AST.transformPoint(astTransform, point.x, point.y, isForward);
 }
 
-export function getReferencePixel(frame: FrameStore): Point2D {
-    const x = getHeaderNumericValue(frame?.frameInfo?.fileInfoExtended?.headerEntries?.find(entry => entry.name === "CRPIX1"));
-    const y = getHeaderNumericValue(frame.frameInfo?.fileInfoExtended?.headerEntries?.find(entry => entry.name === "CRPIX2"));
-    return {x, y};
-}
-
 /**
  * Calculates the pixel sizes (in arcseconds per pixel) along the rendered X and Y axes by
- * measuring WCS geodesic distances around the reference pixel (CRPIX).
+ * measuring WCS geodesic distances around the reference pixel.
  *
- * @param frame - The `FrameStore` providing WCS transform (`frame.wcsInfo`) and FITS headers
+ * @param frame - The `FrameStore` providing WCS transform (`frame.wcsInfo`) and the description of the image
  * @param rounding - Optional number of decimal places to round the pixel size in arcseconds.
  *                   If omitted, raw (unrounded) arcsecond values are returned.
  * @returns An object with `{ x, y }` pixel sizes in arcseconds; `NaN` values if they cannot be determined
  */
 export function getPixelSizes(frame: FrameStore, rounding?: number): {x: number; y: number} {
-    const crpixX = frame?.frameInfo?.fileInfoExtended?.headerEntries.find(entry => entry.name === `CRPIX${frame.dirXNumber}`);
-    const crpixY = frame?.frameInfo?.fileInfoExtended?.headerEntries.find(entry => entry.name === `CRPIX${frame.dirYNumber}`);
+    const axes = frame?.frameInfo?.fileInfoExtended?.description?.axes;
+    const refX = axes?.[frame.dirXNumber - 1]?.referencePixel;
+    const refY = axes?.[frame.dirYNumber - 1]?.referencePixel;
 
-    if (crpixX && crpixY) {
-        const crpixXVal = getHeaderNumericValue(crpixX);
-        const crpixYVal = getHeaderNumericValue(crpixY);
-        const xPixelSizeArcsec = AST.geodesicDistance(frame.wcsInfo, crpixXVal - 0.5, crpixYVal, crpixXVal + 0.5, crpixYVal);
-        const yPixelSizeArcsec = AST.geodesicDistance(frame.wcsInfo, crpixXVal, crpixYVal - 0.5, crpixXVal, crpixYVal + 0.5);
+    if (refX != null && refY != null) {
+        const xPixelSizeArcsec = AST.geodesicDistance(frame.wcsInfo, refX - 0.5, refY, refX + 0.5, refY);
+        const yPixelSizeArcsec = AST.geodesicDistance(frame.wcsInfo, refX, refY - 0.5, refX, refY + 0.5);
 
         if (!isFinite(xPixelSizeArcsec) || !isFinite(yPixelSizeArcsec)) {
             return {x: NaN, y: NaN};

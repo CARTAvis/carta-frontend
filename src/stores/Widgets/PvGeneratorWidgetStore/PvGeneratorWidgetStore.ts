@@ -163,12 +163,10 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         const channelRangePercentage = Math.abs(channelIndexMax - channelIndexMin + 1) / imageDepth;
 
         // Find byte per image pixel
-        const bitPixEntry = frame.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.name?.match("BITPIX"));
-        const bitPixValue = bitPixEntry?.numericValue;
-        if (bitPixValue == null || !Number.isFinite(bitPixValue) || bitPixValue === 0) {
+        const bytePix = frame.frameInfo.fileInfoExtended.description?.bytesPerPixel;
+        if (!bytePix) {
             return undefined;
         }
-        const bytePix = Math.abs(bitPixValue) / 8;
 
         // Get rectangular region if exists
         const region = frame.getRegion(previewRegionId);

@@ -1,4 +1,4 @@
-import {type CARTA} from "carta-protobuf";
+import {CARTA} from "carta-protobuf";
 
 const CTYPE_SPATIAL = ["RA", "DEC", "GLON", "GLAT", "ELON", "ELAT", "OFFSET", "DISTANCE"];
 const CTYPE_SPECTRAL = ["VRAD", "VOPT", "FREQ", "WAVE", "AWAV", "CHANNEL", "NATIVE", "ENER", "WAVN", "ZOPT", "VELO", "BETA"];
@@ -52,50 +52,36 @@ export const CtypeAbbrToName = (ctypes: string): string => {
     return ctypeName.join(", ");
 };
 
-export const FileCtypeInfo = (headerEntries: CARTA.FileInfoExtended.$Properties | CARTA.HeaderEntry.$Properties[] | null): {ctype: string; rank: number} => {
-    if (headerEntries === null) {
-        console.debug("no header");
+const AxisCtypeAbbr = (axis: CARTA.ImageAxis.$Properties): {abbr: string; rank: number} => {
+    switch (axis.kind) {
+        case CARTA.AxisKind.AXIS_LONGITUDE:
+        case CARTA.AxisKind.AXIS_LATITUDE:
+            return {abbr: "XY", rank: 0};
+        case CARTA.AxisKind.AXIS_SPECTRAL:
+            return {abbr: "Z", rank: 1};
+        case CARTA.AxisKind.AXIS_STOKES:
+            return {abbr: "P", rank: 2};
+        case CARTA.AxisKind.AXIS_TIME:
+            return {abbr: "T", rank: 3};
+        default:
+            return DetermineCtypeAbbr(axis.type ?? "");
+    }
+};
+
+export const FileCtypeInfo = (description: CARTA.ImageDescription.$Properties | null | undefined): {ctype: string; rank: number} => {
+    const axes = description?.axes?.filter(axis => axis.type) ?? [];
+    if (axes.length === 0) {
+        console.debug("no axes with a type");
         return {ctype: "", rank: 0};
     }
 
-    const tempCtypes = {};
-    const tempNaxes = {};
-    let ctypes: any[] = [];
-
-    (headerEntries as any[]).forEach(header => {
-        if (header.name?.substring(0, 5) === "CTYPE") {
-            const value = DetermineCtypeAbbr(`${header.value}`);
-            tempCtypes[header.name] = value;
-        }
-
-        if (header.name?.substring(0, 5) === "NAXIS") {
-            tempNaxes[header.name] = `${header.value}`;
-        }
-    });
-
-    // error handling for the files with minimal headers
-    if (Object.keys(tempCtypes).length === 0 || Object.keys(tempNaxes).length === 0) {
-        console.debug("no CTYPE or NAXIS keys in the header");
-        return {ctype: "", rank: 0};
-    }
-
-    // deal with that CTYPE and NAXIS have different dimensions
-    const extraNaxis = Object.keys(tempNaxes).includes("NAXIS") ? 1 : 0; // for 'NAXIS' itself
-    const minLen = Math.min(Object.keys(tempNaxes).length - extraNaxis, Object.keys(tempCtypes).length);
-
-    for (let j = 1; j <= minLen; j++) {
-        // skip axes with size = 1
-        if (tempNaxes[`NAXIS${j}`] !== "1") {
-            ctypes.push(tempCtypes[`CTYPE${j}`]);
-        }
-    }
+    // skip axes with size = 1
+    let ctypes = axes.filter(axis => axis.length !== 1).map(AxisCtypeAbbr);
 
     // if all axes have size = 1, use the last dimension ctype
     if (ctypes.length === 0) {
-        tempCtypes[`CTYPE${minLen}`].abbr = "SinglePixel" + tempCtypes[`CTYPE${minLen}`].abbr;
-        ctypes.push(tempCtypes[`CTYPE${minLen}`]);
-
-        return {ctype: ctypes[0].abbr, rank: ctypes[0].rank};
+        const {abbr, rank} = AxisCtypeAbbr(axes[axes.length - 1]);
+        return {ctype: `SinglePixel${abbr}`, rank};
     }
 
     // sort CTYPE

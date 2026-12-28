@@ -206,7 +206,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             spectralCoordinate: "Frequency (GHz)",
             spectralSystem: "LSRK",
             findChannelIndexByValue: rs.fn((value: number) => value),
-            frameInfo: {fileId: 3, fileInfoExtended: {width: 1000, height: 1000, depth: 10, headerEntries: [{name: "BITPIX", numericValue: -32}]}},
+            frameInfo: {fileId: 3, fileInfoExtended: {width: 1000, height: 1000, depth: 10, description: {bytesPerPixel: 4}}},
             getRegion: rs.fn((regionId: number) => (regionId === 1 ? region : undefined)),
             regionSet: {focusedRegion: undefined, regions: [region]},
             resetPvRequestState: rs.fn(),

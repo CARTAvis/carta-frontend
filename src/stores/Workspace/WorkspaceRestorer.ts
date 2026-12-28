@@ -31,6 +31,7 @@ import {
 import {
     describeCatalogSource,
     describeImageSource,
+    FULL_POLARIZATIONS,
     GetIntensityOptions,
     isWidgetWorkspaceConfigOf,
     type Point2D,
@@ -2571,7 +2572,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             const stokesIndex = frame.requiredPolarizationIndex;
             frame.renderConfig.awaitCompleteCubeHistogram();
             frame.renderConfig.setStokesIndex(stokesIndex);
-            this.appStore.requestCubeHistogram(frame.frameInfo.fileId, frame.coordinateOptionsZ?.[stokesIndex]?.value ?? "z");
+            this.appStore.requestCubeHistogram(frame.frameInfo.fileId, `${FULL_POLARIZATIONS.get(frame.polarizations[stokesIndex]) ?? ""}z`);
             const outcome = await this.waitForCubeHistogram(frame, `Computing the cube histogram of ${imageName}`);
             if ((outcome === "skipped" || outcome === "superseded") && isOpen()) {
                 frame.renderConfig.keepRangeWithoutCubeHistogram(stokesIndex);

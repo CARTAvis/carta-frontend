@@ -18,22 +18,23 @@ import {
     GetFreqInGHz,
     GetInitialSpectralUnit,
     GetSpectralTypeCode,
-    HasNonlinearSpectralAlgorithm,
+    HasNonlinearSpectralAxis,
     type IntensityConfig,
     IsSpectralSystemSupported,
     IsSpectralTypeSupported,
     IsSpectralUnitSupported,
     type Point2D,
     POLARIZATION_LABELS,
+    PolarizationOfType,
     SPECTRAL_COORDS_SUPPORTED,
     SPECTRAL_DEFAULT_UNIT,
     SPECTRAL_TYPE_STRING,
     type SpectralInfo,
     type SpectralTypeSet,
-    STANDARD_POLARIZATIONS,
     STANDARD_SPECTRAL_TYPE_SETS,
     type TileCoordinate,
     Transform2D,
+    UNNAMED_POLARIZATION,
     type WCSPoint2D,
     type WorkspaceImagePlane,
     type WorkspaceRegionShape,
@@ -49,7 +50,6 @@ import {
     clamp,
     convertFreqMHzToSettingWCS as convertFreqMHzToSettingWCSUtility,
     convertFreqMHzToSettingWCSArray as convertFreqMHzToSettingWCSArrayUtility,
-    convertMjdToUtc,
     convertRestFrameSpectralValue,
     convertSettingWCSToFreqMHz as convertSettingWCSToFreqMHzUtility,
     convertSettingWCSToFreqMHzArray as convertSettingWCSToFreqMHzArrayUtility,
@@ -61,7 +61,6 @@ import {
     getAngleInRad,
     getDefaultWcsFormats,
     getFormattedWCSPoint,
-    getHeaderNumericValue,
     getPixelSizes,
     getPixelValueFromWCS,
     getRegionPixelProperties,
@@ -76,12 +75,10 @@ import {
     isAstBad,
     isAstBadPoint,
     isRestFrameSpectralType,
-    isUniformlySpaced,
     isValidRedshift,
     isWCSStringFormatValid,
     minMax2D,
     multiply2D,
-    parseObsDateToMjdUtc,
     ProtobufProcessing,
     redshiftFromRestFrameShift,
     restFrequencyFactorFromRedshift,
@@ -91,8 +88,7 @@ import {
     setAstSystem,
     subtract2D,
     toFixed,
-    transformPoint,
-    trimFitsComment
+    transformPoint
 } from "utilities";
 
 import {OverlayBeamStore} from "./OverlayBeamStore/OverlayBeamStore";
@@ -183,7 +179,6 @@ export interface ImageGeneration {
 export type FittingImageKind = "model" | "residual";
 
 export const WCS_PRECISION = 10;
-const SPECTRAL_CTYPE_PATTERN = /freq|vrad|vopt|wave|awav|velo/i;
 
 export type ZoomAxis = "x" | "y";
 type BeamProperties = {x: number; y: number; majorAxis: number; minorAxis: number; angle: number; beamAreaPixels: number; beamArea: number; overlayBeamSettings: OverlayBeamStore};
@@ -329,10 +324,18 @@ export class FrameStore {
     channelSelectionToken: object = {};
 
     @computed get filename(): string {
-        // hdu extension name is in field 3 of fileInfoExtended computed entries
-        const extName =
-            this.frameInfo?.fileInfoExtended?.computedEntries?.length >= 3 && this.frameInfo?.fileInfoExtended?.computedEntries[2]?.name === "Extension name" ? `_${this.frameInfo.fileInfoExtended.computedEntries[2]?.value}` : "";
+        const extensionName = this.imageDescription?.extensionName;
+        const extName = extensionName ? `_${extensionName}` : "";
         return this.frameInfo.hdu && this.frameInfo.hdu !== "" && this.frameInfo.hdu !== "0" ? `${this.frameInfo.fileInfo.name}.HDU_${this.frameInfo.hdu}${extName}` : this.frameInfo.fileInfo.name;
+    }
+
+    private get imageDescription(): CARTA.ImageDescription.$Properties | null | undefined {
+        return this.frameInfo?.fileInfoExtended?.description;
+    }
+
+    /** Returns an axis of the file. The first axis is number 1. */
+    private getImageAxis(axisNumber: number): CARTA.ImageAxis.$Properties | undefined {
+        return this.imageDescription?.axes?.[axisNumber - 1];
     }
 
     /** The unique identifier of the frame. */
@@ -573,18 +576,8 @@ export class FrameStore {
         return this.renderWidth > 0 && this.renderHeight > 0;
     }
 
-    get headerUnit() {
-        if (!this.frameInfo || !this.frameInfo.fileInfoExtended || !this.frameInfo.fileInfoExtended.headerEntries) {
-            return undefined;
-        } else {
-            const unitHeader = this.frameInfo.fileInfoExtended.headerEntries.filter(entry => entry.name === "BUNIT");
-            if (unitHeader.length) {
-                // Trim leading/tailing quotation marks
-                return trimFitsComment(unitHeader[0].value)?.replace(/^"+|"+$/g, "");
-            } else {
-                return undefined;
-            }
-        }
+    get headerUnit(): string | undefined {
+        return this.imageDescription?.unit || undefined;
     }
 
     @computed get requiredUnit() {
@@ -694,7 +687,7 @@ export class FrameStore {
     }
 
     @computed get channelInfo(): ChannelInfo | undefined {
-        if (!this.frameInfo || !this.frameInfo.fileInfoExtended || this.frameInfo.fileInfoExtended.depth <= 1 || !this.frameInfo.fileInfoExtended.headerEntries) {
+        if (!this.frameInfo || !this.frameInfo.fileInfoExtended || this.frameInfo.fileInfoExtended.depth <= 1) {
             return undefined;
         }
         const N = this.frameInfo.fileInfoExtended.depth;
@@ -787,18 +780,8 @@ export class FrameStore {
     }
 
     @computed get isPVImage(): boolean {
-        if (this.frameInfo?.fileInfoExtended?.headerEntries) {
-            const entries = this.frameInfo.fileInfoExtended.headerEntries;
-            const [axis1Number, axis2Number] = this.renderedAxesNumbers;
-            const axis1 = entries.find(entry => entry.name?.includes(`CTYPE${axis1Number}`));
-            const axis2 = entries.find(entry => entry.name?.includes(`CTYPE${axis2Number}`));
-            const isAxis1Offset = !!axis1?.value?.match(/offset|position|offset position|distance/i);
-            const isAxis2Offset = !!axis2?.value?.match(/offset|position|offset position|distance/i);
-            const isAxis1Spectral = this.isSpectralAxis(axis1Number);
-            const isAxis2Spectral = this.isSpectralAxis(axis2Number);
-            return (isAxis1Offset && isAxis2Spectral) || (isAxis2Offset && isAxis1Spectral);
-        }
-        return false;
+        const [axis1Number, axis2Number] = this.renderedAxesNumbers;
+        return (this.isOffsetAxis(axis1Number) && this.isSpectralAxis(axis2Number)) || (this.isOffsetAxis(axis2Number) && this.isSpectralAxis(axis1Number));
     }
 
     get defaultZoomAxis(): ZoomAxis {
@@ -820,8 +803,11 @@ export class FrameStore {
     }
 
     private isSpectralAxis(axisNumber: number): boolean {
-        const ctype = this.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.name?.includes(`CTYPE${axisNumber}`))?.value;
-        return SPECTRAL_CTYPE_PATTERN.test(ctype ?? "");
+        return this.getImageAxis(axisNumber)?.kind === CARTA.AxisKind.AXIS_SPECTRAL;
+    }
+
+    private isOffsetAxis(axisNumber: number): boolean {
+        return /offset|position|distance/i.test(this.getImageAxis(axisNumber)?.type ?? "");
     }
 
     @computed get intensityConfig(): IntensityConfig {
@@ -969,9 +955,7 @@ export class FrameStore {
 
     get channelType(): string {
         if (this.isSwappedZ) {
-            const entries = this.frameInfo.fileInfoExtended.headerEntries;
-            const depthAxis = entries.find(entry => entry.name?.includes(`CTYPE${this.depthNumber}`));
-            let dirName = depthAxis?.value ?? "Unknown";
+            let dirName = this.getImageAxis(this.depthNumber)?.type || "Unknown";
 
             if (dirName.match(/^RA/)) {
                 dirName = "RA";
@@ -987,45 +971,9 @@ export class FrameStore {
         return "Channel";
     }
 
-    private getStringHeaderValue(name: string): string | undefined {
-        const header = this.frameInfo?.fileInfoExtended?.headerEntries?.find(entry => entry.name === name);
-        if (!header?.value) {
-            return undefined;
-        }
-        const value = trimFitsComment(header.value)
-            ?.replace(/^'+|'+$/g, "")
-            .trim();
-        return value || undefined;
-    }
-
-    // Time scale of DATE-OBS/MJD-OBS, default UTC per the FITS standard
-    @computed private get timeSys(): string {
-        return this.getStringHeaderValue("TIMESYS") ?? "UTC";
-    }
-
-    // Observation time as MJD in UTC, from MJD-OBS or DATE-OBS. Undefined when absent or unparsable.
+    /** The observation time as MJD in UTC, or undefined if the file has none. */
     @computed get obsTimeMjdUtc(): number | undefined {
-        const entries = this.frameInfo?.fileInfoExtended?.headerEntries;
-        if (!entries) {
-            return undefined;
-        }
-
-        const mjdObsHeader = entries.find(entry => entry.name === "MJD-OBS");
-        if (mjdObsHeader) {
-            const mjdUtc = convertMjdToUtc(getHeaderNumericValue(mjdObsHeader), this.timeSys);
-            if (isFinite(mjdUtc)) {
-                return mjdUtc;
-            }
-        }
-
-        const dateObs = this.getStringHeaderValue("DATE-OBS");
-        if (dateObs) {
-            const mjdUtc = parseObsDateToMjdUtc(dateObs, this.timeSys);
-            if (isFinite(mjdUtc)) {
-                return mjdUtc;
-            }
-        }
-        return undefined;
+        return this.imageDescription?.observationMjd ?? undefined;
     }
 
     get dirXLabel(): string {
@@ -1106,53 +1054,26 @@ export class FrameStore {
     }
 
     @computed get uvAxis(): number | undefined {
-        if (this.frameInfo?.fileInfoExtended?.headerEntries) {
-            const entries = this.frameInfo.fileInfoExtended.headerEntries;
-            const axis1 = entries.find(entry => entry.name?.includes(`CTYPE${this.renderedAxesNumbers[0]}`));
-            const axis2 = entries.find(entry => entry.name?.includes(`CTYPE${this.renderedAxesNumbers[1]}`));
-            if (axis1?.value?.match(/uu/i)) {
-                return 1;
-            } else if (axis2?.value?.match(/uu/i)) {
-                return 2;
-            }
-        }
-        return undefined;
+        const index = this.renderedAxesNumbers.findIndex(axisNumber => /uu/i.test(this.getImageAxis(axisNumber)?.type ?? ""));
+        return index === -1 ? undefined : index + 1;
     }
 
     @computed get spectralAxis(): {valid: boolean; type: SpectralTypeSet; ctype: string; specsys: string; value: number} | undefined {
-        if (this.frameInfo?.fileInfoExtended?.headerEntries) {
-            const entries = this.frameInfo.fileInfoExtended.headerEntries;
-
-            // Fill up spectral dimension & type/unit/system
-            if (this.spectralNumber > 0) {
-                const spectralHeader = entries.find(entry => entry.name?.includes(`CTYPE${this.spectralNumber}`));
-                const spectralValue = spectralHeader?.value?.trim().toUpperCase();
-                const spectralTypeCode = GetSpectralTypeCode(spectralValue);
-                const spectralType = STANDARD_SPECTRAL_TYPE_SETS.find(type => spectralTypeCode === type.code);
-                const valueHeader = entries.find(entry => entry.name?.includes(`CRVAL${this.spectralNumber}`));
-                const unitHeader = entries.find(entry => entry.name?.includes(`CUNIT${this.spectralNumber}`));
-                const specSysHeader = entries.find(entry => entry.name?.includes("SPECSYS"));
-                const specsys = specSysHeader?.value ? trimFitsComment(specSysHeader.value)?.toUpperCase() : "";
-                if (spectralType) {
-                    return {
-                        valid: true,
-                        type: {name: spectralType.name, code: spectralType.code, unit: unitHeader?.value?.trim() ?? spectralType.unit},
-                        ctype: spectralValue ?? "",
-                        specsys: specsys,
-                        value: getHeaderNumericValue(valueHeader)
-                    };
-                } else {
-                    return {
-                        valid: false,
-                        type: {name: spectralValue ?? "", code: spectralValue ?? "", unit: unitHeader?.value?.trim() ?? ""},
-                        ctype: spectralValue ?? "",
-                        specsys: specsys,
-                        value: getHeaderNumericValue(valueHeader)
-                    };
-                }
-            }
+        if (!this.imageDescription || this.spectralNumber <= 0) {
+            return undefined;
         }
-        return undefined;
+
+        const axis = this.getImageAxis(this.spectralNumber);
+        const ctype = axis?.type?.trim().toUpperCase() ?? "";
+        const typeCode = GetSpectralTypeCode(ctype);
+        const standardType = STANDARD_SPECTRAL_TYPE_SETS.find(type => typeCode === type.code);
+        return {
+            valid: !!standardType,
+            type: standardType ? {name: standardType.name, code: standardType.code, unit: axis?.unit || standardType.unit} : {name: ctype, code: ctype, unit: axis?.unit ?? ""},
+            ctype,
+            specsys: this.imageDescription.spectralSystem?.toUpperCase() ?? "",
+            value: axis?.referenceValue ?? NaN
+        };
     }
 
     @computed get isSpectralCoordinateConvertible(): boolean {
@@ -1170,14 +1091,7 @@ export class FrameStore {
     }
 
     @computed get isSpectralAxisNonlinear(): boolean {
-        if (!this.spectralAxis) {
-            return false;
-        }
-        if (HasNonlinearSpectralAlgorithm(this.spectralAxis.ctype)) {
-            return true;
-        }
-        const channelInfo = this.channelInfo;
-        return !!channelInfo?.fromWCS && !isUniformlySpaced(channelInfo.values);
+        return HasNonlinearSpectralAxis(this.frameInfo?.fileInfoExtended);
     }
 
     @computed get isRestFrameSupported(): boolean {
@@ -1374,31 +1288,12 @@ export class FrameStore {
         return totalProgress / (this.contourConfig.levels ? this.contourConfig.levels.length : 1);
     }
 
+    /** The Stokes of the file, in its order. A Stokes without a known name keeps its place, with the value `UNNAMED_POLARIZATION`. */
     @computed get stokesOptions(): {value: number; label: string}[] {
-        const stokesOptions: {value: number; label: string}[] = [];
-        if (this.frameInfo && this.frameInfo.fileInfoExtended && this.frameInfo.fileInfoExtended.headerEntries) {
-            const ctype = this.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.value?.toUpperCase() === "STOKES");
-            if (ctype && ctype.name?.indexOf("CTYPE") !== -1) {
-                const index = ctype.name?.substring(5);
-                const naxisHeader = this.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.name?.indexOf(`NAXIS${index}`) !== -1);
-                const crpixHeader = this.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.name?.indexOf(`CRPIX${index}`) !== -1);
-                const crvalHeader = this.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.name?.indexOf(`CRVAL${index}`) !== -1);
-                const cdeltHeader = this.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.name?.indexOf(`CDELT${index}`) !== -1);
-
-                // Skip if any headers are missing
-                if (!naxisHeader || !crpixHeader || !crvalHeader || !cdeltHeader) {
-                    return [];
-                }
-
-                for (let i = 0; i < parseInt(naxisHeader.value ?? ""); i++) {
-                    const stokesVal = getHeaderNumericValue(crvalHeader) + (i + 1 - getHeaderNumericValue(crpixHeader)) * getHeaderNumericValue(cdeltHeader);
-                    if (STANDARD_POLARIZATIONS.has(stokesVal)) {
-                        stokesOptions.push({value: stokesVal, label: POLARIZATION_LABELS.get(STANDARD_POLARIZATIONS.get(stokesVal) ?? "") ?? ""});
-                    }
-                }
-            }
-        }
-        return stokesOptions;
+        return (this.imageDescription?.stokesTypes ?? []).map((type, index) => {
+            const value = PolarizationOfType(type);
+            return value === undefined ? {value: UNNAMED_POLARIZATION, label: `Polarization ${index + 1}`} : {value, label: POLARIZATION_LABELS.get(Polarizations[value]) ?? ""};
+        });
     }
 
     @computed get hasLinearStokes(): boolean {
@@ -1442,21 +1337,19 @@ export class FrameStore {
     }
 
     @computed get polarizationInfo(): string[] {
-        return this.polarizations?.map(polarization => {
-            return POLARIZATION_LABELS.get(FULL_POLARIZATIONS.get(polarization) ?? "") ?? "";
-        });
+        return this.polarizations.map((polarization, index) => this.stokesOptions[index]?.label ?? POLARIZATION_LABELS.get(FULL_POLARIZATIONS.get(polarization) ?? "") ?? "");
     }
 
+    /** The polarizations that have a name, which the coordinates of requests need. */
     @computed get coordinateOptions(): {value: string; label: string}[] {
-        return this.polarizations?.map(polarization => {
-            return {value: FULL_POLARIZATIONS.get(polarization) ?? "", label: POLARIZATION_LABELS.get(FULL_POLARIZATIONS.get(polarization) ?? "") ?? ""};
+        return this.polarizations.flatMap(polarization => {
+            const name = FULL_POLARIZATIONS.get(polarization);
+            return name ? [{value: name, label: POLARIZATION_LABELS.get(name) ?? ""}] : [];
         });
     }
 
     @computed get coordinateOptionsZ(): {value: string; label: string}[] {
-        return this.polarizations?.map(polarization => {
-            return {value: FULL_POLARIZATIONS.get(polarization) + "z", label: POLARIZATION_LABELS.get(FULL_POLARIZATIONS.get(polarization) ?? "") ?? ""};
-        });
+        return this.coordinateOptions.map(({value, label}) => ({value: `${value}z`, label}));
     }
 
     @computed get requiredPolarization(): number {
@@ -1475,8 +1368,9 @@ export class FrameStore {
         }
     }
 
+    /** The rest frequency of the file in Hz, or NaN if it has none, such as in a cube of velocities. */
     get headerRestFreq(): number {
-        return this.frameInfo?.fileInfoExtended?.headerEntries?.find(entry => entry.name === "RESTFRQ")?.numericValue ?? NaN;
+        return this.imageDescription?.restFreq ?? NaN;
     }
 
     @computed get centerWCS(): WCSPoint2D | null {
@@ -1513,7 +1407,7 @@ export class FrameStore {
         const dyLayoutStore = AppStore.Instance.dynamicLayoutStore;
         const preferenceStore = AppStore.Instance.preferenceStore;
 
-        const info = FileCtypeInfo(this.frameInfo.fileInfoExtended.headerEntries);
+        const info = FileCtypeInfo(this.imageDescription);
         const layoutName = dyLayoutStore.isMappingExisted ? (preferenceStore.existLayoutMapping[info.ctype] ?? INITIAL_LAYOUT_ITEM) : INITIAL_LAYOUT_ITEM;
 
         return {ctype: info.ctype, layoutName: layoutName};
@@ -1568,12 +1462,11 @@ export class FrameStore {
         } else if (this.isSwappedZ) {
             const astFrameSet = this.readFrameSet(3);
             if (astFrameSet) {
-                // update default system from the header
-                const entries = this.frameInfo.fileInfoExtended.headerEntries;
-                const skySystem = entries.find(entry => entry.name?.includes("RADESYS"))?.value;
+                // update default system from the sky axes of the image
+                const skySystem = AST.getString(astFrameSet, `System(${this.dirX})`);
                 if (Object.values(SystemType).includes(skySystem as SystemType)) {
-                    const equinox = AST.getString(this.wcsInfo, "Equinox");
-                    const epoch = AST.getString(this.wcsInfo, "Epoch");
+                    const equinox = AST.getString(astFrameSet, `Equinox(${this.dirX})`);
+                    const epoch = AST.getString(astFrameSet, `Epoch(${this.dirX})`);
                     overlaySettings.global.setDefaultSystem(skySystem as SystemType);
                     overlaySettings.global.setDefaultEquinox(equinox);
                     overlaySettings.global.setDefaultEpoch(epoch);
@@ -1644,13 +1537,10 @@ export class FrameStore {
             this.wcsInfo = AST.initDummyFrame();
         }
 
-        const cUnit1 = this.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.name === `CUNIT${this.renderedAxesNumbers[0]}`);
-        const cUnit2 = this.frameInfo.fileInfoExtended.headerEntries.find(entry => entry.name === `CUNIT${this.renderedAxesNumbers[1]}`);
-        const hasUnits = cUnit1 && cUnit2;
-        const hasSameUnits = hasUnits && trimFitsComment(cUnit1.value) === trimFitsComment(cUnit2.value);
+        const [unit1, unit2] = this.renderedAxesNumbers.map(axisNumber => this.getImageAxis(axisNumber)?.unit);
 
         // If the two units are different, there's no fixed aspect ratio
-        if (hasUnits && !hasSameUnits) {
+        if (unit1 && unit2 && unit1 !== unit2) {
             this.framePixelRatio = NaN;
         } else {
             const pixelSize = getPixelSizes(this);
@@ -1869,9 +1759,7 @@ export class FrameStore {
     };
 
     private getDirAxisLabel = (axisNumber: number) => {
-        const entries = this.frameInfo.fileInfoExtended.headerEntries;
-        const dirXAxis = entries.find(entry => entry.name?.includes(`CTYPE${axisNumber}`));
-        let name = dirXAxis?.value ?? "";
+        let name = this.getImageAxis(axisNumber)?.type ?? "";
         if (name.match(/^RA/) && this.isSwappedZ) {
             name = "Right ascension"; // Customize the axis label
         } else {
@@ -1908,17 +1796,9 @@ export class FrameStore {
     };
 
     private getSpatialRefPix = (): Point2D => {
-        const refXPixHeader = this.frameInfo?.fileInfoExtended?.headerEntries.find(entry => entry.name?.indexOf(`CRPIX${this.dirX}`) !== -1);
-        const refYPixHeader = this.frameInfo?.fileInfoExtended?.headerEntries.find(entry => entry.name?.indexOf(`CRPIX${this.dirY}`) !== -1);
-
-        if (refXPixHeader && refYPixHeader) {
-            // Shift pixel coordinates by -1 to start at zero instead of 1
-            const refXPix = getHeaderNumericValue(refXPixHeader) - 1;
-            const refYPix = getHeaderNumericValue(refYPixHeader) - 1;
-            return {x: refXPix, y: refYPix};
-        } else {
-            return {x: 0, y: 0};
-        }
+        const x = this.getImageAxis(this.dirXNumber)?.referencePixel;
+        const y = this.getImageAxis(this.dirYNumber)?.referencePixel;
+        return x != null && y != null ? {x, y} : {x: 0, y: 0};
     };
 
     private convertSpectral = (values: Array<number>): Array<number> => {
@@ -2171,7 +2051,7 @@ export class FrameStore {
             this.dirY,
             this.frameInfo.fileInfoExtended.width,
             this.frameInfo.fileInfoExtended.height,
-            this.frameInfo.fileInfoExtended.headerEntries,
+            this.getImageAxis(Math.min(this.dirXNumber, this.dirYNumber))?.type,
             WCS_PRECISION
         );
 
@@ -2731,10 +2611,9 @@ export class FrameStore {
         }
 
         // generate spectral coordinate options
-        const entries = this.frameInfo.fileInfoExtended.headerEntries;
         const spectralType = this.spectralAxis.type.code;
         if (IsSpectralTypeSupported(spectralType)) {
-            // check RESTFRQ
+            // check the rest frequency
             if (isFinite(this.headerRestFreq)) {
                 this.spectralCoordsSupported = SPECTRAL_COORDS_SUPPORTED;
             } else {
@@ -2764,31 +2643,29 @@ export class FrameStore {
         // generate spectral system options
         const spectralSystem = this.spectralAxis.specsys;
         if (IsSpectralSystemSupported(spectralSystem)) {
-            const dateObsHeader = entries.find(entry => entry.name?.indexOf("DATE-OBS") !== -1);
-            const obsgeoxHeader = entries.find(entry => entry.name?.indexOf("OBSGEO-X") !== -1);
-            const obsgeoyHeader = entries.find(entry => entry.name?.indexOf("OBSGEO-Y") !== -1);
-            const obsgeozHeader = entries.find(entry => entry.name?.indexOf("OBSGEO-Z") !== -1);
+            const hasObsTime = this.obsTimeMjdUtc !== undefined;
+            const hasObserverPosition = !!this.imageDescription?.hasObserverPosition;
             if (spectralSystem === SpectralSystem.LSRK || spectralSystem === SpectralSystem.LSRD) {
                 // LSRK, LSRD
-                if (dateObsHeader && obsgeoxHeader && obsgeoyHeader && obsgeozHeader) {
+                if (hasObsTime && hasObserverPosition) {
                     this.spectralSystemsSupported = [SpectralSystem.LSRK, SpectralSystem.LSRD, SpectralSystem.BARY, SpectralSystem.TOPO];
-                } else if (dateObsHeader && !(obsgeoxHeader && obsgeoyHeader && obsgeozHeader)) {
+                } else if (hasObsTime) {
                     this.spectralSystemsSupported = [SpectralSystem.LSRK, SpectralSystem.LSRD, SpectralSystem.BARY];
                 } else {
                     this.spectralSystemsSupported = [SpectralSystem.LSRK, SpectralSystem.LSRD];
                 }
             } else if (spectralSystem === SpectralSystem.BARY) {
                 // BARY
-                if (dateObsHeader && obsgeoxHeader && obsgeoyHeader && obsgeozHeader) {
+                if (hasObsTime && hasObserverPosition) {
                     this.spectralSystemsSupported = [SpectralSystem.LSRK, SpectralSystem.LSRD, SpectralSystem.BARY, SpectralSystem.TOPO];
-                } else if (dateObsHeader && !(obsgeoxHeader && obsgeoyHeader && obsgeozHeader)) {
+                } else if (hasObsTime) {
                     this.spectralSystemsSupported = [SpectralSystem.LSRK, SpectralSystem.LSRD, SpectralSystem.BARY];
                 } else {
                     this.spectralSystemsSupported = [SpectralSystem.BARY];
                 }
             } else {
                 // TOPO
-                if (dateObsHeader && obsgeoxHeader && obsgeoyHeader && obsgeozHeader) {
+                if (hasObsTime && hasObserverPosition) {
                     this.spectralSystemsSupported = [SpectralSystem.LSRK, SpectralSystem.LSRD, SpectralSystem.BARY, SpectralSystem.TOPO];
                 } else {
                     this.spectralSystemsSupported = [SpectralSystem.TOPO];

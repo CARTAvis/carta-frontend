@@ -1045,7 +1045,13 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             frame.getRegion.mockReturnValue(region as never);
             const stokes = observable.box(0);
             Object.defineProperty(frame, "requiredStokes", {get: () => stokes.get()});
-            Object.assign(frame, {hasStokes: true, polarizationInfo: ["Stokes I", "Stokes Q"]});
+            Object.assign(frame, {
+                hasStokes: true,
+                coordinateOptionsZ: [
+                    {value: "Iz", label: "Stokes I"},
+                    {value: "Qz", label: "Stokes Q"}
+                ]
+            });
             (AppStore.Instance.spectralProfiles.get(7)!.get(0)!.getProfile as Mock).mockImplementation(() => data.get());
             const store = new SpectralProfileWidgetStore();
             runInAction(() => {

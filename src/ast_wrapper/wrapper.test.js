@@ -131,6 +131,15 @@ describe("readFrameSet", () => {
         AST.deleteObject(frameSet);
     });
 
+    test("tells the system of the sky axes of a cube with the spectral axis in the image", () => {
+        const swapped = ["NAXIS   = 3", "CTYPE1  = 'RA---SIN'", "CRPIX1  = 5", "CRVAL1  = 150", "CDELT1  = -0.001", "CTYPE2  = 'FREQ'", "CRPIX2  = 1", "CRVAL2  = 1.0E9", "CDELT2  = 1.0E6", "CUNIT2  = 'Hz'"];
+        const frameSet = AST.readFrameSet(makeText([...swapped, "CTYPE3  = 'DEC--SIN'", "CRPIX3  = 7", "CRVAL3  = 2", "CDELT3  = 0.001", "RADESYS = 'FK5'", "EQUINOX = 2000.0"]), 3);
+        expect(AST.getString(frameSet, "System(1)")).toBe("FK5");
+        expect(AST.getString(frameSet, "Equinox(1)")).toBe("2000.0");
+        expect(AST.getString(frameSet, "Epoch(1)")).toBe("2000.0");
+        AST.deleteObject(frameSet);
+    });
+
     test("reads the sky axes that depend on each other when one of them is skipped", () => {
         const frameSet = AST.readFrameSet(makeText(cube()), 2, [2, 3]);
         expect(AST.transformPoint(frameSet, 4, 10).y).toBeCloseTo(1.01e9, 0);

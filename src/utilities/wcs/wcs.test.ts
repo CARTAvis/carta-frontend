@@ -120,7 +120,7 @@ describe("spectral WCS conversion helpers", () => {
 
 describe("getSwappedDirAxisInfo", () => {
     test("returns galactic axis formats for swapped GLON/GLAT axes", () => {
-        const result = getSwappedDirAxisInfo(3, 1, 512, 256, [{name: "CTYPE1", value: "GLON-TAN"}] as any, 10);
+        const result = getSwappedDirAxisInfo(3, 1, 512, 256, "GLON-TAN", 10);
 
         expect(result).toEqual({
             dirAxis: 1,
@@ -131,7 +131,7 @@ describe("getSwappedDirAxisInfo", () => {
     });
 
     test("returns RA/Dec style formats for non-galactic swapped axes", () => {
-        const result = getSwappedDirAxisInfo(3, 1, 512, 256, [{name: "CTYPE1", value: "DEC--SIN"}] as any, 10);
+        const result = getSwappedDirAxisInfo(3, 1, 512, 256, "DEC--SIN", 10);
 
         expect(result).toEqual({
             dirAxis: 1,

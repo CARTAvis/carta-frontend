@@ -6,16 +6,15 @@ import {
     GetFluxDensityFromSum,
     GetInitialSpectralUnit,
     GetSpectralTypeCode,
-    HasNonlinearSpectralAlgorithm,
     HasNonlinearSpectralAxis,
     IsFrequencyDensityUnit,
     NONLINEAR_SPECTRAL_AXIS_MESSAGE,
     ShouldUseSumForFluxDensity
 } from "./SpectralDefinition";
 
-const MakeFileInfo = (ctype3: string | undefined, spectral: number = 3) => ({
+const MakeFileInfo = (isSpectralAxisLinear: boolean, spectral: number = 3) => ({
     axesNumbers: {spatialX: 1, spatialY: 2, spectral, stokes: 0, depth: 3},
-    headerEntries: [{name: "CTYPE1", value: "RA---TAN"}, {name: "CTYPE2", value: "DEC--TAN"}, ...(ctype3 === undefined ? [] : [{name: "CTYPE3", value: ctype3}])],
+    description: {isSpectralAxisLinear},
     computedEntries: [
         {name: "Name", value: "cube.fits"},
         {name: "Frequency range", value: "[100.0000, 200.0000] (GHz)"},
@@ -25,16 +24,15 @@ const MakeFileInfo = (ctype3: string | undefined, spectral: number = 3) => ({
 });
 
 describe("nonlinear spectral axis of a file", () => {
-    test("is detected from the CTYPE of the spectral axis", () => {
-        expect(HasNonlinearSpectralAxis(MakeFileInfo("WAVE-LOG"))).toBe(true);
-        expect(HasNonlinearSpectralAxis(MakeFileInfo("FREQ"))).toBe(false);
-        expect(HasNonlinearSpectralAxis(MakeFileInfo(undefined))).toBe(false);
-        expect(HasNonlinearSpectralAxis(MakeFileInfo("WAVE-LOG", 0))).toBe(false);
+    test("is read from the description of the image", () => {
+        expect(HasNonlinearSpectralAxis(MakeFileInfo(false))).toBe(true);
+        expect(HasNonlinearSpectralAxis(MakeFileInfo(true))).toBe(false);
+        expect(HasNonlinearSpectralAxis(MakeFileInfo(false, 0))).toBe(false);
         expect(HasNonlinearSpectralAxis(undefined)).toBe(false);
     });
 
     test("replaces the backend-derived spectral ranges of the computed entries", () => {
-        const entries = GetComputedEntriesForDisplay(MakeFileInfo("WAVE-LOG"));
+        const entries = GetComputedEntriesForDisplay(MakeFileInfo(false));
         expect(entries.map(entry => [entry.name, entry.value])).toEqual([
             ["Name", "cube.fits"],
             ["Frequency range", NONLINEAR_SPECTRAL_AXIS_MESSAGE],
@@ -44,37 +42,9 @@ describe("nonlinear spectral axis of a file", () => {
     });
 
     test("keeps the computed entries of a linear spectral axis", () => {
-        const fileInfo = MakeFileInfo("FREQ");
+        const fileInfo = MakeFileInfo(true);
         expect(GetComputedEntriesForDisplay(fileInfo)).toBe(fileInfo.computedEntries);
         expect(GetComputedEntriesForDisplay(undefined)).toEqual([]);
-    });
-
-    test("prefers the frame's nonlinear-axis decision over the header when one is given", () => {
-        const linearHeader = MakeFileInfo("FREQ");
-        const fromFrame = GetComputedEntriesForDisplay(linearHeader, true);
-        expect(fromFrame.find(entry => entry.name === "Frequency range")?.value).toBe(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
-        expect(fromFrame.find(entry => entry.name === "Pixel unit")?.value).toBe("Jy/beam");
-
-        const nonlinearHeader = MakeFileInfo("WAVE-LOG");
-        expect(GetComputedEntriesForDisplay(nonlinearHeader, false)).toBe(nonlinearHeader.computedEntries);
-    });
-});
-
-describe("nonlinear spectral algorithm codes", () => {
-    test.each([
-        ["WAVE-LOG", true],
-        [" wave-log ", true],
-        ["FREQ-F2W", true],
-        ["WAVE-TAB", true],
-        ["AWAV-GRI", true],
-        ["FREQ", false],
-        ["WAVE", false],
-        ["VELO-LSR", false],
-        ["RA---TAN", false],
-        ["", false],
-        [undefined, false]
-    ])("classifies CTYPE %j as nonlinear: %s", (ctype, isNonlinear) => {
-        expect(HasNonlinearSpectralAlgorithm(ctype)).toBe(isNonlinear);
     });
 });
 
@@ -103,7 +73,8 @@ describe("spectral type codes", () => {
         ["FREQ-F2W", "FREQ"],
         ["AWAV-GRA", "AWAV"],
         ["FREQ", "FREQ"],
-        ["VELO-LSR", "VELO-LSR"],
+        ["VELO-LSR", "VELO"],
+        ["FREQ-OBS", "FREQ"],
         ["WAVE-TAB", "WAVE-TAB"],
         ["RA---TAN", "RA---TAN"]
     ])("resolves the coordinate type code of CTYPE %j as %s", (ctype, code) => {

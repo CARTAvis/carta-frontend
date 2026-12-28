@@ -4,11 +4,11 @@ import {action, autorun, computed, flow, makeObservable, observable, reaction} f
 
 import {AppToaster, ErrorToast} from "components/Shared";
 import {BrowserMode, DialogId, FileFilterMode, FileInfoType, FrequencyUnit, ImageType, PreferenceKeys, RegionId, SelectionMode} from "enums";
-import {FileCtypeInfo, Freq, type LineOption, STANDARD_POLARIZATIONS, ToFileListFilterMode} from "models";
+import {FileCtypeInfo, Freq, type LineOption, ToFileListFilterMode} from "models";
 import {BackendService, IsCancelledRequest} from "services";
 import {AppStore, DialogStore, PreferenceStore, type WorkspaceFileLocation} from "stores";
 import {RegionStore} from "stores/Frame";
-import {getDataTypeString, getHeaderNumericValue, type ProcessedColumnData} from "utilities";
+import {getDataTypeString, type ProcessedColumnData} from "utilities";
 
 export type RegionFileType = CARTA.FileType.CRTF | CARTA.FileType.DS9_REG;
 export type ImageFileType = CARTA.FileType.CASA | CARTA.FileType.FITS | CARTA.FileType.HDF5 | CARTA.FileType.MIRIAD;
@@ -535,31 +535,10 @@ export class FileBrowserStore {
      * @returns The Stokes type of the file.
      */
     private static getStokesType = (fileInfoExtended: CARTA.FileInfoExtended.$Properties | null | undefined, file: string | null | undefined): CARTA.PolarizationType => {
-        let type = FileBrowserStore.getTypeFromHeader(fileInfoExtended?.headerEntries);
+        let type = fileInfoExtended?.description?.stokesTypes?.[0] ?? CARTA.PolarizationType.POLARIZATION_TYPE_NONE;
         if (type === CARTA.PolarizationType.POLARIZATION_TYPE_NONE) {
             type = FileBrowserStore.getTypeFromName(file);
         }
-        return type;
-    };
-
-    private static getTypeFromHeader = (headers: CARTA.HeaderEntry.$Properties[] | null | undefined): CARTA.PolarizationType => {
-        let type = CARTA.PolarizationType.POLARIZATION_TYPE_NONE;
-
-        const ctype = headers?.find(obj => obj.value?.toUpperCase() === "STOKES");
-        if (headers && ctype && ctype.name?.indexOf("CTYPE") !== -1) {
-            const index = ctype.name?.substring(5);
-            const crpixHeader = headers.find(entry => entry.name?.indexOf(`CRPIX${index}`) !== -1);
-            const crvalHeader = headers.find(entry => entry.name?.indexOf(`CRVAL${index}`) !== -1);
-            const cdeltHeader = headers.find(entry => entry.name?.indexOf(`CDELT${index}`) !== -1);
-            const polarizationIndex = getHeaderNumericValue(crvalHeader) + (1 - getHeaderNumericValue(crpixHeader)) * getHeaderNumericValue(cdeltHeader);
-            if (polarizationIndex) {
-                const polarizationString = STANDARD_POLARIZATIONS.get(polarizationIndex);
-                if (polarizationString) {
-                    type = CARTA.PolarizationType[polarizationString] ?? CARTA.PolarizationType.POLARIZATION_TYPE_NONE;
-                }
-            }
-        }
-
         return type;
     };
 
@@ -793,7 +772,7 @@ export class FileBrowserStore {
 
             const HDUList = Object.keys(res.fileInfoExtended ?? {});
             const fileInfo = HDUList?.length >= 1 ? res.fileInfoExtended[HDUList[0]] : res.fileInfoExtended;
-            const ctypeInfo = FileCtypeInfo(fileInfo.headerEntries);
+            const ctypeInfo = FileCtypeInfo(fileInfo.description);
 
             filesCtype.push(ctypeInfo.ctype);
             filesCtypeRank.push(ctypeInfo.rank);
@@ -894,13 +873,9 @@ export class FileBrowserStore {
     @computed get HDUList(): OptionProps[] | null {
         return this.HDUfileInfoExtended
             ? Object.keys(this.HDUfileInfoExtended)?.map(hdu => {
-                  // hdu extension name is in field 3 of fileInfoExtended computed entries
-                  const extName =
-                      (this.HDUfileInfoExtended?.[hdu]?.computedEntries?.length ?? NaN) >= 3 && this.HDUfileInfoExtended?.[hdu].computedEntries?.[2]?.name === "Extension name"
-                          ? `: ${this.HDUfileInfoExtended[hdu].computedEntries?.[2]?.value}`
-                          : "";
+                  const extensionName = this.HDUfileInfoExtended?.[hdu]?.description?.extensionName;
                   return {
-                      label: `${hdu}${extName}`,
+                      label: extensionName ? `${hdu}: ${extensionName}` : hdu,
                       value: hdu
                   };
               })
@@ -912,8 +887,7 @@ export class FileBrowserStore {
     }
 
     @computed get isComplexImage() {
-        const dataTypeEntry = this.fileInfoExtended?.computedEntries?.find(e => e.name === "Data type");
-        return dataTypeEntry?.value === "Complex";
+        return !!this.fileInfoExtended?.description?.isComplex;
     }
 
     @computed get fileInfo() {

@@ -21,15 +21,6 @@ export function parseNumber(val: number | undefined, initVal: number | undefined
     }
 }
 
-export function trimFitsComment(val: string | null | undefined): string {
-    if (!val) {
-        return "";
-    }
-
-    // replace standard Fits header comments
-    return val.replace(/\s\/\s?.*$/, "");
-}
-
 export function mapToObject<K, T>(map: Map<K, T>) {
     const obj: {[k: string]: T} = {};
     map.forEach((value, key) => {

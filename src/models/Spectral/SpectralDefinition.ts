@@ -26,42 +26,34 @@ export const STANDARD_SPECTRAL_TYPE_SETS: SpectralTypeSet[] = [
 // "TAB" is left out: the lookup table of such an axis is not available to the frontend, so it cannot be converted.
 const SPECTRAL_ALGORITHM_CODES = ["LOG", "F2W", "F2V", "F2A", "W2F", "W2V", "W2A", "V2F", "V2W", "V2A", "A2F", "A2W", "A2V", "GRI", "GRA"];
 
+// The rest frames in the old names of AIPS, such as VELO-LSR
+const OLD_SPECTRAL_NAME_PATTERN = /^(FREQ|VELO)-(LSR|LSD|HEL|GEO|EAR|OBS|TOP)$/;
+
 /**
- * Get the spectral coordinate type code of a CTYPE value, without its non-linear algorithm code (e.g. "WAVE" for "WAVE-LOG")
+ * Get the spectral coordinate type code of a CTYPE value, without its non-linear algorithm code (e.g. "WAVE" for "WAVE-LOG") or rest frame (e.g. "VELO" for "VELO-LSR")
  * @param ctype - CTYPE value of the spectral axis
  */
 export const GetSpectralTypeCode = (ctype: string | undefined): string => {
     const value = ctype?.trim().toUpperCase() ?? "";
+    const oldName = value.match(OLD_SPECTRAL_NAME_PATTERN);
+    if (oldName) {
+        return oldName[1];
+    }
     const match = value.match(/^([A-Z]{4})-([A-Z0-9]{3})$/);
     return match && SPECTRAL_ALGORITHM_CODES.includes(match[2]) ? match[1] : value;
-};
-
-const NONLINEAR_SPECTRAL_ALGORITHM_CODES = [...SPECTRAL_ALGORITHM_CODES, "TAB"];
-
-export const HasNonlinearSpectralAlgorithm = (ctype: string | undefined): boolean => {
-    const match = ctype
-        ?.trim()
-        .toUpperCase()
-        .match(/^([A-Z]{4})-([A-Z0-9]{3})$/);
-    return !!match && NONLINEAR_SPECTRAL_ALGORITHM_CODES.includes(match[2]);
 };
 
 export const NONLINEAR_SPECTRAL_AXIS_MESSAGE = "Not available for nonlinear spectral axes";
 
 export const HasNonlinearSpectralAxis = (fileInfoExtended: CARTA.FileInfoExtended.$Properties | null | undefined): boolean => {
-    const spectralNumber = fileInfoExtended?.axesNumbers?.spectral ?? 0;
-    if (spectralNumber <= 0) {
-        return false;
-    }
-    const ctype = fileInfoExtended?.headerEntries?.find(entry => entry.name?.trim() === `CTYPE${spectralNumber}`)?.value;
-    return HasNonlinearSpectralAlgorithm(ctype ?? undefined);
+    return (fileInfoExtended?.axesNumbers?.spectral ?? 0) > 0 && fileInfoExtended?.description?.isSpectralAxisLinear === false;
 };
 
 const BACKEND_SPECTRAL_INFO_ENTRIES = ["Frequency", "Frequency range", "Velocity", "Velocity range"];
 
-export const GetComputedEntriesForDisplay = (fileInfoExtended: CARTA.FileInfoExtended.$Properties | null | undefined, isSpectralAxisNonlinear?: boolean): CARTA.HeaderEntry.$Properties[] => {
+export const GetComputedEntriesForDisplay = (fileInfoExtended: CARTA.FileInfoExtended.$Properties | null | undefined): CARTA.HeaderEntry.$Properties[] => {
     const entries = fileInfoExtended?.computedEntries ?? [];
-    if (!(isSpectralAxisNonlinear ?? HasNonlinearSpectralAxis(fileInfoExtended))) {
+    if (!HasNonlinearSpectralAxis(fileInfoExtended)) {
         return entries;
     }
     return entries.map(entry => (BACKEND_SPECTRAL_INFO_ENTRIES.includes(entry.name ?? "") ? {...entry, value: NONLINEAR_SPECTRAL_AXIS_MESSAGE} : entry));

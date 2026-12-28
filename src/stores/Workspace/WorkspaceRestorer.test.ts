@@ -17,6 +17,7 @@ import {
     HipsProjection,
     ImageType,
     ImageViewLayer,
+    Polarizations,
     RadiusUnits,
     RegionId,
     RegionOpacity,
@@ -88,10 +89,7 @@ function createFrame(fileId: number) {
             frame.requiredPolarizationIndex = stokes;
         }),
         requiredPolarizationIndex: 0,
-        coordinateOptionsZ: [
-            {value: "Iz", label: "I"},
-            {value: "Qz", label: "Q"}
-        ],
+        polarizations: [Polarizations.I, Polarizations.Q],
         renderConfig: createRenderConfig(),
         contourConfig: {applyConfig: rs.fn()},
         vectorOverlayConfig: {applyConfig: rs.fn()},

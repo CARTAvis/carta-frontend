@@ -17,11 +17,21 @@ describe("FileBrowserStore polarization type from the file name", () => {
         ["cube_2.fits", CARTA.PolarizationType.POLARIZATION_TYPE_NONE]
     ])("finds the type of %s", async (name, polarizationType) => {
         rs.spyOn(BackendService, "Instance", "get").mockReturnValue({
-            getFileInfo: () => Promise.resolve({fileInfo: {name}, fileInfoExtended: {"0": {headerEntries: []}}})
+            getFileInfo: () => Promise.resolve({fileInfo: {name}, fileInfoExtended: {"0": {}}})
         } as unknown as BackendService);
 
         const stokesFile = await FileBrowserStore.Instance.getStokesFile("", name, "0");
 
         expect(stokesFile?.polarizationType).toBe(polarizationType);
+    });
+
+    test("prefers the type in the description of the image", async () => {
+        rs.spyOn(BackendService, "Instance", "get").mockReturnValue({
+            getFileInfo: () => Promise.resolve({fileInfo: {name: "cube_Q.fits"}, fileInfoExtended: {"0": {description: {stokesTypes: [CARTA.PolarizationType.RR]}}}})
+        } as unknown as BackendService);
+
+        const stokesFile = await FileBrowserStore.Instance.getStokesFile("", "cube_Q.fits", "0");
+
+        expect(stokesFile?.polarizationType).toBe(CARTA.PolarizationType.RR);
     });
 });

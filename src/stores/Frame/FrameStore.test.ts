@@ -23,28 +23,16 @@ const STOKES_CUBEFRAME_INFO: FrameInfo = {
         depth: 3,
         stokes: 2,
         axesNumbers: {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3},
-        headerEntries: [
-            {name: "CTYPE1", value: "RA---SIN"},
-            {name: "CRVAL1", value: "1.469895377994E+02", entryType: 1, numericValue: 146.9895377994},
-            {name: "CDELT1", value: "-5.000000000000E-05", entryType: 1, numericValue: -0.00005},
-            {name: "CRPIX1", value: "-2", entryType: 1, numericValue: -2},
-            {name: "CUNIT1", value: "deg"},
-            {name: "CTYPE2", value: "DEC--SIN"},
-            {name: "CRVAL2", value: "1.327891127641E+01", entryType: 1, numericValue: 13.27891127641},
-            {name: "CDELT2", value: "5.000000000000E-05", entryType: 1, numericValue: 0.00005},
-            {name: "CRPIX2", value: "2", entryType: 1, numericValue: 2},
-            {name: "CUNIT2", value: "deg"},
-            {name: "CTYPE3", value: "FREQ"},
-            {name: "CRVAL3", value: "3.440912937187E+11", entryType: 1, numericValue: 344091293718.7},
-            {name: "CDELT3", value: "3.906722973755E+06", entryType: 1, numericValue: 3906722.973755},
-            {name: "CRPIX3", value: "1", entryType: 1, numericValue: 1},
-            {name: "CUNIT3", value: "Hz"},
-            {name: "CTYPE4", value: "STOKES"},
-            {name: "CRVAL4", value: "1.000000000000E+00", entryType: 1, numericValue: 1},
-            {name: "CDELT4", value: "1.000000000000E+00", entryType: 1, numericValue: 1},
-            {name: "CRPIX4", value: "1", entryType: 1, numericValue: 1},
-            {name: "CUNIT4"}
-        ]
+        description: {
+            axes: [
+                {kind: CARTA.AxisKind.AXIS_LONGITUDE, type: "RA---SIN", unit: "deg", referencePixel: -3, referenceValue: 146.9895377994},
+                {kind: CARTA.AxisKind.AXIS_LATITUDE, type: "DEC--SIN", unit: "deg", referencePixel: 1, referenceValue: 13.27891127641},
+                {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "FREQ", unit: "Hz", referencePixel: 0, referenceValue: 344091293718.7},
+                {kind: CARTA.AxisKind.AXIS_STOKES, type: "STOKES", referencePixel: 0, referenceValue: 1}
+            ],
+            stokesTypes: [CARTA.PolarizationType.I, CARTA.PolarizationType.Q],
+            isSpectralAxisLinear: true
+        }
     } as any,
     fileFeatureFlags: 0,
     renderMode: 0,
@@ -67,7 +55,7 @@ const EMPTYFRAME_INFO: FrameInfo = {
     fileInfo: {} as any,
     fileInfoExtended: {
         axesNumbers: {spatialX: 1, spatialY: 2, spectral: 0, stokes: 0, depth: 0},
-        headerEntries: []
+        description: {}
     } as any,
     fileFeatureFlags: 0,
     renderMode: 0,
@@ -86,17 +74,16 @@ const ROTATED_STOKES_CUBEFRAME_INFO: FrameInfo = {
         depth: 8,
         stokes: 2,
         axesNumbers: {spatialX: 4, spatialY: 1, spectral: 3, stokes: 2, depth: 3},
-        headerEntries: [
-            {name: "CTYPE1", value: "DEC--SIN"},
-            {name: "CUNIT1", value: "deg"},
-            {name: "CTYPE2", value: "STOKES"},
-            {name: "CTYPE3", value: "FREQ"},
-            {name: "CRVAL3", value: "3.440912937187E+11", entryType: 1, numericValue: 344091293718.7},
-            {name: "CUNIT3", value: "Hz"},
-            {name: "CTYPE4", value: "RA---SIN"},
-            {name: "CUNIT4", value: "deg"},
-            {name: "SPECSYS", value: "LSRK"}
-        ]
+        description: {
+            axes: [
+                {kind: CARTA.AxisKind.AXIS_LATITUDE, type: "DEC--SIN", unit: "deg"},
+                {kind: CARTA.AxisKind.AXIS_STOKES, type: "STOKES"},
+                {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "FREQ", unit: "Hz", referenceValue: 344091293718.7},
+                {kind: CARTA.AxisKind.AXIS_LONGITUDE, type: "RA---SIN", unit: "deg"}
+            ],
+            spectralSystem: "LSRK",
+            isSpectralAxisLinear: true
+        }
     } as any
 };
 
@@ -110,15 +97,13 @@ const OBS_TIME_FRAME_INFO: FrameInfo = {
         depth: 1,
         stokes: 1,
         axesNumbers: {spatialX: 1, spatialY: 2, spectral: 0, stokes: 0, depth: 0},
-        headerEntries: [
-            {name: "CTYPE1", value: "RA---SIN"},
-            {name: "CUNIT1", value: "deg"},
-            {name: "CTYPE2", value: "DEC--SIN"},
-            {name: "CUNIT2", value: "deg"},
-            {name: "TIMESYS", value: "UTC"},
-            {name: "MJD-OBS", value: "5.900025000000E+04", entryType: 1, numericValue: 59000.25},
-            {name: "DATE-OBS", value: "2020-05-31T06:00:00"}
-        ]
+        description: {
+            axes: [
+                {kind: CARTA.AxisKind.AXIS_LONGITUDE, type: "RA---SIN", unit: "deg"},
+                {kind: CARTA.AxisKind.AXIS_LATITUDE, type: "DEC--SIN", unit: "deg"}
+            ],
+            observationMjd: 59000.25
+        }
     } as any
 };
 
@@ -133,37 +118,24 @@ const LOG_WAVELENGTH_CUBEFRAME_INFO: FrameInfo = {
         depth: 3,
         stokes: 1,
         axesNumbers: {spatialX: 1, spatialY: 2, spectral: 3, stokes: 0, depth: 3},
-        headerEntries: [
-            {name: "CTYPE1", value: "RA---TAN"},
-            {name: "CUNIT1", value: "deg"},
-            {name: "CTYPE2", value: "DEC--TAN"},
-            {name: "CUNIT2", value: "deg"},
-            {name: "CTYPE3", value: "WAVE-LOG"},
-            {name: "CRVAL3", value: "3621.59598486", entryType: 1, numericValue: 3621.59598486},
-            {name: "CD3_3", value: "0.833903304339", entryType: 1, numericValue: 0.833903304339},
-            {name: "CRPIX3", value: "1", entryType: 1, numericValue: 1},
-            {name: "CUNIT3", value: "Angstrom"},
-            {name: "BUNIT", value: "1E-17 erg/s/cm^2/Angstrom/spaxel"}
-        ]
+        description: {
+            axes: [
+                {kind: CARTA.AxisKind.AXIS_LONGITUDE, type: "RA---TAN", unit: "deg"},
+                {kind: CARTA.AxisKind.AXIS_LATITUDE, type: "DEC--TAN", unit: "deg"},
+                {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "WAVE-LOG", unit: "Angstrom", referencePixel: 0, referenceValue: 3621.59598486}
+            ],
+            unit: "1E-17 erg/s/cm^2/Angstrom/spaxel",
+            isSpectralAxisLinear: false
+        }
     } as any
 };
 
-// The log-wavelength cube with its CTYPE3 (and optionally CUNIT3) card replaced, or removed when undefined
-const MakeSpectralAxisFrameInfo = (ctypeEntry: {name: string; value: string} | undefined, cunitEntry?: {name: string; value: string}): FrameInfo => ({
-    ...LOG_WAVELENGTH_CUBEFRAME_INFO,
-    fileInfoExtended: {
-        ...LOG_WAVELENGTH_CUBEFRAME_INFO.fileInfoExtended,
-        headerEntries: LOG_WAVELENGTH_CUBEFRAME_INFO.fileInfoExtended.headerEntries.flatMap(entry => {
-            if (entry.name === "CTYPE3") {
-                return ctypeEntry ? [ctypeEntry] : [];
-            }
-            if (entry.name === "CUNIT3" && cunitEntry) {
-                return [cunitEntry];
-            }
-            return [entry];
-        })
-    } as any
-});
+// The log-wavelength cube with another spectral axis
+const MakeSpectralAxisFrameInfo = (spectralAxis: CARTA.ImageAxis.$Properties, description: CARTA.ImageDescription.$Properties = {}): FrameInfo => {
+    const {fileInfoExtended} = LOG_WAVELENGTH_CUBEFRAME_INFO;
+    const axes = (fileInfoExtended.description!.axes ?? []).map(axis => (axis.kind === CARTA.AxisKind.AXIS_SPECTRAL ? {...axis, ...spectralAxis} : axis));
+    return {...LOG_WAVELENGTH_CUBEFRAME_INFO, fileInfoExtended: {...fileInfoExtended, description: {...fileInfoExtended.description, isSpectralAxisLinear: true, ...description, axes}} as any};
+};
 
 describe("FrameStore", () => {
     beforeEach(() => {
@@ -377,23 +349,10 @@ describe("FrameStore", () => {
     });
 
     describe("shouldShowBeamForAllChannels", () => {
-        const createFrame = (beamTable = STOKES_CUBEFRAME_INFO.beamTable, ...additionalHeaders: CARTA.HeaderEntry.$Properties[]) =>
-            new FrameStore({
-                ...STOKES_CUBEFRAME_INFO,
-                beamTable,
-                fileInfoExtended: {
-                    ...STOKES_CUBEFRAME_INFO.fileInfoExtended,
-                    headerEntries: [...STOKES_CUBEFRAME_INFO.fileInfoExtended.headerEntries, ...additionalHeaders]
-                }
-            } as FrameInfo);
+        const createFrame = (beamTable = STOKES_CUBEFRAME_INFO.beamTable) => new FrameStore({...STOKES_CUBEFRAME_INFO, beamTable});
 
-        test("returns true for channel-indexed beams without a CASA header marker", () => {
+        test("returns true for channel-indexed beams", () => {
             const frame = createFrame();
-            expect(frame.shouldShowBeamForAllChannels).toBe(true);
-        });
-
-        test("keeps channel-indexed beams visible with standard beam headers", () => {
-            const frame = createFrame(STOKES_CUBEFRAME_INFO.beamTable, {name: "BMAJ", value: "1"}, {name: "BMIN", value: "1"}, {name: "BPA", value: "0"});
             expect(frame.shouldShowBeamForAllChannels).toBe(true);
         });
 
@@ -442,7 +401,7 @@ describe("FrameStore", () => {
                 beamTable: [globalBeam],
                 fileInfoExtended: {
                     ...STOKES_CUBEFRAME_INFO.fileInfoExtended,
-                    headerEntries: [...STOKES_CUBEFRAME_INFO.fileInfoExtended.headerEntries, {name: "BUNIT", value: "Jy/beam"}]
+                    description: {...STOKES_CUBEFRAME_INFO.fileInfoExtended.description, unit: "Jy/beam"}
                 }
             } as FrameInfo);
             frame.setChannels(0, stokes, false);
@@ -541,17 +500,6 @@ describe("FrameStore", () => {
             expect(new FrameStore(STOKES_CUBEFRAME_INFO).isSpectralAxisNonlinear).toBe(false);
         });
 
-        test("flags a spectral axis with non-uniform channel spacing as nonlinear", () => {
-            const mockChannelInfo = rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockImplementation(() => ({fromWCS: true, values: [1, 2, 4, 8], indexes: [0, 1, 2, 3]}) as any);
-            try {
-                expect(new FrameStore(STOKES_CUBEFRAME_INFO).isSpectralAxisNonlinear).toBe(true);
-                mockChannelInfo.mockImplementation(() => ({fromWCS: true, values: [1, 2, 3, 4], indexes: [0, 1, 2, 3]}) as any);
-                expect(new FrameStore(STOKES_CUBEFRAME_INFO).isSpectralAxisNonlinear).toBe(false);
-            } finally {
-                mockChannelInfo.mockRestore();
-            }
-        });
-
         test("opens in the header unit when it is not the standard base unit of the axis", () => {
             const logFrame = new FrameStore(LOG_WAVELENGTH_CUBEFRAME_INFO);
             expect(logFrame.spectralUnit).toBe(SpectralUnit.ANGSTROM);
@@ -574,7 +522,7 @@ describe("FrameStore", () => {
         });
 
         test("shows an unknown spectral type as it is, with channel as the only alternative", () => {
-            const frame = new FrameStore(MakeSpectralAxisFrameInfo({name: "CTYPE3", value: "LAMBDA"}));
+            const frame = new FrameStore(MakeSpectralAxisFrameInfo({type: "LAMBDA"}));
             expect(frame.spectralAxis).toEqual(expect.objectContaining({valid: false, ctype: "LAMBDA"}));
             expect(Array.from(frame.spectralCoordsSupported?.keys() ?? [])).toEqual(["LAMBDA (Angstrom)", "Channel"]);
             expect(frame.spectralType).toBeNull();
@@ -582,11 +530,8 @@ describe("FrameStore", () => {
             expect(frame.spectralSystemsSupported).toEqual([]);
         });
 
-        test.each([
-            ["empty", {name: "CTYPE3", value: ""}],
-            ["missing", undefined]
-        ])("shows a spectral axis with an %s CTYPE as channel only", (_, ctypeEntry) => {
-            const frame = new FrameStore(MakeSpectralAxisFrameInfo(ctypeEntry));
+        test("shows a spectral axis without a type as channel only", () => {
+            const frame = new FrameStore(MakeSpectralAxisFrameInfo({type: ""}));
             expect(Array.from(frame.spectralCoordsSupported?.keys() ?? [])).toEqual(["Channel"]);
             expect(frame.spectralType).toBe(SpectralType.CHANNEL);
             expect(frame.spectralTypeSecondary).toBe(SpectralType.CHANNEL);
@@ -599,7 +544,7 @@ describe("FrameStore", () => {
             const mockIsSpectralChannel = rs.spyOn(FrameStore.prototype, "isSpectralChannel", "get").mockReturnValue(false);
             const mockChannelInfo = rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockImplementation(() => ({values: [3621.59598486, 3622.4300286, 3623.264263], indexes: [0, 1, 2]}) as any);
             try {
-                const frame = new FrameStore(MakeSpectralAxisFrameInfo({name: "CTYPE3", value: ""}));
+                const frame = new FrameStore(MakeSpectralAxisFrameInfo({type: ""}));
                 expect(frame.spectralType).toBeNull();
                 expect(frame.isCoordChannel).toBe(false);
                 expect(Array.from(frame.spectralCoordsSupported?.keys() ?? [])).toContain("Channel");
@@ -611,7 +556,7 @@ describe("FrameStore", () => {
         });
 
         test("falls back to the default unit when the header unit does not belong to the spectral type", () => {
-            const frame = new FrameStore(MakeSpectralAxisFrameInfo({name: "CTYPE3", value: "VRAD"}, {name: "CUNIT3", value: "Hz"}));
+            const frame = new FrameStore(MakeSpectralAxisFrameInfo({type: "VRAD", unit: "Hz"}));
             expect(frame.spectralUnit).toBe(SpectralUnit.KMS);
             expect(frame.spectralCoordinate).toBe("Radio velocity (km/s)");
             expect(frame.spectralCoordsSupported?.has(frame.spectralCoordinate)).toBe(true);
@@ -624,7 +569,7 @@ describe("FrameStore", () => {
                 const frequencyFrame = new FrameStore(STOKES_CUBEFRAME_INFO);
                 expect(frequencyFrame.spectralSystem).toBeNull();
                 expect(frequencyFrame.getFreqWithChannel(0).spectralString).toMatch(/^Frequency: /);
-                const velocityFrame = new FrameStore(MakeSpectralAxisFrameInfo({name: "CTYPE3", value: "VRAD"}, {name: "CUNIT3", value: "m/s"}));
+                const velocityFrame = new FrameStore(MakeSpectralAxisFrameInfo({type: "VRAD", unit: "m/s"}));
                 expect(velocityFrame.getFreqWithChannel(0).spectralString).toMatch(/^Velocity: /);
             } finally {
                 mockChannelInfo.mockRestore();
@@ -694,10 +639,13 @@ describe("FrameStore", () => {
                 fileInfoExtended: {
                     ...EMPTYFRAME_INFO.fileInfoExtended,
                     axesNumbers: {spatialX: 1, spatialY: 2},
-                    headerEntries: [
-                        {name: "CTYPE1", value: "OFFSET"},
-                        {name: "CTYPE2", value: "FREQ"}
-                    ]
+                    description: {
+                        axes: [
+                            {kind: CARTA.AxisKind.AXIS_LINEAR, type: "OFFSET"},
+                            {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "FREQ"}
+                        ],
+                        isSpectralAxisLinear: true
+                    }
                 }
             } as any;
             expect(frame.defaultZoomAxis).toBe("y");
@@ -706,10 +654,13 @@ describe("FrameStore", () => {
                 ...frame["frameInfo"],
                 fileInfoExtended: {
                     ...frame["frameInfo"].fileInfoExtended,
-                    headerEntries: [
-                        {name: "CTYPE1", value: "VRAD"},
-                        {name: "CTYPE2", value: "DISTANCE"}
-                    ]
+                    description: {
+                        axes: [
+                            {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "VRAD"},
+                            {kind: CARTA.AxisKind.AXIS_LINEAR, type: "DISTANCE"}
+                        ],
+                        isSpectralAxisLinear: true
+                    }
                 }
             } as any;
             expect(frame.defaultZoomAxis).toBe("x");
@@ -725,10 +676,13 @@ describe("FrameStore", () => {
                 fileInfoExtended: {
                     ...EMPTYFRAME_INFO.fileInfoExtended,
                     axesNumbers: {spatialX: 1, spatialY: 2},
-                    headerEntries: [
-                        {name: "CTYPE1", value: "RA---SIN"},
-                        {name: "CTYPE2", value: "FREQ"}
-                    ]
+                    description: {
+                        axes: [
+                            {kind: CARTA.AxisKind.AXIS_LONGITUDE, type: "RA---SIN"},
+                            {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "FREQ"}
+                        ],
+                        isSpectralAxisLinear: true
+                    }
                 }
             } as any;
             const frame = new FrameStore(frameInfo);
@@ -861,20 +815,15 @@ describe("FrameStore", () => {
             depth: 1,
             stokes: 0,
             axesNumbers: {spatialX: 1, spatialY: 2, spectral: 2},
-            headerEntries: [
-                {name: "CTYPE1", value: "OFFSET"},
-                {name: "CRVAL1", value: "0", entryType: 1, numericValue: 0},
-                {name: "CDELT1", value: "1", entryType: 1, numericValue: 1},
-                {name: "CRPIX1", value: "1", entryType: 1, numericValue: 1},
-                {name: "CUNIT1", value: "arcsec"},
-                {name: "CTYPE2", value: "FREQ"},
-                {name: "CRVAL2", value: "1.42040575E9", entryType: 1, numericValue: 1420405750},
-                {name: "CDELT2", value: "100000", entryType: 1, numericValue: 100000},
-                {name: "CRPIX2", value: "1", entryType: 1, numericValue: 1},
-                {name: "CUNIT2", value: "Hz"},
-                {name: "RESTFRQ", value: "1.42040575E9", entryType: 1, numericValue: 1420405750},
-                {name: "SPECSYS", value: "LSRK"}
-            ]
+            description: {
+                axes: [
+                    {kind: CARTA.AxisKind.AXIS_LINEAR, type: "OFFSET", unit: "arcsec", referencePixel: 0, referenceValue: 0},
+                    {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "FREQ", unit: "Hz", referencePixel: 0, referenceValue: 1420405750}
+                ],
+                restFreq: 1420405750,
+                spectralSystem: "LSRK",
+                isSpectralAxisLinear: true
+            }
         } as any,
         fileFeatureFlags: 0,
         renderMode: 0,
@@ -1133,31 +1082,86 @@ describe("FrameStore", () => {
     });
 
     describe("obsTimeMjdUtc", () => {
-        test("prefers MJD-OBS over DATE-OBS", () => {
-            const frame = new FrameStore(OBS_TIME_FRAME_INFO);
-            expect(frame.obsTimeMjdUtc).toBe(59000.25);
-            expect(AST.parseDateToMJD).not.toHaveBeenCalled();
+        test("returns the time in the description", () => {
+            expect(new FrameStore(OBS_TIME_FRAME_INFO).obsTimeMjdUtc).toBe(59000.25);
         });
 
-        test("falls back to DATE-OBS parsed in the TIMESYS scale", () => {
-            const frameInfo = {
-                ...OBS_TIME_FRAME_INFO,
-                fileInfoExtended: {
-                    ...OBS_TIME_FRAME_INFO.fileInfoExtended,
-                    headerEntries: (OBS_TIME_FRAME_INFO.fileInfoExtended.headerEntries as any[]).filter(entry => entry.name !== "MJD-OBS")
-                } as any
-            };
-            (AST.parseDateToMJD as Mock).mockReturnValue(59000.25);
-            (AST.convertMJD as Mock).mockImplementation(mjd => mjd);
-
-            const frame = new FrameStore(frameInfo);
-            expect(frame.obsTimeMjdUtc).toBe(59000.25);
-            expect(AST.parseDateToMJD).toHaveBeenCalledWith("2020-05-31T06:00:00", "UTC");
-        });
-
-        test("returns undefined without time headers", () => {
+        test("returns undefined if the file has no time", () => {
             const frame = new FrameStore(EMPTYFRAME_INFO);
             expect(frame.obsTimeMjdUtc).toBeUndefined();
+        });
+    });
+
+    describe("description of the image", () => {
+        const makeFrame = (description: CARTA.ImageDescription.$Properties, others: Partial<FrameInfo> = {}, info: CARTA.FileInfoExtended.$Properties = {}) =>
+            new FrameStore({...STOKES_CUBEFRAME_INFO, ...others, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, ...info, description: {...STOKES_CUBEFRAME_INFO.fileInfoExtended.description, ...description}} as any});
+
+        test("ignores the header entries, which are only for display", () => {
+            const headerEntries = [
+                {name: "BUNIT", value: "K"},
+                {name: "RESTFRQ", numericValue: 1e9},
+                {name: "SPECSYS", value: "TOPOCENT"},
+                {name: "MJD-OBS", numericValue: 59000}
+            ];
+            const frame = makeFrame({unit: "Jy/beam", restFreq: 1.42e9, spectralSystem: "LSRK"}, {}, {headerEntries});
+            expect(frame.headerUnit).toBe("Jy/beam");
+            expect(frame.headerRestFreq).toBe(1.42e9);
+            expect(frame.spectralAxis?.specsys).toBe("LSRK");
+            expect(frame.obsTimeMjdUtc).toBeUndefined();
+        });
+
+        test("has no rest frequency if the file has none", () => {
+            expect(makeFrame({}).headerRestFreq).toBeNaN();
+            expect(makeFrame({restFreq: null} as any).headerRestFreq).toBeNaN();
+        });
+
+        test("adds the name of the extension to the filename", () => {
+            expect(makeFrame({extensionName: "FLUX"}, {hdu: "2", fileInfo: {name: "cube.fits"} as any}).filename).toBe("cube.fits.HDU_2_FLUX");
+            expect(makeFrame({}, {hdu: "2", fileInfo: {name: "cube.fits"} as any}).filename).toBe("cube.fits.HDU_2");
+        });
+
+        test("reads the old name of a spectral axis", () => {
+            const frame = new FrameStore(MakeSpectralAxisFrameInfo({type: "FREQ-LSR", unit: "Hz", referenceValue: 1e9}, {spectralSystem: "LSRK"}));
+            expect(frame.spectralAxis).toEqual({valid: true, type: {name: "Frequency", code: "FREQ", unit: "Hz"}, ctype: "FREQ-LSR", specsys: "LSRK", value: 1e9});
+            expect(frame.spectralUnit).toBe(SpectralUnit.GHZ);
+        });
+
+        test.each([
+            [undefined, false, [SpectralSystem.LSRK, SpectralSystem.LSRD]],
+            [undefined, true, [SpectralSystem.LSRK, SpectralSystem.LSRD]],
+            [59000, false, [SpectralSystem.LSRK, SpectralSystem.LSRD, SpectralSystem.BARY]],
+            [59000, true, [SpectralSystem.LSRK, SpectralSystem.LSRD, SpectralSystem.BARY, SpectralSystem.TOPO]]
+        ])("offers the spectral systems for the time %s and an observer position %s", (observationMjd, hasObserverPosition, systems) => {
+            expect(makeFrame({spectralSystem: "LSRK", observationMjd, hasObserverPosition}).spectralSystemsSupported).toEqual(systems);
+        });
+
+        test("converts the numbers of the Stokes types", () => {
+            const frame = makeFrame({stokesTypes: [5, 6, 7, 8]}, {}, {stokes: 4});
+            expect(frame.polarizations).toEqual([Polarizations.RR, Polarizations.LL, Polarizations.RL, Polarizations.LR]);
+            expect(frame.polarizationInfo).toEqual(["RR", "LL", "RL", "LR"]);
+            expect(frame.coordinateOptionsZ.map(option => option.value)).toEqual(["RRz", "LLz", "RLz", "LRz"]);
+        });
+
+        test("keeps the place of a Stokes without a name", () => {
+            const frame = makeFrame({stokesTypes: [1, 0, 2, 3]}, {}, {stokes: 4});
+            expect(frame.stokesInfo).toEqual(["Stokes I", "Polarization 2", "Stokes Q", "Stokes U"]);
+            expect(frame.coordinateOptions.map(option => option.value)).toEqual(["I", "Q", "U", "Plinear", "PFlinear", "Pangle"]);
+            frame.setStokes(Polarizations.Q);
+            expect(frame.requiredStokes).toBe(2);
+            expect(frame.requiredPolarizationInfo).toBe("Stokes Q");
+            frame.setStokesByIndex(1);
+            expect(frame.requiredPolarizationInfo).toBe("Polarization 2");
+        });
+
+        test("uses the reference pixel of the file axes for a cube with the Stokes axis first", () => {
+            const axes = [
+                {type: "STOKES", referencePixel: 0},
+                {type: "RA---SIN", referencePixel: 10},
+                {type: "DEC--SIN", referencePixel: 20},
+                {type: "FREQ", referencePixel: 0}
+            ];
+            const frame = makeFrame({axes}, {}, {axesNumbers: {spatialX: 2, spatialY: 3, spectral: 4, stokes: 1, depth: 4}});
+            expect(frame["getSpatialRefPix"]()).toEqual({x: 10, y: 20});
         });
     });
 });
@@ -1492,9 +1496,9 @@ describe("FrameStore.genRegionWcsProperties output", () => {
 describe("FrameStore coordinates from the backend", () => {
     const readFrameSet = AST.readFrameSet as Mock;
     const makeFrame = (axesNumbers: CARTA.AxesNumbers.$Properties, depth: number, ctypes: string[]) => {
-        const headerEntries = ctypes.map((value, i) => ({name: `CTYPE${i + 1}`, value}));
+        const description = {axes: ctypes.map(type => ({type}))};
         readFrameSet.mockClear();
-        return new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, headerEntries, axesNumbers, depth, astFrameSet: "text"}} as unknown as FrameInfo);
+        return new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, description, axesNumbers, depth, astFrameSet: "text"}} as unknown as FrameInfo);
     };
 
     test.each([
