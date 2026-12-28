@@ -116,14 +116,14 @@ describe("FileBrowserDialogComponent", () => {
             expect(appStore.exportRegions).toHaveBeenCalledWith("", "regions.crtf", CARTA.CoordinateType.WORLD, CARTA.FileType.CRTF, [1], shouldOverwrite);
         });
 
-        test.each([null, undefined])("rejects a missing image directory (%s)", async directory => {
+        test.each<string | null | undefined>([null, undefined])("rejects a missing image directory (%s)", async directory => {
             fileBrowserStore.fileList = {directory};
 
             await expect(component.loadFile({fileInfo: {name: "image.fits"}})).rejects.toThrow("No directory selected");
             expect(appStore.openFile).not.toHaveBeenCalled();
         });
 
-        test.each([null, undefined])("rejects a missing catalog directory (%s)", async directory => {
+        test.each<string | null | undefined>([null, undefined])("rejects a missing catalog directory (%s)", async directory => {
             fileBrowserStore.browserMode = BrowserMode.Catalog;
             fileBrowserStore.catalogFileList = {directory, parent: null, files: [], subdirectories: []};
 

@@ -113,7 +113,8 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
 
     test("sets every setting back to its default or to the user's preference when the workspace saved no overlay", () => {
         const defaults = createOverlay().toConfig();
-        for (const config of [null, undefined]) {
+        const missingConfigs: Parameters<OverlaySettings["applyConfig"]>[0][] = [null, undefined];
+        for (const config of missingConfigs) {
             const overlay = createOverlay();
             overlay.applyConfig(CUSTOM_OVERLAY);
 

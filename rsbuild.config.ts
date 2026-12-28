@@ -1,11 +1,11 @@
 import {defineConfig, type RsbuildPlugin} from "@rsbuild/core";
-import {pluginEslint} from "@rsbuild/plugin-eslint";
 import {pluginNodePolyfill} from "@rsbuild/plugin-node-polyfill";
 import {pluginReact} from "@rsbuild/plugin-react";
 import {pluginSass} from "@rsbuild/plugin-sass";
 import {pluginTypeCheck} from '@rsbuild/plugin-type-check';
 
 import blueprintColorCompat from "./config/postcss-blueprint-color-compat.cjs";
+import {pluginRslint} from "./config/rsbuild-plugin-rslint";
 
 // Fails the build when no stylesheet has the colors of the PostCSS plugin, such as when
 // blueprint.css is imported from another path and the plugin leaves it as it is
@@ -23,13 +23,7 @@ const pluginBlueprintColorCompatCheck = (): RsbuildPlugin => ({
 
 export default defineConfig({
     plugins: [
-        pluginEslint({
-            enable: true,
-            eslintPluginOptions: {
-                cache: false,
-                configType: "flat",
-            },
-        }),
+        pluginRslint(),
         pluginReact(),
         pluginSass(),
         pluginNodePolyfill(),

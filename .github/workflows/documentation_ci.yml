@@ -16,18 +16,22 @@ jobs:
     name: Check formatting of the documentation website
     if: github.event_name == 'merge_group'
     runs-on: [self-hosted, Linux, X64, Docker]
-    container:
-      image: node:26-bookworm-slim
-    defaults:
-      run:
-        working-directory: ./docs_website
     steps:
       - uses: actions/checkout@v6
+      # Mount the checkout read-only: a job container runs as root and would leave root-owned files
+      # in the runner workspace, which the CI workflow on the same runner then cannot clean.
       # Runs the prettier version of docs_website/package-lock.json, so an update needs no new image
       - name: Check formatting
+        shell: bash
         run: |
-          PRETTIER_VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/prettier"].version')
-          npx --yes "prettier@$PRETTIER_VERSION" --check rspress.config.ts versions.json ./components ./scripts ./theme ./docs
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -w /src/docs_website \
+            node:26-bookworm-slim \
+            bash -ec '
+              PRETTIER_VERSION=$(node -p '\''require("./package-lock.json").packages["node_modules/prettier"].version'\'')
+              npx --yes "prettier@$PRETTIER_VERSION" --check rspress.config.ts versions.json ./components ./scripts ./theme ./docs
+            '
 
   test-doc:
     name: Test deployment of the documentation website

@@ -9,7 +9,7 @@ export default defineConfig({
     extends: withRsbuildConfig({
         modifyRsbuildConfig: config => ({
             ...config,
-            plugins: config.plugins?.filter(plugin => plugin.name !== "rsbuild:eslint")
+            plugins: config.plugins?.filter(plugin => plugin.name !== "carta:rslint")
         })
     }),
     clearMocks: true,

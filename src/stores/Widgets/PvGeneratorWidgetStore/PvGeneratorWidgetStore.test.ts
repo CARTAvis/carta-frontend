@@ -222,6 +222,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             frames: [frame],
             getFrame: rs.fn(() => frame),
             widgetsStore,
+            removePreviewFrame: rs.fn(),
             requestPreviewPV: rs.fn(async (_message: unknown, _frame: unknown, id: string) => {
                 widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
             })
@@ -315,7 +316,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
 
     describe("the saved view of a restored preview", () => {
         // A preview of 50 by 20 pixels, shown in a viewer of 400 by 200 pixels at a zoom of 2 by 3.
-        const restoreView = async () => {
+        const restoreView = async (isDockedBehindTab = false) => {
             const session = createSession(1);
             Object.assign(session.appStore, {devicePixelRatio: 1});
             const previewFrame = {
@@ -339,6 +340,9 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             const {store, appStore} = session;
             store.setPreviewFrame(previewFrame as never);
             const config = store.toWorkspaceConfig({imageIdOf: () => 1});
+            if (isDockedBehindTab) {
+                Object.assign(previewFrame, {renderWidth: 1, renderHeight: 1});
+            }
             appStore.requestPreviewPV.mockImplementation(async (_message: unknown, _frame: unknown, id: string) => {
                 appStore.widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
             });
@@ -383,6 +387,30 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
 
             expect(previewFrame.setAxisZoom).not.toHaveBeenCalled();
             expect(previewFrame.fitZoom).toHaveBeenCalledTimes(1);
+        });
+
+        test("saves a docked preview before its tab is shown and applies the view when it opens", async () => {
+            const {store, previewFrame, resize} = await restoreView(true);
+            rs.advanceTimersByTime(5000);
+
+            expect(store.toWorkspaceConfig({imageIdOf: () => 1}).preview?.view).toEqual({
+                center: {x: 40, y: 7},
+                zoomLevel: 2,
+                axisZoomLevel: {x: 2, y: 3},
+                zoomAxis: "y",
+                viewSize: {width: 400, height: 200, devicePixelRatio: 1}
+            });
+            resize(300, 400);
+            expect(previewFrame.setAxisZoom).toHaveBeenLastCalledWith(4, 6);
+        });
+
+        test("releases the pending frame when a hidden preview is closed before its first resize", async () => {
+            const {store} = await restoreView(true);
+            rs.advanceTimersByTime(5000);
+            store.removePreviewFrame(0);
+
+            expect(store.previewFrame).toBeNull();
+            expect(store["pendingPreviewView"]).toBeUndefined();
         });
 
         test("keeps the saved view waiting while the tab is in the background", async () => {
