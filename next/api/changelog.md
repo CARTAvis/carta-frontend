@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed slow animation playback while the Spectral Profiler shows a profile with many channels ([#3093](https://github.com/CARTAvis/carta-frontend/issues/3093)).
 - Fixed the Contour dialog staying unlocked from the active image after opening a workspace in which it followed the active image ([#3035](https://github.com/CARTAvis/carta-frontend/issues/3035)).
 - Fixed an image opened after all images were closed with a PV preview in front having no world coordinates, such as when a workspace is opened ([#3037](https://github.com/CARTAvis/carta-frontend/issues/3037)).
+- Fixed a popped-out image viewer going back to the main window when an image is opened from the file browser with dynamic layout on. The layout now stays as it is while a widget is popped out ([#3185](https://github.com/CARTAvis/carta-frontend/issues/3185)).
 - Fixed the backend sometimes crashing when all images are closed while an image is spatially matched, such as when a workspace is opened ([#3037](https://github.com/CARTAvis/carta-frontend/issues/3037)).
 - Fixed opening a workspace whose contour, vector overlay or color blending settings leave out a value stopping partway, and a refused layer of a color-blended image giving its alpha to another layer ([#3038](https://github.com/CARTAvis/carta-frontend/issues/3038)).
 - Fixed Enter in an empty image arithmetic field closing the open images ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
@@ -55,6 +56,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the file browser losing a filter that is typed while it opens ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
 - Fixed a workspace being saved without a moment, PV or fitting image that was still being made ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 - Fixed vector overlay lines keeping one length after the overlay changes from angle only to angle and intensity, and the automatic intensity range no longer following new data, also after clicking into its Min or Max without editing it ([#2930](https://github.com/CARTAvis/carta-frontend/issues/2930)).
+- Fixed Enter confirming a prompt when its Cancel button has the focus ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed the Share Workspace dialog not letting the user try again after a link request fails ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed cancelling the overwrite of a snippet changing which snippet is the current one ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed a snippet disappearing from the menu when the server fails to delete it ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed a snippet and a snippet folder with the same name not both showing in the menu ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed a layout being replaced without asking when the new name has extra spaces ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed the startup layout being reset when its deletion is cancelled ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed the startup layout being lost when that layout is renamed ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed the startup layout being reset when the layouts cannot be loaded ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+- Fixed the workspace dialog loading thumbnails from addresses outside the workspace ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 - Fixed regions and annotations without a name getting other numbers, such as "Region 3" becoming "Region 2", when a workspace is opened ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 - Fixed a ruler made by a click having a P.A. of NaN, which kept the workspace from being saved ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 - Fixed range filters in tables including other limits than the backend does: `1..3` leaves out the limits and `1...3` includes them ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
@@ -65,6 +76,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the default radius of an online catalog query being too large for an image across RA 0 ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 - Fixed saving a layout or snippet that the server refuses: the alert now says why, and a layout that was not saved no longer shows in the list ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 - Fixed the cursor information in the image view and the Cursor Info widget keeping the old coordinates after the coordinate system or number format changed, until the cursor moved ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
+- Fixed a complex image not opening again when a session resumes ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
+- Fixed the vector overlay of the first image no longer updating after a session resumes ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
+- Fixed an image keeping its old channel after the channel changes while the image is out of view ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
+- Fixed an animation starting again when it is stopped before the backend answers ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
+- Fixed a delayed channel change being applied to another image in the channel map ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
+- Fixed the progress dialog staying open when a session cannot resume. The app now offers to try again ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
 - Fixed workspace saving and deleting, and region exports, being offered in read-only mode ([#3084](https://github.com/CARTAvis/carta-frontend/issues/3084)).
 - Fixed preferences, layouts, snippets and workspaces not being loaded or saved when the server does not store them, such as a backend run with `no_database`. They are now kept in the browser ([#3099](https://github.com/CARTAvis/carta-frontend/issues/3099)).
 - Fixed Gaussian and Hanning smoothing writing outside the memory of the profile when the window is wider than the profile ([#3194](https://github.com/CARTAvis/carta-frontend/pull/3194)).

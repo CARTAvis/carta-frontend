@@ -2,7 +2,7 @@
 
 # Interface: TileStreamDetails
 
-Defined in: [src/services/TileService.ts:26](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/services/TileService.ts#L26)
+Defined in: [src/services/TileService.ts:26](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/services/TileService.ts#L26)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/TileService.ts:26](https://github.com/CARTAvis/carta-f
 channel: number | null | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:29](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/services/TileService.ts#L29)
+Defined in: [src/services/TileService.ts:29](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/services/TileService.ts#L29)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/TileService.ts:29](https://github.com/CARTAvis/carta-f
 fileId: number | null | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:28](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/services/TileService.ts#L28)
+Defined in: [src/services/TileService.ts:28](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/services/TileService.ts#L28)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/services/TileService.ts:28](https://github.com/CARTAvis/carta-f
 flush: boolean;
 ```
 
-Defined in: [src/services/TileService.ts:31](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/services/TileService.ts#L31)
+Defined in: [src/services/TileService.ts:31](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/services/TileService.ts#L31)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/services/TileService.ts:31](https://github.com/CARTAvis/carta-f
 stokes: number | null | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:30](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/services/TileService.ts#L30)
+Defined in: [src/services/TileService.ts:30](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/services/TileService.ts#L30)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/services/TileService.ts:30](https://github.com/CARTAvis/carta-f
 tileCount: number | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:27](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/services/TileService.ts#L27)
+Defined in: [src/services/TileService.ts:27](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/services/TileService.ts#L27)

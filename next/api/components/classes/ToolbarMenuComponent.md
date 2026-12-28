@@ -2,7 +2,7 @@
 
 # Class: ToolbarMenuComponent
 
-Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx#L18)
+Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx#L18)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new ToolbarMenuComponent(): ToolbarMenuComponent;
 handleRegionTypeClicked(type): void;
 ```
 
-Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx#L19)
+Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx#L19)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:19](https:
 regionTooltip(type): any;
 ```
 
-Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx#L26)
+Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx#L26)
 
 #### Parameters
 
@@ -72,7 +72,7 @@ Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:26](https:
 render(): any;
 ```
 
-Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx#L74)
+Defined in: [src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/ToolbarMenu/ToolbarMenuComponent.tsx#L74)
 
 #### Returns
 

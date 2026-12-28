@@ -2,7 +2,7 @@
 
 # Class: RootMenuComponent
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L21)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L27)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:21](https://github.com/CA
 new RootMenuComponent(props): RootMenuComponent;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L31)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L37)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:31](https://github.com/CA
 isCheckReleaseDisabled: boolean = false;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L23)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L29)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:23](https://github.com/CA
 isDocumentationAlertVisible: boolean = false;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L22)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L28)
 
 ## Accessors
 
@@ -62,7 +62,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:22](https://github.com/CA
 get snippetsMenu(): any;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:153](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L153)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:145](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L145)
 
 ##### Returns
 
@@ -76,7 +76,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:153](https://github.com/C
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L36)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:42](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L42)
 
 #### Returns
 
@@ -90,7 +90,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:36](https://github.com/CA
 handleAlertDismissed(): void;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:595](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L595)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:589](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L589)
 
 #### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:595](https://github.com/C
 handleImageSelect(image): void;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:599](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L599)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:593](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L593)
 
 #### Parameters
 
@@ -124,7 +124,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:599](https://github.com/C
 render(): any;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:201](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L201)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:195](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L195)
 
 #### Returns
 
@@ -138,7 +138,7 @@ Defined in: [src/components/Menu/RootMenuComponent.tsx:201](https://github.com/C
 toggleDisableCheckRelease(): void;
 ```
 
-Defined in: [src/components/Menu/RootMenuComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/components/Menu/RootMenuComponent.tsx#L25)
+Defined in: [src/components/Menu/RootMenuComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/components/Menu/RootMenuComponent.tsx#L31)
 
 #### Returns
 

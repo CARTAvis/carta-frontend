@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceRegionShape
 
-Defined in: [src/models/Workspace.ts:424](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/models/Workspace.ts#L424)
+Defined in: [src/models/Workspace.ts:424](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L424)
 
 The shape that a region had when an image was made over it, in the pixels of the image that the
 region belonged to then. That is the image that the source image was matched to, when it was
@@ -17,7 +17,7 @@ the image was made.
 controlPoints: Point2D[];
 ```
 
-Defined in: [src/models/Workspace.ts:426](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/models/Workspace.ts#L426)
+Defined in: [src/models/Workspace.ts:426](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L426)
 
 ***
 
@@ -27,7 +27,7 @@ Defined in: [src/models/Workspace.ts:426](https://github.com/CARTAvis/carta-fron
 imageId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:429](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/models/Workspace.ts#L429)
+Defined in: [src/models/Workspace.ts:429](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L429)
 
 The image that the region belonged to, by its workspace ID. Left out in the session, which keeps the image itself.
 
@@ -39,7 +39,7 @@ The image that the region belonged to, by its workspace ID. Left out in the sess
 regionType: RegionType;
 ```
 
-Defined in: [src/models/Workspace.ts:425](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/models/Workspace.ts#L425)
+Defined in: [src/models/Workspace.ts:425](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L425)
 
 ***
 
@@ -49,4 +49,4 @@ Defined in: [src/models/Workspace.ts:425](https://github.com/CARTAvis/carta-fron
 rotation: number;
 ```
 
-Defined in: [src/models/Workspace.ts:427](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/models/Workspace.ts#L427)
+Defined in: [src/models/Workspace.ts:427](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L427)

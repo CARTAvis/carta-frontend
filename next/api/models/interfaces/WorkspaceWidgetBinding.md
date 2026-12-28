@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceWidgetBinding
 
-Defined in: [src/models/Workspace.ts:775](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/models/Workspace.ts#L775)
+Defined in: [src/models/Workspace.ts:775](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L775)
 
 The image and region that a widget shows, by their IDs in the workspace. When the image is left out, the widget shows the active image.
 
@@ -23,7 +23,7 @@ The image and region that a widget shows, by their IDs in the workspace. When th
 imageId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:777](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/models/Workspace.ts#L777)
+Defined in: [src/models/Workspace.ts:777](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L777)
 
 The Workspace ID of the image that the widget shows. Left out when the widget shows the active image, or an image that the workspace does not save.
 
@@ -35,7 +35,7 @@ The Workspace ID of the image that the widget shows. Left out when the widget sh
 regions?: object[];
 ```
 
-Defined in: [src/models/Workspace.ts:779](https://github.com/CARTAvis/carta-frontend/blob/c2991cc3d04a84107ae440befa0757cab3911b91/src/models/Workspace.ts#L779)
+Defined in: [src/models/Workspace.ts:779](https://github.com/CARTAvis/carta-frontend/blob/496216934aa2a3e13670ba4a02c961ff25d94c2a/src/models/Workspace.ts#L779)
 
 The region that the widget shows, by the ID that the region was saved with.
 
