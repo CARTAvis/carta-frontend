@@ -44,6 +44,19 @@ describe("ImageFittingStore region info log", () => {
     });
 });
 
+describe("ImageFittingStore during an animation", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test.each([true, false])("fits only when no animation plays (animation: %s)", isAnimationActive => {
+        const frame = {frameInfo: {fileId: 1}};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, frameNames: [], animatorStore: {isAnimationActive}} as unknown as AppStore);
+
+        expect(new ImageFittingStore().isFitDisabled).toBe(isAnimationActive);
+    });
+});
+
 describe("ImageFittingStore in a workspace", () => {
     afterEach(() => {
         rs.restoreAllMocks();

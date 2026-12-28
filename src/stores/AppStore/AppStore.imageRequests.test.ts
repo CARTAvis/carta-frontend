@@ -129,7 +129,7 @@ describe("AppStore requests that make moment and PV images", () => {
         );
     });
 
-    describe("record the plane of the source", () => {
+    describe("send the plane of the source, and record it", () => {
         /** A source on channel 2 and Stokes 1, which shows channel 0 and Stokes 0 once the request is sent. */
         const movingSource = () => Object.assign({}, frame, {requiredChannel: 2, requiredStokes: 1, addMomentImage: rs.fn(), addPvImage: rs.fn(), resetFitting: rs.fn(), addFittingModelImage: rs.fn()}) as unknown as FrameStore;
         const showFirstPlane = (source: FrameStore) => Object.assign(source, {requiredChannel: 0, requiredStokes: 0});
@@ -146,11 +146,11 @@ describe("AppStore requests that make moment and PV images", () => {
             const image = {frameInfo: {fileId: 9}} as unknown as FrameStore;
             rs.spyOn(appStore, "addFrame").mockReturnValue(true);
             rs.spyOn(appStore, "frames", "get").mockReturnValue([image]);
-            rs.spyOn(appStore.backendService, "requestMoment").mockImplementation(() => {
+            const requestMoment = rs.spyOn(appStore.backendService, "requestMoment").mockImplementation(() => {
                 showFirstPlane(source);
                 return Promise.resolve({success: true, openFileAcks: [{fileId: 9}]} as CARTA.MomentResponse.$Properties);
             });
-            rs.spyOn(appStore.backendService, "requestPV").mockImplementation(() => {
+            const requestPV = rs.spyOn(appStore.backendService, "requestPV").mockImplementation(() => {
                 showFirstPlane(source);
                 return Promise.resolve({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
             });
@@ -162,6 +162,7 @@ describe("AppStore requests that make moment and PV images", () => {
                 await appStore.requestPV(pvMessage, source, true, options);
             }
 
+            expect((kind === "moment" ? requestMoment : requestPV).mock.calls[0][0].stokes).toBe(recorded?.stokes);
             expect(image.generation?.request).toHaveProperty("plane", recorded);
         });
 
@@ -178,13 +179,14 @@ describe("AppStore requests that make moment and PV images", () => {
             rs.spyOn(appStore, "getFrame").mockImplementation((fileId: number) => (fileId === 5 ? source : fileId === 9 ? model : undefined) as FrameStore);
             rs.spyOn(appStore, "addFrame").mockReturnValue(true);
             rs.spyOn(appStore.imageFittingStore, "setResultString").mockImplementation(() => {});
-            rs.spyOn(appStore.backendService, "requestFitting").mockImplementation(() => {
+            const requestFitting = rs.spyOn(appStore.backendService, "requestFitting").mockImplementation(() => {
                 showFirstPlane(source);
                 return Promise.resolve({success: true, modelImage: {fileId: 9}, resultValues: [], resultErrors: []} as unknown as CARTA.FittingResponse);
             });
 
             await appStore.requestFitting({fileId: 5, regionId: -1, createModelImage: true}, () => true, plane);
 
+            expect(requestFitting.mock.calls[0][0]).toMatchObject({channel: recorded?.channel, stokes: recorded?.stokes});
             expect(model.generation?.request).toHaveProperty("plane", recorded);
         });
     });

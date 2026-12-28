@@ -229,12 +229,12 @@ export class ImageFittingStore {
         return this.isAutoInitVal ? 0 : this.components.reduce((sum, c) => sum + c.fixedParamNum, 0);
     }
 
-    /** Whether fitting is disabled due to an invalid file ID, all parameters being fixed, invalid initial values, or fitting in progress. */
+    /** Whether fitting is disabled due to an invalid file ID, all parameters being fixed, invalid initial values, an animation, or fitting in progress. */
     @computed get isFitDisabled() {
         const fileId = this.effectiveFrame?.frameInfo?.fileId;
         const isValidFileId = fileId !== undefined && isFinite(fileId) && fileId >= 0;
         const isAllFixed = this.components.every(c => c.isAllFixed === true);
-        return !isValidFileId || isAllFixed || !this.hasValidParams || this.isFitting;
+        return !isValidFileId || isAllFixed || !this.hasValidParams || AppStore.Instance.animatorStore.isAnimationActive || this.isFitting;
     }
 
     constructor() {

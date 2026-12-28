@@ -18,7 +18,7 @@ import {
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, restoreWorkspaceZoom, scaleFrameZoom} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {PV_DEFAULT_WIDTH, pvProblemOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {planeProblemOf, PV_DEFAULT_WIDTH, pvProblemOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {getFieldOfViewScale, isValidImageViewSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {length2D, toFixed} from "utilities";
 
@@ -275,7 +275,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             xyRebin: isPositiveInteger(saved.xyRebin, MAX_WORKSPACE_REBIN) ? saved.xyRebin : 1,
             zRebin: isPositiveInteger(saved.zRebin, MAX_WORKSPACE_REBIN) ? saved.zRebin : 1,
             // Keep the saved plane, so that the next save keeps it too. Do not take the plane that the cube shows now.
-            ...(plane && isInteger(plane.channel) && plane.channel >= 0 && isInteger(plane.stokes) ? {plane: {channel: plane.channel, stokes: plane.stokes}} : {})
+            ...(plane && isInteger(plane.channel) && plane.channel >= 0 && isInteger(plane.stokes) && plane.stokes >= 0 ? {plane: {channel: plane.channel, stokes: plane.stokes}} : {})
         };
     }
 
@@ -294,6 +294,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                 spectralRange: settings.spectralRange,
                 reverse: settings.reverse,
                 keep: this.shouldKeep,
+                stokes: settings.plane?.stokes,
                 previewSettings:
                     isPreview && pvGeneratorId
                         ? {
@@ -594,6 +595,10 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         const cut = request ? frame?.getRegion(request.regionId) : this.effectiveRegion;
         if (!frame || cut?.regionType !== CARTA.RegionType.LINE) {
             return ["the line region of the PV preview was not restored, so the preview was not made again"];
+        }
+        const planeProblem = planeProblemOf(frame, "pv", request?.plane);
+        if (planeProblem) {
+            return [`${planeProblem}, so the PV preview was not made again`];
         }
         if (request) {
             await this.sendRequest(frame, request, true, layoutId, 0);

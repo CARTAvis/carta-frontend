@@ -61,6 +61,8 @@ function createSession() {
         {
             frameInfo: {fileId: 1, fileInfoExtended: {width: 100, height: 100}},
             numChannels: 10,
+            requiredChannel: 0,
+            requiredStokes: 0,
             isRequestingMoments: false,
             isRequestingPV: false,
             requestingMomentsProgress: 0,
@@ -222,6 +224,17 @@ describe("ImageGenerationJobStore", () => {
             expect(appStore.requestMoment).toHaveBeenCalledWith(expect.objectContaining({regionId: CLOSED_REGION, keep: false}), expect.anything(), expect.anything());
             expect(backend.setStatsRequirements.mock.calls.map(([message]) => message.statsConfigs.length)).toEqual([1, 0]);
             expect(backend.setStatsRequirements.mock.invocationCallOrder[1]).toBeLessThan(appStore.requestMoment.mock.invocationCallOrder[0]);
+        });
+
+        test("use the plane that the image shows when they start, also when it changes during the wait", async () => {
+            const {store, appStore, frame} = createSession();
+            runInAction(() => Object.assign(frame, {requiredChannel: 3, requiredStokes: 1}));
+            store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM], regionId: CLOSED_REGION});
+            runInAction(() => Object.assign(frame, {requiredChannel: 4, requiredStokes: 2}));
+            await settle();
+            await settle();
+
+            expect(appStore.requestMoment).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({plane: {channel: 3, stokes: 1}}));
         });
 
         test("report the error of the backend", async () => {
