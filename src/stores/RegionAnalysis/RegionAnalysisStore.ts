@@ -201,11 +201,17 @@ export class RegionAnalysisStore {
 
     /** Starts anew after a reconnect. The backend has forgotten all requests, and the files can have changed. */
     reset() {
+        const cubeWishes = Array.from(this.cubeRequests.values(), requestId => this.sent.get(requestId)?.wish);
         this.live.clear();
         this.sent.clear();
         this.cubeRequests.clear();
         this.cache.clear();
         this.connectionNumber = undefined;
+        for (const wish of cubeWishes) {
+            if (wish && this.appStore.frames.includes(wish.frame)) {
+                this.requestCubeHistogram(wish.frame, wish.stokes);
+            }
+        }
     }
 
     /** Another program has changed the file of an image. */

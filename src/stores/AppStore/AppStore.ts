@@ -2866,6 +2866,9 @@ export class AppStore {
                 this.logStore.addInfo(`Reconnected to server with session ID ${ack.sessionId}`, ["network"]);
                 this.telemetryService.addTelemetryEntry(TelemetryAction.RetryConnection, {status: "success"});
                 this.resumeSession();
+            } else {
+                // A new session, which knows none of the analyses.
+                this.regionAnalyses.reset();
             }
         } catch (err) {
             this.telemetryService.addTelemetryEntry(TelemetryAction.RetryConnection, {status: "failed"});

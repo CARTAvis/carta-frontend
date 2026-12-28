@@ -611,6 +611,15 @@ describe("RegionAnalysisStore", () => {
             expect(store.cache.size).toBe(1);
         });
 
+        test("is asked for again after a reconnect, if it was not complete", () => {
+            store.requestCubeHistogram(frame as never, 1);
+            store.reset();
+            expect(sent()).toHaveLength(2);
+            answer(2, {histogram}, 0, {index: 1});
+            store.reset();
+            expect(sent()).toHaveLength(2);
+        });
+
         test("can be cancelled, and says when it fails", () => {
             store.requestCubeHistogram(frame as never, 0);
             store.cancelCubeHistogram(frame as never);
