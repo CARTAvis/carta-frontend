@@ -1256,7 +1256,6 @@ export class AppStore {
             const isRemovedFrameSpectralReference = frame === this.spectralReference;
             const isRemovedFrameRasterScalingReference = frame === this.rasterScalingReference;
             const fileId = frame.frameInfo.fileId;
-            const isRemovedFrameLastFrame = this.frames[this.frames.length - 1].frameInfo.fileId === fileId;
 
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets(fileId);
@@ -1349,12 +1348,8 @@ export class AppStore {
                     for (const colorBlendingImage of colorBlendingImages) {
                         this.imageViewConfigStore?.removeColorBlending(colorBlendingImage);
                     }
-                } else {
-                    // update overlay defaults from the last frame
-                    if (isRemovedFrameLastFrame) {
-                        this.overlaySettings.setDefaultsFromFrame(this.frames[this.frames.length - 1]);
-                    }
                 }
+                this.overlaySettings.updateDefaultsAfterClose(frame);
 
                 this.setTimeSeriesMember(frame, false);
 
@@ -1416,6 +1411,7 @@ export class AppStore {
                 }
             });
             this.imageViewConfigStore.removeAllImages();
+            this.overlaySettings.clearDefaults();
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets();
         }
