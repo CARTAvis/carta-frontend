@@ -2,7 +2,7 @@
 
 # Interface: BrowserFileList
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/FileBrowserStore/FileBrowserStore.ts#L19)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:19](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/FileBrowserStore/FileBrowserStore.ts#L19)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:19](https://github.
 directory: string | null | undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/FileBrowserStore/FileBrowserStore.ts#L20)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/FileBrowserStore/FileBrowserStore.ts#L20)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:20](https://github.
 files: $Properties[] | $Properties[] | null | undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/FileBrowserStore/FileBrowserStore.ts#L22)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/FileBrowserStore/FileBrowserStore.ts#L22)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:22](https://github.
 parent: string | null | undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/FileBrowserStore/FileBrowserStore.ts#L21)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/FileBrowserStore/FileBrowserStore.ts#L21)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:21](https://github.
 subdirectories: any[] | null | undefined;
 ```
 
-Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/FileBrowserStore/FileBrowserStore.ts#L23)
+Defined in: [src/stores/FileBrowserStore/FileBrowserStore.ts:23](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/FileBrowserStore/FileBrowserStore.ts#L23)

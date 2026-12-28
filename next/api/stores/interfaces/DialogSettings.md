@@ -2,7 +2,7 @@
 
 # Interface: DialogSettings
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/DialogStore/DialogStore.ts#L35)
+Defined in: [src/stores/DialogStore/DialogStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/DialogStore/DialogStore.ts#L35)
 
 The settings that a dialog shows but that are not applied, and the image that they are for.
 
@@ -14,7 +14,7 @@ The settings that a dialog shows but that are not applied, and the image that th
 frame: FrameStore;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/DialogStore/DialogStore.ts#L36)
+Defined in: [src/stores/DialogStore/DialogStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/DialogStore/DialogStore.ts#L36)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/stores/DialogStore/DialogStore.ts:36](https://github.com/CARTAv
 values: object;
 ```
 
-Defined in: [src/stores/DialogStore/DialogStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/3cae583482a582777ccbc3c74aec4c289d5ba650/src/stores/DialogStore/DialogStore.ts#L37)
+Defined in: [src/stores/DialogStore/DialogStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/DialogStore/DialogStore.ts#L37)
