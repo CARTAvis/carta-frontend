@@ -2,7 +2,7 @@
 
 # Class: LogEntry
 
-Defined in: [src/stores/LogStore/LogStore.ts:4](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/LogStore/LogStore.ts#L4)
+Defined in: [src/stores/LogStore/LogStore.ts:4](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/stores/LogStore/LogStore.ts#L4)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new LogEntry(): LogEntry;
 level: ErrorSeverity;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/LogStore/LogStore.ts#L6)
+Defined in: [src/stores/LogStore/LogStore.ts:6](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/stores/LogStore/LogStore.ts#L6)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:6](https://github.com/CARTAvis/cart
 message: string;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/LogStore/LogStore.ts#L8)
+Defined in: [src/stores/LogStore/LogStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/stores/LogStore/LogStore.ts#L8)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/LogStore/LogStore.ts:8](https://github.com/CARTAvis/cart
 tags: string[];
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:5](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/LogStore/LogStore.ts#L5)
+Defined in: [src/stores/LogStore/LogStore.ts:5](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/stores/LogStore/LogStore.ts#L5)
 
 ***
 
@@ -54,4 +54,4 @@ Defined in: [src/stores/LogStore/LogStore.ts:5](https://github.com/CARTAvis/cart
 title: string;
 ```
 
-Defined in: [src/stores/LogStore/LogStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/stores/LogStore/LogStore.ts#L7)
+Defined in: [src/stores/LogStore/LogStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/stores/LogStore/LogStore.ts#L7)

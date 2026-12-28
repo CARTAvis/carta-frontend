@@ -2,7 +2,7 @@
 
 # Class: ASTSettingsString
 
-Defined in: [src/utilities/ast/ast.ts:8](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/ast/ast.ts#L8)
+Defined in: [src/utilities/ast/ast.ts:8](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/ast/ast.ts#L8)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/ast/ast.ts:8](https://github.com/CARTAvis/carta-front
 new ASTSettingsString(): ASTSettingsString;
 ```
 
-Defined in: [src/utilities/ast/ast.ts:11](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/ast/ast.ts#L11)
+Defined in: [src/utilities/ast/ast.ts:11](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/ast/ast.ts#L11)
 
 #### Returns
 
@@ -26,7 +26,7 @@ Defined in: [src/utilities/ast/ast.ts:11](https://github.com/CARTAvis/carta-fron
 stringList: string[];
 ```
 
-Defined in: [src/utilities/ast/ast.ts:9](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/ast/ast.ts#L9)
+Defined in: [src/utilities/ast/ast.ts:9](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/ast/ast.ts#L9)
 
 ## Methods
 
@@ -40,7 +40,7 @@ add(
 ): void;
 ```
 
-Defined in: [src/utilities/ast/ast.ts:15](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/ast/ast.ts#L15)
+Defined in: [src/utilities/ast/ast.ts:15](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/ast/ast.ts#L15)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ Defined in: [src/utilities/ast/ast.ts:15](https://github.com/CARTAvis/carta-fron
 addSection(section): void;
 ```
 
-Defined in: [src/utilities/ast/ast.ts:22](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/ast/ast.ts#L22)
+Defined in: [src/utilities/ast/ast.ts:22](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/ast/ast.ts#L22)
 
 #### Parameters
 
@@ -88,7 +88,7 @@ Defined in: [src/utilities/ast/ast.ts:22](https://github.com/CARTAvis/carta-fron
 toString(): string;
 ```
 
-Defined in: [src/utilities/ast/ast.ts:28](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/utilities/ast/ast.ts#L28)
+Defined in: [src/utilities/ast/ast.ts:28](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/ast/ast.ts#L28)
 
 #### Returns
 

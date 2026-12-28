@@ -2,7 +2,7 @@
 
 # Class: RegionWcsCenter
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:764](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/RegionList/RegionListComponent.tsx#L764)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:764](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/components/RegionList/RegionListComponent.tsx#L764)
 
 ## Extends
 
@@ -35,7 +35,7 @@ new RegionWcsCenter(): RegionWcsCenter;
 render(): any;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:765](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/components/RegionList/RegionListComponent.tsx#L765)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:765](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/components/RegionList/RegionListComponent.tsx#L765)
 
 #### Returns
 

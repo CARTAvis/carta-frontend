@@ -2,7 +2,7 @@
 
 # Class: AngularSize
 
-Defined in: [src/models/AngularSize/AngularSize.ts:10](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/AngularSize/AngularSize.ts#L10)
+Defined in: [src/models/AngularSize/AngularSize.ts:10](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/AngularSize/AngularSize.ts#L10)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new AngularSize(): AngularSize;
 unit: AngularSizeUnit;
 ```
 
-Defined in: [src/models/AngularSize/AngularSize.ts:12](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/AngularSize/AngularSize.ts#L12)
+Defined in: [src/models/AngularSize/AngularSize.ts:12](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/AngularSize/AngularSize.ts#L12)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/AngularSize/AngularSize.ts:12](https://github.com/CARTAv
 value: number;
 ```
 
-Defined in: [src/models/AngularSize/AngularSize.ts:11](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/AngularSize/AngularSize.ts#L11)
+Defined in: [src/models/AngularSize/AngularSize.ts:11](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/AngularSize/AngularSize.ts#L11)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/AngularSize/AngularSize.ts:11](https://github.com/CARTAv
 static convertFromArcsec(arcsec, shouldSupportMilliarcsec?): AngularSize;
 ```
 
-Defined in: [src/models/AngularSize/AngularSize.ts:32](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/AngularSize/AngularSize.ts#L32)
+Defined in: [src/models/AngularSize/AngularSize.ts:32](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/AngularSize/AngularSize.ts#L32)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ Defined in: [src/models/AngularSize/AngularSize.ts:32](https://github.com/CARTAv
 static convertValueFromArcsec(arcsec, dstUnit): number;
 ```
 
-Defined in: [src/models/AngularSize/AngularSize.ts:14](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/AngularSize/AngularSize.ts#L14)
+Defined in: [src/models/AngularSize/AngularSize.ts:14](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/AngularSize/AngularSize.ts#L14)
 
 #### Parameters
 

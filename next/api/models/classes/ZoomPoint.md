@@ -2,7 +2,7 @@
 
 # Class: ZoomPoint
 
-Defined in: [src/models/Zoom/ZoomPoint.ts:1](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/Zoom/ZoomPoint.ts#L1)
+Defined in: [src/models/Zoom/ZoomPoint.ts:1](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Zoom/ZoomPoint.ts#L1)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new ZoomPoint(): ZoomPoint;
 readonly static CENTER: "center" = "center";
 ```
 
-Defined in: [src/models/Zoom/ZoomPoint.ts:3](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/Zoom/ZoomPoint.ts#L3)
+Defined in: [src/models/Zoom/ZoomPoint.ts:3](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Zoom/ZoomPoint.ts#L3)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/Zoom/ZoomPoint.ts:3](https://github.com/CARTAvis/carta-f
 readonly static CURSOR: "cursor" = "cursor";
 ```
 
-Defined in: [src/models/Zoom/ZoomPoint.ts:2](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/Zoom/ZoomPoint.ts#L2)
+Defined in: [src/models/Zoom/ZoomPoint.ts:2](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Zoom/ZoomPoint.ts#L2)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Zoom/ZoomPoint.ts:2](https://github.com/CARTAvis/carta-f
 static isValid(zoomPoint): boolean;
 ```
 
-Defined in: [src/models/Zoom/ZoomPoint.ts:5](https://github.com/CARTAvis/carta-frontend/blob/c62c5b591a245794f035695297551587a633eff0/src/models/Zoom/ZoomPoint.ts#L5)
+Defined in: [src/models/Zoom/ZoomPoint.ts:5](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Zoom/ZoomPoint.ts#L5)
 
 #### Parameters
 
