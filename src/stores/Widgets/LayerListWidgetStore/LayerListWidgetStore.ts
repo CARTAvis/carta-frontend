@@ -64,6 +64,15 @@ export class LayerListWidgetStore implements WorkspaceLayoutConfigurable<LayerLi
         this.selectedFrameIndex = index;
     };
 
+    /** Keeps the selected image when another image closes, and selects the active image when the selected image closes. */
+    @action handleFrameRemoved = (index: number) => {
+        if (index === this.selectedFrameIndex) {
+            this.resetSelectedFrameIndex();
+        } else if (index >= 0 && index < this.selectedFrameIndex) {
+            this.selectedFrameIndex -= 1;
+        }
+    };
+
     @action resetSelectedFrameIndex = () => {
         this.selectedFrameIndex = -1;
     };

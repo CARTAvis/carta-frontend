@@ -2,6 +2,7 @@ import * as React from "react";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 import type {Point2D} from "models";
+import {type Subscription} from "rxjs";
 
 import {ContourDashMode} from "enums";
 import {ContourWebGLService} from "services";
@@ -39,6 +40,7 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
     private canvas: HTMLCanvasElement;
     private gl: WebGL2RenderingContext;
     private contourWebGLService: ContourWebGLService;
+    private contourSubscription: Subscription | undefined;
 
     componentDidMount() {
         this.contourWebGLService = ContourWebGLService.Instance;
@@ -51,8 +53,12 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         const contourStream = AppStore.Instance.backendService.contourStream;
         this.triggerUpdate();
         if (this.canvas) {
-            contourStream.subscribe(this.triggerUpdate);
+            this.contourSubscription = contourStream.subscribe(this.triggerUpdate);
         }
+    }
+
+    componentWillUnmount() {
+        this.contourSubscription?.unsubscribe();
     }
 
     componentDidUpdate() {

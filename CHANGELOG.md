@@ -128,6 +128,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the moment generator sending the mask range in the displayed unit instead of the unit of the image ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
 * Fixed the 2D image fitting text exports putting the timestamp before the content name, unlike the other exports, and named all TSV, PNG and text exports with one `{file name}-{content}-{timestamp}` rule, which adds the image name to the profile fitting log ([#2984](https://github.com/CARTAvis/carta-frontend/issues/2984)).
 * Fixed the misaligned column divider between the header and the rows of the Statistics widget for images with beam information ([#2979](https://github.com/CARTAvis/carta-frontend/issues/2979)).
+* Fixed the export of the Statistics widget naming another polarization than the one shown ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed widgets that follow the active image using another region than the one they show ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the profile fitting data source not showing the active image ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the fractional polarization option of the Stokes Analysis widget following the active image instead of the image of the widget ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the Stokes Analysis widget still requesting Stokes I after fractional polarization is turned off ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed removing a contour level after dragging removing another level ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the Animator skipping polarizations in a narrow widget ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the arrow keys moving a region while a control has the focus ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed closed contour views still reacting to changes ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed line profiles in the Spatial Profiler losing their polarization ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the rest frequency panel of a color-blended image pointing at a missing image after an image is closed ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed exports of the Spatial Profiler being named after the active image instead of the image of the profile ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the file information dialog showing search results of the previous image ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the zoom of a Y profile stopping at the width of the image ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the smoothed value of a Y profile being shown for another row than that of the point ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the cursor value being that of another polarization than the one displayed ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the cursor information naming the polarization of the active image instead of the image under the cursor ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed the missing WCS for images whose FITS header contains an entry without a keyword ([#3024](https://github.com/CARTAvis/carta-frontend/issues/3024)).
 * Fixed annotation text drawn at the wrong size after switching images, and misplaced compass labels after a label or font change, and lost compass label offsets after switching images ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Fixed wrong velocities and frequencies when a topocentric image is shown in another velocity frame, such as LSRK ([#3178](https://github.com/CARTAvis/carta-frontend/issues/3178)).

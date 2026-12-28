@@ -352,7 +352,13 @@ export class ContourDialogComponent extends React.Component {
         }
     };
 
-    @action private handleLevelRemoved = (value: string, index: number) => {
+    /** The indices of the levels in the order of the tags. A drag can move a level past others, and `levels` keeps its order. */
+    private getSortedLevelIndices = (): number[] => {
+        return this.levels.map((_level, index) => index).sort((a, b) => this.levels[a] - this.levels[b]);
+    };
+
+    @action private handleLevelRemoved = (value: string, tagIndex: number) => {
+        const index = this.getSortedLevelIndices()[tagIndex];
         this.levels = this.levels.filter((v, i) => i !== index);
     };
 
@@ -475,9 +481,8 @@ export class ContourDialogComponent extends React.Component {
             linePlotProps.markers.push(...genMeanRmsMarkers(dataSource.renderConfig.contourHistogram, appStore.isDarkTheme));
         }
 
-        const sortedLevels = this.levels
-            .slice()
-            .sort((a, b) => a - b)
+        const sortedLevels = this.getSortedLevelIndices()
+            .map(index => this.levels[index])
             .map(level => (Math.abs(level) < 0.1 ? toExponential(level, 2) : toFixed(level, 2)));
 
         const levelPanel = (
