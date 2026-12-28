@@ -50,6 +50,7 @@ import {
     type TileCoordinate,
     ToFileListFilterMode,
     type Workspace,
+    WORKSPACE_VERSION,
     WorkspaceConfig,
     type WorkspaceFile,
     type WorkspaceIssue,
@@ -3314,7 +3315,7 @@ export class AppStore {
             }
             // Compare the two as JSON. JSON drops the fields that the upgrade sets to undefined.
             const asJson = (workspace: Workspace) => JSON.parse(JSON.stringify(workspace));
-            if (!_.isEqual(asJson(WorkspaceConfig.upgradeForRuntime(stored)), asJson(stored))) {
+            if (stored.workspaceVersion < WORKSPACE_VERSION || !_.isEqual(asJson(WorkspaceConfig.upgradeForRuntime(stored)), asJson(stored))) {
                 return {state: "earlier-version"};
             }
             const {workspace: patched, skipped} = WorkspaceRestorer.applyRepointedSources(stored, changes);

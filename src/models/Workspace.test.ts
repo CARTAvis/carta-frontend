@@ -328,7 +328,9 @@ describe("workspace schema 2", () => {
         } as unknown as Workspace;
 
         expect(validate(storedWorkspace)).toBe(false);
-        expect(validate(WorkspaceConfig.upgradeForRuntime(storedWorkspace))).toBe(true);
+        // The upgrade keeps the version, because a restore still reads it.
+        expect(validate(WorkspaceConfig.upgradeForRuntime(storedWorkspace))).toBe(false);
+        expect(validate({...WorkspaceConfig.upgradeForRuntime(storedWorkspace), workspaceVersion: WORKSPACE_VERSION})).toBe(true);
     });
 
     test("accepts a plot that kept the range its fit was drawn over once it has been upgraded", () => {

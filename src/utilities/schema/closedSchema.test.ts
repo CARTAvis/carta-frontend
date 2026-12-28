@@ -6,7 +6,7 @@ const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
 describe("closedSchema", () => {
     const compile = (schema: object) => new Ajv({strictTypes: false, allErrors: true}).compile(schema);
-    const workspace = (fields: object) => ({workspaceVersion: 2, frontendVersion: "6.1.0-dev", files: [{id: 0, source: {type: "file", filename: "image.fits"}}], ...fields});
+    const workspace = (fields: object) => ({workspaceVersion: 100, frontendVersion: "6.1.0-dev", files: [{id: 0, source: {type: "file", filename: "image.fits"}}], ...fields});
 
     test("rejects a misspelled field that the workspace schema accepts", () => {
         const misspelled = workspace({plotWidgets: {"pv-generator-0": {type: "pv-generator", previw: {}}}});

@@ -5,7 +5,7 @@ import tinycolor from "tinycolor2";
 
 import {AppToaster} from "components/Shared";
 import {ConvertToGB, FrameScaling, LegacyASTColor, PreferenceKeys} from "enums";
-import {LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, UserDataWriteError, type Workspace, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
+import {LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, UserDataWriteError, type Workspace, WORKSPACE_VERSION, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
 import {AppStore} from "stores";
 import {sanitizeScalingParameter} from "utilities/scaling/scaling";
 
@@ -634,7 +634,7 @@ export class ApiService {
                     for (const workspaceName of Object.keys(existingWorkspaces)) {
                         const storedWorkspace = existingWorkspaces[workspaceName];
                         const workspace = storedWorkspace ? WorkspaceConfig.upgradeForRuntime(storedWorkspace) : undefined;
-                        if (workspace && ApiService.workspaceValidator(workspace)) {
+                        if (workspace && ApiService.canRead(workspace)) {
                             validWorkspaces.push({name: workspaceName, date: workspace.date ?? Date.now() / 1000});
                         } else if (newerWorkspaceVersion(storedWorkspace) !== undefined) {
                             // List a workspace that a newer version of CARTA saved, so that opening it says why it cannot be read.
@@ -654,6 +654,12 @@ export class ApiService {
             }
         }
     };
+
+    /** Whether a restore can read a workspace. Those of earlier versions have the same form after the upgrade, apart from their version. */
+    private static canRead(workspace: Workspace): boolean {
+        const isEarlier = Number.isInteger(workspace.workspaceVersion) && workspace.workspaceVersion < WORKSPACE_VERSION;
+        return ApiService.workspaceValidator(isEarlier ? {...workspace, workspaceVersion: WORKSPACE_VERSION} : workspace);
+    }
 
     /**
      * Reads a workspace and upgrades it to the form that a restore reads. Returns undefined when the
@@ -676,7 +682,7 @@ export class ApiService {
                 return undefined;
             }
             const workspace = WorkspaceConfig.upgradeForRuntime(stored);
-            if (ApiService.workspaceValidator(workspace)) {
+            if (ApiService.canRead(workspace)) {
                 return workspace;
             }
             console.error("Workspace validation failed:", ApiService.workspaceValidator.errors);

@@ -28,6 +28,18 @@ describe("ApiService.getWorkspace from the browser storage", () => {
         await expect(apiService.getWorkspace("saved")).resolves.toMatchObject({workspaceVersion: WORKSPACE_VERSION + 1});
     });
 
+    test.each([
+        [1, {id: 0, directory: "data", filename: "image.fits"}],
+        [2, {id: 0, source: {type: "file", directory: "data", filename: "image.fits"}}]
+    ])("reads and lists a workspace of version %i, but does not save it with that version", async (workspaceVersion, file) => {
+        const stored = {workspaceVersion, frontendVersion: "6.0.0", files: [file]};
+        store(stored);
+
+        await expect(apiService.getWorkspace("saved")).resolves.toMatchObject({workspaceVersion, files: [{source: {type: "file", directory: "data", filename: "image.fits"}}]});
+        await expect(apiService.getWorkspaceList()).resolves.toEqual([expect.objectContaining({name: "saved"})]);
+        await expect(apiService.setWorkspace("again", stored as any)).resolves.toBeUndefined();
+    });
+
     test("throws for a workspace that is not valid when a newer version of CARTA saved it", async () => {
         store({workspaceVersion: WORKSPACE_VERSION + 1, frontendVersion: "6.2.0", files: "not a list"});
         await expect(apiService.getWorkspace("saved")).rejects.toEqual(new NewerWorkspaceError(WORKSPACE_VERSION + 1));

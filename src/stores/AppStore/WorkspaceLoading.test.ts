@@ -249,7 +249,7 @@ describe("AppStore.cancelLoadingWorkspace", () => {
 
 describe("AppStore workspace restore report", () => {
     const appStore = AppStore.Instance;
-    const workspace = {workspaceVersion: 2, frontendVersion: 0, name: "cubes", description: "cubes"} as Workspace;
+    const workspace = {workspaceVersion: 100, frontendVersion: 0, name: "cubes", description: "cubes"} as Workspace;
     const issues: WorkspaceIssue[] = [
         {kind: WorkspaceItemKind.Image, subject: "cube.fits", message: "Could not open the image cube.fits", outcome: WorkspaceIssueOutcome.Failed},
         {kind: WorkspaceItemKind.Layout, subject: "", message: "Could not restore the layout the workspace was saved in"}
@@ -416,9 +416,12 @@ describe("AppStore workspace restore report", () => {
             expect(appStore.workspaceWriteBack).toBe("outdated");
         });
 
-        test("writes back the workspace as it is stored, and not one that an earlier version saved", async () => {
-            // A workspace saved by an earlier version names its files without a source.
-            const older = {workspaceVersion: 1, frontendVersion: 0, files: [{id: 1, directory: "/old", filename: "cube.fits"}]} as unknown as Workspace;
+        test.each([
+            // Version 1 names its files without a source. The files of version 2 look the same as now.
+            [1, {id: 1, directory: "/old", filename: "cube.fits"}],
+            [2, {id: 1, source: {type: "file", directory: "/old", filename: "cube.fits"}}]
+        ])("does not write back a workspace that version %i saved", async (workspaceVersion, file) => {
+            const older = {workspaceVersion, frontendVersion: 0, files: [file]} as unknown as Workspace;
             rs.spyOn(appStore.apiService, "getWorkspace").mockResolvedValue(stored);
             rs.spyOn(appStore.apiService, "getStoredWorkspace").mockResolvedValue(older);
             const setWorkspace = rs.spyOn(appStore.apiService, "setWorkspace");
@@ -539,7 +542,7 @@ describe("AppStore load error alerts", () => {
 describe("AppStore.loadDefaultFiles", () => {
     const appStore = AppStore.Instance;
     const preferences = appStore.preferenceStore.preferences;
-    const workspace = {workspaceVersion: 2, frontendVersion: 0, name: "cubes", description: "cubes"} as Workspace;
+    const workspace = {workspaceVersion: 100, frontendVersion: 0, name: "cubes", description: "cubes"} as Workspace;
 
     /** Starts CARTA with `search` in the URL, and the cursor-frozen and spectral matching preferences set. */
     function startWith(search: string) {

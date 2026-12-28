@@ -800,7 +800,7 @@ describe("WidgetsStore layout copy of a workspace", () => {
 
         expect(layout.floating.map((widget: any) => widget.widgetSettings?.histogramBorder)).toEqual([undefined, undefined]);
         expect(layout.docked.content[0].content[0].widgetSettings).toEqual(expect.objectContaining({widgetId: "plot-a", scatterBorder: {xMin: 0, xMax: 1, yMin: 2, yMax: 3}}));
-        const workspace = {workspaceVersion: 2, frontendVersion: "6.1.0", files: [], layout};
+        const workspace = {workspaceVersion: 100, frontendVersion: "6.1.0", files: [], layout};
         const validateWorkspace = new Ajv({strictTypes: false, allErrors: true}).compile(WORKSPACE_SCHEMA);
         expect(validateWorkspace(workspace)).toBe(true);
         expect(layoutConfig.prepareLayout(layout, "workspace")).toEqual(layout);
