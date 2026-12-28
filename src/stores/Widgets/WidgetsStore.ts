@@ -11,6 +11,7 @@ import {
     CatalogPlotComponent,
     ChannelMapControlComponent,
     CursorInfoComponent,
+    FloatingWidgetComponent,
     HistogramComponent,
     ImageViewComponent,
     LayerListComponent,
@@ -2075,7 +2076,16 @@ export class WidgetsStore {
     @action addFloatingWidget = (widget: WidgetConfig) => {
         if (widget.defaultX === undefined || widget.defaultY === undefined || !(widget.defaultX >= 0 && widget.defaultY >= 0)) {
             const offset = this.getFloatingWidgetOffset();
-            widget.setDefaultPosition(offset, offset);
+            if (widget.type === "floating-settings" && widget.parentType === SpectralProfilerComponent.WidgetConfig.type) {
+                // Move the Moments panel up before shrinking it so Generate stays reachable on shorter screens.
+                const bottom = window.innerHeight - FloatingWidgetComponent.HEADER_HEIGHT;
+                const top = FloatingWidgetComponent.ROOT_MENU_HEIGHT;
+                const height = Math.max(widget.minHeight, Math.min(widget.defaultHeight, bottom - top));
+                widget.setDefaultSize(widget.defaultWidth, height);
+                widget.setDefaultPosition(offset, Math.max(top, Math.min(offset, bottom - height)));
+            } else {
+                widget.setDefaultPosition(offset, offset);
+            }
         }
         this.floatingWidgets.push(widget);
 

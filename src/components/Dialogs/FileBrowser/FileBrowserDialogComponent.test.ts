@@ -9,6 +9,10 @@ import {FileBrowserDialogComponent} from "./FileBrowserDialogComponent";
 
 interface TestableFileBrowserDialogComponent {
     imageArithmeticString: string;
+    debouncedFilterString: string;
+    handleFilterStringInputChanged: (ev: React.ChangeEvent<HTMLInputElement>) => void;
+    handleFolderClicked: (folderName: string) => void;
+    refreshFileList: () => void;
     loadSelectedFiles: Mock<() => Promise<FrameStore[]>>;
     loadAsTimeSeries: () => Promise<void>;
     loadFile: (file: ISelectedFile) => Promise<FrameStore | undefined>;
@@ -72,6 +76,16 @@ describe("FileBrowserDialogComponent", () => {
             expect(isAppendingFrame ? appStore.appendFile : appStore.openFile).toHaveBeenCalledWith("", "image.fits", "0");
         });
 
+        test("keeps a filter that is typed while the dialog opens", () => {
+            rs.useFakeTimers();
+            component.handleFilterStringInputChanged({target: {value: "stokes."}} as React.ChangeEvent<HTMLInputElement>);
+            component.refreshFileList();
+            rs.advanceTimersByTime(1000);
+            rs.useRealTimers();
+
+            expect(component.debouncedFilterString).toBe("stokes.");
+        });
+
         test("loads a catalog", async () => {
             fileBrowserStore.browserMode = BrowserMode.Catalog;
             await component.loadFile({fileInfo: {name: "catalog.fits"}});
@@ -93,6 +107,14 @@ describe("FileBrowserDialogComponent", () => {
             expect(appStore.openFile).toHaveBeenCalledWith("", '"image.fits" * 2', "", true);
         });
 
+        test.each(["", "   "])("keeps the open images when the expression is '%s'", async expression => {
+            component.imageArithmeticString = expression;
+            await component.loadExpression();
+
+            expect(appStore.openFile).not.toHaveBeenCalled();
+            expect(fileBrowserStore.saveStartingDirectory).not.toHaveBeenCalled();
+        });
+
         test("loads a complex image", async () => {
             await component.loadComplexImage("image.fits", "AMPLITUDE");
 
@@ -103,6 +125,20 @@ describe("FileBrowserDialogComponent", () => {
             await component.handleSaveFile(shouldOverwrite);
 
             expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, [], [], false, 1, shouldOverwrite);
+        });
+
+        test.each([
+            {name: "zero velocity alone", start: 0, end: 0, isSpectralChannel: true, expected: [2, 2, 1]},
+            {name: "a range from zero", start: 0, end: 10, isSpectralChannel: true, expected: [2, 4, 1]},
+            {name: "a range up to zero", start: -10, end: 0, isSpectralChannel: true, expected: [0, 2, 1]},
+            {name: "all channels without a spectral axis", start: 0, end: 0, isSpectralChannel: false, expected: [0, 4, 1]}
+        ])("saves $name", async ({start, end, isSpectralChannel, expected}) => {
+            // Five channels from -10 to 10 km/s
+            appStore.activeFrame = {numChannels: 5, headerRestFreq: 2, isSpectralChannel, findChannelIndexByValue: (value: number) => value / 5 + 2} as unknown as FrameStore;
+            Object.assign(fileBrowserStore, {saveSpectralStart: start, saveSpectralEnd: end, saveSpectralStride: 1});
+            await component.handleSaveFile();
+
+            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, expected, [], false, 1, false);
         });
 
         test.each([false, true])("exports regions with overwrite=%s", async shouldOverwrite => {
@@ -140,6 +176,24 @@ describe("FileBrowserDialogComponent", () => {
         const component = new FileBrowserDialogComponent({}) as unknown as TestableFileBrowserDialogComponent;
         await expect(component.handleSaveFile()).rejects.toThrow("Not available for nonlinear spectral axes");
         expect(saveFile).not.toHaveBeenCalled();
+    });
+
+    test("opens a folder without the filter that was typed just before", () => {
+        rs.useFakeTimers();
+        try {
+            const selectFolder = rs.fn();
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({fileBrowserStore: {selectFolder}} as unknown as AppStore);
+            const component = new FileBrowserDialogComponent({}) as unknown as TestableFileBrowserDialogComponent;
+
+            component.handleFilterStringInputChanged({target: {value: "sub"}} as React.ChangeEvent<HTMLInputElement>);
+            component.handleFolderClicked("subfolder");
+            rs.runAllTimers();
+
+            expect(selectFolder).toHaveBeenCalledWith("subfolder");
+            expect(component.debouncedFilterString).toBe("");
+        } finally {
+            rs.useRealTimers();
+        }
     });
 
     test("loadAsTimeSeries spatially matches only the newly loaded frames in append mode", async () => {
