@@ -6,7 +6,7 @@ import {DialogId} from "enums";
 
 const MOCK_APP_STORE = observable(
     {
-        dialogStore: {dialogVisible: new Map([[DialogId.ShareWorkspace, true]]), hideDialog: rs.fn()},
+        dialogStore: {popoutWindows: new Map(), dialogVisible: new Map([[DialogId.ShareWorkspace, true]]), hideDialog: rs.fn()},
         apiService: {getSharedWorkspaceKey: rs.fn((_id: string) => Promise.resolve("key"))},
         activeWorkspace: {id: "w1", name: "survey", editable: true},
         // The controller reports that it does not accept changes to workspaces. The backend writes files.
@@ -40,6 +40,11 @@ describe("ShareWorkspaceDialogComponent", () => {
             MOCK_APP_STORE.isWorkspaceStorageReadOnly = true;
             MOCK_APP_STORE.isReadOnly = false;
         });
+    });
+
+    test("identifies the visible modal for pop-out sizing", () => {
+        render(<ShareWorkspaceDialogComponent />);
+        expect(document.querySelector(`[data-dialog-id="${DialogId.ShareWorkspace}"] > *`)).toBe(screen.getByRole("dialog"));
     });
 
     test("does not save before sharing when the server does not accept changes to workspaces, although the backend writes files", async () => {

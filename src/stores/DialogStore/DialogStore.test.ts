@@ -177,6 +177,20 @@ describe("DialogStore", () => {
             expect(await result).toBe(true);
         });
 
+        test("keeps a reopened dialog in the main window when an earlier pop-out finishes", async () => {
+            const {popoutWindow, load} = mockWindow();
+            const dialogStore = new DialogStore();
+            dialogStore.showDialog(DialogId.Contour);
+            const result = dialogStore.popOutDialog(DialogId.Contour);
+            dialogStore.hideDialog(DialogId.Contour);
+            dialogStore.showDialog(DialogId.Contour);
+            await load();
+            expect(await result).toBe(false);
+            expect(popoutWindow.close).toHaveBeenCalledTimes(1);
+            expect(dialogStore.popoutWindows.size).toBe(0);
+            expect(dialogStore.dialogVisible.get(DialogId.Contour)).toBe(true);
+        });
+
         test("closes the window when the dialog closed while the window loaded", async () => {
             const {popoutWindow, load} = mockWindow();
             const dialogStore = new DialogStore();

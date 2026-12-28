@@ -1686,14 +1686,22 @@ export class WidgetsStore {
         const title = isFloating ? widget.title : widget.getName();
         this.createFloatingSettingsWidget(parentType === ImageViewComponent.WidgetConfig.type ? "Image View" : (title ?? ""), parentId, parentType);
 
-        const id = this.floatingWidgets.find(config => config.parentId === parentId && this.floatingSettingsWidgets.has(config.id))?.id;
-        if (!id) {
+        const panel = this.floatingWidgets.find(config => config.parentId === parentId && this.floatingSettingsWidgets.has(config.id));
+        if (!panel) {
             return false;
         }
+        const {id} = panel;
         if (this.settingsPopoutWindows.has(id)) {
             return true;
         }
-        const popoutWindow = await openPopoutWindow(() => document.querySelector(`[data-testid="${id}-content"]`)?.closest<HTMLElement>(".floating-widget"));
+        const popoutWindow = await openPopoutWindow(
+            () => document.querySelector(`[data-testid="${id}-content"]`)?.closest<HTMLElement>(".floating-widget"),
+            () => this.floatingWidgets.includes(panel)
+        );
+        if (popoutWindow === null || !this.floatingWidgets.includes(panel)) {
+            popoutWindow?.close();
+            return false;
+        }
         if (!popoutWindow) {
             AppToaster.show(WarningToast(POPOUT_BLOCKED_MESSAGE));
             return false;
@@ -1704,7 +1712,7 @@ export class WidgetsStore {
 
     @action private showSettingsInPopoutWindow = (id: string, popoutWindow: Window) => {
         // While the window loads, it or the panel can close, or a second call can open another window.
-        if (popoutWindow.closed || !this.floatingWidgets.some(config => config.id === id) || this.settingsPopoutWindows.has(id)) {
+        if (popoutWindow.closed || this.settingsPopoutWindows.has(id)) {
             popoutWindow.close();
             return;
         }

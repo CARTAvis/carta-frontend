@@ -225,6 +225,16 @@ describe("WidgetsStore PV preview test ids", () => {
             widgetsStore.removeFloatingWidget(id);
             expect(second.popoutWindow.close).toHaveBeenCalledTimes(1);
             expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
+
+            // A replacement panel can reuse the ID before the first window loads.
+            const pending = popOutSettings("histogram");
+            widgetsStore.removeFloatingWidget(id);
+            widgetsStore.createFloatingSettingsWidget("Histogram", "histogram-0", "histogram");
+            expect(widgetsStore.floatingWidgets.map(widget => widget.id)).toEqual([id]);
+            const stale = await pending;
+            expect(stale.result).toBe(false);
+            expect(stale.popoutWindow.close).toHaveBeenCalledTimes(1);
+            expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
             panel.remove();
         });
 

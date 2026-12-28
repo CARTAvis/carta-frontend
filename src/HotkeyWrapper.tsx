@@ -1,9 +1,10 @@
 import * as React from "react";
-import {Classes, Dialog, Hotkey, Hotkeys, useHotkeys} from "@blueprintjs/core";
+import {Classes, Hotkey, Hotkeys, useHotkeys} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 import type {Point2D} from "models";
 
+import {PopoutModal} from "components/Dialogs/PopoutModal";
 import {BrowserMode, DialogId, ImageViewLayer, RegionMode, RegionOpacity} from "enums";
 import {AppStore} from "stores";
 import {CURSOR_REGION_ID, type FrameStore} from "stores/Frame";
@@ -18,7 +19,9 @@ export class HotkeyService extends React.Component<{}> {
         const className = classNames(Classes.HOTKEY_DIALOG, {[Classes.DARK]: appStore.isDarkTheme});
 
         return (
-            <Dialog
+            <PopoutModal
+                dialogId={DialogId.Hotkey}
+                windowTitle="Controls and Shortcuts"
                 portalClassName="dialog-portal"
                 isOpen={appStore.dialogStore.dialogVisible.get(DialogId.Hotkey)}
                 className={classNames(className, "hotkeys-dialog")}
@@ -29,7 +32,7 @@ export class HotkeyService extends React.Component<{}> {
                 <div className={Classes.DIALOG_BODY}>
                     <div className="hotkeys-grid">{HotkeyService.renderHotkeyGroups()}</div>
                 </div>
-            </Dialog>
+            </PopoutModal>
         );
     }
 

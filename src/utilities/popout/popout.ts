@@ -81,11 +81,15 @@ export const POPOUT_BLOCKED_MESSAGE = "The browser blocked the new window. Allow
  * Opens a browser window where an element of the main window is, at the size of the element, with the styles of the app.
  *
  * @param getElement - finds the element. A dialog or a panel that has just opened takes a moment to be drawn.
- * @returns the window, which the user can have closed already, or undefined when the browser blocked it
+ * @param isCurrent - whether the original dialog or panel is still open, even if its ID has been reused
+ * @returns the window, null for cancellation, or undefined when the browser blocked it
  */
-export async function openPopoutWindow(getElement: () => HTMLElement | null | undefined): Promise<Window | undefined> {
+export async function openPopoutWindow(getElement: () => HTMLElement | null | undefined, isCurrent: () => boolean): Promise<Window | null | undefined> {
     let area = {x: window.screenX, y: window.screenY, width: 800, height: 600};
     for (let i = 0; i < 20; i++) {
+        if (!isCurrent()) {
+            return null;
+        }
         const element = getElement();
         if (element?.offsetWidth) {
             const {left, top} = element.getBoundingClientRect();
@@ -99,17 +103,37 @@ export async function openPopoutWindow(getElement: () => HTMLElement | null | un
     if (!popoutWindow) {
         return undefined;
     }
-    await new Promise<void>(resolve => {
-        const timer = setInterval(() => popoutWindow.closed && finish(), 200);
-        const finish = () => {
+    // Keep watching for cancellation through stylesheet loading. A closed window may never fire load.
+    const hasLoaded = await new Promise<boolean>(resolve => {
+        const finish = (isReady: boolean) => {
             clearInterval(timer);
-            resolve();
+            window.removeEventListener("pagehide", cancel);
+            popoutWindow.removeEventListener("load", onLoad);
+            resolve(isReady);
         };
-        popoutWindow.addEventListener("load", finish);
+        const cancel = () => {
+            popoutWindow.close();
+            finish(false);
+        };
+        const onLoad = async () => {
+            if (!popoutWindow.closed && isCurrent()) {
+                acceptPopoutElements();
+                await copyStylesToPopoutWindow(popoutWindow);
+                finish(true);
+            } else {
+                cancel();
+            }
+        };
+        const timer = setInterval(() => {
+            if (popoutWindow.closed || !isCurrent()) {
+                cancel();
+            }
+        }, 200);
+        window.addEventListener("pagehide", cancel);
+        popoutWindow.addEventListener("load", onLoad, {once: true});
     });
-    if (!popoutWindow.closed) {
-        acceptPopoutElements();
-        await copyStylesToPopoutWindow(popoutWindow);
+    if (!hasLoaded) {
+        return null;
     }
     return popoutWindow;
 }

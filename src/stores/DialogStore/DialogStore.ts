@@ -76,6 +76,8 @@ export class DialogStore {
     @observable fittingSettingsRestoreCount: number = 0;
     /** The windows of the dialogs that are popped out, by dialog ID. */
     @observable.shallow popoutWindows: Map<string, Window> = new Map();
+    // Concurrent requests for the same open dialog share a token. Closing it invalidates them all.
+    private readonly popoutTokens = new Map<string, symbol>();
     private readonly settingsHandlers = new Map<string, DialogSettingsHandler>();
 
     constructor() {
@@ -115,7 +117,16 @@ export class DialogStore {
             this.popoutWindows.get(id)?.focus();
             return true;
         }
-        const popoutWindow = await openPopoutWindow(() => document.querySelector<HTMLElement>(`[data-dialog-id="${id}"] > *`));
+        const token = this.popoutTokens.get(id) ?? Symbol();
+        this.popoutTokens.set(id, token);
+        const popoutWindow = await openPopoutWindow(
+            () => document.querySelector<HTMLElement>(`[data-dialog-id="${id}"] > *`),
+            () => this.popoutTokens.get(id) === token
+        );
+        if (popoutWindow === null || this.popoutTokens.get(id) !== token) {
+            popoutWindow?.close();
+            return false;
+        }
         if (!popoutWindow) {
             AppToaster.show(WarningToast(POPOUT_BLOCKED_MESSAGE));
             return false;
@@ -140,6 +151,7 @@ export class DialogStore {
 
     /** Moves a popped-out dialog back to the main window, where it was before. */
     @action putBackDialog = (id: string) => {
+        this.popoutTokens.delete(id);
         const popoutWindow = this.popoutWindows.get(id);
         this.popoutWindows.delete(id);
         popoutWindow?.close();
