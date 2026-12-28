@@ -208,18 +208,31 @@ describe("BackendService connection", () => {
     ])("cancels %s of an image, and nothing of others", async (_name, previewId, cancelled) => {
         mockNoFrame();
         const socket = await connect();
-        const requests = Promise.allSettled([
-            service.requestPV({selection: {fileId: 1}}),
-            service.requestPvPreview({fileId: 1, previewSettings: {previewId: 0}}),
-            service.requestPvPreview({fileId: 1, previewSettings: {previewId: 1}}),
-            service.requestPV({selection: {fileId: 2}})
-        ]);
+        const requests = Promise.allSettled([service.requestPV({selection: {fileId: 1}}), service.requestPvPreview({previewId: 0}), service.requestPvPreview({previewId: 1}), service.requestPV({selection: {fileId: 2}})]);
 
         service.cancelRequestingPV(1, previewId);
         expect(cancelledRequests(socket)).toEqual(cancelled);
 
         socket.onclose?.({});
         await requests;
+    });
+
+    test("ends the requests for a preview that a newer image replaces, and no other", async () => {
+        mockNoFrame();
+        const socket = await connect();
+        const image = (previewId: number) => CARTA.PvPreviewImage.encode({previewId, outcome: {}}).finish();
+        const requests = [1, 1, 2, 1].map(previewId => service.requestPvPreview({previewId}));
+        const outcomes = Promise.allSettled(requests);
+
+        // The backend left out the first request. The last two still wait.
+        socket.receive(CARTA.EventType.PV_PREVIEW_IMAGE, 3, image(1));
+        await requests[1];
+        const [replaced] = await Promise.allSettled([requests[0]]);
+        expect(IsCancelledRequest((replaced as PromiseRejectedResult).reason)).toBe(true);
+        socket.receive(CARTA.EventType.PV_PREVIEW_IMAGE, 5, image(1));
+        socket.receive(CARTA.EventType.PV_PREVIEW_IMAGE, 4, image(2));
+
+        expect((await outcomes).map(({status}) => status)).toEqual(["rejected", "fulfilled", "fulfilled", "fulfilled"]);
     });
 
     test("tells which request the progress belongs to", async () => {

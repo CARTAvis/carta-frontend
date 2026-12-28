@@ -315,6 +315,44 @@ export function pvCalculationOf(request: PvImageRequest, frame: FrameStore, regi
     };
 }
 
+/** What PV preview to show, with the regions by their IDs in this session. */
+export interface PvPreviewSettings {
+    regionId: number;
+    width: number;
+    /** The first and the last channel, or null for all channels. */
+    spectralRange: {min: number; max: number} | null;
+    reverse: boolean;
+    /** The rectangle that the small cube covers. A negative ID is the whole image. */
+    previewRegionId: number;
+    xyRebin: number;
+    zRebin: number;
+    plane?: WorkspaceImagePlane;
+}
+
+/**
+ * Returns the message for the first image of a PV preview.
+ *
+ * @throws When the session has no such line or rectangle.
+ */
+export function pvPreviewRequestOf(settings: PvPreviewSettings, frame: FrameStore, previewId: number, compressionQuality: number): CARTA.PvPreviewRequest.$Properties {
+    const line = requestShapeOf(frame, settings.regionId);
+    if (!line) {
+        throw new Error("The PV preview has no line");
+    }
+    return {
+        previewId,
+        cube: selectionOf(frame, settings.spectralRange, settings.plane, requestShapeOf(frame, settings.previewRegionId)),
+        rebinXy: settings.xyRebin,
+        rebinZ: settings.zRebin,
+        line: regionShapeMessageOf(line.shape, line.owner),
+        width: settings.width,
+        reverse: settings.reverse,
+        isDraft: false,
+        compressionType: CARTA.CompressionType.ZFP,
+        compressionQuality
+    };
+}
+
 /** Returns the message for an image fitting. `newFileId` reserves the file ID of a new image. */
 export function fittingCalculationOf(request: FittingImageRequest, frame: FrameStore, region: OwnedRegionShape | undefined, plane: WorkspaceImagePlane | undefined, newFileId: () => number): CARTA.FittingCalculation.$Properties {
     const {fovInfo} = request;

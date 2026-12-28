@@ -29,6 +29,7 @@ rs.mock("models", () => ({
     isValidWcsPoint: rs.fn(() => true)
 }));
 
+import {WidgetsStore} from "stores";
 import {MIN_EDITED_REGION_DIMENSION, SIMPLE_SHAPE_RIGHT_POINT_INDEX, SIMPLE_SHAPE_ROTATION_POINT_INDEX, SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX, SIMPLE_SHAPE_TOP_POINT_INDEX, SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX} from "utilities";
 
 import {CompassAnnotationStore, RulerAnnotationStore} from "../AnnotationStore";
@@ -495,5 +496,48 @@ describe("annotations outside the sky", () => {
 
     test("an arrow of a compass ends where it leaves the sky", () => {
         expect(makeCompass({x: 1, y: 2}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [1, 2, 2, 2], eastApproximatePoints: [1, 2, 2, 2]});
+    });
+});
+
+describe("RegionStore PV previews along a line", () => {
+    const line = [
+        {x: 0, y: 0},
+        {x: 10, y: 0}
+    ];
+    const updates = rs.fn((_region: RegionStore, _isDraft: boolean) => {});
+    const drafts = () => updates.mock.calls.map(([, isDraft]) => isDraft);
+    const {pvGeneratorWidgets} = WidgetsStore.Instance;
+
+    beforeEach(() => {
+        rs.useFakeTimers();
+        updates.mockClear();
+        BACKEND_SERVICE.setRegion.mockClear();
+        pvGeneratorWidgets.set("pv-generator-0", {pvCutRegionId: 1, updatePreview: updates} as never);
+    });
+
+    afterEach(() => {
+        pvGeneratorWidgets.clear();
+        rs.useRealTimers();
+    });
+
+    test("are drafts while the user moves the line, and end with one of full quality", () => {
+        const region = MakeRegion(CARTA.RegionType.LINE, line);
+        region.setControlPoint(1, {x: 11, y: 0});
+        region.setControlPoint(1, {x: 12, y: 0});
+        expect(drafts()).toEqual([true]);
+        // The region itself changes for the backend only at the end.
+        expect(BACKEND_SERVICE.setRegion).not.toHaveBeenCalled();
+
+        region.endEditing();
+        rs.advanceTimersByTime(1000);
+        expect(drafts()).toEqual([true, false]);
+        expect(BACKEND_SERVICE.setRegion).toHaveBeenCalledTimes(1);
+    });
+
+    test("follow only their own line", () => {
+        const region = MakeRegion(CARTA.RegionType.LINE, line, {regionId: 2});
+        region.setControlPoint(1, {x: 11, y: 0});
+        region.endEditing();
+        expect(updates).not.toHaveBeenCalled();
     });
 });

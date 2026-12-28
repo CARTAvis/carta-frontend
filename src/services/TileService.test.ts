@@ -18,7 +18,7 @@ rs.mock("services", () => ({
     },
     TileWebGLService: {Instance: {gl: null}}
 }));
-rs.mock("stores", () => ({AppStore: {Instance: {channelMapStore: {isChannelMapEnabled: false}}}, PREVIEW_PV_FILEID: -2}));
+rs.mock("stores", () => ({AppStore: {Instance: {channelMapStore: {isChannelMapEnabled: false}}}, PREVIEW_NO_VALUE: -3}));
 
 import {TileCoordinate} from "models";
 
@@ -216,5 +216,36 @@ describe("TileService groups of tiles", () => {
 
         expect(shownTiles(coarseTiles)).toEqual(coarseTiles);
         expect(shownTiles(fineTiles)).toEqual([]);
+    });
+});
+
+describe("TileService previews of PV images", () => {
+    const service = TileService.Instance;
+    const worker = (service as unknown as {workers: Worker[]}).workers[0];
+    const finish = (requestId: number, value: number) => worker.onmessage?.({data: ["preview decompress", new Float32Array([value, 9]).buffer, {requestId, width: 1, subsetHeight: 1}]} as MessageEvent);
+
+    test("takes pixels that are not compressed, with the value of the shaders for NaN", async () => {
+        // The bytes of a message do not start at a multiple of 4.
+        const bytes = new Uint8Array(1 + 8);
+        bytes.set(new Uint8Array(new Float32Array([1.5, NaN]).buffer), 1);
+        const pixels = await service.decompressPreview({pixels: {imageData: bytes.subarray(1), width: 2, height: 1}, compressionType: CARTA.CompressionType.NONE});
+        expect(Array.from(pixels!)).toEqual([1.5, -3]);
+    });
+
+    test("gives each request its own pixels, and none after the connection ends", async () => {
+        const postMessage = rs.spyOn(worker, "postMessage").mockImplementation(() => {});
+        const preview = {pixels: {imageData: new Uint8Array(3), nanEncodings: new Uint8Array(4), width: 1, height: 1}, compressionType: CARTA.CompressionType.ZFP, compressionQuality: 11};
+        const requests = [service.decompressPreview(preview), service.decompressPreview(preview), service.decompressPreview(preview)];
+        const ids = postMessage.mock.calls.map(([message]) => (message as unknown as [string, ArrayBuffer, {requestId: number}])[2].requestId);
+        postMessage.mockRestore();
+
+        finish(ids[1], 2);
+        finish(ids[0], 1);
+        expect([await requests[0], await requests[1]].map(pixels => Array.from(pixels!))).toEqual([[1], [2]]);
+
+        service.forgetConnection();
+        await expect(requests[2]).resolves.toBeUndefined();
+        // The worker finishes late.
+        finish(ids[2], 3);
     });
 });

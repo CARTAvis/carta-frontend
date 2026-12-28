@@ -5,7 +5,7 @@ import {Subject} from "rxjs";
 
 import {type Point2D, TileCoordinate} from "models";
 import {BackendService, TileWebGLService} from "services";
-import {AppStore, type FrameStore, PREVIEW_PV_FILEID} from "stores";
+import {AppStore, type FrameStore, PREVIEW_NO_VALUE} from "stores";
 import {clamp, copyToFP32Texture, createFP32Texture, GL2} from "utilities";
 
 import ZFPWorker from "!worker-loader!zfp_wrapper";
@@ -77,6 +77,9 @@ export class TileService {
     private readonly channelMap: Map<number, {channel: number | null | undefined; stokes: number | null | undefined}>;
     private readonly completedChannels: Map<string, boolean>;
     readonly tileStream: Subject<TileStreamDetails>;
+    /** The PV previews that a worker decompresses, by a number that is never used again. */
+    private readonly pendingPreviews = new Map<number, (pixels: Float32Array | undefined) => void>();
+    private previewCounter = 0;
     private cachedTiles: LRUCache<bigint, RasterTile>;
     private lruCapacitySystem: number;
     private textureArray: Array<WebGLTexture | null>;
@@ -106,29 +109,28 @@ export class TileService {
         }
     }
 
-    public decompressPreviewRasterData(previewData: CARTA.PvPreviewData) {
-        const compressedArray = previewData.imageData;
-        const nanEncodings32 = new Int32Array(previewData.nanEncodings.slice(0).buffer);
-        const compressedView = new Uint8Array(Math.max(compressedArray.byteLength, previewData.width * previewData.height * 4));
+    /**
+     * Returns the pixels of a PV preview, with the value that the shaders take for NaN where there is none. Returns nothing if the
+     * connection ends first.
+     */
+    public decompressPreview({pixels, compressionType, compressionQuality}: CARTA.PvPreviewImage.$Properties): Promise<Float32Array | undefined> {
+        const compressedArray = pixels?.imageData ?? new Uint8Array();
+        const width = pixels?.width ?? 0;
+        const height = pixels?.height ?? 0;
+        if (compressionType === CARTA.CompressionType.NONE) {
+            const values = new Float32Array(compressedArray.slice().buffer, 0, width * height);
+            return Promise.resolve(values.map(value => (isNaN(value) ? PREVIEW_NO_VALUE : value)));
+        }
+        const nanEncodings32 = new Int32Array((pixels?.nanEncodings ?? new Uint8Array()).slice().buffer);
+        const compressedView = new Uint8Array(Math.max(compressedArray.byteLength, width * height * 4));
         compressedView.set(compressedArray);
+        const requestId = this.previewCounter++;
+        const eventArgs = {width, subsetHeight: height, subsetLength: compressedArray.byteLength, compression: compressionQuality, nanEncodings: nanEncodings32, requestId};
 
-        const eventArgs = {
-            fileId: PREVIEW_PV_FILEID,
-            channel: 0,
-            stokes: 0,
-            width: previewData.width,
-            subsetHeight: previewData.height,
-            subsetLength: compressedArray.byteLength,
-            compression: previewData.compressionQuality,
-            nanEncodings: nanEncodings32,
-            tileCoordinate: 0,
-            layer: 0,
-            requestId: 0,
-            previewId: previewData.previewId,
-            connectionNumber: this.backendService.connectionNumber
-        };
-
-        this.workers[0].postMessage(["preview decompress", compressedView.buffer, eventArgs, previewData], [compressedView.buffer, nanEncodings32.buffer]);
+        return new Promise(resolve => {
+            this.pendingPreviews.set(requestId, resolve);
+            this.workers[0].postMessage(["preview decompress", compressedView.buffer, eventArgs], [compressedView.buffer, nanEncodings32.buffer]);
+        });
     }
 
     public setAnimationEnabled = (isEnabled: boolean) => {
@@ -191,13 +193,8 @@ export class TileService {
                 } else if (event.data?.[0] === "preview decompress") {
                     const buffer = event.data[1];
                     const eventArgs = event.data[2];
-                    if (eventArgs.connectionNumber !== this.backendService.connectionNumber) {
-                        return;
-                    }
-                    const frame = AppStore.Instance.previewFrames.get(eventArgs.previewId);
-                    const length = eventArgs.width * eventArgs.subsetHeight;
-                    const resultArray = new Float32Array(buffer, 0, length);
-                    frame?.setPreviewPVRasterData(resultArray);
+                    this.pendingPreviews.get(eventArgs.requestId)?.(new Float32Array(buffer, 0, eventArgs.width * eventArgs.subsetHeight));
+                    this.pendingPreviews.delete(eventArgs.requestId);
                 }
             };
         }
@@ -452,6 +449,8 @@ export class TileService {
     /** Forgets the tiles that an earlier connection still owed. A new connection counts its groups of tiles from the start. */
     forgetConnection() {
         this.clearRequestQueue();
+        this.pendingPreviews.forEach(resolve => resolve(undefined));
+        this.pendingPreviews.clear();
         this.pendingDecompressions.clear();
         this.completedChannels.clear();
         this.receivedSynchronisedTiles.clear();

@@ -147,7 +147,6 @@ export class BackendService {
     readonly progressStream: Subject<ProgressOfRequest>;
     readonly scriptingStream: Subject<CARTA.ScriptingRequest>;
     readonly vectorTileStream: Subject<CARTA.VectorOverlayTileData>;
-    readonly pvPreviewStream: Subject<CARTA.PvPreviewData>;
     private readonly decoderMap: Map<CARTA.EventType, {messageClass: any; handler: HandlerFunction}>;
 
     private constructor() {
@@ -172,7 +171,6 @@ export class BackendService {
         this.scriptingStream = new Subject<CARTA.ScriptingRequest>();
         this.catalogStream = new Subject<StreamedMessage<CARTA.CatalogFilterResponse>>();
         this.vectorTileStream = new Subject<CARTA.VectorOverlayTileData>();
-        this.pvPreviewStream = new Subject<CARTA.PvPreviewData>();
 
         // Construct handler and decoder maps
         this.decoderMap = new Map<CARTA.EventType, {messageClass: any; handler: HandlerFunction}>([
@@ -205,10 +203,9 @@ export class BackendService {
             [CARTA.EventType.SCRIPTING_REQUEST, {messageClass: CARTA.ScriptingRequest, handler: this.onScriptingRequest}],
             [CARTA.EventType.CONCAT_STOKES_FILES_ACK, {messageClass: CARTA.ConcatStokesFilesAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.PV_CALCULATION_ACK, {messageClass: CARTA.PvCalculationAck, handler: this.onDeferredResponse}],
-            [CARTA.EventType.PV_RESPONSE, {messageClass: CARTA.PvResponse, handler: this.onDeferredResponse}],
             [CARTA.EventType.FITTING_CALCULATION_ACK, {messageClass: CARTA.FittingCalculationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.VECTOR_OVERLAY_TILE_DATA, {messageClass: CARTA.VectorOverlayTileData, handler: this.onStreamedVectorOverlayData}],
-            [CARTA.EventType.PV_PREVIEW_DATA, {messageClass: CARTA.PvPreviewData, handler: this.onStreamedPvPreviewData}],
+            [CARTA.EventType.PV_PREVIEW_IMAGE, {messageClass: CARTA.PvPreviewImage, handler: this.onPvPreviewImage}],
             [CARTA.EventType.REMOTE_FILE_RESPONSE, {messageClass: CARTA.RemoteFileResponse, handler: this.onDeferredResponse}]
         ]);
 
@@ -459,7 +456,7 @@ export class BackendService {
         return false;
     }
 
-    async setRegion(fileId: number, regionId: number, region: RegionStore, isRequestingPreview?: boolean): Promise<CARTA.SetRegionAck.$Properties> {
+    async setRegion(fileId: number, regionId: number, region: RegionStore): Promise<CARTA.SetRegionAck.$Properties> {
         const message = CARTA.SetRegion.create({
             fileId,
             regionId,
@@ -467,8 +464,7 @@ export class BackendService {
                 regionType: region.regionType,
                 rotation: region.rotation,
                 controlPoints: region.controlPoints.slice()
-            },
-            previewRegion: isRequestingPreview
+            }
         });
         return this.request<CARTA.SetRegionAck.$Properties>(CARTA.EventType.SET_REGION, CARTA.SetRegion, message);
     }
@@ -662,11 +658,15 @@ export class BackendService {
         return this.request<CARTA.PvCalculationAck.$Properties>(CARTA.EventType.PV_CALCULATION, CARTA.PvCalculation, message);
     }
 
-    async requestPvPreview(message: CARTA.PvRequest.$Properties): Promise<CARTA.PvResponse.$Properties> {
-        if (AppStore.Instance.getFrame(message.fileId ?? NaN)?.isSpectralAxisNonlinear) {
+    /**
+     * Asks for the image of a PV preview. While the user moves the line, the backend leaves out requests that a newer one replaced.
+     * Such a request is rejected as cancelled when the image of a newer one comes.
+     */
+    async requestPvPreview(message: CARTA.PvPreviewRequest.$Properties): Promise<CARTA.PvPreviewImage.$Properties> {
+        if (AppStore.Instance.getFrame(message.cube?.fileId ?? NaN)?.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        return this.request<CARTA.PvResponse.$Properties>(CARTA.EventType.PV_REQUEST, CARTA.PvRequest, message);
+        return this.request<CARTA.PvPreviewImage.$Properties>(CARTA.EventType.PV_PREVIEW_REQUEST, CARTA.PvPreviewRequest, message);
     }
 
     async requestRemoteFile(message: CARTA.RemoteFileRequest.$Properties): Promise<CARTA.RemoteFileResponse.$Properties> {
@@ -677,7 +677,7 @@ export class BackendService {
     cancelRequestingPV(fileId: number, previewId?: number) {
         this.cancelRequests(CARTA.EventType.PV_CALCULATION, ({selection}: CARTA.PvCalculation.$Properties) => selection?.fileId === fileId);
         if (previewId !== undefined) {
-            this.cancelRequests(CARTA.EventType.PV_REQUEST, ({previewSettings}: CARTA.PvRequest.$Properties) => previewSettings?.previewId === previewId);
+            this.cancelRequests(CARTA.EventType.PV_PREVIEW_REQUEST, (message: CARTA.PvPreviewRequest.$Properties) => message.previewId === previewId);
         }
     }
 
@@ -903,8 +903,14 @@ export class BackendService {
         this.catalogStream.next({requestId: eventId, message: catalogFilter});
     }
 
-    private onStreamedPvPreviewData(_eventId: number, previewData: CARTA.PvPreviewData) {
-        this.pvPreviewStream.next(previewData);
+    private onPvPreviewImage(eventId: number, image: CARTA.PvPreviewImage) {
+        this.onDeferredResponse(eventId, image);
+        for (const [requestId, {eventType, message, deferred}] of Array.from(this.pendingRequests)) {
+            if (requestId < eventId && eventType === CARTA.EventType.PV_PREVIEW_REQUEST && message.previewId === image.previewId) {
+                this.pendingRequests.delete(requestId);
+                deferred.reject(new RequestError("A newer request replaced it", CARTA.ErrorCode.ERROR_CANCELLED));
+            }
+        }
     }
 
     private sendEvent(eventType: CARTA.EventType, payload: Uint8Array): boolean {

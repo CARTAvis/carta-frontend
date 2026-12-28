@@ -3,6 +3,7 @@ import {configure} from "mobx";
 
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {type MomentImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 
 configure({safeDescriptors: false});
 
@@ -15,15 +16,15 @@ describe("AppStore flows for a nonlinear spectral axis", () => {
     });
 
     test("requestMoment rejects a coordinate-dependent moment without contacting the backend", async () => {
-        const requestMoment = rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({} as CARTA.MomentResponse.$Properties);
-        await expect(appStore.requestMoment({fileId: 5, moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]}, nonlinearFrame)).rejects.toThrow("Not available for nonlinear spectral axes");
+        const requestMoment = rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({} as CARTA.MomentCalculationAck.$Properties);
+        await expect(appStore.requestMoment({moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]} as MomentImageRequest, nonlinearFrame)).rejects.toThrow("Not available for nonlinear spectral axes");
         expect(requestMoment).not.toHaveBeenCalled();
     });
 
     test("requestPV and requestPreviewPV reject without contacting the backend", async () => {
-        const requestPV = rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({} as CARTA.PvResponse.$Properties);
-        await expect(appStore.requestPV({fileId: 5, regionId: 1}, nonlinearFrame, false)).rejects.toThrow("Not available for nonlinear spectral axes");
-        await expect(appStore.requestPreviewPV({fileId: 5, regionId: 1}, nonlinearFrame, "pv-generator-0-1")).rejects.toThrow("Not available for nonlinear spectral axes");
+        const requestPV = rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({} as CARTA.PvCalculationAck.$Properties);
+        await expect(appStore.requestPV({fileId: 5, regionId: 1, width: 3, reverse: false, keep: false}, nonlinearFrame, false)).rejects.toThrow("Not available for nonlinear spectral axes");
+        await expect(appStore.requestPreviewPV({previewId: 1}, nonlinearFrame, "pv-generator-0-1", 1)).rejects.toThrow("Not available for nonlinear spectral axes");
         expect(requestPV).not.toHaveBeenCalled();
     });
 

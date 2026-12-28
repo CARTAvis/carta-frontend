@@ -4,9 +4,10 @@ import {configure} from "mobx";
 
 import {AppToaster} from "components/Shared";
 import {RequestError} from "services";
-import {AppStore} from "stores";
+import {AppStore, WidgetsStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {ImageRequestCancelledError} from "stores/ImageGeneration/ImageGenerationRequests";
+import {PvGeneratorWidgetStore} from "stores/Widgets";
 
 configure({safeDescriptors: false});
 
@@ -320,5 +321,104 @@ describe("AppStore requests that make moment and PV images", () => {
         rs.spyOn(appStore.backendService, "requestFitting").mockRejectedValue(cancelled);
         await expect(appStore.requestFitting(fitMessage)).resolves.toEqual([]);
         expect(AppToaster.show).not.toHaveBeenCalled();
+    });
+});
+
+describe("AppStore PV previews", () => {
+    const appStore = AppStore.Instance;
+    const id = "pv-generator-4";
+    const frame = {frameInfo: {fileId: 5}, resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()} as unknown as FrameStore;
+    const pixels = new Float32Array([1]);
+    const answer = {previewId: 4, outcome: {}, pixels: {width: 1, height: 1}};
+    // A class instance, so that MobX keeps it as it is instead of making an observable copy of it.
+    const makePreviewFrame = () => Object.assign(new (class {})(), {updatePreviewData: rs.fn()}) as unknown as FrameStore;
+
+    const createGenerator = () => {
+        const generator = new PvGeneratorWidgetStore();
+        WidgetsStore.Instance.pvGeneratorWidgets.set(id, generator);
+        return generator;
+    };
+
+    beforeEach(() => {
+        rs.spyOn(AppToaster, "show").mockImplementation(() => Promise.resolve());
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        rs.spyOn(appStore.tileService, "decompressPreview").mockResolvedValue(pixels);
+    });
+
+    afterEach(() => {
+        WidgetsStore.Instance.pvGeneratorWidgets.delete(id);
+        rs.restoreAllMocks();
+    });
+
+    test("open a window with the first image, and use it for the next one", async () => {
+        const generator = createGenerator();
+        const previewFrame = makePreviewFrame();
+        const addPreviewFrame = rs.spyOn(appStore, "addPreviewFrame").mockReturnValue(previewFrame);
+        const openViewer = rs.spyOn(WidgetsStore.Instance, "openPvPreviewViewer").mockImplementation(() => {});
+        rs.spyOn(appStore.backendService, "requestPvPreview").mockResolvedValue(answer);
+
+        expect(await appStore.requestPreviewPV({previewId: 4}, frame, id, 2)).toBe(true);
+        expect(addPreviewFrame).toHaveBeenCalledWith(answer, pixels, 5, generator);
+        expect(generator.pvCutRegionId).toBe(2);
+        await appStore.requestPreviewPV({previewId: 4}, frame, id, 3);
+
+        expect(openViewer).toHaveBeenCalledTimes(1);
+        expect(generator.previewFrame?.updatePreviewData).toHaveBeenCalledWith(answer, pixels);
+        expect(generator.pvCutRegionId).toBe(3);
+    });
+
+    test("stay as they are after a failure, which is shown, and after a cancel, which is not", async () => {
+        const generator = createGenerator();
+        generator.setPreviewFrame(makePreviewFrame());
+        generator.setPvCutRegionId(2);
+        const request = rs.spyOn(appStore.backendService, "requestPvPreview").mockRejectedValue(new RequestError("Too large", CARTA.ErrorCode.ERROR_OUT_OF_MEMORY));
+
+        expect(await appStore.requestPreviewPV({previewId: 4}, frame, id, 3)).toBe(false);
+        expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({message: "Could not make the PV preview: Too large"}));
+        request.mockRejectedValue(new RequestError("", CARTA.ErrorCode.ERROR_CANCELLED));
+        await appStore.requestPreviewPV({previewId: 4}, frame, id, 3);
+
+        expect(AppToaster.show).toHaveBeenCalledTimes(1);
+        expect(generator.previewFrame).not.toBeNull();
+        expect(generator.pvCutRegionId).toBe(2);
+    });
+
+    test("do not go back to an older image that is decompressed later", async () => {
+        const generator = createGenerator();
+        generator.setPreviewFrame(makePreviewFrame());
+        rs.spyOn(appStore.backendService, "requestPvPreview").mockResolvedValue(answer);
+        let finishFirst = (_pixels: Float32Array) => {};
+        const [older, newer] = [new Float32Array([1]), new Float32Array([2])];
+        rs.spyOn(appStore.tileService, "decompressPreview")
+            .mockReturnValueOnce(new Promise(resolve => (finishFirst = resolve)))
+            .mockResolvedValueOnce(newer);
+
+        const first = appStore.updatePreviewPV({previewId: 4, isDraft: true}, generator);
+        await appStore.updatePreviewPV({previewId: 4, isDraft: false}, generator);
+        finishFirst(older);
+        await first;
+
+        expect((generator.previewFrame?.updatePreviewData as ReturnType<typeof rs.fn>).mock.calls).toEqual([[answer, newer]]);
+    });
+
+    test("tell about a failure when the line stays, not while the user moves it", async () => {
+        const generator = createGenerator();
+        generator.setPreviewFrame(makePreviewFrame());
+        rs.spyOn(appStore.backendService, "requestPvPreview").mockRejectedValue(new RequestError("The line is outside"));
+        await appStore.updatePreviewPV({previewId: 4, isDraft: true}, generator);
+        expect(AppToaster.show).not.toHaveBeenCalled();
+        await appStore.updatePreviewPV({previewId: 4, isDraft: false}, generator);
+        expect(AppToaster.show).toHaveBeenCalledTimes(1);
+    });
+
+    test("close the small cube when the widget is closed first", async () => {
+        createGenerator();
+        const close = rs.spyOn(appStore.backendService, "closePvPreview").mockReturnValue(true);
+        rs.spyOn(appStore.backendService, "requestPvPreview").mockImplementation(() => {
+            WidgetsStore.Instance.pvGeneratorWidgets.delete(id);
+            return Promise.resolve(answer);
+        });
+        expect(await appStore.requestPreviewPV({previewId: 4}, frame, id, 2)).toBe(false);
+        expect(close).toHaveBeenCalledWith(4);
     });
 });

@@ -9,7 +9,7 @@ import {action, autorun, computed, flow, flowResult, makeObservable, observable,
 import * as Path from "path-browserify";
 import * as Semver from "semver";
 
-import {getImageViewCanvas, PvGeneratorComponent} from "components";
+import {getImageViewCanvas} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
 import {
     AnimationMode,
@@ -895,40 +895,30 @@ export class AppStore {
         return true;
     };
 
-    @action addPreviewFrame = (ack: any, directory: string, hdu: string, sourceFileId: number | undefined, pvGeneratorWidgetStore: PvGeneratorWidgetStore) => {
-        if (!ack) {
-            return undefined;
-        }
-
+    @action addPreviewFrame = (preview: CARTA.PvPreviewImage.$Properties, pixels: Float32Array, sourceFileId: number | undefined, pvGeneratorWidgetStore: PvGeneratorWidgetStore) => {
         const frameInfo: FrameInfo = {
             fileId: PREVIEW_PV_FILEID,
-            directory,
+            directory: "",
             lelExpr: false,
-            hdu,
-            fileInfo: new CARTA.FileInfo(ack.imageInfo),
-            fileInfoExtended: new CARTA.FileInfoExtended(ack.imageInfo),
-            fileFeatureFlags: ack.fileFeatureFlags,
+            hdu: "",
+            fileInfo: new CARTA.FileInfo(),
+            fileInfoExtended: new CARTA.FileInfoExtended(preview.imageInfo ?? {}),
+            fileFeatureFlags: 0,
             renderMode: CARTA.RenderMode.RASTER,
-            beamTable: ack.beamTable,
+            beamTable: [],
             generated: true,
             preview: true,
             previewSourceFileId: sourceFileId
         };
 
         const newFrame = new FrameStore(frameInfo, pvGeneratorWidgetStore);
-
-        if (newFrame) {
-            this.previewFrames.set(ack.previewId, newFrame);
-            newFrame.updatePreviewDataGenerator = newFrame.updatePreviewData(ack);
-            // The initial next() function call executes the FrameStore.updatePreviewData until the first yield keyword
-            newFrame.updatePreviewDataGenerator.next();
-            // A workspace restore makes the preview again after it puts the saved image in front.
-            // The preview must not take its place there.
-            if (!this.isLoadingWorkspace) {
-                this.updateActiveImageByFrame(newFrame);
-            }
+        this.previewFrames.set(preview.previewId ?? 0, newFrame);
+        newFrame.updatePreviewData(preview, pixels);
+        // A workspace restore makes the preview again after it puts the saved image in front.
+        // The preview must not take its place there.
+        if (!this.isLoadingWorkspace) {
+            this.updateActiveImageByFrame(newFrame);
         }
-
         return newFrame;
     };
 
@@ -1968,46 +1958,82 @@ export class AppStore {
         return pvImage;
     }
 
-    @flow.bound *requestPreviewPV(message: CARTA.PvRequest.$Properties, frame: FrameStore, id: string) {
-        if (!message || !frame) {
-            return;
+    /** Asks for an image of a PV preview, and returns it with its pixels. */
+    private async makePreview(message: CARTA.PvPreviewRequest.$Properties): Promise<{preview: CARTA.PvPreviewImage.$Properties; pixels: Float32Array}> {
+        const preview = await this.backendService.requestPvPreview(message);
+        if (!preview.pixels) {
+            throw new Error("the backend made no preview");
         }
+        const pixels = await this.tileService.decompressPreview(preview);
+        if (!pixels) {
+            throw new Error("the connection to the server was lost");
+        }
+        return {preview, pixels};
+    }
+
+    /**
+     * Makes a PV preview, and opens its window with the first image. After a failure, an earlier preview in the window stays.
+     *
+     * @param id - the PV generator widget.
+     * @param regionId - the line that the preview follows.
+     * @returns whether the preview is shown.
+     */
+    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, frame: FrameStore, id: string, regionId: number) {
         if (frame.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
+        const requestNumber = WidgetsStore.Instance.pvGeneratorWidgets.get(id)?.takePreviewNumber();
+        let isShown = false;
         try {
             this.startFileLoading();
-            const ack = yield this.backendService.requestPvPreview(message);
             this.restartTaskProgress();
-            if (!ack.cancel && ack.previewData) {
-                const pvGeneratorWidgetStore = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
-                if (pvGeneratorWidgetStore) {
-                    if (pvGeneratorWidgetStore.previewFrame) {
-                        pvGeneratorWidgetStore.previewFrame.updatePreviewDataGenerator = pvGeneratorWidgetStore.previewFrame.updatePreviewData(ack.previewData);
-                        pvGeneratorWidgetStore.setPvCutRegionId(message.regionId ?? null);
-                        // The initial next() function call executes the FrameStore.updatePreviewData until the first yield keyword
-                        pvGeneratorWidgetStore.previewFrame.updatePreviewDataGenerator.next();
-                    } else {
-                        const newFrame = this.addPreviewFrame(ack.previewData, "", "", message.fileId ?? undefined, pvGeneratorWidgetStore);
-                        pvGeneratorWidgetStore.setPreviewFrame(newFrame ?? null);
-                        pvGeneratorWidgetStore.setPvCutRegionId(message.regionId ?? null);
-                        WidgetsStore.Instance.openPvPreviewViewer(id, pvGeneratorWidgetStore);
-                    }
+            const {preview, pixels} = yield this.makePreview(message);
+            const generator = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
+            if (!generator || requestNumber === undefined) {
+                // The user closed the widget. The backend does not need the small cube any more.
+                this.backendService.closePvPreview(message.previewId ?? 0);
+            } else if (generator.acceptPreview(requestNumber)) {
+                if (generator.previewFrame) {
+                    generator.previewFrame.updatePreviewData(preview, pixels);
+                } else {
+                    generator.setPreviewFrame(this.addPreviewFrame(preview, pixels, frame.frameInfo.fileId, generator));
+                    WidgetsStore.Instance.openPvPreviewViewer(id, generator);
                 }
-            } else if (!ack.cancel) {
-                AppToaster.show({icon: "warning-sign", message: "Load preview failed.", intent: "danger", timeout: 3000});
+                generator.setPvCutRegionId(regionId);
+                isShown = true;
             }
-            frame.resetPvRequestState();
-            frame.setIsRequestPVCancelling(false);
-            this.endFileLoading();
         } catch (err) {
-            console.error(err);
-            frame.resetPvRequestState();
-            frame.setIsRequestPVCancelling(false);
-            this.endFileLoading();
-            AppToaster.show(ErrorToast(`${err}`));
+            if (!IsCancelledRequest(err)) {
+                console.error(err);
+                AppToaster.show(ErrorToast(`Could not make the PV preview: ${err}`));
+            }
         }
+        frame.resetPvRequestState();
+        frame.setIsRequestPVCancelling(false);
+        this.endFileLoading();
+        return isShown;
     }
+
+    /** Shows a PV preview again after its line has moved. */
+    updatePreviewPV = async (message: CARTA.PvPreviewRequest.$Properties, generator: PvGeneratorWidgetStore) => {
+        const previewFrame = generator.previewFrame;
+        const requestNumber = generator.takePreviewNumber();
+        try {
+            const {preview, pixels} = await this.makePreview(message);
+            // The user can close the preview while the backend works.
+            if (previewFrame && generator.previewFrame === previewFrame && generator.acceptPreview(requestNumber)) {
+                previewFrame.updatePreviewData(preview, pixels);
+            }
+        } catch (err) {
+            if (!IsCancelledRequest(err)) {
+                console.error(err);
+                // Tell the user once, when the line stays, and not for each step of the move.
+                if (!message.isDraft) {
+                    AppToaster.show(ErrorToast(`Could not update the PV preview: ${err}`));
+                }
+            }
+        }
+    };
 
     @action cancelRequestingPV = (fileId: number = -1, previewId?: number) => {
         const frame = this.getFrame(fileId);
@@ -2614,7 +2640,6 @@ export class AppStore {
         this.backendService.progressStream.subscribe(this.handleProgressStream);
         this.backendService.noteStream.subscribe(this.handleNoteStream);
         this.backendService.vectorTileStream.subscribe(this.handleVectorTileStream);
-        this.backendService.pvPreviewStream.subscribe(this.handlePvPreviewStream);
 
         // Set auth token from URL if it exists
         const url = new URL(window.location.href);
@@ -2862,19 +2887,6 @@ export class AppStore {
         this.catalogStore.handleFilterStream(stream);
     };
 
-    handlePvPreviewStream = (pvPreviewData: CARTA.PvPreviewData) => {
-        if (!pvPreviewData.width && !pvPreviewData.height && !pvPreviewData.imageData) {
-            return;
-        }
-        const previewFrame = this.widgetsStore.pvGeneratorWidgets.get(PvGeneratorComponent.WidgetConfig.id + "-" + pvPreviewData.previewId)?.previewFrame;
-
-        if (previewFrame) {
-            previewFrame.updatePreviewDataGenerator = previewFrame.updatePreviewData(pvPreviewData);
-            // The initial next() function call executes the FrameStore.updatePreviewData until the first yield keyword
-            previewFrame.updatePreviewDataGenerator.next();
-        }
-    };
-
     handleProgressStream = ({eventType, request, progress: {progress, checkedCount, totalCount}}: ProgressOfRequest) => {
         switch (eventType) {
             case CARTA.EventType.MOMENT_CALCULATION:
@@ -2883,8 +2895,8 @@ export class AppStore {
             case CARTA.EventType.PV_CALCULATION:
                 this.getFrame(request.selection.fileId)?.updateRequestingPvProgress(progress);
                 break;
-            case CARTA.EventType.PV_REQUEST:
-                this.getFrame(request.fileId)?.updateRequestingPvProgress(progress);
+            case CARTA.EventType.PV_PREVIEW_REQUEST:
+                this.getFrame(request.cube.fileId)?.updateRequestingPvProgress(progress);
                 break;
             case CARTA.EventType.FITTING_CALCULATION:
                 this.imageFittingStore.setProgress(progress);

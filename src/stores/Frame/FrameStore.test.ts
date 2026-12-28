@@ -8,8 +8,7 @@ import {AppToaster} from "components/Shared";
 import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
 import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
-import {TileService} from "../../services";
-import {AppStore, type FrameInfo, FrameStore, PreferenceStore} from "../index";
+import {AppStore, type FrameInfo, FrameStore, PreferenceStore, PREVIEW_NO_VALUE} from "../index";
 
 const STOKES_CUBEFRAME_INFO: FrameInfo = {
     fileId: 0,
@@ -697,43 +696,30 @@ describe("FrameStore", () => {
             expect(frame.effectiveZoomLevel).toEqual({x: 2, y: 4});
         });
 
-        test("preserves preview zoom changes during decompression", () => {
-            const frame = new FrameStore({
-                ...EMPTYFRAME_INFO,
-                preview: true,
-                fileInfoExtended: {
-                    ...EMPTYFRAME_INFO.fileInfoExtended,
-                    width: 2,
-                    height: 2
-                }
-            } as any);
-            const decompressPreviewRasterData = rs.spyOn(TileService.prototype, "decompressPreviewRasterData").mockImplementation(() => undefined);
-            const generator = frame.updatePreviewData({} as any);
+        test("keeps the zoom of a preview when its image is updated", () => {
+            const frame = new FrameStore({...EMPTYFRAME_INFO, preview: true, fileInfoExtended: {...EMPTYFRAME_INFO.fileInfoExtended, width: 2, height: 2}} as any);
+            frame.setAxisZoom(3, 4);
+            const pixels = new Float32Array([1, 2, 3, 4]);
 
-            try {
-                expect(generator.next().done).toBe(false);
-                frame.setAxisZoom(3, 4);
-                generator.next();
+            frame.updatePreviewData({}, pixels);
 
-                expect(frame.effectiveZoomLevel).toEqual({x: 3, y: 4});
-            } finally {
-                decompressPreviewRasterData.mockRestore();
-            }
+            expect(frame.effectiveZoomLevel).toEqual({x: 3, y: 4});
+            expect(Array.from(frame.previewPVRasterData)).toEqual([1, 2, 3, 4]);
         });
 
-        test("keeps the preview bounds when one of them is zero", () => {
+        test("clips a preview without a histogram to its values, and leaves out pixels without one", () => {
             const frame = new FrameStore({...EMPTYFRAME_INFO, preview: true});
-            const decompressPreviewRasterData = rs.spyOn(TileService.prototype, "decompressPreviewRasterData").mockImplementation(() => undefined);
-            const generator = frame.updatePreviewData({histogramBounds: {min: 0, max: 2}} as any);
 
-            try {
-                generator.next();
-                generator.next();
+            frame.updatePreviewData({}, new Float32Array([PREVIEW_NO_VALUE, 2, 0, 1]));
+            expect([frame.renderConfig.previewHistogramMin, frame.renderConfig.previewHistogramMax]).toEqual([0, 2]);
 
-                expect([frame.renderConfig.previewHistogramMin, frame.renderConfig.previewHistogramMax]).toEqual([0, 2]);
-            } finally {
-                decompressPreviewRasterData.mockRestore();
-            }
+            // No pixel has a value. The colors stay.
+            frame.updatePreviewData({}, new Float32Array([PREVIEW_NO_VALUE]));
+            expect([frame.renderConfig.previewHistogramMin, frame.renderConfig.previewHistogramMax]).toEqual([0, 2]);
+
+            frame.updatePreviewData({histogram: {bins: [1, 2], binWidth: 1, firstBinCenter: 0.5, statistics: {validPixelCount: 3, sum: 3, squares: 2}}}, new Float32Array([0, 1, 2]));
+            expect(frame.renderConfig.previewHistogramMin).toBeNull();
+            expect(frame.renderConfig.channelHistogram).toMatchObject({numBins: 2, mean: 1, stdDev: 1});
         });
 
         test("uses independent zoom levels for rotated spectral cubes", () => {

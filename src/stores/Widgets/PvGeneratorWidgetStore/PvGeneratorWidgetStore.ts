@@ -1,6 +1,6 @@
 import type {OptionProps} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
-import {action, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
+import {action, computed, type IReactionDisposer, makeObservable, observable, reaction, runInAction} from "mobx";
 
 import {AppToaster, ErrorToast} from "components/Shared";
 import {PreferenceKeys, RegionId, RegionsType, type SpectralSystem, TelemetryAction} from "enums";
@@ -17,26 +17,17 @@ import {
 } from "models";
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, restoreWorkspaceZoom, scaleFrameZoom} from "stores";
-import {type FrameStore} from "stores/Frame";
-import {PV_DEFAULT_WIDTH, pvProblemOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {type FrameStore, type RegionStore} from "stores/Frame";
+import {PV_DEFAULT_WIDTH, pvPreviewRequestOf, type PvPreviewSettings, pvProblemOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {regionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {getFieldOfViewScale, isValidImageViewSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {length2D, toFixed} from "utilities";
 
 import {ACTIVE_FILE_ID, RegionWidgetStore} from "../RegionWidgetStore/RegionWidgetStore";
 
 /** The settings of a PV request, by the IDs of this session. */
-interface PvRequestSettings {
+interface PvRequestSettings extends PvPreviewSettings {
     fileId: number;
-    regionId: number;
-    width: number;
-    /** The first and the last channel, or null for the whole spectral axis. */
-    spectralRange: {min: number; max: number} | null;
-    reverse: boolean;
-    previewRegionId: number;
-    xyRebin: number;
-    zRebin: number;
-    /** The plane of the cube when the request was sent. Left out for a restored request that has none. */
-    plane?: WorkspaceImagePlane;
 }
 
 /** The settings that a PV generator widget saves in the layout copy of a workspace. A regular layout saves no settings for it. */
@@ -287,26 +278,13 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         {
             let previewRequest: Promise<void> | undefined;
             if (isPreview && pvGeneratorId) {
-                this.previewRequest = settings;
-                const requestMessage: CARTA.PvRequest.$Properties = {
-                    fileId: settings.fileId,
-                    regionId: settings.regionId,
-                    width: settings.width,
-                    spectralRange: settings.spectralRange,
-                    reverse: settings.reverse,
-                    keep: this.shouldKeep,
-                    previewSettings: {
-                        previewId: parseInt(pvGeneratorId.split("-")[2]),
-                        regionId: settings.previewRegionId,
-                        rebinXy: settings.xyRebin,
-                        rebinZ: settings.zRebin,
-                        imageCompressionQuality: PreferenceStore.Instance.imageCompressionQuality ?? 11,
-                        animationCompressionQuality: PreferenceStore.Instance.animationCompressionQuality ?? 9,
-                        compressionType: CARTA.CompressionType.ZFP
-                    }
-                };
-                // A flow is typed as the generator that it was written as, but it returns a promise.
-                previewRequest = AppStore.Instance.requestPreviewPV(requestMessage, frame, pvGeneratorId) as unknown as Promise<void>;
+                try {
+                    const message = pvPreviewRequestOf(settings, frame, parseInt(pvGeneratorId.split("-")[2]), PreferenceStore.Instance.imageCompressionQuality ?? 11);
+                    previewRequest = this.requestPreview(frame, settings, pvGeneratorId, message);
+                } catch (err) {
+                    AppToaster.show(ErrorToast(`Cannot make the PV preview: ${(err as Error).message}.`));
+                    return undefined;
+                }
             } else {
                 // Check the request first, as AppStore.requestPV does. A request that cannot be made shows no progress dialog.
                 const problem = pvProblemOf(frame, settings.regionId, settings.spectralRange ?? undefined);
@@ -325,6 +303,55 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             return previewRequest;
         }
     }
+
+    /** The message that the shown preview was made with. The backend has its small cube. */
+    private previewMessage: CARTA.PvPreviewRequest.$Properties | undefined = undefined;
+    /** Counts the requests for images of the preview, and the one that is shown. */
+    private previewNumber = 0;
+    private shownPreviewNumber = 0;
+
+    private requestPreview = async (frame: FrameStore, settings: PvRequestSettings, pvGeneratorId: string, message: CARTA.PvPreviewRequest.$Properties): Promise<void> => {
+        const shownRequest = this.previewRequest;
+        runInAction(() => (this.previewRequest = settings));
+        // A flow is typed as the generator that it was written as, but it returns a promise.
+        const isMade = (await AppStore.Instance.requestPreviewPV(message, frame, pvGeneratorId, settings.regionId)) as unknown as boolean;
+        if (isMade) {
+            this.previewMessage = message;
+        } else {
+            // The earlier preview is still there.
+            runInAction(() => (this.previewRequest = shownRequest));
+        }
+    };
+
+    /**
+     * Makes the preview again after the line that it is made along has moved.
+     * @param isDraft - whether the user still moves the line.
+     */
+    public updatePreview = (line: RegionStore, isDraft: boolean): void => {
+        if (!this.previewFrame || !this.previewMessage || this.pvCutRegionId !== line.regionId) {
+            return;
+        }
+        const {imageCompressionQuality, animationCompressionQuality} = PreferenceStore.Instance;
+        const message = {
+            ...this.previewMessage,
+            line: {...regionShapeMessageOf(line), referenceFileId: this.previewMessage.line?.referenceFileId},
+            isDraft,
+            compressionQuality: isDraft ? (animationCompressionQuality ?? 9) : (imageCompressionQuality ?? 11)
+        };
+        void AppStore.Instance.updatePreviewPV(message, this);
+    };
+
+    /** Returns the number of the next request for an image of the preview. */
+    public takePreviewNumber = (): number => ++this.previewNumber;
+
+    /** Returns whether an image of the preview is newer than the shown one, and then counts it as shown. */
+    public acceptPreview = (requestNumber: number): boolean => {
+        if (requestNumber <= this.shownPreviewNumber) {
+            return false;
+        }
+        this.shownPreviewNumber = requestNumber;
+        return true;
+    };
 
     @action requestingPVCancelled = (pvGeneratorId: string) => {
         return () => {
@@ -391,6 +418,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         this.setPreviewFrame(null);
         this.pvCutRegionId = null;
         this.previewRequest = undefined;
+        this.previewMessage = undefined;
     };
 
     @action onResizePreviewWidget = (width: number, height: number) => {

@@ -10,6 +10,7 @@ import {closedSchema} from "utilities/schema/closedSchema";
 
 import {TelemetryService} from "../../../services";
 import {AppStore, PreferenceStore, PV_DEFAULT_WIDTH} from "../..";
+import {type RegionStore} from "../../Frame";
 import {ACTIVE_FILE_ID} from "../RegionWidgetStore/RegionWidgetStore";
 
 import {PvGeneratorWidgetStore} from "./PvGeneratorWidgetStore";
@@ -200,7 +201,18 @@ describe("PvGeneratorWidgetStore in a workspace", () => {
 
 describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
     const createSession = (limit: number) => {
-        const region = {regionId: 1, regionType: CARTA.RegionType.LINE, size: {x: 3, y: 4}, isTemporary: false, nameString: "line"};
+        const region = {
+            regionId: 1,
+            regionType: CARTA.RegionType.LINE,
+            size: {x: 3, y: 4},
+            controlPoints: [
+                {x: 1, y: 1},
+                {x: 4, y: 5}
+            ],
+            rotation: 0,
+            isTemporary: false,
+            nameString: "line"
+        };
         const frame = {
             channelValueBounds: {min: 0, max: 9},
             spectralCoordinate: "Frequency (GHz)",
@@ -225,7 +237,9 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             removePreviewFrame: rs.fn(),
             requestPreviewPV: rs.fn(async (_message: unknown, _frame: unknown, id: string) => {
                 widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
-            })
+                return true;
+            }),
+            updatePreviewPV: rs.fn((_message: CARTA.PvPreviewRequest.$Properties, _generator: unknown) => Promise.resolve())
         };
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
         rs.spyOn(PreferenceStore, "Instance", "get").mockReturnValue({pvPreviewCubeSizeLimit: limit, isPVAxesOrderReverse: false} as unknown as PreferenceStore);
@@ -305,6 +319,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         Object.assign(previewFrame, {renderWidth: 300, renderHeight: 400, effectiveZoomLevel: {x: 1, y: 1}});
         appStore.requestPreviewPV.mockImplementation(async (_message: unknown, _frame: unknown, id: string) => {
             appStore.widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
+            return true;
         });
         store.setPreviewFrame(null);
         expect(await store.restoreWorkspaceResult(config)).toEqual([]);
@@ -345,6 +360,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             }
             appStore.requestPreviewPV.mockImplementation(async (_message: unknown, _frame: unknown, id: string) => {
                 appStore.widgetsStore.pvGeneratorWidgets.get(id)?.setPreviewFrame(previewFrame as never);
+                return true;
             });
             store.setPreviewFrame(null);
             expect(await store.restoreWorkspaceResult(config)).toEqual([]);
@@ -442,7 +458,22 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         const {store, appStore} = createSession(1);
         await store.requestPV(true, "pv-generator-0");
         const made = (appStore.requestPreviewPV.mock.calls[0] as unknown[])[0];
-        expect(made).toMatchObject({fileId: 3, regionId: 1, width: 3, spectralRange: {min: 0, max: 9}});
+        const sent = {
+            cube: {fileId: 3, channels: {min: 0, max: 9}, stokes: {index: 0}},
+            line: {
+                regionType: CARTA.RegionType.LINE,
+                controlPoints: [
+                    {x: 1, y: 1},
+                    {x: 4, y: 5}
+                ],
+                referenceFileId: 3
+            },
+            width: 3,
+            rebinXy: 1,
+            rebinZ: 1,
+            isDraft: false
+        };
+        expect(made).toMatchObject(sent);
         // The user changes the settings without making the preview again.
         store.setWidth(5);
         store.setXYRebin(2);
@@ -458,7 +489,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         const reader = {fileIdOf: (imageId: number) => (imageId === 1 ? 3 : undefined), regionIdOf: (_imageId: number | undefined, regionId: number) => regionId, wasActiveImageRestored: () => true};
         restored.applyWorkspaceConfig(config, reader as never);
         expect(await restored.restoreWorkspaceResult(config)).toEqual([]);
-        expect((appStore.requestPreviewPV.mock.calls[0] as unknown[])[0]).toMatchObject({fileId: 3, regionId: 1, width: 3, spectralRange: {min: 0, max: 9}, previewSettings: expect.objectContaining({rebinXy: 1, rebinZ: 1})});
+        expect((appStore.requestPreviewPV.mock.calls[0] as unknown[])[0]).toMatchObject(sent);
 
         // The cube was not restored.
         appStore.requestPreviewPV.mockClear();
@@ -504,6 +535,59 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             other.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
             expect(JSON.parse(JSON.stringify(other.toWorkspaceConfig(ids))).preview.request).not.toHaveProperty("plane");
         }
+    });
+
+    describe("whose line moves", () => {
+        const movedLine = {
+            regionId: 1,
+            regionType: CARTA.RegionType.LINE,
+            rotation: 0,
+            controlPoints: [
+                {x: 2, y: 2},
+                {x: 9, y: 9}
+            ]
+        } as unknown as RegionStore;
+
+        test("is asked for again with the new line and the same cube, with less quality while the user moves it", async () => {
+            const {store, appStore} = createSession(1);
+            Object.assign(PreferenceStore.Instance, {imageCompressionQuality: 12, animationCompressionQuality: 8});
+            appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-4", store);
+            await store.requestPV(true, "pv-generator-4");
+            store.setPvCutRegionId(1);
+            const first = (appStore.requestPreviewPV.mock.calls[0] as unknown[])[0] as CARTA.PvPreviewRequest.$Properties;
+            // The settings of the widget do not change the shown preview.
+            store.setWidth(7);
+
+            store.updatePreview(movedLine, true);
+            store.updatePreview(movedLine, false);
+
+            const line = {regionType: CARTA.RegionType.LINE, controlPoints: movedLine.controlPoints, rotationDegrees: 0, referenceFileId: 3};
+            expect(first).toMatchObject({previewId: 4, compressionQuality: 12});
+            expect(appStore.updatePreviewPV.mock.calls.map(([message]) => message)).toEqual([
+                {...first, line, isDraft: true, compressionQuality: 8},
+                {...first, line, isDraft: false, compressionQuality: 12}
+            ]);
+        });
+
+        test("stays when another line moves, or when it is closed", async () => {
+            const {store, appStore} = createSession(1);
+            await store.requestPV(true, "pv-generator-0");
+            store.setPvCutRegionId(2);
+            store.updatePreview(movedLine, false);
+            store.removePreviewFrame(0);
+            store.setPvCutRegionId(1);
+            store.updatePreview(movedLine, false);
+            expect(appStore.updatePreviewPV).not.toHaveBeenCalled();
+        });
+    });
+
+    test("keeps the request of the shown preview when another one fails", async () => {
+        const {store, appStore} = createSession(1);
+        await store.requestPV(true, "pv-generator-0");
+        store.setWidth(7);
+        appStore.requestPreviewPV.mockResolvedValue(false);
+        await store.requestPV(true, "pv-generator-0");
+        expect(store.toWorkspaceConfig({imageIdOf: () => 1}).preview?.request?.width).toBe(3);
     });
 
     test("does not make again a preview larger than the cube size limit of the preferences, says how to make it, and closes a docked viewer of the preview", async () => {

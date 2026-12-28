@@ -40,7 +40,7 @@ import {
     type WorkspaceRegionShape,
     ZoomPoint
 } from "models";
-import {BackendService, CatalogWebGLService, ContourWebGLService, TILE_SIZE, TileService} from "services";
+import {BackendService, CatalogWebGLService, ContourWebGLService, TILE_SIZE} from "services";
 import {AnimatorStore, AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
 import {ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
@@ -72,6 +72,7 @@ import {
     getTransformedRegionProperties,
     getUnformattedWCSPoint,
     getValueFromArcsecString,
+    histogramOf,
     isAstBad,
     isAstBadPoint,
     isRestFrameSpectralType,
@@ -179,6 +180,9 @@ export interface ImageGeneration {
 export type FittingImageKind = "model" | "residual";
 
 export const WCS_PRECISION = 10;
+
+/** The value of the pixels of a PV preview that have none, as the shaders take it. */
+export const PREVIEW_NO_VALUE = Math.fround(-3.402823466e38);
 
 export type ZoomAxis = "x" | "y";
 type BeamProperties = {x: number; y: number; majorAxis: number; minorAxis: number; angle: number; beamAreaPixels: number; beamArea: number; overlayBeamSettings: OverlayBeamStore};
@@ -3693,41 +3697,36 @@ export class FrameStore {
         this.fittingLog = "";
     };
 
-    @action setPreviewPVRasterData = (previewPVRasterData: Float32Array, shouldSkipUpdatePreviewData: boolean = false) => {
-        this.previewPVRasterData = previewPVRasterData;
-        // if skipUpdatePreviewData is false, the code after the yield keyword in the updatePreviewData function will be executed by calling the next() function.
-        if (!shouldSkipUpdatePreviewData) {
-            this.updatePreviewDataGenerator.next();
-        }
-    };
-
     @action setIntensityUnit = (intensityUnitStr: string) => {
         this.intensityUnit = intensityUnitStr;
     };
 
-    public updatePreviewDataGenerator: Generator;
-
-    // The incoming data will be decompressed using zfp WebWorker instance, which runs in a different thread. WebWorker instance has an onmessage event listener function. Generator function is used here to wait for the decompression of rasterData to complete.
-    public *updatePreviewData(previewData: CARTA.PvPreviewData) {
+    /** Shows another image in this PV preview. `pixels` are those of the image after the decompression. */
+    @action updatePreviewData(previewData: CARTA.PvPreviewImage.$Properties, pixels: Float32Array) {
         // Old values before updating to the new frameInfo
         const oldAspectRatio = this.aspectRatio;
         const oldHeight = this.frameInfo.fileInfoExtended.height;
         const oldWidth = this.frameInfo.fileInfoExtended.width;
-
-        // Using the 'yield' keyword of generator functions to wait for decompressed raster data from other WebWorker thread.
-        // next() will be called in setPreviewPVRasterData, which will be called in the onmessage() function after receiving the decompressed data from other worker thread.
-        yield TileService.Instance.decompressPreviewRasterData(previewData);
-
         const oldZoom = this.effectiveZoomLevel;
+
+        this.previewPVRasterData = pixels;
 
         if (previewData.histogram) {
             this.renderConfig.setPreviewHistogramMax(null);
             this.renderConfig.setPreviewHistogramMin(null);
-            this.renderConfig.updateChannelHistogram(previewData.histogram);
+            this.renderConfig.updateChannelHistogram(histogramOf(previewData.histogram));
         } else {
-            if (typeof previewData.histogramBounds?.max === "number" && typeof previewData.histogramBounds.min === "number") {
-                this.renderConfig.setPreviewHistogramMax(previewData.histogramBounds.max);
-                this.renderConfig.setPreviewHistogramMin(previewData.histogramBounds.min);
+            // While the user moves the line, the image has no histogram. Clip the colors to its values.
+            let [min, max] = [Infinity, -Infinity];
+            for (const value of pixels) {
+                if (value > PREVIEW_NO_VALUE) {
+                    min = Math.min(min, value);
+                    max = Math.max(max, value);
+                }
+            }
+            if (min <= max) {
+                this.renderConfig.setPreviewHistogramMax(max);
+                this.renderConfig.setPreviewHistogramMin(min);
             }
         }
 

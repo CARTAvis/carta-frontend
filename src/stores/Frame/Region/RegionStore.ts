@@ -606,11 +606,7 @@ export class RegionStore {
             if (!this.isEditing && !shouldSkipUpdate) {
                 this.updateRegion();
             } else if (this.regionType === CARTA.RegionType.LINE && this.regionId !== -1 && !this.isCreating && this.isPreviewCut) {
-                if (PreferenceStore.Instance.isLowBandwidthMode) {
-                    this.lowBandWidthThrottledUpdateRegion(true);
-                } else {
-                    this.throttledUpdateRegion(true);
-                }
+                this.updateDraftPreviews();
             }
             if (this.regionType === CARTA.RegionType.POLYGON || this.regionType === CARTA.RegionType.ANNPOLYGON) {
                 this.simplePolygonTest(index);
@@ -648,11 +644,7 @@ export class RegionStore {
         if (!this.isEditing && !shouldSkipUpdate) {
             this.updateRegion();
         } else if (this.regionType === CARTA.RegionType.LINE && this.regionId !== -1 && !this.isCreating && this.isPreviewCut) {
-            if (PreferenceStore.Instance.isLowBandwidthMode) {
-                this.lowBandWidthThrottledUpdateRegion(true);
-            } else {
-                this.throttledUpdateRegion(true);
-            }
+            this.updateDraftPreviews();
         }
     };
 
@@ -930,8 +922,9 @@ export class RegionStore {
 
     // Update the region with the backend
     // TODO: Determine whether we should await when calling this function from above
-    private updateRegion = async (isRequestingPreview: boolean = false) => {
+    private updateRegion = async () => {
         if (this.isValid) {
+            this.updatePreviews(false);
             if (this.regionId === CURSOR_REGION_ID) {
                 // The backend has no image for a PV preview's file id: the preview reads its cursor value from its own data
                 if (this.activeFrame?.isPreview) {
@@ -942,7 +935,7 @@ export class RegionStore {
             } else {
                 try {
                     AppStore.Instance.resetRegionSpectralProfileProgress(this.regionId);
-                    await this.backendService.setRegion(this.fileId, this.regionId, this, isRequestingPreview);
+                    await this.backendService.setRegion(this.fileId, this.regionId, this);
                     console.log("Region updated");
                 } catch (err) {
                     console.error(err);
@@ -951,6 +944,30 @@ export class RegionStore {
         }
     };
 
-    private throttledUpdateRegion = throttle(this.updateRegion, 100);
-    private lowBandWidthThrottledUpdateRegion = throttle(this.updateRegion, 200);
+    /**
+     * Makes the PV previews along this line again.
+     * @param isDraft - whether the user still moves the line. Then the images have less quality.
+     */
+    private updatePreviews = (isDraft: boolean) => {
+        if (!this.isPreviewCut) {
+            return;
+        }
+        if (!isDraft) {
+            // A draft that waits would come after the image with full quality.
+            this.throttledDraftPreviews.cancel();
+            this.lowBandwidthThrottledDraftPreviews.cancel();
+        }
+        WidgetsStore.Instance.pvGeneratorWidgets.forEach(generator => generator.updatePreview(this, isDraft));
+    };
+
+    private throttledDraftPreviews = throttle(() => this.updatePreviews(true), 100);
+    private lowBandwidthThrottledDraftPreviews = throttle(() => this.updatePreviews(true), 200);
+
+    private updateDraftPreviews() {
+        if (PreferenceStore.Instance.isLowBandwidthMode) {
+            this.lowBandwidthThrottledDraftPreviews();
+        } else {
+            this.throttledDraftPreviews();
+        }
+    }
 }
