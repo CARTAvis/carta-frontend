@@ -2,7 +2,7 @@
 
 # Class: WorkspaceConfig
 
-Defined in: [src/models/Workspace.ts:1465](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Workspace.ts#L1465)
+Defined in: [src/models/Workspace.ts:1465](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Workspace.ts#L1465)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new WorkspaceConfig(): WorkspaceConfig;
 static upgradeForRuntime(workspace): Workspace;
 ```
 
-Defined in: [src/models/Workspace.ts:1512](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Workspace.ts#L1512)
+Defined in: [src/models/Workspace.ts:1512](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Workspace.ts#L1512)
 
 Upgrade legacy fields on a runtime copy without modifying or persisting the stored workspace.
 

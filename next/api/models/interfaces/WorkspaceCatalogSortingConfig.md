@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogSortingConfig
 
-Defined in: [src/models/Workspace.ts:206](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Workspace.ts#L206)
+Defined in: [src/models/Workspace.ts:206](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Workspace.ts#L206)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:206](https://github.com/CARTAvis/carta-fron
 columnName: string;
 ```
 
-Defined in: [src/models/Workspace.ts:207](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Workspace.ts#L207)
+Defined in: [src/models/Workspace.ts:207](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Workspace.ts#L207)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/models/Workspace.ts:207](https://github.com/CARTAvis/carta-fron
 sortingType: SortingType;
 ```
 
-Defined in: [src/models/Workspace.ts:208](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/Workspace.ts#L208)
+Defined in: [src/models/Workspace.ts:208](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/Workspace.ts#L208)

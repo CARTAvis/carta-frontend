@@ -2,7 +2,7 @@
 
 # Class: RegionCreationMode
 
-Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:1](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/RegionCreationMode/RegionCreationMode.ts#L1)
+Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:1](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/RegionCreationMode/RegionCreationMode.ts#L1)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new RegionCreationMode(): RegionCreationMode;
 readonly static CENTER: "center" = "center";
 ```
 
-Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:2](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/RegionCreationMode/RegionCreationMode.ts#L2)
+Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:2](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/RegionCreationMode/RegionCreationMode.ts#L2)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:2](https://gith
 readonly static CORNER: "corner" = "corner";
 ```
 
-Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:3](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/RegionCreationMode/RegionCreationMode.ts#L3)
+Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:3](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/RegionCreationMode/RegionCreationMode.ts#L3)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:3](https://gith
 static isValid(regionCreationMode): boolean;
 ```
 
-Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:5](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/RegionCreationMode/RegionCreationMode.ts#L5)
+Defined in: [src/models/RegionCreationMode/RegionCreationMode.ts:5](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/RegionCreationMode/RegionCreationMode.ts#L5)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Class: CatalogScatterSpatialIndex
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:61](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/catalog/catalogScatter.ts#L61)
+Defined in: [src/utilities/catalog/catalogScatter.ts:61](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/utilities/catalog/catalogScatter.ts#L61)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new CatalogScatterSpatialIndex(): CatalogScatterSpatialIndex;
 clear(): void;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:64](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/catalog/catalogScatter.ts#L64)
+Defined in: [src/utilities/catalog/catalogScatter.ts:64](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/utilities/catalog/catalogScatter.ts#L64)
 
 #### Returns
 
@@ -45,7 +45,7 @@ getCandidatesInBounds(
 ): Set<number> | undefined;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:128](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/catalog/catalogScatter.ts#L128)
+Defined in: [src/utilities/catalog/catalogScatter.ts:128](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/utilities/catalog/catalogScatter.ts#L128)
 
 #### Parameters
 
@@ -93,7 +93,7 @@ getNearestPointIndex(
 ): number;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:68](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/utilities/catalog/catalogScatter.ts#L68)
+Defined in: [src/utilities/catalog/catalogScatter.ts:68](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/utilities/catalog/catalogScatter.ts#L68)
 
 #### Parameters
 

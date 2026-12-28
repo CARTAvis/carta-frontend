@@ -2,7 +2,7 @@
 
 # Enumeration: ConnectionStatus
 
-Defined in: [src/enums/connection.ts:1](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/enums/connection.ts#L1)
+Defined in: [src/enums/connection.ts:1](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/enums/connection.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/connection.ts:1](https://github.com/CARTAvis/carta-fronte
 ACTIVE: 2;
 ```
 
-Defined in: [src/enums/connection.ts:4](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/enums/connection.ts#L4)
+Defined in: [src/enums/connection.ts:4](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/enums/connection.ts#L4)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/connection.ts:4](https://github.com/CARTAvis/carta-fronte
 CLOSED: 0;
 ```
 
-Defined in: [src/enums/connection.ts:2](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/enums/connection.ts#L2)
+Defined in: [src/enums/connection.ts:2](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/enums/connection.ts#L2)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/connection.ts:2](https://github.com/CARTAvis/carta-fronte
 PENDING: 1;
 ```
 
-Defined in: [src/enums/connection.ts:3](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/enums/connection.ts#L3)
+Defined in: [src/enums/connection.ts:3](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/enums/connection.ts#L3)

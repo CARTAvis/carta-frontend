@@ -2,7 +2,7 @@
 
 # Interface: FrameView
 
-Defined in: [src/models/FrameView/FrameView.ts:1](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/FrameView/FrameView.ts#L1)
+Defined in: [src/models/FrameView/FrameView.ts:1](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/FrameView/FrameView.ts#L1)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/FrameView/FrameView.ts:1](https://github.com/CARTAvis/ca
 mip: number;
 ```
 
-Defined in: [src/models/FrameView/FrameView.ts:6](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/FrameView/FrameView.ts#L6)
+Defined in: [src/models/FrameView/FrameView.ts:6](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/FrameView/FrameView.ts#L6)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/FrameView/FrameView.ts:6](https://github.com/CARTAvis/ca
 xMax: number;
 ```
 
-Defined in: [src/models/FrameView/FrameView.ts:3](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/FrameView/FrameView.ts#L3)
+Defined in: [src/models/FrameView/FrameView.ts:3](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/FrameView/FrameView.ts#L3)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/FrameView/FrameView.ts:3](https://github.com/CARTAvis/ca
 xMin: number;
 ```
 
-Defined in: [src/models/FrameView/FrameView.ts:2](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/FrameView/FrameView.ts#L2)
+Defined in: [src/models/FrameView/FrameView.ts:2](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/FrameView/FrameView.ts#L2)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/models/FrameView/FrameView.ts:2](https://github.com/CARTAvis/ca
 yMax: number;
 ```
 
-Defined in: [src/models/FrameView/FrameView.ts:5](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/FrameView/FrameView.ts#L5)
+Defined in: [src/models/FrameView/FrameView.ts:5](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/FrameView/FrameView.ts#L5)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/models/FrameView/FrameView.ts:5](https://github.com/CARTAvis/ca
 yMin: number;
 ```
 
-Defined in: [src/models/FrameView/FrameView.ts:4](https://github.com/CARTAvis/carta-frontend/blob/c6894267479346e50cf2f256bae78224264e39b5/src/models/FrameView/FrameView.ts#L4)
+Defined in: [src/models/FrameView/FrameView.ts:4](https://github.com/CARTAvis/carta-frontend/blob/6abb45810bc3579aa057b2e9251b441e95939c48/src/models/FrameView/FrameView.ts#L4)
