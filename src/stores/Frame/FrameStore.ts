@@ -1638,8 +1638,8 @@ export class FrameStore {
 
         const [unit1, unit2] = this.renderedAxesNumbers.map(axisNumber => this.getImageAxis(axisNumber)?.unit);
 
-        // If the two units are different, there's no fixed aspect ratio
-        if (unit1 && unit2 && unit1 !== unit2) {
+        // An angle and a velocity have no fixed aspect ratio, also if the file does not name their units
+        if (this.isSwappedZ || (unit1 && unit2 && unit1 !== unit2)) {
             this.framePixelRatio = NaN;
         } else {
             const pixelSize = getPixelSizes(this);
@@ -2149,6 +2149,7 @@ export class FrameStore {
             dirAxisFormat: this.dirAxisFormat,
             spectralAxis: this.spectral,
             spectralType: this.spectralType,
+            spectralLabel: this.spectralType ? undefined : this.nativeSpectralCoordinate,
             spectralUnit: this.spectralUnit,
             spectralSystem: this.spectralSystem,
             restFreqInHz: this.restFreqStore?.restFreqInHz,
