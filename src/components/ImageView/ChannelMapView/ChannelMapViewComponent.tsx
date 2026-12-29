@@ -10,6 +10,7 @@ import {getChannelMapCell} from "utilities";
 
 import {BeamProfileOverlayComponent} from "../BeamProfileOverlay/BeamProfileOverlayComponent";
 import {ColorbarComponent} from "../Colorbar/ColorbarComponent";
+import {ContourViewComponent} from "../ContourView/ContourViewComponent";
 import {CursorInfoSpace} from "../CursorOverlay/CursorInfoSpace";
 import {CursorOverlayComponent} from "../CursorOverlay/CursorOverlayComponent";
 import {OverlayComponent} from "../Overlay/OverlayComponent";
@@ -17,6 +18,7 @@ import {RasterViewComponent} from "../RasterView/RasterViewComponent";
 import {RegionViewComponent} from "../RegionView/RegionViewComponent";
 import {ScaleBarOverlayComponent} from "../ScaleBarOverlay/ScaleBarOverlayComponent";
 import {ToolbarComponent} from "../Toolbar/ToolbarComponent";
+import {VectorOverlayViewComponent} from "../VectorOverlayView/VectorOverlayView";
 
 import {ChannelMapLabelComponent} from "./ChannelMapLabelComponent";
 
@@ -159,6 +161,8 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
             onMouseLeave={onMouseLeave}
         >
             <ChannelMapInnerOverlayComponent frame={frame} docked={props.isDocked} />
+            <ContourViewComponent frame={frame} docked={props.isDocked} row={0} column={0} isChannelMap={true} />
+            <VectorOverlayViewComponent frame={frame} docked={props.isDocked} row={0} column={0} isChannelMap={true} />
             {overlayComponents}
             {(!isColorBlending || image.store.isRasterVisible) && (
                 <RasterViewComponent

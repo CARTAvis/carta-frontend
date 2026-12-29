@@ -288,7 +288,7 @@ export class TileService {
     }
 
     /** Whether the channel map shows a plane. */
-    private isMapped({fileId, channel, stokes}: PlaneOfImage): boolean {
+    isMapped({fileId, channel, stokes}: PlaneOfImage): boolean {
         const map = this.channelMaps.get(fileId);
         return !!map && map.stokes === stokes && map.channels.includes(channel);
     }
@@ -422,8 +422,9 @@ export class TileService {
     /**
      * Tells the backend which channels and tiles of an image the channel map shows. The channel of the image itself stays as it is.
      * @param channels - The channel of each panel, or `NO_CHANNEL`. Two panels can have the same channel.
+     * @param newLines - The channels whose contours or vectors are not here.
      */
-    requestChannelMapTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, channels: number[]) {
+    requestChannelMapTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, channels: number[], newLines: {contours: number[]; vectors: number[]} = {contours: [], vectors: []}) {
         const {fileId} = frame.frameInfo;
         const {stokes} = frame;
         // The backend opens an image with its first Stokes. A map of another one has to come after the plane, or its tiles are dropped.
@@ -456,7 +457,10 @@ export class TileService {
             }
         }
         const isSameView = previous?.stokes === stokes && hasSameItems(previous.channels, channels) && hasSameItems(previous.visibleTiles, visibleTiles);
-        if (!missingTiles.length && !isSameView) {
+        const {contours: newContourChannels, vectors: newVectorChannels} = newLines;
+        if (newContourChannels.length || newVectorChannels.length) {
+            this.backendService.setChannelMapView({...view, newContourChannels, newVectorChannels});
+        } else if (!missingTiles.length && !isSameView) {
             this.backendService.setChannelMapView(view);
         }
     }
@@ -619,8 +623,9 @@ export class TileService {
 
     private handleFrameSync(requestId: number, message: CARTA.FrameSync.$Properties) {
         if (message.isEnd) {
-            for (const {plane: imagePlane, outcome} of message.planes ?? []) {
-                if (outcome?.code) {
+            for (const {plane: imagePlane, outcome, content} of message.planes ?? []) {
+                // Contours and vectors have the outcome in their last part too.
+                if (outcome?.code && !content) {
                     const plane = planeOf(imagePlane);
                     const key = planeKeyOf(plane);
                     this.forgetOwedTiles((owed, _tile, askedBy) => askedBy === requestId && planeKeyOf(owed) === key);
@@ -650,6 +655,11 @@ export class TileService {
     }
 
     private showFrame = (frame: CompleteFrame, showHeld: () => void) => {
+        if (frame.hasOnlyLines) {
+            showHeld();
+            this.backendService.sendFrameReceived(frame.frameId);
+            return;
+        }
         const planes = frame.planes.filter(plane => {
             const image = this.images.get(plane.fileId);
             if (!image || plane.failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {

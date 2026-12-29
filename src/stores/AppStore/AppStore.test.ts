@@ -1836,6 +1836,7 @@ describe("AppStore after a reconnect", () => {
                 renderConfig: {updateCubeHistogram: rs.fn(), isUsingCubeHistogram: false, isUsingCubeHistogramContours: false},
                 contourStores: new Map([[1, {expectNew: rs.fn()}]]),
                 vectorOverlayStore: {expectNew: rs.fn()},
+                mapLines: {expectNew: rs.fn()},
                 setMasks(this: {masks: unknown}, masks: unknown) {
                     this.masks = masks;
                 },

@@ -10,7 +10,9 @@ import {type FrameView, type ImageItem, type Point2D, TileCoordinate} from "mode
 import {NO_CHANNEL, PreviewWebGLService, type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {add2D, copyToFP32Texture, createFP32Texture, getChannelMapCell, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, NUM_TEXTURE_COLOR_MAPS, smoothStep} from "utilities";
+import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, NUM_TEXTURE_COLOR_MAPS, smoothStep} from "utilities";
+
+import {getPanelOffset} from "../ChannelMapView/panelViewport";
 
 import "./RasterViewComponent.scss";
 
@@ -109,31 +111,12 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             return;
         }
 
-        const pixelRatio = AppStore.Instance.pixelRatio;
-        const innerRenderWidth = frame.channelMapInnerOverlayStore.renderWidth;
-        const innerRenderHeight = frame.channelMapInnerOverlayStore.renderHeight;
-        const gapX = frame.channelMapInnerOverlayStore.gapX;
-        const gapY = frame.channelMapInnerOverlayStore.gapY;
-        const channelMapStore = AppStore.Instance.channelMapStore;
-        const channelMapLayout = {
-            numColumns: channelMapStore.numColumns,
-            outerPadding: {left: 0, top: 0},
-            tileWidth: innerRenderWidth,
-            tileHeight: innerRenderHeight,
-            gapX,
-            gapY
-        };
-
         channels.forEach((channel, index) => {
             if (channel === NO_CHANNEL) {
                 return;
             }
-            const {left, top} = getChannelMapCell(index, channelMapLayout);
-
-            const xOffset = Math.round(left * pixelRatio);
-            const yOffset = Math.round(this.gl.canvas.height - (top + innerRenderHeight) * pixelRatio);
-
-            this.renderCanvas(frame, xOffset, yOffset, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), channel);
+            const {x, y} = getPanelOffset(frame, index, this.gl.canvas.height);
+            this.renderCanvas(frame, x, y, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), channel);
         });
     };
 

@@ -92,8 +92,8 @@ function getContourStrokeColor(frame: FrameStore, level: number, minLevel: numbe
 function createVectorStyleResolver(sourceFrame: FrameStore, destinationFrame: FrameStore, pixelRatio: number) {
     const config = sourceFrame.vectorOverlayConfig;
     const {angularSource, intensitySource, isColormapEnabled, colormap, colormapBias, colormapContrast, isColormapInverted} = config;
-    const intensityMin = intensitySource === VectorOverlaySource.None ? 0 : isFinite(config.intensityMin ?? NaN) ? config.intensityMin : sourceFrame.vectorOverlayStore.intensityMin;
-    const intensityMax = intensitySource === VectorOverlaySource.None ? 1 : isFinite(config.intensityMax ?? NaN) ? config.intensityMax : sourceFrame.vectorOverlayStore.intensityMax;
+    const intensityMin = intensitySource === VectorOverlaySource.None ? 0 : isFinite(config.intensityMin ?? NaN) ? config.intensityMin : sourceFrame.vectorIntensityRange.min;
+    const intensityMax = intensitySource === VectorOverlaySource.None ? 1 : isFinite(config.intensityMax ?? NaN) ? config.intensityMax : sourceFrame.vectorIntensityRange.max;
     const hasIntensityRange = isFinite(intensityMin ?? NaN) && isFinite(intensityMax ?? NaN) && intensityMin !== intensityMax;
     const minIntensity = intensityMin ?? 0;
     const intensityRange = (intensityMax ?? minIntensity) - minIntensity;
@@ -125,7 +125,35 @@ function createVectorStyleResolver(sourceFrame: FrameStore, destinationFrame: Fr
     };
 }
 
-function buildContoursSvg(frame: FrameStore, padding: Padding, pixelRatio: number): SVGGElement | null {
+/** Draws a kind of lines in all cells of a channel map. */
+function buildChannelMapLinesSvg(name: string, frame: FrameStore, pixelRatio: number, build: (frame: FrameStore, padding: Pick<Padding, "left" | "top">, pixelRatio: number, cellIndex: number) => SVGGElement | null): SVGGElement | null {
+    // The screen draws the lines of all cells on one canvas, where each cell begins at a whole pixel. See `getPanelOffset`.
+    const {padding, renderHeight} = frame.channelMapOuterOverlayStore;
+    const canvasHeight = Math.floor(renderHeight * pixelRatio);
+    const cellHeight = frame.channelMapInnerOverlayStore.renderHeight * pixelRatio;
+    const placeOf = ({left, top}: {left: number; top: number}) => ({
+        x: padding.left * pixelRatio + Math.round((left - padding.left) * pixelRatio),
+        y: padding.top * pixelRatio + canvasHeight - Math.round(canvasHeight - (top - padding.top) * pixelRatio - cellHeight) - cellHeight
+    });
+    return drawInChannelMapCells(
+        svgGroupFromLayer(`channel-map-${name}`),
+        frame,
+        `${name}-cell-clip`,
+        true,
+        pixelRatio,
+        (cell, _channel, index) => {
+            const lines = build(frame, {left: 0, top: 0}, pixelRatio, index);
+            if (lines) {
+                cell.appendChild(lines);
+            }
+        },
+        placeOf
+    );
+}
+
+/** @param cellIndex - The cell of the channel map to draw. Without it, the channel that the images show is drawn. */
+function buildContoursSvg(frame: FrameStore, padding: Pick<Padding, "left" | "top">, pixelRatio: number, cellIndex?: number): SVGGElement | null {
+    const {channelMapStore} = AppStore.Instance;
     const contourFrames = AppStore.Instance.contourFrames.get(frame);
     const frameView = getDestinationFrameView(frame);
     if (!contourFrames?.length || !frameView) {
@@ -139,18 +167,19 @@ function buildContoursSvg(frame: FrameStore, padding: Padding, pixelRatio: numbe
 
     for (let frameIndex = contourFrames.length - 1; frameIndex >= 0; --frameIndex) {
         const contourFrame = contourFrames[frameIndex];
-        if (!contourFrame.contourConfig.isVisible || !contourFrame.contourStores.size) {
+        const contourStores = cellIndex === undefined ? contourFrame.contourStores : contourFrame.mapLines.contoursOf(channelMapStore.channelsOf(contourFrame)[cellIndex]);
+        if (!contourFrame.contourConfig.isVisible || !contourStores.size) {
             continue;
         }
         const transformPoint = createOverlayPointTransform(contourFrame, frame);
 
         let minLevel = Infinity;
         let maxLevel = -Infinity;
-        contourFrame.contourStores.forEach((_, level) => {
+        contourStores.forEach((_, level) => {
             minLevel = Math.min(minLevel, level);
             maxLevel = Math.max(maxLevel, level);
         });
-        contourFrame.contourStores.forEach((contourStore, level) => {
+        contourStores.forEach((contourStore, level) => {
             const lineWidth = getContourStrokeWidth(contourFrame, pixelRatio);
             const bounds =
                 contourFrame === frame && !frame.spatialReference
@@ -187,7 +216,8 @@ function buildContoursSvg(frame: FrameStore, padding: Padding, pixelRatio: numbe
     return group.childNodes.length ? group : null;
 }
 
-function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: number): SVGGElement | null {
+function buildVectorOverlaySvg(frame: FrameStore, padding: Pick<Padding, "left" | "top">, pixelRatio: number, cellIndex?: number): SVGGElement | null {
+    const {channelMapStore} = AppStore.Instance;
     const vectorOverlayFrames = AppStore.Instance.vectorOverlayFrames.get(frame);
     const frameView = getDestinationFrameView(frame);
     if (!vectorOverlayFrames?.length || !frameView) {
@@ -201,7 +231,8 @@ function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: 
 
     for (let frameIndex = vectorOverlayFrames.length - 1; frameIndex >= 0; --frameIndex) {
         const vectorFrame = vectorOverlayFrames[frameIndex];
-        if (!vectorFrame.vectorOverlayConfig.isVisible || !vectorFrame.vectorOverlayStore.tiles?.length) {
+        const store = cellIndex === undefined ? vectorFrame.vectorOverlayStore : vectorFrame.mapLines.vectorsOf(channelMapStore.channelsOf(vectorFrame)[cellIndex]);
+        if (!vectorFrame.vectorOverlayConfig.isVisible || !store?.tiles?.length) {
             continue;
         }
 
@@ -212,8 +243,8 @@ function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: 
         const lineWidth = pixelRatio * vectorFrame.vectorOverlayConfig.thickness;
         const isIntensityPlot = vectorFrame.vectorOverlayConfig.angularSource === VectorOverlaySource.None;
         const centerScratch = {x: 0, y: 0};
-        vectorFrame.vectorOverlayStore.tiles.forEach(tile => {
-            const vertexData = vectorFrame.vectorOverlayStore.getExportVertexData(tile);
+        store.tiles.forEach(tile => {
+            const vertexData = store.getExportVertexData(tile);
             for (let vectorIndex = 0; vectorIndex < tile.numVertices; vectorIndex++) {
                 const offset = vectorIndex * 4;
                 centerScratch.x = vertexData[offset];
@@ -398,12 +429,13 @@ export function getPanelSvg(column: number, row: number, viewHeight: number, ima
     }
 
     // 4. Contour — vector SVG from store data
-    const contoursSvg = isChannelMap || colorBlendingStore?.isContourVisible === false ? null : buildContoursSvg(frame, padding, pixelRatio);
-    appendClippedLayer(contoursSvg, "contour", rasterBounds);
+    const buildLines = (name: string, build: typeof buildContoursSvg) => (isChannelMap ? buildChannelMapLinesSvg(name, frame, pixelRatio, build) : build(frame, padding, pixelRatio));
+    const contoursSvg = colorBlendingStore?.isContourVisible === false ? null : buildLines("contours", buildContoursSvg);
+    appendClippedLayer(contoursSvg, "contour", isChannelMap ? undefined : rasterBounds);
 
     // 5. Vector overlay — vector SVG from store data
-    const vectorOverlaySvg = isChannelMap || colorBlendingStore?.isVectorOverlayVisible === false ? null : buildVectorOverlaySvg(frame, padding, pixelRatio);
-    appendClippedLayer(vectorOverlaySvg, "vector", rasterBounds);
+    const vectorOverlaySvg = colorBlendingStore?.isVectorOverlayVisible === false ? null : buildLines("vectors", buildVectorOverlaySvg);
+    appendClippedLayer(vectorOverlaySvg, "vector", isChannelMap ? undefined : rasterBounds);
 
     // 6. Catalog — vector SVG from store data. The screen draws the catalog
     // above contours and vectors and below regions, as does the PNG.
@@ -620,7 +652,15 @@ function buildScaleBarsSvg(frame: FrameStore, padding: Padding, pixelRatio: numb
 }
 
 /** Draws in the cells that `ChannelMapViewComponent` draws in, and clips each drawing to its cell. */
-function drawInChannelMapCells(group: SVGGElement, frame: FrameStore, clipId: string, isInAllCells: boolean, pixelRatio: number, draw: (cell: SVGGElement, channel: number) => void): SVGGElement | null {
+function drawInChannelMapCells(
+    group: SVGGElement,
+    frame: FrameStore,
+    clipId: string,
+    isInAllCells: boolean,
+    pixelRatio: number,
+    draw: (cell: SVGGElement, channel: number, index: number) => void,
+    placeOf = ({left, top}: {left: number; top: number}) => ({x: left * pixelRatio, y: top * pixelRatio})
+): SVGGElement | null {
     const {channelMapStore} = AppStore.Instance;
     const inner = frame.channelMapInnerOverlayStore;
     const channelMapLayout = getFrameChannelMapLayout(frame);
@@ -635,8 +675,9 @@ function drawInChannelMapCells(group: SVGGElement, frame: FrameStore, clipId: st
         const {column, row, left, top} = getChannelMapCell(index, channelMapLayout);
         const isBottomLeft = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
         if (!isInAllCells && !isBottomLeft) return;
-        const cell = createSvgElement("g", {transform: `translate(${left * pixelRatio},${top * pixelRatio})`, "clip-path": `url(#${clipId})`}) as SVGGElement;
-        draw(cell, channel);
+        const {x, y} = placeOf({left, top});
+        const cell = createSvgElement("g", {transform: `translate(${x},${y})`, "clip-path": `url(#${clipId})`}) as SVGGElement;
+        draw(cell, channel, index);
         if (cell.childNodes.length) group.appendChild(cell);
     });
 

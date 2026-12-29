@@ -192,7 +192,7 @@ describe("VectorOverlayDialogComponent intensity range", () => {
                 config.intensityMax = max;
             })
         };
-        (AppStore.Instance as any).activeFrame = {vectorOverlayConfig: config, vectorOverlayStore: {intensityRange: dataRange}, headerUnit: ""};
+        (AppStore.Instance as any).activeFrame = {vectorOverlayConfig: config, vectorIntensityRange: dataRange, headerUnit: ""};
         const element = (Object.create(VectorOverlayDialogComponent.prototype) as any).renderIntensityParameters();
         (AppStore.Instance as any).activeFrame = null;
 

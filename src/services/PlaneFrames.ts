@@ -21,11 +21,14 @@ export interface CompleteFrame {
     /** The request that asked for the frame. */
     requestId: number;
     planes: PlaneOfFrame[];
+    /** Whether the frame has only the contours or the vectors of a channel of the channel map. */
+    hasOnlyLines: boolean;
 }
 
 interface OpenFrame {
     requestId: number;
     hasEnded: boolean;
+    hasOnlyLines: boolean;
     planes: PlaneOfFrame[];
     histograms: Map<string, CARTA.LargeHistogram.$Properties>;
     held: (() => void)[];
@@ -58,8 +61,9 @@ export class PlaneFrames {
     /** Handles the start or the end of a frame. */
     sync(requestId: number, {frameId, planes, isEnd}: CARTA.FrameSync.$Properties) {
         const id = frameId ?? 0;
-        const frame: OpenFrame = this.frames.get(id) ?? {requestId, hasEnded: false, planes: [], histograms: new Map(), held: []};
+        const frame: OpenFrame = this.frames.get(id) ?? {requestId, hasEnded: false, hasOnlyLines: false, planes: [], histograms: new Map(), held: []};
         frame.planes = (planes ?? []).map(({plane, outcome}) => ({...planeOf(plane), ...(outcome?.code ? {failure: outcome} : {})}));
+        frame.hasOnlyLines = !!planes?.length && planes.every(({content}) => !!content);
         frame.hasEnded = !!isEnd;
         this.frames.set(id, frame);
         this.update();
@@ -83,7 +87,7 @@ export class PlaneFrames {
     update() {
         const waiting = new Set<number>();
         for (const [frameId, frame] of Array.from(this.frames)) {
-            const {requestId, planes, histograms, held} = frame;
+            const {requestId, planes, histograms, held, hasOnlyLines} = frame;
             if (waiting.has(requestId) || !this.frames.has(frameId)) {
                 continue;
             }
@@ -92,7 +96,7 @@ export class PlaneFrames {
                 continue;
             }
             this.frames.delete(frameId);
-            this.onComplete({frameId, requestId, planes: planes.map(plane => ({...plane, histogram: histograms.get(planeKeyOf(plane))}))}, () => held.forEach(show => show()));
+            this.onComplete({frameId, requestId, hasOnlyLines, planes: planes.map(plane => ({...plane, histogram: histograms.get(planeKeyOf(plane))}))}, () => held.forEach(show => show()));
         }
     }
 

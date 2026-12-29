@@ -7,8 +7,10 @@ import {merge, type Subscription} from "rxjs";
 import {ContourDashMode} from "enums";
 import {ContourWebGLService} from "services";
 import {AnimatorStore, AppStore} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {type ContourStore, type FrameStore} from "stores/Frame";
 import {ceilToPower, COLOR_MAPS_ALL, GL2, rotate2D, scale2D, subtract2D} from "utilities";
+
+import {getPanelOffset} from "../ChannelMapView/panelViewport";
 
 import "./ContourViewComponent.scss";
 
@@ -17,6 +19,8 @@ export interface ContourViewComponentProps {
     frame: FrameStore;
     row: number;
     column: number;
+    /** Draws all panels of the channel map, not the channel that the image shows. */
+    isChannelMap?: boolean;
 }
 
 export function getContourZoomParameters(effectiveZoomLevel: Point2D, frameAspectRatio: number, transformScale: number = 1) {
@@ -41,6 +45,7 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
     private gl: WebGL2RenderingContext;
     private contourWebGLService: ContourWebGLService;
     private contourSubscription: Subscription | undefined;
+    private updateCanvasFrame: number | undefined;
 
     componentDidMount() {
         this.contourWebGLService = ContourWebGLService.Instance;
@@ -59,6 +64,10 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
 
     componentWillUnmount() {
         this.contourSubscription?.unsubscribe();
+        if (this.updateCanvasFrame !== undefined) {
+            cancelAnimationFrame(this.updateCanvasFrame);
+            this.updateCanvasFrame = undefined;
+        }
     }
 
     componentDidUpdate() {
@@ -69,12 +78,20 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
     private triggerUpdate = () => {
         const animatorStore = AnimatorStore.Instance;
         const contourFrames = AppStore.Instance.contourFrames.get(this.props.frame);
-        if (contourFrames?.every(frame => frame?.contourProgress === 1) && animatorStore.isServerAnimationActive) {
-            requestAnimationFrame(this.updateCanvas);
-        } else if (!animatorStore.isServerAnimationActive) {
-            requestAnimationFrame(this.updateCanvas);
+        const isReady = !animatorStore.isServerAnimationActive || contourFrames?.every(frame => frame?.contourProgress === 1);
+        // The lines of a channel map come in many messages. Draw them once for each picture of the screen.
+        if (isReady && this.updateCanvasFrame === undefined) {
+            this.updateCanvasFrame = requestAnimationFrame(() => {
+                this.updateCanvasFrame = undefined;
+                this.updateCanvas();
+            });
         }
     };
+
+    /** The size of the canvas, in CSS pixels */
+    private get size() {
+        return this.props.isChannelMap ? this.props.frame.channelMapOuterOverlayStore : this.props.frame;
+    }
 
     private resizeAndClearCanvas() {
         const frame = this.props.frame;
@@ -83,16 +100,19 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         }
 
         const appStore = AppStore.Instance;
-        const requiredWidth = Math.max(1, frame.renderWidth * appStore.pixelRatio);
-        const requiredHeight = Math.max(1, frame.renderHeight * appStore.pixelRatio);
+        const {renderWidth, renderHeight} = this.size;
+        const requiredWidth = Math.max(1, renderWidth * appStore.pixelRatio);
+        const requiredHeight = Math.max(1, renderHeight * appStore.pixelRatio);
 
         // Resize and clear the canvas if needed
         if (frame?.isRenderable && (this.canvas.width !== requiredWidth || this.canvas.height !== requiredHeight)) {
             this.canvas.width = requiredWidth;
             this.canvas.height = requiredHeight;
         }
+        const {numImageColumns, numImageRows} = appStore.imageViewConfigStore;
+        const [numColumns, numRows] = this.props.isChannelMap ? [1, 1] : [numImageColumns, numImageRows];
         // Resize and clear the shared WebGL canvas if required
-        this.contourWebGLService.setCanvasSize(requiredWidth * appStore.imageViewConfigStore.numImageColumns, requiredHeight * appStore.imageViewConfigStore.numImageRows);
+        this.contourWebGLService.setCanvasSize(requiredWidth * numColumns, requiredHeight * numRows);
 
         // Resize canvas if necessary
         if (this.canvas.width !== requiredWidth || this.canvas.height !== requiredHeight) {
@@ -100,14 +120,14 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             this.canvas.height = requiredHeight;
         }
         // Otherwise just clear it
-        const xOffset = this.props.column * frame.renderWidth * appStore.pixelRatio;
+        const xOffset = this.props.column * renderWidth * appStore.pixelRatio;
         // y-axis is inverted
-        const yOffset = (appStore.imageViewConfigStore.numImageRows - 1 - this.props.row) * frame.renderHeight * appStore.pixelRatio;
-        this.gl.viewport(xOffset, yOffset, frame.renderWidth * appStore.pixelRatio, frame.renderHeight * appStore.pixelRatio);
+        const yOffset = (numRows - 1 - this.props.row) * renderHeight * appStore.pixelRatio;
+        this.gl.viewport(xOffset, yOffset, renderWidth * appStore.pixelRatio, renderHeight * appStore.pixelRatio);
         this.gl.clearColor(0, 0, 0, 0);
         // Clear a scissored rectangle limited to the current frame
         this.gl.enable(GL2.SCISSOR_TEST);
-        this.gl.scissor(xOffset, yOffset, frame.renderWidth * appStore.pixelRatio, frame.renderHeight * appStore.pixelRatio);
+        this.gl.scissor(xOffset, yOffset, renderWidth * appStore.pixelRatio, renderHeight * appStore.pixelRatio);
         const clearMask = GL2.COLOR_BUFFER_BIT | GL2.DEPTH_BUFFER_BIT | GL2.STENCIL_BUFFER_BIT;
         this.gl.clear(clearMask);
         this.gl.disable(GL2.SCISSOR_TEST);
@@ -121,10 +141,12 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
 
             const contourFrames = appStore.contourFrames.get(baseFrame);
             this.resizeAndClearCanvas();
-            if (contourFrames) {
+            if (this.props.isChannelMap) {
+                this.renderPanels(baseFrame);
+            } else if (contourFrames) {
                 // Render back-to-front to preserve ordering
                 for (let i = contourFrames.length - 1; i >= 0; --i) {
-                    this.renderFrameContours(contourFrames[i], baseFrame);
+                    this.renderFrameContours(contourFrames[i], baseFrame, contourFrames[i].contourStores);
                 }
             }
             // draw in 2d canvas
@@ -138,7 +160,23 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         }
     };
 
-    private renderFrameContours = (frame: FrameStore, baseFrame: FrameStore) => {
+    private renderPanels(baseFrame: FrameStore) {
+        const {channelMapStore, pixelRatio} = AppStore.Instance;
+        const frames = channelMapStore.contourFrames;
+        channelMapStore.channelArray.forEach((_channel, index) => {
+            const {x, y} = getPanelOffset(baseFrame, index, this.gl.canvas.height);
+            this.gl.viewport(x, y, baseFrame.renderWidth * pixelRatio, baseFrame.renderHeight * pixelRatio);
+            // Render back-to-front to preserve ordering
+            for (let i = frames.length - 1; i >= 0; --i) {
+                const lines = frames[i].mapLines.contoursOf(channelMapStore.channelsOf(frames[i])[index]);
+                if (lines?.size) {
+                    this.renderFrameContours(frames[i], baseFrame, lines);
+                }
+            }
+        });
+    }
+
+    private renderFrameContours = (frame: FrameStore, baseFrame: FrameStore, contourStores: ReadonlyMap<number, ContourStore>) => {
         const isActive = frame === baseFrame;
         let transformScale = 1;
 
@@ -219,9 +257,9 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             this.gl.uniform1f(this.contourWebGLService.shaderUniforms.Contrast, frame.contourConfig.colormapContrast);
         }
 
-        if (frame.contourStores) {
+        if (contourStores.size) {
             const levels: number[] = [];
-            frame.contourStores.forEach((v, level) => levels.push(level));
+            contourStores.forEach((v, level) => levels.push(level));
             const minVal = Math.min(...levels);
             const maxVal = Math.max(...levels);
 
@@ -234,7 +272,7 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
 
             const dashMode = frame.contourConfig.dashMode;
             const dashLength = dashMode === ContourDashMode.None ? 0 : getContourDashLength(zoomFrame.zoomLevel, appStore.devicePixelRatio, appStore.imageRatio);
-            frame.contourStores.forEach((contourStore, level) => {
+            contourStores.forEach((contourStore, level) => {
                 if (frame.contourConfig.isColormapEnabled) {
                     let levelFraction: number;
                     if (minVal !== maxVal) {
@@ -273,7 +311,8 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
             const view = baseFrame.requiredFrameView;
         }
 
-        const contourFrames = appStore.contourFrames.get(baseFrame);
+        const {isChannelMap} = this.props;
+        const contourFrames = isChannelMap ? appStore.channelMapStore.contourFrames : appStore.contourFrames.get(baseFrame);
         if (contourFrames) {
             for (const frame of contourFrames) {
                 const config = frame.contourConfig;
@@ -283,14 +322,18 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
                 const dashMode = config.dashMode;
                 const bias = config.colormapBias;
                 const contrast = config.colormapContrast;
-                frame.contourStores.forEach(contourStore => {
-                    const numVertices = contourStore.vertexCount;
-                });
+                const storesOfChannels = isChannelMap ? appStore.channelMapStore.channelsOf(frame).map(channel => frame.mapLines.contoursOf(channel)) : [frame.contourStores];
+                storesOfChannels.forEach(stores =>
+                    stores.forEach(contourStore => {
+                        const numVertices = contourStore.vertexCount;
+                    })
+                );
             }
         }
         /* eslint-enable @typescript-eslint/no-unused-vars */
 
-        const padding = baseFrame.overlayStore.padding;
+        const padding = (this.props.isChannelMap ? baseFrame.channelMapOuterOverlayStore : baseFrame.overlayStore).padding;
+        const {renderWidth, renderHeight} = this.size;
         const className = classNames("contour-div", {docked: this.props.docked});
 
         return (
@@ -302,8 +345,8 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
                     style={{
                         top: padding.top,
                         left: padding.left,
-                        width: baseFrame ? baseFrame.renderWidth || 1 : 1,
-                        height: baseFrame ? baseFrame.renderHeight || 1 : 1
+                        width: renderWidth || 1,
+                        height: renderHeight || 1
                     }}
                 />
             </div>

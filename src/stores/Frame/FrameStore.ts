@@ -45,7 +45,7 @@ import {
     type WorkspaceRegionShape,
     ZoomPoint
 } from "models";
-import {BackendService, CatalogWebGLService, ContourWebGLService, TILE_SIZE} from "services";
+import {BackendService, CatalogWebGLService, ContourWebGLService, NO_CHANNEL, TILE_SIZE, TileService} from "services";
 import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
 import {ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
@@ -103,6 +103,7 @@ import {
 } from "utilities";
 
 import type {ImageMask} from "./ImageMask/imageMask";
+import {MapLines} from "./MapLines/MapLines";
 import {OverlayBeamStore} from "./OverlayBeamStore/OverlayBeamStore";
 import {OverlayScaleBarStore} from "./OverlayScaleBarStore/OverlayScaleBarStore";
 import {RegionSetStore} from "./Region/RegionSetStore";
@@ -266,6 +267,8 @@ export class FrameStore {
     public readonly contourConfig: ContourConfigStore;
     public readonly vectorOverlayConfig: VectorOverlayConfigStore;
     public readonly vectorOverlayStore: VectorOverlayStore;
+    /** The contours and vectors in the channel map, whose channels are not that of the image. */
+    public readonly mapLines: MapLines = new MapLines(this);
 
     public pointShapeCache: CARTA.PointAnnotationShape;
 
@@ -1396,9 +1399,24 @@ export class FrameStore {
         return {fileId: this.frameInfo.fileId, channel: this.channel, stokes: this.stokes};
     }
 
-    /** The progress of each contour level of the shown plane, after new settings or another channel too. The contours from before stay until then. */
+    /** Whether the channel map draws the contours of this image, in all of its channels. */
+    @computed private get hasMapContours(): boolean {
+        const {channelMapStore} = AppStore.Instance;
+        return !!channelMapStore?.isChannelMapEnabled && channelMapStore.contourFrames.includes(this);
+    }
+
+    /** Whether the channel map draws the vectors of this image. */
+    @computed private get hasMapVectors(): boolean {
+        const {channelMapStore} = AppStore.Instance;
+        return !!channelMapStore?.isChannelMapEnabled && channelMapStore.vectorOverlayFrames.includes(this);
+    }
+
+    /** The progress of each contour level of the shown plane, or of all channels of the channel map, after new settings or another channel too. The contours from before stay until then. */
     @computed get contourLevelProgress(): number[] {
         const {isEnabled, levels} = this.contourConfig;
+        if (this.hasMapContours) {
+            return levels.map(level => this.mapLines.contourProgressOf(level));
+        }
         return isEnabled ? (levels ?? []).map(level => this.contourStores.get(level)?.progressFor(this.shownPlane) ?? 0) : [];
     }
 
@@ -1409,7 +1427,23 @@ export class FrameStore {
 
     /** The progress of the vector overlay of the shown plane, after new settings or another channel too. */
     @computed get vectorOverlayProgress(): number {
-        return this.vectorOverlayStore.progressFor(this.shownPlane);
+        return this.hasMapVectors ? this.mapLines.vectorProgress : this.vectorOverlayStore.progressFor(this.shownPlane);
+    }
+
+    /** The intensities of the shortest and the longest vector */
+    @computed get vectorIntensityRange(): {min: number | undefined; max: number | undefined} {
+        return this.hasMapVectors ? this.mapLines.intensityRange : this.vectorOverlayStore.intensityRange;
+    }
+
+    /** The vertices of a contour level that is drawn, and why it is missing. */
+    contourResultOf(level: number): {vertices: number; failure: CARTA.Outcome.$Properties | undefined} {
+        const store = this.contourStores.get(level);
+        return this.hasMapContours ? this.mapLines.contourResultOf(level) : {vertices: store?.vertexCount ?? 0, failure: store?.failure};
+    }
+
+    /** Why the vectors cannot be drawn */
+    get vectorOverlayFailure(): CARTA.Outcome.$Properties | undefined {
+        return this.hasMapVectors ? this.mapLines.vectorFailure : this.vectorOverlayStore.failure;
     }
 
     /** Whether the vector overlay of the shown plane is still on its way. */
@@ -1421,6 +1455,11 @@ export class FrameStore {
         // Use -1 when there are no contours required
         if (!this.contourConfig.levels || !this.contourConfig.levels.length || !this.contourConfig.isEnabled) {
             return -1;
+        }
+
+        if (this.hasMapContours) {
+            const progress = this.contourLevelProgress;
+            return progress.reduce((sum, value) => sum + value, 0) / progress.length;
         }
 
         // Progress is zero if we haven't received any contours yet
@@ -1853,7 +1892,7 @@ export class FrameStore {
                 () => this.stokes,
                 () => {
                     const channelMapStore = AppStore.Instance.channelMapStore;
-                    if (this.requiredFrameView && channelMapStore.isChannelMapEnabled && channelMapStore.streamedFrames.includes(this)) {
+                    if (this.requiredFrameView && channelMapStore.isChannelMapEnabled) {
                         channelMapStore.requestChannels();
                     }
                 }
@@ -3424,6 +3463,15 @@ export class FrameStore {
         this.isMoving = false;
     };
 
+    /** Whether the backend knows a channel map of this image */
+    private get isInChannelMap(): boolean {
+        return TileService.Instance.isChannelMapShown(this.frameInfo.fileId);
+    }
+
+    private get channelsInMap(): number[] {
+        return AppStore.Instance.channelMapStore.channelsOf(this).filter(channel => channel !== NO_CHANNEL);
+    }
+
     @action applyContours = () => {
         if (!this.contourConfig || !this.renderConfig) {
             return;
@@ -3452,6 +3500,10 @@ export class FrameStore {
         };
         if (this.backendService.setContourParameters(contourParameters)) {
             this.contourStores.forEach(contourStore => contourStore.expectNew());
+            // The backend calculates the contours of a channel map again without a new view.
+            if (this.isInChannelMap) {
+                this.mapLines.expectContours(this.stokes, this.channelsInMap);
+            }
         }
     };
 
@@ -3459,6 +3511,7 @@ export class FrameStore {
         // Clear up GPU resources
         this.contourStores.forEach(contourStore => contourStore.clearData());
         this.contourStores.clear();
+        this.mapLines.clearContours();
         if (shouldUpdateBackend) {
             // Send empty contour parameter message to the backend, to prevent contours from being automatically updated
             const contourParameters: CARTA.SetContourParameters.$Properties = {
@@ -3502,12 +3555,16 @@ export class FrameStore {
         };
         if (this.backendService.setVectorOverlayParameters(parameters)) {
             this.vectorOverlayStore.expectNew();
+            if (this.isInChannelMap) {
+                this.mapLines.expectVectors(this.stokes, this.channelsInMap);
+            }
         }
     };
 
     @action clearVectorOverlay = (shouldUpdateBackend: boolean = true) => {
         // Clear up GPU resources
         this.vectorOverlayStore.clearData();
+        this.mapLines.clearVectors();
 
         if (shouldUpdateBackend) {
             // Send clearing vector overlay parameter message to the backend, to prevent overlay from being automatically updated

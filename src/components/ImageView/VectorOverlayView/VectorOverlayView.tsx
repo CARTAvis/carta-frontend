@@ -5,8 +5,10 @@ import {observer} from "mobx-react";
 import {VectorOverlaySource} from "enums";
 import {VectorOverlayWebGLService} from "services";
 import {AppStore} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, type VectorOverlayStore} from "stores/Frame";
 import {COLOR_MAPS_ALL, GL2, rotate2D, scale2D, subtract2D} from "utilities";
+
+import {getPanelOffset} from "../ChannelMapView/panelViewport";
 
 import "./VectorOverlayView.scss";
 
@@ -15,6 +17,8 @@ export interface VectorOverlayViewComponentProps {
     frame: FrameStore;
     row: number;
     column: number;
+    /** Draws all panels of the channel map, not the channel that the image shows. */
+    isChannelMap?: boolean;
 }
 
 @observer
@@ -42,9 +46,15 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
 
         const baseFrame = this.props.frame;
         const vectorOverlayFrames = appStore.vectorOverlayFrames?.get(baseFrame);
-        if (vectorOverlayFrames?.every(f => f?.vectorOverlayStore?.isComplete)) {
+        // The panels of a channel map are drawn as their vectors come.
+        if (this.props.isChannelMap || vectorOverlayFrames?.every(f => f?.vectorOverlayStore?.isComplete)) {
             requestAnimationFrame(this.updateCanvas);
         }
+    }
+
+    /** The size of the canvas, in CSS pixels */
+    private get size() {
+        return this.props.isChannelMap ? this.props.frame.channelMapOuterOverlayStore : this.props.frame;
     }
 
     private resizeAndClearCanvas() {
@@ -54,16 +64,19 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
         }
 
         const appStore = AppStore.Instance;
-        const requiredWidth = Math.max(1, frame.renderWidth * appStore.pixelRatio);
-        const requiredHeight = Math.max(1, frame.renderHeight * appStore.pixelRatio);
+        const {renderWidth, renderHeight} = this.size;
+        const requiredWidth = Math.max(1, renderWidth * appStore.pixelRatio);
+        const requiredHeight = Math.max(1, renderHeight * appStore.pixelRatio);
 
         // Resize and clear the canvas if needed
         if (frame?.isRenderable && (this.canvas.width !== requiredWidth || this.canvas.height !== requiredHeight)) {
             this.canvas.width = requiredWidth;
             this.canvas.height = requiredHeight;
         }
+        const {numImageColumns, numImageRows} = appStore.imageViewConfigStore;
+        const [numColumns, numRows] = this.props.isChannelMap ? [1, 1] : [numImageColumns, numImageRows];
         // Resize and clear the shared WebGL canvas if required
-        this.vectorOverlayWebGLService.setCanvasSize(requiredWidth * appStore.imageViewConfigStore.numImageColumns, requiredHeight * appStore.imageViewConfigStore.numImageRows);
+        this.vectorOverlayWebGLService.setCanvasSize(requiredWidth * numColumns, requiredHeight * numRows);
 
         // Resize canvas if necessary
         if (this.canvas.width !== requiredWidth || this.canvas.height !== requiredHeight) {
@@ -71,14 +84,14 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             this.canvas.height = requiredHeight;
         }
         // Otherwise just clear it
-        const xOffset = this.props.column * frame.renderWidth * appStore.pixelRatio;
+        const xOffset = this.props.column * renderWidth * appStore.pixelRatio;
         // y-axis is inverted
-        const yOffset = (appStore.imageViewConfigStore.numImageRows - 1 - this.props.row) * frame.renderHeight * appStore.pixelRatio;
-        this.gl.viewport(xOffset, yOffset, frame.renderWidth * appStore.pixelRatio, frame.renderHeight * appStore.pixelRatio);
+        const yOffset = (numRows - 1 - this.props.row) * renderHeight * appStore.pixelRatio;
+        this.gl.viewport(xOffset, yOffset, renderWidth * appStore.pixelRatio, renderHeight * appStore.pixelRatio);
         this.gl.clearColor(0, 0, 0, 0);
         // Clear a scissored rectangle limited to the current frame
         this.gl.enable(GL2.SCISSOR_TEST);
-        this.gl.scissor(xOffset, yOffset, frame.renderWidth * appStore.pixelRatio, frame.renderHeight * appStore.pixelRatio);
+        this.gl.scissor(xOffset, yOffset, renderWidth * appStore.pixelRatio, renderHeight * appStore.pixelRatio);
         const clearMask = GL2.COLOR_BUFFER_BIT | GL2.DEPTH_BUFFER_BIT | GL2.STENCIL_BUFFER_BIT;
         this.gl.clear(clearMask);
         this.gl.disable(GL2.SCISSOR_TEST);
@@ -92,10 +105,12 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
 
             const vectorOverlayFrames = appStore.vectorOverlayFrames.get(baseFrame);
             this.resizeAndClearCanvas();
-            if (vectorOverlayFrames) {
+            if (this.props.isChannelMap) {
+                this.renderPanels(baseFrame);
+            } else if (vectorOverlayFrames) {
                 // Render back-to-front to preserve ordering
                 for (let i = vectorOverlayFrames.length - 1; i >= 0; --i) {
-                    this.renderFrameVectorOverlay(vectorOverlayFrames[i], baseFrame);
+                    this.renderFrameVectorOverlay(vectorOverlayFrames[i], baseFrame, vectorOverlayFrames[i].vectorOverlayStore);
                 }
             }
             // draw in 2d canvas
@@ -110,7 +125,23 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
         }
     };
 
-    private renderFrameVectorOverlay = (frame: FrameStore, baseFrame: FrameStore) => {
+    private renderPanels(baseFrame: FrameStore) {
+        const {channelMapStore, pixelRatio} = AppStore.Instance;
+        const frames = channelMapStore.vectorOverlayFrames;
+        channelMapStore.channelArray.forEach((_channel, index) => {
+            const {x, y} = getPanelOffset(baseFrame, index, this.gl.canvas.height);
+            this.gl.viewport(x, y, baseFrame.renderWidth * pixelRatio, baseFrame.renderHeight * pixelRatio);
+            // Render back-to-front to preserve ordering
+            for (let i = frames.length - 1; i >= 0; --i) {
+                const lines = frames[i].mapLines.vectorsOf(channelMapStore.channelsOf(frames[i])[index]);
+                if (lines) {
+                    this.renderFrameVectorOverlay(frames[i], baseFrame, lines);
+                }
+            }
+        });
+    }
+
+    private renderFrameVectorOverlay = (frame: FrameStore, baseFrame: FrameStore, store: VectorOverlayStore) => {
         const shaderUniforms = this.vectorOverlayWebGLService.shaderUniforms;
         const appStore = AppStore.Instance;
         const isActive = frame === baseFrame;
@@ -186,7 +217,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             this.gl.uniform1f(shaderUniforms.RotationOffset, 0);
         }
 
-        const {min: intensityMin, max: intensityMax} = frame.vectorOverlayStore.intensityRange;
+        const {min: intensityMin, max: intensityMax} = frame.vectorIntensityRange;
 
         if (frame.vectorOverlayConfig.angularSource === VectorOverlaySource.None) {
             this.gl.uniform1f(shaderUniforms.IntensityMin, intensityMin ?? 0);
@@ -223,8 +254,8 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             }
         }
 
-        if (frame.vectorOverlayStore?.tiles) {
-            for (const tile of frame.vectorOverlayStore.tiles) {
+        if (store.tiles) {
+            for (const tile of store.tiles) {
                 this.gl.activeTexture(GL2.TEXTURE0);
                 this.gl.bindTexture(GL2.TEXTURE_2D, tile.texture);
                 this.gl.drawArrays(GL2.TRIANGLES, 0, tile.numVertices * 6);
@@ -245,21 +276,26 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             const view = baseFrame.requiredFrameView;
         }
 
-        const overlayFrames = appStore.vectorOverlayFrames.get(baseFrame);
+        const {isChannelMap} = this.props;
+        const overlayFrames = isChannelMap ? appStore.channelMapStore.vectorOverlayFrames : appStore.vectorOverlayFrames.get(baseFrame);
         if (overlayFrames) {
             for (const frame of overlayFrames) {
                 const config = frame.vectorOverlayConfig;
                 const {angularSource, intensitySource, thickness, rotationOffset, color, colormapBias, colormapContrast, isColormapEnabled, isColormapInverted, colormap, lengthMin, lengthMax, isVisible} = config;
-                const intensityRange = frame.vectorOverlayStore.intensityRange;
+                const intensityRange = frame.vectorIntensityRange;
 
-                frame.vectorOverlayStore.tiles?.forEach(t => {
-                    const numVertices = t.numVertices;
-                });
+                const stores = isChannelMap ? appStore.channelMapStore.channelsOf(frame).map(channel => frame.mapLines.vectorsOf(channel)) : [frame.vectorOverlayStore];
+                stores.forEach(store =>
+                    store?.tiles?.forEach(t => {
+                        const numVertices = t.numVertices;
+                    })
+                );
             }
         }
         /* eslint-enable @typescript-eslint/no-unused-vars */
 
-        const padding = baseFrame.overlayStore.padding;
+        const padding = (this.props.isChannelMap ? baseFrame.channelMapOuterOverlayStore : baseFrame.overlayStore).padding;
+        const {renderWidth, renderHeight} = this.size;
         const className = classNames("vector-overlay-div", {docked: this.props.docked});
 
         return (
@@ -271,8 +307,8 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
                     style={{
                         top: padding.top,
                         left: padding.left,
-                        width: baseFrame ? baseFrame.renderWidth || 1 : 1,
-                        height: baseFrame ? baseFrame.renderHeight || 1 : 1
+                        width: renderWidth || 1,
+                        height: renderHeight || 1
                     }}
                 />
             </div>
