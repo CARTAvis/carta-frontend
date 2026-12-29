@@ -41,6 +41,7 @@ export * from "./table/table";
 export * from "./templates/templates";
 export * from "./tiling/tiling";
 export * from "./time/time";
+export * from "./units/numberFormat";
 export * from "./units/units";
 export * from "./wcs/wcs";
 export * from "./webgl/webgl";

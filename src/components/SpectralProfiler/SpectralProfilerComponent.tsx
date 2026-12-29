@@ -11,7 +11,7 @@ import {FittingContinuum, HelpType, LinePlotSelectingMode, PlotType, SmoothingTy
 import {type Point2D} from "models";
 import {AnimatorStore, AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type MultiPlotData, SpectralProfileWidgetStore} from "stores/Widgets";
-import {binarySearchByX, clamp, formattedExponential, getColorForTheme, getPixelValueDecimals, toExponential, toFixed, toFormattedNotationByDiff} from "utilities";
+import {binarySearchByX, clamp, formatNumber, formattedExponential, getColorForTheme, getPixelValueDecimals, toFixed, toFormattedNotationByDiff} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -240,7 +240,7 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
     }
 
     private formatValue(value: number): string {
-        return toExponential(value, this.valueDecimals(value));
+        return formatNumber(value, this.valueDecimals(value) + 1);
     }
 
     private genProfilerInfo = (): ProfileInfo[] => {

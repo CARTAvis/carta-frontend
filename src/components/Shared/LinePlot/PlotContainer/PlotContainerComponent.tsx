@@ -8,7 +8,7 @@ import * as _ from "lodash";
 import tinycolor from "tinycolor2";
 
 import {PlotType, TickType} from "enums";
-import {clamp, toExponential, toFixed} from "utilities";
+import {clamp, formatNumber, toFixed} from "utilities";
 
 Chart.register(Legend, LinearScale, LineElement, LogarithmicScale, PointElement, Annotation);
 
@@ -383,7 +383,9 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
     };
 
     private static formatTicksScientific = (value: number, index: number, ticks: Tick[]) => {
-        return toExponential(value, 2);
+        // Enough digits to tell two ticks apart
+        const step = ticks.length > 1 ? Math.abs(ticks[1].value - ticks[0].value) : 0;
+        return formatNumber(value, step > 0 && value !== 0 ? Math.max(Math.ceil(Math.log10(Math.abs(value) / step)) + 1, 1) + 1 : 3);
     };
 
     private static formatTicksInteger = (value: number, index: number, ticks: Tick[]) => {

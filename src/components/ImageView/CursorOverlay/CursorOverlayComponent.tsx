@@ -4,7 +4,7 @@ import classNames from "classnames";
 import {observer} from "mobx-react";
 import type {CursorInfo, SpectralInfo} from "models";
 
-import {formattedExponential, isAstBadPoint, toFixed} from "utilities";
+import {formattedExponential, isAstBadPoint, NUMBER_FORMAT, toFixed} from "utilities";
 
 import "./CursorOverlayComponent.scss";
 
@@ -40,7 +40,7 @@ export class CursorOverlayComponent extends React.Component<CursorOverlayProps> 
                 infoStrings.push(`WCS: (${cursorInfo.infoWCS.x}, ${cursorInfo.infoWCS.y})`);
             }
             if (posImageSpace && !isAstBadPoint(posImageSpace)) {
-                infoStrings.push(`Image: (${toFixed(posImageSpace.x)}, ${toFixed(posImageSpace.y)})`);
+                infoStrings.push(`Image: (${toFixed(posImageSpace.x, NUMBER_FORMAT.extraCoordinateDigits)}, ${toFixed(posImageSpace.y, NUMBER_FORMAT.extraCoordinateDigits)})`);
             }
         }
         if (this.props.cursorValue !== undefined) {

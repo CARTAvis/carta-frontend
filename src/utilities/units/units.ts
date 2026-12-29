@@ -3,6 +3,8 @@ import {AngularSize} from "models";
 
 import {SPEED_OF_LIGHT} from "../cosmology/cosmology";
 
+import {formatNumber} from "./numberFormat";
+
 export function velocityFromFrequency(freq: number, refFreq: number): number {
     return SPEED_OF_LIGHT * (1.0 - freq / refFreq);
 }
@@ -100,14 +102,7 @@ export function getPixelValueDecimals(value: number, spread: number | null | und
 }
 
 export function formattedExponential(val: number, digits: number, unit: string = "", shouldTrim: boolean = true, shouldPad: boolean = false) {
-    let valString = toExponential(val, digits);
-    if (shouldTrim) {
-        // remove unnecessary trailing decimals
-        valString = valString.replace(/0+e/, "e");
-        valString = valString.replace(".e", ".0e");
-        // strip unnecessary exponential notation
-        valString = valString.replace("e+0", "");
-    }
+    let valString = formatNumber(val, digits + 1);
     if (shouldPad && val >= 0) {
         valString = " " + valString;
     }
