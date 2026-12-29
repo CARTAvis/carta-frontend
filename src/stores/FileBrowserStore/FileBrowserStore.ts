@@ -16,6 +16,15 @@ export type CatalogFileType = CARTA.CatalogFileType.VOTable | CARTA.CatalogFileT
 
 type DirectoryInfo = CARTA.FileInfo.$Properties & Omit<CARTA.DirectoryInfo.$Properties, keyof CARTA.FileInfo.$Properties>;
 
+/** Returns the names of the images in a file, in the order of the file. The map of the answer has no order of its own. */
+function hdusOf({fileInfoExtended, hduOrder}: CARTA.FileInfoResponse.$Properties): string[] {
+    const placeOf = (name: string) => {
+        const place = hduOrder?.indexOf(name) ?? -1;
+        return place < 0 ? Infinity : place;
+    };
+    return Object.keys(fileInfoExtended ?? {}).sort((a, b) => (placeOf(a) === placeOf(b) ? 0 : placeOf(a) - placeOf(b)));
+}
+
 export interface BrowserFileList {
     directory: string | null | undefined;
     parent: string | null | undefined;
@@ -417,10 +426,10 @@ export class FileBrowserStore {
                 return;
             }
             if (res.fileInfo && this.selectedFile && res.fileInfo.name === this.selectedFile.name) {
-                this.HDUfileInfoExtended = res.fileInfoExtended;
-                const HDUList = Object.keys(this.HDUfileInfoExtended ?? {});
-                if (HDUList?.length >= 1) {
-                    this.selectedHDU = HDUList[0];
+                const names = hdusOf(res);
+                this.HDUfileInfoExtended = Object.fromEntries(names.map(name => [name, res.fileInfoExtended[name]]));
+                if (names.length) {
+                    this.selectedHDU = names[0];
                 }
                 this.updateFileInfoInFileList(res.fileInfo);
                 this.isLoadingInfo = false;
@@ -836,8 +845,8 @@ export class FileBrowserStore {
                 continue;
             }
 
-            const HDUList = Object.keys(res.fileInfoExtended ?? {});
-            const fileInfo = HDUList?.length >= 1 ? res.fileInfoExtended[HDUList[0]] : res.fileInfoExtended;
+            const [firstHdu] = hdusOf(res);
+            const fileInfo = firstHdu === undefined ? res.fileInfoExtended : res.fileInfoExtended[firstHdu];
             const ctypeInfo = FileCtypeInfo(fileInfo.description);
 
             filesCtype.push(ctypeInfo.ctype);
@@ -941,7 +950,7 @@ export class FileBrowserStore {
             ? Object.keys(this.HDUfileInfoExtended)?.map(hdu => {
                   const extensionName = this.HDUfileInfoExtended?.[hdu]?.description?.extensionName;
                   return {
-                      label: extensionName ? `${hdu}: ${extensionName}` : hdu,
+                      label: extensionName && extensionName !== hdu ? `${hdu}: ${extensionName}` : hdu,
                       value: hdu
                   };
               })

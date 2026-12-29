@@ -1151,6 +1151,8 @@ describe("FrameStore", () => {
         test("adds the name of the extension to the filename", () => {
             expect(makeFrame({extensionName: "FLUX"}, {hdu: "2", fileInfo: {name: "cube.fits"} as any}).filename).toBe("cube.fits.HDU_2_FLUX");
             expect(makeFrame({}, {hdu: "2", fileInfo: {name: "cube.fits"} as any}).filename).toBe("cube.fits.HDU_2");
+            // An ASDF file has only names.
+            expect(makeFrame({extensionName: "data"}, {hdu: "data", fileInfo: {name: "roman.asdf"} as any}).filename).toBe("roman.asdf.HDU_data");
         });
 
         test("reads the old name of a spectral axis", () => {
