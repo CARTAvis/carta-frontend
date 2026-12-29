@@ -3,7 +3,9 @@ export enum AnimationMode {
     CHANNEL = 0,
     STOKES = 1,
     FRAME = 2,
-    TIME_SERIES = 3
+    TIME_SERIES = 3,
+    /** An axis that has a slider of its own, such as energy. `AnimatorStore.animatedAxisName` tells which one. */
+    AXIS = 4
 }
 
 export enum PlayMode {

@@ -2591,9 +2591,9 @@ export class AppStore {
         });
 
         reaction(
-            () => [this.timeSeriesStore.source, this.timeSeriesStore.elements.length > 1],
-            () => this.animatorStore.followTimeSlider(),
-            {equals: comparer.shallow}
+            () => ({source: this.timeSeriesStore.source, hasTimes: this.timeSeriesStore.elements.length > 1, frame: this.activeFrame, axes: this.activeFrame?.sliderAxes?.map(({name}) => name)}),
+            () => this.animatorStore.followSliders(),
+            {equals: comparer.structural}
         );
 
         // Watch for system theme preference changes
@@ -3147,6 +3147,11 @@ export class AppStore {
             }
         });
         return (await Promise.all([answer, isSet, isBack]))[0];
+    }
+
+    /** Whether the backend has sent the plane that was chosen last for an image: its channel, Stokes and places on other axes. */
+    isChosenPlaneShown(frame: FrameStore): boolean {
+        return !frame.axisPlaces.isMoving && frame.channel === frame.requiredChannel && this.tileService.isPlaneShown(frame.frameInfo.fileId);
     }
 
     /** Goes to another place on one axis for the user, who sees an error. Returns whether the image has the place. */

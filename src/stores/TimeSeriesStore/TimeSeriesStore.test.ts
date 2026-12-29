@@ -8,7 +8,8 @@ const MOCK_APP_STORE = rs.hoisted(() => ({
     animatorStore: {stopAnimation: rs.fn()},
     logStore: {addError: rs.fn()},
     imageViewConfigStore: {visibleFrames: [] as unknown[]},
-    tileService: {isPlaneShown: rs.fn(() => true), frameStream: {subscribe: rs.fn()}}
+    isChosenPlaneShown: rs.fn((frame: {axisPlaces: {isMoving: boolean}}) => !frame.axisPlaces.isMoving),
+    tileService: {frameStream: {subscribe: rs.fn()}}
 }));
 
 rs.mock("stores", () => ({
@@ -243,19 +244,6 @@ describe("TimeSeriesStore", () => {
             expect(store.currentIndex).toBe(2);
             await new Promise(resolve => setTimeout(resolve));
             expect(store.currentIndex).toBe(0);
-        });
-
-        test("are shown when the image has the place, the channel and the tiles", () => {
-            const cube = MakeTimeCube(1, 59000);
-            mockMembers([], cube);
-            expect(store.isCurrentShown).toBe(true);
-            cube.axisPlaces.isMoving = true;
-            expect(store.isCurrentShown).toBe(false);
-            cube.axisPlaces.isMoving = false;
-            MOCK_APP_STORE.tileService.isPlaneShown.mockReturnValueOnce(false);
-            expect(store.isCurrentShown).toBe(false);
-            cube.requiredChannel = 1;
-            expect(store.isCurrentShown).toBe(false);
         });
     });
 

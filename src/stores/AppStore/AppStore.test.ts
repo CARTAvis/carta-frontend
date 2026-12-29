@@ -1962,6 +1962,24 @@ describe("AppStore after a reconnect", () => {
             expect(texts.filter(text => `${text}`.includes("coordinates"))).toEqual([expect.stringContaining("The coordinates of image0.fits change along an axis that is not shown")]);
         });
 
+        test("shows the chosen plane when it has the place, the channel and the tiles", async () => {
+            const frame = createTimeCube();
+            openImages(frame);
+            const isPlaneShown = rs.spyOn(tileService, "isPlaneShown").mockReturnValue(true);
+            const isShown = () => appStore.isChosenPlaneShown(frame);
+            runInAction(() => (frame.requiredChannel = frame.channel));
+            expect(isShown()).toBe(true);
+            runInAction(() => frame.requiredChannel++);
+            expect(isShown()).toBe(false);
+            runInAction(() => frame.requiredChannel--);
+            isPlaneShown.mockReturnValueOnce(false);
+            expect(isShown()).toBe(false);
+            const moved = appStore.setAxisPositions(frame, new Map([[3, 2]]));
+            expect(isShown()).toBe(false);
+            await moved;
+            expect(isShown()).toBe(true);
+        });
+
         test("stops the playback and tells the user when the backend refuses a place", async () => {
             const frame = createTimeCube();
             openImages(frame);

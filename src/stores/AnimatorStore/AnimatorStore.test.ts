@@ -5,7 +5,9 @@ import * as AnimationPlayback from "models/AnimationPlayback/AnimationPlayback" 
 
 const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
     MOCK_APP_STORE: {
-        activeFrame: null as {frameInfo: {fileInfoExtended: {depth: number; stokes: number}}} | null,
+        activeFrame: null as Record<string, unknown> | null,
+        isChosenPlaneShown: rs.fn(() => true),
+        goToAxisPosition: rs.fn(async () => true),
         activeImageIndex: 3,
         imageViewConfigStore: {imageNum: 5},
         isExportingImage: false,
@@ -13,6 +15,7 @@ const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
     },
     MOCK_TIME_SERIES_STORE: {
         elements: [] as unknown[],
+        source: undefined as unknown,
         currentIndex: 0,
         isCurrentShown: true,
         setIndex: rs.fn()
@@ -97,10 +100,10 @@ describe("AnimatorStore animation mode", () => {
     test("leaves the time mode with the slider, and comes back with it unless the user chose another mode", () => {
         const setSlider = (isShown: boolean) => {
             MOCK_TIME_SERIES_STORE.elements = isShown ? [{}, {}] : [];
-            store.followTimeSlider();
+            store.followSliders();
             return store.animationMode;
         };
-        store.followTimeSlider();
+        store.followSliders();
         expect(setSlider(true)).toBe(AnimationMode.CHANNEL);
         store.setAnimationMode(AnimationMode.TIME_SERIES);
         expect([setSlider(false), setSlider(true)]).toEqual([AnimationMode.FRAME, AnimationMode.TIME_SERIES]);
@@ -112,13 +115,20 @@ describe("AnimatorStore animation mode", () => {
     test("stops a playback of times when the slider has other ones, but no other playback", () => {
         MOCK_TIME_SERIES_STORE.elements = [{}, {}];
         store.setAnimationMode(AnimationMode.TIME_SERIES);
-        store.isAnimationActive = true;
-        store.followTimeSlider();
+        MOCK_TIME_SERIES_STORE.source = "series";
+        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        void store.startAnimation();
+        // Another member of the series
+        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        store.followSliders();
+        expect(store.isAnimationActive).toBe(true);
+        MOCK_TIME_SERIES_STORE.source = MOCK_APP_STORE.activeFrame;
+        store.followSliders();
         expect([store.isAnimationActive, store.animationMode]).toEqual([false, AnimationMode.TIME_SERIES]);
 
         store.setAnimationMode(AnimationMode.FRAME);
         store.isAnimationActive = true;
-        store.followTimeSlider();
+        store.followSliders();
         expect(store.isAnimationActive).toBe(true);
     });
 
@@ -132,6 +142,61 @@ describe("AnimatorStore animation mode", () => {
         MOCK_TIME_SERIES_STORE.isCurrentShown = true;
         store.animate();
         expect(MOCK_TIME_SERIES_STORE.setIndex).toHaveBeenCalledWith(1);
+    });
+
+    describe("of another axis", () => {
+        const makeImage = (names: string[], energy = 0) => ({
+            frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}},
+            sliderAxes: names.map((name, i) => ({axis: 4 + i, name, length: 5})),
+            axisPlaces: {required: new Map(names.map((_, i) => [4 + i, energy]))}
+        });
+
+        beforeEach(() => {
+            MOCK_APP_STORE.goToAxisPosition.mockClear();
+            MOCK_APP_STORE.isChosenPlaneShown.mockReturnValue(true);
+        });
+
+        test("goes on to the next place when the last one is shown, and stops with another image", () => {
+            const image = makeImage(["ENERGY"], 4);
+            MOCK_APP_STORE.activeFrame = image;
+            store.setAnimationMode(AnimationMode.AXIS, "ENERGY");
+            expect([store.animationMode, store.animatedAxis, store.isFrontendAnimationMode, store.shouldStartAnimationDisable]).toEqual([AnimationMode.AXIS, 4, true, false]);
+            MOCK_APP_STORE.isChosenPlaneShown.mockReturnValue(false);
+            void store.startAnimation();
+            expect(MOCK_APP_STORE.goToAxisPosition).not.toHaveBeenCalled();
+            MOCK_APP_STORE.isChosenPlaneShown.mockReturnValue(true);
+            store.animate();
+            expect(MOCK_APP_STORE.goToAxisPosition).toHaveBeenCalledWith(image, 4, 0);
+
+            store.followSliders();
+            expect(store.isAnimationActive).toBe(true);
+            MOCK_APP_STORE.activeFrame = makeImage(["ENERGY"]);
+            store.followSliders();
+            expect([store.isAnimationActive, store.animationMode]).toEqual([false, AnimationMode.AXIS]);
+        });
+
+        test("belongs to an axis by its name, and comes back with it", () => {
+            const [energy, both, none] = [makeImage(["ENERGY"]), makeImage(["PHASE", "ENERGY"]), makeImage([])];
+            const show = (image: object) => {
+                MOCK_APP_STORE.activeFrame = image as Record<string, unknown>;
+                store.followSliders();
+                return [store.animationMode, store.animatedAxis];
+            };
+            show(energy);
+            store.setAnimationMode(AnimationMode.AXIS, "PHASE");
+            expect(store.animationMode).toBe(AnimationMode.CHANNEL);
+            store.setAnimationMode(AnimationMode.AXIS, "ENERGY");
+            expect(show(both)).toEqual([AnimationMode.AXIS, 5]);
+            expect(show(none)).toEqual([AnimationMode.FRAME, undefined]);
+            expect(show(energy)).toEqual([AnimationMode.AXIS, 4]);
+        });
+
+        test("is chosen when the image has nothing else to play", () => {
+            MOCK_APP_STORE.activeFrame = makeImage(["ENERGY"]);
+            MOCK_APP_STORE.imageViewConfigStore.imageNum = 1;
+            expect(store.selectFirstAvailableAnimationMode()).toBe(true);
+            expect([store.animationMode, store.animatedAxisName]).toEqual([AnimationMode.AXIS, "ENERGY"]);
+        });
     });
 
     test("clears the mode when no animation control is available", () => {

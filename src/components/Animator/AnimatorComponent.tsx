@@ -8,7 +8,7 @@ import {observer} from "mobx-react";
 import {RangeSlider, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
 import {AnimationMode, HelpType, NumericInputType, PlayMode, TimeLabelFormat} from "enums";
 import {AnimatorStore, AppStore, DEFAULT_ANIMATOR_WIDGET_CONFIG, type DefaultWidgetConfig, type FrameStore, haveDates, type WidgetProps} from "stores";
-import {axisLabelOf, valueAtPlace} from "stores/AxesDialogStore/axisSelection";
+import {valueAtPlace} from "stores/AxesDialogStore/axisSelection";
 import {getDiscreteSliderTicks} from "utilities/slider/slider";
 import {formatTimeSeriesTickLabels, getTimeLabelFormatName} from "utilities/time/time";
 import {toFixed} from "utilities/units/units";
@@ -117,6 +117,19 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
         AnimatorStore.Instance.setAnimationMode(newMode);
     };
 
+    /** Moves along the axis that the axis mode plays. `next` and `prev` go on at the other end, with the step of the playback. */
+    private moveAlongAxis(frame: FrameStore, target: "first" | "last" | "next" | "prev") {
+        const {animatorStore} = AppStore.Instance;
+        const slider = frame.sliderAxes.find(({axis}) => axis === animatorStore.animatedAxis);
+        if (!slider) {
+            return;
+        }
+        const {axis, length} = slider;
+        const index = frame.axisPlaces.required.get(axis) ?? 0;
+        const places = {first: 0, last: length - 1, next: (index + 1) % length, prev: (index - 1 + length) % length};
+        void AppStore.Instance.goToAxisPosition(frame, axis, places[target]);
+    }
+
     onFirstClicked = () => {
         this.cancelPendingChannelChange();
         const appStore = AppStore.Instance;
@@ -138,6 +151,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 break;
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.first();
+                break;
+            case AnimationMode.AXIS:
+                this.moveAlongAxis(frame, "first");
                 break;
             default:
                 break;
@@ -168,6 +184,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.last();
                 break;
+            case AnimationMode.AXIS:
+                this.moveAlongAxis(frame, "last");
+                break;
             default:
                 break;
         }
@@ -195,6 +214,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.next();
                 break;
+            case AnimationMode.AXIS:
+                this.moveAlongAxis(frame, "next");
+                break;
             default:
                 break;
         }
@@ -221,6 +243,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 break;
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.prev();
+                break;
+            case AnimationMode.AXIS:
+                this.moveAlongAxis(frame, "prev");
                 break;
             default:
                 break;
@@ -466,16 +491,14 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
             );
         }
 
-        // The other axes that are neither shown nor stepped through. They cannot be played.
-        const fixedAxes = activeFrame ? Array.from(activeFrame.axisPlaces.axes).filter(([axis]) => axis !== activeFrame.timeAxis?.axis) : [];
-        const fixedAxisSliders = fixedAxes.map(([axisIndex, axis]) => {
-            const length = axis.length ?? 0;
-            const index = activeFrame?.axisPlaces.required.get(axisIndex) ?? 0;
-            const name = axisLabelOf(activeFrame?.frameInfo.fileInfoExtended.description?.axes ?? [], axisIndex);
-            const onChange = (value: number) => activeFrame && appStore.goToAxisPosition(activeFrame, axisIndex, this.wrapIndex(value, length));
+        // The other axes that are neither shown nor stepped through, such as energy
+        const fixedAxisSliders = (activeFrame?.sliderAxes ?? []).map(({axis, name, length}) => {
+            const index = activeFrame?.axisPlaces.required.get(axis) ?? 0;
+            const description = activeFrame?.axisPlaces.axes.get(axis);
+            const onChange = (value: number) => activeFrame && appStore.goToAxisPosition(activeFrame, axis, this.wrapIndex(value, length));
             return (
-                <div key={axisIndex} className="animator-slider fixed-axis-slider" data-testid={`animator-axis-slider-${axisIndex}`}>
-                    <span className="fixed-axis-name">{name}</span>
+                <div key={axis} className="animator-slider" data-testid={`animator-axis-slider-${axis}`}>
+                    <Radio disabled={appStore.animatorStore.isAnimationActive} checked={appStore.animatorStore.animatedAxis === axis} onChange={() => appStore.animatorStore.setAnimationMode(AnimationMode.AXIS, name)} label={name} />
                     {shouldHideSliders ? (
                         <SafeNumericInput value={index} min={-1} max={length} stepSize={1} onValueChange={onChange} fill={true} disabled={appStore.animatorStore.isAnimationActive} aria-label={`Index of ${name}`} />
                     ) : (
@@ -491,14 +514,14 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                                 disabled={appStore.animatorStore.isAnimationActive}
                                 handleHtmlProps={{"aria-label": `Index of ${name}`}}
                             />
-                            <div className="slider-info">{valueAtPlace(axis, index)}</div>
+                            <div className="slider-info">{description && valueAtPlace(description, index)}</div>
                         </React.Fragment>
                     )}
                 </div>
             );
         });
 
-        const hasAnimationControls = Boolean(imageSlider || channelSlider || stokesSlider || timeSeriesSlider);
+        const hasAnimationControls = Boolean(imageSlider || channelSlider || stokesSlider || timeSeriesSlider || fixedAxisSliders.length);
 
         const playbackClass = classNames("animator-playback", {wrap: shouldHideSliders});
         const playbackModeClass = classNames("playback-mode", {[Classes.DARK]: appStore.isDarkTheme});

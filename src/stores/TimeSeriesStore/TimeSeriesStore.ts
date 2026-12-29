@@ -155,12 +155,7 @@ export class TimeSeriesStore {
     /** Whether the image view shows the time that was chosen last. An ordinary image counts as shown. */
     get isCurrentShown(): boolean {
         const {currentElement} = this;
-        return currentElement?.timeIndex === undefined || (currentElement.frame === this.activeFrame && this.isShown(currentElement.frame));
-    }
-
-    /** Whether the backend has sent the plane that was chosen last for an image. */
-    private isShown(frame: FrameStore): boolean {
-        return !frame.axisPlaces.isMoving && frame.channel === frame.requiredChannel && AppStore.Instance.tileService.isPlaneShown(frame.frameInfo.fileId);
+        return currentElement?.timeIndex === undefined || (currentElement.frame === this.activeFrame && AppStore.Instance.isChosenPlaneShown(currentElement.frame));
     }
 
     /** Switches the active image, and its time, to the given element of the series. */
@@ -190,7 +185,7 @@ export class TimeSeriesStore {
         this.coming = coming;
         const {tileService} = AppStore.Instance;
         const activate = action(() => {
-            if (this.coming === coming && coming.from === this.activeFrame && !this.isShown(element.frame)) {
+            if (this.coming === coming && coming.from === this.activeFrame && !AppStore.Instance.isChosenPlaneShown(element.frame)) {
                 return false;
             }
             if (this.coming === coming) {

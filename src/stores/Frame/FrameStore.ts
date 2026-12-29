@@ -47,7 +47,7 @@ import {
 } from "models";
 import {BackendService, CatalogWebGLService, ContourWebGLService, NO_CHANNEL, TILE_SIZE, TileService} from "services";
 import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
-import {axesNameOf, isUsualSelection} from "stores/AxesDialogStore/axisSelection";
+import {axesNameOf, axisLabelOf, isUsualSelection} from "stores/AxesDialogStore/axisSelection";
 import {AxisPlaces, type AxisPositions, ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
@@ -1186,6 +1186,19 @@ export class FrameStore {
         const axes = this.imageDescription?.axes ?? [];
         const axis = axes.findIndex(({kind, length}, i) => kind === CARTA.AxisKind.AXIS_TIME && (length ?? 0) > 1 && (i === channelAxis || this.axisPlaces.axes.has(i)));
         return axis < 0 ? undefined : {axis, isChannelAxis: axis === channelAxis, unit: axes[axis].unit ?? "", times: timesOfAxis(axes[axis])};
+    }
+
+    /** The axes that have a slider of their own in the Animator, with their names for the user. Time has another slider. */
+    @computed get sliderAxes(): {axis: number; name: string; length: number}[] {
+        const axes = this.imageDescription?.axes ?? [];
+        const names = new Map<string, number>();
+        return Array.from(this.axisPlaces.axes, ([axis, {length}]) => ({axis, name: axisLabelOf(axes, axis), length: length ?? 0}))
+            .filter(({axis}) => axis !== this.timeAxis?.axis)
+            .map(({axis, name, length}) => {
+                const count = (names.get(name) ?? 0) + 1;
+                names.set(name, count);
+                return {axis, name: count > 1 ? `${name} ${count}` : name, length};
+            });
     }
 
     /** The place on the time axis that the user chose, or undefined without a time axis. */

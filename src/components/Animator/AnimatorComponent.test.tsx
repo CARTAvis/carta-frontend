@@ -241,14 +241,14 @@ describe("AnimatorComponent", () => {
         component.componentWillUnmount();
     });
 
-    test.each([800, 300])("has a slider or an input for each fixed axis but time, at a width of %i", width => {
+    test.each([800, 300])("has a slider or an input for each slider axis, and plays it, at a width of %i", width => {
         const energy = {type: "ENERGY", length: 5, unit: "keV", referencePixel: 0, referenceValue: 0.5, increment: 0.5};
         const time = {type: "TIME", length: 10};
-        const goToAxisPosition = rs.fn();
+        const [goToAxisPosition, setAnimationMode] = [rs.fn(), rs.fn()];
         const frame = {
             filename: "cube.fits",
             frameInfo: {fileInfoExtended: {depth: 1, stokes: 1, description: {axes: [{}, {}, time, energy]}}},
-            timeAxis: {axis: 2},
+            sliderAxes: [{axis: 3, name: "ENERGY", length: 5}],
             axisPlaces: {
                 axes: new Map([
                     [2, time],
@@ -266,23 +266,29 @@ describe("AnimatorComponent", () => {
             imageViewConfigStore: {imageNum: 1},
             widgetsStore: {animatorWidgets: new Map()},
             timeSeriesStore: {elements: []},
-            animatorStore: {step: 1, isAnimationActive: false, numericInputType: NumericInputType.FrameRate},
+            animatorStore: {step: 1, isAnimationActive: false, numericInputType: NumericInputType.FrameRate, animationMode: AnimationMode.AXIS, animatedAxis: 3, setAnimationMode},
             channelMapStore: {isChannelMapEnabled: false},
             goToAxisPosition
         } as any);
         const component = new AnimatorComponent({} as any);
         component.width = width;
-        type Node = React.ReactElement<{children?: React.ReactNode; className?: string; value?: number; onChange?: (value: number) => void; onValueChange?: (value: number) => void}>;
+        type Node = React.ReactElement<{children?: React.ReactNode; className?: string; label?: string; checked?: boolean; value?: number; onChange?: (value?: number) => void; onValueChange?: (value: number) => void}>;
         const nodes = (node: React.ReactNode): Node[] => (React.isValidElement(node) ? [node as Node, ...React.Children.toArray((node as Node).props.children).flatMap(nodes)] : []);
-        const sliders = nodes(component.render()).filter(({props}) => props.className?.includes("fixed-axis-slider"));
-        expect(sliders).toHaveLength(1);
-        const parts = nodes(sliders[0]);
-        expect(parts.find(({props}) => props.className === "fixed-axis-name")?.props.children).toBe("ENERGY");
+        const slider = nodes(component.render()).find(({props}) => (props as {"data-testid"?: string})["data-testid"] === "animator-axis-slider-3")!;
+        const parts = nodes(slider);
+        const radio = parts.find(({props}) => props.label)!;
+        expect([radio.props.label, radio.props.checked]).toEqual(["ENERGY", true]);
+        radio.props.onChange!();
+        expect(setAnimationMode).toHaveBeenCalledWith(AnimationMode.AXIS, "ENERGY");
         const control = parts.find(({props}) => props.value !== undefined)!;
         expect(control.props.value).toBe(1);
         (control.props.onChange ?? control.props.onValueChange)!(5);
         expect(goToAxisPosition).toHaveBeenCalledWith(frame, 3, 0);
         expect(parts.filter(({props}) => props.className === "slider-info").map(({props}) => props.children)).toEqual(width > 450 ? ["1 keV"] : []);
+        const buttons = [component.onFirstClicked, component.onLastClicked, component.onNextClicked, component.onPrevClicked];
+        goToAxisPosition.mockClear();
+        buttons.forEach(click => click());
+        expect(goToAxisPosition.mock.calls.map(([, , index]) => index)).toEqual([0, 4, 2, 0]);
         component.componentWillUnmount();
     });
 
