@@ -60,40 +60,26 @@ export const SUPPORTED_AUTO_COLORS_REGEX = new RegExp(`^auto-(${SUPPORTED_COLORS
  */
 export const COLOR_MAPS_ALL: string[] = Object.values(ColorMap);
 
-/**
- * The selected colormaps shown in the option.
- */
-export const COLOR_MAPS_SELECTED: string[] = [
-    ColorMap.Afmhot,
-    ColorMap.Blues,
-    ColorMap.Coolwarm,
-    ColorMap.Cubehelix,
-    ColorMap.GistHeat,
-    ColorMap.GistStern,
-    ColorMap.Gnuplot,
-    ColorMap.Gnuplot2,
-    ColorMap.Gray,
-    ColorMap.Greens,
-    ColorMap.Greys,
-    ColorMap.Hot,
-    ColorMap.Inferno,
-    ColorMap.Jet,
-    ColorMap.Magma,
-    ColorMap.NipySpectral,
-    ColorMap.Plasma,
-    ColorMap.Rainbow,
-    ColorMap.RdBu,
-    ColorMap.RdGy,
-    ColorMap.Reds,
-    ColorMap.Seismic,
-    ColorMap.Spectral,
-    ColorMap.Tab10,
-    ColorMap.Turbo,
-    ColorMap.Viridis
+/** Colormaps that the menu shows together, under a title */
+export interface ColormapGroup {
+    title: string;
+    colormaps: string[];
+}
+
+/** The colormaps whose two ends have the same color, for angles and phases */
+export const CYCLIC_COLOR_MAPS: ColormapGroup = {title: "Cyclic, for angles", colormaps: [ColorMap.Twilight, ColorMap.TwilightShifted, ColorMap.Hsv]};
+
+/** The colormaps of the menu, in its order */
+export const COLOR_MAP_GROUPS: ColormapGroup[] = [
+    {title: "Perceptually uniform", colormaps: [ColorMap.Cividis, ColorMap.Inferno, ColorMap.Magma, ColorMap.Plasma, ColorMap.Viridis]},
+    {title: "Sequential", colormaps: [ColorMap.Afmhot, ColorMap.Blues, ColorMap.Cubehelix, ColorMap.GistHeat, ColorMap.Gray, ColorMap.Greens, ColorMap.Greys, ColorMap.Hot, ColorMap.Reds]},
+    {title: "Diverging, around a middle value", colormaps: [ColorMap.Berlin, ColorMap.Coolwarm, ColorMap.Managua, ColorMap.RdBu, ColorMap.RdGy, ColorMap.RdYlBu, ColorMap.Seismic, ColorMap.Spectral, ColorMap.Vanimo]},
+    {title: "Rainbow and others", colormaps: [ColorMap.GistStern, ColorMap.Gnuplot, ColorMap.Gnuplot2, ColorMap.Jet, ColorMap.NipySpectral, ColorMap.Rainbow, ColorMap.Tab10, ColorMap.Turbo]},
+    CYCLIC_COLOR_MAPS
 ];
 
-/** The colormaps whose two ends have the same color, for angles and phases. */
-export const COLOR_MAPS_CYCLIC: string[] = [ColorMap.Twilight, ColorMap.TwilightShifted, ColorMap.Hsv];
+/** All colormaps of the menu, without the colors */
+export const COLOR_MAPS_SELECTED: string[] = COLOR_MAP_GROUPS.flatMap(({colormaps}) => colormaps);
 
 /**
  * Some commonly used single-color gradients.

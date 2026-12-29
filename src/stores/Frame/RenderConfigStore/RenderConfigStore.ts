@@ -8,7 +8,6 @@ import {type FrameStore} from "stores/Frame";
 import {
     clamp,
     COLOR_MAPS_ALL,
-    COLOR_MAPS_CYCLIC,
     COLOR_MAPS_MONO,
     COLOR_MAPS_SELECTED,
     getColorsForValues,
@@ -107,7 +106,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     }
 
     public static isColormapValid(colormap: string): boolean {
-        return COLOR_MAPS_SELECTED.includes(colormap) || COLOR_MAPS_CYCLIC.includes(colormap);
+        return COLOR_MAPS_SELECTED.includes(colormap);
     }
 
     public static isPercentileValid(percentile: number): boolean {

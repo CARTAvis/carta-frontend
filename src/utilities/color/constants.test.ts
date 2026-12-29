@@ -1,7 +1,7 @@
 import {readFileSync} from "fs";
 import {resolve} from "path";
 
-import {COLOR_MAPS_ALL, COLOR_MAPS_CYCLIC, COLOR_MAPS_MONO, COLOR_MAPS_SELECTED, NUM_TEXTURE_COLOR_MAPS} from "./constants";
+import {COLOR_MAPS_ALL, COLOR_MAPS_MONO, COLOR_MAPS_SELECTED, NUM_TEXTURE_COLOR_MAPS} from "./constants";
 
 describe("colormaps", () => {
     test("have as many rows in the picture as names, with the colors of one hue at the end", () => {
@@ -12,8 +12,7 @@ describe("colormaps", () => {
     });
 
     test("are in the menu once", () => {
-        const shown = [...COLOR_MAPS_SELECTED, ...COLOR_MAPS_CYCLIC];
-        expect(new Set(shown).size).toBe(shown.length);
-        expect(shown.every(name => COLOR_MAPS_ALL.includes(name))).toBe(true);
+        expect(new Set(COLOR_MAPS_SELECTED).size).toBe(COLOR_MAPS_SELECTED.length);
+        expect(COLOR_MAPS_SELECTED.every(name => COLOR_MAPS_ALL.includes(name))).toBe(true);
     });
 });

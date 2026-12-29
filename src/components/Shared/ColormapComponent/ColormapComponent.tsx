@@ -9,7 +9,7 @@ import allMaps from "static/allmaps.png";
 
 import {AppStore} from "stores";
 import {RenderConfigStore} from "stores/Frame";
-import {COLOR_MAPS_ALL, COLOR_MAPS_CYCLIC, COLOR_MAPS_MONO, COLOR_MAPS_SELECTED} from "utilities";
+import {COLOR_MAP_GROUPS, COLOR_MAPS_ALL, COLOR_MAPS_MONO, CYCLIC_COLOR_MAPS} from "utilities";
 
 import "./ColormapComponent.scss";
 
@@ -36,11 +36,9 @@ const ADDITIONAL_COLOR_MAPS = [...COLOR_MAPS_MONO.keys(), RenderConfigStore.COLO
 
 /** Returns the colormaps of the menu, in groups. The cyclic ones come first for angles. */
 function getColormapGroups(isAngle: boolean, hasAdditionalColor: boolean) {
-    const cyclic = {title: "Cyclic, for angles", colormaps: COLOR_MAPS_CYCLIC};
-    const others = {title: undefined, colormaps: COLOR_MAPS_SELECTED};
-    const groups = isAngle ? [cyclic, others] : [others, cyclic];
+    const groups: {title?: string; colormaps: string[]}[] = isAngle ? [CYCLIC_COLOR_MAPS, ...COLOR_MAP_GROUPS.filter(group => group !== CYCLIC_COLOR_MAPS)] : [...COLOR_MAP_GROUPS];
     if (hasAdditionalColor) {
-        groups.push({title: undefined, colormaps: ADDITIONAL_COLOR_MAPS});
+        groups.push({colormaps: ADDITIONAL_COLOR_MAPS});
     }
     return {groups, items: groups.flatMap(({colormaps}) => colormaps)};
 }

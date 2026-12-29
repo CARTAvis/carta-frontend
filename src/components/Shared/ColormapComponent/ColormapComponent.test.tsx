@@ -66,11 +66,20 @@ describe("ColormapComponent groups", () => {
     test("has the cyclic colormaps last, and first for angles", () => {
         const names = namesOf({});
         expect(names.slice(-3)).toEqual(["twilight", "twilight_shifted", "hsv"]);
+        expect(names.slice(0, 5)).toEqual(["cividis", "inferno", "magma", "plasma", "viridis"]);
         expect(names).toContain("turbo");
 
         const forAngles = namesOf({isAngle: true});
         expect(forAngles.slice(0, 3)).toEqual(["twilight", "twilight_shifted", "hsv"]);
         expect(forAngles.slice().sort()).toEqual(names.slice().sort());
+    });
+
+    test("has a title for each group", () => {
+        render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} />);
+        fireEvent.click(screen.getByTestId("colormap-dropdown"));
+        for (const title of ["Perceptually uniform", "Sequential", "Diverging, around a middle value", "Rainbow and others", "Cyclic, for angles"]) {
+            expect(screen.getByRole("heading", {name: title})).toBeInTheDocument();
+        }
     });
 
     test("has the colors after the cyclic colormaps", () => {
