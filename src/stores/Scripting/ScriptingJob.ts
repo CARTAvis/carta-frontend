@@ -1,7 +1,7 @@
 import {action, makeObservable, observable} from "mobx";
 
 /** The kinds of work that a script can start as a job. */
-export type ScriptingJobKind = "moment" | "pv" | "regionStatistics" | "spectralProfile" | "code" | "contours";
+export type ScriptingJobKind = "moment" | "pv" | "regionStatistics" | "spectralProfile" | "code" | "contours" | "catalogOverlay";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -27,6 +27,10 @@ export type ScriptingErrorCode =
     | "connection_lost"
     | "channel_changed"
     | "contours_changed"
+    | "catalog_not_open"
+    | "catalog_busy"
+    | "catalog_changed"
+    | "catalog_closed"
     | "invalid_code"
     | "invalid_result"
     | "code_failed"

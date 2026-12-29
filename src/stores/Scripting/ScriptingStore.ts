@@ -4,6 +4,7 @@ import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
 import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
+import {CatalogOverlayJob, type CatalogOverlaySettings} from "./CatalogOverlayJob";
 import {CodeJob} from "./CodeJob";
 import {ContourJob, type ContourJobSettings} from "./ContourJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
@@ -114,6 +115,16 @@ export class ScriptingStore implements AnalysisNeedHost {
             throw new ScriptingError("image_busy", `Image ${fileId} already makes contours`);
         }
         return this.waitFor(this.add(ContourJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that draws an open catalog on its image. `appendCatalog` opens a catalog and gives
+     * its ID.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startCatalogOverlay = (catalogId: number, settings?: CatalogOverlaySettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogOverlayJob.start(this.nextId++, this.appStore, catalogId, settings)), options);
     };
 
     /**
@@ -298,6 +309,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startContours: {params: ["fileId", "settings", "options"], job: true},
+        startCatalogOverlay: {params: ["catalogId", "settings", "options"], job: true},
         startCode: {params: ["code", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},

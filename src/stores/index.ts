@@ -28,6 +28,7 @@ export * from "./PreferenceStore/SessionPreferences";
 export * from "./ProfileFittingStore/ProfileFittingStore";
 export * from "./ProfileSmoothingStore/ProfileSmoothingStore";
 export * from "./Scripting/AnalysisJobs";
+export * from "./Scripting/CatalogOverlayJob";
 export * from "./Scripting/CodeJob";
 export * from "./Scripting/ContourJob";
 export * from "./Scripting/ImageGenerationJobs";
