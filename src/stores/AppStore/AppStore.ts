@@ -1048,10 +1048,12 @@ export class AppStore {
     /**
      * Loads a file by HiPS data queries and adds it as a frame.
      * @param remoteRequest - Parameters for the query.
-     * @returns The added frame.
+     * @param isStillWanted - For a script, which shows its errors itself: whether to open the image when it comes. The query then
+     *        shows no alert, and leaves the dialog open.
+     * @returns The added frame, or undefined when it was closed or is not wanted any more.
      * @throws If there is an error loading the file.
      */
-    @flow.bound *loadRemoteFile(remoteRequest: CARTA.RemoteFileRequest.$Properties) {
+    @flow.bound *loadRemoteFile(remoteRequest: CARTA.RemoteFileRequest.$Properties, isStillWanted?: () => boolean) {
         const isRestoring = this.isLoadingWorkspace;
         this.openingImageCount++;
         try {
@@ -1061,7 +1063,14 @@ export class AppStore {
             if (!ack.openFileAck) {
                 throw new Error("the query returned no image");
             }
+            if (isStillWanted?.() === false) {
+                this.backendService.closeFile(ack.openFileAck.fileId ?? -1);
+                return undefined;
+            }
             if (!this.addFrame(ack.openFileAck, "", false, "", true, true, false)) {
+                if (isStillWanted) {
+                    throw new Error("the image could not be opened");
+                }
                 AppToaster.show({icon: "warning-sign", message: "HiPS data query failed: Load file failed.", intent: "danger", timeout: 3000});
             }
             // The file ID 0 is a valid ID: it is the first image of the session.
@@ -1072,7 +1081,9 @@ export class AppStore {
                 delete query.fileId;
                 hipsImage.generation = {request: {type: "hips", query}};
             }
-            this.dialogStore.hideDialog(DialogId.OnlineDataQuery);
+            if (!isStillWanted) {
+                this.dialogStore.hideDialog(DialogId.OnlineDataQuery);
+            }
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.spatialProfileWidgets);
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.spectralProfileWidgets);
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.stokesAnalysisWidgets);
@@ -1081,7 +1092,7 @@ export class AppStore {
             // Look the image up again, in case it was closed in the meantime.
             return hipsImage ? (this.getFrame(hipsImage.frameInfo.fileId) ?? undefined) : undefined;
         } catch (err) {
-            this.alertLoadError(`HiPS data query failed: ${err}`, isRestoring);
+            this.alertLoadError(`HiPS data query failed: ${err}`, isRestoring || Boolean(isStillWanted));
             throw err;
         } finally {
             this.openingImageCount--;

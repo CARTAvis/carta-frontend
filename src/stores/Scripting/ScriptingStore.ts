@@ -21,6 +21,7 @@ import {
 } from "./CatalogJobs";
 import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
+import {type HipsImageSettings, HipsJob} from "./HipsJob";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type ChannelMapSettings, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
@@ -179,6 +180,15 @@ export class ScriptingStore {
      */
     startSaveFile = (fileId: number, settings: SaveFileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that opens an image of a sky survey (HiPS), and adds it to the open images.
+     *
+     * @throws A `ScriptingError` when a workspace is loading, or when the settings are not valid.
+     */
+    startHipsImage = (settings: HipsImageSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(HipsJob.start(this.nextId++, this.appStore, settings)), options);
     };
 
     /**
@@ -834,6 +844,7 @@ export class ScriptingStore {
         startAnimation: {params: ["settings", "options"], job: true},
         stopAnimation: {params: [], job: false},
         getAnimation: {params: [], job: false},
+        startHipsImage: {params: ["settings", "options"], job: true},
         screenshot: {params: ["options"], job: false}
     };
 }

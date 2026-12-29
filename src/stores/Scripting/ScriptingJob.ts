@@ -23,7 +23,8 @@ export type ScriptingJobKind =
     | "contours"
     | "vectorOverlay"
     | "code"
-    | "animation";
+    | "animation"
+    | "hips";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
