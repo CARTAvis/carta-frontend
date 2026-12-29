@@ -8,7 +8,7 @@ import {ImageType, SkyRefIs} from "enums";
 import {type ImageItem} from "models";
 import {AppStore, OverlaySettings, type OverlayStore, PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {setAstSystem} from "utilities";
+import {requestElementFrame, setAstSystem} from "utilities";
 
 import "./OverlayComponent.scss";
 
@@ -51,7 +51,7 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
         if (PreferenceStore.Instance.shouldLimitOverlayRedraw) {
             this.throttledRenderCanvas();
         } else {
-            requestAnimationFrame(this.renderCanvas);
+            requestElementFrame(this.canvas, this.renderCanvas);
         }
     }
 
