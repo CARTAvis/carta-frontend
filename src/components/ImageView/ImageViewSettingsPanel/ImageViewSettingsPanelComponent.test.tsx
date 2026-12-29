@@ -7,7 +7,7 @@ import {observable, runInAction} from "mobx";
 
 import {CoordinateMode, SystemType} from "enums";
 import {BeamOverlayMode} from "enums/overlay";
-import {AppStore} from "stores";
+import {AppStore, OVERLAY_SETTING_RULES} from "stores";
 import {OverlayBeamStore} from "stores/Frame";
 
 import {ImageViewSettingsPanelComponent} from "./ImageViewSettingsPanelComponent";
@@ -134,6 +134,7 @@ describe("ImageViewSettingsPanelComponent center outside the sky", () => {
             preferenceStore: realApp.preferenceStore,
             imageViewConfigStore,
             channelMapStore: {isChannelMapEnabled: false},
+            getFrame: () => undefined,
             getFrame: rs.fn(),
             frameNames: [],
             frameNum: 1,
@@ -189,5 +190,61 @@ describe("ImageViewSettingsPanelComponent coordinate system", () => {
         const globalPanel = within(screen.getByRole("tabpanel", {name: "Global"}));
         expect(globalPanel.getByDisplayValue("Auto")).toHaveProperty("disabled", isDisabled);
         expect(globalPanel.queryByText("This image has no valid WCS data.") !== null).toBe(isDisabled);
+    });
+});
+
+describe("ImageViewSettingsPanelComponent limits of the overlay settings", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    function renderPanel() {
+        rs.spyOn(axios, "get").mockResolvedValue({data: []});
+        const {overlaySettings, preferenceStore, imageViewConfigStore} = AppStore.Instance;
+        runInAction(() => {
+            overlaySettings.grid.setVisible(true);
+            overlaySettings.axes.setVisible(true);
+        });
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame: undefined,
+            overlaySettings,
+            preferenceStore,
+            imageViewConfigStore,
+            channelMapStore: {isChannelMapEnabled: false},
+            getFrame: () => undefined,
+            frameNames: [],
+            frameNum: 0,
+            widgetsStore: {},
+            isDarkTheme: false
+        } as unknown as AppStore);
+        render(React.createElement(ImageViewSettingsPanelComponent, {} as any));
+        return overlaySettings;
+    }
+
+    test.each(["Grids", "Axes"] as const)("a line width in %s can be up to 30, as a workspace can save", tab => {
+        const overlaySettings = renderPanel();
+        const settings = tab === "Grids" ? overlaySettings.grid : overlaySettings.axes;
+        fireEvent.click(screen.getByRole("tab", {name: tab}));
+        const input = within(screen.getByRole("tabpanel", {name: tab})).getByPlaceholderText("Width");
+
+        fireEvent.change(input, {target: {value: "30"}});
+        expect(settings.width).toBe(30);
+        fireEvent.change(input, {target: {value: "40"}});
+        expect(settings.width).toBe(30);
+    });
+
+    test("every numeric input has the limits of its setting", () => {
+        renderPanel();
+        const limitsIn = (tab: string) => {
+            fireEvent.click(screen.getByRole("tab", {name: tab}));
+            return within(screen.getByRole("tabpanel", {name: tab}))
+                .getAllByRole("spinbutton")
+                .map(input => [input.getAttribute("aria-valuemin"), input.getAttribute("aria-valuemax")].map(limit => (limit === null ? null : Number(limit))));
+        };
+        const {title, ticks, border, labels} = OVERLAY_SETTING_RULES;
+        expect(limitsIn("Title")).toEqual([[title.fontSize.min, title.fontSize.max]]);
+        expect(limitsIn("Ticks")).toEqual([ticks.width, ticks.length, ticks.majorLength].map(({min, max}) => [min, max]));
+        expect(limitsIn("Border")).toEqual([[border.width.min, border.width.max]]);
+        expect(limitsIn("Labels")).toEqual([[labels.fontSize.min, labels.fontSize.max]]);
     });
 });

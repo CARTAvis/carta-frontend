@@ -6,8 +6,8 @@ import {observer} from "mobx-react";
 
 import {AutoColorPickerComponent, CoordinateComponent, CoordNumericInput, fontSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
 import {BeamOverlayMode, BeamType, CoordinateMode, HelpType, ImagePanelMode, ImageViewSettingsPanelTabs, InputType, LabelType, NumberFormatType, PreferenceKeys, RestFrameShiftMode, SystemType, VelocityConvention} from "enums";
-import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
-import {ColorbarStore, type FrameStore} from "stores/Frame";
+import {AppStore, type DefaultWidgetConfig, limitsOf, OVERLAY_SETTING_RULES as rules, type WidgetProps} from "stores";
+import {type FrameStore} from "stores/Frame";
 import {NUMBER_FORMAT_LABEL, restFrameShiftValidationMessage, SWATCH_COLORS, toFixed} from "utilities";
 
 import "./ImageViewSettingsPanelComponent.scss";
@@ -263,7 +263,15 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     <AutoColorPickerComponent color={global.color} presetColors={SWATCH_COLORS} setColor={global.setColor} disableAlpha={true} />
                 </FormGroup>
                 <FormGroup inline={true} label="Tolerance" labelInfo="(%)">
-                    <SafeNumericInput placeholder="Tolerance" min={0.1} value={global.tolerance} stepSize={0.1} minorStepSize={null} majorStepSize={10} onValueChange={(value: number) => global.setTolerance(value)} />
+                    <SafeNumericInput
+                        placeholder="Tolerance"
+                        {...limitsOf(rules.global.tolerance)}
+                        value={global.tolerance}
+                        stepSize={0.1}
+                        minorStepSize={null}
+                        majorStepSize={10}
+                        onValueChange={(value: number) => global.setTolerance(value)}
+                    />
                 </FormGroup>
                 <FormGroup inline={true} label="Labelling">
                     <HTMLSelect
@@ -290,7 +298,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 </FormGroup>
                 <FormGroup inline={true} className="font-group" label="Font" disabled={!title.isVisible}>
                     {fontSelect(title.isVisible, title.font, title.setFont)}
-                    <SafeNumericInput min={7} max={96} placeholder="Font size" value={title.fontSize} disabled={!title.isVisible} onValueChange={(value: number) => title.setFontSize(value)} />
+                    <SafeNumericInput {...limitsOf(rules.title.fontSize)} placeholder="Font size" value={title.fontSize} disabled={!title.isVisible} onValueChange={(value: number) => title.setFontSize(value)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Custom text" disabled={!title.isVisible}>
                     <Switch checked={title.hasCustomText} disabled={!title.isVisible} onChange={ev => title.setCustomText(ev.currentTarget.checked)} />
@@ -321,10 +329,10 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 </FormGroup>
                 <Collapse isOpen={ticks.hasCustomDensity}>
                     <FormGroup inline={true} label="Density" labelInfo="(X)">
-                        <SafeNumericInput placeholder="Density" min={0} value={ticks.densityX} onValueChange={(value: number) => ticks.setDensityX(value)} />
+                        <SafeNumericInput placeholder="Density" {...limitsOf(rules.ticks.densityX)} value={ticks.densityX} onValueChange={(value: number) => ticks.setDensityX(value)} />
                     </FormGroup>
                     <FormGroup inline={true} label="Density" labelInfo="(Y)">
-                        <SafeNumericInput placeholder="Density" min={0} value={ticks.densityY} onValueChange={(value: number) => ticks.setDensityY(value)} />
+                        <SafeNumericInput placeholder="Density" {...limitsOf(rules.ticks.densityY)} value={ticks.densityY} onValueChange={(value: number) => ticks.setDensityY(value)} />
                     </FormGroup>
                 </Collapse>
                 <FormGroup inline={true} label="Custom color">
@@ -336,13 +344,21 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     </FormGroup>
                 </Collapse>
                 <FormGroup inline={true} label="Width" labelInfo="(px)">
-                    <SafeNumericInput placeholder="Width" min={0.001} max={30} value={ticks.width} stepSize={0.5} minorStepSize={0.1} majorStepSize={1} onValueChange={(value: number) => ticks.setWidth(value)} />
+                    <SafeNumericInput placeholder="Width" {...limitsOf(rules.ticks.width)} value={ticks.width} stepSize={0.5} minorStepSize={0.1} majorStepSize={1} onValueChange={(value: number) => ticks.setWidth(value)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Minor length" labelInfo="(%)">
-                    <SafeNumericInput placeholder="Length" min={0} max={100} value={ticks.length} stepSize={1} minorStepSize={null} majorStepSize={10} onValueChange={(value: number) => ticks.setLength(value)} />
+                    <SafeNumericInput placeholder="Length" {...limitsOf(rules.ticks.length)} value={ticks.length} stepSize={1} minorStepSize={null} majorStepSize={10} onValueChange={(value: number) => ticks.setLength(value)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Major length" labelInfo="(%)">
-                    <SafeNumericInput placeholder="Length" min={0} max={100} value={ticks.majorLength} stepSize={1} minorStepSize={null} majorStepSize={10} onValueChange={(value: number) => ticks.setMajorLength(value)} />
+                    <SafeNumericInput
+                        placeholder="Length"
+                        {...limitsOf(rules.ticks.majorLength)}
+                        value={ticks.majorLength}
+                        stepSize={1}
+                        minorStepSize={null}
+                        majorStepSize={10}
+                        onValueChange={(value: number) => ticks.setMajorLength(value)}
+                    />
                 </FormGroup>
             </div>
         );
@@ -363,7 +379,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Width" labelInfo="(px)" disabled={!grid.isVisible}>
                     <SafeNumericInput
                         placeholder="Width"
-                        min={0.001}
+                        {...limitsOf(rules.grid.width)}
                         value={grid.width}
                         stepSize={0.5}
                         minorStepSize={0.1}
@@ -378,10 +394,28 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 </FormGroup>
                 <Collapse isOpen={grid.hasCustomGap}>
                     <FormGroup inline={true} label="Gap" labelInfo="(X)" disabled={!grid.isVisible}>
-                        <SafeNumericInput placeholder="Gap" min={0.001} stepSize={0.01} minorStepSize={0.001} majorStepSize={0.1} value={grid.gapX} disabled={!grid.isVisible} onValueChange={(value: number) => grid.setGapX(value)} />
+                        <SafeNumericInput
+                            placeholder="Gap"
+                            {...limitsOf(rules.grid.gapX)}
+                            stepSize={0.01}
+                            minorStepSize={0.001}
+                            majorStepSize={0.1}
+                            value={grid.gapX}
+                            disabled={!grid.isVisible}
+                            onValueChange={(value: number) => grid.setGapX(value)}
+                        />
                     </FormGroup>
                     <FormGroup inline={true} label="Gap" labelInfo="(Y)" disabled={!grid.isVisible}>
-                        <SafeNumericInput placeholder="Gap" min={0.001} stepSize={0.01} minorStepSize={0.001} majorStepSize={0.1} value={grid.gapY} disabled={!grid.isVisible} onValueChange={(value: number) => grid.setGapY(value)} />
+                        <SafeNumericInput
+                            placeholder="Gap"
+                            {...limitsOf(rules.grid.gapY)}
+                            stepSize={0.01}
+                            minorStepSize={0.001}
+                            majorStepSize={0.1}
+                            value={grid.gapY}
+                            disabled={!grid.isVisible}
+                            onValueChange={(value: number) => grid.setGapY(value)}
+                        />
                     </FormGroup>
                 </Collapse>
                 <FormGroup inline={true} label="Pixel grid">
@@ -407,7 +441,16 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     </FormGroup>
                 </Collapse>
                 <FormGroup inline={true} label="Width" labelInfo="(px)" disabled={!border.isVisible}>
-                    <SafeNumericInput placeholder="Width" min={0.5} max={30} value={border.width} stepSize={0.5} minorStepSize={0.1} majorStepSize={1} disabled={!border.isVisible} onValueChange={(value: number) => border.setWidth(value)} />
+                    <SafeNumericInput
+                        placeholder="Width"
+                        {...limitsOf(rules.border.width)}
+                        value={border.width}
+                        stepSize={0.5}
+                        minorStepSize={0.1}
+                        majorStepSize={1}
+                        disabled={!border.isVisible}
+                        onValueChange={(value: number) => border.setWidth(value)}
+                    />
                 </FormGroup>
             </div>
         );
@@ -428,7 +471,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Width" labelInfo="(px)" disabled={!isInterior || !axes.isVisible} helperText={disabledIfExterior}>
                     <SafeNumericInput
                         placeholder="Width"
-                        min={0.001}
+                        {...limitsOf(rules.axes.width)}
                         value={axes.width}
                         stepSize={0.5}
                         minorStepSize={0.1}
@@ -447,7 +490,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 </FormGroup>
                 <FormGroup inline={true} className="font-group" label="Font" disabled={!numbers.isVisible}>
                     {fontSelect(numbers.isVisible, numbers.font, numbers.setFont)}
-                    <SafeNumericInput min={7} max={96} placeholder="Font size" value={numbers.fontSize} disabled={!numbers.isVisible} onValueChange={(value: number) => numbers.setFontSize(value)} />
+                    <SafeNumericInput {...limitsOf(rules.numbers.fontSize)} placeholder="Font size" value={numbers.fontSize} disabled={!numbers.isVisible} onValueChange={(value: number) => numbers.setFontSize(value)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Custom color" disabled={!numbers.isVisible}>
                     <Switch checked={numbers.hasCustomColor} disabled={!numbers.isVisible} onChange={ev => numbers.setCustomColor(ev.currentTarget.checked)} />
@@ -489,7 +532,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 </FormGroup>
                 <Collapse isOpen={numbers.hasCustomPrecision && !isNumberFormatDisabled}>
                     <FormGroup inline={true} label="Precision">
-                        <SafeNumericInput placeholder="Precision" min={0} value={numbers.precision} onValueChange={(value: number) => numbers.setPrecision(value)} />
+                        <SafeNumericInput placeholder="Precision" {...limitsOf(rules.numbers.precision)} value={numbers.precision} onValueChange={(value: number) => numbers.setPrecision(value)} />
                     </FormGroup>
                 </Collapse>
             </div>
@@ -502,7 +545,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 </FormGroup>
                 <FormGroup inline={true} className="font-group" label="Font" disabled={!labels.isVisible}>
                     {fontSelect(labels.isVisible, labels.font, labels.setFont)}
-                    <SafeNumericInput min={7} max={96} placeholder="Font size" value={labels.fontSize} disabled={!labels.isVisible} onValueChange={(value: number) => labels.setFontSize(value)} />
+                    <SafeNumericInput {...limitsOf(rules.labels.fontSize)} placeholder="Font size" value={labels.fontSize} disabled={!labels.isVisible} onValueChange={(value: number) => labels.setFontSize(value)} />
                 </FormGroup>
                 <FormGroup inline={true} label="Show RA/Dec reference" disabled={!labels.isVisible}>
                     <Switch checked={labels.hasRaDecReference} disabled={!labels.isVisible} onChange={ev => labels.setRaDecReference(ev.currentTarget.checked)} />
@@ -547,8 +590,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Width" labelInfo="(px)" disabled={!colorbar.isVisible}>
                     <SafeNumericInput
                         placeholder="Width"
-                        min={1}
-                        max={100}
+                        {...limitsOf(rules.colorbar.width)}
                         value={colorbar.width}
                         stepSize={1}
                         minorStepSize={1}
@@ -561,8 +603,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Offset" labelInfo="(px)" disabled={!colorbar.isVisible}>
                     <SafeNumericInput
                         placeholder="Offset"
-                        min={0}
-                        max={100}
+                        {...limitsOf(rules.colorbar.offset)}
                         value={colorbar.offset}
                         stepSize={1}
                         minorStepSize={1}
@@ -575,8 +616,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Ticks density" labelInfo="(per 100px)" disabled={!colorbar.isVisible || (!colorbar.isTickVisible && !colorbar.isNumberVisible)}>
                     <SafeNumericInput
                         placeholder="Ticks density"
-                        min={0.2}
-                        max={20}
+                        {...limitsOf(rules.colorbar.tickDensity)}
                         value={colorbar.tickDensity}
                         stepSize={0.2}
                         minorStepSize={0.1}
@@ -614,7 +654,12 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 </FormGroup>
                 <FormGroup inline={true} className="font-group" label="Label font" disabled={!colorbar.isVisible || !colorbar.isLabelVisible}>
                     {fontSelect(colorbar.isVisible && colorbar.isLabelVisible, colorbar.labelFont, colorbar.setLabelFont)}
-                    <SafeNumericInput min={7} max={96} value={colorbar.labelFontSize} disabled={!colorbar.isVisible || !colorbar.isLabelVisible} onValueChange={(value: number) => colorbar.setLabelFontSize(value)} />
+                    <SafeNumericInput
+                        {...limitsOf(rules.colorbar.labelFontSize)}
+                        value={colorbar.labelFontSize}
+                        disabled={!colorbar.isVisible || !colorbar.isLabelVisible}
+                        onValueChange={(value: number) => colorbar.setLabelFontSize(value)}
+                    />
                 </FormGroup>
                 <FormGroup inline={true} label="Label custom text" disabled={!colorbar.isVisible || !colorbar.isLabelVisible}>
                     <Switch checked={colorbar.hasLabelCustomText} disabled={!colorbar.isVisible || !colorbar.isLabelVisible} onChange={ev => colorbar.setLabelCustomText(ev.currentTarget.checked)} />
@@ -650,7 +695,12 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 </FormGroup>
                 <FormGroup inline={true} className="font-group" label="Numbers font" disabled={!colorbar.isVisible || !colorbar.isNumberVisible}>
                     {fontSelect(colorbar.isVisible && colorbar.isNumberVisible, colorbar.numberFont, colorbar.setNumberFont)}
-                    <SafeNumericInput min={7} max={96} value={colorbar.numberFontSize} disabled={!colorbar.isVisible || !colorbar.isNumberVisible} onValueChange={(value: number) => colorbar.setNumberFontSize(value)} />
+                    <SafeNumericInput
+                        {...limitsOf(rules.colorbar.numberFontSize)}
+                        value={colorbar.numberFontSize}
+                        disabled={!colorbar.isVisible || !colorbar.isNumberVisible}
+                        onValueChange={(value: number) => colorbar.setNumberFontSize(value)}
+                    />
                 </FormGroup>
                 <FormGroup inline={true} label="Numbers custom precision" disabled={!colorbar.isVisible || !colorbar.isNumberVisible}>
                     <Switch checked={colorbar.hasNumberCustomPrecision} disabled={!colorbar.isVisible || !colorbar.isNumberVisible} onChange={ev => colorbar.setNumberCustomPrecision(ev.currentTarget.checked)} />
@@ -658,8 +708,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <Collapse isOpen={colorbar.hasNumberCustomPrecision}>
                     <FormGroup inline={true} label="Numbers precision" disabled={!colorbar.isVisible || !colorbar.isNumberVisible}>
                         <SafeNumericInput
-                            min={0}
-                            max={ColorbarStore.PRECISION_MAX}
+                            {...limitsOf(rules.colorbar.numberPrecision)}
                             stepSize={1}
                             value={colorbar.numberPrecision}
                             disabled={!colorbar.isVisible || !colorbar.isNumberVisible}
@@ -683,7 +732,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Ticks length" labelInfo="(px)" disabled={!colorbar.isVisible || !colorbar.isTickVisible}>
                     <SafeNumericInput
                         placeholder="Ticks length"
-                        min={0.5}
+                        min={rules.colorbar.tickLen.min}
                         max={colorbar.width}
                         value={colorbar.tickLen}
                         stepSize={0.5}
@@ -696,8 +745,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Ticks width" labelInfo="(px)" disabled={!colorbar.isVisible || !colorbar.isTickVisible}>
                     <SafeNumericInput
                         placeholder="Ticks width"
-                        min={0.5}
-                        max={30}
+                        {...limitsOf(rules.colorbar.tickWidth)}
                         value={colorbar.tickWidth}
                         stepSize={0.5}
                         minorStepSize={0.1}
@@ -721,8 +769,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Border width" labelInfo="(px)" disabled={!colorbar.isVisible || !colorbar.isBorderVisible}>
                     <SafeNumericInput
                         placeholder="Border width"
-                        min={0.5}
-                        max={30}
+                        {...limitsOf(rules.colorbar.borderWidth)}
                         value={colorbar.borderWidth}
                         stepSize={0.5}
                         minorStepSize={0.1}

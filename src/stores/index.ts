@@ -22,6 +22,7 @@ export * from "./ImageGeneration/ImageGenerationRequests";
 export * from "./ImageViewConfig/ImageViewConfigStore";
 export * from "./LayoutStore/LayoutStore";
 export * from "./LogStore/LogStore";
+export * from "./OverlayStore/overlaySettingRules";
 export * from "./OverlayStore/OverlayStore";
 export * from "./PreferenceStore/PreferenceStore";
 export * from "./PreferenceStore/SessionPreferences";
