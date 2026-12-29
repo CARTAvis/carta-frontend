@@ -4,6 +4,7 @@ import {flowResult, runInAction} from "mobx";
 import {type Point2D} from "models";
 import {type AppStore} from "stores";
 import {CURSOR_REGION_ID, type FrameStore, type RegionStore, TextAnnotationStore} from "stores/Frame";
+import {isAddedByScript} from "stores/Frame/Region/regionOrigin";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 import {openFrameOf} from "./AnalysisJobs";
@@ -28,6 +29,7 @@ export interface ScriptingRegion {
     isLocked: boolean;
     isVisible: boolean;
     isSelected: boolean;
+    isAddedByScript: boolean;
     /** Only for a text annotation. */
     text?: string;
 }
@@ -65,6 +67,7 @@ function descriptionOf(region: RegionStore, isSelected: boolean): ScriptingRegio
         isLocked: region.isLocked,
         isVisible: region.isVisible,
         isSelected,
+        isAddedByScript: isAddedByScript(region),
         ...(region instanceof TextAnnotationStore ? {text: region.text} : {})
     };
 }
@@ -213,11 +216,11 @@ export interface TextBoxOptions {
  *
  * @throws A `ScriptingError` when the image is not open, or when it has no text annotation with the ID.
  */
-export async function measureText(appStore: AppStore, fileId: number, regionId: number, {shouldFit = false}: TextBoxOptions = {}): Promise<TextBox> {
+export async function measureText(appStore: AppStore, fileId: number, regionId: number, {shouldFit = false}: TextBoxOptions = {}, run?: <T>(change: () => T) => T): Promise<TextBox> {
     const frame = imageOf(appStore, fileId);
     const region = regionOf(frame, regionId, "regionId");
     if (!(region instanceof TextAnnotationStore)) {
         throw new ScriptingError("unsupported_region", `Region ${regionId} is not a text annotation`, "regionId");
     }
-    return textBoxOf(region, (frame.spatialReference ?? frame).aspectRatio, shouldFit);
+    return textBoxOf(region, (frame.spatialReference ?? frame).aspectRatio, shouldFit, run);
 }

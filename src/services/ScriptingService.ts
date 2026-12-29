@@ -377,6 +377,12 @@ export class ScriptingService {
         return {message, outcome: {code: errorCodeOf(err), message, ...refusalOf(err)}};
     }
 
+    /** Runs the action, and lets the scripting store know that its changes are those of a script. */
+    private static run(entry: ExecutionEntry): unknown {
+        const activity = AppStore.Instance.scripting?.activity;
+        return activity ? activity.run(entry.action, () => entry.execute()) : entry.execute();
+    }
+
     handleScriptingRequest = async (requestMessage: CARTA.ScriptingRequest.$Properties): Promise<CARTA.ScriptingResponse.$Properties> => {
         const entry = ExecutionEntry.fromScriptingRequest(requestMessage);
         if (!entry.isValid) {
@@ -394,9 +400,9 @@ export class ScriptingService {
             let response: any;
             if (entry.isAsync) {
                 // If entry is asynchronous, don't wait for it to complete before moving to the next entry
-                response = Promise.resolve(entry.execute()).catch(error => console.error(error));
+                response = Promise.resolve(ScriptingService.run(entry)).catch(error => console.error(error));
             } else {
-                response = await entry.execute();
+                response = await ScriptingService.run(entry);
             }
 
             // Adjust the response to just the specified path if it is non-empty
@@ -436,7 +442,7 @@ export class ScriptingService {
             try {
                 if (entry.isAsync) {
                     // If entry is asynchronous, don't wait for it to complete before moving to the next entry
-                    Promise.resolve(entry.execute()).catch(error => console.error(error));
+                    Promise.resolve(ScriptingService.run(entry)).catch(error => console.error(error));
                 } else {
                     await entry.execute();
                     // TODO: more tests to see if this is really necessary
