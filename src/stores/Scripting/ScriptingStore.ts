@@ -9,6 +9,7 @@ import {CodeJob} from "./CodeJob";
 import {ContourJob, type ContourJobSettings} from "./ContourJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
+import {type RegionInfo, type RegionSettings, ScriptingRegions} from "./ScriptingRegions";
 
 /** The options of every `start...` method. */
 export interface JobStartOptions {
@@ -53,8 +54,10 @@ export class ScriptingStore implements AnalysisNeedHost {
     private readonly jobs = new Map<number, ScriptingJob>();
     private readonly needs = {stats: new Set<AnalysisNeed>(), spectral: new Set<AnalysisNeed>()};
     private readonly generation: ImageGenerationJobs;
+    private readonly regions: ScriptingRegions;
 
     constructor(private readonly appStore: AppStore) {
+        this.regions = new ScriptingRegions(appStore);
         this.generation = new ImageGenerationJobs(
             appStore,
             () => this.nextId++,
@@ -66,6 +69,40 @@ export class ScriptingStore implements AnalysisNeedHost {
     /** Returns the version of this interface and its methods. */
     describe = (): {apiVersion: number; methods: Record<string, MethodDescription>} => {
         return {apiVersion: this.apiVersion, methods: ScriptingStore.Methods};
+    };
+
+    /**
+     * Creates a region and returns it when the backend has it, so that a job can use its ID at once.
+     * A spatially matched image shares the regions of its spatial reference. The region then belongs
+     * to the reference, and the positions are in the pixels of the reference, as in the region
+     * dialog. The `fileId` of the returned region tells which image it is.
+     *
+     * @throws A `ScriptingError` when the image is not open, when the settings are not valid, when
+     *         the backend refuses the region or the connection is lost, or when the image is closed
+     *         or the region is deleted before the backend answers. Then there is no new region.
+     */
+    addRegion = (fileId: number, region: RegionSettings): Promise<RegionInfo> => {
+        return this.regions.add(fileId, region);
+    };
+
+    /**
+     * Returns the regions of an image, without annotations. A spatially matched image gives the
+     * regions of its spatial reference, in the pixels of the reference.
+     *
+     * @throws A `ScriptingError` when the image is not open.
+     */
+    listRegions = (fileId: number): RegionInfo[] => {
+        return this.regions.list(fileId);
+    };
+
+    /**
+     * Removes a region. Like the user, a script cannot remove a locked region.
+     *
+     * @throws A `ScriptingError` when the image is not open, when `listRegions` does not list the
+     *         region, or when the region or all regions of the image are locked.
+     */
+    removeRegion = (fileId: number, regionId: number): void => {
+        this.regions.remove(fileId, regionId);
     };
 
     /**
@@ -304,6 +341,9 @@ export class ScriptingStore implements AnalysisNeedHost {
     /** The methods that `describe` lists. */
     private static readonly Methods: Record<string, MethodDescription> = {
         describe: {params: [], job: false},
+        addRegion: {params: ["fileId", "region"], job: false},
+        listRegions: {params: ["fileId"], job: false},
+        removeRegion: {params: ["fileId", "regionId"], job: false},
         startMoments: {params: ["fileId", "settings", "options"], job: true},
         startPv: {params: ["fileId", "settings", "options"], job: true},
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},
