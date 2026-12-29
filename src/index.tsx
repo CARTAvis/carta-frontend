@@ -3,6 +3,7 @@ import {FocusStyleManager, HotkeysProvider, OverlaysProvider} from "@blueprintjs
 import axios from "axios";
 
 import {ApiService} from "services";
+import {rememberLocalMark} from "utilities/connection/sameComputer";
 
 // Pre-load static assets
 import allMaps from "./static/allmaps.png";
@@ -24,6 +25,9 @@ import "./index.scss";
 
 // Remove focus on tabs
 FocusStyleManager.onlyShowFocusOnTabs();
+
+// Before anything reads the address
+rememberLocalMark();
 
 async function fetchConfig() {
     const baseUrl = window.location.href.replace(window.location.search, "").replace("index.html", "");

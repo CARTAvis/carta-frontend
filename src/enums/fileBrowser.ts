@@ -3,7 +3,8 @@ export enum BrowserMode {
     SaveFile,
     RegionImport,
     RegionExport,
-    Catalog
+    Catalog,
+    CatalogSave
 }
 
 export enum FileFilteringType {

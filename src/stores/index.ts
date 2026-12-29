@@ -3,6 +3,7 @@ export * from "./AnimatorStore/AnimatorStore";
 export * from "./AppStore/AppStore";
 export * from "./Catalog/CatalogDisplayStore";
 export * from "./Catalog/CatalogProfileStore";
+export * from "./Catalog/CatalogSaving";
 export * from "./Catalog/CatalogStore";
 export * from "./Catalog/RowSource";
 export * from "./CatalogOnlineQuery/CatalogOnlineQueryConfigStore";

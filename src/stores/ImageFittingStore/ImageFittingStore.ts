@@ -597,7 +597,7 @@ export class ImageFittingStore {
                 params.map((param, index) => {
                     const name = `Fitting result: Component #${index + 1}`;
                     const {points, rotation} = this.getRegionParamsInReference(frame, param);
-                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, rotation, name);
+                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, frame.hasSquarePixels ? rotation : 0, name);
                 })
             );
             newRegions?.forEach(r => r?.setDashLength(2));

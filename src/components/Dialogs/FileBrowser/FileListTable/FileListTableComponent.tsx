@@ -206,7 +206,7 @@ export class FileListTableComponent extends React.Component<FileListTableCompone
                     filteredFiles.sort((a, b) => sortingConfig.direction * (a.type < b.type ? -1 : 1));
                     break;
                 case "size":
-                    if (fileBrowserMode === BrowserMode.Catalog) {
+                    if (fileBrowserMode === BrowserMode.Catalog || fileBrowserMode === BrowserMode.CatalogSave) {
                         (filteredFiles as CARTA.CatalogFileInfo.$Properties[]).sort((a, b) => sortingConfig.direction * FileListTableComponent.compareNumbers(a.fileSize, b.fileSize));
                     } else {
                         (filteredFiles as CARTA.FileInfo.$Properties[]).sort((a, b) => sortingConfig.direction * FileListTableComponent.compareNumbers(a.size, b.size));
@@ -219,7 +219,7 @@ export class FileListTableComponent extends React.Component<FileListTableCompone
                     break;
             }
 
-            if (fileBrowserMode === BrowserMode.Catalog) {
+            if (fileBrowserMode === BrowserMode.Catalog || fileBrowserMode === BrowserMode.CatalogSave) {
                 for (const file of filteredFiles as CARTA.CatalogFileInfo.$Properties[]) {
                     entries.push({
                         filename: file.name || "",

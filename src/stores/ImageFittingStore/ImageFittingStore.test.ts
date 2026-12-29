@@ -157,7 +157,7 @@ describe("ImageFittingStore ellipse regions", () => {
                 rotation: 10
             }
         ];
-        const frame = {fittingResultRegionParams, regionSet: {addRegionAsync}, ...matching} as unknown as FrameStore;
+        const frame = {fittingResultRegionParams, hasSquarePixels: true, regionSet: {addRegionAsync}, ...matching} as unknown as FrameStore;
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, frames: [frame]} as unknown as AppStore);
         await new ImageFittingStore().createRegions();
         const [, [center, size], rotation] = addRegionAsync.mock.calls[0];
@@ -166,6 +166,10 @@ describe("ImageFittingStore ellipse regions", () => {
 
     test("keep the pixels of an image that is not matched", async () => {
         expect(await createRegionOf({})).toEqual({center: {x: 4, y: 6}, size: {x: 2, y: 1}, rotation: 10});
+    });
+
+    test("stay upright where CARTA cannot rotate a region", async () => {
+        expect((await createRegionOf({hasSquarePixels: false})).rotation).toBe(0);
     });
 
     test("use the pixels of the spatial reference of a matched image", async () => {

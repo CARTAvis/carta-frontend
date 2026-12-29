@@ -1910,14 +1910,13 @@ describe("an image without coordinates", () => {
     ])("differs from an image with %s, whose regions stay upright", async (_name, properties) => {
         const frame = makeFrame(properties);
         expect(frame.hasSquarePixels).toBe(false);
-        const region = await frame.regionSet.addRegionAsync(
-            CARTA.RegionType.ELLIPSE,
-            [
-                {x: 5, y: 5},
-                {x: 4, y: 2}
-            ],
-            30
-        );
+        const points = [
+            {x: 5, y: 5},
+            {x: 4, y: 2}
+        ];
+        await expect(frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, 30)).rejects.toMatchObject({reason: "rotation_unsupported", parameter: "rotation"});
+        const region = await frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points);
+        region.setRotation(30);
         expect(region.rotation).toBe(0);
     });
 });

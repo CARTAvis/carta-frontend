@@ -177,6 +177,7 @@ export class BackendService {
             [CARTA.EventType.SAVE_FILE_ACK, {messageClass: CARTA.SaveFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.OPEN_CATALOG_FILE_ACK, {messageClass: CARTA.OpenCatalogFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.IMPORT_REGION_ACK, {messageClass: CARTA.ImportRegionAck, handler: this.onDeferredResponse}],
+            [CARTA.EventType.SAVE_CATALOG_FILE_ACK, {messageClass: CARTA.SaveCatalogFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.EXPORT_REGION_ACK, {messageClass: CARTA.ExportRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.START_ANIMATION_ACK, {messageClass: CARTA.StartAnimationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.RASTER_TILE_DATA, {messageClass: CARTA.RasterTileData, handler: this.onStreamedRasterTileData}],
@@ -339,6 +340,11 @@ export class BackendService {
     ): Promise<CARTA.ExportRegionAck.$Properties> {
         const message = CARTA.ExportRegion.create({directory, file, type, fileId, styledRegions, coordType, overwrite: shouldOverwrite});
         return this.request<CARTA.ExportRegionAck.$Properties>(CARTA.EventType.EXPORT_REGION, CARTA.ExportRegion, message);
+    }
+
+    async saveCatalogFile(directory: string, name: string, type: CARTA.CatalogFileType, contents: Uint8Array, shouldOverwrite: boolean): Promise<CARTA.SaveCatalogFileAck.$Properties> {
+        const message = CARTA.SaveCatalogFile.create({directory, name, type, contents, overwrite: shouldOverwrite});
+        return this.request<CARTA.SaveCatalogFileAck.$Properties>(CARTA.EventType.SAVE_CATALOG_FILE, CARTA.SaveCatalogFile, message);
     }
 
     async loadFile(directory: string, file: string, hdu: string, fileId: number, isImageArithmetic: boolean, hasAipsBeamSupport: boolean = AppStore.Instance.preferenceStore.hasAipsBeamSupport): Promise<CARTA.OpenFileAck.$Properties> {

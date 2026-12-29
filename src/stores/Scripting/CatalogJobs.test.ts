@@ -3,8 +3,8 @@ import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
 import {CatalogOverlayShape, CatalogSystemType, ConnectionStatus, PreferenceKeys, RadiusUnits, WorkspaceItemKind} from "enums";
-import {CatalogApiService, CatalogWebGLService, RequestError} from "services";
-import {AppStore, CatalogStore, PreferenceStore, ScriptingStore, WidgetsStore, WorkspaceIdRegistry} from "stores";
+import {BackendService, CatalogApiService, CatalogWebGLService, RequestError} from "services";
+import {AppStore, CatalogStore, PreferenceStore, ScriptingStore, takeCatalogToSave, WidgetsStore, WorkspaceIdRegistry} from "stores";
 
 /** A column of doubles as the backend sends it. */
 function doubleColumn(values: number[]): CARTA.ColumnData.$Properties {
@@ -155,6 +155,48 @@ describe("catalog scripting", () => {
             expect(profileStore.selectedPointIndices).toEqual([1]);
             store.selectCatalogRows(catalogId, []);
             expect(store.getCatalogRows(catalogId, {isSelectedOnly: true}).rows).toEqual([]);
+        });
+
+        test("are saved on the server with the chosen rows, also when the table is filtered and sorted", async () => {
+            const {store, backendService} = createSession();
+            const saveCatalogFile = rs.spyOn(BackendService.Instance, "saveCatalogFile").mockResolvedValue({});
+            const {catalogId} = await store.addCatalogTable(3, table);
+            const profileStore = catalogStore.catalogProfileStores.get(catalogId)!;
+            const savedIds = () => {
+                const contents = new TextDecoder().decode(saveCatalogFile.mock.calls.at(-1)![3]);
+                return Array.from(contents.matchAll(/<TR><TD>(\d+)</g), match => match[1]);
+            };
+            profileStore.setColumnFilter(">=3", "FLUX");
+            profileStore.rows.applyFilters(profileStore.getTableFilters(), profileStore.columnIndices);
+            profileStore.rows.sortBy("FLUX", CARTA.SortingType.Ascending);
+            store.selectCatalogRows(catalogId, [3]);
+
+            expect(await store.saveCatalog(catalogId, {directory: "a", filename: "b.vot"})).toEqual({numRows: 4});
+            expect(saveCatalogFile).toHaveBeenCalledWith("a", "b.vot", CARTA.CatalogFileType.VOTable, expect.anything(), false);
+            expect(savedIds()).toEqual(["4295806720038400001", "2", "3", "4"]);
+            await store.saveCatalog(catalogId, {filename: "b.XML", rows: "filtered", canOverwrite: true});
+            expect(saveCatalogFile.mock.calls.at(-1)![4]).toBe(true);
+            expect(savedIds()).toEqual(["4295806720038400001", "4"]);
+            await store.saveCatalog(catalogId, {filename: "b.vot", rows: "selected"});
+            expect(savedIds()).toEqual(["4"]);
+            await store.saveCatalog(catalogId, {filename: "b.vot", rows: [2, 1, 2]});
+            expect(savedIds()).toEqual(["2", "3"]);
+
+            // The rows do not change after they are taken.
+            const taken = takeCatalogToSave(catalogId, "selected")!;
+            store.selectCatalogRows(catalogId, []);
+            expect(taken.numRows).toBe(1);
+
+            saveCatalogFile.mockRejectedValueOnce(new RequestError("It exists.", CARTA.ErrorCode.ERROR_FILE_EXISTS));
+            await expect(store.saveCatalog(catalogId, {filename: "b.vot"})).rejects.toMatchObject({reason: "file_exists", parameter: "settings.filename"});
+            await expect(store.saveCatalog(catalogId, {filename: "b.fits"})).rejects.toMatchObject({reason: "invalid_settings", parameter: "settings.filename"});
+            await expect(store.saveCatalog(catalogId, {filename: "a/b.vot"})).rejects.toMatchObject({parameter: "settings.filename"});
+            await expect(store.saveCatalog(catalogId, {filename: "b.vot", rows: [4]})).rejects.toMatchObject({parameter: "settings.rows"});
+            await expect(store.saveCatalog(catalogId, {filename: "b.vot", rows: "selected"})).rejects.toMatchObject({parameter: "settings.rows"});
+
+            backendService.loadCatalogFile.mockClear();
+            const fromFile = await loadCatalog(store);
+            await expect(store.saveCatalog(fromFile, {filename: "b.vot"})).rejects.toMatchObject({reason: "unsupported_catalog"});
         });
 
         test("refuse a table, rows and plots that are not valid", async () => {

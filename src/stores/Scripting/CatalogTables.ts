@@ -2,8 +2,9 @@ import {CARTA} from "carta-protobuf";
 
 import {CatalogPlotType, CatalogSystemType, ImageType} from "enums";
 import {type WorkspaceCatalogTableColumn} from "models";
-import {type AppStore, CatalogStore, InMemoryRowSource} from "stores";
+import {type AppStore, CatalogNotHeldError, type CatalogRowChoice, CatalogStore, InMemoryRowSource, saveCatalogOnServer, takeCatalogToSave} from "stores";
 import {CatalogTableError, catalogValueOf, isCatalogNumericDataType} from "utilities";
+import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 import {openFrameOf} from "./AnalysisJobs";
 import {catalogDescriptionOf, catalogOf, checkCatalogIdle, type ScriptingCatalogDescription} from "./CatalogJobs";
@@ -262,4 +263,56 @@ export function showCatalogPlot(appStore: AppStore, catalogId: number, settings:
         },
         applySettings
     );
+}
+
+export interface SaveCatalogSettings {
+    /** The folder on the backend. The default is the top-level folder. */
+    directory?: string;
+    /** It ends in ".vot" or ".xml". */
+    filename: string;
+    /** The rows, or their numbers as `getCatalogRows` gives them. The default is every row, also those that the filters hide. */
+    rows?: CatalogRowChoice | number[];
+    /** Replaces an existing file. The default is false. */
+    canOverwrite?: boolean;
+}
+
+/**
+ * Saves a catalog that the session holds whole to a VOTable on the backend.
+ *
+ * @returns the number of rows.
+ * @throws A `ScriptingError` when there is no such catalog, when it is from a file, when the settings are not valid, or when the file exists
+ *         and `canOverwrite` is not set.
+ */
+export async function saveCatalog(appStore: AppStore, catalogId: number, settings: SaveCatalogSettings): Promise<{numRows: number}> {
+    const {profileStore} = catalogOf(catalogId);
+    const {directory = "", filename, rows = "all", canOverwrite = false} = settings ?? {};
+    if (appStore.isReadOnly) {
+        throw new ScriptingError("read_only", "Catalogs cannot be saved in read-only mode");
+    }
+    if (typeof filename !== "string" || filename.includes("/") || !/^.+\.(vot|xml)$/i.test(filename.trim())) {
+        throw new ScriptingError("invalid_settings", `The file name "${String(filename ?? "")}" must end in .vot or .xml, without a "/"`, "settings.filename");
+    }
+    const numRows = profileStore.catalogInfo.dataSize;
+    if (Array.isArray(rows) ? !rows.every(row => Number.isInteger(row) && row >= 0 && row < numRows) : !["all", "filtered", "selected"].includes(rows)) {
+        throw new ScriptingError("invalid_settings", `The rows must be "all", "filtered", "selected" or a list of numbers from 0 to ${numRows - 1}`, "settings.rows");
+    }
+    try {
+        const catalog = takeCatalogToSave(catalogId, Array.isArray(rows) ? [...new Set(rows)] : rows)!;
+        if (!catalog.numRows) {
+            throw new ScriptingError("invalid_settings", "There are no such rows to save", "settings.rows");
+        }
+        await saveCatalogOnServer(catalog, directory, filename.trim(), canOverwrite === true);
+        return {numRows: catalog.numRows};
+    } catch (err) {
+        if (err instanceof ScriptingError) {
+            throw err;
+        }
+        if (err instanceof CatalogNotHeldError) {
+            throw new ScriptingError("unsupported_catalog", err.message);
+        }
+        if (errorCodeOf(err) === CARTA.ErrorCode.ERROR_FILE_EXISTS) {
+            throw new ScriptingError("file_exists", `The file "${filename}" already exists`, "settings.filename");
+        }
+        throw new ScriptingError("request_failed", messageOf(err));
+    }
 }

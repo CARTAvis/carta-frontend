@@ -16,6 +16,8 @@ import {AppStore, CatalogDisplayStore, type CatalogOnlineQueryProfileStore, type
 import {type CatalogWidgetStore} from "stores/Widgets";
 import {clamp, getCatalogDataTypeDisplayName, type ProcessedColumnData, toFixed} from "utilities";
 
+import {CatalogSaveButtonComponent} from "./CatalogSaveButtonComponent/CatalogSaveButtonComponent";
+
 import "./CatalogOverlayComponent.scss";
 
 @observer
@@ -812,6 +814,7 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
                                     data-testid="catalog-filter-button"
                                 />
                                 <AnchorButton intent={Intent.WARNING} text="Reset filter" onClick={this.handleResetClick} disabled={isOverlayDisabled} data-testid="catalog-reset-button" />
+                                {this.catalogFileId !== undefined && <CatalogSaveButtonComponent catalogFileId={this.catalogFileId} disabled={isOverlayDisabled} />}
                                 <AnchorButton text="Close catalog" onClick={this.handleFileCloseClick} disabled={isOverlayDisabled} data-testid="catalog-close-button" />
                                 <AnchorButton intent={plotButtonIntent} text={plotButtonText} onClick={this.handlePlotClick} disabled={!this.isPlotButtonEnabled} data-testid="catalog-plot-button" />
                             </div>

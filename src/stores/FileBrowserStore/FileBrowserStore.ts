@@ -29,6 +29,15 @@ export interface ISelectedFile {
     isFile?: boolean;
 }
 
+/** A catalog to save on the server. The rows do not change any more while the file browser is open. */
+export interface CatalogSave {
+    /** The rows and the catalog, such as "2 selected rows of My sources" */
+    description: string;
+    /** The file name that is suggested */
+    filename: string;
+    save: (directory: string, filename: string, shouldOverwrite: boolean) => Promise<void>;
+}
+
 export class FileBrowserStore {
     private static staticInstance: FileBrowserStore;
 
@@ -194,6 +203,21 @@ export class FileBrowserStore {
         pick?.resolve(location);
     };
 
+    /** The catalog that the file browser is open to save. */
+    @observable.ref catalogSave: CatalogSave | undefined = undefined;
+
+    /** Whether the file browser lists catalogs. */
+    @computed get isCatalogMode(): boolean {
+        return this.browserMode === BrowserMode.Catalog || this.browserMode === BrowserMode.CatalogSave;
+    }
+
+    /** Opens the file browser to save a catalog on the server. */
+    @action showCatalogSave = (catalogSave: CatalogSave) => {
+        this.catalogSave = catalogSave;
+        this.showFileBrowser(BrowserMode.CatalogSave);
+        this.setExportFilename(catalogSave.filename);
+    };
+
     @action showFileBrowser = (mode: BrowserMode, shouldAppend = false) => {
         switch (mode) {
             case BrowserMode.SaveFile:
@@ -201,6 +225,7 @@ export class FileBrowserStore {
                     return;
                 }
                 break;
+            case BrowserMode.CatalogSave:
             case BrowserMode.RegionExport:
                 if (AppStore.Instance.isReadOnly) {
                     return;
@@ -309,7 +334,7 @@ export class FileBrowserStore {
                 } else {
                     this.setFileList(list);
                 }
-            } else if (this.browserMode === BrowserMode.Catalog) {
+            } else if (this.isCatalogMode) {
                 const list = yield appStore.backendService.getCatalogList(directory, filterMode);
                 this.setCatalogFileList(list);
             } else {
@@ -568,7 +593,11 @@ export class FileBrowserStore {
         } else if (this.browserMode === BrowserMode.SaveFile) {
             this.getFileInfo(fileList?.directory, file.fileInfo?.name, file.hdu);
             this.saveFilename = file.fileInfo?.name;
-        } else if (this.browserMode === BrowserMode.Catalog) {
+        } else if (this.isCatalogMode) {
+            // The list also has FITS files, such as images. A catalog must not replace them.
+            if (this.browserMode === BrowserMode.CatalogSave && /\.(vot|xml)$/i.test(file.fileInfo?.name ?? "")) {
+                this.setExportFilename(file.fileInfo?.name);
+            }
             this.getCatalogFileInfo(fileList?.directory, file.fileInfo?.name);
         } else {
             this.setExportFilename(file.fileInfo?.name);
@@ -625,7 +654,7 @@ export class FileBrowserStore {
         if (directory !== undefined) {
             this.startingDirectory = directory;
         } else {
-            if (this.browserMode === BrowserMode.Catalog) {
+            if (this.isCatalogMode) {
                 this.startingDirectory = this.catalogFileList?.directory;
             } else {
                 this.startingDirectory = this.fileList?.directory;
@@ -802,7 +831,7 @@ export class FileBrowserStore {
     @action cancelRequestingFileList = () => {
         this.isLoadingList = false;
         if (this.loadingProgress < 1.0) {
-            if (this.browserMode === BrowserMode.Catalog) {
+            if (this.isCatalogMode) {
                 BackendService.Instance.cancelRequestingFileList(CARTA.FileListType.Catalog);
             } else {
                 BackendService.Instance.cancelRequestingFileList(CARTA.FileListType.Image);
@@ -917,6 +946,7 @@ export class FileBrowserStore {
     @computed get getfileListByMode(): BrowserFileList | null {
         switch (this.browserMode) {
             case BrowserMode.Catalog:
+            case BrowserMode.CatalogSave:
                 return this.catalogFileList;
             default:
                 return this.fileList
@@ -937,6 +967,7 @@ export class FileBrowserStore {
             case BrowserMode.SaveFile:
                 return FileInfoType.SAVE_IMAGE;
             case BrowserMode.Catalog:
+            case BrowserMode.CatalogSave:
                 return FileInfoType.CATALOG_FILE;
             case BrowserMode.RegionExport:
                 return FileInfoType.SELECT_REGION;

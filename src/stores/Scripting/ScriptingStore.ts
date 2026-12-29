@@ -30,6 +30,8 @@ import {
     type CatalogTableSettings,
     type CatalogWidgetOptions,
     getCatalogRows,
+    saveCatalog,
+    type SaveCatalogSettings,
     type ScriptingCatalogRows,
     selectCatalogRows,
     type SelectCatalogRowsOptions,
@@ -54,7 +56,7 @@ import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegion
 import {type ChangesOptions, isReadingAction, ScriptActivity, type SessionChanges} from "./ScriptActivity";
 import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
-import {setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
+import {setRegionRotation, setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
 import {type TextBox} from "./TextBox";
 import {closeWidget, dockWidget, listWidgets, moveWidget, type ScriptingWidget, showWidget, type ShowWidgetOptions, type WidgetBounds} from "./WidgetTools";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
@@ -425,6 +427,16 @@ export class ScriptingStore {
     };
 
     /**
+     * Saves a catalog from a query or a script to a VOTable on the backend, with all of its columns. It returns the number of rows.
+     *
+     * @throws A `ScriptingError` when the catalog is from a file, when the settings are not valid, or when the file exists and
+     *         `canOverwrite` is not set.
+     */
+    saveCatalog = (catalogId: number, settings: SaveCatalogSettings): Promise<{numRows: number}> => {
+        return saveCatalog(this.appStore, catalogId, settings);
+    };
+
+    /**
      * Closes a catalog and removes its overlay.
      *
      * @throws A `ScriptingError` when there is no such catalog, or when the backend does not close it.
@@ -526,6 +538,15 @@ export class ScriptingStore {
      */
     setWcsOverlay = (settings: WcsOverlaySettings): void => {
         setWcsOverlay(this.appStore, settings);
+    };
+
+    /**
+     * Rotates a region to `rotation`, in degrees counter-clockwise.
+     *
+     * @throws A `ScriptingError` when the image has no such region, or when CARTA cannot rotate it, because the pixels are not square.
+     */
+    setRegionRotation = (fileId: number, regionId: number, rotation: number): void => {
+        setRegionRotation(this.appStore, fileId, regionId, rotation);
     };
 
     /**
@@ -1144,6 +1165,8 @@ export class ScriptingStore {
         dockWidget: {params: ["widgetId"], job: false},
         moveWidget: {params: ["widgetId", "bounds"], job: false},
         shareWorkspace: {params: ["name"], job: false},
+        setRegionRotation: {params: ["fileId", "regionId", "rotation"], job: false},
+        saveCatalog: {params: ["catalogId", "settings"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }
