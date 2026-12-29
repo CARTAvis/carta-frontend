@@ -16,6 +16,7 @@ import {
     VizierTableSearchJob,
     type VizierTableSearchSettings
 } from "./CatalogJobs";
+import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
@@ -333,6 +334,16 @@ export class ScriptingStore {
     };
 
     /**
+     * Starts a job that runs JavaScript, as the code snippet dialog does. What the code returns becomes the result, as plain JSON. It works
+     * only when the user has turned the code snippets on. Cancelling the job drops the result, but does not stop the code.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startCode = (code: string, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CodeJob.start(this.nextId++, this.appStore, code)), options);
+    };
+
+    /**
      * Returns the status, progress and result of a job.
      *
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
@@ -616,6 +627,7 @@ export class ScriptingStore {
         removeCatalog: {params: ["catalogId"], job: false},
         startContours: {params: ["fileId", "settings", "options"], job: true},
         startVectorOverlay: {params: ["fileId", "settings", "options"], job: true},
+        startCode: {params: ["code", "options"], job: true},
         screenshot: {params: ["options"], job: false}
     };
 }

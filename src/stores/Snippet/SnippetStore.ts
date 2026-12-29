@@ -4,6 +4,7 @@ import {AppToaster, SuccessToast} from "components/Shared";
 import {Snippet, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore} from "stores";
+import {asyncFunctionOf} from "utilities/scripting/code";
 
 import {EXAMPLE_SNIPPETS} from "./ExampleSnippets";
 
@@ -90,18 +91,15 @@ export class SnippetStore {
 
     @computed
     private get functionToExecute() {
-        const asyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-        if (this.activeSnippet && asyncFunction) {
-            let f;
-            try {
-                f = new asyncFunction(this.activeSnippet.code);
-            } catch (e) {
-                f = undefined;
-                console.error(e);
-            }
-            return f;
+        if (!this.activeSnippet) {
+            return undefined;
         }
-        return undefined;
+        try {
+            return asyncFunctionOf(this.activeSnippet.code);
+        } catch (e) {
+            console.error(e);
+            return undefined;
+        }
     }
 
     @action setActiveSnippet = (snippet: Snippet, name: string | undefined) => {
