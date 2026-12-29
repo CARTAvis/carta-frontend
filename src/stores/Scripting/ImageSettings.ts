@@ -148,15 +148,14 @@ export async function setClipRule(appStore: AppStore, fileId: number, rule: Clip
     }
     const {renderConfig} = frame;
     renderConfig.setClipRule(rule);
-    await when(
-        () =>
-            !renderConfig.isClipRulePending ||
-            renderConfig.clipRule !== rule ||
-            !renderConfig.histogram ||
-            !appStore.frames.includes(frame) ||
-            appStore.animatorStore.isAnimationActive ||
-            appStore.backendService.connectionStatus !== ConnectionStatus.ACTIVE
-    );
+    const isApplied = () => !renderConfig.isClipRulePending && frame.channel === frame.requiredChannel && frame.stokes === frame.requiredStokes;
+    const canWait = () =>
+        renderConfig.clipRule === rule &&
+        !!renderConfig.histogram &&
+        appStore.imageViewConfigStore.visibleFrames.includes(frame) &&
+        !appStore.animatorStore.isAnimationActive &&
+        appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE;
+    await when(() => isApplied() || !canWait());
 }
 
 /**

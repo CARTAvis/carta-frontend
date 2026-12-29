@@ -89,17 +89,23 @@ describe("setClipRule", () => {
         const renderConfig = observable({clipRule: null as ClipRule | null, isClipRulePending: false, histogram: {} as object | undefined, setClipRule: rs.fn()});
         renderConfig.setClipRule = rs.fn((rule: ClipRule) => runInAction(() => Object.assign(renderConfig, {clipRule: rule, isClipRulePending: true}))) as never;
         const animatorStore = observable({isAnimationActive: false});
-        const store = new ScriptingStore({frames: [{frameInfo: {fileId: 3}, renderConfig}], animatorStore, backendService: {connectionStatus: ConnectionStatus.ACTIVE}} as unknown as AppStore);
-        return {renderConfig, animatorStore, store};
+        const frame = observable({frameInfo: {fileId: 3}, renderConfig, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0}, {}, {deep: false});
+        const store = new ScriptingStore({frames: [frame], imageViewConfigStore: {visibleFrames: [frame]}, animatorStore, backendService: {connectionStatus: ConnectionStatus.ACTIVE}} as unknown as AppStore);
+        return {frame, renderConfig, animatorStore, store};
     }
 
     test("ends after the rule is applied", async () => {
-        const {renderConfig, store} = createSession();
+        const {frame, renderConfig, store} = createSession();
+        runInAction(() => (frame.requiredChannel = 5));
         let isDone = false;
         const done = store.setClipRule(3, ClipRule.AUTO).then(() => (isDone = true));
         await Promise.resolve();
         expect([renderConfig.clipRule, isDone]).toEqual([ClipRule.AUTO, false]);
+        // The rule was applied to the channel before the one that the script has just set.
         runInAction(() => (renderConfig.isClipRulePending = false));
+        await Promise.resolve();
+        expect(isDone).toBe(false);
+        runInAction(() => (frame.channel = 5));
         await done;
     });
 
