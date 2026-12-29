@@ -1,4 +1,6 @@
-import {isValidSetting, limitsOf, type NumberRule, OVERLAY_SETTING_RULES, type SettingRule} from "./overlaySettingRules";
+import {isValidSetting, limitsOf, type NumberRule, type SettingRule} from "utilities/settings/settingRules";
+
+import {OVERLAY_SETTING_RULES} from "./overlaySettingRules";
 
 const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
@@ -23,6 +25,9 @@ function expectedSchemaOf(rule: SettingRule): Record<string, any> {
             return {type: "integer", minimum: 0};
         case "choice":
             return {enum: [...rule.choices].sort()};
+        case "text":
+        case "offset":
+            throw new Error("The look of the overlay has no such setting");
         case "number":
             return {type: rule.isWhole ? "integer" : "number", minimum: rule.min, ...(rule.max === undefined ? {} : {maximum: rule.max})};
     }

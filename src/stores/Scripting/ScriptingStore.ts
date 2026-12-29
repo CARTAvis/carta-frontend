@@ -29,7 +29,7 @@ import {type ContourSettings, startContours, startVectorOverlay, type VectorOver
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
-import {setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
+import {setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
 import {closeWidget, listWidgets, type ScriptingWidget, showWidget, type ShowWidgetOptions} from "./WidgetTools";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
@@ -404,6 +404,16 @@ export class ScriptingStore {
         setWcsOverlay(this.appStore, settings);
     };
 
+    /**
+     * Changes styles of a region or an annotation, such as `{lineWidth: 2, fontSize: 20}`. They have the limits of the Region dialog.
+     *
+     * @throws A `ScriptingError` when the image has no such region, for a style that this kind of region does not have, or for one that
+     *         cannot have its value. Then nothing has changed.
+     */
+    setRegionStyle = (fileId: number, regionId: number, settings: Record<string, unknown>): void => {
+        setRegionStyle(this.appStore, fileId, regionId, settings);
+    };
+
     /** Lists the open widgets, docked and floating. */
     listWidgets = (): ScriptingWidget[] => {
         return listWidgets(this.appStore);
@@ -721,6 +731,7 @@ export class ScriptingStore {
         setSpectralCoordinate: {params: ["fileId", "type", "unit"], job: false},
         setOffsetCoordinates: {params: ["fileId", "settings"], job: false},
         setWcsOverlay: {params: ["settings"], job: false},
+        setRegionStyle: {params: ["fileId", "regionId", "settings"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

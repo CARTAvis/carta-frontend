@@ -6,8 +6,9 @@ import {type Persisted, type WorkspaceWcsOverlayText} from "models";
 import {AlertStore, AppStore, PreferenceStore, type PvGeneratorWidgetStore} from "stores";
 import {type FrameStore, type OverlayBeamStore, WCS_PRECISION} from "stores/Frame";
 import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, setAstStringSystem, setAstSystem, toFixed} from "utilities";
+import {isValidSetting, type SettingRule} from "utilities/settings/settingRules";
 
-import {isValidSetting, OVERLAY_SETTING_RULES, type SettingRule} from "./overlaySettingRules";
+import {OVERLAY_SETTING_RULES} from "./overlaySettingRules";
 
 const AST_DEFAULT_COLOR = "auto-blue";
 /** The sections that the toolbar button hides and shows together. */

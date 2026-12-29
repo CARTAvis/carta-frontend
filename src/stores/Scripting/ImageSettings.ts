@@ -84,7 +84,7 @@ export interface RasterScalingSettings {
 }
 
 /** @throws A `ScriptingError` when no image has the file ID `fileId`. */
-function imageOf(appStore: AppStore, fileId: number): FrameStore {
+export function imageOf(appStore: AppStore, fileId: number): FrameStore {
     const frame = appStore.frames.find(f => f.frameInfo.fileId === fileId);
     if (!frame) {
         throw new ScriptingError("image_not_open", `No image with the file ID ${fileId} is open`);

@@ -6,6 +6,7 @@ export * from "./FrameStore";
 export * from "./OverlayBeamStore/OverlayBeamStore";
 export * from "./Region/RegionSetStore";
 export * from "./Region/RegionStore";
+export * from "./Region/regionStyleRules";
 export * from "./RenderConfigStore/RenderConfigStore";
 export * from "./RestFreqStore/RestFreqStore";
 export * from "./VectorOverlayStore/VectorOverlayConfigStore";

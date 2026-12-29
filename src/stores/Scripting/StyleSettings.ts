@@ -1,8 +1,11 @@
 import {runInAction} from "mobx";
 
 import {type WorkspaceWcsOverlayText} from "models";
-import {type AppStore, describeRule, isValidSetting, OVERLAY_SETTING_RULES, OVERLAY_TEXT_RULES, type SettingRule, type WcsOverlayConfig} from "stores";
+import {type AppStore, OVERLAY_SETTING_RULES, OVERLAY_TEXT_RULES, type WcsOverlayConfig} from "stores";
+import {type RegionStore, regionStyleRulesOf} from "stores/Frame";
+import {describeRule, isValidSetting, type SettingRule} from "utilities/settings/settingRules";
 
+import {imageOf} from "./ImageSettings";
 import {ScriptingError} from "./ScriptingJob";
 
 type Rules = Readonly<Record<string, SettingRule>>;
@@ -29,8 +32,11 @@ function checkSettings(settings: unknown, rules: Rules, parameter: string): asse
         if (!Object.hasOwn(rules, key)) {
             throw new ScriptingError("invalid_settings", `There is no setting ${key}. The settings are: ${Object.keys(rules).join(", ")}`, `${parameter}.${key}`);
         }
-        if (!isValidSetting(rules[key], value)) {
-            throw new ScriptingError("invalid_settings", `${key} must be ${describeRule(rules[key])}`, `${parameter}.${key}`);
+        const rule = rules[key];
+        if (!isValidSetting(rule, value)) {
+            // Name the coordinate of an offset that is wrong.
+            const wrongPart = rule.kind === "offset" && value && typeof value === "object" ? Object.entries(value).find(([axis, coordinate]) => !isValidSetting(rule, {[axis]: coordinate}))?.[0] : undefined;
+            throw new ScriptingError("invalid_settings", `${key} must be ${describeRule(rule)}`, `${parameter}.${key}${wrongPart ? `.${wrongPart}` : ""}`);
         }
     }
 }
@@ -68,4 +74,46 @@ export function setWcsOverlay({overlaySettings}: AppStore, settings: WcsOverlayS
         checkSettings(values, OVERLAY_RULES[section], `settings.${section}`);
     }
     runInAction(() => sections.forEach(([section, values]) => applySettings(overlaySettings[section as keyof WcsOverlaySettings], values as Record<string, unknown>)));
+}
+
+/** The styles whose setter does not take the value alone. */
+const REGION_SETTERS: Record<string, (region: any, value: any) => void> = {
+    northLabel: (region, label: string) => region.setLabel(label, true),
+    eastLabel: (region, label: string) => region.setLabel(label, false)
+};
+
+function applyOffset(region: RegionStore, key: string, {x, y}: {x?: number; y?: number}) {
+    const setter = (region as unknown as Record<string, (offset: number, isX: boolean) => void>)[setterOf(key)];
+    if (x !== undefined) {
+        setter(x, true);
+    }
+    if (y !== undefined) {
+        setter(y, false);
+    }
+}
+
+/**
+ * Changes styles of a region or an annotation, with the limits of the Region dialog.
+ *
+ * @throws A `ScriptingError` when the image has no such region, for a style that this kind of region does not have, or for one that cannot
+ *         have its value. Then nothing has changed.
+ */
+export function setRegionStyle(appStore: AppStore, fileId: number, regionId: number, settings: Record<string, unknown>): void {
+    const region = imageOf(appStore, fileId).getRegion(regionId);
+    if (!region) {
+        throw new ScriptingError("unsupported_region", `Image ${fileId} has no region with the ID ${regionId}`);
+    }
+    const rules = regionStyleRulesOf(region.regionType);
+    checkSettings(settings, rules, "settings");
+    runInAction(() => {
+        for (const [key, value] of Object.entries(settings)) {
+            if (rules[key].kind === "offset") {
+                applyOffset(region, key, value as {x?: number; y?: number});
+            } else if (REGION_SETTERS[key]) {
+                REGION_SETTERS[key](region, value);
+            } else {
+                applySettings(region, {[key]: value});
+            }
+        }
+    });
 }

@@ -6,9 +6,10 @@ import {observer} from "mobx-react";
 
 import {AutoColorPickerComponent, CoordinateComponent, CoordNumericInput, fontSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
 import {BeamOverlayMode, BeamType, CoordinateMode, HelpType, ImagePanelMode, ImageViewSettingsPanelTabs, InputType, LabelType, NumberFormatType, PreferenceKeys, RestFrameShiftMode, SystemType, VelocityConvention} from "enums";
-import {AppStore, type DefaultWidgetConfig, limitsOf, OVERLAY_SETTING_RULES as rules, type WidgetProps} from "stores";
+import {AppStore, type DefaultWidgetConfig, OVERLAY_SETTING_RULES as rules, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {NUMBER_FORMAT_LABEL, restFrameShiftValidationMessage, SWATCH_COLORS, toFixed} from "utilities";
+import {limitsOf} from "utilities/settings/settingRules";
 
 import "./ImageViewSettingsPanelComponent.scss";
 
