@@ -19,6 +19,7 @@ import {
     GenCoordinateLabel,
     GetFreqInGHz,
     GetInitialSpectralUnit,
+    getIntensityFactor,
     GetSpectralTypeCode,
     HasNonlinearSpectralAxis,
     type IntensityConfig,
@@ -249,6 +250,7 @@ export class FrameStore {
     public spatialTransformAST: AST.Mapping | null = null;
     private cursorMovementHandle: ReturnType<typeof setTimeout> | undefined = undefined;
     private readonly disposers: IReactionDisposer[] = [];
+    private rasterFactorDisposer?: IReactionDisposer;
     @observable public isDisposed = false;
 
     public restFreqStore: RestFreqStore;
@@ -850,6 +852,11 @@ export class FrameStore {
         }
         const axis = this.frameInfo.fileInfoExtended.depth === 1 && this.spectralNumber > 0 ? this.getImageAxis(this.spectralNumber) : undefined;
         return axis?.length === 1 && axis.referencePixel === 0 && typeof axis.referenceValue === "number" && isFinite(axis.referenceValue) ? [axis.referenceValue] : undefined;
+    }
+
+    /** Returns the factor from the values of another image to those of this one, for the shown channels. Undefined if their units cannot be converted. */
+    getIntensityFactorFrom(other: FrameStore): number | undefined {
+        return getIntensityFactor({config: other.intensityConfig, channel: other.channel}, {config: this.intensityConfig, channel: this.channel});
     }
 
     getIntensityConfig = (polarization?: Polarizations): IntensityConfig => {
@@ -1811,6 +1818,7 @@ export class FrameStore {
         this.isDisposed = true;
 
         this.disposers.forEach(disposer => disposer());
+        this.rasterFactorDisposer?.();
         this.disposers.length = 0;
         clearTimeout(this.zoomTimeoutHandler);
         this.zoomTimeoutHandler = undefined;
@@ -3707,10 +3715,18 @@ export class FrameStore {
         this.secondaryRasterScalingImages = [];
         this.rasterScalingReference = frame;
         this.rasterScalingReference.addSecondaryRasterScalingImage(this);
-        this.renderConfig.updateFrom(frame.renderConfig);
+        this.renderConfig.updateFrom(frame.renderConfig, frame);
+        this.rasterFactorDisposer?.();
+        // The factor between two units can depend on the frequency and on the beam, which differ for each channel.
+        this.rasterFactorDisposer = reaction(
+            () => this.getIntensityFactorFrom(frame),
+            () => this.renderConfig.updateFrom(frame.renderConfig, frame)
+        );
     };
 
     @action clearRasterScalingReference() {
+        this.rasterFactorDisposer?.();
+        this.rasterFactorDisposer = undefined;
         if (this.rasterScalingReference) {
             this.rasterScalingReference.removeSecondaryRasterScalingImage(this);
             this.rasterScalingReference = null;

@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, Collapse, FormGroup, Switch} from "@blueprintjs/core";
+import {Button, Collapse, FormGroup, NumericInput, Switch, Tooltip} from "@blueprintjs/core";
 import type {ColorResult} from "@uiw/react-color";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
@@ -9,7 +9,7 @@ import {BiasContrastSelectComponent, ColormapComponent, ColorPickerComponent, Sc
 import {FrameScaling, Polarizations, PreferenceKeys} from "enums";
 import {AppStore} from "stores";
 import {RenderConfigStore} from "stores/Frame";
-import {getScalingParameterConfig, SWATCH_COLORS} from "utilities";
+import {getScalingParameterConfig, isNumColors, MAX_NUM_COLORS, SWATCH_COLORS} from "utilities";
 
 interface ColormapConfigProps {
     renderConfig: RenderConfigStore;
@@ -44,6 +44,22 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
 
     handleInvertedChanged: React.ChangeEventHandler<HTMLInputElement> = evt => {
         this.props.renderConfig.setInverted(evt.currentTarget.checked);
+    };
+
+    private handleNumColorsChange = (ev: React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>) => {
+        if (ev.type === "keydown" && (ev as React.KeyboardEvent).key !== "Enter") {
+            return;
+        }
+        const {renderConfig} = this.props;
+        const text = ev.currentTarget.value.trim();
+        const value = Number(text);
+        if (text === "" || isNumColors(value)) {
+            if (value !== renderConfig.numColors) {
+                renderConfig.setNumColors(value);
+            }
+        } else {
+            ev.currentTarget.value = renderConfig.numColors ? String(renderConfig.numColors) : "";
+        }
     };
 
     private renderScalingParameter(renderConfig: RenderConfigStore): React.ReactNode {
@@ -172,6 +188,19 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
                 </FormGroup>
                 <FormGroup label={"Invert colormap"} inline={true}>
                     <Switch checked={renderConfig.isInverted} onChange={this.handleInvertedChanged} data-testid="render-config-invert-colormap-toggle" />
+                </FormGroup>
+                <FormGroup label={"Colors"} inline={true}>
+                    <Tooltip content={`Divide the colormap into 2 to ${MAX_NUM_COLORS} steps. Leave it empty for a smooth colormap`}>
+                        <NumericInput
+                            key={renderConfig.numColors}
+                            defaultValue={renderConfig.numColors || ""}
+                            placeholder="Smooth"
+                            buttonPosition="none"
+                            onBlur={this.handleNumColorsChange}
+                            onKeyDown={this.handleNumColorsChange}
+                            data-testid="render-config-num-colors-input"
+                        />
+                    </Tooltip>
                 </FormGroup>
                 {this.renderScalingParameter(renderConfig)}
                 <FormGroup inline={true}>

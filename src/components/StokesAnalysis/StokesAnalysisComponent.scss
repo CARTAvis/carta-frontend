@@ -89,3 +89,17 @@
         }
     }
 }
+
+.stokes-widget .profile-plot-qvsu {
+    display: flex;
+
+    .profile-plot-scatter {
+        flex: 1 1 auto;
+        min-width: 0;
+        position: relative;
+    }
+
+    .scatter-colorbar {
+        flex: 0 0 auto;
+    }
+}

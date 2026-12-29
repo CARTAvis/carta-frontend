@@ -132,7 +132,9 @@ export class StokesAnalysisSettingsPanelComponent extends React.Component<Widget
             shouldShowReferenceAxes: widgetStore.shouldShowReferenceAxes,
             referenceAxesThickness: widgetStore.referenceAxesThickness,
             referenceAxesColor: widgetStore.referenceAxesColor,
-            setShowReferenceAxes: widgetStore.setShowReferenceAxes
+            setShowReferenceAxes: widgetStore.setShowReferenceAxes,
+            isColorbarVisible: widgetStore.isColorbarVisible,
+            setColorbarVisible: widgetStore.setColorbarVisible
         };
 
         const hasStokes = widgetStore.effectiveFrame && widgetStore.effectiveFrame.hasStokes;

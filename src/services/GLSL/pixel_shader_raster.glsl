@@ -14,6 +14,7 @@ uniform vec3 uCmapCustomGradientEnd;
 uniform vec3 uCmapCustomGradientStart;
 uniform int uScaleType;
 uniform int uInverted;
+uniform int uNumColors;
 uniform int uUseSmoothedBiasContrast;
 uniform float uMinVal;
 uniform float uMaxVal;
@@ -142,7 +143,12 @@ void main(void) {
         x = 1.0 - x;
     }
 
-        // Apply pixel highlight
+    // A colormap with steps
+    if (uNumColors > 1) {
+        x = min(floor(x * float(uNumColors)), float(uNumColors - 1)) / float(uNumColors - 1);
+    }
+
+    // Apply pixel highlight
     if (isNaN(rawVal)) {
         outColor = uNaNColor * uNaNColor.a;
     } else if (rawVal < uPixelHighlightVal) {

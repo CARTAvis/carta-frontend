@@ -69,7 +69,8 @@ export const REGULAR_WIDGET_SETTINGS = {
         colorMap: "viridis",
         scatterPlotPointSize: 4,
         pointTransparency: 0.5,
-        equalAxes: false
+        equalAxes: false,
+        colorbarVisible: false
     },
     "catalog-overlay": {
         catalogFileId: 1,

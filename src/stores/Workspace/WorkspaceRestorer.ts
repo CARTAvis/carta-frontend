@@ -1767,7 +1767,15 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         } else if (kind === "spectral" && this.appStore.spectralReference === reference) {
             this.appStore.setSpectralMatchingEnabled(frame, true);
         } else if (kind === "raster" && this.appStore.rasterScalingReference === reference) {
-            this.appStore.setRasterScalingMatchingEnabled(frame, true);
+            if (this.appStore.canMatchRasterScaling(frame)) {
+                this.appStore.setRasterScalingMatchingEnabled(frame, true);
+            } else {
+                this.report(
+                    WorkspaceItemKind.Image,
+                    frame.filename,
+                    `The raster scaling is no longer matched to ${reference.filename}, because there is no conversion from ${reference.headerUnit} to ${frame.headerUnit}. The saved clip range is used`
+                );
+            }
         }
     }
 

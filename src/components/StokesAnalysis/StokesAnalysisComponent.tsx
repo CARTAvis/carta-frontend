@@ -17,6 +17,7 @@ import {binarySearchByX, clamp, closestPointIndexToCursor, formattedNotation, ge
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
 import {StokesAnalysisToolbarComponent} from "./StokesAnalysisToolbarComponent/StokesAnalysisToolbarComponent";
+import {drawScatterColorbar, getScatterColorbarWidth, ScatterColorbar, type ScatterColorbarProps} from "./ScatterColorbar";
 
 import "./StokesAnalysisComponent.scss";
 
@@ -656,6 +657,16 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
         return `rgba(${colorMap[index]}, ${colorMap[index + 1]}, ${colorMap[index + 2]}, ${opacity})`;
     }
 
+    /** Returns the values along the spectral axis of the first and the last color: those that the line plots show. */
+    private getScatterColorRange(data: Array<Point3D>, {xMin, xMax}: {xMin: number; xMax: number}): {minVal: number; maxVal: number} {
+        return minMaxPointArrayZ(
+            data.filter(point => {
+                const {min, max} = this.getSourceChannelRange(point);
+                return max >= xMin && min <= xMax;
+            })
+        );
+    }
+
     private fillScatterColor(data: Array<Point3D>, interactionBorder: {xMin: number; xMax: number}, isZIndexEnabled: boolean): Array<string> {
         const scatterColors: string[] = [];
         const widgetStore = this.widgetStore;
@@ -667,15 +678,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
                 return scatterColors;
             }
             const isColorMapReversed = this.getColorMapOrder(frame);
-            const localPoints: Array<Point3D> = [];
-            for (let index = 0; index < data.length; index++) {
-                const point = data[index];
-                const sourceRange = this.getSourceChannelRange(point);
-                if (sourceRange.max >= xlinePlotRange.xMin && sourceRange.min <= xlinePlotRange.xMax) {
-                    localPoints.push(point);
-                }
-            }
-            const minMaxZ = minMaxPointArrayZ(localPoints);
+            const minMaxZ = this.getScatterColorRange(data, xlinePlotRange);
             for (let index = 0; index < data.length; index++) {
                 const point = data[index];
                 let pointColor = this.pointDefaultColor;
@@ -1019,6 +1022,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
             order: 1
         };
 
+        let scatterColorbarProps: ScatterColorbarProps | undefined;
         const quScatterPlotProps: ScatterPlotComponentProps = {
             xLabel: "Channel",
             yLabel: "Channel",
@@ -1190,6 +1194,23 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
                     }
                     const dataBackgroundColor = this.fillScatterColor(quScatterPlotProps.data, interactionBorder, true);
                     quScatterPlotProps.dataBackgroundColor = dataBackgroundColor;
+                    if (this.widgetStore.isColorbarVisible && quScatterPlotProps.data?.length) {
+                        const {minVal, maxVal} = this.getScatterColorRange(quScatterPlotProps.data, interactionBorder);
+                        const isReversed = this.getColorMapOrder(frame) !== this.widgetStore.isInvertedColorMap;
+                        const colorbarProps: ScatterColorbarProps = {
+                            from: isReversed ? maxVal : minVal,
+                            to: isReversed ? minVal : maxVal,
+                            // Set below, with those of the line plots
+                            label: "Channel",
+                            isDarkMode: appStore.isDarkTheme,
+                            getColor: position => this.getScatterColor(position, false)
+                        };
+                        if (maxVal > minVal) {
+                            scatterColorbarProps = colorbarProps;
+                            quScatterPlotProps.exportRightPadding = getScatterColorbarWidth(colorbarProps) * devicePixelRatio;
+                            quScatterPlotProps.drawExport = (ctx, {top, bottom}) => drawScatterColorbar(ctx, colorbarProps, 0, top, bottom);
+                        }
+                    }
 
                     if (this.widgetStore.isQULinePlotAutoScaledY) {
                         quLinePlotProps.yMin = qBorder.yMin < uBorder.yMin ? qBorder.yMin : uBorder.yMin;
@@ -1353,6 +1374,10 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
             quScatterPlotProps.comments = this.exportQUScatterHeaders;
         }
 
+        if (scatterColorbarProps) {
+            scatterColorbarProps.label = quLinePlotProps.xLabel ?? "";
+        }
+        const {scatterChartArea} = this.widgetStore;
         return (
             <ResizeDetector onResize={this.onResize} throttleTime={33}>
                 <div className={"stokes-widget"}>
@@ -1372,7 +1397,10 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
                             </div>
                         </div>
                         <div className="profile-plot-qvsu">
-                            <ScatterPlotComponent {...quScatterPlotProps} />
+                            <div className="profile-plot-scatter">
+                                <ScatterPlotComponent {...quScatterPlotProps} />
+                            </div>
+                            {scatterColorbarProps && scatterChartArea && <ScatterColorbar {...scatterColorbarProps} top={scatterChartArea.top} bottom={scatterChartArea.bottom} />}
                         </div>
                         <ProfilerInfoComponent info={this.genProfilerInfo()} />
                     </div>

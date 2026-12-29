@@ -24,6 +24,7 @@ import {isWorkspaceRange} from "../WorkspacePlotRange";
 
 const DEFAULTS = {
     fractionalPolVisible: false,
+    colorbarVisible: true,
     scatterOutRangePointsZIndex: [],
     primaryLineColor: "auto-blue",
     secondaryLineColor: "auto-orange",
@@ -59,6 +60,7 @@ export interface StokesAnalysisWidgetConfig {
     scatterPlotPointSize: number;
     pointTransparency: number;
     equalAxes: boolean;
+    colorbarVisible: boolean;
 }
 
 /** What a Stokes analysis widget saves in the layout copy of a workspace. */
@@ -102,6 +104,8 @@ export class StokesAnalysisWidgetStore
     @observable scatterChartArea: ChartArea | undefined = undefined;
     @observable statsType: CARTA.StatsType = CARTA.StatsType.Mean;
     @observable isFractionalPolVisible: boolean = DEFAULTS.fractionalPolVisible;
+    /** Whether the scatter plot has a colorbar */
+    @observable isColorbarVisible: boolean = DEFAULTS.colorbarVisible;
     scatterOutRangePointsZIndex: Array<{min: number; max: number}>;
 
     // settings
@@ -208,6 +212,10 @@ export class StokesAnalysisWidgetStore
     @action setScatterPlotCursor = (cursorVal: {x: number; y: number}) => {
         this.scatterPlotCursorX = cursorVal.x;
         this.scatterPlotCursorY = cursorVal.y;
+    };
+
+    @action setColorbarVisible = (isVisible: boolean) => {
+        this.isColorbarVisible = isVisible;
     };
 
     @action setFractionalPolVisible = (isFractionalPolVisible: boolean) => {
@@ -462,6 +470,9 @@ export class StokesAnalysisWidgetStore
         if (typeof widgetSettings.equalAxes === "boolean") {
             this.areAxesEqual = widgetSettings.equalAxes;
         }
+        if (typeof widgetSettings.colorbarVisible === "boolean") {
+            this.isColorbarVisible = widgetSettings.colorbarVisible;
+        }
     };
 
     /** Applies the settings in the layout copy of a workspace. */
@@ -505,7 +516,8 @@ export class StokesAnalysisWidgetStore
             colorMap: this.colorMap,
             scatterPlotPointSize: this.scatterPlotPointSize,
             pointTransparency: this.pointTransparency,
-            equalAxes: this.areAxesEqual
+            equalAxes: this.areAxesEqual,
+            colorbarVisible: this.isColorbarVisible
         };
     };
 
@@ -521,6 +533,7 @@ export class StokesAnalysisWidgetStore
             scatterPlotPointSize: this.scatterPlotPointSize,
             pointTransparency: this.pointTransparency,
             equalAxes: this.areAxesEqual,
+            colorbarVisible: this.isColorbarVisible,
             widgetId: this.widgetId,
             invertedColorMap: this.isInvertedColorMap,
             fractionalPolVisible: this.isFractionalPolVisible,

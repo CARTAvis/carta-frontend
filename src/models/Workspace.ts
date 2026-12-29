@@ -112,6 +112,8 @@ export interface WorkspaceRenderConfig {
     alphaSinh?: number;
     alphaAsinh?: number;
     inverted?: boolean;
+    /** Left out for a smooth colormap */
+    numColors?: number;
     useCubeHistogram?: boolean;
     useCubeHistogramContours?: boolean;
     selectedPercentile?: number[];

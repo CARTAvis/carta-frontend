@@ -21,4 +21,9 @@ describe("RASTER_SHADERS", () => {
     test("floors tile coordinates before adding uTileTextureOffset to preserve high-zoom precision", () => {
         expect(fragmentShader).toMatch(/ivec2\s+texCoordsPixel\s*=\s*clamp\(\s*ivec2\(floor\(tileCoordsPixel\)\)\s*,\s*ivec2\(0\)\s*,\s*maxTilePixel\s*\)\s*\+\s*ivec2\(uTileTextureOffset\)/);
     });
+
+    test("takes the steps of a colormap after the inversion, with the colors of both ends", () => {
+        expect(fragmentShader).toContain("x = min(floor(x * float(uNumColors)), float(uNumColors - 1)) / float(uNumColors - 1);");
+        expect(fragmentShader.indexOf("uNumColors > 1")).toBeGreaterThan(fragmentShader.indexOf("uInverted > 0"));
+    });
 });

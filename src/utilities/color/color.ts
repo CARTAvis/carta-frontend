@@ -39,6 +39,24 @@ export function getColorsFromHex(colorHex: string, startColorHex: string = "#000
     return {color: gradientColors, size: steps};
 }
 
+/** The most steps of a colormap. More of them look smooth. */
+export const MAX_NUM_COLORS = 64;
+
+export function isNumColors(value: unknown): value is number {
+    return Number.isInteger(value) && (value as number) >= 2 && (value as number) <= MAX_NUM_COLORS;
+}
+
+/**
+ * Returns where a colormap with steps takes the color for a position from 0 to 1. The first and the last step have the colors of its ends.
+ * The shader of the raster images does the same.
+ *
+ * @param numColors - The number of steps, or 0 for a smooth colormap
+ * @param smooth - The result for a smooth colormap
+ */
+export function getSteppedPosition(position: number, numColors: number, smooth: number = position): number {
+    return numColors > 1 ? Math.min(Math.floor(position * numColors), numColors - 1) / (numColors - 1) : smooth;
+}
+
 export function isAutoColor(color: string): boolean {
     return SUPPORTED_AUTO_COLORS_REGEX.test(color);
 }
