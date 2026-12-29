@@ -2,8 +2,9 @@
     position: absolute;
     left: 0;
 
+    // As contours, vectors and regions. The order in the page puts it above the first two, and below the regions, as in an exported image.
     &.docked {
-        z-index: 2;
+        z-index: 3;
     }
 
     &.active {
