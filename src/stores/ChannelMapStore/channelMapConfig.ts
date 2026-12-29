@@ -6,16 +6,17 @@ import {COLOR, FONT, isValidSetting, type SettingRule, SWITCH} from "utilities/s
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
-/** What a workspace that leaves out a setting of the channel map has. */
-const DEFAULTS = {
-    enabled: false,
-    columns: 2,
-    rows: 2,
-    channelStep: 1,
-    labels: {channel: false, frequency: false, velocity: false, frequencyUnit: true, velocityUnit: true, font: 0, fontSize: 12, customColor: false, color: ChannelMapStore.DEFAULT_LABEL_COLOR}
-} as const satisfies WorkspaceChannelMap;
+/** What a workspace that leaves out a setting of the channel map has. It is a function, because the store is not ready yet when this file is loaded. */
+function getDefaults() {
+    return {
+        enabled: false,
+        columns: 2,
+        rows: 2,
+        channelStep: 1,
+        labels: {channel: false, frequency: false, velocity: false, frequencyUnit: true, velocityUnit: true, font: 0, fontSize: 12, customColor: false, color: ChannelMapStore.DEFAULT_LABEL_COLOR}
+    } satisfies WorkspaceChannelMap;
+}
 
-const GRID: SettingRule = {kind: "number", min: 1, max: ChannelMapStore.MAX_GRID_SIZE, isWhole: true};
 const LABEL_RULES: Readonly<Record<keyof WorkspaceChannelMapLabels, SettingRule>> = {
     channel: SWITCH,
     frequency: SWITCH,
@@ -51,7 +52,7 @@ export function captureChannelMap(map: ChannelMapStore): WorkspaceChannelMap | u
             color: map.color
         }
     };
-    return isEqual(config, DEFAULTS) ? undefined : {...config, ...(config.enabled ? {startChannel: map.startChannel} : {})};
+    return isEqual(config, getDefaults()) ? undefined : {...config, ...(config.enabled ? {startChannel: map.startChannel} : {})};
 }
 
 /**
@@ -63,15 +64,17 @@ export function captureChannelMap(map: ChannelMapStore): WorkspaceChannelMap | u
  */
 export function restoreChannelMap(map: ChannelMapStore, saved: WorkspaceChannelMap | undefined): string[] {
     const problems: string[] = [];
+    const defaults = getDefaults();
+    const grid: SettingRule = {kind: "number", min: 1, max: ChannelMapStore.MAX_GRID_SIZE, isWhole: true};
     const valueOf = <T>(rule: SettingRule, value: T | undefined, defaultValue: T): T => (isValidSetting(rule, value) ? (value as T) : defaultValue);
     const savedLabels = saved?.labels;
     const labels = Object.fromEntries(
-        (Object.keys(LABEL_RULES) as (keyof WorkspaceChannelMapLabels)[]).map(key => [key, valueOf<unknown>(LABEL_RULES[key], savedLabels?.[key], DEFAULTS.labels[key])])
+        (Object.keys(LABEL_RULES) as (keyof WorkspaceChannelMapLabels)[]).map(key => [key, valueOf<unknown>(LABEL_RULES[key], savedLabels?.[key], defaults.labels[key])])
     ) as unknown as Required<WorkspaceChannelMapLabels>;
     runInAction(() => {
-        map.setNumColumns(valueOf(GRID, saved?.columns, DEFAULTS.columns));
-        map.setNumRows(valueOf(GRID, saved?.rows, DEFAULTS.rows));
-        const step = valueOf({kind: "number", min: 1, isWhole: true}, saved?.channelStep, DEFAULTS.channelStep);
+        map.setNumColumns(valueOf(grid, saved?.columns, defaults.columns));
+        map.setNumRows(valueOf(grid, saved?.rows, defaults.rows));
+        const step = valueOf({kind: "number", min: 1, isWhole: true}, saved?.channelStep, defaults.channelStep);
         const nearestStep = Math.min(step, map.maxChannelStep);
         map.setChannelStep(nearestStep);
         map.setShowChannelString(labels.channel);
