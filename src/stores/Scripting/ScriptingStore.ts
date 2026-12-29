@@ -1,6 +1,6 @@
 import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
 
-import {type Workspace, WorkspaceWriteError} from "models";
+import {InvalidWorkspaceError, type Workspace, WorkspaceWriteError} from "models";
 import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
 
@@ -534,12 +534,12 @@ export class ScriptingStore {
             throw new ScriptingError("read_only", "Workspaces cannot be saved in read-only mode");
         }
         this.throwIfCaptureBlocked();
-        const {workspace, issues} = await this.appStore.captureWorkspace(workspaceName);
+        const {workspace, issues} = await this.captureWorkspace(workspaceName, true);
         let saved: Workspace | undefined;
         try {
             saved = await this.appStore.apiService.setWorkspace(workspaceName, workspace);
         } catch (err) {
-            throw new ScriptingError("storage_failed", err instanceof WorkspaceWriteError ? err.message : "The workspace could not be stored");
+            throw new ScriptingError(err instanceof InvalidWorkspaceError ? "invalid_workspace" : "storage_failed", err instanceof WorkspaceWriteError ? err.message : "The workspace could not be stored");
         }
         if (!saved) {
             throw new ScriptingError("invalid_workspace", "The workspace does not pass the schema check");
@@ -557,7 +557,7 @@ export class ScriptingStore {
      */
     exportWorkspace = async (options?: {thumbnail?: boolean}): Promise<{workspace: Workspace; issues: ScriptingWorkspaceIssue[]}> => {
         this.throwIfCaptureBlocked();
-        const {workspace, issues} = await this.appStore.captureWorkspace("exported workspace", options?.thumbnail === true);
+        const {workspace, issues} = await this.captureWorkspace("exported workspace", options?.thumbnail === true);
         return {workspace, issues: issuesOf(issues)};
     };
 
@@ -634,6 +634,15 @@ export class ScriptingStore {
         }
         return {dataUrl, pending};
     };
+
+    /** Captures the session as a workspace. A setting with a value that a workspace cannot have is refused, so that the script can change it. */
+    private async captureWorkspace(name: string, shouldTakeThumbnail: boolean) {
+        try {
+            return await this.appStore.captureWorkspace(name, shouldTakeThumbnail);
+        } catch (err) {
+            throw err instanceof InvalidWorkspaceError ? new ScriptingError("invalid_workspace", err.message) : err;
+        }
+    }
 
     private throwIfCaptureBlocked() {
         const blocker = this.appStore.workspaceCaptureBlocker;

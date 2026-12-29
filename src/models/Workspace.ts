@@ -79,6 +79,14 @@ export class WorkspaceWriteError extends UserDataWriteError {
     }
 }
 
+/** A workspace that is not saved, because it has a value that the schema does not allow. The message says which one. */
+export class InvalidWorkspaceError extends WorkspaceWriteError {
+    constructor(problem: string) {
+        super(`A workspace cannot have this value: ${problem}.`);
+        this.name = "InvalidWorkspaceError";
+    }
+}
+
 /** Thrown when a newer version of CARTA saved a workspace that this version cannot read. */
 export class NewerWorkspaceError extends Error {
     constructor(public readonly version: number) {

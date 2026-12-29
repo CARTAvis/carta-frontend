@@ -136,7 +136,7 @@ export class LayoutStore {
      * @returns whether the layout could be applied.
      */
     @action applyLayoutConfig = (config: {docked?: any; floating?: any[]} | undefined | null, layoutName: string = "", persistence: LayoutPersistence = "regular", problems: string[] = []): boolean => {
-        const preparedConfig = LayoutConfig.prepareLayout(config, persistence);
+        const preparedConfig = LayoutConfig.prepareLayout(config, persistence, problems);
         if (!preparedConfig) {
             return false;
         }

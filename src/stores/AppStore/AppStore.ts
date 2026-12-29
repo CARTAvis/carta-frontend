@@ -21,6 +21,7 @@ import {
     FloatingObjzIndexManager,
     type ImageItem,
     type ImageViewItem,
+    InvalidWorkspaceError,
     MOMENT_TEXT,
     NewerWorkspaceError,
     newerWorkspaceVersion,
@@ -3342,14 +3343,14 @@ export class AppStore {
     }
 
     @flow.bound
-    public *saveWorkspace(name: string) {
+    public *saveWorkspace(name: string, shouldLeaveOutInvalid: boolean = false) {
         const blocker = this.workspaceSaveBlocker;
         if (blocker) {
             this.alertStore.showAlert(blocker);
             return false;
         }
 
-        const {workspace, issues}: {workspace: Workspace; issues: WorkspaceIssue[]} = yield this.captureWorkspace(name);
+        const {workspace, issues}: {workspace: Workspace; issues: WorkspaceIssue[]} = yield this.captureWorkspace(name, true, shouldLeaveOutInvalid);
         // Show one toast for all the issues. A toast for each issue would cover the screen.
         if (issues.length) {
             AppToaster.show(WarningToast(`${issues.length} item(s) could not be saved in workspace "${name}". See the log for details.`));
@@ -3367,9 +3368,15 @@ export class AppStore {
      * Captures the session as a workspace, and logs the items that cannot be saved. The caller checks `workspaceCaptureBlocker` first.
      *
      * @param shouldTakeThumbnail - whether to add a thumbnail of the whole app.
+     * @param shouldLeaveOutInvalid - whether to leave out the settings with a value that a workspace cannot have.
+     * @throws An `InvalidWorkspaceError` when there is such a setting and `shouldLeaveOutInvalid` is false. The user can then change it.
      */
-    captureWorkspace = async (name: string, shouldTakeThumbnail = true): Promise<{workspace: Workspace; issues: WorkspaceIssue[]}> => {
+    captureWorkspace = async (name: string, shouldTakeThumbnail = true, shouldLeaveOutInvalid = false): Promise<{workspace: Workspace; issues: WorkspaceIssue[]}> => {
         const {workspace, issues} = new WorkspaceSnapshotter().capture();
+        const invalid = issues.filter(({kind}) => kind === WorkspaceItemKind.Setting);
+        if (invalid.length && !shouldLeaveOutInvalid) {
+            throw new InvalidWorkspaceError(invalid.map(({message}) => message).join("; "));
+        }
         issues.forEach(issue => this.logStore.addWarning(issue.message, ["workspace", issue.kind]));
         if (shouldTakeThumbnail) {
             // The thumbnail shows the whole app, so that the workspace can be told apart by its layout too.

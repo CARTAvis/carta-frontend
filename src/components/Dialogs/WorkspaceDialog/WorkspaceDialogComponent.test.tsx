@@ -35,7 +35,7 @@ rs.mock("stores/Workspace/WorkspaceSnapshotter", () => ({WorkspaceSnapshotter: r
 rs.mock("components/Dialogs", () => ({DraggableDialogComponent: (props: {children: unknown}) => <div>{props.children as never}</div>}));
 rs.mock("../../Shared", () => ({AppToaster: {show: rs.fn()}, ErrorToast: rs.fn(), ScrollShadow: (props: {children: unknown}) => <div>{props.children as never}</div>, SuccessToast: rs.fn()}));
 
-import {NewerWorkspaceError} from "models";
+import {InvalidWorkspaceError, NewerWorkspaceError} from "models";
 
 import {WorkspaceDialogComponent} from "./WorkspaceDialogComponent";
 
@@ -73,6 +73,21 @@ describe("WorkspaceDialogComponent in the Save mode", () => {
         expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledWith("new");
         // The save closes the dialog when it ends.
         await act(async () => {});
+    });
+
+    test.each([
+        ["goes back, so that the user can change it", false, [["new"]]],
+        ["saves without it when the user agrees", true, [["new"], ["new", true]]]
+    ])("says which value a workspace cannot have, and %s", async (_name, isAgreed, calls) => {
+        const {saveWorkspace, alertStore} = MOCK_APP_STORE as any;
+        saveWorkspace.mockClear();
+        saveWorkspace.mockRejectedValueOnce(new InvalidWorkspaceError("border.width is 40, and must be <= 30"));
+        alertStore.showInteractiveAlert = rs.fn(() => Promise.resolve(isAgreed));
+        await renderDialog();
+        fireEvent.click(saveButton());
+        await act(async () => {});
+        expect(alertStore.showInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("border.width is 40, and must be <= 30"));
+        expect(saveWorkspace.mock.calls).toEqual(calls);
     });
 
     test("does not save while the session cannot be saved, and waits for the check after that", async () => {

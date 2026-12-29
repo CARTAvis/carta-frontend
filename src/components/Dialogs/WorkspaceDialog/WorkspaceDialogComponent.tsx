@@ -8,7 +8,7 @@ import moment from "moment/moment";
 
 import {DraggableDialogComponent} from "components/Dialogs";
 import {DialogId, HelpType, WorkspaceDialogMode} from "enums";
-import {NewerWorkspaceError, type Workspace, type WorkspaceIssue, type WorkspaceListItem, WorkspaceWriteError} from "models";
+import {InvalidWorkspaceError, NewerWorkspaceError, type Workspace, type WorkspaceIssue, type WorkspaceListItem, WorkspaceWriteError} from "models";
 import {AppStore} from "stores";
 import {WorkspacePreflightStore} from "stores/Workspace/WorkspacePreflightStore";
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
@@ -161,8 +161,22 @@ export const WorkspaceDialogComponent = observer(() => {
             setIsFetching(true);
             let reason: string | undefined;
             try {
-                const res = await appStore.saveWorkspace(name);
-                if (res) {
+                // A flow is typed as the generator that it was written as, but it returns a promise.
+                let isSaved: unknown;
+                try {
+                    isSaved = await appStore.saveWorkspace(name);
+                } catch (err) {
+                    if (!(err instanceof InvalidWorkspaceError)) {
+                        throw err;
+                    }
+                    const shouldSaveWithout = await appStore.alertStore.showInteractiveAlert(`${err.message} Cancel to change it before you save, or press OK to save the workspace without it.`);
+                    if (!shouldSaveWithout) {
+                        setIsFetching(false);
+                        return;
+                    }
+                    isSaved = await appStore.saveWorkspace(name, true);
+                }
+                if (isSaved) {
                     AppToaster.show(SuccessToast("floppy-disk", "Workspace saved"));
                     handleCloseClicked();
                     return;

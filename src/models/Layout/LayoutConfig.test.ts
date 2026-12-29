@@ -192,8 +192,18 @@ describe("LayoutConfig.prepareLayout", () => {
         expect(LayoutConfig.layoutValidator(JSON.parse(JSON.stringify(layout)))).toBe(false);
     });
 
-    test("rejects the layout copy of a workspace with a value that is not valid", () => {
-        const layout = {layoutVersion: 2, docked: {type: "row", content: [{type: "component", id: "histogram", widgetSettings: {lineWidth: 100}}]}, floating: []};
+    test("leaves out a setting that is not valid from the layout copy of a workspace, and tells it", () => {
+        const layout = {layoutVersion: 2, docked: {type: "row", content: [{type: "component", id: "histogram", widgetSettings: {lineWidth: 100, color: "red"}}]}, floating: []};
+        const problems: string[] = [];
+
+        const [histogram] = LayoutConfig.prepareLayout(layout, "workspace", problems).docked.content;
+        expect(histogram).toMatchObject({id: "histogram", widgetSettings: {color: "red"}});
+        expect(histogram.widgetSettings.lineWidth).not.toBe(100);
+        expect(problems).toEqual(["The setting widgetSettings.lineWidth is not restored: its value 100 must be <= 10"]);
+    });
+
+    test("rejects the layout copy of a workspace with a widget that does not exist", () => {
+        const layout = {layoutVersion: 2, docked: {type: "row", content: [{type: "component", id: "unknown"}]}, floating: []};
 
         expect(LayoutConfig.prepareLayout(layout, "workspace")).toBeUndefined();
     });
