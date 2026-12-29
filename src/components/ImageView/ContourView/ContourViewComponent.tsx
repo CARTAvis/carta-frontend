@@ -8,7 +8,7 @@ import {ContourDashMode} from "enums";
 import {ContourWebGLService} from "services";
 import {AnimatorStore, AppStore} from "stores";
 import {type ContourStore, type FrameStore} from "stores/Frame";
-import {ceilToPower, COLOR_MAPS_ALL, GL2, rotate2D, scale2D, subtract2D} from "utilities";
+import {ceilToPower, COLOR_MAPS_ALL, GL2, requestElementFrame, rotate2D, scale2D, subtract2D} from "utilities";
 
 import {getPanelOffset} from "../ChannelMapView/panelViewport";
 
@@ -81,7 +81,7 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         const isReady = !animatorStore.isServerAnimationActive || contourFrames?.every(frame => frame?.contourProgress === 1);
         // The lines of a channel map come in many messages. Draw them once for each picture of the screen.
         if (isReady && this.updateCanvasFrame === undefined) {
-            this.updateCanvasFrame = requestAnimationFrame(() => {
+            this.updateCanvasFrame = requestElementFrame(this.canvas, () => {
                 this.updateCanvasFrame = undefined;
                 this.updateCanvas();
             });

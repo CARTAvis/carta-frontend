@@ -48,3 +48,4 @@ export * from "./units/numberFormat";
 export * from "./units/units";
 export * from "./wcs/wcs";
 export * from "./webgl/webgl";
+export * from "./window/window";

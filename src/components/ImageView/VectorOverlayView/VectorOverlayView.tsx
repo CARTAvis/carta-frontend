@@ -6,7 +6,7 @@ import {VectorOverlaySource} from "enums";
 import {VectorOverlayWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore, type VectorOverlayStore} from "stores/Frame";
-import {COLOR_MAPS_ALL, GL2, rotate2D, scale2D, subtract2D} from "utilities";
+import {COLOR_MAPS_ALL, GL2, requestElementFrame, rotate2D, scale2D, subtract2D} from "utilities";
 
 import {getPanelOffset} from "../ChannelMapView/panelViewport";
 
@@ -48,7 +48,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
         const vectorOverlayFrames = appStore.vectorOverlayFrames?.get(baseFrame);
         // The panels of a channel map are drawn as their vectors come.
         if (this.props.isChannelMap || vectorOverlayFrames?.every(f => f?.vectorOverlayStore?.isComplete)) {
-            requestAnimationFrame(this.updateCanvas);
+            requestElementFrame(this.canvas, this.updateCanvas);
         }
     }
 

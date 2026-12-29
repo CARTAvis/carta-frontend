@@ -233,10 +233,14 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         }
     }, 100);
 
-    private setupPopoutDragListeners() {
+    /**
+     * Popping out the image viewer moves this component to the popout window without mounting it again.
+     * So this also runs when the pointer enters, before a drag can start.
+     */
+    private setupPopoutDragListeners = () => {
         this.cleanupPopoutDragListeners();
         this.popoutDragCleanup = setupKonvaPopoutDragListeners(this.stageRef.current);
-    }
+    };
 
     private cleanupPopoutDragListeners() {
         if (this.popoutDragCleanup) {
@@ -1204,7 +1208,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         }
 
         return (
-            <div onKeyDown={this.onKeyDown} tabIndex={0}>
+            <div onKeyDown={this.onKeyDown} onPointerEnter={this.setupPopoutDragListeners} tabIndex={0}>
                 <Stage
                     ref={this.stageRef}
                     className={className}

@@ -8,7 +8,7 @@ import {CatalogDisplayMode, CatalogOverlayShape, CatalogTextureType, ImageViewLa
 import {CatalogWebGLService} from "services";
 import {AppStore, CatalogStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {closestCatalogIndexToCursor, COLOR_MAPS_ALL, GL2, rotate2D, scale2D, subtract2D} from "utilities";
+import {closestCatalogIndexToCursor, COLOR_MAPS_ALL, GL2, requestElementFrame, rotate2D, scale2D, subtract2D} from "utilities";
 
 import "./CatalogViewGLComponent.scss";
 
@@ -38,7 +38,7 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
 
     componentDidUpdate() {
         AppStore.Instance.resetImageRatio();
-        requestAnimationFrame(this.updateCanvas);
+        requestElementFrame(this.canvas, this.updateCanvas);
     }
 
     private getRef = ref => {

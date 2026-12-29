@@ -7,6 +7,7 @@ import {observer} from "mobx-react";
 import {ImageType} from "enums";
 import {type ImageItem} from "models";
 import {AppStore, OverlaySettings, type OverlayStore, PreferenceStore} from "stores";
+import {requestElementFrame} from "utilities";
 import {configureAstOverlayWcs, getAstOverlayStyle, plotAstOverlay} from "utilities/ast/overlay";
 
 import "./OverlayComponent.scss";
@@ -39,7 +40,7 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
         if (PreferenceStore.Instance.shouldLimitOverlayRedraw) {
             this.throttledRenderCanvas();
         } else {
-            requestAnimationFrame(this.renderCanvas);
+            requestElementFrame(this.canvas, this.renderCanvas);
         }
     }
 
