@@ -1491,6 +1491,20 @@ export class AppStore {
         this.shiftImage(+1);
     };
 
+    /**
+     * Shows the next or the previous channel of the active image. In a channel map with a step, this is the channel of the next or
+     * the previous panel, so that the map stays on its channels.
+     */
+    @action showAdjacentChannel = (direction: -1 | 1) => {
+        const frame = this.activeFrame;
+        const {isChannelMapEnabled, channelStep} = this.channelMapStore;
+        if (frame && isChannelMapEnabled && channelStep > 1) {
+            frame.setChannel(this.channelMapStore.getAdjacentChannel(frame.requiredChannel, direction));
+        } else {
+            frame?.incrementChannels(direction, 0);
+        }
+    };
+
     /** Shifts the active image to the previous image. If the active image is a PV preview, the shift doesn't occur. */
     @action prevImage = () => {
         this.shiftImage(-1);

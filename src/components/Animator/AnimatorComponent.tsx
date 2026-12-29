@@ -186,7 +186,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 appStore.nextImage();
                 break;
             case AnimationMode.CHANNEL:
-                frame.incrementChannels(1, 0);
+                appStore.showAdjacentChannel(1);
                 break;
             case AnimationMode.STOKES:
                 frame.incrementChannels(0, 1);
@@ -213,7 +213,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 appStore.prevImage();
                 break;
             case AnimationMode.CHANNEL:
-                frame.incrementChannels(-1, 0);
+                appStore.showAdjacentChannel(-1);
                 break;
             case AnimationMode.STOKES:
                 frame.incrementChannels(0, -1);

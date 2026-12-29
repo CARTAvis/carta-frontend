@@ -26,10 +26,7 @@ export class ChannelMapStore {
         autorun(() => {
             if (this.displayedFrame?.requiredFrameView && this.isChannelMapEnabled) {
                 /* eslint-disable @typescript-eslint/no-unused-vars */
-                const startChannel = this.startChannel;
-                const numColumns = this.numColumns;
-                const numRows = this.numRows;
-                const endChannel = this.endChannel;
+                const channels = this.channelArray;
                 const center = this.displayedFrame.center;
                 const requiredFrameView = this.displayedFrame.requiredFrameView;
                 const requiredTiles = this.displayedFrame.requiredTiles;
@@ -69,6 +66,8 @@ export class ChannelMapStore {
     @observable pixelHighlightValue: number = NaN;
     /** The first channel at the top-left corner. */
     @observable startChannel: number = 0;
+    /** The step that the user set. It can be too large for the displayed image. */
+    @observable private requestedStep: number = 1;
     /** The number of columns in the image view. */
     @observable numColumns: number = 2;
     /** The number of rows in the image view. */
@@ -109,7 +108,7 @@ export class ChannelMapStore {
             return;
         }
         const [tiles, focusPoint] = frame.requiredTiles;
-        TileService.Instance.requestChannelMapTiles(frame, {tiles, focusPoint, quality: AppStore.Instance.compressionQualityOf(frame.headerUnit)}, {min: this.startChannel, max: this.endChannel});
+        TileService.Instance.requestChannelMapTiles(frame, {tiles, focusPoint, quality: AppStore.Instance.compressionQualityOf(frame.headerUnit)}, {min: this.startChannel, max: this.endChannel, step: this.channelStep});
     };
 
     /**
@@ -136,32 +135,43 @@ export class ChannelMapStore {
         this.startChannel = startChannel;
     }
 
-    /** Sets the first channel at the top-left corner to the previous channel. */
+    /** Moves the map back by one step, but not before the first channel. */
     @action setPrevChannel() {
-        this.setStartChannel(this.startChannel - 1);
+        this.setStartChannel(Math.max(this.startChannel - this.channelStep, 0));
     }
 
-    /** Sets the first channel at the top-left corner to the next channel. */
+    /** Moves the map forward by one step. */
     @action setNextChannel() {
-        this.setStartChannel(this.startChannel + 1);
+        this.setStartChannel(this.startChannel + this.channelStep);
     }
 
-    /** Moves to the previous page of channels. */
+    /** Moves to the previous page of channels, but not before the first channel. */
     @action setPrevPage() {
-        const newStart = this.startChannel - this.numChannels;
-
-        if (newStart >= 0) {
-            this.setStartChannel(newStart);
-        }
+        this.setStartChannel(Math.max(this.startChannel - this.numChannels * this.channelStep, 0));
     }
 
     /** Moves to the next page of channels. */
     @action setNextPage() {
-        const newStart = this.startChannel + this.numChannels;
+        this.setStartChannel(this.startChannel + this.numChannels * this.channelStep);
+    }
 
-        if (newStart >= 0) {
-            this.setStartChannel(newStart);
+    /**
+     * Sets the step between the displayed channels. Skips when the step is not a whole number from 1 to `maxChannelStep`.
+     * @param channelStep - 1 displays consecutive channels, and n displays every nth channel.
+     */
+    @action setChannelStep = (channelStep: number) => {
+        if (Number.isInteger(channelStep) && channelStep >= 1 && channelStep <= this.maxChannelStep) {
+            this.requestedStep = channelStep;
         }
+    };
+
+    /**
+     * Returns the channel that is one step before or after a channel, or the channel itself at the ends of the image.
+     * @param direction - -1 for the previous channel, 1 for the next channel.
+     */
+    getAdjacentChannel(channel: number, direction: -1 | 1): number {
+        const adjacent = channel + direction * this.channelStep;
+        return adjacent >= 0 && adjacent < this.totalChannelNum ? adjacent : channel;
     }
 
     /**
@@ -298,13 +308,24 @@ export class ChannelMapStore {
         return this.numColumns * this.numRows;
     }
 
+    /** The largest step between the displayed channels: from the first channel of the image to the last one. */
+    @computed get maxChannelStep(): number {
+        return Math.max(this.totalChannelNum - 1, 1);
+    }
+
+    /** The step between the displayed channels. The animator has its own step. */
+    @computed get channelStep(): number {
+        return Math.min(this.requestedStep, this.maxChannelStep);
+    }
+
     /** The last channel in the image view. */
     @computed get endChannel(): number {
-        return Math.min(this.startChannel + this.numChannels - 1, this.totalChannelNum - 1);
+        const lastPanel = Math.min(this.numChannels - 1, Math.floor((this.totalChannelNum - 1 - this.startChannel) / this.channelStep));
+        return this.startChannel + lastPanel * this.channelStep;
     }
 
     /** The displayed channels in the image view. */
     @computed get channelArray(): number[] {
-        return Array.from({length: this.endChannel - this.startChannel + 1}, (_, i) => this.startChannel + i);
+        return Array.from({length: (this.endChannel - this.startChannel) / this.channelStep + 1}, (_, i) => this.startChannel + i * this.channelStep);
     }
 }

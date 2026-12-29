@@ -1,4 +1,5 @@
 import {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {LRUCache} from "mnemonist";
 import {action, computed, makeObservable, observable} from "mobx";
 import {Subject} from "rxjs";
@@ -46,9 +47,14 @@ interface ImageView {
 interface ChannelMapView {
     fileId: number;
     stokes: number;
-    channels: ChannelRange;
+    channels: SteppedChannels;
     visibleTiles: number[];
     compression: CARTA.TileCompression.$Properties;
+}
+
+/** Every nth channel from `min` to `max`, which is one of them. */
+interface SteppedChannels extends ChannelRange {
+    step: number;
 }
 
 interface ChannelRange {
@@ -290,7 +296,7 @@ export class TileService {
     /** Whether the channel map shows a plane. */
     private isMapped({fileId, channel, stokes}: PlaneOfImage): boolean {
         const map = this.channelMap;
-        return !!map && map.fileId === fileId && map.stokes === stokes && channel >= map.channels.min && channel <= map.channels.max;
+        return !!map && map.fileId === fileId && map.stokes === stokes && channel >= map.channels.min && channel <= map.channels.max && (channel - map.channels.min) % map.channels.step === 0;
     }
 
     /** Returns the tiles of a plane that have to be asked for. Tiles that are here in compressed form go to a worker. */
@@ -402,11 +408,11 @@ export class TileService {
         }
     }
 
-    private groupChannels(tilesOfChannels: {channel: number; tiles: number[]}[]): {channels: ChannelRange; tiles: number[]}[] {
+    private groupChannels(tilesOfChannels: {channel: number; tiles: number[]}[], step: number): {channels: ChannelRange; tiles: number[]}[] {
         const groups: {channels: ChannelRange; tiles: number[]}[] = [];
         for (const {channel, tiles} of tilesOfChannels) {
             const last = groups[groups.length - 1];
-            if (last && last.channels.max === channel - 1 && hasSameItems(last.tiles, tiles)) {
+            if (last && last.channels.max === channel - step && hasSameItems(last.tiles, tiles)) {
                 last.channels.max = channel;
             } else {
                 groups.push({channels: {min: channel, max: channel}, tiles});
@@ -421,7 +427,7 @@ export class TileService {
     }
 
     /** Tells the backend which channels and tiles a channel map shows. The channel of the image itself stays as it is. */
-    requestChannelMapTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, channels: ChannelRange) {
+    requestChannelMapTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, channels: SteppedChannels) {
         const {fileId} = frame.frameInfo;
         const {stokes} = frame;
         if (this.channelMap && this.channelMap.fileId !== fileId) {
@@ -440,23 +446,23 @@ export class TileService {
         const visible = new Set(visibleTiles);
         this.forgetOwedTiles((owed, tile) => owed.fileId === fileId && (!this.isMapped(owed) || !visible.has(tile)));
         const missingTiles: {channel: number; tiles: number[]}[] = [];
-        for (let channel = channels.min; channel <= channels.max; channel++) {
+        for (let channel = channels.min; channel <= channels.max; channel += channels.step) {
             const missing = sortedByDistance(this.findMissingTiles(tiles, {fileId, channel, stokes}, quality), focusPoint);
             if (missing.length) {
                 missingTiles.push({channel, tiles: missing});
             }
         }
 
-        const view = {fileId, isShown: true, visibleChannels: channels, visibleTiles, compression};
-        for (const {channels: newChannels, tiles: newTiles} of this.groupChannels(missingTiles)) {
+        const view = {fileId, isShown: true, visibleChannels: {min: channels.min, max: channels.max}, channelStep: channels.step, visibleTiles, compression};
+        for (const {channels: newChannels, tiles: newTiles} of this.groupChannels(missingTiles, channels.step)) {
             const requestId = this.backendService.setChannelMapView({...view, newChannels, newTiles});
             if (requestId !== false) {
-                for (let channel = newChannels.min; channel <= newChannels.max; channel++) {
+                for (let channel = newChannels.min; channel <= newChannels.max; channel += channels.step) {
                     this.addOwedTiles({fileId, channel, stokes}, newTiles, requestId);
                 }
             }
         }
-        const isSameView = previous?.stokes === stokes && previous.channels.min === channels.min && previous.channels.max === channels.max && hasSameItems(previous.visibleTiles, visibleTiles);
+        const isSameView = previous?.stokes === stokes && isEqual(previous.channels, channels) && hasSameItems(previous.visibleTiles, visibleTiles);
         if (!missingTiles.length && !isSameView) {
             this.backendService.setChannelMapView(view);
         }

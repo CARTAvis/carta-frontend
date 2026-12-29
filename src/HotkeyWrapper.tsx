@@ -34,15 +34,11 @@ export class HotkeyService extends React.Component<{}> {
     }
 
     public static nextChannel = () => {
-        const appStore = AppStore.Instance;
-        appStore.activeFrame?.incrementChannels(1, 0);
+        AppStore.Instance.showAdjacentChannel(1);
     };
 
     public static prevChannel = () => {
-        const appStore = AppStore.Instance;
-        if (appStore.activeFrame) {
-            appStore.activeFrame.incrementChannels(-1, 0);
-        }
+        AppStore.Instance.showAdjacentChannel(-1);
     };
 
     public static nextStokes = () => {

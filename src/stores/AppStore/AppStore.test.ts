@@ -1112,6 +1112,29 @@ describe("AppStore.updateChannels in a channel map", () => {
     });
 });
 
+describe("AppStore.showAdjacentChannel", () => {
+    test.each([
+        ["goes to the next panel of a channel map with a step", true, 5, [["setChannel", 9]]],
+        ["goes to the next channel of a channel map without a step", true, 1, [["incrementChannels", 1, 0]]],
+        ["goes to the next channel without a channel map, whose step stays set", false, 5, [["incrementChannels", 1, 0]]]
+    ])("%s", (_name, isChannelMapEnabled, channelStep, expected) => {
+        const appStore = AppStore.Instance;
+        const calls: unknown[] = [];
+        const frame = {requiredChannel: 4, setChannel: (channel: number) => calls.push(["setChannel", channel]), incrementChannels: (...deltas: number[]) => calls.push(["incrementChannels", ...deltas])};
+        rs.spyOn(appStore, "activeFrame", "get").mockReturnValue(frame as unknown as FrameStore);
+        rs.spyOn(appStore.channelMapStore, "channelStep", "get").mockReturnValue(channelStep);
+        rs.spyOn(appStore.channelMapStore, "totalChannelNum", "get").mockReturnValue(20);
+        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = isChannelMapEnabled));
+        try {
+            appStore.showAdjacentChannel(1);
+        } finally {
+            runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
+            rs.restoreAllMocks();
+        }
+        expect(calls).toEqual(expected);
+    });
+});
+
 describe("AppStore.requestCubeHistogram", () => {
     const appStore = AppStore.Instance;
 
