@@ -1,5 +1,4 @@
 import {CARTA} from "carta-protobuf";
-import {isEqual} from "lodash";
 import {LRUCache} from "mnemonist";
 import {action, computed, makeObservable, observable} from "mobx";
 import {Subject} from "rxjs";
@@ -45,21 +44,11 @@ interface ImageView {
 }
 
 interface ChannelMapView {
-    fileId: number;
     stokes: number;
-    channels: SteppedChannels;
+    /** The channel of each panel, or `NO_CHANNEL`. */
+    channels: number[];
     visibleTiles: number[];
     compression: CARTA.TileCompression.$Properties;
-}
-
-/** Every nth channel from `min` to `max`, which is one of them. */
-interface SteppedChannels extends ChannelRange {
-    step: number;
-}
-
-interface ChannelRange {
-    min: number;
-    max: number;
 }
 
 interface TilesOfView {
@@ -72,6 +61,8 @@ interface TilesOfView {
 export const TEXTURE_SIZE = 4096;
 export const TILE_SIZE = 256;
 export const MAX_TEXTURES = 8;
+/** The channel of a panel of the channel map for which an image has none. */
+export const NO_CHANNEL = -1;
 /** So often a tile that cannot be decompressed is asked for again. */
 const MAX_TILE_RETRIES = 2;
 
@@ -125,7 +116,8 @@ export class TileService {
     private readonly images = new Map<number, ImageView>();
     /** Contours and vectors of planes that their images do not show yet, by file ID */
     private readonly heldUntilShown = new Map<number, {planeKey: string; show: () => void}[]>();
-    private channelMap: ChannelMapView | undefined;
+    /** The views of the channel map, by file ID. */
+    private readonly channelMaps = new Map<number, ChannelMapView>();
     /** Short numbers for the planes in the keys of the caches. */
     private readonly planeNumbers = new Map<string, number>();
     private readonly fileOfPlane = new Map<number, number>();
@@ -295,8 +287,8 @@ export class TileService {
 
     /** Whether the channel map shows a plane. */
     private isMapped({fileId, channel, stokes}: PlaneOfImage): boolean {
-        const map = this.channelMap;
-        return !!map && map.fileId === fileId && map.stokes === stokes && channel >= map.channels.min && channel <= map.channels.max && (channel - map.channels.min) % map.channels.step === 0;
+        const map = this.channelMaps.get(fileId);
+        return !!map && map.stokes === stokes && map.channels.includes(channel);
     }
 
     /** Returns the tiles of a plane that have to be asked for. Tiles that are here in compressed form go to a worker. */
@@ -408,73 +400,73 @@ export class TileService {
         }
     }
 
-    private groupChannels(tilesOfChannels: {channel: number; tiles: number[]}[], step: number): {channels: ChannelRange; tiles: number[]}[] {
-        const groups: {channels: ChannelRange; tiles: number[]}[] = [];
+    /** Puts the channels together that need the same tiles, so that one request asks for them. */
+    private groupChannels(tilesOfChannels: {channel: number; tiles: number[]}[]): {channels: number[]; tiles: number[]}[] {
+        const groups = new Map<string, {channels: number[]; tiles: number[]}>();
         for (const {channel, tiles} of tilesOfChannels) {
-            const last = groups[groups.length - 1];
-            if (last && last.channels.max === channel - step && hasSameItems(last.tiles, tiles)) {
-                last.channels.max = channel;
-            } else {
-                groups.push({channels: {min: channel, max: channel}, tiles});
-            }
+            const key = tiles.join();
+            const group = groups.get(key) ?? {channels: [], tiles};
+            group.channels.push(channel);
+            groups.set(key, group);
         }
-        return groups;
+        return Array.from(groups.values());
     }
 
     /** Whether the backend sends the tiles of a channel map of this image. */
     isChannelMapShown(fileId: number): boolean {
-        return this.channelMap?.fileId === fileId;
+        return this.channelMaps.has(fileId);
     }
 
-    /** Tells the backend which channels and tiles a channel map shows. The channel of the image itself stays as it is. */
-    requestChannelMapTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, channels: SteppedChannels) {
+    /**
+     * Tells the backend which channels and tiles of an image the channel map shows. The channel of the image itself stays as it is.
+     * @param channels - The channel of each panel, or `NO_CHANNEL`. Two panels can have the same channel.
+     */
+    requestChannelMapTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, channels: number[]) {
         const {fileId} = frame.frameInfo;
         const {stokes} = frame;
-        if (this.channelMap && this.channelMap.fileId !== fileId) {
-            this.hideChannelMap();
-        }
         // The backend opens an image with its first Stokes. A map of another one has to come after the plane, or its tiles are dropped.
         if (!this.hasPlane(fileId)) {
             this.requestTiles(frame, {tiles: [], focusPoint, quality});
         }
-        const previous = this.channelMap;
+        const previous = this.channelMaps.get(fileId);
         const visibleTiles = tiles.map(tile => tile.encode());
         const compression = {type: CARTA.CompressionType.ZFP, quality};
-        const map: ChannelMapView = {fileId, stokes, channels, visibleTiles, compression};
-        this.channelMap = map;
+        this.channelMaps.set(fileId, {stokes, channels, visibleTiles, compression});
 
         const visible = new Set(visibleTiles);
         this.forgetOwedTiles((owed, tile) => owed.fileId === fileId && (!this.isMapped(owed) || !visible.has(tile)));
         const missingTiles: {channel: number; tiles: number[]}[] = [];
-        for (let channel = channels.min; channel <= channels.max; channel += channels.step) {
+        for (const channel of new Set(channels)) {
+            if (channel === NO_CHANNEL) {
+                continue;
+            }
             const missing = sortedByDistance(this.findMissingTiles(tiles, {fileId, channel, stokes}, quality), focusPoint);
             if (missing.length) {
                 missingTiles.push({channel, tiles: missing});
             }
         }
 
-        const view = {fileId, isShown: true, visibleChannels: {min: channels.min, max: channels.max}, channelStep: channels.step, visibleTiles, compression};
-        for (const {channels: newChannels, tiles: newTiles} of this.groupChannels(missingTiles, channels.step)) {
+        const view = {fileId, isShown: true, visibleChannels: channels, visibleTiles, compression};
+        for (const {channels: newChannels, tiles: newTiles} of this.groupChannels(missingTiles)) {
             const requestId = this.backendService.setChannelMapView({...view, newChannels, newTiles});
             if (requestId !== false) {
-                for (let channel = newChannels.min; channel <= newChannels.max; channel += channels.step) {
-                    this.addOwedTiles({fileId, channel, stokes}, newTiles, requestId);
-                }
+                newChannels.forEach(channel => this.addOwedTiles({fileId, channel, stokes}, newTiles, requestId));
             }
         }
-        const isSameView = previous?.stokes === stokes && isEqual(previous.channels, channels) && hasSameItems(previous.visibleTiles, visibleTiles);
+        const isSameView = previous?.stokes === stokes && hasSameItems(previous.channels, channels) && hasSameItems(previous.visibleTiles, visibleTiles);
         if (!missingTiles.length && !isSameView) {
             this.backendService.setChannelMapView(view);
         }
     }
 
-    /** Ends the channel map. The tiles that are not here yet do not come any more. */
-    hideChannelMap() {
-        const map = this.channelMap;
-        if (map) {
-            this.channelMap = undefined;
-            this.forgetOwedTiles(owed => owed.fileId === map.fileId);
-            this.backendService.setChannelMapView({fileId: map.fileId, isShown: false});
+    /** Ends the channel map of all images but these. Their tiles that are not here yet do not come any more. */
+    hideChannelMap(shownFileIds: number[] = []) {
+        for (const fileId of Array.from(this.channelMaps.keys())) {
+            if (!shownFileIds.includes(fileId)) {
+                this.channelMaps.delete(fileId);
+                this.forgetOwedTiles(owed => owed.fileId === fileId);
+                this.backendService.setChannelMapView({fileId, isShown: false});
+            }
         }
     }
 
@@ -531,7 +523,7 @@ export class TileService {
         this.decompressingTiles.clear();
         this.frames.clear();
         this.heldUntilShown.clear();
-        this.channelMap = undefined;
+        this.channelMaps.clear();
         this.images.forEach(image => (image.isPlaneSent = false));
     }
 
@@ -542,9 +534,7 @@ export class TileService {
     }
 
     handleFileClosed(fileId: number) {
-        if (this.channelMap?.fileId === fileId) {
-            this.channelMap = undefined;
-        }
+        this.channelMaps.delete(fileId);
         this.images.delete(fileId);
         this.heldUntilShown.delete(fileId);
         this.forgetOwedTiles(owed => owed.fileId === fileId);
@@ -764,13 +754,13 @@ export class TileService {
         const failures = (this.failedTiles.get(cacheKey) ?? 0) + 1;
         this.failedTiles.set(cacheKey, failures);
         const image = this.images.get(fileId)!;
-        const map = this.isMapped(plane) ? this.channelMap : undefined;
+        const map = this.isMapped(plane) ? this.channelMaps.get(fileId) : undefined;
         const isInView = map ? map.visibleTiles.includes(tileCoordinate) : planeKeyOf({...image, fileId}) === planeKeyOf(plane) && image.visibleTiles.includes(tileCoordinate);
         if (failures > MAX_TILE_RETRIES) {
             console.error(`A tile of channel ${channel} could not be decompressed`);
         } else if (isInView && this.backendService.animationRequestId === undefined) {
             const view = {fileId, newTiles: [tileCoordinate], visibleTiles: (map ?? image).visibleTiles, compression: (map ?? image).compression};
-            const requestId = map ? this.backendService.setChannelMapView({...view, isShown: true, visibleChannels: map.channels, newChannels: {min: channel, max: channel}}) : this.backendService.setImageView(view);
+            const requestId = map ? this.backendService.setChannelMapView({...view, isShown: true, visibleChannels: map.channels, newChannels: [channel]}) : this.backendService.setImageView(view);
             if (requestId !== false) {
                 this.addOwedTiles(plane, [tileCoordinate], requestId);
             }

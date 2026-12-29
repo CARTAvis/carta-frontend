@@ -2,7 +2,9 @@ import {rs} from "@rstest/core";
 import {observable, runInAction} from "mobx";
 
 import {ImageType} from "enums";
+import {TileService} from "services";
 import {AppStore} from "stores";
+import {type FrameStore} from "stores/Frame";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
@@ -97,4 +99,23 @@ test("an earlier channel that is shown late does not move the map, and the chann
     frame.setChannel(1);
     expect(store.startChannel).toBe(1);
     rs.useRealTimers();
+});
+
+test("asks for the channel of each panel, and ends the map of any other image first", () => {
+    const frame = {frameInfo: {fileId: 7, fileInfoExtended: {depth: 12}}, channel: 0, requiredChannel: 0, requiredTiles: [[], {x: 0, y: 0}]};
+    Object.assign(AppStore.Instance, {imageViewConfigStore: {visibleImages: [{type: ImageType.FRAME, store: frame}]}, preferenceStore: {imageCompressionQuality: 11}});
+    const store = new ChannelMapStore();
+    const {hideChannelMap, requestChannelMapTiles} = TileService.Instance;
+    [hideChannelMap, requestChannelMapTiles].forEach(mock => rs.mocked(mock).mockClear());
+    store.requestChannels(frame as unknown as FrameStore);
+    expect(requestChannelMapTiles).not.toHaveBeenCalled();
+
+    store.setChannelMapEnabled(true);
+    store.setNumColumns(3);
+    store.setNumRows(1);
+    store.setChannelStep(4);
+    store.requestChannels(frame as unknown as FrameStore);
+    expect(hideChannelMap).toHaveBeenCalledWith([7]);
+    expect(requestChannelMapTiles).toHaveBeenCalledWith(frame, {tiles: [], focusPoint: {x: 0, y: 0}, quality: 11}, [0, 4, 8]);
+    expect(rs.mocked(hideChannelMap).mock.invocationCallOrder[0]).toBeLessThan(rs.mocked(requestChannelMapTiles).mock.invocationCallOrder[0]);
 });
