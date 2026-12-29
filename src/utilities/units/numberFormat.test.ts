@@ -1,11 +1,13 @@
 import {NumberNotation} from "enums";
 
-import {formatFittedValue, formatNumber, getTickDigits, setNumberFormatSource, withUnit} from "./numberFormat";
+import {formatFittedValue, formatLabel, formatNumber, formatTicks, setNumberFormatSource, withUnit} from "./numberFormat";
 
 function format(value: number, automaticDigits: number, digits = 0, notation = NumberNotation.Automatic) {
     setNumberFormatSource(() => ({digits, notation, extraCoordinateDigits: 0}));
     return formatNumber(value, automaticDigits);
 }
+
+afterEach(() => setNumberFormatSource(() => ({digits: 0, notation: NumberNotation.Automatic, extraCoordinateDigits: 0})));
 
 describe("formatNumber", () => {
     test.each([
@@ -45,15 +47,17 @@ describe("formatNumber", () => {
 });
 
 test("ticks have as many digits as they need to differ", () => {
-    const ticksOf = (first: number, step: number) => Array.from({length: 5}, (_, i) => format(first + i * step, getTickDigits(first + i * step, step)));
+    const ticksOf = (first: number, step: number) => formatTicks(Array.from({length: 5}, (_, i) => first + i * step));
     expect(ticksOf(0, 0.05)).toEqual(["0", "0.05", "0.1", "0.15", "0.2"]);
+    // All of them have the same notation.
+    expect(ticksOf(0, 0.0005)).toEqual(["0", "0.0005", "0.001", "0.0015", "0.002"]);
     expect(ticksOf(59000.1, 0.025)).toEqual(["59000.1", "59000.125", "59000.15", "59000.175", "59000.2"]);
     expect(ticksOf(-2e-7, 1e-7)).toEqual(["-2e-7", "-1e-7", "0", "1e-7", "2e-7"]);
 });
 
 test("values that must differ keep their digits, whatever number the user has chosen", () => {
     setNumberFormatSource(() => ({digits: 2, notation: NumberNotation.Automatic, extraCoordinateDigits: 0}));
-    expect([formatNumber(59000.125, 8), formatNumber(59000.125, 8, 8)]).toEqual(["59000", "59000.125"]);
+    expect([formatNumber(59000.125, 8), formatLabel(59000.125, 8)]).toEqual(["59000", "59000.125"]);
 });
 
 test("a small value of a fit keeps its digits", () => {

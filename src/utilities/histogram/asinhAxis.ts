@@ -1,4 +1,4 @@
-import {formatNumber} from "../units/numberFormat";
+import {formatLabel} from "../units/numberFormat";
 
 /** An axis that is not linear in the unit of the values. All functions of a plot take and give values, and only the drawing uses the positions. */
 export interface NonlinearAxis {
@@ -62,7 +62,7 @@ export function getRoundValue(min: number, max: number): number {
 function labelOf(value: number): string {
     const rounded = Number(value.toPrecision(10));
     const numDigits = rounded.toExponential().split("e")[0].replace(/\D/g, "").length;
-    return formatNumber(rounded, numDigits, numDigits);
+    return formatLabel(rounded, numDigits);
 }
 
 export function createAsinhAxis({center, width}: AsinhSettings): NonlinearAxis {

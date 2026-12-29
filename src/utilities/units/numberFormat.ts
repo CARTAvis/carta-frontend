@@ -49,20 +49,9 @@ function trim(text: string): string {
     return exponent === undefined ? trimmed : `${trimmed}e${exponent}`;
 }
 
-/**
- * Writes a value as the user wants to read it. All values that CARTA shows are written with it, but not those of exported files and of
- * input fields.
- *
- * @param automaticDigits - The significant digits that the value needs, if the user has not chosen a number
- * @param minDigits - The least digits, also if the user has chosen fewer
- */
-export function formatNumber(value: number, automaticDigits: number, minDigits: number = 1): string {
-    if (!Number.isFinite(value)) {
-        return String(value);
-    }
-    const {digits, notation} = readFormat();
-    const numDigits = Math.min(Math.max(digits || automaticDigits, minDigits), MAX_DIGITS);
-    const size = Math.abs(value);
+/** @param size - What the automatic notation is chosen for */
+function write(value: number, numDigits: number, size: number): string {
+    const {notation} = readFormat();
     const isWhole = isWrittenWhole(value, numDigits);
     if (notation === NumberNotation.Automatic && isWhole) {
         return String(value + 0);
@@ -70,19 +59,43 @@ export function formatNumber(value: number, automaticDigits: number, minDigits: 
     const isDecimal = notation === NumberNotation.Decimal || (notation === NumberNotation.Automatic && size >= SMALLEST_DECIMAL && size < LARGEST_DECIMAL);
     const exponential = value.toExponential(numDigits - 1);
     if (!isDecimal) {
-        return digits ? exponential : trim(exponential);
+        return exponential;
     }
-    const exponent = size === 0 ? 0 : Number(exponential.split("e")[1]);
-    const text = value.toFixed(isWhole ? 0 : Math.min(Math.max(numDigits - 1 - exponent, 0), 20));
-    return digits ? text : trim(text);
+    const exponent = value === 0 ? 0 : Number(exponential.split("e")[1]);
+    return value.toFixed(isWhole ? 0 : Math.min(Math.max(numDigits - 1 - exponent, 0), 20));
 }
 
-/** Returns the significant digits that a tick needs to differ from the next one. */
-export function getTickDigits(value: number, step: number): number {
-    if (!(step > 0) || value === 0) {
-        return 3;
+/**
+ * Writes a value as the user wants to read it. All values that CARTA shows are written with it, but not those of exported files and of
+ * input fields.
+ *
+ * @param automaticDigits - The significant digits that the value needs, if the user has not chosen a number
+ */
+export function formatNumber(value: number, automaticDigits: number): string {
+    if (!Number.isFinite(value)) {
+        return String(value);
     }
-    return Math.max(Math.floor(Math.log10(Math.abs(value))) - Math.floor(Math.log10(step)) + 2, 1);
+    const {digits} = readFormat();
+    return digits ? write(value, digits, Math.abs(value)) : formatLabel(value, automaticDigits);
+}
+
+/**
+ * Writes the number at a tick of an axis, which needs its own digits, whatever number the user has chosen for values.
+ *
+ * @param size - The numbers of an axis can have the same notation. It is chosen for this size.
+ */
+export function formatLabel(value: number, numDigits: number, size: number = Math.abs(value)): string {
+    return trim(write(value, Math.min(Math.max(numDigits, 1), MAX_DIGITS), size));
+}
+
+/** Writes the values of evenly spaced ticks, so that each differs from the next one. */
+export function formatTicks(values: number[]): string[] {
+    const step = values.length > 1 ? Math.abs(values[1] - values[0]) : 0;
+    const largest = Math.max(...values.map(Math.abs));
+    return values.map(value => {
+        const numDigits = step > 0 && value !== 0 ? Math.max(Math.floor(Math.log10(Math.abs(value))) - Math.floor(Math.log10(step)) + 2, 1) : 3;
+        return formatLabel(value, numDigits, largest);
+    });
 }
 
 /** Writes a value of a fit, with six decimals or, when it is small, six digits. */
