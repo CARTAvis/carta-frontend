@@ -23,9 +23,11 @@ import {
     type Rect2D,
     subtract2D
 } from "../math2d/math2d";
+import {RefusedArgumentError} from "../scripting/errors";
 
 const CENTER_POINT_INDEX = 0;
 const SIZE_POINT_INDEX = 1;
+
 export function isAnnulusRegionType(regionType: CARTA.RegionType): boolean {
     return regionType === CARTA.RegionType.ANNULUS || regionType === CARTA.RegionType.ANNANNULUS;
 }
@@ -46,6 +48,32 @@ export function hasValidAnnulusShape(outerSize: Point2D, innerSize: Point2D): bo
 export function isAnnulusShape(points: Point2D[]): boolean {
     const [, outerSize, innerSize] = points;
     return points.length === 3 && innerSize.x < outerSize.x && innerSize.y < outerSize.y && hasValidAnnulusShape(outerSize, innerSize);
+}
+
+/**
+ * Refuses points that are not those of an annulus, and says why, so that a script learns why no region appeared.
+ *
+ * @param parameters - the arguments of the script that have the outer and the inner axes
+ * @throws A `RefusedArgumentError` that names the argument.
+ */
+export function refuseAnnulusAxes(points: Point2D[], [outerParameter, innerParameter]: [string, string]) {
+    const refuse = (message: string, parameter: string) => {
+        throw new RefusedArgumentError("invalid_settings", message, parameter);
+    };
+    const [, outerSize, innerSize] = points;
+    const isPositive = (size: Point2D | undefined) => [size?.x, size?.y].every(axis => typeof axis === "number" && isFinite(axis) && axis > 0);
+    if (points.length !== 3) {
+        refuse("An annulus needs a center, an outer size and an inner size", outerParameter);
+    }
+    if (!isPositive(outerSize) || !isPositive(innerSize)) {
+        refuse("Annulus axes must be positive numbers", isPositive(outerSize) ? innerParameter : outerParameter);
+    }
+    if (innerSize.x >= outerSize.x || innerSize.y >= outerSize.y) {
+        refuse("Annulus inner axes must be smaller than its outer axes", innerParameter);
+    }
+    if (!hasValidAnnulusShape(outerSize, innerSize)) {
+        refuse("Annulus inner axes must have the same ratio as its outer axes", innerParameter);
+    }
 }
 
 export function getAnnulusWcsAxisScale(pixelScale: Point2D | null, rotation: number): Point2D {

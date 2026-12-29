@@ -4,6 +4,7 @@ import {ImageType} from "enums";
 import {type AppStore, CatalogStore} from "stores";
 import {type FrameStore, RegionStore, TextAnnotationStore} from "stores/Frame";
 import {isAddedByScript, markAddedByScript, markChangedByUser} from "stores/Frame/Region/regionOrigin";
+import {isAnnulusRegionType} from "utilities/region/region";
 
 import {type ScriptingJob, type ScriptingJobKind} from "./ScriptingJob";
 
@@ -430,7 +431,13 @@ export class ScriptActivity {
                     return [
                         follow(
                             () => ({controlPoints: region.controlPoints.map(({x, y}) => ({x, y})), rotation: region.rotation}),
-                            () => this.record("regionChanged", regionTarget, {center: {...region.center}, size: {...region.size}, rotation: region.rotation}, region)
+                            () =>
+                                this.record(
+                                    "regionChanged",
+                                    regionTarget,
+                                    {center: {...region.center}, size: {...region.size}, ...(isAnnulusRegionType(region.regionType) ? {innerSize: {...region.innerSize}} : {}), rotation: region.rotation},
+                                    region
+                                )
                         ),
                         follow(
                             () => ({name: region.name, color: region.color, lineWidth: region.lineWidth, dashLength: region.dashLength, ...(region instanceof TextAnnotationStore ? {text: region.text} : {})}),

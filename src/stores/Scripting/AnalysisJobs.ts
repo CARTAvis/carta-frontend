@@ -8,6 +8,7 @@ import {type FrameStore, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_
 import {isRegionShape, type OwnedRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {type SingleAnalysis, type SingleResult} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {ProtobufProcessing} from "utilities/Processed/Processed";
+import {isAnnulusShape} from "utilities/region/region";
 import {
     basicSpectrum,
     basicStatistic,
@@ -45,12 +46,12 @@ export const SCRIPTING_STATS_TYPES: CARTA.StatsType[] = [
 const PROFILE_STATS_TYPES: CARTA.StatsType[] = [...SCRIPTING_STATS_TYPES.filter(type => type !== CARTA.StatsType.NanCount), ...QUANTILE_TYPES];
 
 const LINE_TYPES = [CARTA.RegionType.LINE, CARTA.RegionType.POLYLINE];
-export const AREA_TYPES = [CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.POLYGON];
+export const AREA_TYPES = [CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.ANNULUS, CARTA.RegionType.POLYGON];
 
 /** The shape of a region that the session does not have, or that a job used. */
 export interface ScriptingShape {
     regionType: CARTA.RegionType;
-    /** In pixels, from 0 at the center of the first pixel. A rectangle has its center and its size, and an ellipse its center and its semi-axes along y and x. */
+    /** In pixels, from 0 at the center of the first pixel. A rectangle has its center and its size, and an ellipse its center and its semi-axes along y and x. An annulus also has the inner semi-axes. */
     controlPoints: {x: number; y: number}[];
     /** Counterclockwise, in degrees. The default is 0. */
     rotation?: number;
@@ -188,6 +189,8 @@ function hasEnoughPoints({regionType, controlPoints}: ScriptingShape): boolean {
         case CARTA.RegionType.RECTANGLE:
         case CARTA.RegionType.ELLIPSE:
             return controlPoints.length === 2 && controlPoints[1].x > 0 && controlPoints[1].y > 0;
+        case CARTA.RegionType.ANNULUS:
+            return isAnnulusShape(controlPoints);
         default:
             return controlPoints.length >= 3;
     }
