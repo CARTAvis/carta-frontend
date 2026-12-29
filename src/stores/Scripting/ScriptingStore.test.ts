@@ -680,4 +680,68 @@ describe("ScriptingStore", () => {
             expect(store.getJob(id)).toMatchObject({status: "failed", code: "connection_lost", errorCode: "ERROR_CANCELLED"});
         });
     });
+
+    describe("save jobs", () => {
+        function createSaveSession() {
+            const session = createSession();
+            const saveFile = rs.fn(async (..._args: unknown[]): Promise<CARTA.SaveFileAck.$Properties> => ({success: true}));
+            Object.assign(session.backendService, {saveFile});
+            return {...session, saveFile};
+        }
+
+        test("save the image with the settings filled in, and return the path", async () => {
+            const {store, saveFile} = createSaveSession();
+            const job = await store.startSaveFile(1, {directory: "out/", filename: " cube.fits ", channels: [1, 3, 2], overwrite: true}, {waitMs: 1000});
+            expect(saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 3, 2], [], true, NaN, true);
+            expect(job).toMatchObject({kind: "saveFile", status: "done", result: {fileId: 1, directory: "out/", filename: "cube.fits", path: "out/cube.fits"}});
+        });
+
+        test("cut out a region or a shape", async () => {
+            const {store, saveFile} = createSaveSession();
+            await store.startSaveFile(1, {directory: "", filename: "a", regionId: CLOSED_REGION});
+            const rectangle = {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS};
+            const {settings} = await store.startSaveFile(1, {directory: "", filename: "b", shape: rectangle});
+            const message = {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS, rotationDegrees: 0, referenceFileId: 1};
+            expect(saveFile.mock.calls.map(call => call[4])).toEqual([message, message]);
+            expect(settings).toMatchObject({regionId: null, shape: {...rectangle, rotation: 0, fileId: 1}});
+        });
+
+        test("report an existing file, and the message of another refusal", async () => {
+            const {store, saveFile} = createSaveSession();
+            saveFile.mockRejectedValueOnce(new RequestError("Overwrite the image?", ErrorCode.ERROR_FILE_EXISTS));
+            saveFile.mockRejectedValueOnce(new RequestError("Cannot save image: forbidden path.", ErrorCode.ERROR_NO_PERMISSION));
+            const exists = await store.startSaveFile(1, {directory: "", filename: "cube.image"}, {waitMs: 1000});
+            const forbidden = await store.startSaveFile(1, {directory: "..", filename: "cube.image"}, {waitMs: 1000});
+            expect(exists).toMatchObject({status: "failed", code: "file_exists", errorCode: "ERROR_FILE_EXISTS"});
+            expect(forbidden).toMatchObject({status: "failed", code: "request_failed", errorCode: "ERROR_NO_PERMISSION", error: "Cannot save image: forbidden path"});
+        });
+
+        test("refuse settings that are not valid, a nonlinear spectral axis and read-only mode", () => {
+            const {store, frame, appStore} = createSaveSession();
+            const reasonOf = (settings: object) => (errorOf(() => store.startSaveFile(1, {directory: "", filename: "a", ...settings})) as {reason: string}).reason;
+            expect(errorOf(() => store.startSaveFile(1, undefined as never))).toMatchObject({reason: "invalid_settings"});
+            expect([{filename: "a/b"}, {fileType: "HDF5"}, {fileType: "toString"}, {channels: [2, 9]}, {restFreq: -1}].map(reasonOf)).toEqual(Array(5).fill("invalid_settings"));
+            expect(reasonOf({regionId: POINT_REGION})).toBe("unsupported_region");
+            Object.assign(frame, {isSpectralAxisNonlinear: true});
+            expect(reasonOf({})).toBe("unsupported_image");
+            Object.assign(appStore, {isReadOnly: true});
+            expect(reasonOf({})).toBe("read_only");
+        });
+
+        test("fail when the connection is lost, and stop only their own request when cancelled", async () => {
+            const {store, state, saveFile, backendService} = createSaveSession();
+            saveFile.mockImplementation(() => new Promise(() => {}));
+            const lost = await store.startSaveFile(1, {directory: "", filename: "a"});
+            runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
+            expect(store.getJob(lost.id)).toMatchObject({status: "failed", code: "connection_lost"});
+
+            runInAction(() => (state.connectionStatus = ConnectionStatus.ACTIVE));
+            const cancelled = await store.startSaveFile(1, {directory: "out", filename: "b"});
+            store.cancelJob(cancelled.id);
+            expect(store.getJob(cancelled.id).status).toBe("cancelled");
+            const isMeant = backendService.cancelMessages.mock.lastCall![0];
+            expect(isMeant({fileId: 1, outputFileDirectory: "out", outputFileName: "b"})).toBe(true);
+            expect(isMeant({fileId: 1, outputFileDirectory: "out", outputFileName: "c"})).toBe(false);
+        });
+    });
 });

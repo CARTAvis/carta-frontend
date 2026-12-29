@@ -29,6 +29,7 @@ export * from "./ProfileFittingStore/ProfileFittingStore";
 export * from "./ProfileSmoothingStore/ProfileSmoothingStore";
 export * from "./Scripting/AnalysisJobs";
 export * from "./Scripting/ChannelRange";
+export * from "./Scripting/FileJobs";
 export * from "./Scripting/ImageFittingJob";
 export * from "./Scripting/ImageGenerationJobs";
 export * from "./Scripting/NoticeLog";

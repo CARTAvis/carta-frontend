@@ -44,7 +44,7 @@ export const SCRIPTING_STATS_TYPES: CARTA.StatsType[] = [
 const PROFILE_STATS_TYPES: CARTA.StatsType[] = [...SCRIPTING_STATS_TYPES.filter(type => type !== CARTA.StatsType.NanCount), ...QUANTILE_TYPES];
 
 const LINE_TYPES = [CARTA.RegionType.LINE, CARTA.RegionType.POLYLINE];
-const AREA_TYPES = [CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.POLYGON];
+export const AREA_TYPES = [CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.POLYGON];
 
 /** The shape of a region that the session does not have, or that a job used. */
 export interface ScriptingShape {
@@ -198,7 +198,7 @@ function hasEnoughPoints({regionType, controlPoints}: ScriptingShape): boolean {
  * @param description - the regions that the analysis can use, for the message.
  * @throws A `ScriptingError` when the image has no such region, or when the shape is not valid.
  */
-function analysisRegionOf(appStore: AppStore, frame: FrameStore, regionId: number | null, shape: ScriptingShape | null | undefined, regionTypes: CARTA.RegionType[], description: string): OwnedRegionShape | undefined {
+export function analysisRegionOf(appStore: AppStore, frame: FrameStore, regionId: number | null, shape: ScriptingShape | null | undefined, regionTypes: CARTA.RegionType[], description: string): OwnedRegionShape | undefined {
     const {fileId} = frame.frameInfo;
     if (shape !== undefined && shape !== null) {
         if (regionId !== null) {

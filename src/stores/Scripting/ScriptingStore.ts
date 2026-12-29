@@ -3,6 +3,7 @@ import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
 
 import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfileSettings, type SpectralProfileSettings, startHistogram, startRegionStatistics, startSpatialProfile, startSpectralProfile} from "./AnalysisJobs";
+import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
@@ -141,6 +142,15 @@ export class ScriptingStore {
      */
     startHistogram = (fileId: number, regionId: number | null, settings?: HistogramSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(startHistogram(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+    };
+
+    /**
+     * Starts a job that saves an image, or a part of it, as a new file on the backend.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startSaveFile = (fileId: number, settings: SaveFileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options);
     };
 
     /**
@@ -409,6 +419,7 @@ export class ScriptingStore {
         deleteWorkspace: {params: ["name"], job: false},
         startLoadWorkspace: {params: ["name", "settings", "options"], job: true},
         startImportWorkspace: {params: ["workspace", "settings", "options"], job: true},
+        startSaveFile: {params: ["fileId", "settings", "options"], job: true},
         screenshot: {params: ["options"], job: false}
     };
 }
