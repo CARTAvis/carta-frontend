@@ -371,6 +371,30 @@ export interface WorkspaceOverlayPlacement {
     channelMapMode?: BeamOverlayMode;
 }
 
+/** The lines of text in the panels of the channel map */
+export interface WorkspaceChannelMapLabels {
+    channel?: boolean;
+    frequency?: boolean;
+    velocity?: boolean;
+    frequencyUnit?: boolean;
+    velocityUnit?: boolean;
+    /** The index of an AST font */
+    font?: number;
+    fontSize?: number;
+    customColor?: boolean;
+    color?: string;
+}
+
+export interface WorkspaceChannelMap {
+    enabled?: boolean;
+    columns?: number;
+    rows?: number;
+    /** The channel in the first panel. Left out while the map is off. */
+    startChannel?: number;
+    channelStep?: number;
+    labels?: WorkspaceChannelMapLabels;
+}
+
 export interface WorkspaceScaleBar extends WorkspaceOverlayPlacement {
     visible: boolean;
     lengthMode: ScaleBarLengthMode;
@@ -1405,6 +1429,8 @@ export interface Workspace {
     };
     /** The image toolbar. */
     toolbar?: WorkspaceToolbar;
+    /** The channel map. Left out while it is off and has its defaults. */
+    channelMap?: WorkspaceChannelMap;
     /** Whether new moment images of the spatial reference are matched to it. Left out when they are. */
     momentAutoMatching?: boolean;
     /**

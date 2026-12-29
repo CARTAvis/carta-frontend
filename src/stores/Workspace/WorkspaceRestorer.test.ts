@@ -145,6 +145,20 @@ function createFrame(fileId: number) {
     return frame;
 }
 
+/** A channel map over an image with 12 channels. The tests of `restoreChannelMap` have the values of its settings. */
+function createChannelMap() {
+    const setters = ["setNumColumns", "setNumRows", "setChannelStep", "setStartChannel", "setFont", "setFontSize", "setCustomColor", "setColor"];
+    const labelSetters = ["Channel", "Frequency", "Velocity"].flatMap(name => [`setShow${name}String`, `setShow${name}StringUnit`]);
+    return {
+        ...Object.fromEntries([...setters, ...labelSetters].map(name => [name, rs.fn()])),
+        maxChannelStep: 11,
+        totalChannelNum: 12,
+        startChannel: 0,
+        displayedFrame: {filename: "image.fits"},
+        setChannelMapEnabled: rs.fn()
+    } as Record<string, any>;
+}
+
 /**
  * A session for the restorer to work against, recording the calls whose order the restore depends
  * on. The catalog it opens is a file-based one that is already loaded.
@@ -199,6 +213,7 @@ function createSession() {
     };
 
     const appStore = {
+        channelMapStore: createChannelMap(),
         logStore: {setLevel: rs.fn(), setHiddenTags: rs.fn()},
         animatorStore: {
             stopAnimation: rs.fn(),
@@ -1456,6 +1471,18 @@ describe("WorkspaceRestorer", () => {
         await restore(createWorkspace({files: [IMAGE]}));
         expect((appStore as any).shouldMatchMoment).toBe(true);
         expect(toggleMomentToMatch).toHaveBeenCalledTimes(2);
+    });
+
+    test("turns off the channel map before it opens the images, and shows that of the workspace before it fits the zoom", async () => {
+        const {appStore} = createSession();
+        const {setChannelMapEnabled} = appStore.channelMapStore;
+        await restore(createWorkspace({files: [IMAGE]}));
+        expect(setChannelMapEnabled.mock.calls).toEqual([[false]]);
+        setChannelMapEnabled.mockClear();
+
+        const problems = await restore(createWorkspace({files: [IMAGE], channelMap: {enabled: true, startChannel: 20}}));
+        expect(setChannelMapEnabled.mock.calls).toEqual([[false], [true]]);
+        expect(problems).toEqual(["image.fits has no channel 20, so the channel map starts at channel 11"]);
     });
 
     test("shows the saved images on the Beam and Scale bar tabs after the image in front is chosen", async () => {

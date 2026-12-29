@@ -36,6 +36,7 @@ const RESTORED_SETTINGS: {[Field in keyof Required<Workspace>]: ((workspace: Wor
     hipsQuery: workspace => (workspace.hipsQuery?.survey ? "HiPS query" : undefined),
     toolbar: null,
     momentAutoMatching: null,
+    channelMap: workspace => (workspace.channelMap?.enabled ? "Channel map" : undefined),
     beamSettingsImageId: null,
     scaleBarSettingsImageId: null,
     openDialogs: workspace => (workspace.openDialogs?.length ? "Open dialogs" : undefined),

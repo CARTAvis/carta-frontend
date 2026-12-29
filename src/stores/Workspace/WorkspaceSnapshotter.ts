@@ -28,6 +28,7 @@ import {
 } from "models";
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
+import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
 import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -1245,6 +1246,10 @@ export class WorkspaceSnapshotter {
         };
         this.workspace.onlineCatalogQuery = CatalogOnlineQueryConfigStore.Instance.toWorkspaceConfig();
         this.workspace.hipsQuery = HipsQueryStore.Instance.toWorkspaceConfig();
+        const channelMap = captureChannelMap(this.appStore.channelMapStore);
+        if (channelMap) {
+            this.workspace.channelMap = channelMap;
+        }
         if (this.appStore.shouldMatchMoment === false) {
             this.workspace.momentAutoMatching = false;
         }

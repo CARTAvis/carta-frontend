@@ -64,6 +64,26 @@ function createCatalog() {
     };
 }
 
+/** The channel map, which is off and has its defaults */
+function createChannelMap() {
+    return {
+        isChannelMapEnabled: false,
+        numColumns: 2,
+        numRows: 2,
+        startChannel: 0,
+        channelStep: 1,
+        shouldShowChannelString: false,
+        shouldShowFrequencyString: false,
+        shouldShowVelocityString: false,
+        shouldShowFrequencyStringUnit: true,
+        shouldShowVelocityStringUnit: true,
+        font: 0,
+        fontSize: 12,
+        hasCustomColor: false,
+        color: "auto-light_gray"
+    };
+}
+
 /** A session for the snapshotter to capture, holding one image and one catalog overlaid on it. */
 function createSession(overrides: Record<string, any> = {}) {
     // A session hands out file IDs from 0 while workspace IDs start at 1, so the fixture keeps the
@@ -87,6 +107,7 @@ function createSession(overrides: Record<string, any> = {}) {
         rasterScalingReference: undefined,
         timeSeriesStore: {isMember: rs.fn(() => false)},
         animatorStore: {frameRate: 5, step: 1, playMode: 0, animationMode: 0},
+        channelMapStore: createChannelMap(),
         logStore: {logLevel: 1, hiddenTags: [] as string[]},
         isToolbarExpanded: true,
         activeLayer: "regionMoving",
@@ -1369,6 +1390,24 @@ describe("WorkspaceSnapshotter", () => {
 
         Object.assign(appStore, {overlaySettings: {...(appStore as any).overlaySettings, scaleBar: {selectedFileId: 1}}});
         expect(new WorkspaceSnapshotter().capture().workspace.scaleBarSettingsImageId).toBe(imageId);
+    });
+
+    test("saves the channel map while it is on, with names and limits of the schema", () => {
+        const {appStore} = createSession();
+        expect(new WorkspaceSnapshotter().capture().workspace).not.toHaveProperty("channelMap");
+        Object.assign(appStore.channelMapStore, {isChannelMapEnabled: true, numColumns: 10, startChannel: 7, fontSize: 120});
+
+        const {workspace} = new WorkspaceSnapshotter().capture();
+        expect(workspace.channelMap).toEqual({
+            enabled: true,
+            columns: 10,
+            rows: 2,
+            startChannel: 7,
+            channelStep: 1,
+            labels: {channel: false, frequency: false, velocity: false, frequencyUnit: true, velocityUnit: true, font: 0, fontSize: 120, customColor: false, color: "auto-light_gray"}
+        });
+        expect(WORKSPACE_SCHEMA.properties).toHaveProperty("channelMap");
+        expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
     });
 
     test("saves the image toolbar: whether it is expanded, the active layer, and the type of a new region of the image in front", () => {
