@@ -5,6 +5,19 @@ export class InvalidScriptingRequestError extends Error {
     readonly code = CARTA.ErrorCode.ERROR_INVALID_REQUEST;
 }
 
+/** Refuses an argument that a script gives to a method that is not one of the scripting store. */
+export class RefusedArgumentError extends Error {
+    readonly code = CARTA.ErrorCode.ERROR_UNSUPPORTED;
+
+    constructor(
+        readonly reason: string,
+        message: string,
+        readonly parameter: string
+    ) {
+        super(message);
+    }
+}
+
 /** Returns the message of an error, without the final period, or "the request failed". */
 export function messageOf(err: unknown): string {
     const text = (err instanceof Error ? err.message : String(err ?? "")).trim().replace(/\.$/, "");

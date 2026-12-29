@@ -60,7 +60,7 @@ export class FittingDialogComponent extends React.Component {
                 onChange={onValueChange}
                 valueWcs={valueWcs}
                 onChangeWcs={onValueChangeWcs}
-                wcsDisabled={!AppStore.Instance.imageFittingStore?.effectiveFrame?.hasSquarePixels}
+                wcsDisabled={!AppStore.Instance.imageFittingStore?.effectiveFrame?.hasSquareWorldPixels}
                 customPlaceholder={customPlaceholder}
             />
         );
@@ -239,7 +239,7 @@ export class FittingDialogComponent extends React.Component {
                                     </FormGroup>
                                     <Collapse isOpen={!fittingStore.isAutoInitVal}>
                                         <FormGroup label="Coordinate" inline={true}>
-                                            <CoordinateComponent selectedValue={fittingStore.coordinate} onChange={fittingStore.setCoordinate} disableCoordinate={!fittingStore.effectiveFrame.hasSquarePixels} />
+                                            <CoordinateComponent selectedValue={fittingStore.coordinate} onChange={fittingStore.setCoordinate} disableCoordinate={!fittingStore.effectiveFrame.hasSquareWorldPixels} />
                                         </FormGroup>
                                         <Divider />
                                         <FormGroup label="Center" inline={true} labelInfo={pixUnitString}>

@@ -10,6 +10,7 @@ export * from "./catalog/contentHash";
 export * from "./catalog/coordinateFormat";
 export * from "./catalog/radius";
 export * from "./catalog/types";
+export * from "./catalog/votable";
 export * from "./catalog/wholeNumbers";
 export * from "./CatalogApiProcessed/CatalogApiProcessed";
 export * from "./color/color";

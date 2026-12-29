@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added reading and selecting regions, and fitting a text annotation to its text, for scripts. Workspaces and region files are not replaced, and regions of matched images are not deleted, unless the script asks for it ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added a list of what changed in the session, by the user or by a script, and removing what scripts have added, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added a sign at the top right while a script uses the session, with its last actions and a button that stops it, and a menu item that copies the Python code for the connection. The log shows what scripts change ([#3100](https://github.com/CARTAvis/carta-frontend/issues/3100)).
+* Added saving a catalog from an online query or a script as a VOTable, on the computer of the user or on the server, with all, the filtered or the selected rows ([#2970](https://github.com/CARTAvis/carta-frontend/issues/2970)).
 * Added catalogs from tables of scripts, which need no file and are saved in workspaces, and reading and selecting the rows of a catalog and opening its table and plots, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added showing a profile with a fit of it in the spectral profiler, and sharing workspaces, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Widgets that a script opens no longer cover the image: they are docked in the largest other panel, or float over the other panels when that one is too small. A script can also move, resize and dock widgets ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
@@ -73,6 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the notification of a new release leaving out a new stable release when a newer beta release is out ([#2718](https://github.com/CARTAvis/carta-frontend/issues/2718)).
 * Fixed the image of an address not opening after the login when its file name has some special characters, such as ~ ([#1862](https://github.com/CARTAvis/carta-frontend/issues/1862)).
 * Fixed exported images showing the control points of a selected region ([carta#194](https://github.com/CARTAvis/carta/issues/194)).
+* Fixed regions on images without coordinates not being rotatable, and losing their rotation when they are imported.
 * Fixed the message when images cannot be matched spatially, which did not say that the pixels of an image are not square ([carta#160](https://github.com/CARTAvis/carta/issues/160), [carta#170](https://github.com/CARTAvis/carta/issues/170) and [carta#212](https://github.com/CARTAvis/carta/issues/212)).
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.

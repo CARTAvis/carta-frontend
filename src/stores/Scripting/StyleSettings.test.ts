@@ -1,5 +1,7 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
+import {ConnectionStatus} from "enums";
 import {AppStore, OVERLAY_SETTING_RULES, OVERLAY_TEXT_RULES, ScriptingStore} from "stores";
 import {CompassAnnotationStore, type FrameStore, PointAnnotationStore, RegionStore, regionStyleRulesOf, RulerAnnotationStore, TextAnnotationStore, VectorAnnotationStore} from "stores/Frame";
 import {type SettingRule} from "utilities/settings/settingRules";
@@ -115,5 +117,24 @@ describe("setRegionStyle", () => {
         check({font: "Arial"}, "settings.font", "one of: Helvetica, Times, Courier");
         expect(region.lineWidth).toBe(before);
         expect(errorOf(() => store.setRegionStyle(3, 8, {lineWidth: 2}))).toMatchObject({reason: "unsupported_region", parameter: undefined});
+    });
+});
+
+describe("setRegionRotation", () => {
+    const setRotation = rs.fn();
+    const frame = {frameInfo: {fileId: 3}, hasSquarePixels: true, spatialReference: null as object | null, getRegion: (id: number) => (id === 7 ? {setRotation} : undefined)};
+    const store = new ScriptingStore({frames: [frame], getFrame: () => frame, isImageAvailable: () => true, isLoadingWorkspace: false, backendService: {connectionStatus: ConnectionStatus.ACTIVE}} as unknown as AppStore);
+
+    test("rotates a region, and refuses it when the pixels are not square", () => {
+        store.setRegionRotation(3, 7, 30);
+        expect(setRotation).toHaveBeenCalledWith(30);
+        setRotation.mockClear();
+        expect(errorOf(() => store.setRegionRotation(3, 8, 30))).toMatchObject({reason: "unsupported_region"});
+        expect(errorOf(() => store.setRegionRotation(3, 7, NaN))).toMatchObject({reason: "invalid_settings", parameter: "rotation"});
+        frame.hasSquarePixels = false;
+        expect(errorOf(() => store.setRegionRotation(3, 7, 30))).toMatchObject({reason: "rotation_unsupported", parameter: "rotation", message: expect.stringContaining("not square")});
+        expect(setRotation).not.toHaveBeenCalled();
+        store.setRegionRotation(3, 7, 0);
+        expect(setRotation).toHaveBeenCalledWith(0);
     });
 });

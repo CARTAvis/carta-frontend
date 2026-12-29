@@ -2,6 +2,7 @@ import * as React from "react";
 import {Rnd} from "react-rnd";
 import {Classes, Icon, Position, Tooltip} from "@blueprintjs/core";
 import classNames from "classnames";
+import {type IReactionDisposer, reaction} from "mobx";
 import {observer} from "mobx-react";
 
 import {PlaceholderComponent, PvPreviewComponent, RenderConfigComponent} from "components";
@@ -31,8 +32,18 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
     public static readonly ROOT_MENU_HEIGHT = 40;
     private rnd: Rnd | null = null;
 
+    private disposeMoveReaction: IReactionDisposer | undefined;
+
     componentDidMount() {
         this.updatePositionAndSize();
+        this.disposeMoveReaction = reaction(
+            () => this.props.widgetConfig.numMoves,
+            () => this.updatePositionAndSize()
+        );
+    }
+
+    componentWillUnmount() {
+        this.disposeMoveReaction?.();
     }
 
     componentDidUpdate(prevProps: FloatingWidgetComponentProps) {

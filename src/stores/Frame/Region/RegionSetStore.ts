@@ -8,6 +8,7 @@ import {FileBrowserStore, type PreferenceStore} from "stores";
 import {CompassAnnotationStore, CURSOR_REGION_ID, type FrameStore, PointAnnotationStore, RulerAnnotationStore, TextAnnotationStore, VectorAnnotationStore} from "stores/Frame";
 import {newRegionId} from "stores/Frame/Region/RegionIds";
 import {getNextRegionOpacity, isAstBadPoint, scale2D, transformPoint} from "utilities";
+import {RefusedArgumentError} from "utilities/scripting/errors";
 
 import {copyRegionOrigin} from "./regionOrigin";
 import {RegionStore} from "./RegionStore";
@@ -36,6 +37,8 @@ export interface ExistingRegionSettings {
     /** A positive ID that no region has. Left out for a new one. */
     requestedId?: number;
 }
+
+export const ROTATION_UNSUPPORTED_MESSAGE = "The pixels of the image are not square, so CARTA cannot rotate a region on it";
 
 export class RegionSetStore {
     @observable regions: RegionStore[] = [];
@@ -592,7 +595,8 @@ export class RegionSetStore {
      *
      * @param regionType - Type of the region.
      * @param points - Points defining the shape of the region. For rectangles, ellipses, text annotations, and compass annotations, provide [center, size]; for other types, provide an array of positions.
-     * @param rotation - Rotation angle of the region in degrees. Only applicable for rectangles, ellipses, and text annotations.
+     * @param rotation - Rotation angle of the region in degrees. Only applicable for rectangles, ellipses, and text annotations. Refused when
+     *                   the pixels are not square.
      * @param regionName - Optional name for the region. If it is not provided or is an empty string, a default name will be applied.
      * @returns A promise that resolves to the RegionStore object representing the added region.
      * @throws An error when a point is not finite, such as the null point that a scripting client sends for a world
@@ -601,6 +605,9 @@ export class RegionSetStore {
     addRegionAsync = async (regionType: CARTA.RegionType, points: Point2D[], rotation: number = 0, regionName: string = ""): Promise<RegionStore> => {
         if (points.some(point => isAstBadPoint(point))) {
             throw new Error("Cannot add a region with a point that is not finite, such as a world coordinate outside the image projection");
+        }
+        if (rotation % 360 !== 0 && !this.frame.hasSquarePixels) {
+            throw new RefusedArgumentError("rotation_unsupported", ROTATION_UNSUPPORTED_MESSAGE, "rotation");
         }
         return this.addRegion(points, rotation, regionType, false, undefined, regionName);
     };

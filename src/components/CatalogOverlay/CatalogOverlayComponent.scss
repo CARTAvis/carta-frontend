@@ -278,6 +278,9 @@
         .#{$ns}-dialog-footer {
             height: 35px;
             float: right;
+            .catalog-save-button {
+                margin-left: 10px;
+            }
             .#{$ns}-button {
                 height: 30px;
             }

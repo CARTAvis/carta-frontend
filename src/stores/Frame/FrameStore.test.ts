@@ -1872,6 +1872,55 @@ describe("getSpatialMatchingError", () => {
     });
 });
 
+describe("an image without coordinates", () => {
+    const makeFrame = (properties: object) => Object.assign(new FrameStore(STOKES_CUBEFRAME_INFO), {framePixelRatio: NaN, isValidWcs: false, ...properties}) as FrameStore;
+
+    test("has square pixels, so its regions can be rotated, also when they are made", async () => {
+        const frame = makeFrame({});
+        expect(frame.hasSquarePixels).toBe(true);
+        const points = [
+            {x: 5, y: 5},
+            {x: 4, y: 2}
+        ];
+        const region = await frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, 30);
+        expect(region.rotation).toBe(30);
+        region.setRotation(40);
+        expect(region.rotation).toBe(40);
+    });
+
+    test("cannot be matched by sky coordinates, and its regions stay as they are", async () => {
+        const [frame, reference] = [makeFrame({}), makeFrame({})];
+        const region = await frame.regionSet.addRegionAsync(
+            CARTA.RegionType.RECTANGLE,
+            [
+                {x: 5, y: 5},
+                {x: 4, y: 2}
+            ],
+            30
+        );
+        expect(frame.setSpatialReference(reference)).toBe(false);
+        expect(frame.spatialReference).toBeNull();
+        expect(frame.regionSet.regions).toContain(region);
+        expect(region.rotation).toBe(30);
+    });
+
+    test.each([
+        ["axes of different units, which is stretched to the view", {isValidWcs: true}],
+        ["pixels that are not square", {framePixelRatio: 2}]
+    ])("differs from an image with %s, whose regions stay upright", async (_name, properties) => {
+        const frame = makeFrame(properties);
+        expect(frame.hasSquarePixels).toBe(false);
+        const points = [
+            {x: 5, y: 5},
+            {x: 4, y: 2}
+        ];
+        await expect(frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, 30)).rejects.toMatchObject({reason: "rotation_unsupported", parameter: "rotation"});
+        const region = await frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points);
+        region.setRotation(30);
+        expect(region.rotation).toBe(0);
+    });
+});
+
 describe("setFile", () => {
     test.each([
         {title: "the default title", custom: undefined, expected: "moved.fits"},

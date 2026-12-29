@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Alert, AnchorButton, Breadcrumb, type BreadcrumbProps, Breadcrumbs, Button, ButtonGroup, Classes, type DialogProps, Icon, InputGroup, Intent, Menu, MenuItem, PopoverNext, type TabId, Tooltip} from "@blueprintjs/core";
+import {Alert, AnchorButton, Breadcrumb, type BreadcrumbProps, Breadcrumbs, Button, ButtonGroup, Classes, type DialogProps, Icon, InputGroup, Intent, Menu, MenuItem, PopoverNext, type TabId, Tag, Tooltip} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import classNames from "classnames";
 import * as _ from "lodash";
@@ -213,6 +213,7 @@ export class FileBrowserDialogComponent extends React.Component {
         switch (fileBrowserStore.browserMode) {
             case BrowserMode.RegionExport:
             case BrowserMode.SaveFile:
+            case BrowserMode.CatalogSave:
                 return undefined;
             default:
                 break;
@@ -371,6 +372,8 @@ export class FileBrowserDialogComponent extends React.Component {
                 console.error(err.message);
                 AppToaster.show(ErrorToast(err.message));
             }
+        } else if (fileBrowserStore.browserMode === BrowserMode.CatalogSave) {
+            await this.handleSaveCatalog(true);
         } else if (fileBrowserStore.browserMode === BrowserMode.SaveFile) {
             try {
                 await this.handleSaveFile(true);
@@ -712,6 +715,16 @@ export class FileBrowserDialogComponent extends React.Component {
                         />
                     </Tooltip>
                 );
+            case BrowserMode.CatalogSave:
+                return (
+                    <AnchorButton
+                        intent={Intent.PRIMARY}
+                        disabled={!fileBrowserStore.exportFilename?.trim() || !FileBrowserDialogComponent.validateFilename(fileBrowserStore.exportFilename) || fileBrowserStore.isLoadingList}
+                        onClick={() => this.handleSaveCatalog()}
+                        text="Save catalog"
+                        data-testid="catalog-save-dialog-button"
+                    />
+                );
             case BrowserMode.RegionExport:
                 const frame = appStore.activeFrame;
                 return (
@@ -805,6 +818,42 @@ export class FileBrowserDialogComponent extends React.Component {
 
         return <InputGroup autoFocus={true} placeholder="Enter file name" value={fileBrowserStore.saveFilename || ""} onChange={this.handleSaveFileNameChanged} rightElement={fileTypeMenu} />;
     }
+
+    private renderCatalogFilenameInput() {
+        const fileBrowserStore = FileBrowserStore.Instance;
+        return (
+            <InputGroup
+                autoFocus={true}
+                placeholder="Enter file name"
+                value={fileBrowserStore.exportFilename ?? ""}
+                onChange={this.handleExportInputChanged}
+                rightElement={<Tag minimal={true}>VOTable</Tag>}
+                data-testid="catalog-save-filename-input"
+            />
+        );
+    }
+
+    private handleSaveCatalog = async (shouldOverwrite: boolean = false) => {
+        const {catalogSave, catalogFileList, exportFilename} = FileBrowserStore.Instance;
+        const typedName = exportFilename?.trim();
+        // The server writes only these types.
+        const name = typedName && !/\.(vot|xml)$/i.test(typedName) ? `${typedName}.vot` : typedName;
+        if (!catalogSave || !name || catalogFileList?.directory == null) {
+            return;
+        }
+        try {
+            await catalogSave.save(catalogFileList.directory, name, shouldOverwrite);
+            FileBrowserStore.Instance.saveStartingDirectory();
+            FileBrowserStore.Instance.hideFileBrowser();
+        } catch (err) {
+            if (err.code === CARTA.ErrorCode.ERROR_FILE_EXISTS) {
+                this.isOverwriteExistingFileAlertVisible = true;
+            } else {
+                console.error(err.message);
+                AppToaster.show(ErrorToast(err.message));
+            }
+        }
+    };
 
     private renderOpenFilenameInput(browserMode: BrowserMode) {
         const preferenceStore = PreferenceStore.Instance;
@@ -913,6 +962,7 @@ export class FileBrowserDialogComponent extends React.Component {
         const fileBrowserStore = FileBrowserStore.Instance;
         switch (fileBrowserStore.browserMode) {
             case BrowserMode.Catalog:
+            case BrowserMode.CatalogSave:
                 if (fileBrowserStore.catalogFileList) {
                     fileBrowserStore.catalogFileList = {...fileBrowserStore.catalogFileList};
                 }
@@ -953,12 +1003,14 @@ export class FileBrowserDialogComponent extends React.Component {
             fileInput = this.renderSaveFilenameInput();
         } else if (fileBrowserStore.browserMode === BrowserMode.RegionExport) {
             fileInput = this.renderExportFilenameInput();
+        } else if (fileBrowserStore.browserMode === BrowserMode.CatalogSave) {
+            fileInput = this.renderCatalogFilenameInput();
         } else {
             fileInput = this.renderOpenFilenameInput(fileBrowserStore.browserMode);
         }
 
         let tableProps: SimpleTableComponentProps | undefined;
-        if (fileBrowserStore.browserMode === BrowserMode.Catalog && fileBrowserStore.catalogHeaders && fileBrowserStore.catalogHeaders.length) {
+        if (fileBrowserStore.isCatalogMode && fileBrowserStore.catalogHeaders && fileBrowserStore.catalogHeaders.length) {
             const table = fileBrowserStore.catalogHeaderDataset;
             tableProps = {
                 dataset: table.columnsData,
@@ -1065,6 +1117,7 @@ export class FileBrowserDialogComponent extends React.Component {
                     {fileInput}
                 </div>
                 <div className={Classes.DIALOG_FOOTER}>
+                    {fileBrowserStore.browserMode === BrowserMode.CatalogSave && <span data-testid="catalog-save-description">Save {fileBrowserStore.catalogSave?.description}</span>}
                     <div className={Classes.DIALOG_FOOTER_ACTIONS}>{actionButton}</div>
                 </div>
                 <Alert
@@ -1116,6 +1169,7 @@ export class FileBrowserDialogComponent extends React.Component {
             case BrowserMode.SaveFile:
                 return [FileInfoType.SAVE_IMAGE, FileInfoType.IMAGE_FILE, FileInfoType.IMAGE_HEADER];
             case BrowserMode.Catalog:
+            case BrowserMode.CatalogSave:
                 return [FileInfoType.CATALOG_FILE, FileInfoType.CATALOG_HEADER];
             case BrowserMode.RegionExport:
                 return [FileInfoType.SELECT_REGION, FileInfoType.REGION_FILE];
