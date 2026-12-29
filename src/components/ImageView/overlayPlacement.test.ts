@@ -24,6 +24,21 @@ describe("getCornerPosition", () => {
     });
 });
 
+describe("below the cursor information", () => {
+    test("a box at a top corner moves only as far as it has to", () => {
+        const topOf = (corner: OverlayCorner, shiftY: number) => getCornerPosition({corner, shiftX: 0, shiftY}, SIZE, PANEL, 10, 20).y;
+        expect(topOf(OverlayCorner.TopLeft, 0)).toBe(30);
+        expect(topOf(OverlayCorner.TopRight, 15)).toBe(30);
+        expect(topOf(OverlayCorner.TopRight, 50)).toBe(60);
+        expect(topOf(OverlayCorner.BottomLeft, 0)).toBe(getCornerPosition({corner: OverlayCorner.BottomLeft}, SIZE, PANEL, 10).y);
+    });
+
+    test("a box that is dragged along it stays at its corner, and one that is dragged away from it gets a shift", () => {
+        const shiftOf = (top: number) => getCornerPlacement({left: 10, top, ...SIZE}, PANEL, 10, 20).shiftY;
+        expect([12, 30, 31].map(shiftOf)).toEqual([0, 0, 21]);
+    });
+});
+
 describe("getCornerPlacement", () => {
     test.each([OverlayCorner.BottomLeft, OverlayCorner.BottomRight, OverlayCorner.TopLeft, OverlayCorner.TopRight])("reverses getCornerPosition at the %s corner", corner => {
         const position = getCornerPosition({corner, shiftX: 30, shiftY: 15}, SIZE, PANEL, 10);
