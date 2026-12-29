@@ -2,7 +2,7 @@ import allMaps from "static/allmaps.png";
 import tinycolor from "tinycolor2";
 
 import {TILE_SIZE} from "services";
-import {getShaderProgram, GL2, initWebGL2, loadImageTexture} from "utilities";
+import {getShaderProgram, GL2, initWebGL2, loadImageTexture, NUM_TEXTURE_COLOR_MAPS} from "utilities";
 
 import {RASTER_SHADERS} from "./GLSL";
 
@@ -126,7 +126,7 @@ export class TileWebGLService {
         this.gl.uniform1i(this.shaderUniforms.CmapTexture, 1);
         this.gl.uniform3f(this.shaderUniforms.CmapCustomGradientEnd, 0, 0, 0);
         this.gl.uniform3f(this.shaderUniforms.CmapCustomGradientStart, 1, 1, 1);
-        this.gl.uniform1i(this.shaderUniforms.NumCmaps, 79);
+        this.gl.uniform1i(this.shaderUniforms.NumCmaps, NUM_TEXTURE_COLOR_MAPS);
         this.gl.uniform1i(this.shaderUniforms.CmapIndex, 2);
         this.gl.uniform1f(this.shaderUniforms.MinVal, 3.4);
         this.gl.uniform1f(this.shaderUniforms.MaxVal, 5.5);

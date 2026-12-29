@@ -10,7 +10,7 @@ import {type FrameView, type ImageItem, type Point2D, TileCoordinate} from "mode
 import {PreviewWebGLService, type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, smoothStep} from "utilities";
+import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, NUM_TEXTURE_COLOR_MAPS, smoothStep} from "utilities";
 
 import "./RasterViewComponent.scss";
 
@@ -252,7 +252,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         if (renderConfig && shaderUniforms) {
             if (renderConfig.colorMapIndex === -1) {
                 tileRenderService.setCustomGradientUniforms(renderConfig.customColormapHexEnd, renderConfig.customColormapHexStart);
-            } else if (renderConfig.colorMapIndex >= 79 && renderConfig.monoColormapHex) {
+            } else if (renderConfig.colorMapIndex >= NUM_TEXTURE_COLOR_MAPS && renderConfig.monoColormapHex) {
                 tileRenderService.setCustomGradientUniforms(renderConfig.monoColormapHex);
             }
             this.gl.uniform1f(shaderUniforms.MinVal, renderConfig.scaleMinVal);
