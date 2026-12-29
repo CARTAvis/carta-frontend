@@ -151,7 +151,7 @@ export class CatalogStore {
         if (!this.shouldPreserveImageOverlayDuringColumnUpdate(profileStore, displayStore)) {
             this.removeImageOverlay(catalogFileId);
         }
-        const request = profileStore.rows.applyFilters(profileStore.getTableFilters(), {xColumnName: displayStore.xAxis, yColumnName: displayStore.yAxis}, profileStore.columnIndices);
+        const request = profileStore.rows.applyFilters(profileStore.getTableFilters(), profileStore.columnIndices);
         // Rows held here have been filtered already.
         if (request) {
             profileStore.updateTableStatus(false);
@@ -167,8 +167,7 @@ export class CatalogStore {
             return;
         }
         const filters = profileStore.getTableFilters();
-        const overlayAxes = {xColumnName: displayStore.xAxis, yColumnName: displayStore.yAxis};
-        const request = profileStore.rows.fetchColumns(filters, overlayAxes, profileStore.columnIndices);
+        const request = profileStore.rows.fetchColumns(filters, profileStore.columnIndices);
         if (!request) {
             // Rows held here have every column already. A hidden column does not filter the rows,
             // as for a file catalog. So filter the rows again when the shown columns change the
@@ -177,7 +176,7 @@ export class CatalogStore {
             if (!isEqual(applied.configs, profileStore.rows.activeQuery.filters.configs)) {
                 this.clearSelectedRows(profileStore, displayStore);
                 this.removeImageOverlay(catalogFileId);
-                profileStore.rows.applyFilters(applied, overlayAxes, profileStore.columnIndices);
+                profileStore.rows.applyFilters(applied, profileStore.columnIndices);
             }
             return;
         }
@@ -352,9 +351,8 @@ export class CatalogStore {
         }
         const {rows, columnIndices} = profileStore;
         let request: CARTA.CatalogFilterRequest | undefined | void;
-        const {filters, overlayAxes} = rows.activeQuery;
-        if (rows.isFetchingColumns && overlayAxes) {
-            request = rows.fetchColumns(filters, overlayAxes, columnIndices);
+        if (rows.isFetchingColumns) {
+            request = rows.fetchColumns(rows.activeQuery.filters, columnIndices);
         } else if (rows.isLoadingForOverlay) {
             request = rows.loadForOverlay();
         } else if (rows.mode === CatalogUpdateMode.PlotsUpdate) {

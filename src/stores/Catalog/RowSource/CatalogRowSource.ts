@@ -10,12 +10,6 @@ export interface CatalogRowFilters {
     configs: CARTA.FilterConfig[];
 }
 
-/** The overlay axes a filter is applied with. The backend does not read them. */
-export interface CatalogOverlayAxes {
-    xColumnName: string;
-    yColumnName: string;
-}
-
 /**
  * The filters and sort order a catalog's rows currently reflect. Filter text still being edited in
  * the table is not part of it.
@@ -24,11 +18,10 @@ export interface CatalogActiveQuery {
     readonly filters: CatalogRowFilters;
     readonly sortColumn: string | null;
     readonly sortingType: CARTA.SortingType | null;
-    readonly overlayAxes: CatalogOverlayAxes | undefined;
 }
 
 /** The Active Query of a catalog whose rows no filter or sort has been applied to. */
-export const NO_ACTIVE_QUERY: CatalogActiveQuery = {filters: {texts: new Map(), configs: []}, sortColumn: null, sortingType: null, overlayAxes: undefined};
+export const NO_ACTIVE_QUERY: CatalogActiveQuery = {filters: {texts: new Map(), configs: []}, sortColumn: null, sortingType: null};
 
 /** How far a file catalog's restore has to reach, beyond the rows a table would show on its own. */
 export interface CatalogRowRestore {
@@ -96,9 +89,9 @@ export interface CatalogRowSource {
     setActiveQuery(filters: CatalogRowFilters, sortColumn: string | null, sortingType: CARTA.SortingType | null, columnIndices: number[]): void;
 
     /** Drop the rows held and ask for the first rows that pass these filters. */
-    applyFilters(filters: CatalogRowFilters, overlayAxes: CatalogOverlayAxes, columnIndices: number[]): CARTA.CatalogFilterRequest | undefined;
+    applyFilters(filters: CatalogRowFilters, columnIndices: number[]): CARTA.CatalogFilterRequest | undefined;
     /** Ask again for every row the table shows, with these columns, keeping the rows shown. */
-    fetchColumns(filters: CatalogRowFilters, overlayAxes: CatalogOverlayAxes, columnIndices: number[]): CARTA.CatalogFilterRequest | undefined;
+    fetchColumns(filters: CatalogRowFilters, columnIndices: number[]): CARTA.CatalogFilterRequest | undefined;
     /** Drop the rows held and ask for the first rows in this order. */
     sortBy(columnName: string | null, sortingType: CARTA.SortingType | null): CARTA.CatalogFilterRequest | undefined;
     /** Ask for the next chunk of the table, unless a chunk is on its way or other rows were last asked for. */

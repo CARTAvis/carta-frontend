@@ -6,6 +6,7 @@ import {configure} from "mobx";
 import {CoordinateMode, NumberFormatType} from "enums";
 import {AppStore, ImageFittingStore, OverlaySettings} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 
 configure({safeDescriptors: false});
 
@@ -20,7 +21,7 @@ describe("ImageFittingStore region info log", () => {
     };
     const getFovLog = (frame: Partial<FrameStore> | null): string => {
         const store = new ImageFittingStore();
-        return (store as unknown as {getRegionInfoLog: (frame: FrameStore | null, regionId: number, fovInfo: CARTA.RegionInfo.$Properties) => string}).getRegionInfoLog(frame as FrameStore | null, 0, fovInfo);
+        return (store as unknown as {getRegionInfoLog: (frame: FrameStore | null, regionId: number, fovInfo: ShapeInPixels) => string}).getRegionInfoLog(frame as FrameStore | null, 0, fovInfo);
     };
 
     afterEach(() => {
@@ -130,7 +131,7 @@ describe("ImageFittingStore field of view", () => {
         } as unknown as FrameStore;
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio: 1, activeFrame: frame, frames: [frame]} as unknown as AppStore);
 
-        const info = (new ImageFittingStore() as unknown as {getFovInfo: () => CARTA.RegionInfo.$Properties}).getFovInfo();
+        const info = (new ImageFittingStore() as unknown as {getFovInfo: () => ShapeInPixels}).getFovInfo();
 
         expect(info.controlPoints).toEqual([
             {x: 20, y: 30},

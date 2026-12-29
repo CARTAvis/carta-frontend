@@ -9,7 +9,6 @@ const DATA_SIZE = 200;
 const COLUMNS = [0, 1, 2];
 const FLUX_ABOVE_ONE: CatalogRowFilters = {texts: new Map([["FLUX", "> 1"]]), configs: [new CARTA.FilterConfig({columnName: "FLUX", comparisonOperator: CARTA.ComparisonOperator.Greater, value: 1})]};
 const NO_FILTERS: CatalogRowFilters = {texts: new Map(), configs: []};
-const AXES = {xColumnName: "RA", yColumnName: "DEC"};
 
 /** The value row `row` of column `column` holds, so where a value lands says which row it came from. */
 const ValueAt = (row: number, column: number) => row * 10 + column;
@@ -49,7 +48,7 @@ describe("StreamingRowSource", () => {
 
         const request = source.loadMore(COLUMNS);
 
-        expect(wire(request)).toEqual({fileId: FILE_ID, columnIndices: COLUMNS, subsetStartIndex: 50, subsetDataSize: 50, imageBounds: {}});
+        expect(wire(request)).toEqual({fileId: FILE_ID, columnIndices: COLUMNS, subsetStartIndex: 50, subsetDataSize: 50});
         expect(source.isLoading).toBe(true);
         expect(source.loadMore(COLUMNS)).toBeUndefined();
 
@@ -68,7 +67,7 @@ describe("StreamingRowSource", () => {
 
     test("asks for nothing once every row that passes the filter, or the row limit, is in", () => {
         const source = openSource();
-        respond(source, source.applyFilters(FLUX_ABOVE_ONE, AXES, COLUMNS), 50);
+        respond(source, source.applyFilters(FLUX_ABOVE_ONE, COLUMNS), 50);
 
         expect(source.canLoadMore).toBe(false);
         expect(source.loadMore(COLUMNS)).toBeUndefined();
@@ -78,7 +77,7 @@ describe("StreamingRowSource", () => {
     test("drops its rows to apply filters, and keeps asking with them until they change", () => {
         const source = openSource();
 
-        const applied = source.applyFilters(FLUX_ABOVE_ONE, AXES, COLUMNS);
+        const applied = source.applyFilters(FLUX_ABOVE_ONE, COLUMNS);
         expect(source.visibleRowCount).toBe(0);
         expect(source.isLoading).toBe(true);
         respond(source, applied, 120);
@@ -86,7 +85,7 @@ describe("StreamingRowSource", () => {
         respond(source, sorted, 120);
         const more = source.loadMore(COLUMNS);
 
-        const withFilters = {fileId: FILE_ID, columnIndices: COLUMNS, subsetDataSize: 50, filterConfigs: [{columnName: "FLUX", comparisonOperator: CARTA.ComparisonOperator.Greater, value: 1}], imageBounds: AXES};
+        const withFilters = {fileId: FILE_ID, columnIndices: COLUMNS, subsetDataSize: 50, filterConfigs: [{columnName: "FLUX", comparisonOperator: CARTA.ComparisonOperator.Greater, value: 1}]};
         expect([applied, sorted, more].map(wire)).toEqual([
             withFilters,
             {...withFilters, sortColumn: "RA", sortingType: CARTA.SortingType.Descending},
@@ -99,7 +98,7 @@ describe("StreamingRowSource", () => {
         const source = openSource();
         respond(source, source.loadMore(COLUMNS));
 
-        const request = source.fetchColumns(FLUX_ABOVE_ONE, AXES, [0, 1, 2, 3]);
+        const request = source.fetchColumns(FLUX_ABOVE_ONE, [0, 1, 2, 3]);
         expect(source.isFetchingColumns).toBe(true);
         expect(source.visibleRowCount).toBe(100);
         respond(source, request);
@@ -113,7 +112,7 @@ describe("StreamingRowSource", () => {
 
     test("keeps fetching columns after a send that failed, until a final response comes", () => {
         const source = openSource();
-        source.fetchColumns(NO_FILTERS, AXES, COLUMNS);
+        source.fetchColumns(NO_FILTERS, COLUMNS);
 
         source.abandon();
 
@@ -173,21 +172,21 @@ describe("StreamingRowSource", () => {
 
     test("resets to the first rows with nothing applied, sized by the row limit it had", () => {
         const source = openSource();
-        respond(source, source.applyFilters(FLUX_ABOVE_ONE, AXES, COLUMNS), 120);
+        respond(source, source.applyFilters(FLUX_ABOVE_ONE, COLUMNS), 120);
         source.setRowLimit(30);
 
         const request = source.reset(COLUMNS);
 
-        expect(wire(request)).toEqual({fileId: FILE_ID, columnIndices: COLUMNS, subsetDataSize: 30, imageBounds: {}});
+        expect(wire(request)).toEqual({fileId: FILE_ID, columnIndices: COLUMNS, subsetDataSize: 30});
         expect(source.rowLimit).toBe(DATA_SIZE);
-        expect(source.activeQuery).toEqual({filters: NO_FILTERS, sortColumn: null, sortingType: null, overlayAxes: undefined});
+        expect(source.activeQuery).toEqual({filters: NO_FILTERS, sortColumn: null, sortingType: null});
         expect(source.filteredRowCount).toBeUndefined();
         expect(source.isLoading).toBe(false);
     });
 
     test("places each chunk at the rows it holds", () => {
         const source = openSource();
-        source.applyFilters(FLUX_ABOVE_ONE, AXES, COLUMNS);
+        source.applyFilters(FLUX_ABOVE_ONE, COLUMNS);
 
         respond(source, {subsetStartIndex: 0, subsetDataSize: 50, columnIndices: COLUMNS} as CARTA.CatalogFilterRequest, 120);
         respond(source, {subsetStartIndex: 50, subsetDataSize: 50, columnIndices: COLUMNS} as CARTA.CatalogFilterRequest, 120);

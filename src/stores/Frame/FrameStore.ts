@@ -43,6 +43,7 @@ import {
 import {BackendService, CatalogWebGLService, ContourWebGLService, TILE_SIZE} from "services";
 import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
 import {ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
+import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {
     ASTSettingsString,
@@ -155,7 +156,7 @@ export type ImageGenerationRequest =
           source: FrameStore;
           /** The region of the fit. 0 is the field of view in `fovInfo`, and -1 is the whole image. */
           regionId: number;
-          fovInfo?: CARTA.RegionInfo.$Properties;
+          fovInfo?: ShapeInPixels;
           /** The initial values of each component. A value that the backend generates is NaN. */
           initialValues: CARTA.GaussianComponent.$Properties[];
           fixedParams: boolean[];
@@ -1204,11 +1205,11 @@ export class FrameStore {
         return this.frameInfo.fileInfoExtended.depth;
     }
 
-    @computed get channelValueBounds(): CARTA.FloatBounds | null {
+    @computed get channelValueBounds(): {min: number; max: number} | null {
         if (this.numChannels > 1 && this.channelValues) {
             const head = this.channelValues[0];
             const tail = this.channelValues[this.numChannels - 1];
-            return new CARTA.FloatBounds(head <= tail ? {min: head, max: tail} : {min: tail, max: head});
+            return head <= tail ? {min: head, max: tail} : {min: tail, max: head};
         }
         return null;
     }

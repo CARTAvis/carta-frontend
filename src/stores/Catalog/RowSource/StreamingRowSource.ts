@@ -4,7 +4,7 @@ import {action, computed, makeObservable, observable} from "mobx";
 import {CatalogUpdateMode} from "enums";
 import {type ProcessedColumnData, ProtobufProcessing} from "utilities";
 
-import {type CatalogActiveQuery, type CatalogOverlayAxes, type CatalogRowFilters, type CatalogRowRestore, type CatalogRowSource, NO_ACTIVE_QUERY} from "./CatalogRowSource";
+import {type CatalogActiveQuery, type CatalogRowFilters, type CatalogRowRestore, type CatalogRowSource, NO_ACTIVE_QUERY} from "./CatalogRowSource";
 
 /**
  * The rows of a catalog read from a file, which stay with the backend and stream in a chunk at a
@@ -100,17 +100,17 @@ export class StreamingRowSource implements CatalogRowSource {
         this.columnIndices = columnIndices;
     }
 
-    @action applyFilters(filters: CatalogRowFilters, overlayAxes: CatalogOverlayAxes, columnIndices: number[]): CARTA.CatalogFilterRequest {
-        this.activeQuery = {...this.activeQuery, filters, overlayAxes};
+    @action applyFilters(filters: CatalogRowFilters, columnIndices: number[]): CARTA.CatalogFilterRequest {
+        this.activeQuery = {...this.activeQuery, filters};
         this.dropRows();
         this.columnIndices = columnIndices;
         return this.buildRequest(this.nextRange());
     }
 
-    @action fetchColumns(filters: CatalogRowFilters, overlayAxes: CatalogOverlayAxes, columnIndices: number[]): CARTA.CatalogFilterRequest {
+    @action fetchColumns(filters: CatalogRowFilters, columnIndices: number[]): CARTA.CatalogFilterRequest {
         this.mode = CatalogUpdateMode.TableUpdate;
         this.isFetchingColumns = true;
-        return this.applyFilters(filters, overlayAxes, columnIndices);
+        return this.applyFilters(filters, columnIndices);
     }
 
     @action sortBy(columnName: string | null, sortingType: CARTA.SortingType | null): CARTA.CatalogFilterRequest {
@@ -241,14 +241,13 @@ export class StreamingRowSource implements CatalogRowSource {
     }
 
     private buildRequest({start, size}: {start: number; size: number}): CARTA.CatalogFilterRequest {
-        const {filters, sortColumn, sortingType, overlayAxes} = this.activeQuery;
+        const {filters, sortColumn, sortingType} = this.activeQuery;
         return new CARTA.CatalogFilterRequest({
             fileId: this.fileId,
             filterConfigs: filters.configs,
             columnIndices: this.columnIndices,
             subsetStartIndex: start,
             subsetDataSize: size,
-            imageBounds: new CARTA.CatalogImageBounds(overlayAxes),
             sortColumn,
             sortingType
         });

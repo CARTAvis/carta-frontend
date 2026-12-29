@@ -4,7 +4,6 @@ import {CatalogDatabase, DialogId, type HipsCoord, type HipsProjection, ImageTyp
 import {
     type AbstractCatalogProfileStore,
     CARTA_INFO,
-    type Point2D,
     type Workspace,
     WORKSPACE_VERSION,
     type WorkspaceCatalog,
@@ -709,7 +708,7 @@ export class WorkspaceSnapshotter {
      */
     private static workspaceFittingRequestOf(request: Extract<ImageGenerationRequest, {type: "fitting"}>, sourceImageId: number): WorkspaceFittingRequest {
         const guess = (value: number | null | undefined): number | null => (typeof value === "number" && isFinite(value) ? value : null);
-        const [center, size] = (request.fovInfo?.controlPoints ?? []) as Point2D[];
+        const [center, size] = request.fovInfo?.controlPoints ?? [];
         return {
             type: "fitting",
             sourceImageId,

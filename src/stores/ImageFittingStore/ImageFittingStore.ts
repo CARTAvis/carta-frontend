@@ -8,6 +8,7 @@ import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Poi
 import {AppStore} from "stores";
 import {type FrameStore, WCS_PRECISION} from "stores/Frame";
 import {type FittingImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
+import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {
     add2D,
@@ -379,7 +380,7 @@ export class ImageFittingStore {
         }
         fixedParams.push(this.isBackgroundOffsetFixed);
 
-        let fovInfo: CARTA.RegionInfo.$Properties | null = null;
+        let fovInfo: ShapeInPixels | null = null;
         let regionId = this.selectedRegionId;
         if (regionId === FOV_REGION_ID) {
             fovInfo = this.getFovInfo();
@@ -433,7 +434,7 @@ export class ImageFittingStore {
         let log = "";
 
         log += `Image: ${frame.filename}\n`;
-        log += this.getRegionInfoLog(frame, regionId, fovInfo ?? {}) + "\n";
+        log += this.getRegionInfoLog(frame, regionId, fovInfo) + "\n";
         log += (answer.log ?? "") + "\n";
 
         const toFixFormat = (param: string, value: number | string | null | undefined, error: number | null | undefined, unit: string | undefined, isFixed: boolean): string => {
@@ -619,7 +620,7 @@ export class ImageFittingStore {
         };
     };
 
-    private getFovInfo = (): CARTA.RegionInfo.$Properties | null => {
+    private getFovInfo = (): ShapeInPixels | null => {
         const frame = this.effectiveFrame;
         if (!frame) {
             return null;
@@ -677,7 +678,7 @@ export class ImageFittingStore {
         return regionInfo;
     };
 
-    private getRegionInfoLog = (frame: FrameStore | null, regionId: number, fovInfo: CARTA.RegionInfo.$Properties): string => {
+    private getRegionInfoLog = (frame: FrameStore | null, regionId: number, fovInfo: ShapeInPixels | null | undefined): string => {
         let log = "";
         switch (regionId) {
             case IMAGE_REGION_ID:
@@ -685,9 +686,9 @@ export class ImageFittingStore {
                 break;
             case FOV_REGION_ID:
                 log += "Region: field of view\n";
-                if (fovInfo && fovInfo.regionType !== null && fovInfo.regionType !== undefined && fovInfo.rotation !== null && fovInfo.rotation !== undefined) {
-                    log += getRegionPixelProperties(fovInfo.regionType, fovInfo.controlPoints as Point2D[], fovInfo.rotation) + "\n";
-                    const wcsProperties = frame?.genRegionWcsProperties(fovInfo.regionType, fovInfo.controlPoints as Point2D[], fovInfo.rotation);
+                if (fovInfo) {
+                    log += getRegionPixelProperties(fovInfo.regionType, fovInfo.controlPoints, fovInfo.rotation) + "\n";
+                    const wcsProperties = frame?.genRegionWcsProperties(fovInfo.regionType, fovInfo.controlPoints, fovInfo.rotation);
                     if (wcsProperties) {
                         log += wcsProperties + "\n";
                     }

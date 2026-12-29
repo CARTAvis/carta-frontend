@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 
 import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceImagePlane, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
 import {type FrameStore, type RegionStore} from "stores/Frame";
-import {regionShapeMessageOf, stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
+import {regionShapeMessageOf, type ShapeInPixels, stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {transformPoint} from "utilities/wcs/wcs";
 
 /**
@@ -50,7 +50,7 @@ export interface FittingImageRequest {
     /** 0 is the field of view in `fovInfo`, and -1 is the whole image. */
     regionId: number;
     /** The field of view, in the pixels of the image itself. */
-    fovInfo?: CARTA.RegionInfo.$Properties | null;
+    fovInfo?: ShapeInPixels | null;
     /** A value that the backend has to find is NaN. */
     initialValues: CARTA.GaussianComponent.$Properties[];
     fixedParams: boolean[];
@@ -357,7 +357,7 @@ export function pvPreviewRequestOf(settings: PvPreviewSettings, frame: FrameStor
 export function fittingCalculationOf(request: FittingImageRequest, frame: FrameStore, region: OwnedRegionShape | undefined, plane: WorkspaceImagePlane | undefined, newFileId: () => number): CARTA.FittingCalculation.$Properties {
     const {fovInfo} = request;
     // The field of view is in the pixels of the image itself, also when the image is matched to another one.
-    const fov = request.regionId === 0 && fovInfo ? regionShapeMessageOf({regionType: fovInfo.regionType!, controlPoints: fovInfo.controlPoints as Point2D[], rotation: fovInfo.rotation ?? 0}) : undefined;
+    const fov = request.regionId === 0 && fovInfo ? regionShapeMessageOf(fovInfo) : undefined;
     const shape = fov ?? (region && regionShapeMessageOf(region.shape, region.owner));
     return {
         plane: {fileId: frame.frameInfo.fileId, channel: plane?.channel ?? frame.requiredChannel, stokes: stokesSelectionOf(frame, plane?.stokes)},

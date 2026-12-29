@@ -4,7 +4,7 @@ import {COMPUTED_POLARIZATIONS, type Point2D} from "models";
 import {type FrameStore} from "stores/Frame";
 
 /** The shape of a region in pixels, with the rotation in degrees. A region of the session has these fields too. */
-interface ShapeInPixels {
+export interface ShapeInPixels {
     regionType: CARTA.RegionType;
     controlPoints: Point2D[];
     rotation: number;

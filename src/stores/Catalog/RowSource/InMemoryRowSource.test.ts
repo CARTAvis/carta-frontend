@@ -124,7 +124,7 @@ describe("InMemoryRowSource", () => {
         source.reset();
 
         expect(fluxShown(source)).toEqual(FLUX);
-        expect(source.activeQuery).toEqual({filters: {texts: new Map(), configs: []}, sortColumn: null, sortingType: null, overlayAxes: undefined});
+        expect(source.activeQuery).toEqual({filters: {texts: new Map(), configs: []}, sortColumn: null, sortingType: null});
     });
 
     test("marks rows as wanted for an overlay, and keeps them so", () => {

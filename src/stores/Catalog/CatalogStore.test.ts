@@ -975,7 +975,7 @@ describe("CatalogProfileStore.ensureColumnsRequested", () => {
     test("saves the filter its rows were asked for with, not text still being edited", () => {
         const store = createProfileStore();
         store.setColumnFilter("> 2", "Name");
-        store.rows.applyFilters(store.getTableFilters(), {xColumnName: "", yColumnName: ""}, store.columnIndices);
+        store.rows.applyFilters(store.getTableFilters(), store.columnIndices);
 
         store.setColumnFilter("> 5", "Name");
         store.setColumnFilter("> 1", "RA");
@@ -1019,7 +1019,7 @@ describe("CatalogProfileStore.ensureColumnsRequested", () => {
     test("saves no filter once its filters are reset", () => {
         const store = createProfileStore();
         store.setColumnFilter("> 2", "Name");
-        store.rows.applyFilters(store.getTableFilters(), {xColumnName: "", yColumnName: ""}, store.columnIndices);
+        store.rows.applyFilters(store.getTableFilters(), store.columnIndices);
 
         store.resetUserFilters();
         store.rows.reset(store.columnIndices);

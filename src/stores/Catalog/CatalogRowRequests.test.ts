@@ -1,7 +1,7 @@
 import {type MockInstance, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
-import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, PreferenceKeys} from "enums";
+import {CatalogSystemType, CatalogType, ImageType, PreferenceKeys} from "enums";
 import {AppStore, CatalogOnlineQueryProfileStore, CatalogProfileStore, CatalogStore, PreferenceStore} from "stores";
 import {type ProcessedColumnData} from "utilities";
 
@@ -169,9 +169,8 @@ function onlineTableOf(profileStore: CatalogOnlineQueryProfileStore) {
 }
 
 /** The request a file catalog starts from, before anything is applied. A zero, such as the first row or an ascending sort, is not sent at all. */
-const INITIAL_REQUEST = {fileId: CATALOG_FILE_ID, columnIndices: [0, 1, 2], subsetDataSize: 50, imageBounds: {}};
+const INITIAL_REQUEST = {fileId: CATALOG_FILE_ID, columnIndices: [0, 1, 2], subsetDataSize: 50};
 /** The overlay axes a filter is sent with when none have been chosen. */
-const NO_OVERLAY_AXES = {xColumnName: CatalogOverlay.NONE, yColumnName: CatalogOverlay.NONE};
 const FLUX_ABOVE_ONE = {columnName: "FLUX", comparisonOperator: CARTA.ComparisonOperator.Greater, value: 1};
 
 describe("file catalog rows", () => {
@@ -184,7 +183,7 @@ describe("file catalog rows", () => {
 
         CatalogStore.Instance.requestFilteredRows(CATALOG_FILE_ID);
 
-        expect(sent.map(request => request.payload)).toEqual([{...INITIAL_REQUEST, filterConfigs: [FLUX_ABOVE_ONE], imageBounds: {xColumnName: "RA", yColumnName: "DEC"}}]);
+        expect(sent.map(request => request.payload)).toEqual([{...INITIAL_REQUEST, filterConfigs: [FLUX_ABOVE_ONE]}]);
         expect(tableOf(profileStore)).toEqual({visibleRows: 0, loadedRows: 0, filteredRows: undefined, progress: undefined, isLoading: true, isStreaming: false, columns: {RA: "", DEC: "", FLUX: "", MAG: ""}});
 
         respond(120);
@@ -218,7 +217,7 @@ describe("file catalog rows", () => {
         // Every row that passes the filter is in.
         CatalogStore.Instance.requestMoreRows(CATALOG_FILE_ID);
 
-        const applied = {...INITIAL_REQUEST, filterConfigs: [FLUX_ABOVE_ONE], imageBounds: NO_OVERLAY_AXES};
+        const applied = {...INITIAL_REQUEST, filterConfigs: [FLUX_ABOVE_ONE]};
         const sorted = {...applied, sortColumn: "RA", sortingType: CARTA.SortingType.Descending};
         // The last chunk asks for a full chunk, though only 20 rows are left to pass the filter.
         expect(sent.map(request => request.payload)).toEqual([applied, sorted, {...sorted, subsetStartIndex: 50}, {...sorted, subsetStartIndex: 100}]);
@@ -249,7 +248,7 @@ describe("file catalog rows", () => {
 
         expect(sent.map(request => request.payload)).toEqual([
             {...INITIAL_REQUEST, subsetStartIndex: 50},
-            {...INITIAL_REQUEST, columnIndices: [0, 1, 2, 3], subsetDataSize: 100, filterConfigs: [FLUX_ABOVE_ONE], imageBounds: NO_OVERLAY_AXES}
+            {...INITIAL_REQUEST, columnIndices: [0, 1, 2, 3], subsetDataSize: 100, filterConfigs: [FLUX_ABOVE_ONE]}
         ]);
         expect(tableOf(profileStore)).toEqual({visibleRows: 100, loadedRows: 100, filteredRows: 200, progress: 1, isLoading: false, isStreaming: false, columns: {RA: "0-99", DEC: "0-99", FLUX: "0-99", MAG: "0-99"}});
         expect(profileStore.rows.isFetchingColumns).toBe(false);
