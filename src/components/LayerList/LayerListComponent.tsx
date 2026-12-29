@@ -546,7 +546,9 @@ export class LayerListComponent extends React.Component<WidgetProps> {
         const currentRasterScalingReference = appStore.rasterScalingReference;
         const timeSeriesMembership = appStore.frames.map(frame => appStore.timeSeriesStore.isMember(frame));
         const isAnimationActive = appStore.animatorStore.isAnimationActive;
+        const masks = appStore.frames.map(f => f.masks);
         const cellRendererDependencies = [
+            masks,
             frameChannels,
             frameStokes,
             activeImageIndex,

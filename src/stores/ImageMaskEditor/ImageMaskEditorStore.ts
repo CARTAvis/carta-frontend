@@ -89,7 +89,7 @@ export class ImageMaskEditorStore {
         this.isInsideHidden = isInsideHidden;
     };
 
-    /** Starts or stops to take the range from a histogram. The image becomes the active one with this polarization, so that Render Configuration shows its histogram. */
+    /** Starts or stops to take the range from a histogram. The image becomes the active one with this polarization, so that Render Configuration shows its histogram. Its tab comes to the front if there is no other histogram. */
     toggleSelecting = () => {
         const {frame, stokes} = this;
         if (this.isSelecting || !frame) {
@@ -101,6 +101,10 @@ export class ImageMaskEditorStore {
         }
         if (frame.requiredStokes !== stokes) {
             frame.setStokesByIndex(frame.stokesNumbers.indexOf(stokes));
+        }
+        const {widgetsStore} = this.appStore;
+        if (!widgetsStore.histogramWidgets.size) {
+            widgetsStore.selectDockedWidgetTab("render-config");
         }
         // A new active image has reset the choice by now.
         runInAction(() => {

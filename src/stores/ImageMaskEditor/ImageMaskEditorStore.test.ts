@@ -30,6 +30,7 @@ describe("ImageMaskEditorStore", () => {
     let session: {activeFrame: ReturnType<typeof createFrame>};
     let applyMasks: ReturnType<typeof rs.fn>;
     let editor: ImageMaskEditorStore;
+    const selectDockedWidgetTab = rs.fn();
     const store = (frame: ReturnType<typeof createFrame>) => frame as unknown as FrameStore;
     const extent = {xMin: 0, xMax: 10};
 
@@ -43,7 +44,8 @@ describe("ImageMaskEditorStore", () => {
             },
             getFrame: (fileId: number) => frames[fileId],
             updateActiveImageByFrame: (frame: ReturnType<typeof createFrame>) => runInAction(() => (session.activeFrame = frame)),
-            applyMasks
+            applyMasks,
+            widgetsStore: {histogramWidgets: new Map(), selectDockedWidgetTab}
         };
         editor = new ImageMaskEditorStore(appStore as unknown as AppStore);
         editor.follow();
@@ -102,6 +104,7 @@ describe("ImageMaskEditorStore", () => {
         editor.selectStokes(14);
         editor.toggleSelecting();
         // Render Configuration shows this histogram now.
+        expect(selectDockedWidgetTab).toHaveBeenCalledWith("render-config");
         expect([session.activeFrame, frames[1].requiredStokes]).toEqual([frames[1], 14]);
         expect(editor.receiverOf(store(frames[0]), 14, extent)).toBeUndefined();
         expect(editor.receiverOf(store(frames[1]), 0, extent)).toBeUndefined();
