@@ -56,9 +56,10 @@ export class AxisPlaces {
         return Array.from(this.shown, ([axis, index]) => `${axis}:${index}`).join();
     }
 
-    /** What the axes are used for, with the chosen places, to open the image again. Undefined for an image without such axes. */
+    /** What the axes are used for, with the chosen places, to open the image again. Undefined if the backend does not say it. */
     get selection(): CARTA.ImageAxesSelection.$Properties | undefined {
-        return this.axes.size ? {...this.getDescription()?.selectedAxes, positions: axisPositionMessagesOf(this.required)} : undefined;
+        const selected = this.getDescription()?.selectedAxes;
+        return selected ? {...selected, positions: axisPositionMessagesOf(this.required)} : undefined;
     }
 
     /**

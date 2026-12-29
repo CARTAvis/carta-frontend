@@ -42,9 +42,18 @@ describe("AxisPlaces", () => {
                 {axis: 6, index: 0}
             ]
         });
-        for (const other of [undefined, {axes: description.axes}, {axes: description.axes.slice(0, 4), selectedAxes: description.selectedAxes}]) {
-            const none = new AxisPlaces(() => other);
-            expect([none.axes.size, none.placeKey, none.selection]).toEqual([0, "", undefined]);
+        // The uses of the axes also matter without a place, such as for the sky of a turned cube.
+        const {x, y, channel, stokes} = description.selectedAxes;
+        for (const [other, selection] of [
+            [undefined, undefined],
+            [{axes: description.axes}, undefined],
+            [
+                {axes: description.axes.slice(0, 4), selectedAxes: {x, y, channel, stokes}},
+                {x, y, channel, stokes, positions: []}
+            ]
+        ] as const) {
+            const none = new AxisPlaces(() => other as CARTA.ImageDescription.$Properties | undefined);
+            expect([none.axes.size, none.placeKey, none.selection]).toEqual([0, "", selection]);
         }
     });
 
