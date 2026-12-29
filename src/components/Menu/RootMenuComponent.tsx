@@ -5,7 +5,7 @@ import classNames from "classnames";
 import {action, computed, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {copyToClipboardWithToast, ExportImageMenuComponent} from "components/Shared";
+import {copyToClipboardWithToast, ExportImageMenuComponent, WholePixelText} from "components/Shared";
 import {AnimationMode, BrowserMode, ConnectionStatus, DialogId, ImageType, PreferenceKeys, WidgetType, WorkspaceDialogMode} from "enums";
 import {CustomIcon, type CustomIconName} from "icons/CustomIcons";
 import {CARTA_INFO, type ImageViewItem, type Snippet} from "models";
@@ -513,29 +513,29 @@ export class RootMenuComponent extends React.Component {
             <div className="root-menu">
                 <PopoverNext autoFocus={false} animation="minimal" arrow={false} shouldReturnFocusOnClose={false} content={fileMenu} placement="bottom-start">
                     <Menu className="root-menu-entry">
-                        <MenuItem text="File" />
+                        <MenuItem text={<WholePixelText text="File" />} />
                     </Menu>
                 </PopoverNext>
                 <PopoverNext autoFocus={false} animation="minimal" arrow={false} shouldReturnFocusOnClose={false} content={viewMenu} placement="bottom-start">
                     <Menu className="root-menu-entry">
-                        <MenuItem text="View" />
+                        <MenuItem text={<WholePixelText text="View" />} />
                     </Menu>
                 </PopoverNext>
                 <PopoverNext autoFocus={false} animation="minimal" arrow={false} shouldReturnFocusOnClose={false} content={this.genWidgetsMenu()} placement="bottom-start">
                     <Menu className="root-menu-entry">
-                        <MenuItem text="Widgets" />
+                        <MenuItem text={<WholePixelText text="Widgets" />} />
                     </Menu>
                 </PopoverNext>
                 {appStore.preferenceStore.areCodeSnippetsShown && this.snippetsMenu && (
                     <PopoverNext autoFocus={false} animation="minimal" arrow={false} shouldReturnFocusOnClose={false} content={this.snippetsMenu} placement="bottom-start">
                         <Menu className="root-menu-entry">
-                            <MenuItem text="Snippets" />
+                            <MenuItem text={<WholePixelText text="Snippets" />} />
                         </Menu>
                     </PopoverNext>
                 )}
                 <PopoverNext autoFocus={false} animation="minimal" arrow={false} shouldReturnFocusOnClose={false} content={helpMenu} placement="bottom-start">
                     <Menu className="root-menu-entry">
-                        <MenuItem text="Help" />
+                        <MenuItem text={<WholePixelText text="Help" />} />
                     </Menu>
                 </PopoverNext>
                 <ToolbarMenuComponent />
