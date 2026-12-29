@@ -22,7 +22,7 @@ import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
-import {type ChannelMapSettings, type RasterScalingSettings, setChannelMap, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
+import {type ChannelMapSettings, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
@@ -384,6 +384,15 @@ export class ScriptingStore {
         setSpectralCoordinate(this.appStore, fileId, type, unit);
     };
 
+    /**
+     * Shows offset coordinates on an image and on the images that are spatially matched to it, or world coordinates again.
+     *
+     * @throws A `ScriptingError` when the image is not open, when it cannot have offset coordinates, or when the center is not on the sky.
+     */
+    setOffsetCoordinates = (fileId: number, settings: OffsetCoordinateSettings): void => {
+        setOffsetCoordinates(this.appStore, fileId, settings);
+    };
+
     /** Lists the open widgets, docked and floating. */
     listWidgets = (): ScriptingWidget[] => {
         return listWidgets(this.appStore);
@@ -699,6 +708,7 @@ export class ScriptingStore {
         setRasterScaling: {params: ["fileId", "settings"], job: false},
         setSpectralSystem: {params: ["fileId", "system"], job: false},
         setSpectralCoordinate: {params: ["fileId", "type", "unit"], job: false},
+        setOffsetCoordinates: {params: ["fileId", "settings"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

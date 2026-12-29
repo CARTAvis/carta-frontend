@@ -117,3 +117,52 @@ describe("the spectral axis", () => {
         [frame, plain.frame].forEach(({setSpectralSystem, setSpectralCoordinate}) => expect([setSpectralSystem, setSpectralCoordinate].flatMap(setter => setter.mock.calls)).toEqual([]));
     });
 });
+
+describe("setOffsetCoordinates", () => {
+    function createSession(more: object = {}) {
+        const frame = {
+            frameInfo: {fileId: 3},
+            isValidWcs: true,
+            isPVImage: false,
+            isSwappedZ: false,
+            isUVImage: false,
+            isOffsetCoord: false,
+            setOffsetCenter: rs.fn((x: number, _y: number) => x < 100),
+            toggleOffsetCoord: rs.fn(() => (frame.isOffsetCoord = !frame.isOffsetCoord)),
+            ...more
+        };
+        return {frame, store: new ScriptingStore({frames: [frame]} as unknown as AppStore)};
+    }
+
+    test("shows them once, with the given center, and hides them again", () => {
+        const {frame, store} = createSession();
+        store.setOffsetCoordinates(3, {isShown: false});
+        expect(frame.toggleOffsetCoord).not.toHaveBeenCalled();
+        store.setOffsetCoordinates(3, {isShown: true, center: {x: 1, y: 2}});
+        store.setOffsetCoordinates(3, {isShown: true, center: {x: 3, y: 4}});
+        expect(frame.setOffsetCenter.mock.calls).toEqual([
+            [1, 2],
+            [3, 4]
+        ]);
+        expect(frame.isOffsetCoord).toBe(true);
+        store.setOffsetCoordinates(3, {isShown: false});
+        expect(frame.isOffsetCoord).toBe(false);
+    });
+
+    test("refuses an image that cannot have them, and a center that is not on the sky", () => {
+        const check = (more: object, settings: object, expected: object) => {
+            const {frame, store} = createSession(more);
+            expect(errorOf(() => store.setOffsetCoordinates(3, settings as never))).toMatchObject(expected);
+            expect(frame.toggleOffsetCoord).not.toHaveBeenCalled();
+        };
+        check({isValidWcs: false}, {isShown: true}, {parameter: "settings.isShown", message: expect.stringContaining("valid WCS")});
+        check({isPVImage: true}, {isShown: true}, {parameter: "settings.isShown", message: expect.stringContaining("not available for PV")});
+        check({}, {isShown: 1}, {parameter: "settings.isShown"});
+        check({}, {isShown: false, center: {x: 1, y: 2}}, {parameter: undefined});
+        check({}, {isShown: true, center: {x: null, y: 2}}, {parameter: "settings.center"});
+        check({}, {isShown: true, center: {x: 200, y: 2}}, {message: "The offset center (200, 2) is not on the sky"});
+        // An image that cannot have them can still hide them.
+        const {store} = createSession({isValidWcs: false});
+        expect(errorOf(() => store.setOffsetCoordinates(3, {isShown: false}))).toBeUndefined();
+    });
+});

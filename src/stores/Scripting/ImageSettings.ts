@@ -1,7 +1,7 @@
 import {runInAction} from "mobx";
 
 import {FrameScaling, type SpectralSystem, SpectralType, type SpectralUnit} from "enums";
-import {SPECTRAL_DEFAULT_UNIT} from "models";
+import {type Point2D, SPECTRAL_DEFAULT_UNIT} from "models";
 import {type AppStore, ChannelMapStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {getScalingParameterConfig, SUPPORTED_SCALING_TYPES} from "utilities";
@@ -174,4 +174,47 @@ export function setSpectralCoordinate(appStore: AppStore, fileId: number, type: 
         throw new ScriptingError("invalid_settings", `The spectral type ${type} cannot have the unit ${usedUnit}. It can have: ${ofType.map(([, coordinate]) => coordinate.unit).join(", ")}`, "unit");
     }
     frame.setSpectralCoordinate(label);
+}
+
+/** The settings of the offset coordinates. */
+export interface OffsetCoordinateSettings {
+    /** Whether the axes show offsets from the center, and not world coordinates. */
+    isShown: boolean;
+    /** The center, in pixels. The default is the last center, and at first the center of the view. */
+    center?: Point2D;
+}
+
+/**
+ * Shows offset coordinates on an image and on the images that are spatially matched to it, or world coordinates again.
+ *
+ * @throws A `ScriptingError` when the image is not open, when it cannot have offset coordinates, or when the center is not on the sky.
+ *         Then nothing has changed.
+ */
+export function setOffsetCoordinates(appStore: AppStore, fileId: number, settings: OffsetCoordinateSettings): void {
+    const frame = imageOf(appStore, fileId);
+    checkSettingsGiven(settings);
+    const {isShown, center} = settings;
+    if (typeof isShown !== "boolean") {
+        throw new ScriptingError("invalid_settings", "isShown must be true or false", "settings.isShown");
+    }
+    if (isShown && !frame.isValidWcs) {
+        throw new ScriptingError("invalid_settings", "Offset coordinates need an image with valid WCS information", "settings.isShown");
+    }
+    if (isShown && (frame.isPVImage || frame.isSwappedZ || frame.isUVImage)) {
+        throw new ScriptingError("invalid_settings", "Offset coordinates are not available for PV, UV or swapped-axis images", "settings.isShown");
+    }
+    if (center !== undefined) {
+        if (!isShown) {
+            throw new ScriptingError("invalid_settings", "Give a center only to show offset coordinates");
+        }
+        if (!Number.isFinite(center?.x) || !Number.isFinite(center?.y)) {
+            throw new ScriptingError("invalid_settings", "Give the center as {x, y} in pixels", "settings.center");
+        }
+        if (!frame.setOffsetCenter(center.x, center.y)) {
+            throw new ScriptingError("invalid_settings", `The offset center (${center.x}, ${center.y}) is not on the sky`);
+        }
+    }
+    if (frame.isOffsetCoord !== isShown) {
+        frame.toggleOffsetCoord();
+    }
 }
