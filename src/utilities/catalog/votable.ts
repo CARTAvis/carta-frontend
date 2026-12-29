@@ -20,7 +20,7 @@ export interface VotableSource {
     /** The columns to write, in order. */
     headers: CARTA.CatalogHeader.$Properties[];
     /** The values of each column, by the column index of its header. */
-    columns: Map<number, ProcessedColumnData>;
+    columns: Map<number, ProcessedColumnData & {exactData?: Array<number | bigint>}>;
     /** The rows to write, as indices into the values. */
     rowIndices: number[];
 }
@@ -114,29 +114,40 @@ function getTextType(values: ArrayLike<unknown>, rowIndices: number[]): VotableD
 /**
  * Chooses the type of an integer column from its values. An online query labels a VOTable `int` as
  * Int16, so the values can be larger than the label allows. CARTA reads an empty integer cell as 0,
- * so a column with missing values is written as `double`, which keeps them missing.
+ * so missing values require `double`, or text if a double could lose integer digits.
  */
 function getIntegerType(columnType: CARTA.ColumnType, values: ArrayLike<unknown>, rowIndices: number[]): {dataType: VotableDataType; isInexact: boolean} {
     let typeIndex = MIN_INTEGER_TYPE.get(columnType) ?? INTEGER_TYPES.length;
     let hasMissing = false;
     let isInexact = false;
+    let hasLargeInteger = false;
+    let isOutsideLongRange = false;
     for (const row of rowIndices) {
         if (isMissing(values[row])) {
             hasMissing = true;
             continue;
         }
-        const value = Number(values[row]);
+        const raw = values[row];
+        const value = Number(raw);
         while (typeIndex < INTEGER_TYPES.length && (value < INTEGER_TYPES[typeIndex].min || value > INTEGER_TYPES[typeIndex].max)) {
             typeIndex++;
         }
-        isInexact ||= !Number.isSafeInteger(value);
+        if (!Number.isSafeInteger(value)) {
+            hasLargeInteger = true;
+            isInexact ||= typeof raw !== "bigint";
+            // A signed long ends just below 2^63. Even a valid ID can round up to that boundary.
+            const integer = typeof raw === "bigint" ? raw : value;
+            isOutsideLongRange ||= integer < -(2 ** 63) || integer >= 2 ** 63;
+        }
+    }
+    // Text preserves the digits when neither a long nor a nullable double can hold the column.
+    if (isOutsideLongRange || (hasMissing && hasLargeInteger)) {
+        return {dataType: "char", isInexact};
     }
     return {dataType: hasMissing ? "double" : (INTEGER_TYPES[typeIndex]?.dataType ?? "long"), isInexact};
 }
 
-function getColumnFormat(column: ProcessedColumnData | undefined, rowIndices: number[]): {dataType: VotableDataType; format: (value: unknown) => string; isInexact?: boolean} {
-    const values: ArrayLike<unknown> = column?.data ?? [];
-    const columnType = column?.dataType;
+function getColumnFormat(columnType: ProcessedColumnData["dataType"], values: ArrayLike<unknown>, rowIndices: number[]): {dataType: VotableDataType; format: (value: unknown) => string; isInexact?: boolean} {
     switch (columnType) {
         case CARTA.ColumnType.Bool:
             return {dataType: "boolean", format: formatBoolean};
@@ -185,13 +196,14 @@ export function createVotable({name, description, coosys, params = [], headers, 
     const inexactColumnNames: string[] = [];
     const fields = headers.map(header => {
         const column = columns.get(header.columnIndex ?? NaN);
-        const {dataType, format, isInexact} = getColumnFormat(column, rowIndices);
+        const values: ArrayLike<unknown> = column?.exactData ?? column?.data ?? [];
+        const {dataType, format, isInexact} = getColumnFormat(column?.dataType, values, rowIndices);
         if (isInexact) {
             inexactColumnNames.push(header.name ?? "");
         }
         return {
             element: describedElement("FIELD", `${attribute("name", header.name)}${typeAttributes(dataType)}${attribute("unit", header.units)}`, header.description),
-            values: (column?.data ?? []) as ArrayLike<unknown>,
+            values,
             format
         };
     });

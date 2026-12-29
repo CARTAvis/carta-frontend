@@ -97,6 +97,22 @@ describe("createVotable", () => {
         expect(cells).toEqual([["9007199254740991", "2252802052894084352"]]);
     });
 
+    test("avoids overflowing long when the largest signed ID rounds up", () => {
+        const {types, cells, inexactColumnNames} = write([{name: "id", dataType: CARTA.ColumnType.Int64, data: [Number("9223372036854775807")]}]);
+        expect(types).toEqual(["char"]);
+        expect(cells).toEqual([["9223372036854775808"]]);
+        expect(inexactColumnNames).toEqual(["id"]);
+    });
+
+    test("keeps exact IDs when available, including alongside missing values", () => {
+        const id = BigInt("3462352802052894085");
+        const column = {dataType: CARTA.ColumnType.Int64, data: [Number(id), NaN], exactData: [id, NaN]};
+        const source = [{name: "id", ...column}];
+        const columns = new Map([[0, column]]);
+        expect(write(source, {columns})).toMatchObject({types: ["char"], cells: [[String(id)], [""]], inexactColumnNames: []});
+        expect(write(source, {columns, rowIndices: [0]})).toMatchObject({types: ["long"], cells: [[String(id)]], inexactColumnNames: []});
+    });
+
     test("writes a column of an unsupported type as text", () => {
         const {types, cells} = write([{name: "flag", dataType: CARTA.ColumnType.UnsupportedType, data: ["T", ""]}]);
         expect(types).toEqual(["char"]);
