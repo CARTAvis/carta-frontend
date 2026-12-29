@@ -1,3 +1,5 @@
+import {observable, runInAction} from "mobx";
+
 import {AppToaster} from "components/Shared";
 import {LastSessionMode} from "enums";
 import {type AppStore, PreferenceStore} from "stores";
@@ -33,7 +35,10 @@ function makeStore(
         preferenceStore: {lastSessionMode: mode, setPreference: rs.fn()},
         restoreSavedSession: rs.fn(async () => true),
         lastWorkspaceLoad: {report: {issues}},
-        frames: []
+        frames: observable.array<unknown>([], {deep: false}),
+        isFileLoading: false,
+        isLoadingWorkspace: false,
+        scripting: {connection: {isShown: false}}
     };
     const peers = {findOpen: async () => new Set(open), watch: rs.fn()} as unknown as SessionPeers;
     return {appStore, store: new LastSessionStore(appStore as unknown as AppStore, sessions as unknown as SavedSessions, peers, {previousId, isBrowserReload})};
@@ -69,6 +74,25 @@ describe("LastSessionStore", () => {
         expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
         expect(appStore.preferenceStore.setPreference).not.toHaveBeenCalled();
         expect(store.previousSession?.id).toBe("old");
+    });
+
+    test("closes the question when a script opens an image, and leaves the image", async () => {
+        const {appStore, store} = makeStore(new FakeSessions(SESSION));
+        const started = store.start(false);
+        await rs.waitFor(() => expect(store.offeredSessions).toHaveLength(1));
+        runInAction(() => appStore.frames.push({}));
+        expect(await started).toBe(false);
+        expect(store.offeredSessions).toEqual([]);
+        expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
+        expect(store.previousSession?.id).toBe("old");
+    });
+
+    test("does not replace the image that a script opened during the start", async () => {
+        const {appStore, store} = makeStore(new FakeSessions(SESSION), {mode: LastSessionMode.Always});
+        const started = store.start(false);
+        runInAction(() => appStore.frames.push({}));
+        expect(await started).toBe(false);
+        expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
     });
 
     test("only shows a notice after the user loads the page again", async () => {
