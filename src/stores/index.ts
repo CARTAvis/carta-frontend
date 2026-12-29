@@ -34,6 +34,7 @@ export * from "./Scripting/ContourJob";
 export * from "./Scripting/ImageGenerationJobs";
 export * from "./Scripting/JobWatch";
 export * from "./Scripting/ScriptingJob";
+export * from "./Scripting/ScriptingRegions";
 export * from "./Scripting/ScriptingStore";
 export * from "./Snippet/SnippetStore";
 export * from "./SpatialProfileStore/SpatialProfileStore";

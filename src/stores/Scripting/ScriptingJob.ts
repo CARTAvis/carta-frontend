@@ -23,6 +23,7 @@ export type ScriptingErrorCode =
     | "not_a_cube"
     | "image_closed"
     | "region_deleted"
+    | "region_locked"
     | "workspace_loaded"
     | "connection_lost"
     | "channel_changed"
