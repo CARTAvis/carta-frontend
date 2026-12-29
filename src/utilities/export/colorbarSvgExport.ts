@@ -4,6 +4,8 @@ export type ColorbarPosition = "right" | "top" | "bottom";
 
 export interface ColorbarSvgOptions {
     colorscaleArray: (string | number)[];
+    /** Whether the colormap has steps. The bar is then drawn as blocks, because a PDF blurs the steps of a gradient. */
+    isStepped?: boolean;
     position: ColorbarPosition;
     bar: {x: number; y: number; width: number; height: number; gradientVisible: boolean};
     /** `linePositions` places the tick lines. It defaults to `positions`, which place the numbers. */
@@ -54,8 +56,21 @@ export function getColorbarRect(bar: ColorbarSvgOptions["bar"], position: Colorb
     return {x: bar.x + (isWholePixel(bar.x) ? 0.5 : 0), y: bar.y + (position === "top" ? -0.5 : 0.5), width: bar.width + widthShift, height: bar.height};
 }
 
+/** Returns the blocks of equal color of a colorscale, each with the offset where it starts. A step is in the middle between two stops. */
+function getColorBlocks(stops: {offset: number; color: string}[]): {offset: number; color: string}[] {
+    const blocks: {offset: number; color: string}[] = [];
+    stops.forEach(({offset, color}, index) => {
+        if (!index) {
+            blocks.push({offset: 0, color});
+        } else if (color !== stops[index - 1].color) {
+            blocks.push({offset: (offset + stops[index - 1].offset) / 2, color});
+        }
+    });
+    return blocks;
+}
+
 /** Renders the colorbar to SVG with gradient, ticks, labels, and title. */
-export function renderColorbarToSvg({colorscaleArray, position, bar, ticks, numbers, label, border}: ColorbarSvgOptions): SVGGElement {
+export function renderColorbarToSvg({colorscaleArray, isStepped, position, bar, ticks, numbers, label, border}: ColorbarSvgOptions): SVGGElement {
     const group = svgGroupFromLayer("colorbar");
     const defs = document.createElementNS(SVG_NS, "defs");
     group.appendChild(defs);
@@ -74,8 +89,8 @@ export function renderColorbarToSvg({colorscaleArray, position, bar, ticks, numb
     );
 
     // Preserve the supplied colorscale stops.
+    const stops: {offset: number; color: string}[] = [];
     if (colorscaleArray && colorscaleArray.length >= 2) {
-        const stops: {offset: number; color: string}[] = [];
         for (let i = 0; i < colorscaleArray.length; i += 2) {
             stops.push({
                 offset: colorscaleArray[i] as number,
@@ -96,14 +111,22 @@ export function renderColorbarToSvg({colorscaleArray, position, bar, ticks, numb
             gradient.appendChild(stop);
         }
     }
-    defs.appendChild(gradient);
 
-    // Gradient bar
-    const barRect = createSvgElement("rect", {
-        ...rect,
-        fill: bar.gradientVisible ? `url(#${gradientId})` : "none"
-    });
-    group.appendChild(barRect);
+    if (isStepped && bar.gradientVisible) {
+        // Each block goes on to the end of the bar, under the next ones, so that no gap shows between them.
+        for (const {offset, color} of getColorBlocks(stops)) {
+            const block = isVertical ? {...rect, y: rect.y + offset * bar.height, height: rect.height - offset * bar.height} : {...rect, width: rect.width - offset * bar.width};
+            group.appendChild(createSvgElement("rect", {...block, fill: normalizeGradientColor(color)}));
+        }
+    } else {
+        defs.appendChild(gradient);
+        // Gradient bar
+        const barRect = createSvgElement("rect", {
+            ...rect,
+            fill: bar.gradientVisible ? `url(#${gradientId})` : "none"
+        });
+        group.appendChild(barRect);
+    }
 
     // Border
     if (border.visible) {

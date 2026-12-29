@@ -320,6 +320,34 @@ describe("renderColorbarToSvg", () => {
         expect(labels[1]).toHaveAttribute("y", expectedLabelY);
     });
 
+    test.each([
+        [
+            "right",
+            ["y", "height"],
+            [
+                [9.5, 80],
+                [49.5, 40]
+            ]
+        ],
+        [
+            "bottom",
+            ["x", "width"],
+            [
+                [100.5, 8],
+                [100.5, 4]
+            ]
+        ]
+    ] as const)("draws a %s bar with color steps as blocks", (position, [start, length], expected) => {
+        const options = {...createOptions(), position, isStepped: true, colorscaleArray: [0, "#000", 0.25, "#000", 0.75, "#fff", 1, "#fff"]};
+        options.border.visible = false;
+        const group = renderColorbarToSvg(options);
+        const blocks = [...group.querySelectorAll("rect")];
+
+        expect(group.querySelector("linearGradient")).toBeNull();
+        expect(blocks.map(block => block.getAttribute("fill"))).toEqual(["#000", "#fff"]);
+        expect(blocks.map(block => [Number(block.getAttribute(start)), Number(block.getAttribute(length))])).toEqual(expected);
+    });
+
     test("reverses horizontal gradient direction to match the canvas", () => {
         const options = createOptions();
         options.position = "bottom";

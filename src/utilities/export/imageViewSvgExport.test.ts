@@ -674,6 +674,7 @@ describe("getPanelSvg", () => {
         expect(renderAstOverlayToSvgMock).toHaveBeenNthCalledWith(2, frame.channelMapOuterOverlayStore, expect.anything(), mockAppStore.overlaySettings, 1, true);
         expect(renderColorbarToSvgMock).toHaveBeenCalledWith({
             colorscaleArray: expect.anything(),
+            isStepped: false,
             position: "right",
             bar: {x: 107, y: 7, width: 10, height: 80, gradientVisible: true},
             // The tick line moves to the middle of a pixel, as on the screen. The number stays.

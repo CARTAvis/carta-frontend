@@ -504,6 +504,7 @@ function buildColorbarSvg(frame: FrameStore, colorbarSettings: OverlayColorbarSe
 
     return renderColorbarToSvg({
         colorscaleArray,
+        isStepped: frame.renderConfig.numColors > 0,
         position: colorbarSettings.position,
         bar: {
             x: barX,
