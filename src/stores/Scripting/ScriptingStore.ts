@@ -5,6 +5,7 @@ import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
 
 import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfileSettings, type SpectralProfileSettings, startHistogram, startRegionStatistics, startSpatialProfile, startSpectralProfile} from "./AnalysisJobs";
+import {AnimationJob, type AnimationSettings, type AnimationState, animationStateOf} from "./AnimationJob";
 import {
     catalogDescriptionOf,
     CatalogLoadJob,
@@ -438,6 +439,27 @@ export class ScriptingStore {
     };
 
     /**
+     * Starts a job that plays an animation with the animator. It is done when the range was played once, or, with `loop`, when the user or a
+     * script stops the animation. Cancelling it stops the animation.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startAnimation = (settings?: AnimationSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(AnimationJob.start(this.nextId++, this.appStore, settings)), options);
+    };
+
+    /** Stops the animation, also one that the user started. Does nothing when none plays. Returns the animator as it is then. */
+    stopAnimation = (): AnimationState => {
+        this.appStore.animatorStore.stopAnimation();
+        return animationStateOf(this.appStore);
+    };
+
+    /** Returns whether an animation plays, with the settings of the animator and what is shown now. */
+    getAnimation = (): AnimationState => {
+        return animationStateOf(this.appStore);
+    };
+
+    /**
      * Returns the status, progress and result of a job.
      *
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
@@ -741,6 +763,9 @@ export class ScriptingStore {
         setOffsetCoordinates: {params: ["fileId", "settings"], job: false},
         setWcsOverlay: {params: ["settings"], job: false},
         setRegionStyle: {params: ["fileId", "regionId", "settings"], job: false},
+        startAnimation: {params: ["settings", "options"], job: true},
+        stopAnimation: {params: [], job: false},
+        getAnimation: {params: [], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }
