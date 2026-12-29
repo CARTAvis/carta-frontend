@@ -1,7 +1,7 @@
 import type React from "react";
 import {type Mock, rs} from "@rstest/core";
 import Ajv from "ajv";
-import {Actions} from "flexlayout-react";
+import {Actions, DockLocation, Model} from "flexlayout-react";
 import {runInAction} from "mobx";
 
 import {CatalogPlotType, CatalogSettingsTabs, DragMode, HelpType, IsoTimePrecision, RelativeTimeReference, RelativeTimeUnit, TimeLabelFormat, TimeScale, TimeZoneMode, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
@@ -107,28 +107,207 @@ describe("WidgetsStore PV preview test ids", () => {
         expect(children[1].props.isDocked).toBe(true);
     });
 
-    test("blocks popout actions for non-image tabs", () => {
+    test("blocks popout actions for a placeholder and a tabset that holds one", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
-        layoutModelMock.getNodeById.mockReturnValue({
-            getType: () => "tab",
-            getComponent: () => "stats"
-        });
+        layoutModelMock.getNodeById.mockReturnValue({getType: () => "tab", getComponent: () => "placeholder"});
+        expect(widgetsStore.onAction({type: Actions.POPOUT_TAB, data: {node: "placeholder-0"}})).toBeUndefined();
 
-        const result = widgetsStore.onAction({type: Actions.POPOUT_TAB, data: {node: "stats-0"}});
-
-        expect(result).toBeUndefined();
-    });
-
-    test("blocks popout tabset actions when any tab is not image-view", () => {
-        const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
         layoutModelMock.getNodeById.mockReturnValue({
             getType: () => "tabset",
-            getChildren: () => [{getComponent: () => "image-view"}, {getComponent: () => "stats"}]
+            getChildren: () => [{getComponent: () => "image-view"}, {getComponent: () => "placeholder"}]
+        });
+        expect(widgetsStore.onAction({type: Actions.POPOUT_TABSET, data: {node: "tabset-1"}})).toBeUndefined();
+    });
+
+    describe("in a real layout", () => {
+        const createModel = () => {
+            const tabset = (id: string, component: string, weight: number) => ({type: "tabset", id: `${id}-tabset`, weight, children: [{type: "tab", id, component, name: id, enablePopout: true}]});
+            return Model.fromJson({
+                global: {},
+                layout: {type: "row", children: [tabset("image-view", "image-view", 50), tabset("stats-0", "stats", 20), tabset("histogram-0", "histogram", 30)]}
+            } as any);
+        };
+        const weights = (model: Model) =>
+            model
+                .getRootRow()
+                .getChildren()
+                .map(node => [(node.getChildren()[0] as any).getId(), Math.round((node as any).getWeight())]);
+        /** Runs an action as the FlexLayout component does: the store can replace or refuse it. */
+        const run = (widgetsStore: WidgetsStore, model: Model, action: any) => {
+            const allowed = widgetsStore.onAction(action);
+            if (allowed) {
+                model.doAction(allowed);
+            }
+        };
+        const closePopout = (widgetsStore: WidgetsStore, model: Model) => {
+            const layoutId = [...model.getLayouts().keys()].find(id => !model.getLayouts().get(id)?.isMainLayout());
+            run(widgetsStore, model, Actions.closePopout(layoutId as string));
+        };
+
+        test("docks a popped-out widget back in its place with the sizes of its row", () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            const model = createModel();
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
+
+            run(widgetsStore, model, Actions.popoutTab("stats-0"));
+            expect(model.getLayouts().size).toBe(2);
+            closePopout(widgetsStore, model);
+
+            expect(model.getLayouts().size).toBe(1);
+            expect(weights(model)).toEqual([
+                ["image-view", 50],
+                ["stats-0", 20],
+                ["histogram-0", 30]
+            ]);
         });
 
-        const result = widgetsStore.onAction({type: Actions.POPOUT_TABSET, data: {node: "tabset-1"}});
+        test("pops out a docked or a floating widget by a command, by its ID or its type", () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            const model = createModel();
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, zIndexManager: new FloatingObjzIndexManager()} as any);
 
-        expect(result).toBeUndefined();
+            expect(widgetsStore.popOutWidget("stats")).toBe(true);
+            expect((model.getNodeById("stats-0") as any).isPoppedOut()).toBe(true);
+            expect(widgetsStore.popOutWidget("stats-0")).toBe(true);
+            expect(model.getLayouts().size).toBe(2);
+            closePopout(widgetsStore, model);
+            expect(weights(model).map(([id]) => id)).toEqual(["image-view", "stats-0", "histogram-0"]);
+
+            expect(widgetsStore.popOutWidget("log")).toBe(false);
+            widgetsStore.addFloatingWidget(new WidgetConfig("log-0", getWidgetMap().get("log")!.config));
+            expect(widgetsStore.popOutWidget("log")).toBe(true);
+            expect((model.getNodeById("log-0") as any).isEnablePopoutIcon()).toBe(false);
+            closePopout(widgetsStore, model);
+            expect(widgetsStore.floatingWidgets.map(widget => widget.id)).toEqual(["log-0"]);
+        });
+
+        test("pops out the settings of a widget by a command, and closes their window with the widget", async () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: createModel()} as any);
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, zIndexManager: new FloatingObjzIndexManager()} as any);
+            const panel = document.createElement("div");
+            panel.className = "floating-widget";
+            panel.innerHTML = '<div data-testid="histogram-0-floating-settings-0-content"></div>';
+            Object.defineProperty(panel, "offsetWidth", {value: 300});
+            document.body.append(panel);
+            /** Runs the command, with a window that loads at once. */
+            const popOutSettings = async (idOrType: string) => {
+                const popoutWindow = Object.assign(new EventTarget(), {document: document.implementation.createHTMLDocument(), closed: false, focus: rs.fn(), close: rs.fn()});
+                const open = rs.spyOn(window, "open").mockReturnValue(popoutWindow as unknown as Window);
+                open.mockClear();
+                const result = widgetsStore.popOutSettings(idOrType);
+                await new Promise(resolve => setTimeout(resolve));
+                popoutWindow.dispatchEvent(new Event("load"));
+                return {result: await result, popoutWindow, open};
+            };
+
+            // A widget without settings, and one that is not open
+            expect((await popOutSettings("stats")).result).toBe(false);
+            expect((await popOutSettings("stokes")).result).toBe(false);
+            expect(widgetsStore.floatingWidgets).toHaveLength(0);
+
+            const first = await popOutSettings("histogram");
+            const [{id}] = widgetsStore.floatingWidgets;
+            expect(first.result).toBe(true);
+            expect(widgetsStore.settingsPopoutWindows.get(id)).toBe(first.popoutWindow);
+
+            const again = await popOutSettings("histogram-0");
+            expect(again.result).toBe(true);
+            expect(again.open).not.toHaveBeenCalled();
+            expect(first.popoutWindow.focus).toHaveBeenCalledTimes(1);
+
+            first.popoutWindow.dispatchEvent(new Event("pagehide"));
+            expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
+            expect(widgetsStore.floatingWidgets.map(widget => widget.id)).toEqual([id]);
+
+            const second = await popOutSettings("histogram");
+            widgetsStore.removeFloatingWidget(id);
+            expect(second.popoutWindow.close).toHaveBeenCalledTimes(1);
+            expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
+
+            // A replacement panel can reuse the ID before the first window loads.
+            const pending = popOutSettings("histogram");
+            widgetsStore.removeFloatingWidget(id);
+            widgetsStore.createFloatingSettingsWidget("Histogram", "histogram-0", "histogram");
+            expect(widgetsStore.floatingWidgets.map(widget => widget.id)).toEqual([id]);
+            const stale = await pending;
+            expect(stale.result).toBe(false);
+            expect(stale.popoutWindow.close).toHaveBeenCalledTimes(1);
+            expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
+            panel.remove();
+        });
+
+        const setUpImageViewer = () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            const model = createModel();
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
+            const sizes = () =>
+                model
+                    .getRootRow()
+                    .getChildren()
+                    .map(node => [node.getId(), Math.round((node as any).getWeight())]);
+            return {widgetsStore, model, sizes, before: sizes(), json: JSON.stringify(model.toJson())};
+        };
+
+        test("keeps the space of a popped-out image viewer, and docks the viewer back in it", () => {
+            const {widgetsStore, model, sizes, before, json} = setUpImageViewer();
+            const tabset = model.getNodeById("image-view-tabset") as any;
+
+            run(widgetsStore, model, Actions.popoutTab("image-view"));
+            expect(sizes()).toEqual(before);
+            expect(widgetsStore.onTabSetPlaceHolder(tabset)).not.toBeNull();
+            expect(widgetsStore.onTabSetPlaceHolder(model.getNodeById("stats-0-tabset") as any)).toBeNull();
+
+            closePopout(widgetsStore, model);
+            expect(sizes()).toEqual(before);
+            expect(model.getNodeById("image-view")?.getParent()?.getId()).toBe("image-view-tabset");
+            // Nothing of it stays in a saved layout, apart from the tabset that was used last.
+            expect(JSON.parse(JSON.stringify(model.toJson()).replace(/,"active":true/g, ""))).toEqual(JSON.parse(json.replace(/,"active":true/g, "")));
+        });
+
+        test("shows the other widgets when a maximized image viewer pops out", () => {
+            const {widgetsStore, model, sizes, before} = setUpImageViewer();
+            model.doAction(Actions.maximizeToggle("image-view-tabset"));
+
+            run(widgetsStore, model, Actions.popoutTab("image-view"));
+            expect(model.getMaximizedTabset(model.getRootRow().getLayoutId())).toBeUndefined();
+            expect(sizes()).toEqual(before);
+        });
+
+        test("removes the kept space when the image viewer is dragged from its window to another place", () => {
+            const {widgetsStore, model} = setUpImageViewer();
+            run(widgetsStore, model, Actions.popoutTab("image-view"));
+
+            run(widgetsStore, model, Actions.moveNode("histogram-0", "stats-0-tabset", DockLocation.CENTER, -1));
+            expect(model.getNodeById("image-view-tabset")).toBeDefined();
+            run(widgetsStore, model, Actions.moveNode("image-view", "stats-0-tabset", DockLocation.CENTER, -1));
+            expect(model.getNodeById("image-view-tabset")).toBeUndefined();
+            expect(model.getNodeById("image-view")?.getParent()?.getId()).toBe("stats-0-tabset");
+        });
+
+        test("floats a widget that popped out from floating again, with its last title, and docks it once it was docked", () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            const model = createModel();
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, zIndexManager: new FloatingObjzIndexManager()} as any);
+            const config = new WidgetConfig("log-0", getWidgetMap().get("log")!.config);
+            widgetsStore.addFloatingWidget(config);
+
+            widgetsStore.popoutFloatingWidget(config);
+            expect(widgetsStore.floatingWidgets).toHaveLength(0);
+            model.doAction(Actions.renameTab("log-0", "New title"));
+            closePopout(widgetsStore, model);
+            expect(widgetsStore.floatingWidgets.map(widget => [widget.id, widget.title])).toEqual([["log-0", "New title"]]);
+
+            widgetsStore.popoutFloatingWidget(widgetsStore.floatingWidgets[0]);
+            // The user drags the tab from the pop-out window into the layout, and pops it out from there.
+            model.doAction(Actions.moveNode("log-0", "stats-0-tabset", DockLocation.CENTER, -1));
+            run(widgetsStore, model, Actions.popoutTab("log-0"));
+            closePopout(widgetsStore, model);
+            expect(widgetsStore.floatingWidgets).toHaveLength(0);
+            expect(model.getNodeById("log-0")?.getParent()?.getId()).toBe("stats-0-tabset");
+        });
     });
 
     test("shows a settings button for a docked Animator", () => {
@@ -148,6 +327,22 @@ describe("WidgetsStore PV preview test ids", () => {
 
         const buttons = (renderValues.buttons || []) as React.ReactElement[];
         expect(buttons.some(button => button.props["data-testid"] === "animator-0-header-settings-button")).toBe(true);
+    });
+
+    test.each(["image-view", "stats"])("shows a button that closes the window of a popped-out %s", component => {
+        const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+        const close = rs.fn();
+        const buttonsOf = (isPoppedOut: boolean) => {
+            const selectedNode = {getComponent: () => component, getId: () => component, isPoppedOut: () => isPoppedOut, getLayout: () => ({getWindow: () => ({close})})};
+            const renderValues: {buttons?: React.ReactElement<any>[]} = {};
+            widgetsStore.onRenderTabSet({canMaximize: () => false, getSelectedNode: () => selectedNode} as any, renderValues as any);
+            return (renderValues.buttons ?? []).filter(button => button.props["data-testid"] === `${component}-header-close-popout-button`);
+        };
+
+        expect(buttonsOf(false)).toHaveLength(0);
+        const [button] = buttonsOf(true);
+        button.props.onClick({stopPropagation: rs.fn()});
+        expect(close).toHaveBeenCalledTimes(1);
     });
 
     test("selects the canonical docked widget tab", () => {

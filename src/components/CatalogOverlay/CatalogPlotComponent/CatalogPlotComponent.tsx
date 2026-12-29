@@ -14,6 +14,7 @@ import tinycolor from "tinycolor2";
 
 import {ClearableNumericInputComponent, ProfilerInfoComponent} from "components/Shared";
 import {type MultiPlotProps} from "components/Shared/LinePlot/PlotContainer/PlotContainerComponent";
+import {POPOUT_RESIZE_PLUGIN} from "components/Shared/LinePlot/PlotContainer/popoutResizePlugin";
 import {ToolbarComponent} from "components/Shared/LinePlot/Toolbar/ToolbarComponent";
 import {ScatterPlotComponent} from "components/Shared/ScatterPlot/ScatterPlotComponent";
 import {CatalogPlotType, DragMode, PlotType, TickType} from "enums";
@@ -40,7 +41,7 @@ import {CatalogScatterWebGL} from "./CatalogScatterWebGL";
 
 import "./CatalogPlotComponent.scss";
 
-Chart.register(BarController, BarElement, Legend, LinearScale, LogarithmicScale, PointElement);
+Chart.register(POPOUT_RESIZE_PLUGIN, BarController, BarElement, Legend, LinearScale, LogarithmicScale, PointElement);
 
 const DEFAULT_NUM_BINS = 10; // default fallback
 const DOUBLE_CLICK_THRESHOLD = 300;
