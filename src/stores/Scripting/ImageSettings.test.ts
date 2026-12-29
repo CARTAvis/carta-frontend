@@ -1,7 +1,8 @@
 import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
-import {FrameScaling, ImageType} from "enums";
+import {FrameScaling, ImageType, SpectralSystem, SpectralType, SpectralUnit} from "enums";
+import {SPECTRAL_COORDS_SUPPORTED} from "models/Spectral/SpectralDefinition";
 import {AppStore, ChannelMapStore, ScriptingStore} from "stores";
 
 function errorOf(call: () => unknown): unknown {
@@ -80,5 +81,39 @@ describe("setRasterScaling", () => {
         check({alpha: 5}, "settings.alpha", "The LINEAR scaling does not use an alpha value");
         expect(calls()).toEqual([[], [], []]);
         expect(errorOf(() => store.setRasterScaling(4, {gamma: 1}))).toMatchObject({reason: "image_not_open", parameter: undefined});
+    });
+});
+
+describe("the spectral axis", () => {
+    function createSession(types: SpectralType[] = [SpectralType.VRAD, SpectralType.FREQ, SpectralType.CHANNEL], systems = [SpectralSystem.LSRK, SpectralSystem.BARY]) {
+        const frame = {
+            frameInfo: {fileId: 3},
+            spectralSystemsSupported: systems,
+            spectralCoordsSupported: new Map([...SPECTRAL_COORDS_SUPPORTED].filter(([, {type}]) => types.includes(type))),
+            setSpectralSystem: rs.fn(),
+            setSpectralCoordinate: rs.fn()
+        };
+        return {frame, store: new ScriptingStore({frames: [frame]} as unknown as AppStore)};
+    }
+
+    test("sets a system and a coordinate, with the default unit of the type", () => {
+        const {frame, store} = createSession();
+        store.setSpectralSystem(3, SpectralSystem.BARY);
+        store.setSpectralCoordinate(3, SpectralType.VRAD, SpectralUnit.MS);
+        store.setSpectralCoordinate(3, SpectralType.FREQ);
+        expect(frame.setSpectralSystem.mock.calls).toEqual([[SpectralSystem.BARY]]);
+        expect(frame.setSpectralCoordinate.mock.calls).toEqual([["Radio velocity (m/s)"], ["Frequency (GHz)"]]);
+    });
+
+    test("names what the image cannot use, with what it can", () => {
+        const {frame, store} = createSession();
+        expect(errorOf(() => store.setSpectralSystem(3, SpectralSystem.TOPO))).toMatchObject({parameter: "system", message: "The image cannot use the spectral system TOPOCENT. It can use: LSRK, BARYCENT"});
+        expect(errorOf(() => store.setSpectralCoordinate(3, SpectralType.VOPT))).toMatchObject({parameter: "type", message: "The image cannot use the spectral type VOPT. It can use: VRAD, FREQ"});
+        expect(errorOf(() => store.setSpectralCoordinate(3, SpectralType.VRAD, SpectralUnit.HZ))).toMatchObject({parameter: "unit", message: "The spectral type VRAD cannot have the unit Hz. It can have: km/s, m/s"});
+        expect(errorOf(() => store.setSpectralSystem(4, SpectralSystem.LSRK))).toMatchObject({reason: "image_not_open"});
+        const plain = createSession([SpectralType.CHANNEL], []);
+        expect(errorOf(() => plain.store.setSpectralSystem(3, SpectralSystem.LSRK))).toMatchObject({parameter: "system", message: expect.stringContaining("no spectral system")});
+        expect(errorOf(() => plain.store.setSpectralCoordinate(3, SpectralType.VRAD))).toMatchObject({parameter: "type", message: expect.stringContaining("no spectral axis")});
+        [frame, plain.frame].forEach(({setSpectralSystem, setSpectralCoordinate}) => expect([setSpectralSystem, setSpectralCoordinate].flatMap(setter => setter.mock.calls)).toEqual([]));
     });
 });

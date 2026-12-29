@@ -1,3 +1,5 @@
+import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
+
 import {type Workspace, WorkspaceWriteError} from "models";
 import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
@@ -20,7 +22,7 @@ import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
-import {type ChannelMapSettings, type RasterScalingSettings, setChannelMap, setRasterScaling} from "./ImageSettings";
+import {type ChannelMapSettings, type RasterScalingSettings, setChannelMap, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
@@ -363,6 +365,25 @@ export class ScriptingStore {
         setRasterScaling(this.appStore, fileId, settings);
     };
 
+    /**
+     * Sets the spectral system of an image, and of the images that are spectrally matched to it.
+     *
+     * @throws A `ScriptingError` when the image is not open, or when it cannot be shown in the system.
+     */
+    setSpectralSystem = (fileId: number, system: SpectralSystem): void => {
+        setSpectralSystem(this.appStore, fileId, system);
+    };
+
+    /**
+     * Sets the type and the unit of the spectral coordinate of an image, and of the images that are spectrally matched to it.
+     *
+     * @param unit - The default is the default unit of the type.
+     * @throws A `ScriptingError` when the image is not open, or when it cannot be shown in the coordinate.
+     */
+    setSpectralCoordinate = (fileId: number, type: SpectralType, unit?: SpectralUnit | null): void => {
+        setSpectralCoordinate(this.appStore, fileId, type, unit);
+    };
+
     /** Lists the open widgets, docked and floating. */
     listWidgets = (): ScriptingWidget[] => {
         return listWidgets(this.appStore);
@@ -676,6 +697,8 @@ export class ScriptingStore {
         closeWidget: {params: ["widgetId"], job: false},
         setChannelMap: {params: ["settings"], job: false},
         setRasterScaling: {params: ["fileId", "settings"], job: false},
+        setSpectralSystem: {params: ["fileId", "system"], job: false},
+        setSpectralCoordinate: {params: ["fileId", "type", "unit"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

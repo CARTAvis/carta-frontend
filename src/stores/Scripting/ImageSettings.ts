@@ -1,6 +1,7 @@
 import {runInAction} from "mobx";
 
-import {FrameScaling} from "enums";
+import {FrameScaling, type SpectralSystem, SpectralType, type SpectralUnit} from "enums";
+import {SPECTRAL_DEFAULT_UNIT} from "models";
 import {type AppStore, ChannelMapStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {getScalingParameterConfig, SUPPORTED_SCALING_TYPES} from "utilities";
@@ -132,4 +133,45 @@ export function setRasterScaling(appStore: AppStore, fileId: number, settings: R
             renderConfig.setGamma(gamma);
         }
     });
+}
+
+/**
+ * Sets the spectral system of an image, and of the images that are spectrally matched to it.
+ *
+ * @throws A `ScriptingError` when the image is not open, or when it cannot be shown in the system.
+ */
+export function setSpectralSystem(appStore: AppStore, fileId: number, system: SpectralSystem): void {
+    const frame = imageOf(appStore, fileId);
+    const systems = frame.spectralSystemsSupported ?? [];
+    if (!systems.includes(system)) {
+        const message = systems.length ? `The image cannot use the spectral system ${system}. It can use: ${systems.join(", ")}` : "The image has no spectral system that CARTA can convert";
+        throw new ScriptingError("invalid_settings", message, "system");
+    }
+    frame.setSpectralSystem(system);
+}
+
+/**
+ * Sets the type and the unit of the spectral coordinate of an image, and of the images that are spectrally matched to it.
+ *
+ * @param unit - The default is the default unit of the type.
+ * @throws A `ScriptingError` when the image is not open, or when it cannot be shown in the coordinate.
+ */
+export function setSpectralCoordinate(appStore: AppStore, fileId: number, type: SpectralType, unit?: SpectralUnit | null): void {
+    const frame = imageOf(appStore, fileId);
+    const coordinates = Array.from(frame.spectralCoordsSupported ?? []);
+    const typesOf = (items: typeof coordinates) => [...new Set(items.map(([, coordinate]) => coordinate.type))];
+    const types = typesOf(coordinates);
+    if (!types.includes(type)) {
+        // Every image can show its channels, but that is no conversion.
+        const converted = types.filter(other => other && other !== SpectralType.CHANNEL);
+        const message = converted.length ? `The image cannot use the spectral type ${type}. It can use: ${converted.join(", ")}` : "The image has no spectral axis that CARTA can convert";
+        throw new ScriptingError("invalid_settings", message, "type");
+    }
+    const ofType = coordinates.filter(([, coordinate]) => coordinate.type === type);
+    const usedUnit = unit ?? SPECTRAL_DEFAULT_UNIT.get(type) ?? null;
+    const label = ofType.find(([, coordinate]) => coordinate.unit === usedUnit)?.[0];
+    if (!label) {
+        throw new ScriptingError("invalid_settings", `The spectral type ${type} cannot have the unit ${usedUnit}. It can have: ${ofType.map(([, coordinate]) => coordinate.unit).join(", ")}`, "unit");
+    }
+    frame.setSpectralCoordinate(label);
 }
