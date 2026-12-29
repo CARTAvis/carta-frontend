@@ -30,6 +30,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
     const frame = channelMapStore.displayedFrame;
     const image = channelMapStore.displayedImage;
     const overlaySettings = appStore.overlaySettings;
+    const isColorBlending = image?.type === ImageType.COLOR_BLENDING;
 
     const [isImageToolbarVisible, setImageToolbarVisible] = React.useState(false);
     const [cursorInfoSpace] = React.useState(() => new CursorInfoSpace());
@@ -78,10 +79,6 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
         frame?.setCenter(cursorInfo.posImageSpace.x, cursorInfo.posImageSpace.y);
     };
 
-    if (image?.type === ImageType.COLOR_BLENDING) {
-        return <NonIdealState icon={"error"} title={"Not supported"} description={"Color blending images in channel map view is not supported"} />;
-    }
-
     if (!image) {
         return <NonIdealState icon={"folder-open"} title={"No image available"} description={"No image data to display"} />;
     }
@@ -93,8 +90,9 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
         const top = outerPadding.top + (innerRenderHeight + gapY) * row;
         const coveredTop = cursorInfoSpace.inPanel(top - outerPadding.top);
         const isBottomLeftChannel = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
-        const isBeamShown = shouldShowBeamForAllChannels || frame.overlayBeamSettings.channelMapMode === BeamOverlayMode.AllPanels || isBottomLeftChannel;
-        const isScaleBarShown = frame.overlayScaleBarSettings.channelMapMode === BeamOverlayMode.AllPanels || isBottomLeftChannel;
+        // As in the normal view, a color blending has no beam and no scale bar.
+        const isBeamShown = !isColorBlending && (shouldShowBeamForAllChannels || frame.overlayBeamSettings.channelMapMode === BeamOverlayMode.AllPanels || isBottomLeftChannel);
+        const isScaleBarShown = !isColorBlending && (frame.overlayScaleBarSettings.channelMapMode === BeamOverlayMode.AllPanels || isBottomLeftChannel);
 
         return (
             channel < frame?.frameInfo.fileInfoExtended.depth && (
@@ -155,35 +153,39 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
         >
             <ChannelMapInnerOverlayComponent frame={frame} docked={props.isDocked} />
             {overlayComponents}
-            <RasterViewComponent
-                key={"raster-view-component-channel-map"}
-                image={image}
-                isDocked={props.isDocked}
-                pixelHighlightValue={channelMapStore.pixelHighlightValue}
-                row={0}
-                column={0}
-                renderWidth={outerRenderWidth}
-                renderHeight={outerRenderHeight}
-                channel={channelMapStore.channelArray}
-            />
-            <CursorOverlayComponent
-                cursorInfo={frame.cursorInfo}
-                cursorValue={frame.cursorInfo?.isInsideImage ? (frame.cursorValue?.value ?? 0) : 0}
-                decimals={frame.pixelValueDecimals(frame.cursorValue?.value ?? 0)}
-                isValueCurrent={frame.isCursorValueCurrent}
-                spectralInfo={frame.spectralInfo}
-                width={outerViewWidth}
-                left={outerPadding.left}
-                right={outerPadding.right}
-                isDocked={props.isDocked}
-                unit={frame.shownUnit}
-                top={outerPadding.top}
-                currentStokes={frame.requiredPolarizationInfo}
-                hasCursorValueToPercentage={frame.requiredUnit === "%"}
-                isPreview={frame.isPreview}
-                isVisible={isImageToolbarVisible}
-                onSizeChanged={cursorInfoSpace.setSize}
-            />
+            {(!isColorBlending || image.store.isRasterVisible) && (
+                <RasterViewComponent
+                    key={"raster-view-component-channel-map"}
+                    image={image}
+                    isDocked={props.isDocked}
+                    pixelHighlightValue={channelMapStore.pixelHighlightValue}
+                    row={0}
+                    column={0}
+                    renderWidth={outerRenderWidth}
+                    renderHeight={outerRenderHeight}
+                    channel={channelMapStore.channelArray}
+                />
+            )}
+            {!isColorBlending && (
+                <CursorOverlayComponent
+                    cursorInfo={frame.cursorInfo}
+                    cursorValue={frame.cursorInfo?.isInsideImage ? (frame.cursorValue?.value ?? 0) : 0}
+                    decimals={frame.pixelValueDecimals(frame.cursorValue?.value ?? 0)}
+                    isValueCurrent={frame.isCursorValueCurrent}
+                    spectralInfo={frame.spectralInfo}
+                    width={outerViewWidth}
+                    left={outerPadding.left}
+                    right={outerPadding.right}
+                    isDocked={props.isDocked}
+                    unit={frame.shownUnit}
+                    top={outerPadding.top}
+                    currentStokes={frame.requiredPolarizationInfo}
+                    hasCursorValueToPercentage={frame.requiredUnit === "%"}
+                    isPreview={frame.isPreview}
+                    isVisible={isImageToolbarVisible}
+                    onSizeChanged={cursorInfoSpace.setSize}
+                />
+            )}
             <ToolbarComponent
                 isDocked={props.isDocked}
                 isVisible={isImageToolbarVisible}
@@ -193,18 +195,8 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
                 onRegionViewZoom={zoom => onRegionViewZoom(frame, zoom)}
                 onZoomToFit={() => fitZoomFrameAndRegion(frame)}
             />
-            {overlaySettings.colorbar.isVisible && <ColorbarComponent frame={frame} onCursorHoverValueChanged={channelMapStore.setPixelHighlightValue} />}
-            <OverlayComponent
-                key={`overlay-view-component-outer`}
-                image={{
-                    type: ImageType.FRAME,
-                    store: frame
-                }}
-                overlaySettings={overlaySettings}
-                overlayStore={frame.channelMapOuterOverlayStore}
-                isDocked={props.isDocked}
-                isUnscaled={true}
-            />
+            {overlaySettings.colorbar.isVisible && !isColorBlending && <ColorbarComponent frame={frame} onCursorHoverValueChanged={channelMapStore.setPixelHighlightValue} />}
+            <OverlayComponent key={`overlay-view-component-outer`} image={image} overlaySettings={overlaySettings} overlayStore={frame.channelMapOuterOverlayStore} isDocked={props.isDocked} isUnscaled={true} />
         </div>
     );
 });

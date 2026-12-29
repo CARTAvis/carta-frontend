@@ -7,7 +7,7 @@ import tinycolor from "tinycolor2";
 
 import {ImageType} from "enums";
 import {type FrameView, type ImageItem, type Point2D, TileCoordinate} from "models";
-import {PreviewWebGLService, type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
+import {NO_CHANNEL, PreviewWebGLService, type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, NUM_TEXTURE_COLOR_MAPS, smoothStep} from "utilities";
@@ -61,7 +61,8 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         }
 
         this.sub = TileService.Instance.tileStream.subscribe(tileMessage => {
-            if ((!isFinite(this.channels?.length ?? NaN) && (!AppStore.Instance.channelMapStore.isChannelMapEnabled || this.imageStore?.isPreview)) || this.channels?.includes(tileMessage.channel ?? 0)) {
+            // The layers of a color blending have other channels in a channel map. The stream has only those that a map or an image shows.
+            if (this.channels || !AppStore.Instance.channelMapStore.isChannelMapEnabled || this.imageStore?.isPreview) {
                 this.scheduleCanvasUpdate();
             }
         });
@@ -101,16 +102,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
     };
 
     private renderMultipleCanvas = (frame: FrameStore) => {
-        const canvas = this.canvas;
-        const channels = this.props.channel;
-        const ctx = canvas.getContext("2d");
-        if (!ctx || !channels) {
-            return;
-        }
-
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
+        const channels = AppStore.Instance.channelMapStore.channelsOf(frame);
         this.gl.clear(GL2.COLOR_BUFFER_BIT | GL2.DEPTH_BUFFER_BIT);
 
         if (!channels.length) {
@@ -124,6 +116,9 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         const gapY = frame.channelMapInnerOverlayStore.gapY;
 
         channels.forEach((channel, index) => {
+            if (channel === NO_CHANNEL) {
+                return;
+            }
             const appStore = AppStore.Instance;
             const channelMapStore = appStore.channelMapStore;
             const column = index % channelMapStore.numColumns;
@@ -551,6 +546,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                     axisZoomY: spatialReference.axisZoomLevel.y
                 };
                 const ratio = appStore.imageRatio;
+                const channels = this.props.channel && appStore.channelMapStore.channelsOf(frame);
             }
         }
         if (this.props.image?.type === ImageType.COLOR_BLENDING) {

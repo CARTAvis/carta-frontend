@@ -2361,8 +2361,8 @@ export class AppStore {
                 // image without a plane, such as after a reconnect, sends the plane first.
                 const {fileId} = frame.frameInfo;
                 const isPlaneKnown = this.tileService.hasPlane(fileId);
-                if (frame === this.channelMapStore.displayedFrame && !this.tileService.isChannelMapShown(fileId)) {
-                    this.channelMapStore.requestChannels(frame);
+                if (this.channelMapStore.streamedFrames.includes(frame) && !this.tileService.isChannelMapShown(fileId)) {
+                    this.channelMapStore.requestChannels();
                 }
                 if (isPlaneKnown || !this.tileService.hasPlane(fileId)) {
                     this.tileService.requestTiles(frame, {tiles: [], focusPoint: {x: 0, y: 0}, quality}, true);
