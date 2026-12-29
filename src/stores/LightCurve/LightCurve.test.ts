@@ -1,0 +1,301 @@
+import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+import {runInAction} from "mobx";
+
+import {ImageType, RegionId} from "enums";
+import {BackendService} from "services";
+import {AppStore, TimeSeriesStore} from "stores";
+import {LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
+
+import {LightCurve, LightCurveMethod, withoutJanskyPrefix} from "./LightCurve";
+
+const {ERROR_NONE, ERROR_NOT_FOUND} = CARTA.ErrorCode;
+
+const MakeRegion = (regionId = 1, regionType = CARTA.RegionType.ELLIPSE) => ({
+    regionId,
+    regionType,
+    controlPoints: [
+        {x: 10, y: 20},
+        {x: 3, y: 3}
+    ],
+    rotation: 0,
+    isClosedRegion: regionType === CARTA.RegionType.ELLIPSE,
+    isTemporary: false,
+    isValid: true,
+    isCreating: false,
+    nameString: `Region ${regionId}`
+});
+
+/** An image, or a cube with the times of `times` */
+const MakeFrame = (id: number, mjd: number, {regions = [MakeRegion()] as ReturnType<typeof MakeRegion>[], times = undefined as number[] | undefined, isChannelAxis = false, polarizations = [] as number[]} = {}) => ({
+    id,
+    filename: `image${id}.fits`,
+    isPreview: false,
+    frameInfo: {fileId: id, fileInfoExtended: {stokes: polarizations.length || 1}},
+    obsTimeMjdUtc: mjd,
+    timeAxis: times && {axis: 3, isChannelAxis, unit: "d", times: times.map(value => ({value, mjdUtc: mjd + value}))},
+    requiredTimeIndex: times && 0,
+    requiredChannel: 5,
+    axisPlaces: {
+        required: new Map(
+            times && !isChannelAxis
+                ? [
+                      [3, 0],
+                      [4, 2]
+                  ]
+                : []
+        )
+    },
+    masks: [],
+    hasStokes: polarizations.length > 0,
+    polarizations,
+    requiredPolarization: polarizations[0],
+    coordinateOptionsZ: polarizations.map(polarization => ({value: `${CARTA.PolarizationType[polarization]}z`, label: `Stokes ${CARTA.PolarizationType[polarization]}`})),
+    regionSet: {focusedRegion: regions[0], regions},
+    spatialReference: null,
+    getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
+    getRegionProperties: () => ["circle"]
+});
+
+type TestFrame = ReturnType<typeof MakeFrame>;
+
+describe("LightCurve", () => {
+    let answers: {finish: () => void; fail: (error: Error) => void}[];
+    let request: ReturnType<typeof rs.spyOn>;
+    let cancel: ReturnType<typeof rs.spyOn>;
+    let activeFrame: TestFrame;
+
+    const show = (frames: TestFrame[], isSeries = true) => {
+        [activeFrame] = frames;
+        TimeSeriesStore.Instance.clearMembers();
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeImage: {type: ImageType.FRAME, store: activeFrame}, activeFrame} as any);
+        if (isSeries) {
+            TimeSeriesStore.Instance.setMembers(frames as any, true);
+        }
+    };
+
+    const source = (flux: number, fluxError: number | undefined = 0.1, more = {}) => ({outcome: {code: ERROR_NONE}, pointSource: {flux, fluxError, peak: flux, peakError: fluxError, rms: 0.1, residualRatio: 1, ...more}});
+
+    beforeEach(() => {
+        answers = [];
+        request = rs.spyOn(BackendService.prototype, "requestLightCurve").mockImplementation(() => {
+            let settle!: (typeof answers)[number];
+            const answer = new Promise<any>((resolve, reject) => (settle = {finish: () => resolve({}), fail: reject}));
+            answers.push(settle);
+            return {requestId: answers.length, answer};
+        });
+        cancel = rs.spyOn(BackendService.prototype, "cancelRequest").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        TimeSeriesStore.Instance.clearMembers();
+        rs.restoreAllMocks();
+    });
+
+    test("measures the images of a series and the times of a cube in one request, with the region in the pixels of its image", () => {
+        const cube = MakeFrame(2, 59000, {times: [0, 2]});
+        show([MakeFrame(1, 59001), cube]);
+        const curve = new LightCurve(1, "auto-blue");
+        curve.update();
+        expect(request).toHaveBeenCalledTimes(1);
+        const [message] = request.mock.calls[0] as any[];
+        expect(message.region).toMatchObject({regionType: CARTA.RegionType.ELLIPSE, referenceFileId: 1});
+        expect(message.pointSource).toEqual({fitRadius: 1.5, isBackgroundFitted: false});
+        // In the order of time. The place on the time axis is not sent as a fixed one.
+        expect(message.images).toEqual([
+            {plane: {fileId: 2, channel: 5, stokes: {index: 0}}, positions: [{axis: 4, index: 2}], times: {axis: 3, bounds: {min: 0, max: 1}}},
+            {plane: {fileId: 1, channel: 5, stokes: {index: 0}}, positions: []}
+        ]);
+
+        curve.handleInfo(1, {image: 0, outcome: {code: ERROR_NONE}, imageUnit: "Jy/beam"});
+        curve.handlePoints(1, {image: 0, points: [{timeIndex: 1, ...source(3)}]});
+        curve.handlePoints(1, {image: 1, points: [{timeIndex: 0, ...source(-0.2)}]});
+        expect(curve.samples.map(({element, value}) => [element.frame.id, element.timeIndex, value])).toEqual([
+            [2, 0, undefined],
+            [1, undefined, -0.2],
+            [2, 1, 3]
+        ]);
+    });
+
+    test("asks again only when something that it measures has changed, and does not take late results", async () => {
+        show([MakeFrame(1, 59000), MakeFrame(2, 59001)]);
+        const curve = new LightCurve(1, "auto-blue");
+        curve.update();
+        curve.handlePoints(1, {image: 0, points: [{timeIndex: 0, ...source(1)}]});
+        curve.handlePoints(1, {image: 1, points: [{timeIndex: 0, ...source(2)}]});
+        answers[0].finish();
+        await Promise.resolve();
+        curve.update();
+        expect([request.mock.calls.length, curve.progress]).toEqual([1, undefined]);
+
+        // The old points stay until the new ones come.
+        curve.set({fitRadius: 2});
+        curve.update();
+        expect(cancel).not.toHaveBeenCalled();
+        expect(curve.samples.map(({value}) => value)).toEqual([1, 2]);
+        curve.set({fitRadius: 1});
+        curve.update();
+        expect(cancel).toHaveBeenCalledWith(2);
+        curve.handlePoints(2, {image: 0, points: [{timeIndex: 0, ...source(9)}]});
+        curve.handlePoints(3, {image: 0, points: [{timeIndex: 0, ...source(5)}]});
+        expect(curve.samples.map(({value}) => value)).toEqual([5, 2]);
+        // What the last answer does not have was measured in another way.
+        answers[2].finish();
+        await Promise.resolve();
+        expect(curve.samples.map(({value}) => value)).toEqual([5, undefined]);
+    });
+
+    test("says why there is no curve, or why a point has no value", async () => {
+        show([MakeFrame(1, 59000)], false);
+        const curve = new LightCurve(1, "auto-blue");
+        curve.update();
+        expect(curve.error).toMatch(/time series/);
+        show([MakeFrame(1, 59000, {regions: [MakeRegion(1, CARTA.RegionType.LINE)]})]);
+        const line = new LightCurve(2, "auto-blue");
+        line.update();
+        expect(line.error).toBe("Select a region.");
+        line.set({regionId: 7});
+        line.update();
+        expect(line.error).toMatch(/does not have this region/);
+        expect(request).not.toHaveBeenCalled();
+
+        show([MakeFrame(1, 59000), MakeFrame(2, 59001)]);
+        const failing = new LightCurve(3, "auto-blue");
+        failing.update();
+        failing.handleInfo(1, {image: 0, outcome: {code: ERROR_NOT_FOUND, message: "The image has no beam"}});
+        failing.handlePoints(1, {image: 1, points: [{timeIndex: 0, outcome: {code: ERROR_NOT_FOUND, message: "Outside of the image"}}]});
+        expect(failing.samples.map(({problem}) => problem)).toEqual(["The image has no beam", "Outside of the image"]);
+        answers[0].fail(new Error("An image was closed"));
+        await Promise.resolve();
+        await Promise.resolve();
+        expect([failing.error, failing.samples[0].problem]).toEqual(["An image was closed", undefined]);
+    });
+
+    test("measures the named polarization of each image, and one without polarizations as Stokes I", () => {
+        const {I: stokesI, Q: stokesQ} = CARTA.PolarizationType;
+        show([MakeFrame(1, 59000, {polarizations: [stokesQ, stokesI]}), MakeFrame(2, 59001)]);
+        const curve = new LightCurve(1, "auto-blue", {coordinate: "Iz"});
+        curve.update();
+        expect((request.mock.calls[0] as any[])[0].images.map(({plane}) => plane.stokes)).toEqual([{index: 1}, {index: 0}]);
+        curve.set({coordinate: "Qz"});
+        curve.update();
+        expect((request.mock.calls[1] as any[])[0].images).toHaveLength(1);
+        expect(curve.samples[1].problem).toBe("The image does not have this polarization");
+    });
+
+    test("the times of a cube can be its channels", () => {
+        show([MakeFrame(1, 59000, {times: [0, 1, 2], isChannelAxis: true})], false);
+        const curve = new LightCurve(1, "auto-blue");
+        curve.update();
+        expect((request.mock.calls[0] as any[])[0].images[0]).toMatchObject({plane: {channel: 0}, times: {axis: 3, bounds: {min: 0, max: 2}}});
+        expect(curve.samples).toHaveLength(3);
+    });
+
+    test("draws all statistics of a region from one request, and brings mJy and Jy together", () => {
+        show([MakeFrame(1, 59000), MakeFrame(2, 59001)]);
+        const curve = new LightCurve(1, "auto-blue", {method: LightCurveMethod.Statistics});
+        curve.update();
+        const statistics = (sum: number) => ({validPixelCount: 10, regionPixelCount: 12, sum, squares: 0, min: 0, max: sum / 5, fluxFactor: 0.5});
+        curve.handleInfo(1, {image: 0, outcome: {code: ERROR_NONE}, imageUnit: "Jy/beam", fluxUnit: "Jy"});
+        curve.handleInfo(1, {image: 1, outcome: {code: ERROR_NONE}, imageUnit: "mJy/beam", fluxUnit: "mJy"});
+        curve.handlePoints(1, {image: 0, points: [{timeIndex: 0, outcome: {}, statistics: statistics(2)}]});
+        curve.handlePoints(1, {image: 1, points: [{timeIndex: 0, outcome: {}, statistics: statistics(3000)}]});
+        expect(curve.samples.map(({value, unit}) => [value, unit])).toEqual([
+            [1, "Jy"],
+            [1.5, "Jy"]
+        ]);
+        curve.set({statistic: CARTA.StatsType.Mean});
+        curve.update();
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(curve.samples.map(({value, unit}) => [value, unit])).toEqual([
+            [0.2, "Jy/beam"],
+            [0.3, "Jy/beam"]
+        ]);
+    });
+
+    test.each([
+        [2, "mJy/beam", 0.002, "Jy/beam"],
+        [3, "uJy", 3e-6, "Jy"],
+        [3, "MJy/sr", 3e6, "Jy/sr"],
+        [4, "K", 4, "K"],
+        [4, "Jykk", 4, "Jykk"]
+    ])("%s %s is %s %s", (value, unit, scaled, base) => {
+        const result = withoutJanskyPrefix(value, unit);
+        expect(result.value).toBeCloseTo(scaled, 12);
+        expect(result.unit).toBe(base);
+    });
+
+    describe("in the widget", () => {
+        const open = (values: ReturnType<typeof source>[], infos: CARTA.LightCurveImageInfo.$Properties[] = []) => {
+            show(values.map((_, i) => MakeFrame(i + 1, 59000 + 100 * i)));
+            const widget = new LightCurveWidgetStore();
+            const [curve] = widget.curves;
+            curve.update();
+            values.forEach((value, image) => {
+                curve.handleInfo(1, {image, outcome: {}, imageUnit: "Jy/beam", frequencyHz: 230e9, ...infos[image]});
+                curve.handlePoints(1, {image, points: [{timeIndex: 0, ...value}]});
+            });
+            return {widget, curve};
+        };
+
+        test("draws negative values and marks what is not above the noise. A hidden point stays in the table", () => {
+            const {widget, curve} = open([source(1), source(-0.1), source(0.2)]);
+            expect(widget.pointsOf(curve).map(({x, y, isDetected}) => [x, y, isDetected])).toEqual([
+                [59000, 1, true],
+                [59100, -0.1, false],
+                [59200, 0.2, false]
+            ]);
+            widget.toggleHidden(curve.samples[1]);
+            expect(widget.pointsOf(curve)).toHaveLength(2);
+            const rows = widget
+                .tableOf(curve)
+                .split("\n")
+                .filter(line => line && !line.startsWith("#"))
+                .map(line => line.split("\t"));
+            expect(rows.map(row => [row[1], row[5], row[9]])).toEqual([
+                ["image1.fits", "1", "0"],
+                ["image2.fits", "-0.1", "1"],
+                ["image3.fits", "0.2", "0"]
+            ]);
+        });
+
+        test("warns of what can look like a change in time", () => {
+            const {widget} = open([source(1), source(1, null as any), source(1, 0.1, {residualRatio: 20})], [{}, {frequencyHz: 240e9, hasValueMask: true}, {isPlacedByPixels: true}]);
+            const text = widget.warnings.join("\n");
+            for (const part of [/different frequencies/, /mask by value/, /without coordinates/, /more left after the fit/, /without an error/]) {
+                expect(text).toMatch(part);
+            }
+            // The errors of the beam of a bright source are more than the noise, but a small part of it.
+            expect(open([source(1000, 0.1, {residualRatio: 20})]).widget.warnings).toEqual([]);
+        });
+
+        test("shows the times as dates, days since the first one, or numbers", () => {
+            const {widget, curve} = open([source(1), source(2), source(3)]);
+            expect([widget.timeLabel, !!widget.getTimeTicks]).toEqual(["Time (UTC)", true]);
+            const places = (format: LightCurveTimeFormat) => {
+                widget.setTimeFormat(format);
+                return widget.pointsOf(curve).map(({x}) => x);
+            };
+            expect(places(LightCurveTimeFormat.Relative)).toEqual([0, 100, 200]);
+            expect(widget.timeLabel).toMatch(/^Time since .*\(d\)$/);
+            expect(places(LightCurveTimeFormat.Jd)[0]).toBe(2459000.5);
+            expect(places(LightCurveTimeFormat.Index)).toEqual([0, 1, 2]);
+        });
+
+        test("has one to ten curves, and a new one has the settings of the selected one", () => {
+            const {widget, curve} = open([source(1)]);
+            widget.removeCurve(curve);
+            expect(widget.curves).toHaveLength(1);
+            runInAction(() => curve.set({method: LightCurveMethod.Statistics, regionId: 1}));
+            for (let i = 0; i < 12; i++) {
+                widget.addCurve();
+            }
+            expect(widget.curves).toHaveLength(10);
+            expect(new Set(widget.curves.map(({color}) => color)).size).toBe(10);
+            expect(widget.selectedCurve).toMatchObject({method: LightCurveMethod.Statistics, regionId: 1});
+            widget.removeCurve(widget.selectedCurve);
+            expect([widget.curves.length, widget.curves.includes(widget.selectedCurve)]).toEqual([9, true]);
+            expect(new LightCurve(1, "auto-blue").regionId).toBe(RegionId.ACTIVE);
+        });
+    });
+});

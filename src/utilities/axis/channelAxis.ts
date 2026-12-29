@@ -73,6 +73,27 @@ export function positionInValues(values: readonly number[], value: number): numb
 const SECOND = 1 / 86400;
 const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200].map(seconds => seconds * SECOND);
 
+/** The steps of an axis of dates that are whole months, in months */
+const MONTH_STEPS = [2, 3, 6, 12, 24, 60, 120, 240, 600, 1200];
+const DAYS_IN_MONTH = 30.44;
+
+/** Returns the first days of months between two dates, such as each first of January. */
+function getMonthTicks(min: number, max: number, months: number): {value: number; label: string}[] {
+    const monthOf = (mjd: number) => {
+        const [year, month] = formatMjdUtcAsIso(mjd, 0).split("-").map(Number);
+        return 12 * year + month - 1;
+    };
+    const ticks: {value: number; label: string}[] = [];
+    for (let month = Math.ceil(monthOf(min) / months) * months; month <= monthOf(max); month += months) {
+        const label = `${Math.floor(month / 12)}-${String((month % 12) + 1).padStart(2, "0")}-01`;
+        const value = parseIsoUtcToMjdUtc(`${label}T00:00:00`);
+        if (value >= min && value <= max) {
+            ticks.push({value, label});
+        }
+    }
+    return ticks;
+}
+
 /** Returns the marks of an axis of dates. The first mark has the date and the time, and the next ones have the date only when it is another. */
 export function getDateTicks(min: number, max: number, maxCount: number = 6): {value: number; label: string}[] {
     const range = max - min;
@@ -80,6 +101,9 @@ export function getDateTicks(min: number, max: number, maxCount: number = 6): {v
         return [];
     }
     const rough = range / maxCount;
+    if (rough > 45) {
+        return getMonthTicks(min, max, MONTH_STEPS.find(months => months * DAYS_IN_MONTH >= rough) ?? MONTH_STEPS[MONTH_STEPS.length - 1]);
+    }
     const decade = (unit: number) => {
         const power = 10 ** Math.floor(Math.log10(rough / unit));
         return [1, 2, 5, 10].map(factor => factor * power * unit).find(step => step >= rough)!;

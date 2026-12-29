@@ -7,6 +7,8 @@ rs.mock("utilities/time/time", () => ({
     parseIsoUtcToMjdUtc: (iso: string) => Date.parse(`${iso}Z`) / 86400000 + 40587
 }));
 
+import {parseIsoUtcToMjdUtc} from "utilities/time/time";
+
 import {findPlaceOfText, formatChannelAxisValue, getDateTicks, otherChannelAxisOf, positionInValues} from "./channelAxis";
 
 describe("otherChannelAxisOf", () => {
@@ -72,10 +74,21 @@ describe("getDateTicks", () => {
         expect(labels(59000, 59004)).toEqual(["2020-05-31", "2020-06-01", "2020-06-02", "2020-06-03", "2020-06-04"]);
         expect(labels(59000, 59000 + 20 / 86400)).toEqual(["2020-05-31 00:00:00", "00:00:05", "00:00:10", "00:00:15", "00:00:20"]);
         expect(labels(59000, 59000 + 1 / 86400)[1]).toBe("00:00:00.2");
-        expect(labels(50000, 60000)).toHaveLength(6);
+        expect(labels(50000, 60000)).toEqual(["2000-01-01", "2005-01-01", "2010-01-01", "2015-01-01", "2020-01-01"]);
     });
 
     test("are none for an empty range", () => {
         expect([labels(5, 5), labels(NaN, 5)]).toEqual([[], []]);
+    });
+});
+
+describe("marks of years", () => {
+    test.each([
+        ["nine years", "2015-05-24", "2024-10-29", ["2016-01-01", "2018-01-01", "2020-01-01", "2022-01-01", "2024-01-01"]],
+        ["fourteen months", "2020-02-10", "2021-04-01", ["2020-04-01", "2020-07-01", "2020-10-01", "2021-01-01", "2021-04-01"]]
+    ])("an axis of %s has the first days of months", (_name, from, to, labels) => {
+        const ticks = getDateTicks(parseIsoUtcToMjdUtc(`${from}T00:00:00`), parseIsoUtcToMjdUtc(`${to}T00:00:00`));
+        expect(ticks.map(({label}) => label)).toEqual(labels);
+        expect(ticks.map(({value}) => value)).toEqual(labels.map(label => parseIsoUtcToMjdUtc(`${label}T00:00:00`)));
     });
 });

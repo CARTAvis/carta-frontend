@@ -4,6 +4,7 @@ export * from "./CatalogWidget/CatalogWidgetStore";
 export * from "./EmptyWidgetStore";
 export * from "./HistogramWidgetStore/HistogramWidgetStore";
 export * from "./LayerListWidgetStore/LayerListWidgetStore";
+export * from "./LightCurveWidgetStore/LightCurveWidgetStore";
 export * from "./PvGeneratorWidgetStore/PvGeneratorWidgetStore";
 export * from "./RegionWidgetStore/RegionWidgetStore";
 export * from "./RenderConfigWidgetStore/RenderConfigWidgetStore";

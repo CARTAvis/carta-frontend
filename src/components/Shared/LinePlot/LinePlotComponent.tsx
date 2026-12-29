@@ -127,6 +127,8 @@ export class LinePlotComponentProps {
     multiPlotPropsMap?: Map<string, MultiPlotProps>;
     fullResolutionData?: Point2D[];
     exportCommentsGenerator?: (plotKey: string, plot: MultiPlotProps) => string[] | undefined;
+    /** Saves the table of the plot. Left out for the x and y values */
+    exportData?: () => void;
 }
 
 // Maximum time between double clicks
@@ -1291,7 +1293,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                         </Stage>
                     )}
                     {(this.props.data !== undefined || (this.props.multiPlotPropsMap?.size ?? 0) > 0) && (
-                        <ToolbarComponent isDarkMode={this.props.isDarkMode ?? false} isVisible={this.isMouseEntered ?? false} exportImage={this.exportImage} exportData={this.exportData} />
+                        <ToolbarComponent isDarkMode={this.props.isDarkMode ?? false} isVisible={this.isMouseEntered ?? false} exportImage={this.exportImage} exportData={this.props.exportData ?? this.exportData} />
                     )}
                 </div>
             </ResizeDetector>

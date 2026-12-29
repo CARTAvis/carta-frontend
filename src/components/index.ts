@@ -17,6 +17,8 @@ export * from "./ImageView/ImageViewSettingsPanel/ImageViewSettingsPanelComponen
 export * from "./ImageView/OffsetCoordinateControls/OffsetCoordinateControlsComponent";
 export * from "./LayerList/LayerListComponent";
 export * from "./LayerList/LayerListSettingsPanelComponent/LayerListSettingsPanelComponent";
+export * from "./LightCurve/LightCurveComponent";
+export * from "./LightCurve/LightCurveSettingsPanelComponent";
 export * from "./Log/LogComponent";
 export * from "./Menu/RootMenuComponent";
 export * from "./Menu/ToolbarMenu/ToolbarMenuComponent";

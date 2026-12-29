@@ -349,3 +349,25 @@ test.each([PlotType.STEPS, PlotType.LINES])("[unit] %s keeps isolated samples at
         chart.destroy();
     }
 });
+
+test("[unit] a plot with errors gives them and the colors of the points to the chart", () => {
+    const plots = new Map([
+        [
+            "1",
+            {
+                imageName: "",
+                plotName: "curve",
+                data: [
+                    {x: 1, y: 2},
+                    {x: 2, y: 3}
+                ],
+                type: PlotType.POINTS,
+                borderColor: "red",
+                errors: [0.5, undefined],
+                pointColors: ["red", "pink"]
+            }
+        ]
+    ]);
+    const chart = new PlotContainerComponent({width: 120, height: 80, multiPlotPropsMap: plots}).render() as any;
+    expect(chart.props.data.datasets.at(-1)).toMatchObject({errors: [0.5, undefined], pointBackgroundColor: ["red", "pink"]});
+});

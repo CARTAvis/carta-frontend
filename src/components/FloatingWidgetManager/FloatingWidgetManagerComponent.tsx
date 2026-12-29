@@ -16,6 +16,8 @@ import {
     ImageViewSettingsPanelComponent,
     LayerListComponent,
     LayerListSettingsPanelComponent,
+    LightCurveComponent,
+    LightCurveSettingsPanelComponent,
     LogComponent,
     PlaceholderComponent,
     PvGeneratorComponent,
@@ -48,7 +50,7 @@ const RenderFloatingSettingsWidget = (Component: React.ComponentType<WidgetProps
 
 @observer
 export class FloatingWidgetManagerComponent extends React.Component {
-    private static readonly FloatingSettingsWidgetTypes = new Set<string>(["stokes", "spectral-profiler", "spatial-profiler", "render-config", "histogram", "catalog-overlay", "layer-list", "animator"]);
+    private static readonly FloatingSettingsWidgetTypes = new Set<string>(["stokes", "spectral-profiler", "spatial-profiler", "render-config", "histogram", "catalog-overlay", "layer-list", "light-curve", "animator"]);
 
     private floatingSettingType = "floating-settings";
     private floatingWidgetContentRenderers?: Map<string, FloatingWidgetRenderer>;
@@ -63,6 +65,7 @@ export class FloatingWidgetManagerComponent extends React.Component {
             this.floatingWidgetContentRenderers = new Map<string, FloatingWidgetRenderer>([
                 [ImageViewComponent.WidgetConfig.type, RenderDocklessWidget(ImageViewComponent)],
                 [LayerListComponent.WidgetConfig.type, RenderDocklessWidget(LayerListComponent)],
+                [LightCurveComponent.WidgetConfig.type, RenderDocklessWidget(LightCurveComponent)],
                 [LogComponent.WidgetConfig.type, RenderDocklessWidget(LogComponent)],
                 [RenderConfigComponent.WidgetConfig.type, RenderDocklessWidget(RenderConfigComponent)],
                 [AnimatorComponent.WidgetConfig.type, RenderDocklessWidget(AnimatorComponent)],
@@ -94,6 +97,7 @@ export class FloatingWidgetManagerComponent extends React.Component {
                 [HistogramComponent.WidgetConfig.type, RenderFloatingSettingsWidget(HistogramSettingsPanelComponent)],
                 [CatalogOverlayComponent.WidgetConfig.type, RenderFloatingSettingsWidget(CatalogOverlayPlotSettingsPanelComponent)],
                 [LayerListComponent.WidgetConfig.type, RenderFloatingSettingsWidget(LayerListSettingsPanelComponent)],
+                [LightCurveComponent.WidgetConfig.type, RenderFloatingSettingsWidget(LightCurveSettingsPanelComponent)],
                 [AnimatorComponent.WidgetConfig.type, RenderFloatingSettingsWidget(AnimatorSettingsPanelComponent)]
             ]);
         }

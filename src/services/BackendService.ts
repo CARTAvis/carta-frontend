@@ -42,6 +42,7 @@ export const IsCancelledRequest = (error: unknown): boolean => error instanceof 
 
 /** The progress of a request, with the message that was sent. */
 export interface ProgressOfRequest {
+    requestId: number;
     eventType: CARTA.EventType;
     request: any;
     progress: CARTA.RequestProgress;
@@ -140,6 +141,8 @@ export class BackendService {
     /** What the user should know about requests that worked. */
     readonly noteStream: Subject<string[]>;
     readonly progressStream: Subject<ProgressOfRequest>;
+    readonly lightCurveInfoStream: Subject<StreamedMessage<CARTA.LightCurveImageInfo>>;
+    readonly lightCurvePointsStream: Subject<StreamedMessage<CARTA.LightCurvePoints>>;
     readonly scriptingStream: Subject<CARTA.ScriptingRequest>;
     readonly vectorTileStream: Subject<CARTA.VectorOverlayTileData>;
     private readonly decoderMap: Map<CARTA.EventType, {messageClass: any; handler: HandlerFunction}>;
@@ -159,6 +162,8 @@ export class BackendService {
         this.contourStream = new Subject<CARTA.ContourImageData>();
         this.noteStream = new Subject<string[]>();
         this.progressStream = new Subject<ProgressOfRequest>();
+        this.lightCurveInfoStream = new Subject<StreamedMessage<CARTA.LightCurveImageInfo>>();
+        this.lightCurvePointsStream = new Subject<StreamedMessage<CARTA.LightCurvePoints>>();
         this.scriptingStream = new Subject<CARTA.ScriptingRequest>();
         this.regionAnalysisStream = new Subject<StreamedMessage<CARTA.RegionAnalysisData>>();
         this.catalogStream = new Subject<StreamedMessage<CARTA.CatalogFilterResponse>>();
@@ -195,6 +200,9 @@ export class BackendService {
             [CARTA.EventType.CONCAT_STOKES_FILES_ACK, {messageClass: CARTA.ConcatStokesFilesAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.PV_CALCULATION_ACK, {messageClass: CARTA.PvCalculationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.FITTING_CALCULATION_ACK, {messageClass: CARTA.FittingCalculationAck, handler: this.onDeferredResponse}],
+            [CARTA.EventType.LIGHT_CURVE_CALCULATION_ACK, {messageClass: CARTA.LightCurveCalculationAck, handler: this.onDeferredResponse}],
+            [CARTA.EventType.LIGHT_CURVE_IMAGE_INFO, {messageClass: CARTA.LightCurveImageInfo, handler: this.onStreamedLightCurveInfo}],
+            [CARTA.EventType.LIGHT_CURVE_POINTS, {messageClass: CARTA.LightCurvePoints, handler: this.onStreamedLightCurvePoints}],
             [CARTA.EventType.VECTOR_OVERLAY_TILE_DATA, {messageClass: CARTA.VectorOverlayTileData, handler: this.onStreamedVectorOverlayData}],
             [CARTA.EventType.PV_PREVIEW_IMAGE, {messageClass: CARTA.PvPreviewImage, handler: this.onPvPreviewImage}],
             [CARTA.EventType.REMOTE_FILE_RESPONSE, {messageClass: CARTA.RemoteFileResponse, handler: this.onDeferredResponse}]
@@ -610,6 +618,12 @@ export class BackendService {
         return this.request<CARTA.FittingCalculationAck.$Properties>(CARTA.EventType.FITTING_CALCULATION, CARTA.FittingCalculation, message);
     }
 
+    /** Asks for the points of a light curve. They come in `lightCurveInfoStream` and `lightCurvePointsStream`, and the answer comes after the last one. */
+    requestLightCurve(message: CARTA.LightCurveCalculation.$Properties): {requestId: number; answer: Promise<CARTA.LightCurveCalculationAck.$Properties>} {
+        const requestId = this.eventCounter;
+        return {requestId, answer: this.request<CARTA.LightCurveCalculationAck.$Properties>(CARTA.EventType.LIGHT_CURVE_CALCULATION, CARTA.LightCurveCalculation, message)};
+    }
+
     @action("send scripting response")
     sendScriptingResponse = (message: CARTA.ScriptingResponse.$Properties) => {
         if (this.connectionStatus === ConnectionStatus.ACTIVE) {
@@ -762,7 +776,7 @@ export class BackendService {
     private onRequestProgress(eventId: number, progress: CARTA.RequestProgress) {
         const pending = this.pendingRequests.get(eventId);
         if (pending) {
-            this.progressStream.next({eventType: pending.eventType, request: pending.message, progress});
+            this.progressStream.next({requestId: eventId, eventType: pending.eventType, request: pending.message, progress});
         }
     }
 
@@ -796,6 +810,14 @@ export class BackendService {
 
     private onStreamedRegionAnalysisData(requestId: number, message: CARTA.RegionAnalysisData) {
         this.regionAnalysisStream.next({requestId, message});
+    }
+
+    private onStreamedLightCurveInfo(requestId: number, message: CARTA.LightCurveImageInfo) {
+        this.lightCurveInfoStream.next({requestId, message});
+    }
+
+    private onStreamedLightCurvePoints(requestId: number, message: CARTA.LightCurvePoints) {
+        this.lightCurvePointsStream.next({requestId, message});
     }
 
     private onStreamedContourData(_eventId: number, contourData: CARTA.ContourImageData) {
