@@ -600,6 +600,11 @@ describe("ScriptingStore", () => {
             });
             expect(apiService.setWorkspace).toHaveBeenCalledWith("figure 2", {files: []});
             expect((appStore as unknown as {setActiveWorkspace: ReturnType<typeof rs.fn>}).setActiveWorkspace).toHaveBeenCalled();
+            apiService.setWorkspace.mockClear();
+            await expect(store.saveWorkspace("figure")).rejects.toMatchObject({reason: "workspace_exists", parameter: "name"});
+            expect(apiService.setWorkspace).not.toHaveBeenCalled();
+            await store.saveWorkspace("figure", {canOverwrite: true});
+            expect(apiService.setWorkspace).toHaveBeenCalledTimes(1);
             await store.deleteWorkspace("figure");
             apiService.getWorkspaceList.mockResolvedValue([]);
             await expect(store.deleteWorkspace("figure")).rejects.toMatchObject({reason: "workspace_not_found"});

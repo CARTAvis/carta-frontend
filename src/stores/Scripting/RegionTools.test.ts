@@ -1,0 +1,120 @@
+import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+
+import {ConnectionStatus} from "enums";
+import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
+import {type FrameStore} from "stores/Frame";
+import {RegionSetStore} from "stores/Frame/Region/RegionSetStore";
+
+import RegionType = CARTA.RegionType;
+
+function errorOf(call: () => unknown): unknown {
+    try {
+        call();
+    } catch (err) {
+        return err;
+    }
+    return undefined;
+}
+
+describe("regions for scripts", () => {
+    function createSession({isMatched = false} = {}) {
+        const createFrame = (fileId: number) => {
+            const frame = {frameInfo: {fileId}, center: {x: 0, y: 0}, isValidWcs: false, getRegion: (id: number) => frame.regionSet.regions.find(region => region.regionId === id)} as unknown as FrameStore & {
+                regionSet: RegionSetStore;
+                spatialReference?: FrameStore;
+            };
+            (frame as {regionSet: RegionSetStore}).regionSet = new RegionSetStore(frame, PreferenceStore.Instance);
+            return frame;
+        };
+        const [first, second] = [createFrame(3), createFrame(4)];
+        if (isMatched) {
+            Object.assign(second, {spatialReference: first, regionSet: first.regionSet});
+        }
+        const add = (requestedId: number, regionType: RegionType, name: string) =>
+            first.regionSet.addExistingRegion({
+                points: [
+                    {x: 10, y: 20},
+                    {x: 4, y: 6}
+                ],
+                rotation: 30,
+                regionType,
+                name,
+                color: "#ff0000",
+                lineWidth: 2,
+                dashes: [],
+                requestedId
+            });
+        add(71, RegionType.RECTANGLE, "source");
+        add(75, RegionType.ANNTEXT, "label");
+        const exportRegions = rs.fn(async (..._args: unknown[]) => {});
+        const appStore = {
+            frames: [first, second],
+            exportRegions,
+            isImageAvailable: () => true,
+            backendService: {connectionStatus: ConnectionStatus.ACTIVE},
+            widgetsStore: {floatingWidgets: []},
+            layoutStore: {layoutModel: null},
+            animatorStore: {animationMode: 0, playMode: 0, step: 1, frameRate: 5, isAnimationActive: false},
+            activeImageIndex: 0
+        };
+        return {store: new ScriptingStore(appStore as unknown as AppStore), first, exportRegions};
+    }
+
+    test("read the regions, and select some", () => {
+        const {store} = createSession({isMatched: true});
+        store.selectRegions(4, [75]);
+        const {images, widgets, animation} = store.getState();
+        expect(images).toEqual([
+            {fileId: 3, ownerId: 3, sharedWith: [4], count: 2, selectedRegionIds: [75]},
+            {fileId: 4, ownerId: 3, sharedWith: [3], count: 2, selectedRegionIds: [75]}
+        ]);
+        expect([widgets, animation.isPlaying]).toEqual([[], false]);
+        const [image] = store.getState(true).images;
+        // The selected ones come first.
+        expect(image.regions).toMatchObject([
+            {regionId: 75, name: "label", isSelected: true, text: expect.any(String)},
+            {regionId: 71, name: "source", regionType: RegionType.RECTANGLE, center: {x: 10, y: 20}, size: {x: 4, y: 6}, isSelected: false, isLocked: false, isVisible: true}
+        ]);
+        expect(image.regions?.[1]).not.toHaveProperty("text");
+        store.selectRegions(3, []);
+        expect(store.getState().images[0].selectedRegionIds).toEqual([]);
+        for (const id of [0, 9, "71"]) {
+            expect(errorOf(() => store.selectRegions(3, [71, id] as number[]))).toMatchObject({reason: "unknown_region", parameter: "regionIds[1]"});
+        }
+        expect(store.getState().images[0].selectedRegionIds).toEqual([]);
+    });
+
+    test("delete the regions of a matched image only when asked", () => {
+        const {store, first} = createSession({isMatched: true});
+        expect(errorOf(() => store.clearRegions(4))).toMatchObject({reason: "regions_shared", message: expect.stringContaining("also those of image 3")});
+        expect(first.regionSet.regions).toHaveLength(3);
+        expect(store.clearRegions(4, {canDeleteShared: true})).toBe(2);
+        // Only the cursor is left.
+        expect(first.regionSet.regions).toHaveLength(1);
+        expect(store.clearRegions(4)).toBe(0);
+        expect(createSession().store.clearRegions(3)).toBe(2);
+    });
+
+    test("export regions by their IDs from the given image, and keep an existing file", async () => {
+        const {store, first, exportRegions} = createSession();
+        await store.exportRegions(3, {directory: "/a", filename: "r.crtf", regionIds: [75]});
+        expect(exportRegions).toHaveBeenLastCalledWith("/a", "r.crtf", CARTA.CoordinateType.WORLD, CARTA.FileType.CRTF, [2], false, first);
+        await store.exportRegions(3, {directory: "", filename: "r.reg", fileType: "DS9", coordinateType: "pixel", canOverwrite: true});
+        expect(exportRegions).toHaveBeenLastCalledWith("", "r.reg", CARTA.CoordinateType.PIXEL, CARTA.FileType.DS9_REG, [1, 2], true, first);
+
+        exportRegions.mockRejectedValue(Object.assign(new Error("exists"), {code: CARTA.ErrorCode.ERROR_FILE_EXISTS}));
+        await expect(store.exportRegions(3, {directory: "", filename: "r.crtf"})).rejects.toMatchObject({reason: "file_exists", parameter: "settings.filename"});
+        exportRegions.mockRejectedValue(new Error("No space left"));
+        await expect(store.exportRegions(3, {directory: "", filename: "r.crtf"})).rejects.toMatchObject({reason: "request_failed", message: "No space left"});
+        await expect(store.exportRegions(4, {directory: "", filename: "r.crtf"})).rejects.toMatchObject({reason: "invalid_settings", message: expect.stringContaining("no regions")});
+        await expect(store.exportRegions(3, {directory: "", filename: "a/r.crtf"})).rejects.toMatchObject({parameter: "settings.filename"});
+        await expect(store.exportRegions(3, {directory: "", filename: "r", fileType: "FITS" as never})).rejects.toMatchObject({parameter: "settings.fileType"});
+    });
+
+    test("measure only a text annotation", async () => {
+        const {store} = createSession();
+        await expect(store.measureText(3, 71)).rejects.toMatchObject({reason: "unsupported_region", parameter: "regionId"});
+        await expect(store.measureText(3, 99)).rejects.toMatchObject({reason: "unknown_region"});
+    });
+});
