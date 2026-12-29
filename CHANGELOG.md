@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added automatic choices of the scaling and the clip range from the noise and the peak of an image: Auto, and ZScale as in DS9. They are in the Render Configuration widget and, for new images, in the preferences ([#3218](https://github.com/CARTAvis/carta-frontend/issues/3218), [carta#49](https://github.com/CARTAvis/carta/issues/49)).
 * Added steps in the colormap of an image: 2 to 64 colors instead of a smooth colormap. Added the colormap bone to the menu ([#1590](https://github.com/CARTAvis/carta-frontend/issues/1590)).
 * Added a colorbar to the QU scatter plot of the Stokes Analysis widget ([#1048](https://github.com/CARTAvis/carta-frontend/issues/1048)).
+* Added restoring the last session. CARTA keeps a copy of the session in the browser, and offers it when CARTA opens again. A page that is loaded again starts empty and shows a notice that brings the session back ([#3215](https://github.com/CARTAvis/carta-frontend/issues/3215), [carta#130](https://github.com/CARTAvis/carta/issues/130)).
 
 ### Fixed
 * Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).

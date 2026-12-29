@@ -14,6 +14,7 @@ import {
     FileFilterMode,
     FrameScaling,
     ImagePanelMode,
+    LastSessionMode,
     PasteOffsetUnit,
     PreferenceKeys,
     RestFrameShiftMode,
@@ -317,6 +318,11 @@ export class PreferenceStore {
 
     @computed get shouldAutoLaunch(): boolean {
         return this.valueInEffect(PreferenceKeys.GLOBAL_AUTOLAUNCH) ?? DEFAULTS.GLOBAL.autoLaunch;
+    }
+
+    /** The desktop app brings its windows back, as other apps do. A browser asks. */
+    @computed get lastSessionMode(): LastSessionMode {
+        return this.valueInEffect(PreferenceKeys.GLOBAL_LAST_SESSION) ?? (window.location.protocol === "file:" ? LastSessionMode.Always : LastSessionMode.Ask);
     }
 
     @computed get fileFilterMode(): FileFilterMode {
@@ -991,6 +997,7 @@ export class PreferenceStore {
         this.clearPreferences([
             PreferenceKeys.GLOBAL_THEME,
             PreferenceKeys.GLOBAL_AUTOLAUNCH,
+            PreferenceKeys.GLOBAL_LAST_SESSION,
             PreferenceKeys.GLOBAL_FILE_FILTER_MODE,
             PreferenceKeys.GLOBAL_CURSOR_POSITION,
             PreferenceKeys.GLOBAL_ZOOM_MODE,

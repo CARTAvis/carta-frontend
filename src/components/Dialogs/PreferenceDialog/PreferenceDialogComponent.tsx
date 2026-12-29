@@ -21,7 +21,7 @@ import {
     ScalingSelectComponent,
     ScrollShadow
 } from "components/Shared";
-import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
+import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, LastSessionMode, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
 import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PERCENTILE_CLIP, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
@@ -278,6 +278,13 @@ export class PreferenceDialogComponent extends React.Component {
                 </FormGroup>
                 <FormGroup inline={true} label="Auto-launch file browser">
                     <Switch checked={preference.shouldAutoLaunch} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_AUTOLAUNCH, ev.currentTarget.checked)} />
+                </FormGroup>
+                <FormGroup inline={true} label="Last session">
+                    <HTMLSelect value={preference.lastSessionMode} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_LAST_SESSION, ev.currentTarget.value)} data-testid="last-session-select">
+                        <option value={LastSessionMode.Ask}>Ask before restoring</option>
+                        <option value={LastSessionMode.Always}>Always restore</option>
+                        <option value={LastSessionMode.Never}>Never restore</option>
+                    </HTMLSelect>
                 </FormGroup>
                 <FormGroup inline={true} label="File list">
                     <HTMLSelect value={preference.fileFilterMode} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_FILE_FILTER_MODE, ev.currentTarget.value)}>

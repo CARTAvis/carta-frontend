@@ -209,7 +209,7 @@ export class RootMenuComponent extends React.Component {
             serverMenu.push(<MenuItem key="restart" text="Restart Service" disabled={!appStore.apiService.authenticated} onClick={appStore.apiService.stopServer} />);
         }
         if (ApiService.runtimeConfig.logoutAddress) {
-            serverMenu.push(<MenuItem key="logout" text="Logout" disabled={!appStore.apiService.authenticated} onClick={appStore.apiService.logout} />);
+            serverMenu.push(<MenuItem key="logout" text="Logout" disabled={!appStore.apiService.authenticated} onClick={() => appStore.lastSessionStore.forgetAll().catch(console.warn).finally(appStore.apiService.logout)} />);
         }
         if (ApiService.runtimeConfig.dashboardAddress) {
             serverMenu.push(<MenuItem key="dashboard" text="Dashboard" onClick={this.handleDashboardClicked} />);
@@ -341,6 +341,7 @@ export class RootMenuComponent extends React.Component {
                         onClick={() => appStore.dialogStore.showDialog(DialogId.Workspace, {mode: WorkspaceDialogMode.Save})}
                     />
                 </Tooltip>
+                <MenuItem text="Restore Previous Session" disabled={!appStore.lastSessionStore.canRestorePrevious} onClick={appStore.lastSessionStore.restorePrevious} />
                 <MenuDivider />
                 <MenuItem text="Preferences" onClick={() => appStore.dialogStore.showDialog(DialogId.Preference)} />
                 {serverSubMenu}

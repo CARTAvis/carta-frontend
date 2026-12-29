@@ -26,6 +26,7 @@ interface SchemaProperty {
 const USER_PREFERENCES: Partial<Record<PreferenceKeys, (preferences: PreferenceStore) => unknown>> = {
     [PreferenceKeys.GLOBAL_THEME]: p => p.theme,
     [PreferenceKeys.GLOBAL_AUTOLAUNCH]: p => p.shouldAutoLaunch,
+    [PreferenceKeys.GLOBAL_LAST_SESSION]: p => p.lastSessionMode,
     [PreferenceKeys.GLOBAL_FILE_FILTER_MODE]: p => p.fileFilterMode,
     [PreferenceKeys.GLOBAL_CURSOR_POSITION]: p => p.cursorPosition,
     [PreferenceKeys.GLOBAL_ZOOM_POINT]: p => p.zoomPoint,

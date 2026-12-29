@@ -1,0 +1,251 @@
+import {jwtDecode} from "jwt-decode";
+import {action, computed, makeObservable, observable, reaction, runInAction} from "mobx";
+import {v1 as uuidv1} from "uuid";
+
+import {AppToaster} from "components/Shared";
+import {LastSessionMode, PreferenceKeys} from "enums";
+import {ApiService} from "services";
+import type {AppStore} from "stores/AppStore/AppStore";
+import {CURSOR_REGION_ID} from "stores/Frame";
+import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
+
+import {type SavedSession, SavedSessions} from "./SavedSessions";
+import {SessionPeers} from "./SessionPeers";
+
+/** The tab keeps the ID of its session here, also when the page loads again. */
+const TAB_KEY = "cartaSessionId";
+/** The time between two copies while the session changes. */
+const SAVE_INTERVAL = 5000;
+const NOTICE_TIMEOUT = 15000;
+
+/** How the page was opened */
+interface PageStart {
+    /** The session that this tab had before */
+    previousId: string | null;
+    /** The browser had unloaded the tab by itself, and the user did not ask for a new page. Only some browsers tell. */
+    isBrowserReload: boolean;
+}
+
+function readPageStart(): PageStart {
+    let previousId: string | null = null;
+    try {
+        previousId = sessionStorage.getItem(TAB_KEY);
+    } catch (err) {
+        console.warn(err);
+    }
+    return {previousId, isBrowserReload: !!(document as {wasDiscarded?: boolean}).wasDiscarded};
+}
+
+/** Returns the user of a token, or empty if the server has no sign-in. Undefined if there is a sign-in, but the user is not known. */
+function ownerOf(token: string | undefined): string | undefined {
+    if (!ApiService.runtimeConfig.tokenRefreshAddress) {
+        return "";
+    }
+    try {
+        return jwtDecode<{username?: string}>(token ?? "").username || undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Keeps a copy of the session in the browser, and offers it when CARTA opens again.
+ *
+ * A page that the user loads again starts empty, with a notice that can bring the session back. A tab that the browser had unloaded, and
+ * the desktop app, get their session back at once.
+ */
+export class LastSessionStore {
+    /** The sessions that the dialog asks about */
+    @observable.ref offeredSessions: SavedSession[] = [];
+    /** The session that the menu can bring back */
+    @observable.ref previousSession: SavedSession | undefined = undefined;
+
+    private readonly id = uuidv1();
+    private readonly peers: SessionPeers;
+    private owner: string | undefined;
+    private answer: ((session: SavedSession | undefined) => void) | undefined;
+    /** The copy that this session came from. It goes when this session has one of its own. */
+    private restoredId: string | undefined;
+    private hasCopy = false;
+    private isSaving = false;
+
+    constructor(
+        private readonly appStore: AppStore,
+        private readonly sessions = new SavedSessions(),
+        peers?: SessionPeers,
+        private readonly page: PageStart = readPageStart()
+    ) {
+        this.peers = peers ?? new SessionPeers(this.id);
+        makeObservable(this);
+    }
+
+    /** Whether the menu can bring a session back now */
+    @computed get canRestorePrevious(): boolean {
+        return !!this.previousSession && !this.appStore.isOpenFileDisabled;
+    }
+
+    /**
+     * Brings a session back or offers it, and then starts to keep copies. The caller waits for the user to answer.
+     *
+     * @param hasTarget - Whether the address names what to open. Then nothing is restored without a click.
+     * @returns whether a session was restored.
+     */
+    async start(hasTarget: boolean): Promise<boolean> {
+        this.owner = ownerOf(this.appStore.apiService.accessToken);
+        if (this.owner === undefined) {
+            return false;
+        }
+        try {
+            const session = await this.chooseSession(hasTarget);
+            const isRestored = !!session && (await this.restore(session));
+            this.keepCopies();
+            return isRestored;
+        } catch (err) {
+            // A browser can refuse to store anything for the page.
+            console.warn(err);
+            return false;
+        }
+    }
+
+    /** Answers the dialog. Without a session, CARTA starts empty. */
+    @action answerOffer = (session: SavedSession | undefined, shouldRemember: boolean) => {
+        if (shouldRemember) {
+            this.appStore.preferenceStore.setPreference(PreferenceKeys.GLOBAL_LAST_SESSION, session ? LastSessionMode.Always : LastSessionMode.Never);
+        }
+        this.offeredSessions = [];
+        this.answer?.(session);
+        this.answer = undefined;
+    };
+
+    restorePrevious = async () => {
+        if (this.previousSession && this.canRestorePrevious) {
+            await this.restore(this.previousSession);
+        }
+    };
+
+    /** Removes the copies of the user, so that the next user of the browser does not find them. */
+    forgetAll = async () => {
+        if (this.owner !== undefined) {
+            await this.sessions.removeAll(this.owner);
+        }
+    };
+
+    private async chooseSession(hasTarget: boolean): Promise<SavedSession | undefined> {
+        const {previousId, isBrowserReload} = this.page;
+        const [all, open] = await Promise.all([this.sessions.list(this.owner!), this.peers.findOpen()]);
+        // An open window also has the copy that it was restored from, until it makes its own.
+        const free = all.filter(({id, claimedBy}) => !open.has(id) && !(claimedBy && open.has(claimedBy)));
+        // A copied tab has the ID of a session that is still open in the other tab.
+        const ofTab = free.find(({id}) => id === previousId);
+        const left = free.filter(({isClosed}) => !isClosed);
+        runInAction(() => (this.previousSession = ofTab ?? left[0]));
+
+        if (ofTab) {
+            if (isBrowserReload && !ofTab.claimedBy && !hasTarget) {
+                return ofTab;
+            }
+            AppToaster.show({icon: "history", message: "Your previous session is still available.", timeout: NOTICE_TIMEOUT, action: {text: "Restore", onClick: this.restorePrevious}});
+            return undefined;
+        }
+        const mode = this.appStore.preferenceStore.lastSessionMode;
+        if (hasTarget || !left.length || mode === LastSessionMode.Never) {
+            return undefined;
+        }
+        if (mode === LastSessionMode.Always) {
+            // The windows of the desktop app start at the same time, and each takes another session. One that failed before is not tried again.
+            for (const session of left) {
+                if (!session.claimedBy && (await this.claim(session))) {
+                    return session;
+                }
+            }
+        }
+        return new Promise(resolve => {
+            this.answer = resolve;
+            runInAction(() => (this.offeredSessions = left));
+        });
+    }
+
+    private claim({id}: SavedSession): Promise<boolean> {
+        return this.sessions.update(id, session => {
+            if (session.claimedBy) {
+                return false;
+            }
+            session.claimedBy = this.id;
+            return true;
+        });
+    }
+
+    private async restore(session: SavedSession): Promise<boolean> {
+        // The claim stays if the page does not get to the end of the restore. Then the next page asks first.
+        await this.sessions.update(session.id, saved => ((saved.claimedBy = this.id), true));
+        runInAction(() => (this.previousSession = undefined));
+        // It is not a workspace of the user, so nothing can be written back to it.
+        const isRestored = await this.appStore.restoreSavedSession({...session.workspace, name: "", editable: false});
+        const hasIssues = !!this.appStore.lastWorkspaceLoad?.report?.issues.length;
+        if (isRestored && !hasIssues) {
+            this.restoredId = session.id;
+        } else {
+            // Something is missing, such as a file. Keep the copy for another try.
+            await this.sessions.update(session.id, saved => (delete saved.claimedBy, true));
+            runInAction(() => (this.previousSession = session));
+        }
+        return isRestored;
+    }
+
+    private keepCopies(): void {
+        this.peers.watch(id => this.sessions.update(id, session => ((session.isClosed = true), true)).catch(console.warn));
+        // Reading the session here makes the reaction follow every setting that a workspace has.
+        reaction(
+            () => this.takeCopy(),
+            copy => this.save(copy),
+            {delay: SAVE_INTERVAL}
+        );
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") {
+                this.save(this.takeCopy());
+            }
+        });
+    }
+
+    /** Returns null for a session without images, and undefined while the session cannot be copied, such as during an animation. */
+    private takeCopy(): SavedSession | null | undefined {
+        const {appStore} = this;
+        if (appStore.isLoadingWorkspace || appStore.isResumingSession) {
+            return undefined;
+        }
+        if (!appStore.frames.length) {
+            return null;
+        }
+        if (appStore.workspaceCaptureBlocker) {
+            return undefined;
+        }
+        const {workspace} = new WorkspaceSnapshotter().capture();
+        const numRegions = [...new Set(appStore.frames.map(frame => frame.regionSet))].reduce((sum, {regions}) => sum + regions.filter(({regionId}) => regionId !== CURSOR_REGION_ID).length, 0);
+        return {id: this.id, owner: this.owner!, time: Date.now(), images: appStore.frames.map(({filename}) => filename), numRegions, workspace};
+    }
+
+    private async save(copy: SavedSession | null | undefined): Promise<void> {
+        if (copy === undefined || (copy === null && !this.hasCopy) || this.isSaving) {
+            return;
+        }
+        this.isSaving = true;
+        try {
+            if (copy) {
+                await this.sessions.put(copy);
+                sessionStorage.setItem(TAB_KEY, this.id);
+                if (this.restoredId) {
+                    await this.sessions.remove(this.restoredId);
+                    this.restoredId = undefined;
+                }
+            } else {
+                // The user has closed all images.
+                await this.sessions.remove(this.id);
+            }
+            this.hasCopy = !!copy;
+        } catch (err) {
+            console.warn(err);
+        } finally {
+            this.isSaving = false;
+        }
+    }
+}

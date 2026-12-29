@@ -97,6 +97,7 @@ import {
     requestShapeOf
 } from "stores/ImageGeneration/ImageGenerationRequests";
 import {regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
+import {LastSessionStore} from "stores/LastSession/LastSessionStore";
 import {ClipRuleApplier} from "stores/RegionAnalysis/ClipRuleApplier";
 import {histogramKey, RegionAnalysisStore, type ShownHistogram, type ShownStatistics, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {SessionRestoreStore} from "stores/SessionRestore/SessionRestoreStore";
@@ -421,6 +422,8 @@ export class AppStore {
     };
 
     // Auth
+    readonly lastSessionStore = new LastSessionStore(this);
+
     @observable username: string = "";
     @action setUsername = (username: string) => {
         this.username = username;
@@ -504,6 +507,8 @@ export class AppStore {
                 console.error(err);
             }
         }
+        const isFileNamed = url.searchParams.has("files") || url.searchParams.has("file");
+        const isSessionRestored: boolean = yield this.lastSessionStore.start(isFileNamed || hasWorkspaceParam || !!folderSearchParam);
         let fileList: string[] = [];
         if (url.searchParams.has("files")) {
             let filesString = url.searchParams.get("files") ?? "";
@@ -531,7 +536,7 @@ export class AppStore {
                 } finally {
                     this.setLoadingMultipleFiles(false);
                 }
-            } else if (this.preferenceStore.shouldAutoLaunch && !hasWorkspaceParam) {
+            } else if (this.preferenceStore.shouldAutoLaunch && !hasWorkspaceParam && !isSessionRestored) {
                 if (folderSearchParam) {
                     this.fileBrowserStore.setStartingDirectory(folderSearchParam);
                 }
@@ -543,7 +548,7 @@ export class AppStore {
         // Apply the preferences after the files open, so that freezing the cursor gives the online
         // query its position. A workspace that was restored, or that is being restored, sets its own
         // values. So skip them then. A workspace in the URL that failed or was cancelled takes them.
-        if (!this.activeWorkspace && !this.isLoadingWorkspace) {
+        if (!this.activeWorkspace && !this.isLoadingWorkspace && !isSessionRestored) {
             this.setCursorFrozen(this.preferenceStore.isCursorFrozen);
             this.setSpectralMatchingType(this.preferenceStore.spectralMatchingType);
         }
@@ -3126,6 +3131,13 @@ export class AppStore {
             return false;
         }
     }
+
+    /** Opens a copy of a session that the browser kept. The session then has no workspace, because the user has not saved it as one. */
+    restoreSavedSession = async (workspace: Workspace): Promise<boolean> => {
+        const isRestored = await flowResult(this.loadWorkspace("Previous session", false, {workspace}));
+        this.setActiveWorkspace(undefined);
+        return isRestored;
+    };
 
     /** Close a workspace load out, whether or not everything in it came back. */
     @action private finishLoadingWorkspace = () => {

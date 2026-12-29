@@ -9,6 +9,7 @@ export enum PreferenceKeys {
 
     GLOBAL_THEME = "theme",
     GLOBAL_AUTOLAUNCH = "autoLaunch",
+    GLOBAL_LAST_SESSION = "lastSession",
     GLOBAL_FILE_FILTER_MODE = "fileFilterMode",
     GLOBAL_CURSOR_POSITION = "cursorPosition",
     GLOBAL_ZOOM_MODE = "zoomMode",
@@ -144,6 +145,13 @@ export enum CursorInfoVisibility {
     Never = "never",
     ActiveImage = "activeImage",
     HideTiled = "hideTiled"
+}
+
+/** What CARTA does when it opens with the sessions that were open when it was closed */
+export enum LastSessionMode {
+    Ask = "ask",
+    Always = "always",
+    Never = "never"
 }
 
 export enum FileFilterMode {

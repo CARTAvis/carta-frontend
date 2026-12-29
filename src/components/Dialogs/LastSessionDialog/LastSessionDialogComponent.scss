@@ -1,0 +1,34 @@
+.last-session-dialog {
+    width: 520px;
+
+    .last-session-table {
+        width: 100%;
+
+        td {
+            padding: 8px 10px;
+        }
+
+        tr.selected td {
+            background: rgba(45, 114, 210, 0.15);
+        }
+    }
+
+    .session-images {
+        font-weight: 600;
+    }
+
+    .session-time {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .last-session-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .bp6-checkbox {
+            margin: 0;
+        }
+    }
+}
