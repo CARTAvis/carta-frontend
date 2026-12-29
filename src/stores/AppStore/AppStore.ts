@@ -143,7 +143,6 @@ interface ChannelUpdate {
 }
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
-const VELOCITY_UNITS = ["km/s", "km s-1", "km s^-1", "km.s-1"];
 const EXPORT_IMAGE_DELAY = 500;
 // The shortest wait for the canvas to be drawn. The canvas counts as drawn after 500 ms without a redraw.
 const CANVAS_MIN_WAIT_MS = 1000;
@@ -899,7 +898,7 @@ export class AppStore {
 
         // An image that no view shows also needs its histogram, such as for the Contour dialog.
         if (!this.imageViewConfigStore.visibleFrames.includes(newFrame)) {
-            this.tileService.requestTiles(newFrame, {tiles: [], focusPoint: {x: 0, y: 0}, quality: this.compressionQualityOf(newFrame.headerUnit)});
+            this.tileService.requestTiles(newFrame, {tiles: [], focusPoint: {x: 0, y: 0}, quality: this.preferenceStore.imageCompressionQuality});
         }
 
         // Set animation mode to frame if the new image is 2D, or to channel if the image is 3D and there are no other frames
@@ -2327,12 +2326,6 @@ export class AppStore {
     private static readonly ImageChannelThrottleTime = 500;
     private static readonly RequirementsCheckInterval = 200;
 
-    /** Returns the precision of the tiles of an image. A map of velocities needs at least 32, whatever the preferences say. */
-    compressionQualityOf(headerUnit: string | undefined): number {
-        const {imageCompressionQuality} = this.preferenceStore;
-        return headerUnit && VELOCITY_UNITS.includes(headerUnit) ? Math.max(imageCompressionQuality, 32) : imageCompressionQuality;
-    }
-
     @action updateChannels = (updates: ChannelUpdate[]) => {
         if (!updates || !updates.length) {
             return;
@@ -2351,7 +2344,7 @@ export class AppStore {
                 continue;
             }
 
-            const quality = this.compressionQualityOf(frame.headerUnit);
+            const quality = this.preferenceStore.imageCompressionQuality;
             if (this.channelMapStore.isChannelMapEnabled) {
                 // The backend must know the map before the new channel. Otherwise it drops the tiles that it still owes. A map of an
                 // image without a plane, such as after a reconnect, sends the plane first.
@@ -2407,12 +2400,12 @@ export class AppStore {
             if (this.channelMapStore.isChannelMapEnabled) {
                 // The map asks for its tiles itself. The image still needs its histogram.
                 if (!this.tileService.hasPlane(frame.frameInfo.fileId)) {
-                    this.tileService.requestTiles(frame, {tiles: [], focusPoint, quality: this.compressionQualityOf(frame.headerUnit)});
+                    this.tileService.requestTiles(frame, {tiles: [], focusPoint, quality: this.preferenceStore.imageCompressionQuality});
                 }
             } else if (this.animatorStore.isAnimatedByServer(frame)) {
                 this.tileService.setAnimationView(frame.frameInfo.fileId, tiles, this.preferenceStore.animationCompressionQuality);
             } else {
-                this.tileService.requestTiles(frame, {tiles, focusPoint, quality: this.compressionQualityOf(frame.headerUnit)});
+                this.tileService.requestTiles(frame, {tiles, focusPoint, quality: this.preferenceStore.imageCompressionQuality});
             }
         }
     };

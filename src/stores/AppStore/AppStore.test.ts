@@ -1062,9 +1062,9 @@ describe("AppStore.updateViews", () => {
         rs.restoreAllMocks();
     });
 
-    test("requests the tiles of an open image, with a higher precision for a map of velocities", () => {
+    test("requests the tiles of an open image, with the precision of the preferences", () => {
         updateViews();
-        expect(requestTiles.mock.calls).toEqual([[frame, {tiles, focusPoint, quality: 32}]]);
+        expect(requestTiles.mock.calls).toEqual([[frame, {tiles, focusPoint, quality: appStore.preferenceStore.imageCompressionQuality}]]);
     });
 
     test.each([
@@ -1093,7 +1093,7 @@ describe("AppStore.updateViews", () => {
     test("asks for the histogram of an image that opens in a channel map, but not for its tiles", () => {
         runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
         updateViews();
-        expect(requestTiles.mock.calls).toEqual([[frame, {tiles: [], focusPoint, quality: 32}]]);
+        expect(requestTiles.mock.calls).toEqual([[frame, {tiles: [], focusPoint, quality: appStore.preferenceStore.imageCompressionQuality}]]);
 
         rs.spyOn(appStore.tileService, "hasPlane").mockReturnValue(true);
         updateViews();
