@@ -272,7 +272,7 @@ describe("catalog scripting", () => {
             const service = CatalogApiService.Instance;
             rs.spyOn(service, "resolveSimbadObject").mockResolvedValue(undefined);
             const unknown = await store.startQueryCatalog(3, {database: "simbad", objectName: "nowhere", radius: 1}, {waitMs: 1000});
-            expect(unknown).toEqual(expect.objectContaining({status: "failed", code: "not_found", error: 'SIMBAD does not know the object "nowhere"'}));
+            expect(unknown).toEqual(expect.objectContaining({status: "failed", code: "not_found", parameter: "settings.objectName", error: 'SIMBAD does not know the object "nowhere"'}));
 
             rs.spyOn(service, "searchVizierTables").mockRejectedValue(new Error("Request failed with status code 500"));
             const failed = await store.startSearchVizierTables({center: {ra: 1, dec: 2}, radius: 1}, {waitMs: 1000});

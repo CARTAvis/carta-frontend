@@ -29,6 +29,11 @@ export interface ChannelSettings {
     spectralRange?: SpectralRangeSettings;
 }
 
+/** Returns the argument that gives the channels, for an error about them. */
+export function channelParameterOf({spectralRange}: ChannelSettings): string {
+    return spectralRange ? "settings.spectralRange" : "settings.channels";
+}
+
 /**
  * Returns the channel range of a job as channel indices, with the smaller index first. Returns
  * nothing when the settings give no range.
@@ -44,7 +49,7 @@ export function channelRangeOf(frame: FrameStore, settings: ChannelSettings): {m
     if (channels) {
         const isChannel = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) < frame.numChannels;
         if (!isChannel(channels.min) || !isChannel(channels.max)) {
-            throw new ScriptingError("invalid_settings", `The channels must be from 0 to ${frame.numChannels - 1}`);
+            throw new ScriptingError("invalid_settings", `The channels must be from 0 to ${frame.numChannels - 1}`, "settings.channels");
         }
         return {min: Math.min(channels.min, channels.max), max: Math.max(channels.min, channels.max)};
     }
@@ -58,23 +63,27 @@ export function channelRangeOf(frame: FrameStore, settings: ChannelSettings): {m
         unit = null;
     }
     if (type !== SpectralType.CHANNEL && !supported.some(coord => coord.type === type && coord.unit === unit)) {
-        throw new ScriptingError("invalid_settings", `The image does not support the spectral type ${type} with the unit ${unit}`);
+        throw new ScriptingError(
+            "invalid_settings",
+            `The image does not support the spectral type ${type} with the unit ${unit}`,
+            supported.some(coord => coord.type === type) ? "settings.spectralRange.unit" : "settings.spectralRange.type"
+        );
     }
     const system = spectralRange.system ?? frame.spectralSystem;
     const systems = frame.spectralSystemsSupported ?? [];
     if (spectralRange.system && !systems.includes(spectralRange.system)) {
-        throw new ScriptingError("invalid_settings", `The image does not support the spectral system ${spectralRange.system}`);
+        throw new ScriptingError("invalid_settings", `The image does not support the spectral system ${spectralRange.system}`, "settings.spectralRange.system");
     }
     const start = frame.findChannelPositionInCoordinate(spectralRange.min, type, unit, system);
     const end = frame.findChannelPositionInCoordinate(spectralRange.max, type, unit, system);
     if (start === undefined || end === undefined) {
-        throw new ScriptingError("invalid_settings", "The spectral range cannot be converted to channels");
+        throw new ScriptingError("invalid_settings", "The spectral range cannot be converted to channels", "settings.spectralRange");
     }
     // A range that only partly covers the channels uses the channels it covers.
     const last = frame.numChannels - 1;
     const [low, high] = [Math.min(start, end), Math.max(start, end)];
     if (high < -0.5 || low > last + 0.5) {
-        throw new ScriptingError("invalid_settings", `The spectral range is outside the channels of the image, which are from 0 to ${last}`);
+        throw new ScriptingError("invalid_settings", `The spectral range is outside the channels of the image, which are from 0 to ${last}`, "settings.spectralRange");
     }
     const channelOf = (position: number) => Math.min(Math.max(Math.round(position), 0), last);
     return {min: channelOf(low), max: channelOf(high)};

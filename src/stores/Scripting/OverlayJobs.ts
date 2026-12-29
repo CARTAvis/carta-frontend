@@ -56,17 +56,17 @@ export interface VectorOverlayResult {
     channel: number;
 }
 
-function invalid(message: string) {
-    return new ScriptingError("invalid_settings", message);
+function invalid(message: string, parameter?: string) {
+    return new ScriptingError("invalid_settings", message, parameter);
 }
 
 /** @throws A `ScriptingError` when a style is not valid. */
 function checkStyle({color, thickness}: LineStyleSettings) {
     if (color !== undefined && !tinycolor(color).isValid()) {
-        throw invalid(`"${color}" is not a color`);
+        throw invalid(`"${color}" is not a color`, "settings.color");
     }
     if (thickness !== undefined && !(Number.isFinite(thickness) && thickness > 0)) {
-        throw invalid("The thickness must be larger than 0");
+        throw invalid("The thickness must be larger than 0", "settings.thickness");
     }
 }
 
@@ -81,9 +81,9 @@ function applyStyle(config: FrameStore["contourConfig"] | FrameStore["vectorOver
 }
 
 /** @throws A `ScriptingError` when a value is given that is not one of the enum. */
-function checkChoice(name: string, value: unknown, choices: object) {
+function checkChoice(name: string, parameter: string, value: unknown, choices: object) {
     if (value !== undefined && !(typeof value === "number" && Object.values(choices).includes(value))) {
-        throw invalid(`There is no ${name} ${String(value)}`);
+        throw invalid(`There is no ${name} ${String(value)}`, `settings.${parameter}`);
     }
 }
 
@@ -200,7 +200,7 @@ export class OverlayJob<T> extends ScriptingJob {
 function overlayFrameOf(appStore: AppStore, fileId: number, settings: unknown): FrameStore {
     const frame = openFrameOf(appStore, fileId);
     if (!settings || typeof settings !== "object") {
-        throw invalid("Give the settings as an object");
+        throw invalid("Give the settings as an object", "settings");
     }
     if (appStore.animatorStore.isAnimationActive) {
         throw new ScriptingError("animation_running", "Stop the animation first");
@@ -232,11 +232,11 @@ export function startContours(id: number, appStore: AppStore, fileId: number, se
     const {smoothingMode = config.smoothingMode, smoothingFactor = config.smoothingFactor} = settings;
     const given = settings.levels ?? config.levels.slice();
     if (!Array.isArray(given) || !given.length || !given.every(level => Number.isFinite(level))) {
-        throw invalid("Give the contour levels as a list of numbers");
+        throw invalid("Give the contour levels as a list of numbers", "settings.levels");
     }
-    checkChoice("smoothing mode", smoothingMode, CARTA.SmoothingMode);
+    checkChoice("smoothing mode", "smoothingMode", smoothingMode, CARTA.SmoothingMode);
     if (!isWholeNumberFromOne(smoothingFactor)) {
-        throw invalid("The smoothing factor must be a whole number from 1");
+        throw invalid("The smoothing factor must be a whole number from 1", "settings.smoothingFactor");
     }
     checkStyle(settings);
     const levels = [...new Set(given)];
@@ -283,28 +283,28 @@ export function startVectorOverlay(id: number, appStore: AppStore, fileId: numbe
     const frame = overlayFrameOf(appStore, fileId, settings);
     const config = frame.vectorOverlayConfig;
     const {angularSource = config.angularSource, intensitySource = config.intensitySource, pixelAveraging = config.pixelAveraging, thresholdOption = config.thresholdOption, threshold, debiasing} = settings;
-    checkChoice("vector source", angularSource, VectorOverlaySource);
-    checkChoice("vector source", intensitySource, VectorOverlaySource);
+    checkChoice("vector source", "angularSource", angularSource, VectorOverlaySource);
+    checkChoice("vector source", "intensitySource", intensitySource, VectorOverlaySource);
     if (angularSource === VectorOverlaySource.None && intensitySource === VectorOverlaySource.None) {
         throw invalid("The vectors need an angular source or an intensity source");
     }
     if ([angularSource, intensitySource].includes(VectorOverlaySource.Computed) && !frame.hasLinearStokes) {
-        throw invalid("The computed polarization needs an image with Stokes Q and U");
+        throw invalid("The computed polarization needs an image with Stokes Q and U", angularSource === VectorOverlaySource.Computed ? "settings.angularSource" : "settings.intensitySource");
     }
     if (!isWholeNumberFromOne(pixelAveraging)) {
-        throw invalid("The pixel averaging must be a whole number from 1");
+        throw invalid("The pixel averaging must be a whole number from 1", "settings.pixelAveraging");
     }
     if (settings.fractionalIntensity !== undefined && typeof settings.fractionalIntensity !== "boolean") {
-        throw invalid("fractionalIntensity must be true or false");
+        throw invalid("fractionalIntensity must be true or false", "settings.fractionalIntensity");
     }
     if (threshold !== undefined && threshold !== null && !Number.isFinite(threshold)) {
-        throw invalid("The threshold must be a number or null");
+        throw invalid("The threshold must be a number or null", "settings.threshold");
     }
     if (![CARTA.PolarizationType.I, CARTA.PolarizationType.Plinear].includes(thresholdOption)) {
-        throw invalid("The threshold is for Stokes I or for the linear polarization");
+        throw invalid("The threshold is for Stokes I or for the linear polarization", "settings.thresholdOption");
     }
     if (debiasing !== undefined && debiasing !== null && !(Number.isFinite(debiasing.qError) && Number.isFinite(debiasing.uError))) {
-        throw invalid("Give the debiasing as {qError, uError}, or null");
+        throw invalid("Give the debiasing as {qError, uError}, or null", "settings.debiasing");
     }
     checkStyle(settings);
     const isFractional = settings.fractionalIntensity ?? config.isFractionalIntensity;

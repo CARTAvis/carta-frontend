@@ -594,7 +594,7 @@ describe("CatalogDisplayStore display config", () => {
 
         const result = store.applyConfig({xAxis: UNSUPPORTED_COLUMN, yAxis: "DEC"});
 
-        expect(result).toEqual({success: false, errors: [`The x axis is set to "${UNSUPPORTED_COLUMN}", which cannot be read as a coordinate`]});
+        expect(result).toEqual({success: false, errors: [`The x axis is set to "${UNSUPPORTED_COLUMN}", which cannot be read as a coordinate`], setting: "xAxis"});
         expect(store.toConfig()).toEqual(before);
     });
 

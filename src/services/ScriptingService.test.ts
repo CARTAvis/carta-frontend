@@ -8,6 +8,9 @@ const MOCK_APP_STORE = rs.hoisted(() => {
             throw new Error("It broke");
         },
         failRequest: () => Promise.reject(Object.assign(new Error("Not allowed"), {code: 3})),
+        refuseArgument: () => {
+            throw Object.assign(new Error("The channel must be from 0 to 3"), {code: 1, reason: "invalid_settings", parameter: "settings.channel"});
+        },
         fetchParameter: (value: unknown) => value,
         getObject: () => ({nested: {id: 7}}),
         getResponse: (): any => [],
@@ -56,6 +59,12 @@ describe("ScriptingService", () => {
         expect(CARTA.ErrorCode[response.outcome?.code ?? 0]).toBe(code);
         expect(response.outcome?.message).toBe(response.message);
         expect(response.message).not.toMatch(/^\[/);
+    });
+
+    test("gives the reason of a refusal, and the argument that is wrong", async () => {
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        expect((await scriptingService.handleScriptingRequest(MakeRequest("refuseArgument"))).outcome).toMatchObject({reason: "invalid_settings", parameter: "settings.channel"});
+        expect((await scriptingService.handleScriptingRequest(MakeRequest("missingAction"))).outcome).toMatchObject({reason: "", parameter: ""});
     });
 
     test("gives an outcome without a code for a call that worked", async () => {

@@ -3,7 +3,7 @@ import * as _ from "lodash";
 import {isObservableMap, toJS} from "mobx";
 
 import {AppStore} from "stores";
-import {errorCodeOf, InvalidScriptingRequestError} from "utilities/scripting/errors";
+import {errorCodeOf, InvalidScriptingRequestError, refusalOf} from "utilities/scripting/errors";
 import {isScriptingMap, markAsScriptingMap, parseReturnPath, parseStructuredPath, type ReturnPath, ScriptingMapKeyCollisionError, scriptingMapToObject} from "utilities/scripting/returnPath";
 
 /**
@@ -371,10 +371,10 @@ export class ScriptingService {
         }
     }
 
-    /** Returns the message of an error as it is, and its code. The code is not in the message, which a user can read. */
+    /** Returns the message of an error as it is, and what a program reads about it. Only the message is for people. */
     private static failureOf(err: unknown): {message: string; outcome: CARTA.Outcome.$Properties} {
         const message = err instanceof Error ? err.message : String(err);
-        return {message, outcome: {code: errorCodeOf(err), message}};
+        return {message, outcome: {code: errorCodeOf(err), message, ...refusalOf(err)}};
     }
 
     handleScriptingRequest = async (requestMessage: CARTA.ScriptingRequest.$Properties): Promise<CARTA.ScriptingResponse.$Properties> => {

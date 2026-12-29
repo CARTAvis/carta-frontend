@@ -150,7 +150,7 @@ function checkCatalogIdle(catalogId: number) {
 }
 
 /** @throws A `ScriptingError` when a style has a value that is not one of the choices. */
-function checkStyleChoices(style: WorkspaceCatalogConfig) {
+function checkStyleChoices(style: WorkspaceCatalogConfig, argument: string) {
     // A workspace that opens falls back to the default of a value that it does not know. A script is told instead.
     const choices: [keyof WorkspaceCatalogConfig, readonly unknown[]][] = [
         ["shape", CATALOG_OVERLAY_SHAPE_VALUES],
@@ -161,7 +161,7 @@ function checkStyleChoices(style: WorkspaceCatalogConfig) {
     ];
     for (const [key, values] of choices) {
         if (style[key] !== undefined && !values.includes(style[key])) {
-            throw new ScriptingError("invalid_settings", `The ${key} must be one of ${values.join(", ")}`);
+            throw new ScriptingError("invalid_settings", `The ${key} must be one of ${values.join(", ")}`, `${argument}.${key}`);
         }
     }
 }
@@ -181,10 +181,10 @@ function mergedAxis<T extends object>(current: T | undefined, given: unknown): T
  */
 export function setCatalogStyle(catalogId: number, style: WorkspaceCatalogConfig): ScriptingCatalogDescription {
     if (!style || typeof style !== "object") {
-        throw new ScriptingError("invalid_settings", "Give the style as an object");
+        throw new ScriptingError("invalid_settings", "Give the style as an object", "style");
     }
     checkCatalogIdle(catalogId);
-    checkStyleChoices(style);
+    checkStyleChoices(style, "style");
     const {catalogStore, displayStore} = catalogOf(catalogId);
     const current = displayStore.toConfig();
     const mappedColumnsOf = (config: WorkspaceCatalogConfig) => [config.sizeAxis?.mapColumn, config.sizeMinorAxis?.mapColumn, config.colorAxis?.mapColumn, config.orientationAxis?.mapColumn].join("\n");
@@ -199,7 +199,7 @@ export function setCatalogStyle(catalogId: number, style: WorkspaceCatalogConfig
     };
     const outcome = displayStore.applyConfig(config);
     if (!outcome.success) {
-        throw new ScriptingError("invalid_settings", outcome.errors.join("; "));
+        throw new ScriptingError("invalid_settings", outcome.errors.join("; "), outcome.setting && style[outcome.setting] ? `style.${outcome.setting}` : undefined);
     }
     if (current.imageOverlay && mappedColumnsOf(current) !== mappedColumnsOf(displayStore.toConfig())) {
         catalogStore.plotImageOverlay(catalogId, current.imageOverlay);
@@ -245,7 +245,7 @@ export class CatalogLoadJob extends ScriptingJob {
     static start(id: number, appStore: AppStore, fileId: number, settings: CatalogLoadSettings): CatalogLoadJob {
         const frame = openFrameOf(appStore, fileId);
         if (!settings || typeof settings !== "object" || typeof settings.filename !== "string" || !settings.filename.trim()) {
-            throw new ScriptingError("invalid_settings", "Give the catalog as {directory, filename}");
+            throw new ScriptingError("invalid_settings", "Give the catalog as {directory, filename}", "settings.filename");
         }
         const job = new CatalogLoadJob(id, frame, {directory: typeof settings.directory === "string" ? settings.directory : "", filename: settings.filename.trim()});
         void job.run(appStore);
@@ -322,10 +322,10 @@ function positionColumnsOf(catalogId: number, settings: CatalogOverlaySettings):
         ["yColumn", yColumn]
     ]) {
         if (column === CatalogOverlay.NONE) {
-            throw new ScriptingError("invalid_settings", `CARTA could not choose the columns of the positions. Give ${setting}, one of: ${names.join(", ")}`);
+            throw new ScriptingError("invalid_settings", `CARTA could not choose the columns of the positions. Give ${setting}, one of: ${names.join(", ")}`, `settings.${setting}`);
         }
         if (typeof column !== "string" || !names.includes(column)) {
-            throw new ScriptingError("invalid_settings", `Catalog ${catalogId} has no column "${String(column)}". Its columns are: ${names.join(", ")}`);
+            throw new ScriptingError("invalid_settings", `Catalog ${catalogId} has no column "${String(column)}". Its columns are: ${names.join(", ")}`, `settings.${setting}`);
         }
     }
     return {xColumn, yColumn};
@@ -358,7 +358,7 @@ export class CatalogOverlayJob extends ScriptingJob {
      */
     static start(id: number, appStore: AppStore, catalogId: number, settings: CatalogOverlaySettings = {}): CatalogOverlayJob {
         if (!settings || typeof settings !== "object") {
-            throw new ScriptingError("invalid_settings", "Give the overlay settings as an object");
+            throw new ScriptingError("invalid_settings", "Give the overlay settings as an object", "settings");
         }
         checkCatalogIdle(catalogId);
         const {catalogStore, profileStore, displayStore} = catalogOf(catalogId);
@@ -370,30 +370,31 @@ export class CatalogOverlayJob extends ScriptingJob {
         const {xColumn, yColumn} = positionColumnsOf(catalogId, settings);
         const system = settings.system ?? profileStore.catalogCoordinateSystem.system;
         if (!Object.values(CatalogSystemType).includes(system as CatalogSystemType)) {
-            throw new ScriptingError("invalid_settings", `The system must be one of ${Object.values(CatalogSystemType).join(", ")}`);
+            throw new ScriptingError("invalid_settings", `The system must be one of ${Object.values(CatalogSystemType).join(", ")}`, "settings.system");
         }
         const maxRows = settings.maxRows ?? (profileStore.isFileBasedCatalog ? profileStore.rows.rowLimit : profileStore.catalogInfo.dataSize);
         if (!Number.isInteger(maxRows) || maxRows < 1) {
-            throw new ScriptingError("invalid_settings", "maxRows must be a whole number of at least 1");
+            throw new ScriptingError("invalid_settings", "maxRows must be a whole number of at least 1", "settings.maxRows");
         }
         const filters = settings.filters ?? null;
         if (filters !== null) {
             if (typeof filters !== "object" || Array.isArray(filters)) {
-                throw new ScriptingError("invalid_settings", "Give the filters as {column: text}");
+                throw new ScriptingError("invalid_settings", "Give the filters as {column: text}", "settings.filters");
             }
             for (const [column, text] of Object.entries(filters)) {
                 if (!profileStore.catalogControlHeader.has(column) || typeof text !== "string") {
-                    throw new ScriptingError("invalid_settings", `The filter of "${column}" must be text, on a column of the catalog`);
+                    throw new ScriptingError("invalid_settings", `The filter of "${column}" must be text, on a column of the catalog`, "settings.filters");
                 }
             }
         }
         const style = Object.fromEntries((["color", "size", "shape"] as const).filter(key => settings[key] !== undefined).map(key => [key, settings[key]]));
-        checkStyleChoices(style);
+        checkStyleChoices(style, "settings");
 
         // The position columns are checked as the workspace restore checks them, before anything changes.
         const outcome = displayStore.applyConfig({...displayStore.toConfig(), ...style, plotType: CatalogPlotType.ImageOverlay, xAxis: xColumn, yAxis: yColumn, imageOverlay: undefined});
         if (!outcome.success) {
-            throw new ScriptingError("invalid_settings", outcome.errors.join("; "));
+            const parameters: Partial<Record<keyof WorkspaceCatalogConfig, string>> = {xAxis: "settings.xColumn", yAxis: "settings.yColumn"};
+            throw new ScriptingError("invalid_settings", outcome.errors.join("; "), outcome.setting && parameters[outcome.setting]);
         }
         const overlay: WorkspaceCatalogImageOverlay = {xAxis: xColumn, yAxis: yColumn, system: system as CatalogSystemType, maxRows};
         const job = new CatalogOverlayJob(id, catalogId, frame, overlay, filters);
@@ -524,7 +525,7 @@ export interface VizierTableSearchSettings extends CatalogAreaSettings {
  */
 function areaOf(settings: CatalogAreaSettings) {
     if (!settings || typeof settings !== "object") {
-        throw new ScriptingError("invalid_settings", "Give the search settings as an object");
+        throw new ScriptingError("invalid_settings", "Give the search settings as an object", "settings");
     }
     const center = settings.center ?? null;
     const objectName = typeof settings.objectName === "string" ? settings.objectName.trim() : "";
@@ -532,14 +533,14 @@ function areaOf(settings: CatalogAreaSettings) {
         throw new ScriptingError("invalid_settings", "Give either the center or the object name");
     }
     if (center !== null && (typeof center !== "object" || !Number.isFinite(center.ra) || !Number.isFinite(center.dec) || Math.abs(center.dec) > 90)) {
-        throw new ScriptingError("invalid_settings", "Give the center as {ra, dec} in degrees");
+        throw new ScriptingError("invalid_settings", "Give the center as {ra, dec} in degrees", "settings.center");
     }
     const radiusUnit = settings.radiusUnit ?? RadiusUnits.DEGREES;
     if (!RADIUS_UNITS.includes(radiusUnit)) {
-        throw new ScriptingError("invalid_settings", `The radius unit must be ${RADIUS_UNITS.join(", ")}`);
+        throw new ScriptingError("invalid_settings", `The radius unit must be ${RADIUS_UNITS.join(", ")}`, "settings.radiusUnit");
     }
     if (!Number.isFinite(settings.radius) || settings.radius <= 0) {
-        throw new ScriptingError("invalid_settings", "The radius must be a positive number");
+        throw new ScriptingError("invalid_settings", "The radius must be a positive number", "settings.radius");
     }
     if (isOffline()) {
         throw new ScriptingError("offline", "The browser is offline");
@@ -558,7 +559,7 @@ async function centerOf(area: ReturnType<typeof areaOf>, signal: AbortSignal): P
     }
     const center = await CatalogApiService.Instance.resolveSimbadObject(area.objectName ?? "", signal);
     if (!center) {
-        throw new ScriptingError("not_found", `SIMBAD does not know the object "${area.objectName}"`);
+        throw new ScriptingError("not_found", `SIMBAD does not know the object "${area.objectName}"`, "settings.objectName");
     }
     return center;
 }
@@ -596,18 +597,18 @@ export class CatalogQueryJob extends ScriptingJob {
         const area = areaOf(settings);
         const database = settings.database;
         if (database !== "simbad" && database !== "vizier") {
-            throw new ScriptingError("invalid_settings", "The database must be simbad or vizier");
+            throw new ScriptingError("invalid_settings", "The database must be simbad or vizier", "settings.database");
         }
         const maxObjects = settings.maxObjects ?? 1000;
         if (!Number.isInteger(maxObjects) || maxObjects < 1) {
-            throw new ScriptingError("invalid_settings", "maxObjects must be a whole number of at least 1");
+            throw new ScriptingError("invalid_settings", "maxObjects must be a whole number of at least 1", "settings.maxObjects");
         }
         const tables = settings.tables ?? [];
         if (!Array.isArray(tables) || tables.some(table => typeof table !== "string" || !table.trim())) {
-            throw new ScriptingError("invalid_settings", "Give the tables as a list of VizieR table names");
+            throw new ScriptingError("invalid_settings", "Give the tables as a list of VizieR table names", "settings.tables");
         }
         if ((database === "vizier") !== tables.length > 0) {
-            throw new ScriptingError("invalid_settings", "Give the tables for VizieR, and only for VizieR");
+            throw new ScriptingError("invalid_settings", "Give the tables for VizieR, and only for VizieR", "settings.tables");
         }
         const job = new CatalogQueryJob(
             id,
@@ -659,7 +660,7 @@ export class CatalogQueryJob extends ScriptingJob {
                 return;
             }
             if (err instanceof ScriptingError) {
-                this.fail(err.reason, err.message);
+                this.failWith(err);
             } else {
                 endWithQueryError(this, err, this.database === "simbad" ? "SIMBAD" : "VizieR");
             }
@@ -719,7 +720,7 @@ export class VizierTableSearchJob extends ScriptingJob {
     static start(id: number, settings: VizierTableSearchSettings): VizierTableSearchJob {
         const area = areaOf(settings);
         if (settings.keywords !== undefined && settings.keywords !== null && typeof settings.keywords !== "string") {
-            throw new ScriptingError("invalid_settings", "The keywords must be text");
+            throw new ScriptingError("invalid_settings", "The keywords must be text", "settings.keywords");
         }
         const job = new VizierTableSearchJob(id, area, (settings.keywords ?? "").trim());
         void job.run();
@@ -751,7 +752,7 @@ export class VizierTableSearchJob extends ScriptingJob {
                 return;
             }
             if (err instanceof ScriptingError) {
-                this.fail(err.reason, err.message);
+                this.failWith(err);
             } else {
                 endWithQueryError(this, err, "VizieR");
             }

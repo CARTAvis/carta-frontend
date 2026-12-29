@@ -135,6 +135,8 @@ export interface CatalogConfigApplyResult {
     success: boolean;
     /** Why the config was rejected. Empty when it applied. */
     errors: string[];
+    /** The setting that the first error is about, such as "sizeAxis", when it is about one. */
+    setting?: keyof WorkspaceCatalogConfig;
 }
 
 /** The mapped column, clipped range and scaling every axis config holds, with defaults filled in. */
@@ -1904,21 +1906,21 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
         // catalog does not have, or one that cannot hold a coordinate, is rejected rather than left
         // to fail when the overlay is drawn; its data alone need not have arrived yet, because the
         // overlay is plotted from whatever streams in later.
-        const columnsToValidate: ReadonlyArray<[axis: string, column: string, role: ColumnRole]> = [
-            ["size", sizeAxis.mapColumn, "mapped"],
-            ["minor size", sizeMinorAxis.mapColumn, "mapped"],
-            ["color", colorAxis.mapColumn, "mapped"],
-            ["orientation", orientationAxis.mapColumn, "mapped"],
-            ["x", typeof config?.xAxis === "string" ? config.xAxis : CatalogOverlay.NONE, "coordinate"],
-            ["y", typeof config?.yAxis === "string" ? config.yAxis : CatalogOverlay.NONE, "coordinate"]
+        const columnsToValidate: ReadonlyArray<[axis: string, column: string, role: ColumnRole, setting: keyof WorkspaceCatalogConfig]> = [
+            ["size", sizeAxis.mapColumn, "mapped", "sizeAxis"],
+            ["minor size", sizeMinorAxis.mapColumn, "mapped", "sizeMinorAxis"],
+            ["color", colorAxis.mapColumn, "mapped", "colorAxis"],
+            ["orientation", orientationAxis.mapColumn, "mapped", "orientationAxis"],
+            ["x", typeof config?.xAxis === "string" ? config.xAxis : CatalogOverlay.NONE, "coordinate", "xAxis"],
+            ["y", typeof config?.yAxis === "string" ? config.yAxis : CatalogOverlay.NONE, "coordinate", "yAxis"]
         ];
         const errors = columnsToValidate
             .filter(([, column]) => column !== CatalogOverlay.NONE)
-            .map(([axis, column, role]) => getColumnError(profileStore, axis, column, role))
-            .filter((error): error is string => error !== undefined);
+            .map(([axis, column, role, setting]) => ({error: getColumnError(profileStore, axis, column, role), setting}))
+            .filter((problem): problem is {error: string; setting: keyof WorkspaceCatalogConfig} => problem.error !== undefined);
 
         if (errors.length) {
-            return {success: false, errors};
+            return {success: false, errors: errors.map(({error}) => error), setting: errors[0].setting};
         }
 
         this.columnRangeCache.clear();

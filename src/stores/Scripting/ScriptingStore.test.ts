@@ -139,11 +139,11 @@ function createSession() {
 }
 
 /** The error that `action` throws */
-function errorOf(action: () => unknown): {message: string; code: CARTA.ErrorCode; reason: string} {
+function errorOf(action: () => unknown): {message: string; code: CARTA.ErrorCode; reason: string; parameter?: string} {
     try {
         action();
     } catch (err) {
-        return err as {message: string; code: CARTA.ErrorCode; reason: string};
+        return err as {message: string; code: CARTA.ErrorCode; reason: string; parameter?: string};
     }
     throw new Error("It did not throw");
 }
@@ -173,6 +173,40 @@ describe("ScriptingStore", () => {
         expect(errorOf(() => store.startRegionStatistics(1, CLOSED_REGION, {stokes: "RR"}))).toMatchObject({message: "Image 1 has no Stokes RR"});
         runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
         expect(errorOf(() => store.startRegionStatistics(1, CLOSED_REGION))).toMatchObject({reason: "connection_lost"});
+    });
+
+    test("name the argument that is wrong, but none for a state or for a choice between arguments", () => {
+        const {store, state} = createSession();
+        const profile = {x: [1, 2, 3], y: [1, 2, 3]};
+        const calls: [() => unknown, string | undefined][] = [
+            [() => store.startRegionStatistics(1, LINE_REGION), "regionId"],
+            [() => store.startRegionStatistics(1, 99), undefined],
+            [() => store.startRegionStatistics(9, RegionId.IMAGE), undefined],
+            [() => store.startRegionStatistics(1, CLOSED_REGION, {channel: 4}), "settings.channel"],
+            [() => store.startRegionStatistics(1, CLOSED_REGION, {stokes: "RR"}), "settings.stokes"],
+            [() => store.startSpectralProfile(1, CLOSED_REGION, {channels: {min: 0, max: 9}}), "settings.channels"],
+            [() => store.startSpectralProfile(1, CLOSED_REGION, {channels: {min: 0, max: 1}, spectralRange: {min: 0, max: 1}}), undefined],
+            [() => store.startSpectralProfile(1, CLOSED_REGION, {statistic: "Size"}), "settings.statistic"],
+            [() => store.startHistogram(1, CLOSED_REGION, {bounds: [2, 1]}), "settings.bounds"],
+            [() => store.startImageFitting(1, RegionId.IMAGE, {components: [{} as never]}), "settings.components[0]"],
+            [() => store.startImageFitting(1, RegionId.IMAGE, {}), undefined],
+            [() => store.startLineSearch({frequencyMin: 1, frequencyMax: 1e6}), "settings.frequencyMax"],
+            [() => store.smoothProfile(profile, {method: "hanning", hanningSize: 4}), "settings.hanningSize"],
+            [() => store.fitProfile({x: [1, NaN, 3], y: [1, 2, 3]}, {autoDetect: true}), "profile.x"],
+            [() => store.fitProfile(profile, {components: [{center: 1, amplitude: 1, fwhm: "wide" as never}]}), "settings.components[0].fwhm"],
+            [() => store.getJob(3), undefined]
+        ];
+        const {methods} = store.describe();
+        const names = new Set(Object.values(methods).flatMap(({params}) => params));
+        calls.forEach(([call, parameter]) => {
+            const error = errorOf(call);
+            expect([error.message, error.parameter]).toEqual([error.message, parameter]);
+            if (parameter) {
+                expect(names).toContain(parameter.split(/[.[]/)[0]);
+            }
+        });
+        runInAction(() => (state.isLoadingWorkspace = true));
+        expect(errorOf(() => store.startRegionStatistics(1, CLOSED_REGION, {channel: 4})).parameter).toBeUndefined();
     });
 
     describe("statistics jobs", () => {

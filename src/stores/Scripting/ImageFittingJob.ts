@@ -112,7 +112,7 @@ function initialValuesOf(settings: ImageFittingSettings): {initialValues: CARTA.
     }
     if (hasCount) {
         if (!Number.isInteger(settings.count) || (settings.count as number) < 1) {
-            throw new ScriptingError("invalid_settings", "The count must be a whole number of at least 1");
+            throw new ScriptingError("invalid_settings", "The count must be a whole number of at least 1", "settings.count");
         }
         // NaN initial values ask the backend to choose them, as the dialog does.
         const count = settings.count as number;
@@ -123,7 +123,7 @@ function initialValuesOf(settings: ImageFittingSettings): {initialValues: CARTA.
     }
     const components = settings.components;
     if (!Array.isArray(components) || !components.length) {
-        throw new ScriptingError("invalid_settings", "Give at least one component");
+        throw new ScriptingError("invalid_settings", "Give at least one component", "settings.components");
     }
     const initialValues: CARTA.GaussianComponent.$Properties[] = [];
     const fixedParams: boolean[] = [];
@@ -138,7 +138,7 @@ function initialValuesOf(settings: ImageFittingSettings): {initialValues: CARTA.
             isFiniteNumber(component.pa) &&
             (component.fixed === undefined || (Array.isArray(component.fixed) && component.fixed.length === 6 && component.fixed.every(isFixed => typeof isFixed === "boolean")));
         if (!isValid) {
-            throw new ScriptingError("invalid_settings", `Component ${index} needs a center {x, y}, an amplitude, a positive FWHM {x, y}, a P.A., and optionally 6 fixed flags`);
+            throw new ScriptingError("invalid_settings", `Component ${index} needs a center {x, y}, an amplitude, a positive FWHM {x, y}, a P.A., and optionally 6 fixed flags`, `settings.components[${index}]`);
         }
         initialValues.push({center: {...component.center}, amp: component.amplitude, fwhm: {...component.fwhm}, pa: component.pa});
         fixedParams.push(...(component.fixed ?? [false, false, false, false, false, false]));
@@ -199,19 +199,19 @@ export class ImageFittingJob extends ScriptingJob {
     static start(id: number, appStore: AppStore, fileId: number, regionId: number, settings: ImageFittingSettings, hasRunningJob: boolean): ImageFittingJob {
         const frame = openFrameOf(appStore, fileId);
         if (!settings || typeof settings !== "object") {
-            throw new ScriptingError("invalid_settings", "Give the fitting settings as an object");
+            throw new ScriptingError("invalid_settings", "Give the fitting settings as an object", "settings");
         }
         if (regionId !== RegionId.IMAGE && !isAnalysisRegion(frame.getRegion(regionId))) {
-            throw new ScriptingError("unsupported_region", `Image ${fileId} has no closed region with the ID ${regionId}`);
+            throw new ScriptingError("unsupported_region", `Image ${fileId} has no closed region with the ID ${regionId}`, frame.getRegion(regionId) ? "regionId" : undefined);
         }
         const {initialValues, fixedParams} = initialValuesOf(settings);
         const solverName = settings.solver ?? "Cholesky";
         if (!Object.hasOwn(FITTING_SOLVERS, solverName)) {
-            throw new ScriptingError("invalid_settings", `The solver must be one of: ${Object.keys(FITTING_SOLVERS).join(", ")}`);
+            throw new ScriptingError("invalid_settings", `The solver must be one of: ${Object.keys(FITTING_SOLVERS).join(", ")}`, "settings.solver");
         }
         const offset = settings.offset ?? 0;
         if (!isFiniteNumber(offset)) {
-            throw new ScriptingError("invalid_settings", "The offset must be a number");
+            throw new ScriptingError("invalid_settings", "The offset must be a number", "settings.offset");
         }
         const channel = channelOf(frame, settings.channel);
         const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);

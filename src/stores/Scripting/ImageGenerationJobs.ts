@@ -8,7 +8,7 @@ import {type FrameStore} from "stores/Frame";
 import {ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
 import {finiteOrNull, isAnalysisRegion, openFrameOf, type ScriptingShape, scriptingShapeOf, stokesChoiceOf} from "./AnalysisJobs";
-import {channelRangeOf, type ChannelSettings} from "./ChannelRange";
+import {channelParameterOf, channelRangeOf, type ChannelSettings} from "./ChannelRange";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, type ScriptingErrorReason, ScriptingJob} from "./ScriptingJob";
 
@@ -254,14 +254,17 @@ export class ImageGenerationJobs {
     /** @throws A `ScriptingError` when the settings are not an object. */
     private static checkSettingsGiven(settings: unknown, kind: string) {
         if (!settings || typeof settings !== "object") {
-            throw new ScriptingError("invalid_settings", `Give the ${kind} settings as an object`);
+            throw new ScriptingError("invalid_settings", `Give the ${kind} settings as an object`, "settings");
         }
     }
 
-    /** @throws A `ScriptingError` for a problem of the image or the settings. */
-    private static refuse(frame: FrameStore, problem: string | undefined) {
+    /**
+     * @param parameter - the argument that has the problem, when it is not the image.
+     * @throws A `ScriptingError` for a problem of the image or the settings.
+     */
+    private static refuse(frame: FrameStore, problem: string | undefined, parameter: string) {
         if (problem) {
-            throw new ScriptingError(frame.isSpectralAxisNonlinear || frame.numChannels <= 1 ? "not_a_cube" : "invalid_settings", problem);
+            throw frame.isSpectralAxisNonlinear || frame.numChannels <= 1 ? new ScriptingError("not_a_cube", problem) : new ScriptingError("invalid_settings", problem, parameter);
         }
     }
 
@@ -277,14 +280,14 @@ export class ImageGenerationJobs {
         ImageGenerationJobs.checkSettingsGiven(settings, "moment");
         const regionId = settings.regionId ?? RegionId.IMAGE;
         if (regionId !== RegionId.IMAGE && !isAnalysisRegion(frame.getRegion(regionId))) {
-            throw new ScriptingError("unsupported_region", `Image ${fileId} has no closed region with the ID ${regionId}`);
+            throw new ScriptingError("unsupported_region", `Image ${fileId} has no closed region with the ID ${regionId}`, frame.getRegion(regionId) ? "settings.regionId" : undefined);
         }
         const moments = settings.moments;
-        ImageGenerationJobs.refuse(frame, momentProblemOf(frame, Array.isArray(moments) ? moments : undefined));
+        ImageGenerationJobs.refuse(frame, momentProblemOf(frame, Array.isArray(moments) ? moments : undefined), "settings.moments");
         const channelRange = channelRangeOf(frame, settings) ?? {min: 0, max: Math.max(frame.numChannels - 1, 0)};
         const mask = settings.mask ?? CARTA.MomentMask.None;
         if (mask !== CARTA.MomentMask.None && !settings.pixelRange) {
-            throw new ScriptingError("invalid_settings", "Give the pixel range of the mask");
+            throw new ScriptingError("invalid_settings", "Give the pixel range of the mask", "settings.pixelRange");
         }
         const givenPixelRange = settings.pixelRange ?? {min: 0, max: 0};
         const pixelRange = {min: Math.min(givenPixelRange.min, givenPixelRange.max), max: Math.max(givenPixelRange.min, givenPixelRange.max)};
@@ -329,14 +332,14 @@ export class ImageGenerationJobs {
         const {regionId} = settings;
         const regionType = frame.getRegion(regionId)?.regionType;
         if (regionType !== CARTA.RegionType.LINE && regionType !== CARTA.RegionType.POLYLINE) {
-            throw new ScriptingError("unsupported_region", `Image ${fileId} has no line or polyline region with the ID ${regionId}`);
+            throw new ScriptingError("unsupported_region", `Image ${fileId} has no line or polyline region with the ID ${regionId}`, regionType === undefined ? undefined : "settings.regionId");
         }
         // Check the image and the line first. A nonlinear spectral axis then gives its own message,
         // and not an error about the channels.
-        ImageGenerationJobs.refuse(frame, pvProblemOf(frame, regionId));
+        ImageGenerationJobs.refuse(frame, pvProblemOf(frame, regionId), "settings.regionId");
         const shouldKeep = settings.keep ?? false;
         const channelRange = channelRangeOf(frame, settings);
-        ImageGenerationJobs.refuse(frame, channelRange && pvProblemOf(frame, regionId, channelRange));
+        ImageGenerationJobs.refuse(frame, channelRange && pvProblemOf(frame, regionId, channelRange), channelParameterOf(settings));
         const width = settings.width ?? PV_DEFAULT_WIDTH;
         const isReverse = settings.reverse ?? PreferenceStore.Instance.isPVAxesOrderReverse;
         const {name, stokes} = stokesChoiceOf(frame, settings.stokes);

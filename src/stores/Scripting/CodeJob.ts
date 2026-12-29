@@ -31,13 +31,13 @@ export class CodeJob extends ScriptingJob {
             throw new ScriptingError("code_disabled", "Code snippets are off. The user can turn them on in the preferences");
         }
         if (typeof code !== "string" || !code.trim()) {
-            throw new ScriptingError("invalid_code", "Give the code as a string");
+            throw new ScriptingError("invalid_code", "Give the code as a string", "code");
         }
         let run: () => Promise<unknown>;
         try {
             run = asyncFunctionOf(code);
         } catch (err) {
-            throw new ScriptingError("invalid_code", describeError(err));
+            throw new ScriptingError("invalid_code", describeError(err), "code");
         }
         const job = new CodeJob(id);
         void job.run(run);

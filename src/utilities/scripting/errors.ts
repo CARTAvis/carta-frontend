@@ -17,3 +17,10 @@ export function errorCodeOf(err: unknown): CARTA.ErrorCode {
     const code = err instanceof DOMException ? undefined : (err as {code?: unknown} | null | undefined)?.code;
     return typeof code === "number" && code !== CARTA.ErrorCode.ERROR_NONE && CARTA.ErrorCode[code] ? code : CARTA.ErrorCode.ERROR_INTERNAL;
 }
+
+/** Returns the reason of a `ScriptingError` and the argument that is wrong. They are empty for other errors, and when no argument is wrong. */
+export function refusalOf(err: unknown): {reason: string; parameter: string} {
+    const {reason, parameter} = (err instanceof Error ? err : {}) as {reason?: unknown; parameter?: unknown};
+    const textOf = (value: unknown) => (typeof value === "string" ? value : "");
+    return {reason: textOf(reason), parameter: textOf(parameter)};
+}

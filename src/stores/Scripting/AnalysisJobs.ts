@@ -103,7 +103,7 @@ export function stokesChoiceOf(frame: FrameStore, name?: string | null): StokesC
     }
     const index = frame.polarizations.findIndex(polarization => nameOf(polarization) === name);
     if (index === -1) {
-        throw new ScriptingError("invalid_settings", `Image ${frame.frameInfo.fileId} has no Stokes ${name}`);
+        throw new ScriptingError("invalid_settings", `Image ${frame.frameInfo.fileId} has no Stokes ${name}`, "settings.stokes");
     }
     const polarization = frame.polarizations[index];
     return {name, stokes: index < frame.frameInfo.fileInfoExtended.stokes ? index : polarization, polarization};
@@ -174,7 +174,7 @@ export function scriptingShapeOf(region: OwnedRegionShape | undefined): Required
 /** Checks the settings of an analysis job. Leaving them out is fine. */
 function settingsGiven<T extends object>(settings: T | null | undefined): T {
     if (settings !== undefined && settings !== null && (typeof settings !== "object" || Array.isArray(settings))) {
-        throw new ScriptingError("invalid_settings", "Give the settings as an object");
+        throw new ScriptingError("invalid_settings", "Give the settings as an object", "settings");
     }
     return settings ?? ({} as T);
 }
@@ -197,9 +197,18 @@ function hasEnoughPoints({regionType, controlPoints}: ScriptingShape): boolean {
  * Returns the region of an analysis as it is now, so that the user can change it meanwhile. Returns nothing for the whole image.
  *
  * @param description - the regions that the analysis can use, for the message.
+ * @param regionParameter - the argument that gives the region ID, for the error.
  * @throws A `ScriptingError` when the image has no such region, or when the shape is not valid.
  */
-export function analysisRegionOf(appStore: AppStore, frame: FrameStore, regionId: number | null, shape: ScriptingShape | null | undefined, regionTypes: CARTA.RegionType[], description: string): OwnedRegionShape | undefined {
+export function analysisRegionOf(
+    appStore: AppStore,
+    frame: FrameStore,
+    regionId: number | null,
+    shape: ScriptingShape | null | undefined,
+    regionTypes: CARTA.RegionType[],
+    description: string,
+    regionParameter = "regionId"
+): OwnedRegionShape | undefined {
     const {fileId} = frame.frameInfo;
     if (shape !== undefined && shape !== null) {
         if (regionId !== null) {
@@ -207,7 +216,7 @@ export function analysisRegionOf(appStore: AppStore, frame: FrameStore, regionId
         }
         const given = {...shape, rotation: shape.rotation ?? 0};
         if (!isRegionShape(given) || !regionTypes.includes(given.regionType) || !hasEnoughPoints(given)) {
-            throw new ScriptingError("invalid_settings", `The shape is not valid. Give the region type, the control points and the rotation of a ${description}`);
+            throw new ScriptingError("invalid_settings", `The shape is not valid. Give the region type, the control points and the rotation of a ${description}`, "settings.shape");
         }
         const owner = shape.fileId === undefined || shape.fileId === null ? frame : openFrameOf(appStore, shape.fileId);
         return {shape: {regionType: given.regionType, controlPoints: given.controlPoints.map(({x, y}) => ({x, y})), rotation: given.rotation}, owner};
@@ -217,7 +226,7 @@ export function analysisRegionOf(appStore: AppStore, frame: FrameStore, regionId
     }
     const region = regionId !== null && regionId > RegionId.CURSOR ? frame.getRegion(regionId) : undefined;
     if (!region || !regionTypes.includes(region.regionType)) {
-        throw new ScriptingError("unsupported_region", `Image ${fileId} has no ${description} with the ID ${regionId}`);
+        throw new ScriptingError("unsupported_region", `Image ${fileId} has no ${description} with the ID ${regionId}`, region ? regionParameter : undefined);
     }
     return requestShapeOf(frame, region.regionId);
 }
@@ -229,7 +238,7 @@ export function channelOf(frame: FrameStore, channel: number | null | undefined)
     }
     const last = Math.max(frame.numChannels, 1) - 1;
     if (!Number.isInteger(channel) || channel < 0 || channel > last) {
-        throw new ScriptingError("invalid_settings", `The channel must be from 0 to ${last}`);
+        throw new ScriptingError("invalid_settings", `The channel must be from 0 to ${last}`, "settings.channel");
     }
     return channel;
 }
@@ -401,7 +410,7 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
     const statistic = settings.statistic ?? (isPoint ? "Sum" : "Mean");
     const statsType = CARTA.StatsType[statistic as keyof typeof CARTA.StatsType] as CARTA.StatsType | undefined;
     if (statsType === undefined || !allowedTypes.includes(statsType)) {
-        throw new ScriptingError("invalid_settings", `The statistic ${statistic} cannot be used here. Use one of: ${allowedTypes.map(type => CARTA.StatsType[type]).join(", ")}`);
+        throw new ScriptingError("invalid_settings", `The statistic ${statistic} cannot be used here. Use one of: ${allowedTypes.map(type => CARTA.StatsType[type]).join(", ")}`, "settings.statistic");
     }
     const channelRange = channelRangeOf(frame, settings) ?? {min: 0, max: frame.numChannels - 1};
     const isQuantile = IsQuantileType(statsType);
@@ -467,7 +476,7 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
     const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);
     const width = settings.width ?? (regionId === null ? undefined : frame.getRegion(regionId)?.lineRegionSampleWidth) ?? DEFAULT_LINE_WIDTH;
     if (!Number.isInteger(width) || width < LINE_REGION_SAMPLE_WIDTH_MIN || width > LINE_REGION_SAMPLE_WIDTH_MAX) {
-        throw new ScriptingError("invalid_settings", `The width must be a whole number from ${LINE_REGION_SAMPLE_WIDTH_MIN} to ${LINE_REGION_SAMPLE_WIDTH_MAX}`);
+        throw new ScriptingError("invalid_settings", `The width must be a whole number from ${LINE_REGION_SAMPLE_WIDTH_MIN} to ${LINE_REGION_SAMPLE_WIDTH_MAX}`, "settings.width");
     }
     const analysis: SingleAnalysis = {kind: "point", frame, channel, stokes, region, profiles: [{coordinate: "", axis: "", isFollowingStokes: false, mip: 1, width}]};
     const used = {fileId, regionId, channel, stokes: name, width, shape: scriptingShapeOf(region)};
@@ -532,11 +541,11 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
     const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);
     const bins = settings.bins ?? null;
     if (bins !== null && !(Number.isInteger(bins) && bins >= 1 && bins <= MAX_HISTOGRAM_BINS)) {
-        throw new ScriptingError("invalid_settings", `The number of bins must be a whole number from 1 to ${MAX_HISTOGRAM_BINS}`);
+        throw new ScriptingError("invalid_settings", `The number of bins must be a whole number from 1 to ${MAX_HISTOGRAM_BINS}`, "settings.bins");
     }
     const bounds = settings.bounds ?? null;
     if (bounds !== null && !(Array.isArray(bounds) && bounds.length === 2 && bounds.every(value => Number.isFinite(value)) && bounds[0] < bounds[1])) {
-        throw new ScriptingError("invalid_settings", "Give the bounds as [min, max], with min below max");
+        throw new ScriptingError("invalid_settings", "Give the bounds as [min, max], with min below max", "settings.bounds");
     }
     const histogram = {coordinate: "z", isFixedNumBins: bins !== null, numBins: bins ?? -1, isFixedBounds: bounds !== null, minPix: bounds?.[0] ?? 0, maxPix: bounds?.[1] ?? 0};
     const used = {fileId, regionId, channel, stokes: name, bins, bounds: bounds && [...bounds], shape: scriptingShapeOf(region)};

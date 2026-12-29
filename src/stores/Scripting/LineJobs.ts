@@ -98,22 +98,26 @@ export class LineSearchJob extends ScriptingJob {
      */
     static start(id: number, settings: LineSearchSettings): LineSearchJob {
         if (!settings || typeof settings !== "object") {
-            throw new ScriptingError("invalid_settings", "Give the search settings as an object");
+            throw new ScriptingError("invalid_settings", "Give the search settings as an object", "settings");
         }
         const {frequencyMin, frequencyMax} = settings;
         if (!Number.isFinite(frequencyMin) || !Number.isFinite(frequencyMax) || frequencyMin < 0 || frequencyMin >= frequencyMax) {
-            throw new ScriptingError("invalid_settings", "Give frequencyMin and frequencyMax in MHz, from 0 up, with frequencyMin below frequencyMax");
+            throw new ScriptingError(
+                "invalid_settings",
+                "Give frequencyMin and frequencyMax in MHz, from 0 up, with frequencyMin below frequencyMax",
+                Number.isFinite(frequencyMin) && frequencyMin >= 0 ? "settings.frequencyMax" : "settings.frequencyMin"
+            );
         }
         if (frequencyMax - frequencyMin > FREQUENCY_RANGE_LIMIT) {
-            throw new ScriptingError("invalid_settings", `The frequency range must be at most ${FREQUENCY_RANGE_LIMIT} MHz wide`);
+            throw new ScriptingError("invalid_settings", `The frequency range must be at most ${FREQUENCY_RANGE_LIMIT} MHz wide`, "settings.frequencyMax");
         }
         const intensityLimit = settings.intensityLimit ?? null;
         if (intensityLimit !== null && !Number.isFinite(intensityLimit)) {
-            throw new ScriptingError("invalid_settings", "The intensity limit must be a number or null");
+            throw new ScriptingError("invalid_settings", "The intensity limit must be a number or null", "settings.intensityLimit");
         }
         const maxRows = settings.maxRows ?? DEFAULT_MAX_ROWS;
         if (!Number.isInteger(maxRows) || maxRows < 1) {
-            throw new ScriptingError("invalid_settings", "maxRows must be a whole number of at least 1");
+            throw new ScriptingError("invalid_settings", "maxRows must be a whole number of at least 1", "settings.maxRows");
         }
         if (isOffline()) {
             throw new ScriptingError("offline", "The browser is offline, so it cannot reach Splatalogue");

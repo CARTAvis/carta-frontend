@@ -62,7 +62,7 @@ export function showWidget(appStore: AppStore, type: string, {isNew = false}: Sh
     const entry = entries.find(({widgetConfig}) => widgetConfig.type === type);
     if (!entry) {
         const types = entries.map(({widgetConfig}) => widgetConfig.type).sort();
-        throw new ScriptingError("unknown_widget", `CARTA cannot open a widget of the type "${type}". The types are: ${types.join(", ")}`);
+        throw new ScriptingError("unknown_widget", `CARTA cannot open a widget of the type "${type}". The types are: ${types.join(", ")}`, "type");
     }
     entry.onClick();
     const opened = listWidgets(appStore).find(({id}) => !openWidgets.some(widget => widget.id === id));

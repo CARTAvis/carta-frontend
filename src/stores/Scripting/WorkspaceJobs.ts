@@ -41,7 +41,7 @@ export function issuesOf(issues: WorkspaceIssue[]): ScriptingWorkspaceIssue[] {
 export function workspaceNameOf(name: unknown): string {
     const trimmed = typeof name === "string" ? name.trim() : "";
     if (!trimmed || trimmed.includes("/")) {
-        throw new ScriptingError("invalid_name", `The workspace name "${String(name ?? "")}" is empty or has a "/"`);
+        throw new ScriptingError("invalid_name", `The workspace name "${String(name ?? "")}" is empty or has a "/"`, "name");
     }
     return trimmed;
 }
@@ -107,7 +107,7 @@ export class WorkspaceLoadJob extends ScriptingJob {
             throw err;
         }
         if (!workspace) {
-            throw new ScriptingError("invalid_workspace", "The workspace does not pass the schema check");
+            throw new ScriptingError("invalid_workspace", "The workspace does not pass the schema check", isImport ? "workspace" : undefined);
         }
         if (appStore.isLoadingWorkspace) {
             throw new ScriptingError("workspace_loading", "A workspace is loading");

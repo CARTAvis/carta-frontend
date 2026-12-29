@@ -98,16 +98,16 @@ function jsonArrayOf(values: ArrayLike<number>): (number | null)[] {
  */
 function profileOf(profile: ScriptingProfile, minLength: number): {x: number[]; y: Float64Array} {
     if (!profile || typeof profile !== "object" || !Array.isArray(profile.x) || !Array.isArray(profile.y) || profile.x.length !== profile.y.length) {
-        throw new ScriptingError("invalid_settings", "Give the profile as {x, y}, two lists of the same length");
+        throw new ScriptingError("invalid_settings", "Give the profile as {x, y}, two lists of the same length", "profile");
     }
     if (profile.x.length < minLength) {
-        throw new ScriptingError("invalid_settings", `The profile needs at least ${minLength} values`);
+        throw new ScriptingError("invalid_settings", `The profile needs at least ${minLength} values`, "profile");
     }
     if (!profile.x.every(value => Number.isFinite(value))) {
-        throw new ScriptingError("invalid_settings", "Every x value must be a finite number");
+        throw new ScriptingError("invalid_settings", "Every x value must be a finite number", "profile.x");
     }
     if (!profile.y.every(value => value === null || typeof value === "number")) {
-        throw new ScriptingError("invalid_settings", "Every y value must be a number or null");
+        throw new ScriptingError("invalid_settings", "Every y value must be a number or null", "profile.y");
     }
     return {x: profile.x.slice(), y: Float64Array.from(profile.y, value => (value === null ? NaN : value))};
 }
@@ -122,7 +122,7 @@ function integerOf(value: number | undefined, fallback: number, name: string, mi
         return fallback;
     }
     if (!Number.isInteger(value) || value < min || (isOdd && value % 2 === 0)) {
-        throw new ScriptingError("invalid_settings", `${name} must be ${isOdd ? "an odd" : "a"} whole number of at least ${min}`);
+        throw new ScriptingError("invalid_settings", `${name} must be ${isOdd ? "an odd" : "a"} whole number of at least ${min}`, `settings.${name}`);
     }
     return value;
 }
@@ -134,7 +134,7 @@ function integerOf(value: number | undefined, fallback: number, name: string, mi
  */
 export function smoothProfile(profile: ScriptingProfile, settings: ProfileSmoothingSettings) {
     if (!settings || typeof settings !== "object" || !Object.hasOwn(SMOOTHING_METHODS, String(settings.method))) {
-        throw new ScriptingError("invalid_settings", `The method must be ${Object.keys(SMOOTHING_METHODS).join(", ")}`);
+        throw new ScriptingError("invalid_settings", `The method must be ${Object.keys(SMOOTHING_METHODS).join(", ")}`, "settings.method");
     }
     const {x, y} = profileOf(profile, 1);
     const store = new ProfileSmoothingStore();
@@ -142,7 +142,7 @@ export function smoothProfile(profile: ScriptingProfile, settings: ProfileSmooth
     store.setBoxcarSize(integerOf(settings.boxcarSize, store.boxcarSize, "boxcarSize", 2));
     const sigma = settings.gaussianSigma ?? store.gaussianSigma;
     if (!Number.isFinite(sigma) || sigma < 1) {
-        throw new ScriptingError("invalid_settings", "gaussianSigma must be a number of at least 1");
+        throw new ScriptingError("invalid_settings", "gaussianSigma must be a number of at least 1", "settings.gaussianSigma");
     }
     store.setGaussianSigma(sigma);
     store.setHanningSize(integerOf(settings.hanningSize, store.hanningSize, "hanningSize", 3, true));
@@ -151,7 +151,7 @@ export function smoothProfile(profile: ScriptingProfile, settings: ProfileSmooth
     store.setSavitzkyGolaySize(integerOf(settings.savitzkyGolaySize, store.savitzkyGolaySize, "savitzkyGolaySize", 5, true));
     const order = integerOf(settings.savitzkyGolayOrder, store.savitzkyGolayOrder, "savitzkyGolayOrder", 0);
     if (order > 4) {
-        throw new ScriptingError("invalid_settings", "savitzkyGolayOrder must be from 0 to 4");
+        throw new ScriptingError("invalid_settings", "savitzkyGolayOrder must be from 0 to 4", "settings.savitzkyGolayOrder");
     }
     store.setSavitzkyGolayOrder(order);
 
@@ -177,7 +177,7 @@ export function smoothProfile(profile: ScriptingProfile, settings: ProfileSmooth
 /** Returns the value of a flag, which is false when it is not given. */
 function flagOf(value: unknown, name: string): boolean {
     if (value !== undefined && value !== null && typeof value !== "boolean") {
-        throw new ScriptingError("invalid_settings", `${name} must be true or false`);
+        throw new ScriptingError("invalid_settings", `${name} must be true or false`, `settings.${name}`);
     }
     return value === true;
 }
@@ -188,7 +188,7 @@ function numberOf(value: unknown, fallback: number, name: string): number {
         return fallback;
     }
     if (typeof value !== "number" || !Number.isFinite(value)) {
-        throw new ScriptingError("invalid_settings", `${name} must be a finite number`);
+        throw new ScriptingError("invalid_settings", `${name} must be a finite number`, `settings.${name}`);
     }
     return value;
 }
@@ -202,16 +202,16 @@ function numberOf(value: unknown, fallback: number, name: string): number {
  */
 export function fitProfile(profile: ScriptingProfile, settings: ProfileFitSettings = {}) {
     if (!settings || typeof settings !== "object") {
-        throw new ScriptingError("invalid_settings", "Give the fit settings as an object");
+        throw new ScriptingError("invalid_settings", "Give the fit settings as an object", "settings");
     }
     const functionName = settings.function ?? "gaussian";
     if (!Object.hasOwn(FITTING_FUNCTIONS, functionName)) {
-        throw new ScriptingError("invalid_settings", "The function must be gaussian or lorentzian");
+        throw new ScriptingError("invalid_settings", "The function must be gaussian or lorentzian", "settings.function");
     }
     const continuumSettings = settings.continuum ?? {};
     const orderName = continuumSettings.order ?? "none";
     if (!Object.hasOwn(CONTINUUM_ORDERS, orderName)) {
-        throw new ScriptingError("invalid_settings", "The continuum order must be none, constant or linear");
+        throw new ScriptingError("invalid_settings", "The continuum order must be none, constant or linear", "settings.continuum.order");
     }
     const xUnit = typeof settings.xUnit === "string" ? settings.xUnit : "";
     const yUnit = typeof settings.yUnit === "string" ? settings.yUnit : "";
@@ -219,21 +219,21 @@ export function fitProfile(profile: ScriptingProfile, settings: ProfileFitSettin
         function: FITTING_FUNCTIONS[functionName],
         components: [],
         continuum: CONTINUUM_ORDERS[orderName],
-        yIntercept: numberOf(continuumSettings.yIntercept, 0, "The continuum yIntercept"),
-        slope: numberOf(continuumSettings.slope, 0, "The continuum slope"),
-        isLockedYIntercept: flagOf(continuumSettings.fixedYIntercept, "fixedYIntercept"),
-        isLockedSlope: flagOf(continuumSettings.fixedSlope, "fixedSlope")
+        yIntercept: numberOf(continuumSettings.yIntercept, 0, "continuum.yIntercept"),
+        slope: numberOf(continuumSettings.slope, 0, "continuum.slope"),
+        isLockedYIntercept: flagOf(continuumSettings.fixedYIntercept, "continuum.fixedYIntercept"),
+        isLockedSlope: flagOf(continuumSettings.fixedSlope, "continuum.fixedSlope")
     };
 
     let {x, y} = profileOf(profile, 3);
     if (settings.range !== undefined && settings.range !== null) {
         const range = settings.range;
         if (!Array.isArray(range) || range.length !== 2 || !range.every(value => Number.isFinite(value)) || range[0] >= range[1]) {
-            throw new ScriptingError("invalid_settings", "Give the range as [min, max], with min below max");
+            throw new ScriptingError("invalid_settings", "Give the range as [min, max], with min below max", "settings.range");
         }
         const indexes = x.map((value, i) => (value >= range[0] && value <= range[1] ? i : -1)).filter(i => i >= 0);
         if (indexes.length < 3) {
-            throw new ScriptingError("invalid_settings", "The range has fewer than 3 values of the profile");
+            throw new ScriptingError("invalid_settings", "The range has fewer than 3 values of the profile", "settings.range");
         }
         x = indexes.map(i => x[i]);
         y = Float64Array.from(indexes, i => y[i]);
@@ -247,7 +247,7 @@ export function fitProfile(profile: ScriptingProfile, settings: ProfileFitSettin
     }
     let detectedCount: number | null = null;
     if (isAutoDetect) {
-        const isWithContinuum = typeof autoDetect === "object" && flagOf(autoDetect.withContinuum, "withContinuum");
+        const isWithContinuum = typeof autoDetect === "object" && flagOf(autoDetect.withContinuum, "autoDetect.withContinuum");
         const detected = autoDetecting(data.x, Array.from(data.y), isWithContinuum ? null : {order: input.continuum, yIntercept: input.yIntercept, slope: input.slope});
         detectedCount = detected.components?.length ?? 0;
         if (detectedCount === 0) {
@@ -259,24 +259,24 @@ export function fitProfile(profile: ScriptingProfile, settings: ProfileFitSettin
         input.slope = detected.slope;
     } else {
         if (!Array.isArray(settings.components) || settings.components.length === 0) {
-            throw new ScriptingError("invalid_settings", "Give the components as a list of at least one");
+            throw new ScriptingError("invalid_settings", "Give the components as a list of at least one", "settings.components");
         }
         input.components = settings.components.map((component, i): ProfileFitComponentInput => {
             if (!component || typeof component !== "object") {
-                throw new ScriptingError("invalid_settings", `Component ${i} must be an object`);
+                throw new ScriptingError("invalid_settings", `Component ${i} must be an object`, `settings.components[${i}]`);
             }
             return {
-                center: numberOf(component.center, NaN, `Component ${i} center`),
-                amp: numberOf(component.amplitude, NaN, `Component ${i} amplitude`),
-                fwhm: numberOf(component.fwhm, NaN, `Component ${i} fwhm`),
-                isLockedCenter: flagOf(component.fixedCenter, "fixedCenter"),
-                isLockedAmp: flagOf(component.fixedAmplitude, "fixedAmplitude"),
-                isLockedFwhm: flagOf(component.fixedFwhm, "fixedFwhm")
+                center: numberOf(component.center, NaN, `components[${i}].center`),
+                amp: numberOf(component.amplitude, NaN, `components[${i}].amplitude`),
+                fwhm: numberOf(component.fwhm, NaN, `components[${i}].fwhm`),
+                isLockedCenter: flagOf(component.fixedCenter, `components[${i}].fixedCenter`),
+                isLockedAmp: flagOf(component.fixedAmplitude, `components[${i}].fixedAmplitude`),
+                isLockedFwhm: flagOf(component.fixedFwhm, `components[${i}].fixedFwhm`)
             };
         });
     }
     if (!isProfileFitReady(input.components)) {
-        throw new ScriptingError("invalid_settings", "Each component needs a center, a nonzero amplitude and a nonzero FWHM, and not every value can be fixed");
+        throw new ScriptingError("invalid_settings", "Each component needs a center, a nonzero amplitude and a nonzero FWHM, and not every value can be fixed", "settings.components");
     }
 
     const parameterCount = freeParameterCountOf(input);

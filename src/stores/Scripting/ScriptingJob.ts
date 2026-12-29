@@ -73,13 +73,21 @@ const ERROR_CODES = {
 
 export type ScriptingErrorReason = keyof typeof ERROR_CODES;
 
-/** An error that a scripting method throws. The code goes into the outcome of the response, and the message is for people. */
+/**
+ * An error that a scripting method throws. The code, the reason and the parameter go into the outcome of the response, and the message is
+ * for people.
+ */
 export class ScriptingError extends Error {
     readonly code: CARTA.ErrorCode;
 
+    /**
+     * @param parameter - the argument that is wrong, as the script sent it, such as "settings.channels". Leave it out when the state of
+     *        the session is the reason, or when no single argument is.
+     */
     constructor(
         readonly reason: ScriptingErrorReason,
-        message: string
+        message: string,
+        readonly parameter?: string
     ) {
         super(message);
         this.name = "ScriptingError";
@@ -100,6 +108,8 @@ export interface ScriptingJobState {
     code: ScriptingErrorReason | null;
     /** The name of the `ErrorCode` of the protocol, such as "ERROR_OUT_OF_MEMORY". It is null for a job that runs or is done. */
     errorCode: string | null;
+    /** The argument that is wrong, such as "settings.objectName", or null when the job did not fail because of one. */
+    parameter: string | null;
     /** What the user should know about the work, although it was done. */
     notes: string[];
     /** What the job made. Analysis jobs give null until they are done. */
@@ -117,6 +127,7 @@ export abstract class ScriptingJob {
     private error: string | null = null;
     private reason: ScriptingErrorReason | null = null;
     private errorCode: CARTA.ErrorCode | null = null;
+    private parameter: string | null = null;
     protected notes: string[] = [];
     /** Resolves when the job ends. */
     readonly ended: Promise<void>;
@@ -148,6 +159,14 @@ export abstract class ScriptingJob {
             this.reason = reason;
             this.errorCode = errorCode;
             this.end("failed");
+        }
+    }
+
+    /** Ends a running job as failed, with the error that its work threw. */
+    failWith({reason, message, parameter}: ScriptingError) {
+        if (this.isRunning) {
+            this.parameter = parameter ?? null;
+            this.fail(reason, message);
         }
     }
 
@@ -186,6 +205,7 @@ export abstract class ScriptingJob {
             error: this.error,
             code: this.reason,
             errorCode: this.errorCode === null ? null : CARTA.ErrorCode[this.errorCode],
+            parameter: this.parameter,
             notes: [...this.notes],
             result: this.result,
             settings: this.settings

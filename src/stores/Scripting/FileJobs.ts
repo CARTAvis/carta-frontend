@@ -51,13 +51,13 @@ export interface SaveFileResult {
  *
  * @throws A `ScriptingError` when the range is not valid.
  */
-function rangeOf(range: unknown, count: number, name: string): number[] {
+function rangeOf(range: unknown, count: number, name: string, parameter: string): number[] {
     if (!Array.isArray(range) || range.length < 2 || range.length > 3 || !range.every(value => Number.isInteger(value))) {
-        throw new ScriptingError("invalid_settings", `Give the ${name} as [first, last] or [first, last, stride], as whole numbers`);
+        throw new ScriptingError("invalid_settings", `Give the ${name} as [first, last] or [first, last, stride], as whole numbers`, parameter);
     }
     const [first, last, stride = 1] = range as number[];
     if (first < 0 || last >= count || first > last || stride < 1) {
-        throw new ScriptingError("invalid_settings", `The ${name} must be from 0 to ${count - 1}, with the first not after the last and a stride of at least 1`);
+        throw new ScriptingError("invalid_settings", `The ${name} must be from 0 to ${count - 1}, with the first not after the last and a stride of at least 1`, parameter);
     }
     return [first, last, stride];
 }
@@ -91,7 +91,7 @@ export class SaveFileJob extends ScriptingJob {
     static start(id: number, appStore: AppStore, fileId: number, settings: SaveFileSettings): SaveFileJob {
         const frame = openFrameOf(appStore, fileId);
         if (!settings || typeof settings !== "object") {
-            throw new ScriptingError("invalid_settings", "Give the save settings as an object");
+            throw new ScriptingError("invalid_settings", "Give the save settings as an object", "settings");
         }
         if (appStore.isReadOnly) {
             throw new ScriptingError("read_only", "The backend does not save files in read-only mode");
@@ -102,22 +102,22 @@ export class SaveFileJob extends ScriptingJob {
         const directory = typeof settings.directory === "string" ? settings.directory : "";
         const filename = typeof settings.filename === "string" ? settings.filename.trim() : "";
         if (!filename || filename.includes("/")) {
-            throw new ScriptingError("invalid_settings", `The file name "${String(settings.filename ?? "")}" is empty or has a "/"`);
+            throw new ScriptingError("invalid_settings", `The file name "${String(settings.filename ?? "")}" is empty or has a "/"`, "settings.filename");
         }
         const defaultType = frame.frameInfo.fileInfo?.type === CARTA.FileType.CASA ? "CASA" : "FITS";
         const fileType = settings.fileType ?? defaultType;
         if (!Object.hasOwn(SAVE_FILE_TYPES, fileType)) {
-            throw new ScriptingError("invalid_settings", `The file type must be ${Object.keys(SAVE_FILE_TYPES).join(" or ")}`);
+            throw new ScriptingError("invalid_settings", `The file type must be ${Object.keys(SAVE_FILE_TYPES).join(" or ")}`, "settings.fileType");
         }
         const regionId = settings.shape ? (settings.regionId ?? null) : (settings.regionId ?? RegionId.IMAGE);
-        const region = analysisRegionOf(appStore, frame, regionId, settings.shape, AREA_TYPES, "closed region");
+        const region = analysisRegionOf(appStore, frame, regionId, settings.shape, AREA_TYPES, "closed region", "settings.regionId");
         const numChannels = frame.numChannels;
-        const channels = settings.channels === undefined || settings.channels === null ? (numChannels > 1 ? [0, numChannels - 1, 1] : []) : rangeOf(settings.channels, numChannels, "channels");
+        const channels = settings.channels === undefined || settings.channels === null ? (numChannels > 1 ? [0, numChannels - 1, 1] : []) : rangeOf(settings.channels, numChannels, "channels", "settings.channels");
         const numStokes = frame.frameInfo.fileInfoExtended?.stokes ?? 1;
-        const stokes = settings.stokes === undefined || settings.stokes === null ? [] : rangeOf(settings.stokes, numStokes, "Stokes indices");
+        const stokes = settings.stokes === undefined || settings.stokes === null ? [] : rangeOf(settings.stokes, numStokes, "Stokes indices", "settings.stokes");
         const restFreq = settings.restFreq === undefined || settings.restFreq === null ? null : Number(settings.restFreq);
         if (restFreq !== null && !(restFreq > 0)) {
-            throw new ScriptingError("invalid_settings", "The rest frequency must be a positive number of Hz");
+            throw new ScriptingError("invalid_settings", "The rest frequency must be a positive number of Hz", "settings.restFreq");
         }
         const job = new SaveFileJob(id, frame, region, {
             directory,

@@ -7,7 +7,7 @@ import {type FrameStore} from "stores/Frame";
 import {PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
 import {openFrameOf, stokesChoiceOf} from "./AnalysisJobs";
-import {channelRangeOf} from "./ChannelRange";
+import {channelParameterOf, channelRangeOf} from "./ChannelRange";
 import {type PvJobSettings} from "./ImageGenerationJobs";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
@@ -86,7 +86,7 @@ export class PvPreviews {
     create(fileId: number, settings: PvPreviewJobSettings): ScriptedPreview {
         const frame = openFrameOf(this.appStore, fileId);
         if (!settings || typeof settings !== "object") {
-            throw new ScriptingError("invalid_settings", "Give the PV preview settings as an object");
+            throw new ScriptingError("invalid_settings", "Give the PV preview settings as an object", "settings");
         }
         if (frame.isRequestingPV) {
             throw new ScriptingError("image_busy", `Image ${fileId} is making a PV image or a PV preview`);
@@ -94,25 +94,25 @@ export class PvPreviews {
         const {regionId} = settings;
         const regionType = frame.getRegion(regionId)?.regionType;
         if (regionType !== CARTA.RegionType.LINE && regionType !== CARTA.RegionType.POLYLINE) {
-            throw new ScriptingError("unsupported_region", `Image ${fileId} has no line or polyline region with the ID ${regionId}`);
+            throw new ScriptingError("unsupported_region", `Image ${fileId} has no line or polyline region with the ID ${regionId}`, regionType === undefined ? undefined : "settings.regionId");
         }
         const imageProblem = pvProblemOf(frame, regionId);
         if (imageProblem) {
-            throw new ScriptingError(frame.isSpectralAxisNonlinear || frame.numChannels <= 1 ? "not_a_cube" : "invalid_settings", imageProblem);
+            throw frame.isSpectralAxisNonlinear || frame.numChannels <= 1 ? new ScriptingError("not_a_cube", imageProblem) : new ScriptingError("invalid_settings", imageProblem, "settings.regionId");
         }
         const channelRange = channelRangeOf(frame, settings);
         const rangeProblem = channelRange && pvProblemOf(frame, regionId, channelRange);
         if (rangeProblem) {
-            throw new ScriptingError("invalid_settings", rangeProblem);
+            throw new ScriptingError("invalid_settings", rangeProblem, channelParameterOf(settings));
         }
         const previewRegionId = settings.previewRegionId ?? RegionId.IMAGE;
         if (previewRegionId !== RegionId.IMAGE && frame.getRegion(previewRegionId)?.regionType !== CARTA.RegionType.RECTANGLE) {
-            throw new ScriptingError("unsupported_region", `Image ${fileId} has no rectangle region with the ID ${previewRegionId}`);
+            throw new ScriptingError("unsupported_region", `Image ${fileId} has no rectangle region with the ID ${previewRegionId}`, frame.getRegion(previewRegionId) ? "settings.previewRegionId" : undefined);
         }
         const xyRebin = settings.xyRebin ?? 1;
         const zRebin = settings.zRebin ?? 1;
         if (!Number.isInteger(xyRebin) || xyRebin < 1 || !Number.isInteger(zRebin) || zRebin < 1) {
-            throw new ScriptingError("invalid_settings", "xyRebin and zRebin must be whole numbers of at least 1");
+            throw new ScriptingError("invalid_settings", "xyRebin and zRebin must be whole numbers of at least 1", Number.isInteger(xyRebin) && xyRebin >= 1 ? "settings.zRebin" : "settings.xyRebin");
         }
         const cubeSize = PvGeneratorWidgetStore.estimateCubeSize(frame, channelRange?.min ?? 0, channelRange?.max ?? frame.numChannels - 1, previewRegionId, xyRebin, zRebin);
         const sizeLimit = PreferenceStore.Instance.pvPreviewCubeSizeLimit;
