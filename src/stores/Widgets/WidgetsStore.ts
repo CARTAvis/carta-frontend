@@ -2110,6 +2110,38 @@ export class WidgetsStore {
             this.removeWidget(id, widget.type);
         }
     };
+
+    /** Closes a floating widget as its close button does, with everything that belongs to it. */
+    @action closeFloatingWidget = (widget: WidgetConfig) => {
+        const {id, type, componentId, parentId} = widget;
+        // The index of the preview is the last part of the ID of its generator, such as pv-generator-0.
+        const removePvPreview = (generatorId: string) => this.pvGeneratorWidgets.get(generatorId)?.removePreviewFrame(parseInt(generatorId.split("-")[2]));
+        switch (type) {
+            case CatalogOverlayComponent.WidgetConfig.type:
+                if (componentId) {
+                    this.removeFloatingWidgetComponent(componentId);
+                    this.deleteCatalogWidget(componentId);
+                }
+                return;
+            case CatalogPlotComponent.WidgetConfig.type:
+                if (componentId) {
+                    this.removeFloatingWidgetComponent(componentId);
+                    CatalogStore.Instance.widgetBindings.closeComponent(componentId);
+                }
+                return;
+            case "floating-settings":
+                // Only the image list has a frame that its settings are for.
+                this.layerListWidgets.get(parentId ?? "")?.resetSelectedFrameIndex();
+                break;
+            case PvPreviewComponent.WidgetConfig.type:
+                removePvPreview(parentId ?? "");
+                break;
+            case PvGeneratorComponent.WidgetConfig.type:
+                removePvPreview(id);
+                break;
+        }
+        this.removeFloatingWidget(id);
+    };
     // endregion
 
     // remove a widget component by componentId

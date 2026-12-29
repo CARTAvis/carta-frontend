@@ -26,6 +26,7 @@ import {type ContourSettings, startContours, startVectorOverlay, type VectorOver
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
+import {closeWidget, listWidgets, type ScriptingWidget, showWidget, type ShowWidgetOptions} from "./WidgetTools";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
 /** The options of every `start...` method. */
@@ -343,6 +344,29 @@ export class ScriptingStore {
         return this.waitFor(this.add(CodeJob.start(this.nextId++, this.appStore, code)), options);
     };
 
+    /** Lists the open widgets, docked and floating. */
+    listWidgets = (): ScriptingWidget[] => {
+        return listWidgets(this.appStore);
+    };
+
+    /**
+     * Shows a widget of a type, such as "spatial-profiler", and returns it. It opens a floating one when none is open, or with `isNew`.
+     *
+     * @throws A `ScriptingError` when CARTA cannot open a widget of this type.
+     */
+    showWidget = (type: string, options?: ShowWidgetOptions): ScriptingWidget => {
+        return showWidget(this.appStore, type, options);
+    };
+
+    /**
+     * Closes a widget, as its close button does.
+     *
+     * @throws A `ScriptingError` when no such widget is open, or when it cannot be closed.
+     */
+    closeWidget = (widgetId: string): void => {
+        closeWidget(this.appStore, widgetId);
+    };
+
     /**
      * Returns the status, progress and result of a job.
      *
@@ -628,6 +652,9 @@ export class ScriptingStore {
         startContours: {params: ["fileId", "settings", "options"], job: true},
         startVectorOverlay: {params: ["fileId", "settings", "options"], job: true},
         startCode: {params: ["code", "options"], job: true},
+        listWidgets: {params: [], job: false},
+        showWidget: {params: ["type", "options"], job: false},
+        closeWidget: {params: ["widgetId"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

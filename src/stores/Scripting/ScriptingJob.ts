@@ -66,6 +66,8 @@ const ERROR_CODES = {
     invalid_code: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     code_failed: CARTA.ErrorCode.ERROR_INTERNAL,
     invalid_result: CARTA.ErrorCode.ERROR_UNSUPPORTED,
+    unknown_widget: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    widget_not_closable: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 
