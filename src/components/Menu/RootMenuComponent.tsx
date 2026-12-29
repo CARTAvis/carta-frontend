@@ -140,7 +140,9 @@ export class RootMenuComponent extends React.Component {
         if (this.isCheckReleaseDisabled) {
             appStore.preferenceStore.setPreference(PreferenceKeys.CHECK_NEW_RELEASE, false);
         }
-        appStore.preferenceStore.setPreference(PreferenceKeys.LATEST_RELEASE, appStore.newRelease);
+        if (appStore.newReleases) {
+            appStore.preferenceStore.setPreference(PreferenceKeys.LATEST_RELEASE, appStore.newReleases.lastPublished);
+        }
         appStore.setShowNewRelease(false);
     };
 
@@ -475,12 +477,13 @@ export class RootMenuComponent extends React.Component {
             loadingIndicator = <Icon icon={"cloud-download"} className={loadingIndicatorClass} data-testid="progress-cloud" />;
         }
 
+        const {stable, beta} = appStore.newReleases ?? {};
         const newReleaseMessage = (
             <div className={classNames(Classes.ALERT, "new-release", {[Classes.DARK]: appStore.isDarkTheme})}>
                 <div className={Classes.ALERT_BODY}>
                     <img src="carta_logo.png" />
                     <div className={Classes.ALERT_CONTENTS}>
-                        <p>A new {appStore.newRelease.includes("beta") ? "beta" : ""} release is available!</p>
+                        <p>{stable && beta ? "A new release and a new beta release are available!" : `A new ${beta ? "beta " : ""}release is available!`}</p>
                         <p>
                             Visit the{" "}
                             <a href="https://cartavis.org" rel="noopener noreferrer" target="_blank">
@@ -490,7 +493,8 @@ export class RootMenuComponent extends React.Component {
                         </p>
                         <div className="release-info">
                             <p>Current release: v{CARTA_INFO.version}</p>
-                            <p>New release: {appStore.newRelease}</p>
+                            {stable && <p>New release: {stable}</p>}
+                            {beta && <p>New beta release: {beta}</p>}
                         </div>
                     </div>
                 </div>

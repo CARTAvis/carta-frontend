@@ -26,6 +26,7 @@ export * from "./parsing/parsing";
 export * from "./Processed/Processed";
 export * from "./region/region";
 export * from "./region/simpleShapePointEdit";
+export * from "./releases/releases";
 export * from "./requests/PendingRequestTracker";
 export * from "./scaling/scaling";
 export * from "./scripting/returnPath";

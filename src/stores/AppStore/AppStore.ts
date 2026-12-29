@@ -6,7 +6,6 @@ import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import {action, autorun, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
 import * as Path from "path-browserify";
-import * as Semver from "semver";
 
 import {getImageViewCanvas} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
@@ -109,10 +108,12 @@ import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 import {
     Distinct,
     exportScreenshot,
+    findNewReleases,
     getColorForTheme,
     getExportFileName,
     getPasteRegionOffset,
     markAsScriptingMap,
+    type NewReleases,
     offsetPointsToAvoidCollision,
     ProtobufProcessing,
     type RegionClipboardData,
@@ -433,12 +434,12 @@ export class AppStore {
 
     // New release notification
     @observable shouldShowNewRelease: boolean = false;
-    @observable newRelease: string = "";
+    @observable.ref newReleases: NewReleases | undefined = undefined;
     @action setShowNewRelease = (shouldShow: boolean) => {
         this.shouldShowNewRelease = shouldShow;
     };
-    @action private updateNewRelease = (release: string) => {
-        this.newRelease = release;
+    @action private updateNewReleases = (releases: NewReleases) => {
+        this.newReleases = releases;
         this.shouldShowNewRelease = true;
     };
 
@@ -2452,11 +2453,10 @@ export class AppStore {
     private checkNewRelease = async () => {
         try {
             const response = await axios("https://api.github.com/repos/CARTAvis/carta/releases", {headers: {Accept: "application/vnd.github+json"}});
-            const latestRelease = response?.data?.[0]?.tag_name;
-
-            if (latestRelease && Semver.gt(latestRelease, this.preferenceStore.latestRelease)) {
-                console.log("new release available: ", latestRelease);
-                this.updateNewRelease(latestRelease);
+            const newReleases = findNewReleases(response?.data ?? [], CARTA_INFO.version, this.preferenceStore.latestRelease);
+            if (newReleases) {
+                console.log("new releases available: ", newReleases);
+                this.updateNewReleases(newReleases);
             }
         } catch (err) {
             console.error("Failed to check new releases: ", err);
