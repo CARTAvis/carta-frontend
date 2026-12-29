@@ -3385,6 +3385,12 @@ export class FrameStore {
         this.vectorOverlayConfig.setEnabled(false);
     };
 
+    /** Returns a sentence for the user about why this image cannot be matched to a reference image by sky coordinates. */
+    public getSpatialMatchingError(reference: FrameStore): string {
+        const names = [this, reference].filter(frame => isFinite(frame.framePixelRatio) && !frame.hasSquarePixels).map(frame => frame.filename);
+        return names.length ? `The pixels of ${names.join(" and ")} are not square.` : "No valid transform was found.";
+    }
+
     // Spatial WCS Matching
     @action setSpatialReference = (frame: FrameStore) => {
         if (frame === this) {

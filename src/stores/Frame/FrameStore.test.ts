@@ -1853,6 +1853,25 @@ describe("FrameStore with points outside the sky", () => {
     });
 });
 
+describe("getSpatialMatchingError", () => {
+    test.each([
+        {ratio: 1.008, referenceRatio: 1, expected: "The pixels of a.fits are not square."},
+        {ratio: 1, referenceRatio: 0.9988, expected: "The pixels of b.fits are not square."},
+        {ratio: 1.008, referenceRatio: 0.9988, expected: "The pixels of a.fits and b.fits are not square."},
+        // Square pixels, but no coordinates in one of them
+        {ratio: 1, referenceRatio: NaN, expected: "No valid transform was found."}
+    ])("says which image has the pixels that are not square, for $ratio and $referenceRatio", ({ratio, referenceRatio, expected}) => {
+        const makeFrame = (name: string, framePixelRatio: number) => {
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfo: {...STOKES_CUBEFRAME_INFO.fileInfo, name}});
+            return Object.assign(frame, {framePixelRatio}) as FrameStore;
+        };
+        const frame = makeFrame("a.fits", ratio);
+        const reference = makeFrame("b.fits", referenceRatio);
+        expect(frame.setSpatialReference(reference)).toBe(false);
+        expect(frame.getSpatialMatchingError(reference)).toBe(expected);
+    });
+});
+
 describe("setFile", () => {
     test.each([
         {title: "the default title", custom: undefined, expected: "moved.fits"},

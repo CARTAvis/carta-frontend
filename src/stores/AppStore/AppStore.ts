@@ -3848,7 +3848,7 @@ export class AppStore {
 
         if (isEnabled && this.spatialReference) {
             if (!frame.setSpatialReference(this.spatialReference)) {
-                AppToaster.show(WarningToast(`Could not enable spatial matching of ${frame.filename} to reference image ${this.spatialReference.filename}. No valid transform was found.`));
+                AppToaster.show(WarningToast(`Could not enable spatial matching of ${frame.filename} to reference image ${this.spatialReference.filename}. ${frame.getSpatialMatchingError(this.spatialReference)}`));
             }
         } else {
             const confirmed = yield this.confirmColorBlendingRemoval(frame);
