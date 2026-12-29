@@ -159,8 +159,9 @@ export function moveWidget(appStore: AppStore, id: string, bounds: WidgetBounds)
     }
     const width = Math.min(Math.max(bounds.width ?? config.defaultWidth, config.minWidth), window.innerWidth);
     const height = Math.min(Math.max(bounds.height ?? config.defaultHeight, config.minHeight), window.innerHeight);
-    config.setDefaultSize(width, height);
-    config.setDefaultPosition(Math.min(bounds.x ?? config.defaultX ?? 0, window.innerWidth - width), Math.min(bounds.y ?? config.defaultY ?? 0, window.innerHeight - height));
+    const x = Math.min(bounds.x ?? config.defaultX ?? 0, window.innerWidth - width);
+    const y = Math.min(bounds.y ?? config.defaultY ?? 0, window.innerHeight - height);
+    config.moveTo(x, y, width, height);
     return widgetOf(appStore, idOf(config));
 }
 

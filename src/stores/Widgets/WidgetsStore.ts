@@ -108,6 +108,16 @@ export class WidgetConfig implements DefaultWidgetConfig {
         this.defaultHeight = h;
     };
 
+    /** Increases when a floating widget is moved by code, so that its window follows. A drag by the user moves the window itself. */
+    @observable numMoves = 0;
+
+    /** Moves and resizes a floating widget that is open. */
+    @action moveTo = (x: number, y: number, width: number, height: number) => {
+        this.setDefaultPosition(x, y);
+        this.setDefaultSize(width, height);
+        this.numMoves++;
+    };
+
     constructor(id: string, defaultConfig: DefaultWidgetConfig) {
         this.id = id;
         this.type = defaultConfig.type;
