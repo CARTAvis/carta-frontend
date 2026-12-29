@@ -24,7 +24,7 @@ uniform float uContrast;
 uniform float uGamma;
 uniform float uAlpha;
 uniform vec4 uNaNColor;
-// 0: all pixels, 1: only those with a value, 2: only NaN, 3: all, with NaN in black
+// See PixelSelection in RasterViewComponent.
 uniform int uPixelSelection;
 
 // Tile texture parameters in pixels
@@ -88,7 +88,11 @@ void main(void) {
 
     float range = uMaxVal - uMinVal;
     float rawVal = texelFetch(uDataTexture, texCoordsPixel, 0).r;
-    if ((uPixelSelection == 1 && isNaN(rawVal)) || (uPixelSelection == 2 && !isNaN(rawVal))) {
+    if (uPixelSelection == 1 || uPixelSelection == 4) {
+        outColor = vec4(0.0, 0.0, 0.0, isNaN(rawVal) == (uPixelSelection == 4) ? 1.0 : 0.0);
+        return;
+    }
+    if (uPixelSelection == 2 && !isNaN(rawVal)) {
         outColor = vec4(0.0);
         return;
     }
