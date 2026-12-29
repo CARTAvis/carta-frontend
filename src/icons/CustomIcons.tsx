@@ -26,7 +26,8 @@ export declare type CustomIconName =
     | "vectorOverlay"
     | "popout"
     | "zoomAxisX"
-    | "zoomAxisY";
+    | "zoomAxisY"
+    | "annulus";
 
 export class CustomIcon extends React.Component<{icon: CustomIconName; size?: number; viewBox?: string}> {
     public static readonly SIZE_STANDARD = 16;
@@ -330,6 +331,13 @@ const ZOOM_AXIS_Y_SVG = (
     </g>
 );
 
+const ANNULUS_SVG = (
+    <g fill="none" stroke="currentColor" strokeWidth="1.5">
+        <circle cx="8" cy="8" r="6.5" />
+        <circle cx="8" cy="8" r="3" />
+    </g>
+);
+
 const ICONS = {
     contour: CONTOUR_SVG,
     center: CENTER_SVG,
@@ -351,5 +359,6 @@ const ICONS = {
     vectorOverlay: VECTOR_OVERLAY_SVG,
     popout: POPOUT_SVG,
     zoomAxisX: ZOOM_AXIS_X_SVG,
-    zoomAxisY: ZOOM_AXIS_Y_SVG
+    zoomAxisY: ZOOM_AXIS_Y_SVG,
+    annulus: ANNULUS_SVG
 };
