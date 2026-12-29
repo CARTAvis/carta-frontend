@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added dragging the beam and the scale bar in the image view, and a corner setting for the beam ([#3127](https://github.com/CARTAvis/carta-frontend/issues/3127)).
 * Added color blending to the channel map. Each panel shows all layers, and spectrally matched layers show their nearest channel ([#2944](https://github.com/CARTAvis/carta-frontend/issues/2944)).
 * Added contours and vector overlays to the channel map, also those of spatially matched images. Spectrally matched images show their nearest channel, and other images the same channel in all panels ([#2936](https://github.com/CARTAvis/carta-frontend/issues/2936), [#2937](https://github.com/CARTAvis/carta-frontend/issues/2937)).
+* Added a notice when contours or vectors are not drawn, such as a contour level with too many points. Before, the reason was only in the Log widget.
 
 ### Fixed
 * Fixed vectors of matched images with different pixel sizes, which were thicker in one panel than in the other.
