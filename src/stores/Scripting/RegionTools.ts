@@ -10,6 +10,7 @@ import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 import {openFrameOf} from "./AnalysisJobs";
 import {type AnimationState, animationStateOf} from "./AnimationJob";
+import {type DrawnScaleBar, drawnScaleBarOf} from "./ImageOverlays";
 import {imageOf} from "./ImageSettings";
 import {ScriptingError} from "./ScriptingJob";
 import {type TextBox, textBoxOf} from "./TextBox";
@@ -45,6 +46,8 @@ export interface ScriptingRegions {
     /** The other open images with the same regions. */
     sharedWith: number[];
     /** The number of regions, without the cursor. */
+    /** The scale bar that the image shows, or null. */
+    scaleBar: DrawnScaleBar | null;
     count: number;
     /** The regions that the user has selected, in the order of the selection. */
     selectedRegionIds: number[];
@@ -89,6 +92,7 @@ function regionsOf(appStore: AppStore, frame: FrameStore, isDetailed: boolean): 
         ownerId: (frame.spatialReference ?? frame).frameInfo.fileId,
         sharedWith: sharedWith(appStore, frame),
         count: regions.length,
+        scaleBar: drawnScaleBarOf(frame),
         selectedRegionIds: Array.from(selectedRegionIds),
         ...(isDetailed ? {regions: [...regions.filter(isSelected), ...regions.filter(region => !isSelected(region))].slice(0, MAX_LISTED_REGIONS).map(region => descriptionOf(region, isSelected(region)))} : {})
     };

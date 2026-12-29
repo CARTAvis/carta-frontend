@@ -4,7 +4,6 @@ import {autorun, comparer, observable, reaction, runInAction} from "mobx";
 
 import {
     AnimationMode,
-    BeamType,
     CatalogDatabase,
     CoordinateMode,
     DialogId,
@@ -56,6 +55,7 @@ import {
     type WorkspaceImagePlane,
     type WorkspaceImageSource,
     type WorkspaceIssue,
+    type WorkspaceOverlayPlacement,
     type WorkspacePlotWidgetConfig,
     type WorkspacePvGeneratorWidgetConfig,
     type WorkspaceRegion,
@@ -75,7 +75,17 @@ import {
     StreamingRowSource,
     type WorkspaceLoadingStep
 } from "stores";
-import {type FrameStore, getWorkspaceAnnotationStyles, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN, RegionStore} from "stores/Frame";
+import {
+    BEAM_SETTING_RULES,
+    type FrameStore,
+    getWorkspaceAnnotationStyles,
+    LINE_REGION_SAMPLE_WIDTH_MAX,
+    LINE_REGION_SAMPLE_WIDTH_MIN,
+    type OverlayBeamStore,
+    type OverlayScaleBarStore,
+    RegionStore,
+    SCALE_BAR_SETTING_RULES
+} from "stores/Frame";
 import {type FittingImageRequest, type ImageRequestOptions, isRegionShape, momentMessageOf, momentProblemOf, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitForStableSize} from "stores/Workspace/WorkspaceFieldOfView";
@@ -83,6 +93,7 @@ import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice, type WorkspaceRecoveryItem, WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
 import {awaited, awaitedFlow, clamp, countRowRanges, fromRowRanges, hashCatalogContent, hashCatalogRows, isValidRedshift} from "utilities";
 import {isAnnulusShape} from "utilities/region/region";
+import {isValidSetting, type SettingRule} from "utilities/settings/settingRules";
 
 /** Returns the host of a URL, such as "simbad.u-strasbg.fr", or the whole URL when it cannot be parsed. */
 function hostOf(url: string): string {
@@ -193,6 +204,24 @@ function hasShape(type: CARTA.RegionType, points: Point2D[]): boolean {
         default:
             return points.length === 2 && points[1].x > 0 && points[1].y > 0;
     }
+}
+
+/** A size of the beam or the scale bar. A script can set one outside the limits of the controls. */
+const SAVED_SIZE: SettingRule<number> = {kind: "number", min: 0, isMinExcluded: true};
+const SAVED_SHIFT: SettingRule<number> = {kind: "number", min: -Infinity};
+
+/** Gives a saved value to a setter, unless it is missing or not valid. */
+function applyIfValid<T>(rule: SettingRule, value: T | undefined, setter: (value: T) => void) {
+    if (isValidSetting(rule, value)) {
+        setter(value as T);
+    }
+}
+
+function restorePlacement(saved: WorkspaceOverlayPlacement, settings: OverlayBeamStore | OverlayScaleBarStore) {
+    applyIfValid(BEAM_SETTING_RULES.corner, saved.corner, settings.setCorner);
+    applyIfValid(SAVED_SHIFT, saved.shiftX, settings.setShiftX);
+    applyIfValid(SAVED_SHIFT, saved.shiftY, settings.setShiftY);
+    applyIfValid(BEAM_SETTING_RULES.channelMapMode, saved.channelMapMode, settings.setChannelMapMode);
 }
 
 /** Returns "1 region" or "3 regions". */
@@ -561,6 +590,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         const beamFrame = typeof this.workspace.beamSettingsImageId === "number" ? this.frameOf(this.workspace.beamSettingsImageId) : undefined;
         if (beamFrame) {
             this.appStore.overlaySettings.beam.setSelectedFrame(beamFrame.frameInfo.fileId);
+        }
+        const scaleBarFrame = typeof this.workspace.scaleBarSettingsImageId === "number" ? this.frameOf(this.workspace.scaleBarSettingsImageId) : undefined;
+        if (scaleBarFrame) {
+            this.appStore.overlaySettings.scaleBar.setSelectedFrame(scaleBarFrame.frameInfo.fileId);
         }
         // Apply the fields last. Choosing the image in front and freezing the cursor move the center of the dialog.
         if (this.workspace.onlineCatalogQuery && typeof this.workspace.onlineCatalogQuery === "object") {
@@ -2290,7 +2323,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         }
     }
 
-    /** The rest frame and beam the image was shown with, set on the image alone. */
+    /** The rest frame, beam and scale bar the image was shown with, set on the image alone. */
     private restoreImageViewSettings(frame: FrameStore, fileInfo: WorkspaceFile): void {
         const unsupported: string[] = [];
 
@@ -2315,25 +2348,33 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             unsupported.push("its beam");
         } else if (beam) {
             const beamSettings = frame.overlayBeamSettings;
-            const isNumber = (value: unknown): value is number => typeof value === "number" && isFinite(value);
-            if (typeof beam.visible === "boolean") {
-                beamSettings.setVisible(beam.visible);
+            applyIfValid(BEAM_SETTING_RULES.isVisible, beam.visible, beamSettings.setVisible);
+            applyIfValid(BEAM_SETTING_RULES.color, beam.color, beamSettings.setColor);
+            applyIfValid(BEAM_SETTING_RULES.type, beam.type, beamSettings.setType);
+            applyIfValid(SAVED_SIZE, beam.width, beamSettings.setWidth);
+            restorePlacement(beam, beamSettings);
+        }
+
+        const scaleBar = fileInfo.scaleBar;
+        if (scaleBar && !frame.hasScaleBarSupport) {
+            if (scaleBar.visible) {
+                unsupported.push("its scale bar");
             }
-            if (typeof beam.color === "string" && beam.color) {
-                beamSettings.setColor(beam.color);
-            }
-            if (Object.values(BeamType).includes(beam.type)) {
-                beamSettings.setType(beam.type);
-            }
-            if (isNumber(beam.width) && beam.width > 0) {
-                beamSettings.setWidth(beam.width);
-            }
-            if (isNumber(beam.shiftX)) {
-                beamSettings.setShiftX(beam.shiftX);
-            }
-            if (isNumber(beam.shiftY)) {
-                beamSettings.setShiftY(beam.shiftY);
-            }
+        } else if (scaleBar) {
+            const settings = frame.overlayScaleBarSettings;
+            const rules = SCALE_BAR_SETTING_RULES;
+            applyIfValid(rules.isVisible, scaleBar.visible, settings.setVisible);
+            applyIfValid(rules.lengthMode, scaleBar.lengthMode, settings.setLengthMode);
+            applyIfValid(rules.length, scaleBar.length, settings.setLength);
+            applyIfValid(rules.unit, scaleBar.unit, settings.setUnit);
+            applyIfValid(rules.distance, scaleBar.distance, settings.setDistance);
+            applyIfValid(rules.distanceUnit, scaleBar.distanceUnit, settings.setDistanceUnit);
+            applyIfValid(rules.isLabelVisible, scaleBar.labelVisible, settings.setLabelVisible);
+            applyIfValid(rules.customLabel, scaleBar.customLabel, settings.setCustomLabel);
+            applyIfValid(rules.color, scaleBar.color, settings.setColor);
+            applyIfValid(SAVED_SIZE, scaleBar.width, settings.setWidth);
+            applyIfValid(SAVED_SIZE, scaleBar.fontSize, settings.setFontSize);
+            restorePlacement(scaleBar, settings);
         }
 
         if (unsupported.length) {

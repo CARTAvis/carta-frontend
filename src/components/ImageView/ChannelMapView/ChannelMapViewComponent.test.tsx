@@ -21,6 +21,7 @@ test("names the polarization of the displayed channel map frame, not of the acti
         channelMapOuterOverlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}, viewWidth: 100, viewHeight: 100, renderWidth: 100, renderHeight: 100},
         channelMapInnerOverlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}, viewWidth: 50, viewHeight: 50, renderWidth: 50, renderHeight: 50},
         overlayBeamSettings: {channelMapMode: 0},
+        overlayScaleBarSettings: {channelMapMode: 0},
         frameInfo: {fileInfoExtended: {depth: 4}},
         cursorInfo: {isInsideImage: true},
         cursorValue: {value: 0},

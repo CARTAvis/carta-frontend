@@ -37,6 +37,7 @@ const RESTORED_SETTINGS: {[Field in keyof Required<Workspace>]: ((workspace: Wor
     toolbar: null,
     momentAutoMatching: null,
     beamSettingsImageId: null,
+    scaleBarSettingsImageId: null,
     openDialogs: workspace => (workspace.openDialogs?.length ? "Open dialogs" : undefined),
     // The open dialogs above cover where the dialogs were and their tabs.
     dialogs: null,

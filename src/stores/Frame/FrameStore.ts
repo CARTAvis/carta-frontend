@@ -103,6 +103,7 @@ import {
 } from "utilities";
 
 import {OverlayBeamStore} from "./OverlayBeamStore/OverlayBeamStore";
+import {OverlayScaleBarStore} from "./OverlayScaleBarStore/OverlayScaleBarStore";
 import {RegionSetStore} from "./Region/RegionSetStore";
 
 export interface FrameInfo {
@@ -310,6 +311,7 @@ export class FrameStore {
     /** The title text that the image has as long as the user sets no other. */
     @observable defaultTitleText: string;
     @observable overlayBeamSettings: OverlayBeamStore = new OverlayBeamStore();
+    @observable overlayScaleBarSettings: OverlayScaleBarStore = new OverlayScaleBarStore();
     @observable spatialReference: FrameStore | null = null;
     @observable spectralReference: FrameStore | null = null;
     @observable rasterScalingReference: FrameStore | null = null;
@@ -716,6 +718,12 @@ export class FrameStore {
 
     @computed get hasVisibleBeam(): boolean {
         return this.beamProperties ? this.beamProperties.overlayBeamSettings.isVisible : false;
+    }
+
+    /** Whether the image has the celestial pixel scale that a scale bar needs. */
+    get hasScaleBarSupport(): boolean {
+        const pixelSize = this.pixelUnitSizeArcsec;
+        return !!pixelSize && isFinite(pixelSize.x) && pixelSize.x > 0;
     }
 
     @computed get channelInfo(): ChannelInfo | undefined {
