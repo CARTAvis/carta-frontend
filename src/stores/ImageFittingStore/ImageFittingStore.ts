@@ -28,9 +28,14 @@ import {
     toExponential,
     transformPoint
 } from "utilities";
+import {gaussianOnSky, type GaussianShape} from "utilities/fitting/gaussianOnSky";
 
 const FOV_REGION_ID = 0;
 const IMAGE_REGION_ID = -1;
+
+function shapeOf({fwhm, pa}: CARTA.GaussianComponent.$Properties): GaussianShape {
+    return {fwhm: {x: fwhm?.x ?? NaN, y: fwhm?.y ?? NaN}, pa: pa ?? NaN};
+}
 
 /** Manages the state and logic for multiple Gaussian image fitting. */
 export class ImageFittingStore {
@@ -499,8 +504,9 @@ export class ImageFittingStore {
                 const centerXUnit = isCenterFixedX ? "" : formatTypeX === NumberFormatType.HMS ? "s" : "arcsec";
                 const centerYUnit = isCenterFixedY ? "" : formatTypeY === NumberFormatType.HMS ? "s" : "arcsec";
 
-                const fwhmValueWCS = frame.getWcsSizeInArcsec(value.fwhm as Point2D);
-                const fwhmErrorWCS = frame.getWcsSizeInArcsec(error.fwhm as Point2D);
+                const onSky = gaussianOnSky(shapeOf(value), shapeOf(error), frame.pixelUnitSizeArcsec);
+                const fwhmValueWCS = onSky.values.fwhm;
+                const fwhmErrorWCS = onSky.errors.fwhm;
                 const isValidFwhmValueWCS = !isNaN(fwhmValueWCS.x) && !isNaN(fwhmValueWCS.y) && isFinite(fwhmValueWCS.x) && isFinite(fwhmValueWCS.y);
                 const isValidFwhmErrorWCS = !isNaN(fwhmErrorWCS.x) && !isNaN(fwhmErrorWCS.y) && isFinite(fwhmErrorWCS.x) && isFinite(fwhmErrorWCS.y);
                 let fwhmUnit = AngularSizeUnit.ARCSEC;
@@ -521,7 +527,7 @@ export class ImageFittingStore {
                 results += toShownFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
                 results += toShownFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
                 results += toShownFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
-                results += toShownFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
+                results += toShownFormat("P.A.           ", onSky.values.pa, onSky.errors.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
                     results += toShownFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
@@ -535,7 +541,10 @@ export class ImageFittingStore {
                 log += toExpFormat("               ", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
                 log += toExpFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
                 log += toExpFormat("               ", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
-                log += toExpFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
+                log += toExpFormat("P.A.           ", onSky.values.pa, onSky.errors.pa, "deg", isPaFixed);
+                if (!frame.hasSquarePixels) {
+                    log += toExpFormat("               ", value.pa, error.pa, "deg in pixels", isPaFixed);
+                }
                 if (shouldShowIntegratedFlux) {
                     log += toExpFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
@@ -865,7 +874,8 @@ class ImageFittingIndividualStore {
 
     @computed get fwhmWcs(): WCSPoint2D | null {
         const frame = AppStore.Instance.imageFittingStore?.effectiveFrame;
-        const wcsSize = frame?.getWcsSizeInArcsec(this.fwhm);
+        // The length along each axis on the sky
+        const wcsSize = frame?.getAnnulusWcsSizeInArcsec(this.fwhm, this.pa || 0);
         if (!IsValidWcsPoint(wcsSize)) {
             return null;
         }
@@ -945,7 +955,7 @@ class ImageFittingIndividualStore {
         const frame = AppStore.Instance.imageFittingStore?.effectiveFrame;
         const sizeInArcsec = getValueFromArcsecString(val);
         if (val && frame && sizeInArcsec !== null) {
-            const imageValue = frame.getImageXValueFromArcsec(sizeInArcsec);
+            const imageValue = sizeInArcsec / frame.getAnnulusWcsAxisScale(this.pa || 0).x;
             if (!isNaN(imageValue) && isFinite(imageValue)) {
                 return this.setFwhmX(imageValue);
             }
@@ -957,8 +967,8 @@ class ImageFittingIndividualStore {
         const frame = AppStore.Instance.imageFittingStore?.effectiveFrame;
         const sizeInArcsec = getValueFromArcsecString(val);
         if (val && frame && sizeInArcsec !== null) {
-            const imageValue = frame.getImageYValueFromArcsec(sizeInArcsec);
-            if (imageValue !== null) {
+            const imageValue = sizeInArcsec / frame.getAnnulusWcsAxisScale(this.pa || 0).y;
+            if (isFinite(imageValue)) {
                 return this.setFwhmY(imageValue);
             }
         }
