@@ -69,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed numeric table filters misreading scientific notation, such as `>1e5` ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 * Fixed numeric catalog filters keeping rows with missing values ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 * Fixed integers with more than about 15 digits in VizieR catalogs being rounded, so different sources could show the same ID. Filters and sorting use the exact values too ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).
+* Fixed integers with more than about 15 digits in catalogs opened from files being rounded in the catalog table. A filter on such a column still uses the rounded value ([#3227](https://github.com/CARTAvis/carta-frontend/issues/3227)).
 * Fixed the zoom becoming unusable after selecting catalog sources at the same position ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 * Fixed the default radius of an online catalog query being too large for an image across RA 0 ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 * Fixed saving a layout or snippet that the server refuses: the alert now says why, and a layout that was not saved no longer shows in the list ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).

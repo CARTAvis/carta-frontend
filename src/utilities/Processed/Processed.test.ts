@@ -36,7 +36,7 @@ rs.mock("carta_computation", () => {
 });
 
 import * as CARTACompute from "carta_computation";
-import {type CARTA} from "carta-protobuf";
+import {CARTA} from "carta-protobuf";
 
 import {ProtobufProcessing} from "./Processed";
 
@@ -235,6 +235,40 @@ describe("ProtobufProcessing", () => {
             for (let i = 0; i < expectedVertices.length; i++) {
                 expect(decodedCoords[i]).toBeCloseTo(expectedVertices[i]);
             }
+        });
+    });
+
+    describe("getProcessedData", () => {
+        const signed = (...values: bigint[]) => new Uint8Array(new BigInt64Array(values).buffer);
+        const unsigned = (...values: bigint[]) => new Uint8Array(new BigUint64Array(values).buffer);
+
+        beforeAll(async () => {
+            await (CARTACompute as any).onReady;
+        });
+
+        test.each([
+            {name: "Int64", dataType: CARTA.ColumnType.Int64, binaryData: signed(3462352802052894085n, 12n, -9007199254740993n), exact: [3462352802052894085n, 12, -9007199254740993n]},
+            {name: "Uint64", dataType: CARTA.ColumnType.Uint64, binaryData: unsigned(18446744073709551615n, 9007199254740991n, 0n), exact: [18446744073709551615n, 9007199254740991, 0]}
+        ])("keeps the exact values of an $name column that a number cannot hold", ({dataType, binaryData, exact}) => {
+            const column = ProtobufProcessing.getProcessedData({dataType, binaryData});
+
+            expect(column.exactData).toEqual(exact);
+            expect(column.data).toEqual(new Float64Array(exact.map(Number)));
+        });
+
+        test("reads 64-bit values that start anywhere in a message", () => {
+            const message = new Uint8Array(19);
+            message.set(signed(3462352802052894085n, 12n), 3);
+
+            expect(ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Int64, binaryData: message.subarray(3)}).exactData).toEqual([3462352802052894085n, 12]);
+        });
+
+        test.each([
+            {name: "Int64", dataType: CARTA.ColumnType.Int64, binaryData: signed(-9007199254740991n, 7n)},
+            {name: "Uint64", dataType: CARTA.ColumnType.Uint64, binaryData: unsigned(9007199254740991n, 7n)},
+            {name: "empty Int64", dataType: CARTA.ColumnType.Int64, binaryData: undefined}
+        ])("adds no exact values to an $name column that numbers hold", ({dataType, binaryData}) => {
+            expect(ProtobufProcessing.getProcessedData({dataType, binaryData})).not.toHaveProperty("exactData");
         });
     });
 });
