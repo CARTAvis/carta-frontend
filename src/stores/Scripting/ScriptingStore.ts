@@ -1,4 +1,6 @@
+import type {CARTA} from "carta-protobuf";
 import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
+import {observable} from "mobx";
 
 import {InvalidWorkspaceError, type Workspace, WorkspaceWriteError} from "models";
 import {type AppStore} from "stores";
@@ -34,7 +36,8 @@ import {getPreferences, resetPreferences, type ScriptingPreference, setPreferenc
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
 import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, stateOf, type TextBoxOptions} from "./RegionTools";
-import {type ChangesOptions, ScriptActivity, type SessionChanges} from "./ScriptActivity";
+import {type ChangesOptions, isReadingAction, ScriptActivity, type SessionChanges} from "./ScriptActivity";
+import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
 import {type TextBox} from "./TextBox";
@@ -90,14 +93,17 @@ export class ScriptingStore {
     private nextId = 1;
     /** The ID of the latest notice that `alerts` returned */
     private lastNoticeId = 0;
-    private readonly jobs = new Map<number, ScriptingJob>();
+    private readonly jobs = observable.map<number, ScriptingJob>({}, {deep: false});
     private readonly generation: ImageGenerationJobs;
     private readonly pvPreviews: PvPreviews;
     /** What changes in the session, and what scripts have added to it. */
     readonly activity: ScriptActivity;
+    /** What the user sees of the scripts, and the stop. */
+    readonly connection: ScriptConnection;
 
     constructor(private readonly appStore: AppStore) {
         this.activity = new ScriptActivity(appStore);
+        this.connection = new ScriptConnection(appStore, () => Array.from(this.jobs.values()));
         this.pvPreviews = new PvPreviews(appStore);
         this.generation = new ImageGenerationJobs(
             appStore,
@@ -106,6 +112,31 @@ export class ScriptingStore {
             () => this.jobs.values()
         );
     }
+
+    /**
+     * Notes a request before it runs, for the sign and the log.
+     *
+     * @throws A `ScriptingError` when the user has stopped the scripts.
+     */
+    receive({action, target, parameters}: CARTA.ScriptingRequest.$Properties) {
+        if (this.connection.isStopped) {
+            this.connection.noteRefusal();
+            throw new ScriptingError("stopped_by_user", "The user stopped scripts in CARTA");
+        }
+        this.connection.noteRequest(action ?? "", target ?? "", parameters ?? "", isReadingAction(action ?? ""));
+    }
+
+    /**
+     * Tells the user the name of the script, such as that of an agent. The sign for scripts shows it.
+     *
+     * @throws A `ScriptingError` when the name is not text.
+     */
+    introduce = (name: string): void => {
+        if (typeof name !== "string") {
+            throw new ScriptingError("invalid_settings", "Give the name as text", "name");
+        }
+        this.connection.introduce(name);
+    };
 
     /** Returns the version of this interface and its methods. */
     describe = (): {apiVersion: number; methods: Record<string, MethodDescription>} => {
@@ -973,6 +1004,7 @@ export class ScriptingStore {
         getChanges: {params: ["since", "options"], job: false},
         listAdded: {params: [], job: false},
         removeAdded: {params: ["kinds"], job: false},
+        introduce: {params: ["name"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

@@ -87,3 +87,8 @@
         }
     }
 }
+
+// This item has a second line, and blueprint-overrides.scss fixes the height of all items.
+[role="menuitem"].python-connection-item {
+    height: auto !important;
+}

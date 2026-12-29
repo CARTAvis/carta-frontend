@@ -5,6 +5,8 @@ import {type AppStore, CatalogStore} from "stores";
 import {type FrameStore, RegionStore, TextAnnotationStore} from "stores/Frame";
 import {isAddedByScript, markAddedByScript, markChangedByUser} from "stores/Frame/Region/regionOrigin";
 
+import {type ScriptingJob, type ScriptingJobKind} from "./ScriptingJob";
+
 /** The most changes that are kept. Each kind of change of an object is kept once, so this is enough for hundreds of objects. */
 const MAX_CHANGES = 1000;
 /** How long no change may come before a script that waits gets the changes, in ms. A drag then gives one answer, at its end. */
@@ -83,7 +85,15 @@ export interface SessionChanges {
 type Follow = <T>(expression: () => T, effect: (value: T, previous: T) => void) => IReactionDisposer;
 
 /** The requests that change nothing, so that the user can work while they wait. */
-const READING_ACTIONS = /^(fetchParameter$|get|list|wait|alerts$|describe$|screenshot$|exportWorkspace$)/;
+const READING_ACTIONS =
+    /^(fetchParameter$|get|list|wait|alerts$|describe$|introduce$|screenshot$|exportWorkspace$|startRegionStatistics|startSpectralProfile|startSpatialProfile|startHistogram|startLineSearch|startSearchVizierTables|smoothProfile|fitProfile)/;
+/** The jobs that change nothing. */
+const READING_JOBS: ScriptingJobKind[] = ["regionStatistics", "spectralProfile", "spatialProfile", "histogram", "lineSearch", "vizierTableSearch"];
+
+/** Whether a request changes nothing. */
+export function isReadingAction(name: string): boolean {
+    return READING_ACTIONS.test(name);
+}
 
 /**
  * Follows what changes in the session, and what scripts add to it. It starts with the first request of a script, so that it costs nothing
@@ -113,7 +123,7 @@ export class ScriptActivity {
     /** Runs a request of a script, and marks its changes. */
     async run<T>(actionName: string | null | undefined, execute: () => T | Promise<T>): Promise<T> {
         this.follow();
-        const isReading = READING_ACTIONS.test(actionName ?? "");
+        const isReading = isReadingAction(actionName ?? "");
         const isNested = this.isInCall;
         let result: T | Promise<T>;
         this.isInCall = !isReading;
@@ -147,7 +157,10 @@ export class ScriptActivity {
     }
 
     /** Counts a job as running until it has ended. */
-    followJob(job: {readonly isRunning: boolean}, onEnd: () => void) {
+    followJob(job: ScriptingJob, onEnd: () => void) {
+        if (READING_JOBS.includes(job.kind)) {
+            return;
+        }
         this.runningJobs++;
         when(
             () => !job.isRunning,

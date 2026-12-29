@@ -45,6 +45,21 @@ const MakeRequest = (action: string, parameters: unknown[] = [], returnPath = ""
 describe("ScriptingService", () => {
     const scriptingService = new ScriptingService();
 
+    test("refuses a request after the user has stopped the scripts, and does not run it", async () => {
+        const receive = rs.fn(() => {
+            throw Object.assign(new Error("The user stopped scripts in CARTA"), {code: CARTA.ErrorCode.ERROR_NO_PERMISSION, reason: "stopped_by_user"});
+        });
+        const ran = rs.spyOn(MOCK_APP_STORE, "getScalar");
+        Object.assign(MOCK_APP_STORE, {scripting: {receive}});
+        try {
+            const response = await scriptingService.handleScriptingRequest(MakeRequest("getScalar"));
+            expect(response).toMatchObject({success: false, message: "The user stopped scripts in CARTA", outcome: {code: CARTA.ErrorCode.ERROR_NO_PERMISSION, reason: "stopped_by_user"}});
+            expect(ran).not.toHaveBeenCalled();
+        } finally {
+            Object.assign(MOCK_APP_STORE, {scripting: undefined});
+        }
+    });
+
     test.each([
         ["an unknown function", MakeRequest("missingAction"), "ERROR_INVALID_REQUEST"],
         ["a missing return path", MakeRequest("getObject", [], "missing"), "ERROR_INVALID_REQUEST"],

@@ -384,6 +384,13 @@ export class ScriptingService {
     }
 
     handleScriptingRequest = async (requestMessage: CARTA.ScriptingRequest.$Properties): Promise<CARTA.ScriptingResponse.$Properties> => {
+        try {
+            AppStore.Instance.scripting?.receive(requestMessage);
+        } catch (err) {
+            // The user has stopped the scripts.
+            return {scriptingRequestId: requestMessage.scriptingRequestId, success: false, ...ScriptingService.failureOf(err)};
+        }
+
         const entry = ExecutionEntry.fromScriptingRequest(requestMessage);
         if (!entry.isValid) {
             return {
@@ -442,7 +449,7 @@ export class ScriptingService {
             try {
                 if (entry.isAsync) {
                     // If entry is asynchronous, don't wait for it to complete before moving to the next entry
-                    Promise.resolve(ScriptingService.run(entry)).catch(error => console.error(error));
+                    Promise.resolve(entry.execute()).catch(error => console.error(error));
                 } else {
                     await entry.execute();
                     // TODO: more tests to see if this is really necessary

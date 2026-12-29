@@ -80,6 +80,7 @@ const ERROR_CODES = {
     unknown_region: CARTA.ErrorCode.ERROR_NOT_FOUND,
     regions_shared: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     workspace_exists: CARTA.ErrorCode.ERROR_FILE_EXISTS,
+    stopped_by_user: CARTA.ErrorCode.ERROR_NO_PERMISSION,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 
