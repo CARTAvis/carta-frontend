@@ -40,7 +40,7 @@ function plainJsonOf(value: unknown, path: string = "", ancestors: Set<object> =
         const isMap = container instanceof Map || isObservableMap(container);
         const prototype = Object.getPrototypeOf(container);
         if (!isMap && prototype !== null && prototype !== Object.prototype) {
-            throw refuse(`an object of the type ${prototype.constructor?.name || "unknown"}`);
+            throw refuse("an object that is not plain data, like a store or an image,");
         }
         const entries = Object.entries(isMap ? scriptingMapToObject(container as Map<unknown, unknown>) : container);
         // As in JSON, a property without a value is left out.

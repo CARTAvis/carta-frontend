@@ -48,7 +48,7 @@ describe("code jobs", () => {
     test("fail with a clear reason when the code returns something that is not data", async () => {
         const state = await run("class Frame {} return {frames: [new Frame()]};");
         expect(state).toEqual(expect.objectContaining({status: "failed", code: "invalid_result"}));
-        expect(state.error).toContain("an object of the type Frame at frames[0]");
+        expect(state.error).toContain("an object that is not plain data, like a store or an image, at frames[0]");
         expect((await run("return () => 1;")).error).toContain("a function");
     });
 

@@ -105,7 +105,7 @@ export class CatalogOverlayJob extends ScriptingJob {
             throw new ScriptingError("catalog_not_open", `No catalog with the ID ${catalogId} is open`);
         }
         if (profileStore.isLoadingOntoImage) {
-            throw new ScriptingError("catalog_busy", `The rows of catalog ${catalogId} are still loading`);
+            throw new ScriptingError("catalog_busy", `The rows of catalog ${catalogId} are still loading. Try again when they have arrived`);
         }
         const displayStore = catalogStore.getOrCreateCatalogDisplayStore(catalogId);
         const columns = columnsOf(profileStore, displayStore, settings ?? {});
