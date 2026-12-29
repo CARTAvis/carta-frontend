@@ -8,6 +8,7 @@ import {observer} from "mobx-react";
 import {RangeSlider, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
 import {AnimationMode, HelpType, NumericInputType, PlayMode, TimeLabelFormat} from "enums";
 import {AnimatorStore, AppStore, DEFAULT_ANIMATOR_WIDGET_CONFIG, type DefaultWidgetConfig, type FrameStore, haveDates, type WidgetProps} from "stores";
+import {axisLabelOf, valueAtPlace} from "stores/AxesDialogStore/axisSelection";
 import {getDiscreteSliderTicks} from "utilities/slider/slider";
 import {formatTimeSeriesTickLabels, getTimeLabelFormatName} from "utilities/time/time";
 import {toFixed} from "utilities/units/units";
@@ -465,6 +466,38 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
             );
         }
 
+        // The other axes that are neither shown nor stepped through. They cannot be played.
+        const fixedAxes = activeFrame ? Array.from(activeFrame.axisPlaces.axes).filter(([axis]) => axis !== activeFrame.timeAxis?.axis) : [];
+        const fixedAxisSliders = fixedAxes.map(([axisIndex, axis]) => {
+            const length = axis.length ?? 0;
+            const index = activeFrame?.axisPlaces.required.get(axisIndex) ?? 0;
+            const name = axisLabelOf(activeFrame?.frameInfo.fileInfoExtended.description?.axes ?? [], axisIndex);
+            const onChange = (value: number) => activeFrame && appStore.goToAxisPosition(activeFrame, axisIndex, this.wrapIndex(value, length));
+            return (
+                <div key={axisIndex} className="animator-slider fixed-axis-slider" data-testid={`animator-axis-slider-${axisIndex}`}>
+                    <span className="fixed-axis-name">{name}</span>
+                    {shouldHideSliders ? (
+                        <SafeNumericInput value={index} min={-1} max={length} stepSize={1} onValueChange={onChange} fill={true} disabled={appStore.animatorStore.isAnimationActive} aria-label={`Place on ${name}`} />
+                    ) : (
+                        <React.Fragment>
+                            <Slider
+                                value={index}
+                                min={0}
+                                max={length - 1}
+                                showTrackFill={false}
+                                labelValues={getDiscreteSliderTicks(length).values}
+                                labelPrecision={0}
+                                onChange={onChange}
+                                disabled={appStore.animatorStore.isAnimationActive}
+                                handleHtmlProps={{"aria-label": `Place on ${name}`}}
+                            />
+                            <div className="slider-info">{valueAtPlace(axis, index)}</div>
+                        </React.Fragment>
+                    )}
+                </div>
+            );
+        });
+
         const hasAnimationControls = Boolean(imageSlider || channelSlider || stokesSlider || timeSeriesSlider);
 
         const playbackClass = classNames("animator-playback", {wrap: shouldHideSliders});
@@ -584,6 +617,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                                     {channelRangeSlider}
                                     {stokesSlider}
                                     {timeSeriesSlider}
+                                    {fixedAxisSliders}
                                 </div>
                             )}
                     </ScrollShadow>

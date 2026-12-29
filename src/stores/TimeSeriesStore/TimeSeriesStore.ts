@@ -1,6 +1,5 @@
 import {action, computed, makeObservable, observable, runInAction} from "mobx";
 
-import {AppToaster, ErrorToast} from "components/Shared";
 import {ImageType} from "enums";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -216,12 +215,10 @@ export class TimeSeriesStore {
             appStore.updateChannels([frame, ...frame.spectralSiblings].map(image => ({frame: image, channel: image.requiredChannel, stokes: image.requiredStokes})));
             return;
         }
-        appStore.setAxisPositions(frame, new Map([[axis, timeIndex]])).catch(error => {
-            runInAction(() => (this.coming = undefined));
-            appStore.animatorStore.stopAnimation();
-            const message = `Could not go to another time of ${frame.filename}: ${error.message}`;
-            appStore.logStore.addError(message, ["server-sent"]);
-            AppToaster.show(ErrorToast(message));
+        void appStore.goToAxisPosition(frame, axis, timeIndex).then(isThere => {
+            if (!isThere) {
+                runInAction(() => (this.coming = undefined));
+            }
         });
     }
 

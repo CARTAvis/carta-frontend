@@ -167,6 +167,7 @@ describe("AnimatorComponent", () => {
     ])("changes the polarization input %i to the polarization at index %i", (input, expected) => {
         // I, Q, U, V, Ptotal and Plinear. The input shows Plinear, which has the raw value 14.
         const frame = {
+            axisPlaces: {axes: new Map()},
             frameInfo: {fileInfoExtended: {depth: 1, stokes: 4}},
             polarizations: [1, 2, 3, 4, 13, 14],
             requiredStokes: 14,
@@ -202,7 +203,7 @@ describe("AnimatorComponent", () => {
     });
 
     test("names the image whose times the slider has, and labels times without a date as the file has them", () => {
-        const frame = {filename: "times.fits", frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        const frame = {filename: "times.fits", axisPlaces: {axes: new Map()}, frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
         const elements = [0, 30].map((value, timeIndex) => ({frame, timeIndex, isoUtc: "", label: `${value} s`}));
         const timeSeriesStore = {source: frame as unknown, elements, currentIndex: 1};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
@@ -240,9 +241,54 @@ describe("AnimatorComponent", () => {
         component.componentWillUnmount();
     });
 
+    test.each([800, 300])("has a slider or an input for each fixed axis but time, at a width of %i", width => {
+        const energy = {type: "ENERGY", length: 5, unit: "keV", referencePixel: 0, referenceValue: 0.5, increment: 0.5};
+        const time = {type: "TIME", length: 10};
+        const goToAxisPosition = rs.fn();
+        const frame = {
+            filename: "cube.fits",
+            frameInfo: {fileInfoExtended: {depth: 1, stokes: 1, description: {axes: [{}, {}, time, energy]}}},
+            timeAxis: {axis: 2},
+            axisPlaces: {
+                axes: new Map([
+                    [2, time],
+                    [3, energy]
+                ]),
+                required: new Map([
+                    [2, 0],
+                    [3, 1]
+                ])
+            }
+        };
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame: frame,
+            activeImageIndex: 0,
+            imageViewConfigStore: {imageNum: 1},
+            widgetsStore: {animatorWidgets: new Map()},
+            timeSeriesStore: {elements: []},
+            animatorStore: {step: 1, isAnimationActive: false, numericInputType: NumericInputType.FrameRate},
+            channelMapStore: {isChannelMapEnabled: false},
+            goToAxisPosition
+        } as any);
+        const component = new AnimatorComponent({} as any);
+        component.width = width;
+        type Node = React.ReactElement<{children?: React.ReactNode; className?: string; value?: number; onChange?: (value: number) => void; onValueChange?: (value: number) => void}>;
+        const nodes = (node: React.ReactNode): Node[] => (React.isValidElement(node) ? [node as Node, ...React.Children.toArray((node as Node).props.children).flatMap(nodes)] : []);
+        const sliders = nodes(component.render()).filter(({props}) => props.className?.includes("fixed-axis-slider"));
+        expect(sliders).toHaveLength(1);
+        const parts = nodes(sliders[0]);
+        expect(parts.find(({props}) => props.className === "fixed-axis-name")?.props.children).toBe("ENERGY");
+        const control = parts.find(({props}) => props.value !== undefined)!;
+        expect(control.props.value).toBe(1);
+        (control.props.onChange ?? control.props.onValueChange)!(5);
+        expect(goToAxisPosition).toHaveBeenCalledWith(frame, 3, 0);
+        expect(parts.filter(({props}) => props.className === "slider-info").map(({props}) => props.children)).toEqual(width > 450 ? ["1 keV"] : []);
+        component.componentWillUnmount();
+    });
+
     test.each([false, true])("selects the appropriate control with step two and channel-map mode %s", isChannelMapEnabled => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
-            activeFrame: {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},
+            activeFrame: {axisPlaces: {axes: new Map()}, frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},
             activeImageIndex: 0,
             imageViewConfigStore: {imageNum: 2},
             widgetsStore: {animatorWidgets: new Map()},

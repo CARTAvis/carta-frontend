@@ -1962,6 +1962,16 @@ describe("AppStore after a reconnect", () => {
             expect(texts.filter(text => `${text}`.includes("coordinates"))).toEqual([expect.stringContaining("The coordinates of image0.fits change along an axis that is not shown")]);
         });
 
+        test("stops the playback and tells the user when the backend refuses a place", async () => {
+            const frame = createTimeCube();
+            openImages(frame);
+            setAxisPositions.mockRejectedValue(new Error("the file is gone"));
+            expect(await appStore.goToAxisPosition(frame, 3, 2)).toBe(false);
+            expect(appStore.animatorStore.stopAnimation).toHaveBeenCalledTimes(1);
+            expect(rs.mocked(AppToaster.show).mock.lastCall?.[0].message).toBe("Could not go to another place of image0.fits: the file is gone");
+            expect(frame.axisPlaces.isMoving).toBe(false);
+        });
+
         test("a moment of an earlier place is made there, and the image goes back and asks for its tiles again", async () => {
             const frame = createTimeCube();
             openImages(frame);

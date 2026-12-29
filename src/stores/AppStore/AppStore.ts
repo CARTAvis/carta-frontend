@@ -3146,6 +3146,20 @@ export class AppStore {
         return (await Promise.all([answer, isSet, isBack]))[0];
     }
 
+    /** Goes to another place on one axis for the user, who sees an error. Returns whether the image has the place. */
+    async goToAxisPosition(frame: FrameStore, axis: number, index: number): Promise<boolean> {
+        try {
+            await this.setAxisPositions(frame, new Map([[axis, index]]));
+            return true;
+        } catch (error) {
+            this.animatorStore.stopAnimation();
+            const message = `Could not go to another place of ${frame.filename}: ${error.message}`;
+            this.logStore.addError(message, ["server-sent"]);
+            AppToaster.show(ErrorToast(message));
+            return false;
+        }
+    }
+
     private readonly framesWithCoordinateWarning = new WeakSet<FrameStore>();
 
     /** Tells the user, once for each image, that its coordinates do not follow a new place, if they depend on it. */
