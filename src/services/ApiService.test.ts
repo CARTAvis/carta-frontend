@@ -97,6 +97,30 @@ describe("ApiService.isUserDataOnServer and isUserDataReadOnly", () => {
     });
 });
 
+describe("ApiService without a login", () => {
+    const address = window.location.href;
+
+    afterEach(() => {
+        ApiService.runtimeConfig = {};
+        window.history.replaceState(null, "", address);
+        rs.restoreAllMocks();
+    });
+
+    test("sends the address of the image to the dashboard, which can read it back (issue #1862)", () => {
+        const search = "?file=/data/1010~1060MHz/1644503471_sdp_l0.1010~1060MHz.LMCORC_im_3.image.tt0";
+        expect(btoa(search)).toContain("+");
+        window.history.replaceState(null, "", search);
+        ApiService.runtimeConfig = {dashboardAddress: "https://carta.example.org/dashboard"};
+        const open = rs.spyOn(window, "open").mockReturnValue(null);
+
+        (AppStore.Instance.apiService as unknown as {handleAuthLost: () => void}).handleAuthLost();
+
+        // The dashboard of carta-controller reads the address in this way.
+        const dashboardUrl = new URL(open.mock.calls[0][0] as string);
+        expect(atob(dashboardUrl.searchParams.get("redirectParams") ?? "")).toBe(search);
+    });
+});
+
 describe("ApiService saves of layouts and snippets that the server refuses", () => {
     const httpError = (status: number, data: unknown = "") => Object.assign(new Error(`Request failed with status code ${status}`), {isAxiosError: true, response: {status, data}});
     const snippet = {snippetVersion: 1, frontendVersion: "6.1.0", code: ""};

@@ -66,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed spectra of matched images being hidden in the Spectral Profiler when the images have the same unit, but one that CARTA cannot convert, or no unit. When spectra cannot be shown together, the Spectral Profiler says why ([#2253](https://github.com/CARTAvis/carta-frontend/issues/2253)).
 * Fixed the hotkey for exporting an image, Option + E, doing nothing on macOS ([#2968](https://github.com/CARTAvis/carta-frontend/issues/2968)).
 * Fixed the notification of a new release leaving out a new stable release when a newer beta release is out ([#2718](https://github.com/CARTAvis/carta-frontend/issues/2718)).
+* Fixed the image of an address not opening after the login when its file name has some special characters, such as ~ ([#1862](https://github.com/CARTAvis/carta-frontend/issues/1862)).
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.
 * Fixed the channel map going back to an earlier channel when the user moved on within half a second.
