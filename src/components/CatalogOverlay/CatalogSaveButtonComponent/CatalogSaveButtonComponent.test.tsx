@@ -54,6 +54,9 @@ describe("the Save button of a catalog", () => {
         fireEvent.click(await screen.findByTestId("catalog-save-server-selected"));
         const [request] = MOCKS.appStore.fileBrowserStore.showCatalogSave.mock.calls[0];
         expect(request).toMatchObject({description: "2 selected rows of My sources", filename: "My_sources.vot"});
+        MOCKS.take.mockReturnValueOnce({name: "My sources", numRows: 1, getContents: () => new Uint8Array()});
+        fireEvent.click(screen.getByTestId("catalog-save-server-selected"));
+        expect(MOCKS.appStore.fileBrowserStore.showCatalogSave.mock.calls[1][0].description).toBe("1 selected row of My sources");
         await request.save("folder", "x.vot", true);
         expect(MOCKS.saveOnServer).toHaveBeenCalledWith(expect.objectContaining({name: "My sources"}), "folder", "x.vot", true);
     });
