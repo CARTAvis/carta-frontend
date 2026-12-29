@@ -1,12 +1,13 @@
 import type {CARTA} from "carta-protobuf";
 import {action, makeObservable, observable, runInAction} from "mobx";
 
-import {ConnectionStatus} from "enums";
-import {MOMENT_TEXT} from "models";
+import {ConnectionStatus, WorkspaceItemKind} from "enums";
+import {type AbstractCatalogProfileStore, MOMENT_TEXT} from "models";
 import {IsCancelledRequest} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
 import {type FrameStore, type ImageGenerationRequest} from "stores/Frame";
 import {fittingCalculationOf, momentCalculationOf, pvCalculationOf, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice, type WorkspaceRecoveryItem, WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
 
 /** An image or a catalog that could not be restored, and why. */
 export interface RestoreFailure {
@@ -38,18 +39,34 @@ export function withClosedSources(frames: FrameStore[]): FrameStore[] {
     return Array.from(images);
 }
 
+/** An item that could not be restored, and what each choice of the user does with it. */
+interface FailedItem {
+    item: WorkspaceRecoveryItem;
+    skip: () => void;
+    /** Forgets the failure, so that the next pass sends the item again. */
+    retry: (location?: WorkspaceFileLocation) => void;
+}
+
 /**
- * Sends everything that a new connection needs to know: one try, on one connection. It changes nothing of the session until all is
- * over. So if the connection is lost again, the next try starts from the same state.
+ * Sends everything that a new connection needs to know: one try, on one connection. It asks the user about what fails, and sends that
+ * again or closes it. Apart from these choices, it changes nothing of the session until all is over. So if the connection is lost
+ * again, the next try starts from the same state.
  */
 class SessionRestoreRound {
     private readonly connectionNumber: number;
-    private readonly shownImages: FrameStore[];
-    private readonly images: FrameStore[];
+    private shownImages: FrameStore[];
+    private images: FrameStore[];
     private readonly restored = new Map<FrameStore, Promise<void>>();
     /** The answer to each request for generated images: why which images are missing. */
     private readonly made = new Map<ImageGenerationRequest, Promise<Map<FrameStore, string>>>();
-    private readonly catalogs: Promise<RestoreFailure | undefined>[] = [];
+    private readonly done = new Set<FrameStore>();
+    private readonly failures = new Map<FrameStore, string>();
+    private readonly catalogs = new Map<number, Promise<void>>();
+    private readonly catalogFailures = new Map<number, RestoreFailure>();
+    /** The files that the user chose instead of those that could not be opened. */
+    private readonly locations = new Map<FrameStore, WorkspaceFileLocation>();
+    private readonly catalogLocations = new Map<number, WorkspaceFileLocation>();
+    private readonly donePreviews = new Set<object>();
     /** The requests that make images, and how far they are. */
     private readonly partsDone = new Map<object, number>();
     private taskCount = 0;
@@ -72,45 +89,171 @@ class SessionRestoreRound {
         return this.appStore.backendService.connectionNumber !== this.connectionNumber || this.appStore.backendService.connectionStatus !== ConnectionStatus.ACTIVE;
     }
 
+    /** Restores the session. Returns undefined if the connection is lost again before the end. */
     async run(): Promise<{failures: RestoreFailure[]; closed: FrameStore[]} | undefined> {
+        this.isOver = false;
+        while (true) {
+            await Promise.race([this.send(), this.stopped]);
+            if (this.isLost) {
+                return undefined;
+            }
+            const failed = [...this.failedImages(), ...this.failedCatalogs()];
+            if (!failed.length) {
+                break;
+            }
+            const choices = await this.store.ask(failed.map(({item}) => item));
+            if (this.isLost) {
+                return undefined;
+            }
+            // First take the retries, because a skip looks at what is still wanted.
+            failed.forEach(({retry}, index) => {
+                const choice = choices[index];
+                if (choice.action !== WorkspaceRecoveryAction.Skip) {
+                    retry(choice.action === WorkspaceRecoveryAction.Repoint ? choice.location : undefined);
+                }
+            });
+            failed.forEach(({skip}, index) => choices[index].action === WorkspaceRecoveryAction.Skip && skip());
+        }
+        this.isOver = true;
+
+        // Only a cancel leaves something out here. A file that is still being opened then comes later, but a generated image does not.
+        const closed = this.shownImages.filter(frame => frame.frameInfo.generated && !this.done.has(frame));
+        const failures = closed.map(frame => ({name: nameOf(frame), reason: this.failures.get(frame) ?? CANCELLED_REASON}));
+        // The backend needs the closed sources no more, because all that is made from them is there.
+        this.images.filter(frame => !this.shownImages.includes(frame)).forEach(({frameInfo}) => this.appStore.backendService.closeFile(frameInfo.fileId));
+        this.forget([...closed, ...this.images.filter(frame => !this.shownImages.includes(frame))]);
+        return {failures, closed};
+    }
+
+    /** Sends what is not there yet, and waits until all has succeeded or failed. */
+    private async send(): Promise<void> {
         // The files come first, because later requests name them.
         this.images.filter(frame => !frame.frameInfo.generated).forEach(frame => this.restore(frame));
         this.images.forEach(frame => this.restore(frame));
         this.openCatalogs();
         const previews = this.remakePreviews();
+        await Promise.all([...this.images.map(frame => this.restore(frame).catch(() => {})), ...this.catalogs.values(), ...previews]);
+    }
 
-        const waits = [...this.images.map(frame => this.restore(frame).catch(() => {})), ...this.catalogs, ...previews];
-        await Promise.race([Promise.all(waits), this.stopped]);
-        this.isOver = true;
-        if (this.isLost) {
-            return undefined;
+    /** The images that are made from some images, also over several steps. */
+    private madeFrom(sources: FrameStore[]): FrameStore[] {
+        const found = new Set(sources);
+        let count = 0;
+        while (count !== found.size) {
+            count = found.size;
+            this.images.filter(image => sourcesOf(image).some(source => found.has(source))).forEach(image => found.add(image));
         }
+        return Array.from(found).filter(image => !sources.includes(image));
+    }
 
-        const failures: RestoreFailure[] = [];
-        const closed: FrameStore[] = [];
-        for (const frame of this.shownImages) {
-            const reason = await this.reasonIfMissing(frame);
-            if (reason === undefined) {
+    /** The images that failed for their own reason, with one item for all images of a request. After a cancel, only files are left to ask about. */
+    private failedImages(): FailedItem[] {
+        const groups = new Map<object, FrameStore[]>();
+        for (const frame of this.failures.keys()) {
+            const isFromMissing = sourcesOf(frame).some(source => this.failures.has(source));
+            if (isFromMissing || (this.isCancelled && (frame.frameInfo.generated || !this.shownImages.includes(frame)))) {
                 continue;
             }
-            failures.push({name: nameOf(frame), reason});
-            // The file of an image can come back, but a generated image is only in the backend.
-            if (frame.frameInfo.generated) {
-                closed.push(frame);
+            const key = frame.generation?.request ?? frame;
+            groups.set(key, [...(groups.get(key) ?? []), frame]);
+        }
+        return Array.from(groups.values(), frames => {
+            const {frameInfo, stokesFiles, generation} = frames[0];
+            const subject = frames.map(nameOf).join(", ");
+            const label = `The image${frames.length > 1 ? "s" : ""} ${subject}${this.triedFile(this.locations.get(frames[0]))}`;
+            const reason = Array.from(new Set(frames.map(frame => this.failures.get(frame)))).join(", ");
+            const madeFromThem = this.madeFrom(frames);
+            const isFile = !frameInfo.generated && !frameInfo.lelExpr && !stokesFiles?.length;
+            return {
+                item: {
+                    kind: frameInfo.generated ? WorkspaceItemKind.GeneratedImage : WorkspaceItemKind.Image,
+                    subject,
+                    label,
+                    reason,
+                    message: `${label} could not be restored: ${reason}`,
+                    repointKind: isFile ? "image" : undefined,
+                    canRetry: !frameInfo.generated || !!generation,
+                    dependents: this.closedWith([...frames, ...madeFromThem]).filter(name => !frames.some(frame => nameOf(frame) === name))
+                },
+                skip: () => this.leaveOut([...frames, ...madeFromThem]),
+                retry: location => {
+                    if (location) {
+                        this.locations.set(frames[0], location);
+                    }
+                    [...frames, ...madeFromThem]
+                        .filter(frame => this.failures.delete(frame))
+                        .forEach(frame => {
+                            this.restored.delete(frame);
+                            if (frame.generation) {
+                                this.made.delete(frame.generation.request);
+                            }
+                        });
+                }
+            };
+        });
+    }
+
+    /** Names the file that was tried instead of the one that an item had. */
+    private triedFile(location: WorkspaceFileLocation | undefined): string {
+        return location ? ` from ${location.filename}` : "";
+    }
+
+    /** The names of what closes with some images: those that are shown, and the catalogs on them. */
+    private closedWith(frames: FrameStore[]): string[] {
+        const shown = frames.filter(frame => this.shownImages.includes(frame));
+        const {catalogStore} = this.appStore;
+        const catalogs = Array.from(catalogStore.catalogProfileStores).filter(([fileId]) => shown.some(({frameInfo}) => frameInfo.fileId === catalogStore.imageIdOf(fileId)));
+        return [...shown.map(nameOf), ...catalogs.map(([, {catalogInfo}]) => `the catalog ${catalogInfo.fileInfo.name}`)];
+    }
+
+    private failedCatalogs(): FailedItem[] {
+        const {catalogStore} = this.appStore;
+        // A catalog closes with its image.
+        const open = Array.from(this.catalogFailures).filter(([fileId]) => catalogStore.catalogProfileStores.has(fileId));
+        return open.map(([fileId, {name, reason}]) => ({
+            item: {
+                kind: WorkspaceItemKind.Catalog,
+                subject: name,
+                label: `The catalog ${name}${this.triedFile(this.catalogLocations.get(fileId))}`,
+                reason,
+                message: `The catalog ${name} could not be restored: ${reason}`,
+                repointKind: "catalog",
+                canRetry: true,
+                dependents: []
+            },
+            skip: () => {
+                this.catalogFailures.delete(fileId);
+                if (catalogStore.catalogProfileStores.has(fileId)) {
+                    catalogStore.close(fileId);
+                }
+            },
+            retry: location => {
+                if (location) {
+                    this.catalogLocations.set(fileId, location);
+                }
+                this.catalogFailures.delete(fileId);
+                this.catalogs.delete(fileId);
             }
-        }
-        for (const catalog of this.catalogs) {
-            const failure = await Promise.race([catalog, Promise.resolve(undefined)]);
-            if (failure) {
-                failures.push(failure);
-            }
-        }
-        if (this.isLost) {
-            return undefined;
-        }
-        // The backend needs the closed sources no more, because all that is made from them is there.
-        this.images.filter(frame => !this.shownImages.includes(frame)).forEach(({frameInfo}) => this.appStore.backendService.closeFile(frameInfo.fileId));
-        return {failures, closed};
+        }));
+    }
+
+    /** Closes images that the user skipped. */
+    private leaveOut(frames: FrameStore[]) {
+        const closed = frames.filter(frame => this.shownImages.includes(frame));
+        this.forget(frames);
+        this.store.close(closed);
+        // A closed source is not needed any more if nothing that is left was made from it.
+        const needed = withClosedSources(this.shownImages);
+        const unneeded = this.images.filter(frame => !needed.includes(frame));
+        unneeded.filter(frame => this.done.has(frame)).forEach(({frameInfo}) => this.appStore.backendService.closeFile(frameInfo.fileId));
+        this.forget(unneeded);
+    }
+
+    private forget(frames: FrameStore[]) {
+        const forgotten = new Set(frames);
+        this.shownImages = this.shownImages.filter(frame => !forgotten.has(frame));
+        this.images = this.images.filter(frame => !forgotten.has(frame));
+        frames.forEach(frame => this.failures.delete(frame));
     }
 
     cancel() {
@@ -126,13 +269,6 @@ class SessionRestoreRound {
         this.partsDone.set(message, Math.min(progress, 1));
         this.showProgress();
         return true;
-    }
-
-    /** Returns why an image is not there. An image whose file is still being opened after a cancel is not missing: it comes later. */
-    private async reasonIfMissing(frame: FrameStore): Promise<string | undefined> {
-        const pending = frame.frameInfo.generated ? CANCELLED_REASON : undefined;
-        const outcome = this.restore(frame).then(() => undefined, reasonOf);
-        return Promise.race([outcome, new Promise<string | undefined>(resolve => setTimeout(() => resolve(pending), 0))]);
     }
 
     private showProgress() {
@@ -158,36 +294,62 @@ class SessionRestoreRound {
             return known;
         }
         const restored = (frame.frameInfo.generated ? this.make(frame) : this.count(this.open(frame))).then(() => {
+            this.done.add(frame);
             if (!this.isLost && this.shownImages.includes(frame) && !(this.isCancelled && frame.frameInfo.generated)) {
                 this.store.markRestored(frame);
             }
         });
         restored.catch(error => {
-            if (this.isOver && !this.isLost && !frame.frameInfo.generated) {
-                this.store.report([{name: nameOf(frame), reason: reasonOf(error)}]);
+            if (!this.images.includes(frame)) {
+                return;
             }
+            this.failures.set(frame, reasonOf(error));
+            this.askAgain(!frame.frameInfo.generated);
         });
         this.restored.set(frame, restored);
         return restored;
     }
 
+    /** Asks about a file that fails after a cancel, when the restore is already over. */
+    private askAgain(isFile: boolean) {
+        if (this.isOver && isFile && !this.isLost) {
+            this.isOver = false;
+            void this.store.resume(this);
+        }
+    }
+
     private async open(frame: FrameStore): Promise<void> {
         const {frameInfo, stokesFiles, hasAipsBeamSupport} = frame;
         const {backendService} = this.appStore;
+        const location = this.locations.get(frame);
+        const directory = location?.directory ?? frameInfo.directory;
+        const hdu = location ? (location.hdu ?? "") : frameInfo.hdu;
         let ack: CARTA.OpenFileAck.$Properties | null | undefined;
         if (stokesFiles?.length) {
             ack = (await backendService.loadStokeFiles(stokesFiles, frameInfo.fileId, frameInfo.renderMode)).openFileAck;
         } else {
             // The backend names a complex image by the expression of its amplitude, so take the name that opened it.
-            ack = await backendService.loadFile(frameInfo.directory, frameInfo.openedFilename ?? frameInfo.fileInfo.name, frameInfo.hdu, frameInfo.fileId, frameInfo.lelExpr, hasAipsBeamSupport);
+            ack = await backendService.loadFile(directory, location?.filename ?? frameInfo.openedFilename ?? frameInfo.fileInfo.name, hdu, frameInfo.fileId, frameInfo.lelExpr, hasAipsBeamSupport);
         }
         const before = frameInfo.fileInfoExtended;
         const now = ack?.fileInfoExtended;
-        if (now && (["width", "height", "depth", "stokes"] as const).some(size => now[size] !== before[size])) {
+        const refuse = (reason: string) => {
             if (!this.isLost) {
                 backendService.closeFile(frameInfo.fileId);
             }
-            throw new Error("the file has another size now");
+            throw new Error(reason);
+        };
+        if (now && (["width", "height", "depth", "stokes"] as const).some(size => now[size] !== before[size])) {
+            refuse(location ? `${location.filename} has another size` : "the file has another size now");
+        }
+        if (location && ack?.fileInfo && now) {
+            // The image keeps its coordinates and its regions, so they have to fit the file.
+            if (now.astFrameSet !== before.astFrameSet || now.description?.unit !== before.description?.unit) {
+                refuse(`${location.filename} has other coordinates or another unit`);
+            }
+            if (!this.isLost) {
+                frame.setFile(location, ack.fileInfo as CARTA.FileInfo, now as CARTA.FileInfoExtended);
+            }
         }
     }
 
@@ -201,7 +363,7 @@ class SessionRestoreRound {
             answer = this.count(
                 this.makeImages(
                     request,
-                    this.images.filter(image => image.frameInfo.generated && image.generation?.request === request)
+                    this.images.filter(image => image.frameInfo.generated && image.generation?.request === request && !this.done.has(image))
                 )
             );
             this.made.set(request, answer);
@@ -278,31 +440,47 @@ class SessionRestoreRound {
     }
 
     private openCatalogs() {
-        const {backendService, catalogStore} = this.appStore;
-        catalogStore.catalogProfileStores.forEach(({isFileBasedCatalog, catalogInfo}, fileId) => {
-            if (!isFileBasedCatalog) {
+        this.appStore.catalogStore.catalogProfileStores.forEach((profileStore, fileId) => {
+            if (!profileStore.isFileBasedCatalog || this.catalogs.has(fileId)) {
                 return;
             }
-            const {directory, fileInfo} = catalogInfo;
-            const name = fileInfo.name ?? "";
-            const opened = this.count(backendService.loadCatalogFile(directory, name, fileId, 0)).then(
-                () => {
-                    if (!this.isLost) {
-                        catalogStore.requestInterruptedRows(fileId);
-                    }
-                    return undefined;
-                },
-                error => ({name, reason: reasonOf(error)})
-            );
-            this.catalogs.push(opened);
+            const opened = this.count(this.openCatalog(fileId, profileStore)).catch(error => {
+                this.catalogFailures.set(fileId, {name: profileStore.catalogInfo.fileInfo.name ?? "", reason: reasonOf(error)});
+                this.askAgain(true);
+            });
+            this.catalogs.set(fileId, opened);
         });
+    }
+
+    private async openCatalog(fileId: number, profileStore: AbstractCatalogProfileStore): Promise<void> {
+        const {backendService, catalogStore} = this.appStore;
+        const {catalogInfo, catalogHeader} = profileStore;
+        const location = this.catalogLocations.get(fileId);
+        const ack = await backendService.loadCatalogFile(location?.directory ?? catalogInfo.directory, location?.filename ?? catalogInfo.fileInfo.name ?? "", fileId, 0);
+        if (this.isLost) {
+            return;
+        }
+        if (location) {
+            // The rows that are loaded stay, so the file has to have the same table.
+            const columnsOf = (headers: CARTA.CatalogHeader.$Properties[]) =>
+                headers
+                    .map(({columnIndex, name, dataType, units}) => `${columnIndex} ${name} ${dataType} ${units}`)
+                    .sort()
+                    .join();
+            if (ack.dataSize !== catalogInfo.dataSize || columnsOf(ack.headers ?? []) !== columnsOf(catalogHeader)) {
+                backendService.closeCatalogFile(fileId);
+                throw new Error(`${location.filename} has other columns or another number of rows`);
+            }
+            runInAction(() => (profileStore.catalogInfo = {...catalogInfo, directory: location.directory, fileInfo: ack.fileInfo ?? {...catalogInfo.fileInfo, name: location.filename}}));
+        }
+        catalogStore.requestInterruptedRows(fileId);
     }
 
     /** Makes the PV previews again when the images that they show are there. A preview whose image was closed stays as it is. */
     private remakePreviews(): Promise<void>[] {
         return Array.from(this.appStore.widgetsStore.pvGeneratorWidgets.values(), async generator => {
             const images = generator.previewFileIds.map(fileId => this.shownImages.find(({frameInfo}) => frameInfo.fileId === fileId));
-            if (!images.length || images.includes(undefined)) {
+            if (!images.length || images.includes(undefined) || this.donePreviews.has(generator)) {
                 return;
             }
             try {
@@ -310,7 +488,9 @@ class SessionRestoreRound {
             } catch {
                 return;
             }
-            if (!this.isLost) {
+            // A pass can end by a cancel, and the next one starts then while this one still waits.
+            if (!this.isLost && !this.donePreviews.has(generator)) {
+                this.donePreviews.add(generator);
                 await generator.remakePreview();
             }
         });
@@ -328,6 +508,8 @@ export class SessionRestoreStore {
     @observable task = "";
     /** The images that the backend does not have, or not yet. No request may name them. */
     @observable.shallow private readonly missingImages = observable.set<FrameStore>([], {deep: false});
+    /** What could not be restored, while the user chooses what to do with it. */
+    @observable.ref recovery: WorkspaceRecoveryStore | undefined = undefined;
     private round: SessionRestoreRound | undefined;
 
     constructor(private readonly appStore: AppStore) {
@@ -342,6 +524,11 @@ export class SessionRestoreStore {
     /** The connection is lost. The backend has no image any more, and what was being restored starts anew with the next connection. */
     @action suspend() {
         this.round = undefined;
+        if (this.recovery) {
+            this.recovery.abandon();
+            this.recovery = undefined;
+            this.appStore.fileBrowserStore.cancelFilePick();
+        }
         this.isRunning = false;
         this.missingImages.clear();
         this.appStore.frames.forEach(frame => this.missingImages.add(frame));
@@ -362,18 +549,46 @@ export class SessionRestoreStore {
             this.task = "";
             return (this.round = new SessionRestoreRound(this.appStore, this));
         });
+        await this.finish(round);
+    }
+
+    /** Continues a round that was over, because of a file that failed after a cancel. */
+    @action async resume(round: SessionRestoreRound): Promise<void> {
+        if (this.round === round) {
+            this.isRunning = true;
+            await this.finish(round);
+        }
+    }
+
+    private async finish(round: SessionRestoreRound): Promise<void> {
         const result = await round.run();
         if (!result || this.round !== round) {
             return;
         }
-        runInAction(() => {
-            this.isRunning = false;
-            result.closed.forEach(frame => {
-                this.missingImages.delete(frame);
-                this.appStore.closeFile(frame, false);
-            });
-        });
+        runInAction(() => (this.isRunning = false));
+        this.close(result.closed);
         this.report(result.failures, result.closed.length > 0);
+    }
+
+    /** Lets the user choose what to do with each item that could not be restored. A loss of the connection skips all. */
+    async ask(items: WorkspaceRecoveryItem[]): Promise<WorkspaceRecoveryChoice[]> {
+        const recovery = new WorkspaceRecoveryStore("Could not restore", items);
+        runInAction(() => (this.recovery = recovery));
+        const choices = await recovery.decided;
+        runInAction(() => {
+            if (this.recovery === recovery) {
+                this.recovery = undefined;
+            }
+        });
+        return choices;
+    }
+
+    /** Closes images that the backend does not have. */
+    @action close(frames: FrameStore[]) {
+        frames.forEach(frame => {
+            this.missingImages.delete(frame);
+            this.appStore.closeFile(frame, false);
+        });
     }
 
     /** Stops what is still being made, and keeps what is there. */

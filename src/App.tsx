@@ -5,7 +5,7 @@ import {type ILayoutApi, Layout} from "flexlayout-react";
 import {observer} from "mobx-react";
 
 import {FloatingWidgetManagerComponent, UIControllerComponent} from "components";
-import {TaskProgressDialogComponent, WorkspaceRestoreDialogComponent, WorkspaceRestoreReportDialogComponent} from "components/Dialogs";
+import {SessionRecoveryDialogComponent, TaskProgressDialogComponent, WorkspaceRestoreDialogComponent, WorkspaceRestoreReportDialogComponent} from "components/Dialogs";
 import {AlertType} from "enums";
 import {ApiService} from "services";
 import {type AlertStore, AppStore, LayoutStore} from "stores";
@@ -79,13 +79,14 @@ export class App extends React.Component {
                 <TaskProgressDialogComponent
                     progress={appStore.sessionRestore.progress}
                     timeRemaining={0}
-                    isOpen={appStore.isResumingSession}
+                    isOpen={appStore.isResumingSession && !appStore.sessionRestore.recovery}
                     cancellable={true}
                     onCancel={appStore.sessionRestore.cancel}
                     isCancelling={appStore.sessionRestore.isCancelling}
                     text="Restoring the session"
                     contentText={appStore.sessionRestore.task}
                 />
+                <SessionRecoveryDialogComponent />
                 <WorkspaceRestoreDialogComponent />
                 <WorkspaceRestoreReportDialogComponent />
                 <div className={layoutClassName}>

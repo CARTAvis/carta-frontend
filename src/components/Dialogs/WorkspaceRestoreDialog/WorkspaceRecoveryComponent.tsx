@@ -50,8 +50,10 @@ const MirrorChoice = observer(({database}: {database: CatalogDatabase}) => {
  * Lists the items of a restore stage that failed. For each item, the user chooses to open it from
  * another file, to open it again as it is saved, or to skip it. Skipping an item names what goes
  * with it.
+ *
+ * @param skipEffect - what skipping an item does to the items that depend on it.
  */
-export const WorkspaceRecoveryComponent = observer(({recovery}: {recovery: WorkspaceRecoveryStore}) => {
+export const WorkspaceRecoveryComponent = observer(({recovery, skipEffect = "leaves out"}: {recovery: WorkspaceRecoveryStore; skipEffect?: string}) => {
     const fileBrowserStore = AppStore.Instance.fileBrowserStore;
 
     const chooseFile = async (index: number, kind: "image" | "catalog") => {
@@ -145,7 +147,7 @@ export const WorkspaceRecoveryComponent = observer(({recovery}: {recovery: Works
                             )}
                             {choice?.action === WorkspaceRecoveryAction.Skip && item.dependents.length > 0 && (
                                 <div className="recovery-note" data-testid="workspace-recovery-dependents">
-                                    Skipping it also leaves out {item.dependents.join(", ")}.
+                                    Skipping it also {skipEffect} {item.dependents.join(", ")}.
                                 </div>
                             )}
                         </li>

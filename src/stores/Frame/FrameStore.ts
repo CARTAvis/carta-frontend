@@ -290,8 +290,8 @@ export class FrameStore {
     @observable titleCustomText: string = "";
     /** The colorbar label text that the image starts with. */
     readonly defaultColorbarLabelText: string;
-    /** The title text that the image starts with. */
-    readonly defaultTitleText: string;
+    /** The title text that the image has as long as the user sets no other. */
+    @observable defaultTitleText: string;
     @observable overlayBeamSettings: OverlayBeamStore = new OverlayBeamStore();
     @observable spatialReference: FrameStore | null = null;
     @observable spectralReference: FrameStore | null = null;
@@ -2220,6 +2220,16 @@ export class FrameStore {
     @action setTitleCustomText = (text: string) => {
         this.titleCustomText = text;
     };
+
+    /** Takes another file as the source of the image. The file has to have the same size, coordinates and unit. */
+    @action setFile({directory, filename, hdu}: {directory: string; filename: string; hdu?: string}, fileInfo: CARTA.FileInfo, fileInfoExtended: CARTA.FileInfoExtended) {
+        const hasDefaultTitle = this.titleCustomText === this.defaultTitleText;
+        Object.assign(this.frameInfo, {directory, openedFilename: filename, hdu: hdu ?? "", fileInfo, fileInfoExtended});
+        this.defaultTitleText = fileInfo.name;
+        if (hasDefaultTitle) {
+            this.titleCustomText = this.defaultTitleText;
+        }
+    }
 
     public getControlMap(frame: FrameStore) {
         const preferenceStore = PreferenceStore.Instance;

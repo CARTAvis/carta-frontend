@@ -1623,6 +1623,8 @@ describe("AppStore after a reconnect", () => {
         rs.spyOn(console, "log").mockImplementation(() => {});
         rs.spyOn(AppToaster, "show").mockImplementation(() => "");
         rs.spyOn(FrameStore.prototype, "requiredTiles", "get").mockReturnValue([[], {x: 0, y: 0}]);
+        // Other tests leave catalogs open.
+        runInAction(() => appStore.catalogStore.catalogProfileStores.clear());
         rs.spyOn(appStore.regionAnalyses, "resume").mockImplementation(() => {});
         rs.spyOn(appStore.animatorStore, "stopAnimation").mockImplementation(() => {});
         requestTiles = rs.spyOn(tileService, "requestTiles").mockImplementation(() => {});

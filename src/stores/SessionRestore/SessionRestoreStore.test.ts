@@ -1,11 +1,11 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
-import {runInAction} from "mobx";
 
 import {ConnectionStatus} from "enums";
 import {Deferred, RequestError} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
 import {type FrameStore, type ImageGeneration} from "stores/Frame";
+import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice} from "stores/Workspace/WorkspaceRecoveryStore";
 
 import {SessionRestoreStore, withClosedSources} from "./SessionRestoreStore";
 
@@ -25,6 +25,7 @@ function makeFrame(fileId: number, name: string, settings: object = {}): FrameSt
         hasAipsBeamSupport: false,
         requiredStokes: 0,
         requiredChannel: 0,
+        setFile: rs.fn(),
         ...settings
     } as unknown as FrameStore;
 }
@@ -95,9 +96,16 @@ describe("SessionRestoreStore", () => {
                 requestPV: rs.fn((message: CARTA.PvCalculation.$Properties) => answer(`pv ${message.outputFileId} of ${message.selection?.fileId} on ${message.selection?.region?.referenceFileId}`)),
                 requestFitting: rs.fn((message: CARTA.FittingCalculation.$Properties) => answer(`fit ${message.modelFileId},${message.residualFileId} of ${message.plane?.fileId}`)),
                 closeFile: rs.fn((fileId: number) => log.push(`close ${fileId}`)),
+                closeCatalogFile: rs.fn((fileId: number) => log.push(`close catalog ${fileId}`)),
                 cancelMessages: rs.fn()
             },
-            catalogStore: {catalogProfileStores: new Map<number, object>(), requestInterruptedRows: rs.fn((fileId: number) => log.push(`rows ${fileId}`))},
+            catalogStore: {
+                catalogProfileStores: new Map<number, object>(),
+                requestInterruptedRows: rs.fn((fileId: number) => log.push(`rows ${fileId}`)),
+                imageIdOf: rs.fn((_fileId: number) => 0),
+                close: rs.fn((fileId: number) => appStore.catalogStore.catalogProfileStores.delete(fileId))
+            },
+            fileBrowserStore: {cancelFilePick: rs.fn()},
             widgetsStore: {pvGeneratorWidgets: new Map<string, object>()},
             showRestoredImage: rs.fn((frame: FrameStore) => log.push(`show ${frame.frameInfo.fileId}`)),
             closeFile: rs.fn((frame: FrameStore) => (frames = frames.filter(other => other !== frame))),
@@ -113,6 +121,21 @@ describe("SessionRestoreStore", () => {
         appStore.backendService.connectionStatus = ConnectionStatus.ACTIVE;
         appStore.backendService.connectionNumber++;
         return store.restore();
+    };
+
+    const retry: WorkspaceRecoveryChoice = {action: WorkspaceRecoveryAction.Retry};
+    const skip: WorkspaceRecoveryChoice = {action: WorkspaceRecoveryAction.Skip};
+    const repoint = (filename: string, directory = "moved"): WorkspaceRecoveryChoice => ({action: WorkspaceRecoveryAction.Repoint, location: {directory, filename} satisfies WorkspaceFileLocation});
+
+    /** Waits for the question about what failed, answers it, and returns what it said. */
+    const choose = async (...choices: WorkspaceRecoveryChoice[]) => {
+        await flush();
+        const recovery = store.recovery!;
+        expect(recovery.items).toHaveLength(choices.length);
+        choices.forEach((choice, index) => recovery.setChoice(index, choice));
+        recovery.continue();
+        await flush();
+        return recovery.items;
     };
 
     beforeEach(() => {
@@ -211,28 +234,106 @@ describe("SessionRestoreStore", () => {
         expect(appStore.showRestoredImage.mock.calls.map(([frame]) => frame.frameInfo.fileId).sort()).toEqual([1, 5, 6]);
     });
 
-    test("keeps an image whose file is gone, closes what was made from it, and names both once", async () => {
+    test("asks about an image whose file is gone, and a skip closes it with what was made from it", async () => {
         const [gone, there] = [makeFrame(0, "gone.fits"), makeFrame(1, "there.fits")];
         const moment = makeGenerated(2, "moment", {request: MomentRequest(gone), moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM});
         const fit = makeGenerated(3, "fit", {request: FitRequest(moment), fittingImage: "model"});
         const pv = makeGenerated(4, "pv", {request: PvRequest(there, there)});
         frames = [gone, there, moment, fit, pv];
+        appStore.catalogStore.catalogProfileStores.set(1, {isFileBasedCatalog: false, catalogInfo: {fileInfo: {name: "VizieR"}}});
         failingFiles.add("gone.fits");
         lose();
-        await reconnect();
+        const restored = reconnect();
+        await flush();
+        // The question comes when all others are there. Nothing is closed yet.
+        expect([store.isRunning, frames.length, store.isAvailable(pv)]).toEqual([true, 5, true]);
+        const [item] = await choose(skip);
+        expect(item).toMatchObject({subject: "gone.fits", label: "The image gone.fits", reason: "File not found", repointKind: "image", canRetry: true, dependents: ["moment", "fit", "the catalog VizieR"]});
 
-        expect(frames).toEqual([gone, there, pv]);
-        expect([store.isAvailable(gone), store.isAvailable(there), store.isAvailable(pv)]).toEqual([false, true, true]);
+        await restored;
+        expect(frames).toEqual([there, pv]);
+        expect(frames.every(frame => store.isAvailable(frame))).toBe(true);
         expect(appStore.backendService.requestMoment).not.toHaveBeenCalled();
-        expect(appStore.showRestoreFailure).toHaveBeenCalledTimes(1);
-        const [message, isCancelled] = appStore.showRestoreFailure.mock.calls[0];
-        expect(message).toContain("gone.fits (File not found), moment (gone.fits is missing), fit (moment is missing)");
-        expect(message).not.toContain("there.fits");
-        expect(isCancelled).toBe(false);
+        // The user has chosen it, so no message follows.
+        expect([store.isRunning, store.recovery, appStore.showRestoreFailure.mock.calls.length]).toEqual([false, undefined, 0]);
+    });
 
-        // The file is back at the next reconnect.
-        failingFiles.clear();
+    test("a retry opens the file again, and then makes what was made from it", async () => {
+        const gone = makeFrame(0, "gone.fits");
+        const there = makeFrame(1, "there.fits");
+        const moment = makeGenerated(2, "moment", {request: MomentRequest(gone), moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM});
+        frames = [gone, there, moment];
+        failingFiles.add("gone.fits");
         lose();
+        const restored = reconnect();
+        // The file is still not there the first time, so the question comes again.
+        await choose(retry);
+        failingFiles.clear();
+        await choose(retry);
+        await restored;
+        expect(log.filter(entry => !entry.startsWith("show"))).toEqual(["open 0", "open 1", "open 0", "open 0", "moment 2 of 0"]);
+        expect(frames.every(frame => store.isAvailable(frame))).toBe(true);
+        expect(frames).toHaveLength(3);
+    });
+
+    test("opens the file that the user chose, and refuses one of another size, coordinates or unit", async () => {
+        const gone = makeFrame(0, "gone.fits");
+        gone.frameInfo.hdu = "2";
+        gone.frameInfo.openedFilename = "gone.fits";
+        Object.assign(gone.frameInfo.fileInfoExtended, {astFrameSet: "ast", description: {unit: "Jy/beam"}});
+        const moment = makeGenerated(2, "moment", {request: MomentRequest(gone), moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM});
+        frames = [gone, moment];
+        failingFiles.add("gone.fits");
+        const same = {width: 10, height: 20, depth: 5, stokes: 1, astFrameSet: "ast", description: {unit: "Jy/beam"}};
+        const openAs = (fileInfoExtended: object) => appStore.backendService.loadFile.mockImplementationOnce((_directory, name) => Promise.resolve({fileInfo: {name}, fileInfoExtended}));
+        lose();
+        const restored = reconnect();
+        await flush();
+
+        openAs({...same, depth: 6});
+        await choose(repoint("size.fits"));
+        openAs({...same, astFrameSet: "other"});
+        const [size] = await choose(repoint("sky.fits"));
+        openAs({...same, description: {unit: "K"}});
+        const [sky] = await choose(repoint("unit.fits"));
+        openAs(same);
+        const [unit] = await choose(repoint("moved.fits"));
+        await restored;
+
+        expect(size).toMatchObject({label: "The image gone.fits from size.fits", reason: "size.fits has another size"});
+        expect([sky.reason, unit.reason]).toEqual(["sky.fits has other coordinates or another unit", "unit.fits has other coordinates or another unit"]);
+        expect(log.filter(entry => entry === "close 0")).toHaveLength(3);
+        expect(appStore.backendService.loadFile.mock.calls.at(-1)).toEqual(["moved", "moved.fits", "", 0, false, false]);
+        expect((gone.setFile as ReturnType<typeof rs.fn>).mock.calls).toEqual([[{directory: "moved", filename: "moved.fits"}, {name: "moved.fits"}, same]]);
+        expect(log.at(-2)).toBe("moment 2 of 0");
+        expect(frames.every(frame => store.isAvailable(frame))).toBe(true);
+    });
+
+    test("asks about a closed source, and a skip closes only what was made from it", async () => {
+        const [gone, there] = [makeFrame(0, "gone.fits"), makeFrame(1, "there.fits")];
+        const moment = makeGenerated(2, "moment", {request: MomentRequest(gone), moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM});
+        frames = [there, moment];
+        failingFiles.add("gone.fits");
+        lose();
+        const restored = reconnect();
+        expect((await choose(skip))[0].dependents).toEqual(["moment"]);
+        await restored;
+        expect(frames).toEqual([there]);
+    });
+
+    test("a loss of the connection ends the question, and closes nothing", async () => {
+        const gone = makeFrame(0, "gone.fits");
+        frames = [gone];
+        failingFiles.add("gone.fits");
+        lose();
+        const restored = reconnect();
+        await flush();
+        expect(store.recovery).toBeDefined();
+        lose();
+        await restored;
+        expect([store.recovery, frames.length, appStore.fileBrowserStore.cancelFilePick.mock.calls.length]).toEqual([undefined, 1, 1]);
+
+        failingFiles.clear();
         await reconnect();
         expect(store.isAvailable(gone)).toBe(true);
     });
@@ -242,21 +343,27 @@ describe("SessionRestoreStore", () => {
         frame.frameInfo.fileInfoExtended.depth = 8;
         frames = [frame];
         lose();
-        await reconnect();
-        expect(log).toEqual(["open 0", "close 0"]);
-        expect(appStore.showRestoreFailure.mock.calls[0][0]).toContain("a.fits (the file has another size now)");
+        const restored = reconnect();
+        const [{reason}] = await choose(skip);
+        await restored;
+        expect(log.slice(0, 2)).toEqual(["open 0", "close 0"]);
+        expect(reason).toBe("the file has another size now");
+        expect(frames).toEqual([]);
     });
 
-    test("one moment that cannot be made again does not take the others with it", async () => {
+    test("one moment that cannot be made again does not take the others with it, and a retry makes only that one", async () => {
         const cube = makeFrame(0, "cube.fits");
         const request = MomentRequest(cube);
         const [sum, max] = [makeGenerated(1, "sum", {request, moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM}), makeGenerated(2, "max", {request, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM})];
         frames = [cube, sum, max];
         appStore.backendService.requestMoment.mockResolvedValue({images: [{output: {fileId: 1}}, {output: {fileId: 2}, outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY, message: "no memory"}}]});
         lose();
-        await reconnect();
+        const restored = reconnect();
+        expect((await choose(retry))[0]).toMatchObject({subject: "max", reason: "no memory", repointKind: undefined, canRetry: true});
+        await choose(skip);
+        await restored;
+        expect(appStore.backendService.requestMoment.mock.calls.map(([message]) => message.outputs?.map(({fileId}) => fileId))).toEqual([[1, 2], [2]]);
         expect(frames).toEqual([cube, sum]);
-        expect(appStore.showRestoreFailure.mock.calls[0][0]).toContain("max (no memory)");
     });
 
     test("a second loss in the middle changes nothing, and the next connection starts from the same state", async () => {
@@ -345,25 +452,43 @@ describe("SessionRestoreStore", () => {
         held.get("open 0")!.resolve(undefined);
         held.get("open 1")!.reject(new RequestError("File not found"));
         await flush();
-        expect([store.isAvailable(slow), store.isAvailable(bad)]).toEqual([true, false]);
-        expect(appStore.showRestoreFailure).toHaveBeenCalledTimes(1);
+        expect([store.isAvailable(slow), store.isAvailable(bad), store.isRunning]).toEqual([true, false, true]);
+        await choose(skip);
+        expect([frames.length, store.isRunning]).toEqual([1, false]);
     });
 
     test("opens the catalogs that come from files, and asks for the rows that were interrupted", async () => {
         const {catalogProfileStores} = appStore.catalogStore;
-        catalogProfileStores.set(1, {isFileBasedCatalog: true, catalogInfo: {directory: "data", fileInfo: {name: "a.xml"}}});
-        catalogProfileStores.set(2, {isFileBasedCatalog: false, catalogInfo: {directory: "", fileInfo: {name: "VizieR"}}});
-        catalogProfileStores.set(3, {isFileBasedCatalog: true, catalogInfo: {directory: "data", fileInfo: {name: "gone.xml"}}});
-        failingFiles.add("gone.xml");
+        const headers = [{columnIndex: 0, name: "RA", dataType: CARTA.ColumnType.Double, units: "deg"}];
+        const catalogOf = (name: string) => ({isFileBasedCatalog: true, catalogInfo: {directory: "data", dataSize: 3, fileInfo: {name}}, catalogHeader: headers});
+        const [, , gone] = [catalogOf("a.xml"), {isFileBasedCatalog: false, catalogInfo: {directory: "", fileInfo: {name: "VizieR"}}}, catalogOf("gone.xml"), catalogOf("lost.xml")].map((catalog, index) => {
+            catalogProfileStores.set(index + 1, catalog);
+            return catalog;
+        });
+        failingFiles.add("gone.xml").add("lost.xml");
         frames = [makeFrame(0, "a.fits")];
         lose();
-        await reconnect();
-        expect(appStore.backendService.loadCatalogFile.mock.calls.map(call => call.slice(0, 3))).toEqual([
+        const restored = reconnect();
+        await flush();
+        const loadCatalogFile = appStore.backendService.loadCatalogFile;
+        loadCatalogFile.mockResolvedValueOnce({dataSize: 4, headers});
+        const [item] = await choose(repoint("rows.xml"), skip);
+        loadCatalogFile.mockResolvedValueOnce({dataSize: 3, headers, fileInfo: {name: "moved.xml"}});
+        const [again] = await choose(repoint("moved.xml"));
+        await restored;
+
+        expect(item).toMatchObject({label: "The catalog gone.xml", reason: "File not found", repointKind: "catalog"});
+        expect(again).toMatchObject({label: "The catalog gone.xml from rows.xml", reason: "rows.xml has other columns or another number of rows"});
+        expect(loadCatalogFile.mock.calls.map(call => call.slice(0, 3))).toEqual([
             ["data", "a.xml", 1],
-            ["data", "gone.xml", 3]
+            ["data", "gone.xml", 3],
+            ["data", "lost.xml", 4],
+            ["moved", "rows.xml", 3],
+            ["moved", "moved.xml", 3]
         ]);
-        expect(log.filter(entry => entry.startsWith("rows"))).toEqual(["rows 1"]);
-        expect(appStore.showRestoreFailure.mock.calls[0][0]).toContain("gone.xml (File not found)");
+        expect(log.filter(entry => /rows|close/.test(entry))).toEqual(["rows 1", "close catalog 3", "rows 3"]);
+        expect(gone.catalogInfo).toMatchObject({directory: "moved", fileInfo: {name: "moved.xml"}});
+        expect(Array.from(catalogProfileStores.keys())).toEqual([1, 2, 3]);
     });
 
     test("makes a PV preview again when its images are there, and leaves one alone whose image is gone", async () => {
@@ -378,6 +503,7 @@ describe("SessionRestoreStore", () => {
         await flush();
         expect(generators[0].remakePreview).not.toHaveBeenCalled();
         held.get("open 0")!.resolve(undefined);
+        await choose(skip);
         await restored;
         expect(generators.map(({remakePreview}) => remakePreview.mock.calls.length)).toEqual([1, 0, 0, 0]);
     });
@@ -386,8 +512,10 @@ describe("SessionRestoreStore", () => {
         const unknown = makeGenerated(3, "unknown", undefined as unknown as ImageGeneration);
         frames = [unknown];
         lose();
-        await reconnect();
-        runInAction(() => expect(frames).toEqual([]));
-        expect(appStore.showRestoreFailure.mock.calls[0][0]).toContain("it is not known how the image was made");
+        const restored = reconnect();
+        const [item] = await choose(skip);
+        await restored;
+        expect(item).toMatchObject({reason: "it is not known how the image was made", canRetry: false});
+        expect(frames).toEqual([]);
     });
 });

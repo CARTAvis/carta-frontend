@@ -1852,3 +1852,19 @@ describe("FrameStore with points outside the sky", () => {
         expect(getValues([0, 1, 2])).toEqual([1, NaN, 3]);
     });
 });
+
+describe("setFile", () => {
+    test.each([
+        {title: "the default title", custom: undefined, expected: "moved.fits"},
+        {title: "a title of the user", custom: "My cube", expected: "My cube"}
+    ])("takes another file, with $title", ({custom, expected}) => {
+        const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, directory: "data", hdu: "2", fileInfo: {name: "gone.fits"} as any});
+        if (custom) {
+            frame.setTitleCustomText(custom);
+        }
+        const {fileInfoExtended} = frame.frameInfo;
+        frame.setFile({directory: "other", filename: "moved.fits"}, {name: "moved.fits"} as any, fileInfoExtended);
+        expect([frame.filename, frame.frameInfo.directory, frame.frameInfo.openedFilename, frame.frameInfo.hdu]).toEqual(["moved.fits", "other", "moved.fits", ""]);
+        expect([frame.titleCustomText, frame.defaultTitleText]).toEqual([expected, "moved.fits"]);
+    });
+});
