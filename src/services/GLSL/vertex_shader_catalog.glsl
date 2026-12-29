@@ -83,8 +83,9 @@ float tuneSize(float pointSize) {
     }
 }
 
+// NaN or infinite: all bits of the exponent are set. Some shader compilers, such as Direct3D on Windows, take isnan() as always false.
 bool isNaN(float val) {
-    return isnan(val) || isinf(val);
+    return (floatBitsToUint(val) & 0x7f800000u) == 0x7f800000u;
 }
 
 void main() {
@@ -127,13 +128,9 @@ void main() {
 
     if (uSizeMajorMapEnabled) {
         vec4 sizeMajor = getValueByIndexFromTexture(uSizeTexture, dataPointIndex);
-        float size = sizeMajor.x;
-        if (uIsImagePixelSize) {
-            size = tuneSize(size) * uZoomLevel.y;
-        }
-
-        if (!isNaN(size)) {
-            v_pointSize = size;
+        // Check the value of the texture, and not what is calculated from it.
+        if (!isNaN(sizeMajor.x)) {
+            v_pointSize = uIsImagePixelSize ? tuneSize(sizeMajor.x) * uZoomLevel.y : sizeMajor.x;
         } else if (uIsAngularSizeMode) {
             hideSource = true;
         }
@@ -160,7 +157,7 @@ void main() {
             minorSize = tuneSize(minorSize) * uZoomLevel.y;
         }
 
-        if (uIsAngularSizeMode && isNaN(minorSize)) {
+        if (uIsAngularSizeMode && isNaN(sizeMinor.x)) {
             hideSource = true;
         } else {
             v_minorSize = minorSize;
