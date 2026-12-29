@@ -7,7 +7,15 @@ import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataWriteError} 
 import {ApiService} from "services";
 import {AlertStore, AppStore} from "stores";
 
-const MAX_LAYOUT = 10;
+/** The number of layouts that a user can save. */
+export const MAX_LAYOUT = 10;
+
+const LAYOUT_NAME_REGEX = /^[^~`!*()\-+=[.'?<>/|\\:;&]+$/;
+
+/** Returns whether a layout can be saved under the name. */
+export function isValidLayoutName(name: string): boolean {
+    return LAYOUT_NAME_REGEX.test(name);
+}
 
 export class LayoutStore {
     private static staticInstance: LayoutStore;
@@ -341,7 +349,6 @@ export class LayoutStore {
 
     @flow.bound *deleteLayout(layoutName: string) {
         const appStore = AppStore.Instance;
-        const dynamicLayout = appStore.dynamicLayoutStore;
 
         if (!layoutName || !this.layoutExists(layoutName)) {
             appStore.alertStore.showAlert(`Cannot delete layout ${layoutName}! It does not exist.`);
@@ -350,17 +357,25 @@ export class LayoutStore {
 
         const confirmed = yield appStore.alertStore.showInteractiveAlert(`Do you delete layout ${layoutName}?`);
         if (confirmed) {
-            try {
-                const success = yield appStore.apiService.clearLayout(layoutName);
-                if (success) {
-                    delete this.layouts[layoutName];
-                    yield dynamicLayout.deleteLayoutMappingByLayoutName(layoutName);
-                }
-                this.handleDeleteResult(layoutName, success);
-            } catch (err) {
-                console.error(err);
-                this.handleDeleteResult(layoutName, false);
+            yield this.removeLayout(layoutName);
+        }
+    }
+
+    /** Deletes a layout without asking the user. Returns whether it was deleted. */
+    @flow.bound *removeLayout(layoutName: string) {
+        const {apiService, dynamicLayoutStore} = AppStore.Instance;
+        try {
+            const success = yield apiService.clearLayout(layoutName);
+            if (success) {
+                delete this.layouts[layoutName];
+                yield dynamicLayoutStore.deleteLayoutMappingByLayoutName(layoutName);
             }
+            this.handleDeleteResult(layoutName, success);
+            return Boolean(success);
+        } catch (err) {
+            console.error(err);
+            this.handleDeleteResult(layoutName, false);
+            return false;
         }
     }
 

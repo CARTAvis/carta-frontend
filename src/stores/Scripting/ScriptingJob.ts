@@ -22,7 +22,8 @@ export type ScriptingJobKind =
     | "vizierTableSearch"
     | "contours"
     | "vectorOverlay"
-    | "code";
+    | "code"
+    | "animation";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -69,6 +70,12 @@ const ERROR_CODES = {
     unknown_widget: CARTA.ErrorCode.ERROR_NOT_FOUND,
     widget_not_closable: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     center_not_on_sky: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    nothing_to_animate: CARTA.ErrorCode.ERROR_UNSUPPORTED,
+    channel_map_shown: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    unknown_preference: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    preference_protected: CARTA.ErrorCode.ERROR_NO_PERMISSION,
+    unknown_layout: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    layout_exists: CARTA.ErrorCode.ERROR_FILE_EXISTS,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 

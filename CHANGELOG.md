@@ -41,9 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added opening, drawing, styling and closing catalogs, and querying SIMBAD and VizieR, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added drawing contours and vector overlays as jobs for scripts, which tell when everything is drawn ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added running JavaScript as a job for scripts, when code snippets are on ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added playing and stopping animations for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added listing, showing and closing widgets for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added changing settings of the WCS overlay and styles of a region for scripts in one call each, with the limits of the settings panel and the Region dialog ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added setting the channel map, the raster scaling, the spectral system and coordinate, and the offset coordinates for scripts in one call each, which refuse values that are not valid ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added layouts and preferences for scripts. A script cannot change the preferences that are a permission of the user ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
 * Fixed catalog sources without a size being drawn on Windows.

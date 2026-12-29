@@ -9,7 +9,7 @@ import {DraggableDialogComponent} from "components/Dialogs";
 import {ScrollShadow} from "components/Shared";
 import {DialogId, HelpType, LayoutDialogMode} from "enums";
 import {CtypeAbbrToName, PresetLayout} from "models";
-import {AppStore, type FrameStore, INITIAL_LAYOUT_ITEM, PreferenceStore} from "stores";
+import {AppStore, type FrameStore, INITIAL_LAYOUT_ITEM, isValidLayoutName, PreferenceStore} from "stores";
 
 import "./LayoutDialogComponent.scss";
 
@@ -36,11 +36,11 @@ export class LayoutDialogComponent extends React.Component {
     }
 
     @computed get isValidName(): boolean {
-        return (this.layoutName.match(/^[^~`!*()\-+=[.'?<>/|\\:;&]+$/)?.length ?? 0) > 0;
+        return isValidLayoutName(this.layoutName);
     }
 
     @computed get isValidRename(): boolean {
-        return (this.layoutRename.match(/^[^~`!*()\-+=[.'?<>/|\\:;&]+$/)?.length ?? 0) > 0;
+        return isValidLayoutName(this.layoutRename);
     }
 
     @action onMouseEnter = (layoutName: string) => {

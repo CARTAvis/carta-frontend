@@ -269,6 +269,16 @@ export class PreferenceStore {
         return scaling !== undefined ? sanitizeScalingParameter(scaling, value as number) : value;
     }
 
+    /** Sets a value for this session only, in place of the user's own value. Returns false when the preference does not accept it. */
+    @action setSessionValue = (key: PreferenceKeys, value: unknown): boolean => {
+        const accepted = this.sessionValueOf(key, value);
+        if (accepted === undefined) {
+            return false;
+        }
+        this.sessionPreferences.set(key, accepted);
+        return true;
+    };
+
     /** Removes every session value, so that the user's own preferences are in effect again. */
     @action clearSessionPreferences = () => {
         this.sessionPreferences.clear();
@@ -932,6 +942,7 @@ export class PreferenceStore {
      * Clear the preference setting of the selecting key
      *
      * @param keys - keys of {@link PreferenceKeys}
+     * @returns whether the storage removed them
      */
     @flow.bound *clearPreferences(keys: PreferenceKeys[]) {
         for (const key of keys) {
@@ -941,7 +952,7 @@ export class PreferenceStore {
         if (keys.includes(PreferenceKeys.GLOBAL_CODE_SNIPPETS_ENABLED)) {
             this.isCodeSnippetsEnabledForSession = false;
         }
-        yield ApiService.Instance.clearPreferences(keys);
+        return yield ApiService.Instance.clearPreferences(keys);
     }
 
     /**
