@@ -214,7 +214,8 @@ describe("FileBrowserDialogComponent", () => {
             setSpatialMatchingEnabled,
             setTimeSeriesMember,
             timeSeriesStore: {
-                elements: [{frame: loadedFrameA}, {frame: loadedFrameB}],
+                seriesElements: [{frame: loadedFrameA}, {frame: loadedFrameB}],
+                ensureActiveElement: rs.fn(),
                 first: rs.fn()
             },
             animatorStore: {setAnimationMode: rs.fn()},

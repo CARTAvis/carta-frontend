@@ -64,7 +64,7 @@ describe("animation jobs", () => {
                 animatorStore: animator,
                 channelMapStore: {isChannelMapEnabled: false},
                 imageViewConfigStore: {imageNum},
-                timeSeriesStore: {elements: [], currentIndex: -1},
+                timeSeriesStore: {elements: [], seriesElements: [], source: undefined, currentIndex: -1},
                 isLoadingWorkspace: false,
                 isImageAvailable: () => true,
                 backendService: observable({connectionStatus: ConnectionStatus.ACTIVE}),

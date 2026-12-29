@@ -14,6 +14,7 @@ rs.mock("components/Shared", () => ({
 }));
 rs.mock("stores", () => ({
     AnimatorStore: {Instance: {}},
+    haveDates: (elements: {mjdUtc?: number}[]) => elements.every(({mjdUtc}) => mjdUtc !== undefined),
     AppStore: Object.defineProperty({}, "Instance", {configurable: true, get: () => undefined})
 }));
 
@@ -197,6 +198,45 @@ describe("AnimatorComponent", () => {
         expect(inputProps).toMatchObject({value: 5, min: -1, max: 6});
         inputProps?.onValueChange(input);
         expect(frame.setStokesByIndex).toHaveBeenLastCalledWith(expected, true);
+        component.componentWillUnmount();
+    });
+
+    test("names the image whose times the slider has, and labels times without a date as the file has them", () => {
+        const frame = {filename: "times.fits", frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        const elements = [0, 30].map((value, timeIndex) => ({frame, timeIndex, isoUtc: "", label: `${value} s`}));
+        const timeSeriesStore = {source: frame as unknown, elements, currentIndex: 1};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame: frame,
+            activeImageIndex: 0,
+            imageViewConfigStore: {imageNum: 1},
+            widgetsStore: {animatorWidgets: new Map([["animator-0", {}]])},
+            timeSeriesStore,
+            animatorStore: {step: 1, isAnimationActive: false, numericInputType: NumericInputType.FrameRate, animationMode: AnimationMode.TIME_SERIES},
+            channelMapStore: {isChannelMapEnabled: false}
+        } as any);
+        const component = new AnimatorComponent({id: "animator-0"} as any);
+        component.width = 800;
+        type Node = React.ReactElement<{children?: React.ReactNode; labelElement?: Node; labelRenderer?: (index: number) => Node; value?: number; className?: string}>;
+        const nodes = (node: React.ReactNode): Node[] => (React.isValidElement(node) ? [node as Node, ...React.Children.toArray((node as Node).props.children).flatMap(nodes)] : []);
+        const textOf = (node: React.ReactNode): string =>
+            React.isValidElement(node)
+                ? React.Children.toArray((node as Node).props.children)
+                      .map(textOf)
+                      .join("")
+                : String(node);
+        const shown = () => {
+            const all = nodes(component.render());
+            const slider = all.find(({props}) => props.labelRenderer)!;
+            return {
+                label: textOf(all.find(({props}) => props.labelElement)?.props.labelElement),
+                ticks: [0, 1].map(index => textOf(slider.props.labelRenderer!(index))),
+                value: slider.props.value,
+                info: all.filter(({props}) => props.className === "slider-info").map(textOf)
+            };
+        };
+        expect(shown()).toEqual({label: "Time", ticks: ["0 s", "30 s"], value: 1, info: ["times.fits"]});
+        timeSeriesStore.source = "series";
+        expect(shown()).toMatchObject({label: "Time series", info: []});
         component.componentWillUnmount();
     });
 

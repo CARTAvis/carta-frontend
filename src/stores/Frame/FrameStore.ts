@@ -101,6 +101,7 @@ import {
     toFixed,
     transformPoint
 } from "utilities";
+import {type TimeOfAxis, timesOfAxis} from "utilities/time/timeAxis";
 
 import type {ImageMask} from "./ImageMask/imageMask";
 import {MapLines} from "./MapLines/MapLines";
@@ -1122,6 +1123,19 @@ export class FrameStore {
     /** The observation time as MJD in UTC, or undefined if the file has none. */
     @computed get obsTimeMjdUtc(): number | undefined {
         return this.imageDescription?.observationMjd ?? undefined;
+    }
+
+    /** The time axis of the image, if it is its channel axis or has a place of its own. Undefined for an axis with one time. */
+    @computed get timeAxis(): {axis: number; isChannelAxis: boolean; unit: string; times: TimeOfAxis[]} | undefined {
+        const channelAxis = this.imageDescription?.selectedAxes?.channel;
+        const axes = this.imageDescription?.axes ?? [];
+        const axis = axes.findIndex(({kind, length}, i) => kind === CARTA.AxisKind.AXIS_TIME && (length ?? 0) > 1 && (i === channelAxis || this.axisPlaces.axes.has(i)));
+        return axis < 0 ? undefined : {axis, isChannelAxis: axis === channelAxis, unit: axes[axis].unit ?? "", times: timesOfAxis(axes[axis])};
+    }
+
+    /** The place on the time axis that the user chose, or undefined without a time axis. */
+    get requiredTimeIndex(): number | undefined {
+        return this.timeAxis && (this.timeAxis.isChannelAxis ? this.requiredChannel : this.axisPlaces.required.get(this.timeAxis.axis));
     }
 
     get dirXLabel(): string {

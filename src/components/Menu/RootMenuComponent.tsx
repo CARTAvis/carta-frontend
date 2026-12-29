@@ -53,12 +53,13 @@ export class RootMenuComponent extends React.Component {
     private formTimeSeries = () => {
         const appStore = AppStore.Instance;
         const eligibleFrames = appStore.frames.filter(appStore.timeSeriesStore.canBeMember);
-        if (eligibleFrames.length < 2 || appStore.timeSeriesStore.elements.length > 1) {
+        if (eligibleFrames.length < 2 || appStore.timeSeriesStore.seriesElements.length > 1) {
             return;
         }
 
         appStore.animatorStore.stopAnimation();
         appStore.setTimeSeriesMembers(eligibleFrames, true);
+        appStore.timeSeriesStore.ensureActiveElement();
         appStore.animatorStore.setAnimationMode(AnimationMode.TIME_SERIES);
 
         const widgetsStore = appStore.widgetsStore;
@@ -289,7 +290,7 @@ export class RootMenuComponent extends React.Component {
 
         const multiColorBlendingTooltip = appStore.frameNum < 1 ? "At least one image is required." : "Create a multi-color blending image from spatially matched images.";
         const eligibleTimeSeriesFrameCount = appStore.frames.filter(appStore.timeSeriesStore.canBeMember).length;
-        const hasTimeSeriesSlider = appStore.timeSeriesStore.elements.length > 1;
+        const hasTimeSeriesSlider = appStore.timeSeriesStore.seriesElements.length > 1;
         const formTimeSeriesTooltip = hasTimeSeriesSlider
             ? "A time series has already been formed."
             : eligibleTimeSeriesFrameCount < 2

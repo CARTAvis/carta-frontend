@@ -177,7 +177,8 @@ export class AnimationJob extends ScriptingJob {
             [AnimationMode.CHANNEL, frame.numChannels],
             [AnimationMode.STOKES, (frame.frameInfo.fileInfoExtended.stokes ?? 1) > 1 ? frame.polarizations.length : 1],
             [AnimationMode.FRAME, imageViewConfigStore.imageNum],
-            [AnimationMode.TIME_SERIES, timeSeriesStore.elements.length]
+            // A script can play the series also when another image is active.
+            [AnimationMode.TIME_SERIES, Math.max(timeSeriesStore.elements.length, timeSeriesStore.source ? 0 : timeSeriesStore.seriesElements.length)]
         ]);
         const count = counts.get(mode) ?? 0;
         if (count < 2) {
@@ -204,6 +205,9 @@ export class AnimationJob extends ScriptingJob {
             loop: shouldLoop
         });
         runInAction(() => {
+            if (mode === AnimationMode.TIME_SERIES && !timeSeriesStore.source) {
+                timeSeriesStore.ensureActiveElement();
+            }
             animatorStore.setAnimationMode(mode);
             animatorStore.setPlayMode(playMode);
             animatorStore.setStep(step);

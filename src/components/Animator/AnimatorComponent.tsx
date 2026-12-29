@@ -7,7 +7,7 @@ import {observer} from "mobx-react";
 
 import {RangeSlider, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
 import {AnimationMode, HelpType, NumericInputType, PlayMode, TimeLabelFormat} from "enums";
-import {AnimatorStore, AppStore, DEFAULT_ANIMATOR_WIDGET_CONFIG, type DefaultWidgetConfig, type FrameStore, type WidgetProps} from "stores";
+import {AnimatorStore, AppStore, DEFAULT_ANIMATOR_WIDGET_CONFIG, type DefaultWidgetConfig, type FrameStore, haveDates, type WidgetProps} from "stores";
 import {getDiscreteSliderTicks} from "utilities/slider/slider";
 import {formatTimeSeriesTickLabels, getTimeLabelFormatName} from "utilities/time/time";
 import {toFixed} from "utilities/units/units";
@@ -377,7 +377,8 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
         if (numTimeSeriesElements > 1) {
             const currentTimeSeriesIndex = timeSeriesStore.currentIndex;
             const {values: timeSeriesTick} = getDiscreteSliderTicks(numTimeSeriesElements, currentTimeSeriesIndex);
-            const timeTickLabels = formatTimeSeriesTickLabels(timeSeriesElements, sliderSettings);
+            const isSeries = timeSeriesStore.source === "series";
+            const timeTickLabels = haveDates(timeSeriesElements) ? formatTimeSeriesTickLabels(timeSeriesElements, sliderSettings) : timeSeriesElements.map(({label, isoUtc}) => label ?? isoUtc);
             const timeLabelFormatName = getTimeLabelFormatName(sliderSettings);
             const renderTimeSeriesTickLabel = (index: number) => {
                 const element = timeSeriesElements[index];
@@ -388,12 +389,21 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                     <div className="time-series-tooltip">
                         <div className="time-series-tooltip-filename">{element.frame.filename}</div>
                         <dl>
-                            <dt>ISO (UTC)</dt>
-                            <dd>{element.isoUtc}</dd>
-                            <dt>MJD (UTC)</dt>
-                            <dd>{toFixed(element.mjdUtc, 6)}</dd>
-                            <dt>{timeLabelFormatName}</dt>
-                            <dd>{timeTickLabels[index]}</dd>
+                            {element.mjdUtc === undefined ? (
+                                <>
+                                    <dt>Time</dt>
+                                    <dd>{element.label}</dd>
+                                </>
+                            ) : (
+                                <>
+                                    <dt>ISO (UTC)</dt>
+                                    <dd>{element.isoUtc}</dd>
+                                    <dt>MJD (UTC)</dt>
+                                    <dd>{toFixed(element.mjdUtc, 6)}</dd>
+                                    <dt>{timeLabelFormatName}</dt>
+                                    <dd>{timeTickLabels[index]}</dd>
+                                </>
+                            )}
                         </dl>
                     </div>
                 );
@@ -411,8 +421,15 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                         checked={appStore.animatorStore.animationMode === AnimationMode.TIME_SERIES}
                         onChange={this.onAnimationModeChanged}
                         labelElement={
-                            <Tooltip content={`${numTimeSeriesElements} time-series member images sorted by observation time (UTC). Tick labels: ${timeLabelFormatName}.`} position={Position.TOP}>
-                                <span>Time series</span>
+                            <Tooltip
+                                content={
+                                    isSeries
+                                        ? `The ${numTimeSeriesElements} times of the images in the time series, sorted by time (UTC). Tick labels: ${timeLabelFormatName}.`
+                                        : `The ${numTimeSeriesElements} times of ${activeFrame?.filename}.`
+                                }
+                                position={Position.TOP}
+                            >
+                                <span>{isSeries ? "Time series" : "Time"}</span>
                             </Tooltip>
                         }
                         data-testid="animator-time-series-mode"
@@ -432,7 +449,6 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                     {!shouldHideSliders && (
                         <React.Fragment>
                             <Slider
-                                className={classNames({"is-outside-series": currentTimeSeriesIndex < 0})}
                                 value={Math.max(0, currentTimeSeriesIndex)}
                                 min={0}
                                 max={numTimeSeriesElements - 1}
@@ -442,7 +458,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                                 onChange={this.onTimeSeriesChanged}
                                 disabled={appStore.animatorStore.isAnimationActive}
                             />
-                            <div className="slider-info time-series-slider-spacer" aria-hidden={true} />
+                            {isSeries ? <div className="slider-info time-series-slider-spacer" aria-hidden={true} /> : <div className="slider-info">{activeFrame?.filename}</div>}
                         </React.Fragment>
                     )}
                 </div>

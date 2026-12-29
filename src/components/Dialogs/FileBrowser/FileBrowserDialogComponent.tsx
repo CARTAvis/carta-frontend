@@ -99,7 +99,7 @@ export class FileBrowserDialogComponent extends React.Component {
             }
             loadedFrames.filter(frame => frame === appStore.spatialReference || frame.spatialReference === appStore.spatialReference).forEach(frame => appStore.setTimeSeriesMember(frame, true));
 
-            if (appStore.timeSeriesStore.elements.length < 2) {
+            if (appStore.timeSeriesStore.seriesElements.length < 2) {
                 AppToaster.show({
                     icon: "warning-sign",
                     message: "A time series requires at least two spatially matched images with valid observation times.",
@@ -109,8 +109,9 @@ export class FileBrowserDialogComponent extends React.Component {
                 return;
             }
 
-            appStore.animatorStore.setAnimationMode(AnimationMode.TIME_SERIES);
+            appStore.timeSeriesStore.ensureActiveElement();
             appStore.timeSeriesStore.first();
+            appStore.animatorStore.setAnimationMode(AnimationMode.TIME_SERIES);
             appStore.widgetsStore.selectDockedWidgetTab("animator");
         } catch (err) {
             console.error(err);

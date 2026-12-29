@@ -1638,6 +1638,23 @@ describe("FrameStore coordinates from the backend", () => {
     const cubeOfTimes = {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3};
     const ctypesWithTime = ["RA---SIN", "DEC--SIN", "FREQ", "STOKES", "TIME"];
 
+    test("has a time axis that is stepped through or has a place, but none with one time", () => {
+        const kind = CARTA.AxisKind;
+        const open = (selectedAxes: CARTA.ImageAxesSelection.$Properties, length = 2) => {
+            const kinds = [kind.AXIS_LONGITUDE, kind.AXIS_LATITUDE, kind.AXIS_SPECTRAL, kind.AXIS_STOKES, kind.AXIS_TIME];
+            const axes = ctypesWithTime.map((type, i) => ({type, kind: kinds[i], length, unit: "s", values: [0, 86400], zeroMjd: 59000}));
+            return new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, description: {axes, selectedAxes}, axesNumbers: cubeOfTimes, astFrameSet: ""}} as unknown as FrameInfo);
+        };
+        const fixed = open({x: 0, y: 1, channel: 2, stokes: 3, positions: [{axis: 4, index: 1}]});
+        expect(fixed.timeAxis).toMatchObject({axis: 4, isChannelAxis: false, times: [{mjdUtc: 59000}, {mjdUtc: 59001}]});
+        expect(fixed.requiredTimeIndex).toBe(1);
+        const stepped = open({x: 0, y: 1, channel: 4, stokes: 3});
+        expect([stepped.timeAxis?.isChannelAxis, stepped.requiredTimeIndex]).toEqual([true, stepped.requiredChannel]);
+        const single = open({x: 0, y: 1, channel: 2, stokes: 3}, 1);
+        expect([single.timeAxis, single.requiredTimeIndex]).toEqual([undefined, undefined]);
+        expect(open({x: 4, y: 1, channel: 2, stokes: 3}).timeAxis).toBeUndefined();
+    });
+
     test.each([
         ["the usual ones", {x: 0, y: 1, channel: 2, stokes: 3, positions: [{axis: 4, index: 3}]}, 5, [1, 2, 3], [[5, 4]], [1, 2, 3]],
         [

@@ -4,7 +4,7 @@ import axios from "axios";
 import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
-import {action, autorun, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
+import {action, autorun, comparer, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
 import * as Path from "path-browserify";
 import tinycolor from "tinycolor2";
 
@@ -1639,15 +1639,11 @@ export class AppStore {
     };
 
     @action setTimeSeriesMember = (frame: FrameStore, isMember: boolean): boolean => {
-        const didUpdate = this.timeSeriesStore.setMember(frame, isMember);
-        this.reconcileTimeSeriesAnimationMode(didUpdate);
-        return didUpdate;
+        return this.timeSeriesStore.setMember(frame, isMember);
     };
 
     @action setTimeSeriesMembers = (frames: readonly FrameStore[], isMember: boolean): number => {
-        const numUpdated = this.timeSeriesStore.setMembers(frames, isMember);
-        this.reconcileTimeSeriesAnimationMode(numUpdated > 0);
-        return numUpdated;
+        return this.timeSeriesStore.setMembers(frames, isMember);
     };
 
     @action toggleTimeSeriesMember = (frame: FrameStore) => {
@@ -1663,13 +1659,6 @@ export class AppStore {
         const eligibleFrames = this.frames.filter(this.timeSeriesStore.canBeMember);
         const areAllMembers = eligibleFrames.every(this.timeSeriesStore.isMember);
         this.setTimeSeriesMembers(eligibleFrames, !areAllMembers);
-    };
-
-    private reconcileTimeSeriesAnimationMode = (didUpdate: boolean) => {
-        if (didUpdate && this.animatorStore.animationMode === AnimationMode.TIME_SERIES && this.timeSeriesStore.elements.length < 2) {
-            this.animatorStore.stopAnimation();
-            this.animatorStore.selectFirstAvailableAnimationMode();
-        }
     };
 
     // Region file actions
@@ -2594,6 +2583,12 @@ export class AppStore {
         autorun(() => {
             document.body.style.backgroundColor = this.isDarkTheme ? Colors.DARK_GRAY4 : Colors.WHITE;
         });
+
+        reaction(
+            () => [this.timeSeriesStore.source, this.timeSeriesStore.elements.length > 1],
+            () => this.animatorStore.followTimeSlider(),
+            {equals: comparer.shallow}
+        );
 
         // Watch for system theme preference changes
         const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");

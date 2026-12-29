@@ -13,7 +13,9 @@ const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
     },
     MOCK_TIME_SERIES_STORE: {
         elements: [] as unknown[],
-        ensureActiveElement: rs.fn()
+        currentIndex: 0,
+        isCurrentShown: true,
+        setIndex: rs.fn()
     }
 }));
 
@@ -58,7 +60,6 @@ describe("AnimatorStore animation mode", () => {
         MOCK_APP_STORE.activeImageIndex = 3;
         MOCK_APP_STORE.imageViewConfigStore.imageNum = 5;
         MOCK_TIME_SERIES_STORE.elements = [];
-        MOCK_TIME_SERIES_STORE.ensureActiveElement.mockClear();
     });
 
     test("does not select Time series mode when fewer than 2 time-series elements are available", () => {
@@ -67,15 +68,13 @@ describe("AnimatorStore animation mode", () => {
         store.setAnimationMode(AnimationMode.TIME_SERIES);
 
         expect(store.animationMode).toBe(AnimationMode.CHANNEL);
-        expect(MOCK_TIME_SERIES_STORE.ensureActiveElement).not.toHaveBeenCalled();
     });
 
-    test("selects a valid time-series element before entering Time series mode", () => {
+    test("selects Time series mode when there are at least 2 times", () => {
         MOCK_TIME_SERIES_STORE.elements = [{}, {}];
 
         store.setAnimationMode(AnimationMode.TIME_SERIES);
 
-        expect(MOCK_TIME_SERIES_STORE.ensureActiveElement).toHaveBeenCalledTimes(1);
         expect(store.animationMode).toBe(AnimationMode.TIME_SERIES);
     });
 
@@ -86,7 +85,6 @@ describe("AnimatorStore animation mode", () => {
         store.setAnimationMode(AnimationMode.TIME_SERIES);
 
         expect(store.animationMode).toBe(AnimationMode.CHANNEL);
-        expect(MOCK_TIME_SERIES_STORE.ensureActiveElement).not.toHaveBeenCalled();
     });
 
     test("selects the first available mode when Time series becomes unavailable", () => {
@@ -94,6 +92,46 @@ describe("AnimatorStore animation mode", () => {
 
         expect(store.selectFirstAvailableAnimationMode()).toBe(true);
         expect(store.animationMode).toBe(AnimationMode.FRAME);
+    });
+
+    test("leaves the time mode with the slider, and comes back with it unless the user chose another mode", () => {
+        const setSlider = (isShown: boolean) => {
+            MOCK_TIME_SERIES_STORE.elements = isShown ? [{}, {}] : [];
+            store.followTimeSlider();
+            return store.animationMode;
+        };
+        store.followTimeSlider();
+        expect(setSlider(true)).toBe(AnimationMode.CHANNEL);
+        store.setAnimationMode(AnimationMode.TIME_SERIES);
+        expect([setSlider(false), setSlider(true)]).toEqual([AnimationMode.FRAME, AnimationMode.TIME_SERIES]);
+        setSlider(false);
+        store.setAnimationMode(AnimationMode.FRAME);
+        expect(setSlider(true)).toBe(AnimationMode.FRAME);
+    });
+
+    test("stops a playback of times when the slider has other ones, but no other playback", () => {
+        MOCK_TIME_SERIES_STORE.elements = [{}, {}];
+        store.setAnimationMode(AnimationMode.TIME_SERIES);
+        store.isAnimationActive = true;
+        store.followTimeSlider();
+        expect([store.isAnimationActive, store.animationMode]).toEqual([false, AnimationMode.TIME_SERIES]);
+
+        store.setAnimationMode(AnimationMode.FRAME);
+        store.isAnimationActive = true;
+        store.followTimeSlider();
+        expect(store.isAnimationActive).toBe(true);
+    });
+
+    test("plays the next time only when the last one is shown", () => {
+        MOCK_TIME_SERIES_STORE.elements = [{}, {}, {}];
+        store.setAnimationMode(AnimationMode.TIME_SERIES);
+        store.isAnimationActive = true;
+        MOCK_TIME_SERIES_STORE.isCurrentShown = false;
+        store.animate();
+        expect(MOCK_TIME_SERIES_STORE.setIndex).not.toHaveBeenCalled();
+        MOCK_TIME_SERIES_STORE.isCurrentShown = true;
+        store.animate();
+        expect(MOCK_TIME_SERIES_STORE.setIndex).toHaveBeenCalledWith(1);
     });
 
     test("clears the mode when no animation control is available", () => {

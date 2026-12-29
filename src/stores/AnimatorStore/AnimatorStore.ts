@@ -59,13 +59,34 @@ export class AnimatorStore {
         }
 
         if (val === AnimationMode.TIME_SERIES) {
-            const timeSeriesStore = TimeSeriesStore.Instance;
-            if (timeSeriesStore.elements.length < 2) {
+            if (TimeSeriesStore.Instance.elements.length < 2) {
                 return;
             }
-            timeSeriesStore.ensureActiveElement();
         }
+        this.shouldReturnToTimes = false;
         this.animationMode = val;
+    };
+
+    /** Whether the time mode was chosen, and ended only because the active image has no times. */
+    private shouldReturnToTimes = false;
+
+    /**
+     * Follows the time slider when another image becomes active, or when the time series changes. A playback of its times stops,
+     * because the slider has other times now. Without a slider, the animator goes to a mode that the image has, and comes back
+     * to the time mode with the slider, unless the user chooses a mode in between.
+     */
+    @action followTimeSlider = () => {
+        const isTimeMode = this.animationMode === AnimationMode.TIME_SERIES;
+        if (isTimeMode) {
+            this.stopAnimation();
+        }
+        const hasSlider = TimeSeriesStore.Instance.elements.length > 1;
+        if (isTimeMode && !hasSlider) {
+            this.selectFirstAvailableAnimationMode();
+            this.shouldReturnToTimes = true;
+        } else if (hasSlider && this.shouldReturnToTimes) {
+            this.setAnimationMode(AnimationMode.TIME_SERIES);
+        }
     };
 
     /** Selects the first available Animator control, following the order shown in the widget. */
@@ -271,6 +292,10 @@ export class AnimatorStore {
             appStore.setActiveImageByIndex(nextState.index);
         } else if (this.animationMode === AnimationMode.TIME_SERIES) {
             const timeSeriesStore = TimeSeriesStore.Instance;
+            // A slow backend makes the playback slower. It does not get more requests than it can answer.
+            if (!timeSeriesStore.isCurrentShown) {
+                return;
+            }
             const nextState = getNextPlaybackState(timeSeriesStore.currentIndex, timeSeriesStore.elements.length, this.step, this.playMode, this.animationDirection);
             this.animationDirection = nextState.direction;
             timeSeriesStore.setIndex(nextState.index);
