@@ -23,6 +23,8 @@ export interface SwappedZWcsSettings {
     dirAxis: number;
     dirAxisFormat: string;
     spectralAxis: number;
+    /** The name of an axis that cannot be converted */
+    spectralLabel?: string;
     spectralType: SpectralType | null | undefined;
     spectralUnit: SpectralUnit | null | undefined;
     spectralSystem: SpectralSystem | null | undefined;
@@ -152,7 +154,7 @@ export function getSwappedDirAxisInfo(dirX: number, dirY: number, width: number,
     };
 }
 
-export function buildSwappedZWcsSettings({dirAxis, dirAxisFormat, spectralAxis, spectralType, spectralUnit, spectralSystem, restFreqInHz, dirX, dirXLabel, dirY, dirYLabel}: SwappedZWcsSettings): string {
+export function buildSwappedZWcsSettings({dirAxis, dirAxisFormat, spectralAxis, spectralType, spectralLabel: nativeLabel, spectralUnit, spectralSystem, restFreqInHz, dirX, dirXLabel, dirY, dirYLabel}: SwappedZWcsSettings): string {
     const settings = [`Format(${dirAxis})=${dirAxisFormat}`, `Unit(${dirAxis})=""`];
     if (spectralType) {
         settings.push(`System(${spectralAxis})=${spectralType}`);
@@ -165,6 +167,10 @@ export function buildSwappedZWcsSettings({dirAxis, dirAxisFormat, spectralAxis, 
     }
     if (restFreqInHz) {
         settings.push(`RestFreq=${restFreqInHz} Hz`);
+    }
+    if (nativeLabel) {
+        // An axis that is only shown as it is in the file. AST would call it by the name of another type.
+        settings.push(`Label(${spectralAxis})=${nativeLabel}`);
     }
     if (spectralType && spectralSystem) {
         const spectralLabel = SPECTRAL_TYPE_STRING.get(spectralType);

@@ -235,6 +235,10 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
             if (frame.isOffsetCoord) {
                 currentStyleString += `, LabelUnits=1`;
             }
+            if (frame.isSwappedZ && !frame.spectralType) {
+                // The label has the unit of the file, if it names one.
+                currentStyleString += `, LabelUnits(${frame.spectral})=0`;
+            }
 
             plot(currentStyleString);
 

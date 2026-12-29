@@ -143,6 +143,23 @@ describe("getSwappedDirAxisInfo", () => {
 });
 
 describe("buildSwappedZWcsSettings", () => {
+    test("names an axis that cannot be converted as the file does", () => {
+        const settings = buildSwappedZWcsSettings({
+            dirAxis: 2,
+            dirAxisFormat: "d.*",
+            spectralAxis: 1,
+            spectralType: null,
+            spectralLabel: "Apparent radial velocity",
+            spectralUnit: null,
+            spectralSystem: null,
+            dirX: 2,
+            dirXLabel: "",
+            dirY: 3,
+            dirYLabel: ""
+        } as any);
+        expect(settings.split(",")).toEqual(["Format(2)=d.*", 'Unit(2)=""', "Label(1)=Apparent radial velocity"]);
+    });
+
     test("includes spectral and directional settings in the expected order", () => {
         const settings = buildSwappedZWcsSettings({
             dirAxis: 1,
