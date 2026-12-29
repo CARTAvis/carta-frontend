@@ -264,6 +264,41 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
             expect(min).toBeCloseTo(1000 / kelvinPerJyBeam);
             expect(max).toBeCloseTo(1500 / kelvinPerJyBeam);
         });
+
+        const varyingConfig = {nativeIntensityUnit: "Jy/beam", bmaj: [1, 1, 1], bmin: [1, 1, 1], freqGHz: [100, 200, 400]};
+        const maskRatios = (intensityConfig: object, intensityUnit: string, channels: [number, number] = [0, 2], mask = CARTA.MomentMask.Include, limits: [number, number] = [1000, 1500]) => {
+            const {frame, widgetStore} = createWidgetStore(false);
+            runInAction(() => {
+                Object.assign(frame, {intensityConfig, intensityUnit});
+            });
+            widgetStore.setMomentMask(mask);
+            widgetStore.setSelectedChannelRange(...channels);
+            widgetStore.setSelectedMaskRange(...limits);
+            return widgetStore.inaccurateMaskRatios;
+        };
+
+        test("reports how far its limits are off when the factor varies across the channels", () => {
+            const ratios = maskRatios(varyingConfig, "K")!;
+            expect(ratios[0]).toBeCloseTo(0.25);
+            expect(ratios[1]).toBeCloseTo(4);
+            expect(maskRatios(varyingConfig, "K", [2, 0])).toEqual(ratios);
+            expect(maskRatios(varyingConfig, "K", [0, 2], CARTA.MomentMask.Exclude)).toEqual(ratios);
+        });
+
+        test("ignores the channels outside the range and the channels without a beam", () => {
+            expect(maskRatios(varyingConfig, "K", [2, 2])).toBeUndefined();
+            const ratios = maskRatios({...varyingConfig, bmaj: [NaN, 1, 1]}, "K")!;
+            expect(ratios[0]).toBeCloseTo(0.25);
+            expect(ratios[1]).toBe(1);
+        });
+
+        test("reports nothing when its limits are accurate enough or not used", () => {
+            expect(maskRatios({...varyingConfig, freqGHz: [199, 200, 201]}, "K")).toBeUndefined();
+            expect(maskRatios(varyingConfig, "Jy/beam")).toBeUndefined();
+            expect(maskRatios(varyingConfig, "mJy/beam")).toBeUndefined();
+            expect(maskRatios(varyingConfig, "K", [0, 2], CARTA.MomentMask.None)).toBeUndefined();
+            expect(maskRatios(varyingConfig, "K", [0, 2], CARTA.MomentMask.Include, [0, 0])).toBeUndefined();
+        });
     });
 
     test("never submits an unsupported moment", () => {
