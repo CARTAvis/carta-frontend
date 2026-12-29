@@ -224,6 +224,8 @@ export class FrameStore {
     public readonly wcsInfoForTransformation: AST.FrameSet;
     @observable public wcsInfoOffset: AST.FrameSet | undefined = undefined;
     public readonly wcsInfo3D: AST.FrameSet;
+    /** A copy of `wcsInfo3D` with the rest frequency of the file. It is there only after the user sets another one. */
+    private fileWcsInfo3D: AST.FrameSet | null = null;
     public readonly isValidWcs: boolean = false;
     public readonly defaultWcsSystem: SystemType;
     public readonly defaultWcsEquinox: string;
@@ -1649,6 +1651,8 @@ export class FrameStore {
                     }
 
                     if (this.wcsInfo3D) {
+                        // AST keeps the frequency of each channel, so a velocity axis gets other velocities.
+                        this.fileWcsInfo3D ??= AST.copy(this.wcsInfo3D);
                         AST.set(this.wcsInfo3D, `RestFreq=${restFreq} Hz`);
                     }
                     if (this.spectralFrame) {
@@ -1772,7 +1776,17 @@ export class FrameStore {
         this.cursorMovementHandle = undefined;
 
         // Release AST handles owned by this frame to avoid leaking objects in the WASM heap.
-        const astHandles = [this.spectralFrame, this.wcsInfo, this.wcsInfo3D, this.wcsInfoForTransformation, this.wcsInfoOffset, this.spatialTransformAST, this.spectralTransformAST, this.cachedTransformedWcsInfo] as unknown[];
+        const astHandles = [
+            this.spectralFrame,
+            this.wcsInfo,
+            this.wcsInfo3D,
+            this.fileWcsInfo3D,
+            this.wcsInfoForTransformation,
+            this.wcsInfoOffset,
+            this.spatialTransformAST,
+            this.spectralTransformAST,
+            this.cachedTransformedWcsInfo
+        ] as unknown[];
         const deletedHandles = new Set<number>();
         astHandles.forEach(handle => {
             if (typeof handle === "number" && handle > 0 && !deletedHandles.has(handle)) {
@@ -1818,6 +1832,7 @@ export class FrameStore {
         return name;
     };
 
+    /** Gets the spectral values of channels as the file has them. They do not depend on the rest frequency that the user sets. */
     private getSpectralValuesInNativeWcs = (indexes: number[]): number[] => {
         const refPix = this.getSpatialRefPix();
 
@@ -1826,7 +1841,7 @@ export class FrameStore {
         const yIndexes = this.spectral === 2 ? new Float64Array(indexes) : new Float64Array(N).fill(this.dirX === 2 ? refPix?.x : refPix?.y);
         const zIndexes = this.spectral === 3 ? new Float64Array(indexes) : new Float64Array(N).fill(this.dirX === 3 ? refPix?.x : refPix?.y);
 
-        const values = AST.transform3DPointArrays(this.wcsInfo3D, xIndexes, yIndexes, zIndexes);
+        const values = AST.transform3DPointArrays(this.fileWcsInfo3D ?? this.wcsInfo3D, xIndexes, yIndexes, zIndexes);
         // AST's bad value is a finite number, which every use of the values would take for a real one
         return Array.from(this.spectral === 1 ? values?.x : this.spectral === 2 ? values?.y : values?.z, value => (isAstBad(value) ? NaN : value));
     };
@@ -1836,12 +1851,13 @@ export class FrameStore {
         const xIndex = this.spectral === 1 ? 0 : this.dirX === 1 ? refPix?.x : refPix?.y;
         const yIndex = this.spectral === 2 ? 0 : this.dirX === 2 ? refPix?.x : refPix?.y;
         const zIndex = this.spectral === 3 ? 0 : this.dirX === 3 ? refPix?.x : refPix?.y;
-        const refValue = AST.transform3DPoint(this.wcsInfo3D, xIndex, yIndex, zIndex);
+        const wcsInfo3D = this.fileWcsInfo3D ?? this.wcsInfo3D;
+        const refValue = AST.transform3DPoint(wcsInfo3D, xIndex, yIndex, zIndex);
 
         const xValue = this.spectral === 1 ? value : this.dirX === 1 ? refValue?.x : refValue?.y;
         const yValue = this.spectral === 2 ? value : this.dirX === 2 ? refValue?.x : refValue?.y;
         const zValue = this.spectral === 3 ? value : this.dirX === 3 ? refValue?.x : refValue?.y;
-        const index = AST.transform3DPoint(this.wcsInfo3D, xValue, yValue, zValue, false);
+        const index = AST.transform3DPoint(wcsInfo3D, xValue, yValue, zValue, false);
         return this.spectral === 1 ? index?.x : this.spectral === 2 ? index?.y : index?.z;
     };
 
