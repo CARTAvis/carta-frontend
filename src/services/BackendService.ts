@@ -423,13 +423,15 @@ export class BackendService {
         shouldOverwrite: boolean = false,
         /** Whether the pixels that a mask of the image hides are saved, too. Otherwise they are NaN. */
         isMaskIgnored: boolean = false,
+        /** The places to save on the axes that the image neither shows nor steps through. All of an axis that is left out are saved. */
+        axisRanges: CARTA.AxisRange.$Properties[] = [],
         /** Called with the message before it is sent. `cancelMessages` can find the request by it. */
         onSend?: (message: object) => void
     ): Promise<CARTA.SaveFileAck.$Properties> {
         if (AppStore.Instance.getFrame(fileId)?.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, region, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite, isMaskIgnored});
+        const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, region, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite, isMaskIgnored, axisRanges});
         onSend?.(message);
         return this.request<CARTA.SaveFileAck.$Properties>(CARTA.EventType.SAVE_FILE, CARTA.SaveFile, message);
     }
