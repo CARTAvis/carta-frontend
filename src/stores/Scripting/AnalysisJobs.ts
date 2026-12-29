@@ -1,14 +1,15 @@
 import {CARTA} from "carta-protobuf";
-import {comparer, makeObservable, observable, reaction, runInAction} from "mobx";
+import {makeObservable, observable, runInAction} from "mobx";
 import {type Subscription} from "rxjs";
 
-import {ConnectionStatus, Polarizations, RegionId} from "enums";
+import {Polarizations, RegionId} from "enums";
 import {COMPUTED_POLARIZATIONS, FULL_POLARIZATIONS} from "models/PolarizationDefinition/PolarizationDefinition";
 import {type AppStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {type ProcessedSpectralProfile, ProtobufProcessing} from "utilities/Processed/Processed";
 import {pixelToFluxDensityUnit} from "utilities/units/units";
 
+import {watchJobImage} from "./JobWatch";
 import {ScriptingError, type ScriptingErrorCode, ScriptingJob} from "./ScriptingJob";
 
 /** What an analysis job asks the backend for, on top of what the widgets ask for. */
@@ -445,30 +446,10 @@ class AnalysisJobRunner {
     start<T>(stream: {subscribe(next: (data: T) => void): Subscription}, onData: (data: T) => void, extraFailure?: () => [string, ScriptingErrorCode] | undefined) {
         const regionId = this.need.regionId;
         const job = this.job;
-        this.disposeWatch = reaction(
-            () => ({
-                isOpen: this.appStore.frames.includes(this.frame),
-                hasRegion: regionId <= RegionId.CURSOR || !!this.frame.getRegion(regionId),
-                isLoadingWorkspace: this.appStore.isLoadingWorkspace,
-                isConnected: this.appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE,
-                extra: extraFailure?.()
-            }),
-            ({isOpen, hasRegion, isLoadingWorkspace, isConnected, extra}) => {
-                if (!isConnected) {
-                    job.end("failed", "the connection to the backend was lost", "connection_lost");
-                } else if (isLoadingWorkspace) {
-                    job.end("failed", "a workspace was loaded", "workspace_loaded");
-                } else if (!isOpen) {
-                    job.end("failed", "the image was closed", "image_closed");
-                } else if (!hasRegion) {
-                    job.end("failed", "the region was deleted", "region_deleted");
-                } else if (extra) {
-                    job.end("failed", extra[0], extra[1]);
-                }
-            },
-            // Check at once too. A job that starts without a connection would otherwise never end.
-            {equals: comparer.structural, fireImmediately: true}
-        );
+        this.disposeWatch = watchJobImage(job, this.appStore, this.frame, () => {
+            const hasRegion = regionId <= RegionId.CURSOR || !!this.frame.getRegion(regionId);
+            return hasRegion ? extraFailure?.() : ["the region was deleted", "region_deleted"];
+        });
         if (!job.isRunning) {
             // The job ended while the watch was made, so the clean-up did not see the watch.
             this.stop();

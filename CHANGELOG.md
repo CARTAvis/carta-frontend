@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for getting region statistics and spectral profiles from scripts without an open widget ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 * Added support for running code from scripts and getting its result, without changing the snippet editor ([#3230](https://github.com/CARTAvis/carta-frontend/issues/3230)).
+* Added support for drawing contours from scripts, with their status, progress and cancel ([#3233](https://github.com/CARTAvis/carta-frontend/issues/3233)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
