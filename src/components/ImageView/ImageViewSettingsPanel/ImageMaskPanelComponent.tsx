@@ -83,7 +83,7 @@ export const ImageMaskPanelComponent = observer(() => {
                 </div>
             </FormGroup>
             <p className={Classes.TEXT_MUTED}>
-                Masked pixels count as NaN in the image and in everything that is calculated from it, such as statistics, spectra and moments. The file does not change. Images that are made already do not change either.
+                Masked pixels count as NaN in the image and in everything that is calculated from it, such as statistics, spectra and moments. The file does not change. Images already made from it do not change either.
             </p>
             <div className="image-mask-buttons">
                 <Button text="Remove mask" disabled={!mask || maskEditor.isApplying} onClick={maskEditor.remove} data-testid="image-mask-remove" />
