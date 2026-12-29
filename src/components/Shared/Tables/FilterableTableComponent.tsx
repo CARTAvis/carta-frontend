@@ -373,7 +373,9 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
                 enableRowResizing={false}
                 columnWidths={table.columnWidths}
                 onCompleteRender={table.onCompleteRender}
-                cellRendererDependencies={[tableCheckData, simbadObjectBaseUrl, table.selectedDataIndex, table.shouldShowSelectedData]}
+                // The table finds out whether its columns fill the width only after it has drawn them. The number and the widths of the columns
+                // are here so that it draws again then. Otherwise the empty part beside the columns has no lines after a column is hidden.
+                cellRendererDependencies={[tableCheckData, simbadObjectBaseUrl, table.selectedDataIndex, table.shouldShowSelectedData, tableColumns.length, table.columnWidths?.join()]}
                 getCellClipboardData={undefined}
             >
                 {tableColumns}

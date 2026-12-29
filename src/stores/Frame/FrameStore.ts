@@ -378,7 +378,8 @@ export class FrameStore {
 
     @computed get filename(): string {
         const extensionName = this.imageDescription?.extensionName;
-        const extName = extensionName ? `_${extensionName}` : "";
+        // Files such as ASDF have only names, and no numbers.
+        const extName = extensionName && extensionName !== this.frameInfo.hdu ? `_${extensionName}` : "";
         const name = this.frameInfo.hdu && this.frameInfo.hdu !== "" && this.frameInfo.hdu !== "0" ? `${this.frameInfo.fileInfo.name}.HDU_${this.frameInfo.hdu}${extName}` : this.frameInfo.fileInfo.name;
         return this.chosenAxesName ? `${name} (${this.chosenAxesName})` : name;
     }

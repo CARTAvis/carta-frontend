@@ -42,6 +42,19 @@ describe("FileBrowserStore late replies about a file", () => {
         expect(fileBrowserStore.responseErrorMessage).toBe("");
     });
 
+    test("lists the images of a file in its order, and chooses the first one", async () => {
+        runInAction(() => (fileBrowserStore.selectedFile = {name: "roman.asdf"}));
+        const info = flowResult(fileBrowserStore.getFileInfo("", "roman.asdf", ""));
+        const described = (extensionName: string) => ({description: {extensionName}});
+        replies.get("roman.asdf")?.resolve({fileInfo: {name: "roman.asdf"}, hduOrder: ["data", "err", "1"], fileInfoExtended: {err: described("err"), "1": described("SCI"), data: described("data")}});
+        await info;
+        expect(fileBrowserStore.selectedHDU).toBe("data");
+        expect(fileBrowserStore.HDUList?.find(({value}) => value === "data")?.label).toBe("data");
+        expect(fileBrowserStore.HDUList?.find(({value}) => value === "1")?.label).toBe("1: SCI");
+        const names = fileBrowserStore.HDUList?.map(({value}) => value).filter(name => name !== "1");
+        expect(names).toEqual(["data", "err"]);
+    });
+
     test("an error of a file in the previous folder is not shown in the next one", async () => {
         rs.spyOn(AppStore.Instance.backendService, "getFileList").mockResolvedValue({directory: "next", files: [], subdirectories: []} as any);
         const info = flowResult(fileBrowserStore.getFileInfo("", "absent", ""));
