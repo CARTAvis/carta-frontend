@@ -111,6 +111,8 @@ export class TileService {
     private readonly owedTiles = new Map<string, Map<number, number>>();
     /** The tiles that a worker has. */
     private readonly decompressingTiles = new Map<string, Set<number>>();
+    /** The first tile given to a worker after the pixels of an image were forgotten. The worker returns only some fields of its message. */
+    private readonly firstValidDecompressions = new Map<number, number>();
     /** How often a tile could not be decompressed. */
     private readonly failedTiles = new Map<bigint, number>();
     private readonly images = new Map<number, ImageView>();
@@ -215,7 +217,7 @@ export class TileService {
                 } else if (event.data?.[0] === "decompress") {
                     const buffer = event.data[1];
                     const eventArgs = event.data[2] as TileMessageArgs;
-                    if (eventArgs.connectionNumber !== this.backendService.connectionNumber) {
+                    if (eventArgs.connectionNumber !== this.backendService.connectionNumber || eventArgs.requestId < (this.firstValidDecompressions.get(eventArgs.fileId) ?? 0)) {
                         return;
                     }
                     const plane = {fileId: eventArgs.fileId, channel: eventArgs.channel, stokes: eventArgs.stokes};
@@ -506,6 +508,21 @@ export class TileService {
 
     /** Forgets the pixels of an image, because its file can be another one now. */
     forgetPixels(fileId: number) {
+        const image = this.images.get(fileId);
+        if (image) {
+            image.shownPlane = undefined;
+        }
+        this.forgetTiles(fileId);
+    }
+
+    /** Whether an image shows the plane that it was sent to last. */
+    isPlaneShown(fileId: number): boolean {
+        const image = this.images.get(fileId);
+        return !!image?.isPlaneSent && image.shownPlane === planeKeyOf({...image, fileId});
+    }
+
+    /** Forgets the tiles of an image that are here, because it has another mask. It still shows the same plane. */
+    forgetTiles(fileId: number) {
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
         for (const cacheKey of Array.from(this.failedTiles.keys())) {
@@ -513,10 +530,14 @@ export class TileService {
                 this.failedTiles.delete(cacheKey);
             }
         }
-        const image = this.images.get(fileId);
-        if (image) {
-            image.shownPlane = undefined;
+        // A worker can still have tiles with the old pixels.
+        this.firstValidDecompressions.set(fileId, this.compressionRequestCounter);
+        for (const key of Array.from(this.decompressingTiles.keys())) {
+            if (this.fileOfPlane.get(this.planeNumbers.get(key) ?? NaN) === fileId) {
+                this.decompressingTiles.delete(key);
+            }
         }
+        this.frames.update();
     }
 
     /** Forgets what an earlier connection still owed. The next view of each image tells the backend its plane again. */

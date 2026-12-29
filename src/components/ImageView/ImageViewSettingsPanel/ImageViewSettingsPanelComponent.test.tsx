@@ -40,6 +40,7 @@ describe("ImageViewSettingsPanelComponent beam placement", () => {
             channelMapStore: {isChannelMapEnabled: true, displayedFrame: {shouldShowBeamForAllChannels: !hasSelectedPerPlaneBeams}},
             getFrame,
             frameNames: [],
+            maskEditor: {},
             frameNum: 2,
             widgetsStore: {},
             isDarkTheme: false
@@ -93,7 +94,7 @@ describe("ImageViewSettingsPanelComponent tab", () => {
         [true, [[], []]]
     ])("goes back to its first tab in world coordinates when it closes, except during a workspace restore (%s)", (isLoadingWorkspace, [tabs, coordinates]) => {
         const imageViewConfigStore = {setSettingsTab: rs.fn(), setPanAndZoomCoordinate: rs.fn()};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, isLoadingWorkspace, imageViewConfigStore} as unknown as AppStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: null, maskEditor: {}, isLoadingWorkspace, imageViewConfigStore} as unknown as AppStore);
 
         (new ImageViewSettingsPanelComponent({} as any) as unknown as TestableImageViewSettingsPanelComponent).componentWillUnmount();
 
@@ -137,6 +138,7 @@ describe("ImageViewSettingsPanelComponent center outside the sky", () => {
             getFrame: () => undefined,
             getFrame: rs.fn(),
             frameNames: [],
+            maskEditor: {},
             frameNum: 1,
             widgetsStore: {},
             isDarkTheme: false,
@@ -179,6 +181,7 @@ describe("ImageViewSettingsPanelComponent coordinate system", () => {
             channelMapStore: realApp.channelMapStore,
             getFrame: rs.fn(),
             frameNames: [],
+            maskEditor: {},
             frameNum: 2,
             widgetsStore: {},
             isDarkTheme: false
@@ -209,6 +212,7 @@ describe("ImageViewSettingsPanelComponent limits of the overlay settings", () =>
             channelMapStore: {isChannelMapEnabled: false},
             getFrame: () => undefined,
             frameNames: [],
+            maskEditor: {},
             frameNum: 0,
             widgetsStore: {},
             isDarkTheme: false

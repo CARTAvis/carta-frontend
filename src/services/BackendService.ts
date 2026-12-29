@@ -178,6 +178,7 @@ export class BackendService {
             [CARTA.EventType.OPEN_CATALOG_FILE_ACK, {messageClass: CARTA.OpenCatalogFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.IMPORT_REGION_ACK, {messageClass: CARTA.ImportRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.SAVE_CATALOG_FILE_ACK, {messageClass: CARTA.SaveCatalogFileAck, handler: this.onDeferredResponse}],
+            [CARTA.EventType.SET_IMAGE_MASK_ACK, {messageClass: CARTA.SetImageMaskAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.EXPORT_REGION_ACK, {messageClass: CARTA.ExportRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.START_ANIMATION_ACK, {messageClass: CARTA.StartAnimationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.RASTER_TILE_DATA, {messageClass: CARTA.RasterTileData, handler: this.onStreamedRasterTileData}],
@@ -347,6 +348,12 @@ export class BackendService {
         return this.request<CARTA.SaveCatalogFileAck.$Properties>(CARTA.EventType.SAVE_CATALOG_FILE, CARTA.SaveCatalogFile, message);
     }
 
+    /** Replaces all masks of an image. Everything of the image that comes after the answer has the new ones. */
+    async setImageMask(fileId: number, ranges: CARTA.MaskRange.$Properties[]): Promise<CARTA.SetImageMaskAck.$Properties> {
+        const message = CARTA.SetImageMask.create({fileId, ranges});
+        return this.request<CARTA.SetImageMaskAck.$Properties>(CARTA.EventType.SET_IMAGE_MASK, CARTA.SetImageMask, message);
+    }
+
     async loadFile(directory: string, file: string, hdu: string, fileId: number, isImageArithmetic: boolean, hasAipsBeamSupport: boolean = AppStore.Instance.preferenceStore.hasAipsBeamSupport): Promise<CARTA.OpenFileAck.$Properties> {
         const message = CARTA.OpenFile.create({
             directory,
@@ -398,13 +405,15 @@ export class BackendService {
         shouldKeepDegenerate?: boolean,
         restFreq?: number,
         shouldOverwrite: boolean = false,
+        /** Whether the pixels that a mask of the image hides are saved, too. Otherwise they are NaN. */
+        isMaskIgnored: boolean = false,
         /** Called with the message before it is sent. `cancelMessages` can find the request by it. */
         onSend?: (message: object) => void
     ): Promise<CARTA.SaveFileAck.$Properties> {
         if (AppStore.Instance.getFrame(fileId)?.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, region, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite});
+        const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, region, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite, isMaskIgnored});
         onSend?.(message);
         return this.request<CARTA.SaveFileAck.$Properties>(CARTA.EventType.SAVE_FILE, CARTA.SaveFile, message);
     }

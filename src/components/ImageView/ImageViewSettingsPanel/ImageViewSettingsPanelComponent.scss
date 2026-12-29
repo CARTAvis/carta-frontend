@@ -36,6 +36,22 @@
         }
     }
 
+    .image-mask-range {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+
+        input {
+            width: 100px;
+        }
+    }
+
+    .image-mask-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 5px;
+    }
+
     .effective-redshift {
         line-height: 30px;
     }

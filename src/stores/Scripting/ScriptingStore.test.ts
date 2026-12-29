@@ -489,7 +489,7 @@ describe("ScriptingStore", () => {
             });
             expect(result.components[0].values).toMatchObject({amplitude: 2, centerWorld: null, fwhmArcsec: null});
             // The next fit of the dialog does not close the image, and the active image stays.
-            expect(appStore.addFittingImages.mock.calls[0][5]).toBe(false);
+            expect(appStore.addFittingImages.mock.calls[0][6]).toBe(false);
             expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
             expect(store.hasRunningImageJobs()).toBe(false);
         });
@@ -759,7 +759,7 @@ describe("ScriptingStore", () => {
         test("save the image with the settings filled in, and return the path", async () => {
             const {store, saveFile} = createSaveSession();
             const job = await store.startSaveFile(1, {directory: "out/", filename: " cube.fits ", channels: [1, 3, 2], overwrite: true}, {waitMs: 1000});
-            expect(saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 3, 2], [], true, NaN, true, expect.any(Function));
+            expect(saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 3, 2], [], true, NaN, true, false, expect.any(Function));
             expect(job).toMatchObject({kind: "saveFile", status: "done", result: {fileId: 1, directory: "out/", filename: "cube.fits", path: "out/cube.fits"}});
         });
 
@@ -799,7 +799,7 @@ describe("ScriptingStore", () => {
             const {store, state, saveFile, backendService} = createSaveSession();
             const message = {outputFileName: "b"};
             saveFile.mockImplementation((...args) => {
-                (args[10] as (sent: object) => void)(message);
+                (args[11] as (sent: object) => void)(message);
                 return new Promise(() => {});
             });
             const lost = await store.startSaveFile(1, {directory: "", filename: "a"});

@@ -44,6 +44,7 @@ describe("FileBrowserDialogComponent", () => {
                 resetLoadingStates: rs.fn(),
                 saveFilename: "image.fits",
                 saveFileType: CARTA.FileType.FITS,
+                isSaveMaskIgnored: false,
                 saveRegionId: 0,
                 saveStokesRange: [],
                 shouldDropDegenerateAxes: false,
@@ -124,7 +125,7 @@ describe("FileBrowserDialogComponent", () => {
         test.each([false, true])("saves an image with overwrite=%s", async shouldOverwrite => {
             await component.handleSaveFile(shouldOverwrite);
 
-            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, [], [], false, 1, shouldOverwrite);
+            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, [], [], false, 1, shouldOverwrite, false);
         });
 
         test.each([
@@ -138,7 +139,7 @@ describe("FileBrowserDialogComponent", () => {
             Object.assign(fileBrowserStore, {saveSpectralStart: start, saveSpectralEnd: end, saveSpectralStride: 1});
             await component.handleSaveFile();
 
-            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, expected, [], false, 1, false);
+            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, expected, [], false, 1, false, false);
         });
 
         test.each([false, true])("exports regions with overwrite=%s", async shouldOverwrite => {

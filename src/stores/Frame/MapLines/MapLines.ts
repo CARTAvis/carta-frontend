@@ -65,6 +65,12 @@ export class MapLines {
         this.clearVectors();
     }
 
+    /** Marks that the backend calculates all lines again, such as with another mask. */
+    @action expectNew() {
+        this.contours.forEach(levels => levels.forEach(level => level.expectNew()));
+        this.vectors.forEach(store => store.expectNew());
+    }
+
     /** Marks that the backend calculates the contours of these channels with new settings. The lines that are here stay until the new ones come. */
     @action expectContours(stokes: number, channels: number[]) {
         this.show(stokes, channels, Array.from(this.vectors.keys()));

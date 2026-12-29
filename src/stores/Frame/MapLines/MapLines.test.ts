@@ -82,6 +82,19 @@ describe("MapLines", () => {
         expect(lines.contoursOf(3).has(1)).toBe(false);
     });
 
+    test("waits for all lines again after a new mask, and keeps the old ones until then", () => {
+        lines.show(0, [3], [3]);
+        addLevel(3, 1, 10);
+        addVectors(3, [2, 5]);
+        lines.expectNew();
+        expect([lines.contourProgressOf(1), lines.vectorProgress]).toEqual([0, 0]);
+        expect([lines.contoursOf(3).get(1)?.vertexCount, lines.intensityRange.max]).toEqual([10, 5]);
+        expect(lines.show(0, [3], [3])).toEqual({contours: [], vectors: []});
+        addLevel(3, 1, 4);
+        addVectors(3, [1]);
+        expect([lines.contourProgressOf(1), lines.vectorProgress, lines.intensityRange.max]).toEqual([1, 1, 1]);
+    });
+
     test("scales the vectors of all channels in the same way", () => {
         lines.show(0, [], [3, 4, 5]);
         expect([lines.vectorProgress, lines.intensityRange]).toEqual([0, {min: undefined, max: undefined}]);

@@ -113,6 +113,11 @@ describe("getPanelSvg", () => {
                 intensityMin: 0,
                 intensityMax: 1
             },
+            get vectorIntensityRange() {
+                const {vectorOverlayConfig: config, vectorOverlayStore: store} = this;
+                return {min: Number.isFinite(config.intensityMin) ? config.intensityMin : store.intensityMin, max: Number.isFinite(config.intensityMax) ? config.intensityMax : store.intensityMax};
+            },
+            mapLines: {contoursOf: () => new Map(), vectorsOf: () => undefined},
             regionSet: {regionsAndAnnotationsForRender: []}
         };
 
@@ -607,8 +612,37 @@ describe("getPanelSvg", () => {
         expect(transformedCoordinates).toContainEqual({x: 9.5, y: 9.5});
     });
 
+    test("draws the contours and the vectors of each channel in its cell, also those of a matched image with other channels", () => {
+        // In a channel map, the size of an image is that of a cell.
+        Object.assign(frame, {renderWidth: 50, renderHeight: 40});
+        const contoursOf = (x: number) => new Map([[1, {getExportChunks: () => [{vertices: new Float32Array([x, 0, x, 80]), indexOffsets: new Int32Array([0])}]}]]);
+        const matched = {
+            ...frame,
+            frameInfo: {...frame.frameInfo, fileId: 2},
+            getControlMap: () => ({transformPoint: (point: object) => point}),
+            mapLines: {contoursOf: (channel: number) => (channel < 0 ? new Map() : contoursOf(90)), vectorsOf: () => undefined}
+        };
+        frame.mapLines = {
+            contoursOf: (channel: number) => contoursOf(10 * (channel + 1)),
+            vectorsOf: (channel: number) => (channel === 2 ? frame.vectorOverlayStore : undefined)
+        };
+        mockAppStore.contourFrames = new Map([[frame, [frame, matched]]]);
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2], numColumns: 2, numRows: 2, channelsOf: (image: unknown) => (image === frame ? [0, 1, 2] : [-1, 0, 0])};
+
+        const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
+        const cellsOf = (name: string) => Array.from(panelSvg?.querySelectorAll(`#channel-map-${name} > g`) ?? []);
+        const cells = cellsOf("contours");
+        // The cells are 50 by 40 pixels for 100 by 80 pixels of the image, with gaps of 10 pixels.
+        expect(cells.map(cell => cell.getAttribute("transform"))).toEqual(["translate(5,7)", "translate(65,7)", "translate(5,57)"]);
+        expect(cells.every(cell => cell.getAttribute("clip-path") === "url(#contours-cell-clip)")).toBe(true);
+        const places = cells.map(cell => Array.from(cell.querySelectorAll("path")).map(path => Number(/M\s*([\d.]+)/.exec(path.getAttribute("d") ?? "")?.[1])));
+        // The matched image is drawn first, and has no channel in the first cell.
+        expect(places).toEqual([[expect.closeTo(4.75, 1)], [expect.closeTo(44.75, 1), expect.closeTo(9.75, 1)], [expect.closeTo(44.75, 1), expect.closeTo(14.75, 1)]]);
+        expect(cellsOf("vectors").map(cell => cell.getAttribute("transform"))).toEqual(["translate(5,57)"]);
+    });
+
     test("places coordinate overlays in each channel map cell", () => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], channelsOf: () => [0, 1, 2, 3], numColumns: 2, numRows: 2};
         mockAppStore.overlaySettings.colorbar = {
             isVisible: true,
             position: "right",
@@ -686,7 +720,7 @@ describe("getPanelSvg", () => {
     });
 
     test("places channel map cells on the whole pixels that the screen uses", () => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], channelsOf: () => [0, 1, 2, 3], numColumns: 2, numRows: 2};
         frame.channelMapInnerOverlayStore = {...frame.channelMapInnerOverlayStore, renderWidth: 50.4, renderHeight: 40.25, padding: {left: 5.5, right: 10, top: 7, bottom: 13.5}};
         renderAstOverlayToSvgMock.mockImplementation(() => document.createElementNS("http://www.w3.org/2000/svg", "g"));
 
@@ -747,7 +781,7 @@ describe("getPanelSvg", () => {
     });
 
     test.each([false, true])("omits resources for fully filtered regions (channel map=%s)", isChannelMapEnabled => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        mockAppStore.channelMapStore = {isChannelMapEnabled, channelArray: [0, 1, 2, 3], channelsOf: () => [0, 1, 2, 3], numColumns: 2, numRows: 2};
         mockAppStore.catalogStore.visibleCatalogFiles = new Map();
         frame.contourConfig.isVisible = false;
         frame.vectorOverlayConfig.isVisible = false;
@@ -762,7 +796,7 @@ describe("getPanelSvg", () => {
     });
 
     test("omits channel-map region resources when no channel cell is valid", () => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [4, 5], numColumns: 2, numRows: 1};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [4, 5], channelsOf: () => [4, 5], numColumns: 2, numRows: 1};
         frame.regionSet.regionsAndAnnotationsForRender = [{regionType: CARTA.RegionType.POINT, controlPoints: [{x: 50, y: 40}], color: "#fff", lineWidth: 1}];
         const panel = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
 
@@ -780,7 +814,7 @@ describe("getPanelSvg", () => {
     });
 
     test("places the beam in the bottom-left channel map cell", () => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], channelsOf: () => [0, 1, 2, 3], numColumns: 2, numRows: 2};
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 10, y: 6, angle: 0};
         frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
@@ -794,7 +828,7 @@ describe("getPanelSvg", () => {
 
     test.each([1, 2])("clips oversized channel-map beams to their bottom-left tile at pixel ratio %s", pixelRatio => {
         mockAppStore.pixelRatio = pixelRatio;
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], channelsOf: () => [0, 1, 2, 3], numColumns: 2, numRows: 2};
         frame.renderWidth = frame.channelMapInnerOverlayStore.renderWidth;
         frame.renderHeight = frame.channelMapInnerOverlayStore.renderHeight;
         frame.hasVisibleBeam = true;
@@ -813,7 +847,7 @@ describe("getPanelSvg", () => {
     });
 
     test("draws the beam of each channel in every channel map cell when the cube has a beam per channel", () => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], channelsOf: () => [0, 1, 2, 3], numColumns: 2, numRows: 2};
         frame.hasVisibleBeam = true;
         frame.shouldShowBeamForAllChannels = true;
         frame.getBeamProperties = ({channel}: {channel: number}) => ({x: 4 + 2 * channel, y: 4, angle: 0, overlayBeamSettings: frame.overlayBeamSettings});
@@ -828,7 +862,7 @@ describe("getPanelSvg", () => {
     });
 
     test("renders clipped regions in every valid channel cell without unsupported overlays", () => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 4], numColumns: 2, numRows: 2};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 4], channelsOf: () => [0, 1, 2, 4], numColumns: 2, numRows: 2};
         frame.regionSet.regionsAndAnnotationsForRender = [{regionType: CARTA.RegionType.POINT, controlPoints: [{x: 50, y: 40}], color: "#fff", lineWidth: 1}];
         frame.channelMapOuterOverlayStore.viewWidth = 140;
         renderAstOverlayToSvgMock.mockImplementation(() => document.createElementNS("http://www.w3.org/2000/svg", "g"));
@@ -851,7 +885,7 @@ describe("getPanelSvg", () => {
     });
 
     test.each([true, false])("clips channel-map regions only to their tile viewports (raster=%s)", hasRaster => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], channelsOf: () => [0, 1, 2, 3], numColumns: 2, numRows: 2};
         // Ceil-rounded tiles extend beyond the raster by a pixel on the right/bottom.
         const raster = document.querySelector(".raster-canvas") as HTMLCanvasElement;
         raster.width = 109;
@@ -941,7 +975,7 @@ describe("getPanelSvg", () => {
     });
 
     test("uses outer overlay padding in channel-map mode", () => {
-        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0], numColumns: 1, numRows: 1};
+        mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0], channelsOf: () => [0], numColumns: 1, numRows: 1};
         frame.channelMapOuterOverlayStore.padding = {left: 13, right: 0, top: 17, bottom: 0};
         const image = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("image");
         expect(image).toHaveAttribute("x", "13");

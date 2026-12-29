@@ -6,7 +6,7 @@ import {autorun, computed, type IReactionDisposer, makeObservable, reaction} fro
 import {observer} from "mobx-react";
 
 import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent} from "components/Shared";
-import {HelpType, Polarizations, TickType} from "enums";
+import {HelpType, LinePlotSelectingMode, Polarizations, TickType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {histogramKey, type ShownHistogram, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
@@ -270,6 +270,8 @@ export class HistogramComponent extends React.Component<WidgetProps> {
             this.currentLinePlotProps = linePlotProps;
         }
 
+        const setSelectedRange = appStore.maskEditor.receiverOf(frame, stokesOfCoordinate(frame, this.widgetStore.coordinate), this.plotData);
+        const selectingProps = setSelectedRange && {selectingMode: LinePlotSelectingMode.HORIZONTAL, setSelectedRange};
         const markers = this.widgetStore.isMeanRmsVisible ? genMeanRmsMarkers(this.currentHistogram, appStore.isDarkTheme) : [];
 
         return (
@@ -277,7 +279,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
                 <div className="histogram-container">
                     <HistogramToolbarComponent widgetStore={this.widgetStore} />
                     <div className="histogram-plot">
-                        <LinePlotComponent {...this.currentLinePlotProps} markers={markers} />
+                        <LinePlotComponent {...this.currentLinePlotProps} {...selectingProps} markers={markers} />
                     </div>
                     <div>
                         <ProfilerInfoComponent info={this.genProfilerInfo(unit)} />

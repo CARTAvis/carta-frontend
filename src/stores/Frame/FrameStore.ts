@@ -102,6 +102,7 @@ import {
     transformPoint
 } from "utilities";
 
+import type {ImageMask} from "./ImageMask/imageMask";
 import {MapLines} from "./MapLines/MapLines";
 import {OverlayBeamStore} from "./OverlayBeamStore/OverlayBeamStore";
 import {OverlayScaleBarStore} from "./OverlayScaleBarStore/OverlayScaleBarStore";
@@ -151,6 +152,8 @@ export type ImageGenerationRequest =
           regionShapeOwner?: FrameStore;
           /** The plane of the source when the request was sent. Left out for a restored request that has none. */
           plane?: WorkspaceImagePlane;
+          /** The masks that the source had then. */
+          masks?: readonly ImageMask[];
       }
     | {
           type: "pv";
@@ -162,6 +165,7 @@ export type ImageGenerationRequest =
           regionShape?: WorkspaceRegionShape;
           regionShapeOwner?: FrameStore;
           plane?: WorkspaceImagePlane;
+          masks?: readonly ImageMask[];
       }
     | {type: "hips"; query: CARTA.RemoteFileRequest.$Properties}
     | {
@@ -180,6 +184,7 @@ export type ImageGenerationRequest =
           /** The image that the region belonged to then, in whose pixels `regionShape` is. */
           regionShapeOwner?: FrameStore;
           plane?: WorkspaceImagePlane;
+          masks?: readonly ImageMask[];
       };
 
 /**
@@ -299,6 +304,8 @@ export class FrameStore {
     @observable stokes: number = 0;
     @observable channel: number = 0;
     @observable requiredStokes: number = 0;
+    /** The masks that the backend has for the image, at most one for each Stokes */
+    @observable.ref masks: readonly ImageMask[] = [];
     @observable requiredChannel: number = 0;
     @observable animationChannelRange: NumberRange;
     @observable currentFrameView: FrameView | null = null;
@@ -633,6 +640,41 @@ export class FrameStore {
     @computed get shownUnit(): string | undefined {
         return this.requiredUnit && FormatIntensityUnit(this.requiredUnit);
     }
+
+    @computed get isMasked(): boolean {
+        return this.masks.length > 0;
+    }
+
+    /** The numbers of the polarizations, in the order of `polarizationInfo`: the index in the file, or the type of a computed polarization. */
+    @computed get stokesNumbers(): number[] {
+        const count = this.stokesOptions.length;
+        return this.polarizations.length ? this.polarizations.map((polarization, index) => (index < count ? index : polarization)) : [0];
+    }
+
+    /** The unit of the pixels of a polarization, as the user sees it */
+    shownUnitOf(stokes: number): string | undefined {
+        if (!this.headerUnit) {
+            return undefined;
+        }
+        if (stokes >= Math.max(this.stokesOptions.length, 1)) {
+            if (stokes === Polarizations.Pangle) {
+                return "degree";
+            }
+            if (stokes === Polarizations.PFtotal || stokes === Polarizations.PFlinear) {
+                return "%";
+            }
+        }
+        return FormatIntensityUnit(this.headerUnit);
+    }
+
+    maskOf(stokes: number): ImageMask | undefined {
+        return this.masks.find(mask => mask.stokes === stokes);
+    }
+
+    /** Only keeps the masks. `AppStore.applyMasks` tells the backend, too. */
+    @action setMasks = (masks: readonly ImageMask[]) => {
+        this.masks = masks;
+    };
 
     @computed get shouldShowBeamForAllChannels(): boolean {
         return !this.isSwappedZ && this.frameInfo.fileInfoExtended.depth > 1 && this.frameInfo.beamTable.length > 1 && this.frameInfo.beamTable.some(beam => beam.channel != null && beam.channel > 0);

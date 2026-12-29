@@ -43,6 +43,7 @@ import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {type HipsImageSettings, HipsJob} from "./HipsJob";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJob, ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {getMasks, type MaskSettings, type MaskState, setMask} from "./ImageMasks";
 import {type BeamSettings, getScaleBar, type ScaleBarSettings, type ScaleBarState, setBeam, setScaleBar} from "./ImageOverlays";
 import {
     type ChannelMapSettings,
@@ -576,6 +577,24 @@ export class ScriptingStore {
      */
     setScaleBar = (fileId: number, settings: ScaleBarSettings): ScaleBarState => {
         return setScaleBar(this.appStore, fileId, settings);
+    };
+
+    /** Returns the masks by value of an image, at most one for each polarization. */
+    getMasks = (fileId: number): MaskState[] => {
+        return getMasks(this.appStore, fileId);
+    };
+
+    /**
+     * Hides the pixels of an image outside or inside a range of values, such as `{min: 0.01}`. A hidden pixel is NaN in the image and in
+     * all calculations, such as statistics, spectra and moments. The answer comes when the backend uses the mask.
+     *
+     * @param polarization - the polarization to mask, or null for the one that the image shows.
+     * @param settings - the range, or null to remove the mask.
+     * @returns The same as {@link getMasks}.
+     * @throws A `ScriptingError` for a range that cannot be used. Then nothing has changed.
+     */
+    setMask = (fileId: number, polarization: number | null, settings: MaskSettings | null): Promise<MaskState[]> => {
+        return setMask(this.appStore, fileId, polarization, settings);
     };
 
     /**
@@ -1202,6 +1221,8 @@ export class ScriptingStore {
         getScaleBar: {params: ["fileId"], job: false},
         setScaleBar: {params: ["fileId", "settings"], job: false},
         setBeam: {params: ["fileId", "settings"], job: false},
+        getMasks: {params: ["fileId"], job: false},
+        setMask: {params: ["fileId", "polarization", "settings"], job: false},
         setRegionStyle: {params: ["fileId", "regionId", "settings"], job: false},
         startAnimation: {params: ["settings", "options"], job: true},
         stopAnimation: {params: [], job: false},

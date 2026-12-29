@@ -1,7 +1,7 @@
 import * as React from "react";
 import {FormGroup, HTMLSelect, Intent, Label, NonIdealState, type OptionProps, Switch, Text} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
-import {autorun, computed, type IReactionDisposer, makeObservable} from "mobx";
+import {action, autorun, computed, type IReactionDisposer, makeObservable} from "mobx";
 import {observer} from "mobx-react";
 
 import {ClearableNumericInputComponent, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
@@ -255,6 +255,17 @@ export class ImageSaveComponent extends React.Component {
                                 </div>
                             )}
                             <Switch className="drop-degenerate" checked={fileBrowser.shouldDropDegenerateAxes} label="Drop degenerate axes" onChange={this.onChangeShouldDropDegenerateAxes} />
+                            {activeFrame.isMasked && (
+                                <Switch
+                                    className="drop-degenerate"
+                                    checked={fileBrowser.isSaveMaskIgnored}
+                                    label="Save without the mask"
+                                    onChange={action(ev => {
+                                        fileBrowser.isSaveMaskIgnored = ev.currentTarget.checked;
+                                    })}
+                                    data-testid="save-without-mask"
+                                />
+                            )}
                         </ScrollShadow>
                     </div>
                 )}

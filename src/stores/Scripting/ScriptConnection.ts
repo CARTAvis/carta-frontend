@@ -34,6 +34,7 @@ const ACTION_TEXTS: readonly [RegExp, string][] = [
     [/^(setRasterScaling$|setClip|setPercentileRank|setCustomScale|setAlpha|setBias|setContrast|resetBias|resetContrast)/, "Changed how an image is rendered"],
     [/Matching|(set|clear|make)(Spatial|Spectral|RasterScaling)Reference/, "Matched images"],
     [/^setSpectral|^setOffsetCoordinates|^setWcsOverlay|^restoreDefaults/, "Changed the coordinates or the axes"],
+    [/^setMask/, "Changed the mask of an image"],
     [/^setScaleBar|^setBeam/, "Changed the scale bar or the beam"],
     [/^add(Region|(Ann)?Annulus)/, "Added a region"],
     [/^importRegion/, "Imported regions"],

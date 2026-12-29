@@ -31,6 +31,8 @@ export interface SaveFileSettings {
     /** The Stokes indices to save: [first, last] or [first, last, stride]. The default is all Stokes. */
     stokes?: number[];
     dropDegenerateAxes?: boolean;
+    /** Whether to save also the pixels that a mask of the image hides. The default saves them as NaN. */
+    ignoreMask?: boolean;
     /** A new rest frequency in Hz. The default keeps the rest frequency of the image. */
     restFreq?: number;
     /** Whether to replace an existing file. The default is false. */
@@ -128,7 +130,8 @@ export class SaveFileJob extends ScriptingJob {
             stokes,
             dropDegenerateAxes: settings.dropDegenerateAxes === true,
             restFreq,
-            overwrite: settings.overwrite === true
+            overwrite: settings.overwrite === true,
+            ignoreMask: settings.ignoreMask === true
         });
         void job.run(appStore);
         return job;
@@ -137,11 +140,11 @@ export class SaveFileJob extends ScriptingJob {
     private async run(appStore: AppStore) {
         const {backendService} = appStore;
         this.disposeWatch = watchConnection(appStore, (reason, message) => this.fail(reason, message));
-        const {directory, filename, fileType, channels, stokes, restFreq, dropDegenerateAxes: shouldDropAxes, overwrite: shouldOverwrite} = this.saveSettings;
+        const {directory, filename, fileType, channels, stokes, restFreq, dropDegenerateAxes: shouldDropAxes, overwrite: shouldOverwrite, ignoreMask: isMaskIgnored} = this.saveSettings;
         const fileId = this.frame.frameInfo.fileId;
         const region = this.region && regionShapeMessageOf(this.region.shape, this.region.owner);
         try {
-            const ack = await backendService.saveFile(fileId, directory, filename, SAVE_FILE_TYPES[fileType], region, channels, stokes, !shouldDropAxes, restFreq ?? NaN, shouldOverwrite, sent => {
+            const ack = await backendService.saveFile(fileId, directory, filename, SAVE_FILE_TYPES[fileType], region, channels, stokes, !shouldDropAxes, restFreq ?? NaN, shouldOverwrite, isMaskIgnored, sent => {
                 // Only this request. Another save can write the same file, and an answered request is not found any more.
                 this.cancelRequest = () => backendService.cancelMessages(message => message === sent);
             });

@@ -26,6 +26,7 @@ function makeFrame(fileId: number, name: string, settings: object = {}): FrameSt
         requiredStokes: 0,
         requiredChannel: 0,
         setFile: rs.fn(),
+        masks: [],
         ...settings
     } as unknown as FrameStore;
 }
@@ -108,6 +109,13 @@ describe("SessionRestoreStore", () => {
             },
             fileBrowserStore: {cancelFilePick: rs.fn()},
             widgetsStore: {pvGeneratorWidgets: new Map<string, object>()},
+            sendMasks: rs.fn((frame: FrameStore, masks = frame.masks) => answer(`mask ${frame.frameInfo.fileId} from ${masks.map(({min}: {min?: number}) => min)}`)),
+            sendWithMasks: rs.fn((frame: FrameStore, masks: FrameStore["masks"] | undefined, send: () => Promise<unknown>) => {
+                if (masks) {
+                    log.push(`with mask from ${masks.map(({min}) => min)}`);
+                }
+                return send();
+            }),
             showRestoredImage: rs.fn((frame: FrameStore, _hasChanged: boolean) => log.push(`show ${frame.frameInfo.fileId}`)),
             closeFile: rs.fn((frame: FrameStore) => (frames = frames.filter(other => other !== frame))),
             showRestoreFailure: rs.fn()
@@ -476,6 +484,17 @@ describe("SessionRestoreStore", () => {
         await flush();
         expect(log).not.toContain("show 2");
         expect(log).not.toContain("fit 3,undefined of 2");
+    });
+
+    test("masks the images before others are made from them, with the masks that they had then", async () => {
+        const mask = (min: number) => [{stokes: 0, min, isInsideHidden: false}];
+        const source = makeFrame(0, "cube.fits", {masks: mask(3)});
+        const moment = makeGenerated(6, "max", {request: MomentRequest(source, {masks: mask(1)}), moment: CARTA.Moment.MAX_OF_THE_SPECTRUM});
+        (moment as {masks: unknown}).masks = mask(5);
+        frames = [source, moment];
+        lose();
+        await reconnect();
+        expect(log).toEqual(["open 0", "mask 0 from 3", "show 0", "with mask from 1", "moment 6 of 0", "mask 6 from 5", "show 6"]);
     });
 
     test("a cancel does not wait for a file that still opens, and shows it when it comes", async () => {

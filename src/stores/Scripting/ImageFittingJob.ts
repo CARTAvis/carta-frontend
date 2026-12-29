@@ -244,6 +244,7 @@ export class ImageFittingJob extends ScriptingJob {
                 runInAction(() => (this.fitProgress = Math.min(Math.max(progress.progress ?? 0, 0), 1)));
             }
         });
+        const {masks} = frame;
         let ack: CARTA.FittingCalculationAck.$Properties;
         try {
             this.sent = fittingCalculationOf(message, frame, region, plane, appStore.reserveFileId);
@@ -269,7 +270,7 @@ export class ImageFittingJob extends ScriptingJob {
         try {
             // Adding an image makes it active. Keep the image that was active.
             const activeImage = appStore.activeImage;
-            const added = appStore.addFittingImages(frame, message, ack, region, plane, false);
+            const added = appStore.addFittingImages(frame, message, ack, region, plane, masks, false);
             if (added.length && activeImage && activeImage.type !== ImageType.PV_PREVIEW) {
                 appStore.setActiveImageById(activeImage.type, activeImage.store.id);
             }
