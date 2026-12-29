@@ -8,7 +8,7 @@ import * as _ from "lodash";
 import tinycolor from "tinycolor2";
 
 import {PlotType, TickType} from "enums";
-import {clamp, formatNumber, toFixed} from "utilities";
+import {clamp, formatNumber, getTickDigits, type NumberFormat, toFixed} from "utilities";
 
 Chart.register(Legend, LinearScale, LineElement, LogarithmicScale, PointElement, Annotation);
 
@@ -26,6 +26,8 @@ export class PlotContainerProps {
     lineColor?: string;
     opacity?: number;
     isDarkMode?: boolean;
+    /** The labels of the ticks are written in it. */
+    numberFormat?: NumberFormat;
     tickTypeX?: TickType;
     /** Returns the ticks of an axis that is not linear, by their positions. */
     getTicksX?: (min: number, max: number) => {value: number; label: string}[];
@@ -383,9 +385,9 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
     };
 
     private static formatTicksScientific = (value: number, index: number, ticks: Tick[]) => {
-        // Enough digits to tell two ticks apart
         const step = ticks.length > 1 ? Math.abs(ticks[1].value - ticks[0].value) : 0;
-        return formatNumber(value, step > 0 && value !== 0 ? Math.max(Math.ceil(Math.log10(Math.abs(value) / step)) + 1, 1) + 1 : 3);
+        const digits = getTickDigits(value, step);
+        return formatNumber(value, digits, digits);
     };
 
     private static formatTicksInteger = (value: number, index: number, ticks: Tick[]) => {
@@ -431,6 +433,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         } else if (props.opacity !== nextProps.opacity) {
             return true;
         } else if (props.tickTypeX !== nextProps.tickTypeX) {
+            return true;
+        } else if (props.numberFormat?.digits !== nextProps.numberFormat?.digits || props.numberFormat?.notation !== nextProps.numberFormat?.notation) {
             return true;
         } else if (props.getTicksX !== nextProps.getTicksX) {
             return true;

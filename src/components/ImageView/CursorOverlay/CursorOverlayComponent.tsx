@@ -4,7 +4,7 @@ import classNames from "classnames";
 import {observer} from "mobx-react";
 import type {CursorInfo, SpectralInfo} from "models";
 
-import {formattedExponential, isAstBadPoint, NUMBER_FORMAT, toFixed} from "utilities";
+import {formatNumber, getNumberFormat, isAstBadPoint, toFixed} from "utilities";
 
 import "./CursorOverlayComponent.scss";
 
@@ -40,11 +40,15 @@ export class CursorOverlayComponent extends React.Component<CursorOverlayProps> 
                 infoStrings.push(`WCS: (${cursorInfo.infoWCS.x}, ${cursorInfo.infoWCS.y})`);
             }
             if (posImageSpace && !isAstBadPoint(posImageSpace)) {
-                infoStrings.push(`Image: (${toFixed(posImageSpace.x, NUMBER_FORMAT.extraCoordinateDigits)}, ${toFixed(posImageSpace.y, NUMBER_FORMAT.extraCoordinateDigits)})`);
+                const {extraCoordinateDigits} = getNumberFormat();
+                infoStrings.push(`Image: (${toFixed(posImageSpace.x, extraCoordinateDigits)}, ${toFixed(posImageSpace.y, extraCoordinateDigits)})`);
             }
         }
         if (this.props.cursorValue !== undefined) {
-            let valueString = `Value: ${this.props.hasCursorValueToPercentage ? toFixed(this.props.cursorValue, 1) + " %" : formattedExponential(this.props.cursorValue, this.props.decimals, this.props.unit, true, true)}`;
+            const {cursorValue, decimals, unit, hasCursorValueToPercentage} = this.props;
+            // The space keeps the place of a minus sign.
+            const number = `${cursorValue >= 0 ? " " : ""}${formatNumber(cursorValue, decimals + 1)}`;
+            let valueString = `Value: ${hasCursorValueToPercentage ? `${toFixed(cursorValue, 1)} %` : unit ? `${number} ${unit}` : number}`;
             if (isNaN(this.props.cursorValue)) {
                 valueString = "NaN";
             }

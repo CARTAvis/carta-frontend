@@ -15,6 +15,7 @@ import {
     FrameScaling,
     ImagePanelMode,
     LastSessionMode,
+    NumberNotation,
     PasteOffsetUnit,
     PreferenceKeys,
     RestFrameShiftMode,
@@ -46,6 +47,7 @@ import {
 import {ApiService} from "services";
 import {isClipRule} from "utilities/scaling/clipRules";
 import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
+import {setNumberFormatSource} from "utilities/units/numberFormat";
 
 import {SESSION_PREFERENCES} from "./SessionPreferences";
 
@@ -323,6 +325,20 @@ export class PreferenceStore {
     /** The desktop app brings its windows back, as other apps do. A browser asks. */
     @computed get lastSessionMode(): LastSessionMode {
         return this.valueInEffect(PreferenceKeys.GLOBAL_LAST_SESSION) ?? (window.location.protocol === "file:" ? LastSessionMode.Always : LastSessionMode.Ask);
+    }
+
+    /** The significant digits of shown values, or 0 for as many as each value needs */
+    @computed get numberDigits(): number {
+        return this.valueInEffect(PreferenceKeys.GLOBAL_NUMBER_DIGITS) ?? 0;
+    }
+
+    @computed get numberNotation(): NumberNotation {
+        return this.valueInEffect(PreferenceKeys.GLOBAL_NUMBER_NOTATION) ?? NumberNotation.Automatic;
+    }
+
+    /** How many digits more shown coordinates have than they need to tell two pixels apart */
+    @computed get extraCoordinateDigits(): number {
+        return this.valueInEffect(PreferenceKeys.GLOBAL_EXTRA_COORDINATE_DIGITS) ?? 0;
     }
 
     @computed get fileFilterMode(): FileFilterMode {
@@ -998,6 +1014,9 @@ export class PreferenceStore {
             PreferenceKeys.GLOBAL_THEME,
             PreferenceKeys.GLOBAL_AUTOLAUNCH,
             PreferenceKeys.GLOBAL_LAST_SESSION,
+            PreferenceKeys.GLOBAL_NUMBER_DIGITS,
+            PreferenceKeys.GLOBAL_NUMBER_NOTATION,
+            PreferenceKeys.GLOBAL_EXTRA_COORDINATE_DIGITS,
             PreferenceKeys.GLOBAL_FILE_FILTER_MODE,
             PreferenceKeys.GLOBAL_CURSOR_POSITION,
             PreferenceKeys.GLOBAL_ZOOM_MODE,
@@ -1210,5 +1229,6 @@ export class PreferenceStore {
 
     private constructor() {
         makeObservable(this);
+        setNumberFormatSource(() => ({digits: this.numberDigits, notation: this.numberNotation, extraCoordinateDigits: this.extraCoordinateDigits}));
     }
 }

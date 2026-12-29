@@ -8,7 +8,7 @@ import {ResizeDetector, SimpleTableComponent} from "components/Shared";
 import {HelpType, ImageType} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {formattedExponential, toFixed} from "utilities";
+import {formatNumber, getNumberFormat, toFixed} from "utilities";
 
 import "./CursorInfoComponent.scss";
 
@@ -55,7 +55,7 @@ export class CursorInfoComponent extends React.Component<WidgetProps> {
             return "-";
         }
 
-        let valueString = frame.requiredUnit === "%" ? toFixed(frame.cursorValue.value, 1) : formattedExponential(frame.cursorValue.value, frame.pixelValueDecimals(frame.cursorValue.value), "", true, true);
+        let valueString = frame.requiredUnit === "%" ? toFixed(frame.cursorValue.value, 1) : `${frame.cursorValue.value >= 0 ? " " : ""}${formatNumber(frame.cursorValue.value, frame.pixelValueDecimals(frame.cursorValue.value) + 1)}`;
         if (isNaN(frame.cursorValue.value)) {
             valueString = "NaN";
         }
@@ -95,11 +95,12 @@ export class CursorInfoComponent extends React.Component<WidgetProps> {
             return "-";
         }
 
+        const decimals = Math.max(3, getNumberFormat().extraCoordinateDigits);
         return (
             <React.Fragment>
-                {toFixed(x, 3)}
+                {toFixed(x, decimals)}
                 <br />
-                {toFixed(y, 3)}
+                {toFixed(y, decimals)}
             </React.Fragment>
         );
     };

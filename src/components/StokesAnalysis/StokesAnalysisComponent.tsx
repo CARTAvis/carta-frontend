@@ -12,7 +12,7 @@ import {type Point2D} from "models";
 import {AnimatorStore, AppStore, type DefaultWidgetConfig, type SpectralProfileStore, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {StokesAnalysisWidgetStore} from "stores/Widgets";
-import {binarySearchByX, clamp, closestPointIndexToCursor, formatNumber, formattedNotation, getColorForTheme, minMaxArray, minMaxPointArrayZ, normalising, polarizationAngle, polarizedIntensity, toFixed, TRANSPARENT_COLOR} from "utilities";
+import {binarySearchByX, clamp, closestPointIndexToCursor, formatNumber, getColorForTheme, minMaxArray, minMaxPointArrayZ, normalising, polarizationAngle, polarizedIntensity, toFixed, TRANSPARENT_COLOR} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -918,7 +918,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
         }
         const frame = this.widgetStore.effectiveFrame;
         if (frame && this.plotData) {
-            const xLabel = this.cursorInfo.xUnit === "Channel" ? "Channel " + toFixed(this.cursorInfo.channel) : formattedNotation(this.cursorInfo.channel) + " " + this.cursorInfo.xUnit;
+            const xLabel = this.cursorInfo.xUnit === "Channel" ? "Channel " + toFixed(this.cursorInfo.channel) : formatNumber(this.cursorInfo.channel, 6) + " " + this.cursorInfo.xUnit;
             const isFractionalPol = this.widgetStore.isFractionalPolVisible;
             const qLabel = isFractionalPol ? ", Q/I: " : ", Q: ";
             const uLabel = isFractionalPol ? ", U/I: " : ", U: ";

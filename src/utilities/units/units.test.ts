@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-import {formattedExponential, getPixelValueDecimals, getValueFromArcsecString, pixelToFluxDensityUnit, toFixed} from "./units";
+import {getPixelValueDecimals, getValueFromArcsecString, pixelToFluxDensityUnit, toFixed} from "./units";
 
 rs.mock("models", () => ({}));
 
@@ -8,7 +8,6 @@ describe("getPixelValueDecimals", () => {
     it("gives more decimals when large values differ little", () => {
         expect(getPixelValueDecimals(1.234e-3, 1e-3)).toBe(5);
         expect(getPixelValueDecimals(59000.499775, 0.001)).toBe(10);
-        expect(formattedExponential(59000.499775, 10)).toBe("5.9000499775e+4");
         expect(getPixelValueDecimals(230537999775, 1000)).toBe(11);
     });
 

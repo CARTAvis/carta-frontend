@@ -11,7 +11,7 @@ import {FittingContinuum, HelpType, LinePlotSelectingMode, PlotType, SmoothingTy
 import {type Point2D} from "models";
 import {AnimatorStore, AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type MultiPlotData, SpectralProfileWidgetStore} from "stores/Widgets";
-import {binarySearchByX, clamp, formatNumber, formattedExponential, getColorForTheme, getPixelValueDecimals, toFixed, toFormattedNotationByDiff} from "utilities";
+import {binarySearchByX, clamp, formatNumber, getColorForTheme, getPixelValueDecimals, toFixed, toFormattedNotationByDiff} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -266,7 +266,7 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
                 profilerInfo.push({
                     infoString:
                         this.isMeanRmsVisible && this.plotData.yMean !== undefined && this.plotData.yRms !== undefined
-                            ? `${cursorInfoString}, Mean/RMS: ${formattedExponential(this.plotData.yMean, this.valueDecimals(this.plotData.yMean))}/${formattedExponential(this.plotData.yRms, 2)}`
+                            ? `${cursorInfoString}, Mean/RMS: ${formatNumber(this.plotData.yMean, this.valueDecimals(this.plotData.yMean) + 1)}/${formatNumber(this.plotData.yRms, 3)}`
                             : cursorInfoString
                 });
             } else {

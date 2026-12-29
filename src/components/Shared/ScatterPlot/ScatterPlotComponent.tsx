@@ -11,7 +11,7 @@ import {ToolbarComponent} from "components/Shared/LinePlot/Toolbar/ToolbarCompon
 import {DragMode, InteractionMode, type PlotType, TickType, ZoomMode} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
-import {clamp, exportTsvFile, getExportFileName, toExponential} from "utilities";
+import {clamp, exportTsvFile, getExportFileName, getNumberFormat, toExponential} from "utilities";
 
 import "./ScatterPlotComponent.scss";
 
@@ -853,7 +853,9 @@ export class ScatterPlotComponent extends React.Component<ScatterPlotComponentPr
                     onMouseLeave={this.onMouseLeave}
                     tabIndex={0}
                 >
-                    {this.width > 0 && this.height > 0 && <PlotContainerComponent {...this.props} plotRefUpdated={this.onPlotRefUpdated} chartAreaUpdated={this.updateChart} width={this.width} height={this.height} />}
+                    {this.width > 0 && this.height > 0 && (
+                        <PlotContainerComponent {...this.props} numberFormat={getNumberFormat()} plotRefUpdated={this.onPlotRefUpdated} chartAreaUpdated={this.updateChart} width={this.width} height={this.height} />
+                    )}
                     {this.width > 0 && this.height > 0 && this.props.renderOverlay && this.props.renderOverlay(this.width, this.height, this.chartArea)}
                     {this.width > 0 && this.height > 0 && (
                         <Stage className={"annotation-stage"} width={this.width} height={this.height} onMouseMove={this.onStageMouseMove} onMouseDown={this.onStageMouseDown} onMouseUp={this.onStageMouseUp} onWheel={this.onStageWheel}>

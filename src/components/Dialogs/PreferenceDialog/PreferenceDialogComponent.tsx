@@ -5,7 +5,7 @@ import type {ColorResult} from "@uiw/react-color";
 import {CARTA} from "carta-protobuf";
 import classNames from "classnames";
 import * as _ from "lodash";
-import {action, computed, makeObservable, observable, runInAction} from "mobx";
+import {action, computed, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
 
@@ -21,11 +21,26 @@ import {
     ScalingSelectComponent,
     ScrollShadow
 } from "components/Shared";
-import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, LastSessionMode, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
+import {
+    BeamType,
+    ContourGeneratorType,
+    ConvertToGB,
+    CursorInfoVisibility,
+    DialogId,
+    FileFilterMode,
+    FrameScaling,
+    HelpType,
+    LastSessionMode,
+    NumberNotation,
+    PasteOffsetUnit,
+    PreferenceDialogTabs,
+    PreferenceKeys,
+    TelemetryMode
+} from "enums";
 import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PERCENTILE_CLIP, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
-import {clamp, CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, NUMBER_FORMAT, type NumberNotation, SWATCH_COLORS} from "utilities";
+import {clamp, CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, SWATCH_COLORS} from "utilities";
 
 import {colormapSessionKeys, otherScalingParameterKeys, splitSessionKeys} from "./sessionValueKeys";
 
@@ -287,22 +302,22 @@ export class PreferenceDialogComponent extends React.Component {
                     </HTMLSelect>
                 </FormGroup>
                 <FormGroup inline={true} label="Digits of values">
-                    <HTMLSelect value={NUMBER_FORMAT.digits} onChange={ev => runInAction(() => (NUMBER_FORMAT.digits = Number(ev.currentTarget.value)))}>
+                    <HTMLSelect value={preference.numberDigits} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_NUMBER_DIGITS, Number(ev.currentTarget.value))} data-testid="number-digits-select">
                         <option value={0}>Automatic</option>
-                        {[2, 3, 4, 5, 6, 7, 8, 10, 12].map(digits => (
+                        {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(digits => (
                             <option key={digits} value={digits}>{`${digits} significant digits`}</option>
                         ))}
                     </HTMLSelect>
                 </FormGroup>
                 <FormGroup inline={true} label="Notation of values">
-                    <HTMLSelect value={NUMBER_FORMAT.notation} onChange={ev => runInAction(() => (NUMBER_FORMAT.notation = ev.currentTarget.value as NumberNotation))}>
-                        <option value="automatic">Automatic</option>
-                        <option value="decimal">Decimal (0.0286)</option>
-                        <option value="scientific">Scientific (2.86e-2)</option>
+                    <HTMLSelect value={preference.numberNotation} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_NUMBER_NOTATION, ev.currentTarget.value)} data-testid="number-notation-select">
+                        <option value={NumberNotation.Automatic}>Automatic</option>
+                        <option value={NumberNotation.Decimal}>Decimal (0.0286)</option>
+                        <option value={NumberNotation.Scientific}>Scientific (2.86e-2)</option>
                     </HTMLSelect>
                 </FormGroup>
                 <FormGroup inline={true} label="Digits of coordinates">
-                    <HTMLSelect value={NUMBER_FORMAT.extraCoordinateDigits} onChange={ev => runInAction(() => (NUMBER_FORMAT.extraCoordinateDigits = Number(ev.currentTarget.value)))}>
+                    <HTMLSelect value={preference.extraCoordinateDigits} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_EXTRA_COORDINATE_DIGITS, Number(ev.currentTarget.value))} data-testid="coordinate-digits-select">
                         <option value={0}>Automatic</option>
                         {[1, 2, 3, 4].map(digits => (
                             <option key={digits} value={digits}>{`${digits} more`}</option>

@@ -1323,10 +1323,10 @@ export class OverlaySettings {
         // The settings start with the preferences.
         this.recordPreferences();
 
-        // if the system is manually selected, set new default formats & update active frame's wcs settings
+        // if the system is manually selected, or another format is preferred, set new default formats & update active frame's wcs settings
         autorun(() => {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const _ = this.global.system;
+            const _ = [this.global.system, PreferenceStore.Instance.wcsType];
             this.setFormatsFromSystem();
             AppStore.Instance.frames.forEach(frame => {
                 if (frame?.isValidWcs && frame?.wcsInfoForTransformation && this.global.explicitSystem && this.global.explicitSystem !== SystemType.Image) {
