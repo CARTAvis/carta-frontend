@@ -1,16 +1,16 @@
 import * as AST from "ast_wrapper";
-import type {CARTA} from "carta-protobuf";
+import {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogUpdateMode, WorkspaceItemKind} from "enums";
-import {type WorkspaceCatalogImageOverlay, type WorkspaceCatalogSelection} from "models";
+import {CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogType, CatalogUpdateMode, WorkspaceItemKind} from "enums";
+import {type WorkspaceCatalogImageOverlay, type WorkspaceCatalogSelection, type WorkspaceCatalogTableColumn} from "models";
 import {CatalogWebGLService, type StreamedMessage} from "services";
-import {AppStore, CatalogDisplayStore, type CatalogOnlineQueryProfileStore, type CatalogProfileStore, WidgetsStore} from "stores";
+import {AppStore, CatalogDisplayStore, CatalogOnlineQueryProfileStore, type CatalogProfileStore, WidgetsStore} from "stores";
 import {CatalogWidgetBindingStore} from "stores/Catalog/CatalogWidgetBindingStore";
 import {type FrameStore} from "stores/Frame";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
-import {CatalogAxisEligibility, type CatalogCoordinateSystem, getDegreesPerCatalogUnit, minMaxArray, PendingRequestTracker, type RequestOutcome, setAstCatalogSystem} from "utilities";
+import {CatalogAxisEligibility, type CatalogCoordinateSystem, getDegreesPerCatalogUnit, minMaxArray, PendingRequestTracker, readCatalogTable, type RequestOutcome, setAstCatalogSystem} from "utilities";
 
 type CatalogOverlayCoords = {
     x: Float32Array;
@@ -408,6 +408,28 @@ export class CatalogStore {
         } finally {
             this.releaseFileId(fileId);
         }
+    }
+
+    /**
+     * Opens a table that a script made, or that a workspace holds, as a catalog. No file or server is needed.
+     *
+     * @returns the file ID of the catalog, or undefined when the image was closed.
+     * @throws A `CatalogTableError` when the table is not valid.
+     */
+    openTable(frame: FrameStore, name: string, columns: readonly WorkspaceCatalogTableColumn[], options: {system?: CatalogSystemType; isShownInWidgets?: boolean} = {}): Promise<number | undefined> {
+        const {headers, data, size} = readCatalogTable(columns);
+        return this.open(
+            frame,
+            async fileId => {
+                const fileInfo = {name, type: CARTA.CatalogFileType.VOTable, description: "Table from a script"};
+                const profileStore = new CatalogOnlineQueryProfileStore({fileId, fileInfo, dataSize: size, directory: ""}, headers, data, CatalogType.TABLE);
+                if (options.system) {
+                    profileStore.setCatalogCoordinateSystem(options.system);
+                }
+                return profileStore;
+            },
+            {isShownInWidgets: options.isShownInWidgets}
+        );
     }
 
     /** Everything that has to hold once a catalog exists, in the order it has to be set up. */

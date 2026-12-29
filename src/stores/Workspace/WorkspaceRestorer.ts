@@ -2815,6 +2815,9 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (source.type === "file") {
             return `The catalog ${source.filename}`;
         }
+        if (source.type === "table") {
+            return `The catalog ${source.name}`;
+        }
         const service = source.type === "simbad" ? "SIMBAD" : "VizieR";
         const table = source.type === "vizier" && source.table ? ` ${source.table}` : "";
         const image = catalogInfo.associatedImageId === undefined ? undefined : this.images.get(catalogInfo.associatedImageId);
@@ -2825,7 +2828,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     private catalogTask(catalogInfo: WorkspaceCatalog): RestoreTask {
         const state = {source: catalogInfo.source, isRepointed: false};
         return {
-            subject: () => (state.source.type === "file" ? describeCatalogSource(state.source) : this.labelOfCatalog(catalogInfo)),
+            subject: () => (state.source.type === "file" || state.source.type === "table" ? describeCatalogSource(state.source) : this.labelOfCatalog(catalogInfo)),
             imageIds: [],
             catalogIds: [catalogInfo.id],
             attempt: () => this.attemptCatalog(catalogInfo, state),
@@ -2912,7 +2915,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 causeCatalogId,
                 reason,
                 repointKind: source.type === "file" ? "catalog" : undefined,
-                canRetry: source.type !== "file",
+                canRetry: source.type === "simbad" || source.type === "vizier",
                 database: source.type === "simbad" ? CatalogDatabase.SIMBAD : source.type === "vizier" ? CatalogDatabase.VIZIER : undefined,
                 dependents: []
             };
@@ -2938,6 +2941,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (source.type === "file") {
             const fileId = yield* awaitedFlow<number | undefined>(this.appStore.appendCatalog(source.directory ?? "", source.filename, StreamingRowSource.INIT_TABLE_ROWS, targetFrameId));
             return typeof fileId === "number" ? fileId : undefined;
+        }
+        if (source.type === "table") {
+            const frame = targetFrameId === undefined ? this.appStore.activeFrame : this.appStore.getFrame(targetFrameId);
+            return frame ? yield* awaited(this.appStore.catalogStore.openTable(frame, source.name, source.columns)) : undefined;
         }
         const skip = () => {
             query.isSkipped = true;
@@ -2975,7 +2982,12 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             if (!this.isCurrent) {
                 return;
             }
-            this.showProgress("Applying the catalog settings", index + 1, catalogs.length, catalogInfo.source.type === "file" ? describeCatalogSource(catalogInfo.source) : this.labelOfCatalog(catalogInfo));
+            this.showProgress(
+                "Applying the catalog settings",
+                index + 1,
+                catalogs.length,
+                catalogInfo.source.type === "file" || catalogInfo.source.type === "table" ? describeCatalogSource(catalogInfo.source) : this.labelOfCatalog(catalogInfo)
+            );
             const request = this.startCatalogConfig(catalogInfo);
             if (!request) {
                 continue;

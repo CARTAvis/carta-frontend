@@ -964,6 +964,21 @@ describe("WorkspaceRestorer", () => {
         expect(updateCenter).not.toHaveBeenCalled();
     });
 
+    test("opens the table of a script from the workspace, without a file or a query", async () => {
+        const {appStore} = createSession();
+        const openTable = rs.fn((..._args: unknown[]) => Promise.resolve<number | undefined>(10));
+        Object.assign(appStore.catalogStore, {openTable});
+        const columns = [{name: "RA", type: "number" as const, values: [1, 2]}];
+        const workspace = createWorkspace({catalogs: [{id: 1, source: {type: "table", name: "My sources", columns}, associatedImageId: 1}]});
+
+        expect(await restore(workspace)).toEqual([]);
+        expect(openTable.mock.calls[0].slice(1)).toEqual(["My sources", columns]);
+
+        openTable.mockRejectedValueOnce(new Error("The table has no rows"));
+        const issues = await restoreIssues(workspace);
+        expect(issues.map(issue => issue.message)).toContain("Could not load the catalog My sources: The table has no rows");
+    });
+
     test("loads a saved VizieR table through its source and reports one without a table", async () => {
         createSession();
         const source: WorkspaceCatalogQuerySource = {type: "vizier", center: {x: 12.5, y: -30.25}, system: CatalogSystemType.FK5, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 500, table: "I/355/gaiadr3"};

@@ -42,6 +42,15 @@ export function listWidgets(appStore: AppStore): ScriptingWidget[] {
     return [...docked, ...floating].filter(({type}) => !HIDDEN_TYPES.includes(type));
 }
 
+/** Selects the tab of an open widget, or brings it above the other floating widgets. */
+export function revealWidget(appStore: AppStore, {id, place}: ScriptingWidget): void {
+    if (place === "floating") {
+        appStore.zIndexManager.updateIndexOnSelect(id);
+    } else {
+        appStore.layoutStore.layoutModel?.doAction(Actions.selectTab(id));
+    }
+}
+
 /**
  * Shows a widget: selects its tab, brings it above the other floating widgets, or opens a floating one when none is open.
  *
@@ -51,11 +60,7 @@ export function showWidget(appStore: AppStore, type: string, {isNew = false}: Sh
     const openWidgets = listWidgets(appStore);
     const existing = isNew ? undefined : openWidgets.find(widget => widget.type === type);
     if (existing) {
-        if (existing.place === "floating") {
-            appStore.zIndexManager.updateIndexOnSelect(existing.id);
-        } else {
-            appStore.layoutStore.layoutModel?.doAction(Actions.selectTab(existing.id));
-        }
+        revealWidget(appStore, existing);
         return existing;
     }
     const entries = [...appStore.widgetsStore.CARTAWidgets.values()];

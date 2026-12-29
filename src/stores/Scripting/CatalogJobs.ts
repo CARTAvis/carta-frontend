@@ -14,7 +14,7 @@ import {watchConnection, watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
 /** The names of the catalog types, as a script reads them. */
-const CATALOG_TYPE_NAMES: Record<CatalogType, string> = {[CatalogType.FILE]: "file", [CatalogType.SIMBAD]: "simbad", [CatalogType.VIZIER]: "vizier"};
+const CATALOG_TYPE_NAMES: Record<CatalogType, string> = {[CatalogType.FILE]: "file", [CatalogType.SIMBAD]: "simbad", [CatalogType.VIZIER]: "vizier", [CatalogType.TABLE]: "table"};
 
 /** One column of a catalog. */
 export interface ScriptingCatalogColumn {
@@ -29,7 +29,7 @@ export interface ScriptingCatalogColumn {
 export interface ScriptingCatalogDescription {
     catalogId: number;
     imageFileId: number | null;
-    /** "file", "simbad" or "vizier". */
+    /** "file", "simbad", "vizier" or "table". */
     type: string;
     /** The file name, or the name of the query. */
     name: string;
@@ -142,7 +142,7 @@ export function catalogDescriptionOf(catalogId: number): ScriptingCatalogDescrip
  *
  * @throws A `ScriptingError` when the catalog is busy.
  */
-function checkCatalogIdle(catalogId: number) {
+export function checkCatalogIdle(catalogId: number) {
     const {catalogStore, profileStore} = catalogOf(catalogId);
     if (profileStore.isLoadingOntoImage || catalogStore.catalogRequests.isPending(catalogId)) {
         throw new ScriptingError("catalog_busy", `Catalog ${catalogId} is reading rows`);

@@ -111,6 +111,68 @@ describe("catalog scripting", () => {
         expect(store.listCatalogs(4)).toEqual([]);
     });
 
+    describe("tables of scripts", () => {
+        const table = {
+            name: " My sources ",
+            system: "FK5",
+            columns: [
+                {name: "ID", type: "integer" as const, values: ["4295806720038400001", 2, 3, 4]},
+                {name: "FLUX", type: "number" as const, unit: "mJy", values: [4, 1, null, 3]}
+            ]
+        };
+
+        test("add a table without a file or a widget, and read its rows", async () => {
+            const {store, backendService} = createSession();
+            const createWidget = rs.spyOn(WidgetsStore.Instance, "createFloatingCatalogWidget");
+            const catalog = await store.addCatalogTable(3, table);
+            expect(catalog).toMatchObject({imageFileId: 3, type: "table", name: "My sources", numRows: 4, coordinateSystem: "FK5"});
+            expect(backendService.loadCatalogFile).not.toHaveBeenCalled();
+            expect(createWidget).not.toHaveBeenCalled();
+            expect(store.getCatalogRows(catalog.catalogId)).toEqual({
+                rows: [0, 1, 2, 3],
+                numRows: 4,
+                columns: [
+                    {name: "ID", type: "Int64", values: ["4295806720038400001", 2, 3, 4]},
+                    {name: "FLUX", type: "Double", values: [4, 1, null, 3]}
+                ]
+            });
+            expect(store.getCatalogRows(catalog.catalogId, {columns: ["FLUX"], start: 1, maxRows: 2})).toEqual({rows: [1, 2], numRows: 4, columns: [{name: "FLUX", type: "Double", values: [1, null]}]});
+        });
+
+        test("select rows by their first number, also when the table is filtered and sorted", async () => {
+            const {store} = createSession();
+            const {catalogId} = await store.addCatalogTable(3, table);
+            const profileStore = catalogStore.catalogProfileStores.get(catalogId)!;
+            profileStore.setColumnFilter(">=3", "FLUX");
+            profileStore.rows.applyFilters(profileStore.getTableFilters(), profileStore.columnIndices);
+            profileStore.rows.sortBy("FLUX", CARTA.SortingType.Ascending);
+            expect(store.getCatalogRows(catalogId, {columns: ["FLUX"]})).toMatchObject({rows: [3, 0], columns: [{values: [3, 4]}]});
+
+            store.selectCatalogRows(catalogId, [0]);
+            expect(profileStore.selectedPointIndices).toEqual([1]);
+            expect(store.getCatalogRows(catalogId, {isSelectedOnly: true})).toMatchObject({rows: [0], numRows: 1, columns: [{values: ["4295806720038400001"]}, {values: [4]}]});
+            expect(errorOf(() => store.selectCatalogRows(catalogId, [0, 1]))).toMatchObject({reason: "invalid_settings", parameter: "rows[1]"});
+            expect(profileStore.selectedPointIndices).toEqual([1]);
+            store.selectCatalogRows(catalogId, []);
+            expect(store.getCatalogRows(catalogId, {isSelectedOnly: true}).rows).toEqual([]);
+        });
+
+        test("refuse a table, rows and plots that are not valid", async () => {
+            const {store} = createSession();
+            await expect(store.addCatalogTable(9, table)).rejects.toMatchObject({reason: "image_not_open"});
+            await expect(store.addCatalogTable(3, {...table, name: ""})).rejects.toMatchObject({parameter: "settings.name"});
+            await expect(store.addCatalogTable(3, {...table, system: "x"})).rejects.toMatchObject({parameter: "settings.system"});
+            await expect(store.addCatalogTable(3, {...table, columns: []})).rejects.toMatchObject({reason: "invalid_settings", parameter: "settings.columns"});
+            expect(catalogStore.catalogProfileStores.size).toBe(0);
+            const {catalogId} = await store.addCatalogTable(3, {...table, columns: [...table.columns, {name: "Name", type: "string", values: ["a", "b", "c", "d"]}]});
+            expect(errorOf(() => store.getCatalogRows(catalogId, {columns: ["x"]}))).toMatchObject({parameter: "options.columns[0]"});
+            expect(errorOf(() => store.getCatalogRows(catalogId, {start: -1}))).toMatchObject({parameter: "options.start"});
+            expect(errorOf(() => store.showCatalogPlot(catalogId, {type: "scatter", xColumn: "FLUX"}))).toMatchObject({parameter: "settings.yColumn"});
+            expect(errorOf(() => store.showCatalogPlot(catalogId, {type: "histogram", xColumn: "Name"}))).toMatchObject({parameter: "settings.xColumn"});
+            expect(errorOf(() => store.showCatalogPlot(catalogId, {type: "histogram", xColumn: "FLUX", numBins: 0}))).toMatchObject({parameter: "settings.numBins"});
+        });
+    });
+
     test("report a refused load, a lost connection, and close a catalog that a cancelled job opened", async () => {
         const {store, backendService, state} = createSession();
         backendService.loadCatalogFile.mockRejectedValueOnce(new RequestError("Cannot read file.", CARTA.ErrorCode.ERROR_READ_FAILED));

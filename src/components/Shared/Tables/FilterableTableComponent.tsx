@@ -177,7 +177,7 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
             rowIndex = this.props.shouldShowSelectedData && this.props.sortedIndices ? this.props.sortedIndices[rowIndex] : this.props.sortedIndexMap[rowIndex];
         }
         let cellContext = rowIndex < columnData.length ? columnData[rowIndex] : "";
-        if (typeof cellContext === "boolean" && this.props.catalogType === CatalogType.FILE) {
+        if (typeof cellContext === "boolean" && (this.props.catalogType === CatalogType.FILE || this.props.catalogType === CatalogType.TABLE)) {
             cellContext = cellContext.toString();
         } else if (typeof cellContext === "number" && isNaN(cellContext)) {
             // Only a float can be NaN in the file. In a column of integers, NaN stands for a missing value.

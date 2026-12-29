@@ -3,6 +3,7 @@ export * from "./ast/ast";
 export * from "./catalog/axisColumns";
 export * from "./catalog/catalogHistogram";
 export * from "./catalog/catalogScatter";
+export * from "./catalog/catalogTable";
 export * from "./catalog/columnTypeLabel";
 export * from "./catalog/constants";
 export * from "./catalog/contentHash";

@@ -2,9 +2,10 @@ import {type Mock, rs} from "@rstest/core";
 import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 
-import {CatalogDatabase, CatalogSystemType, ImageType, PreferenceKeys, RegionId, WorkspaceItemKind} from "enums";
+import {CatalogDatabase, CatalogSystemType, CatalogType, ImageType, PreferenceKeys, RegionId, WorkspaceItemKind} from "enums";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, WorkspaceIdRegistry, WorkspaceSnapshotter} from "stores";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
+import {readCatalogTable} from "utilities";
 import {closedSchema} from "utilities/schema/closedSchema";
 
 // Closed, so that a field the schema does not declare fails the test.
@@ -390,6 +391,40 @@ describe("WorkspaceSnapshotter", () => {
         expect(workspace.catalogs?.[0].contentHash).toBeUndefined();
         // A catalog file is not queried, so no mirror is saved.
         expect(workspace.catalogMirrors).toBeUndefined();
+    });
+
+    describe("tables of scripts", () => {
+        const withTable = (text: string) => {
+            const session = createSession();
+            const {headers, data} = readCatalogTable([
+                {name: "ID", type: "integer", values: ["4295806720038400001", 2]},
+                {name: "Name", type: "string", values: [text, "b"]}
+            ]);
+            Object.assign(session.profileStore, {isFileBasedCatalog: false, catalogType: CatalogType.TABLE, catalogHeader: headers});
+            Object.assign(session.profileStore.rows, {data, originalData: data});
+            return new WorkspaceSnapshotter().capture();
+        };
+
+        test("are saved with their rows, without a fingerprint", () => {
+            const {workspace, issues} = withTable("a");
+            expect(issues).toEqual([]);
+            expect(workspace.catalogs?.[0].source).toEqual({
+                type: "table",
+                name: "sources.vot",
+                columns: [
+                    {name: "ID", type: "integer", values: ["4295806720038400001", 2]},
+                    {name: "Name", type: "string", values: ["a", "b"]}
+                ]
+            });
+            expect(workspace.catalogs?.[0].contentHash).toBeUndefined();
+            expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
+        });
+
+        test("are not saved, and the user is told, when they are too large", () => {
+            const {workspace, issues} = withTable("a".repeat(WorkspaceSnapshotter.MAX_SAVED_TABLE_BYTES));
+            expect(workspace.catalogs).toEqual([]);
+            expect(issues.map(({kind, message}) => [kind, message])).toEqual([[WorkspaceItemKind.Catalog, "Could not save the catalog sources.vot: the tables of scripts take more than 4 MB, which a workspace keeps at most"]]);
+        });
     });
 
     test("saves the mirror that an online catalog was queried from", () => {

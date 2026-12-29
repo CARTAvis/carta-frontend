@@ -22,6 +22,18 @@ import {
     VizierTableSearchJob,
     type VizierTableSearchSettings
 } from "./CatalogJobs";
+import {
+    addCatalogTable,
+    type CatalogPlotSettings,
+    type CatalogRowsOptions,
+    type CatalogTableSettings,
+    getCatalogRows,
+    type ScriptingCatalogRows,
+    selectCatalogRows,
+    type SelectCatalogRowsOptions,
+    showCatalogPlot,
+    showCatalogTable
+} from "./CatalogTables";
 import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {type HipsImageSettings, HipsJob} from "./HipsJob";
@@ -359,6 +371,54 @@ export class ScriptingStore {
      */
     setCatalogStyle = (catalogId: number, style: Parameters<typeof setCatalogStyle>[1]) => {
         return setCatalogStyle(catalogId, style);
+    };
+
+    /**
+     * Adds a table of a script to the image with the file ID `fileId`, as a catalog. No file is needed, and a workspace saves the rows. It
+     * does not open a widget. It returns the catalog, as `getCatalog` does.
+     *
+     * @throws A `ScriptingError` when the image is not open, or when the table is not valid.
+     */
+    addCatalogTable = async (fileId: number, settings: CatalogTableSettings) => {
+        const catalog = await addCatalogTable(this.appStore, fileId, settings);
+        this.activity.addCatalog(catalog.catalogId);
+        return catalog;
+    };
+
+    /**
+     * Returns the rows that the table of a catalog holds, in its order, or only the selected ones.
+     *
+     * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when a column is not there or not read.
+     */
+    getCatalogRows = (catalogId: number, options?: CatalogRowsOptions): ScriptingCatalogRows => {
+        return getCatalogRows(catalogId, options);
+    };
+
+    /**
+     * Selects rows of a catalog by their numbers. An empty list clears the selection.
+     *
+     * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when the table does not show a row.
+     */
+    selectCatalogRows = (catalogId: number, rows: number[], options?: SelectCatalogRowsOptions): void => {
+        selectCatalogRows(catalogId, rows, options);
+    };
+
+    /**
+     * Shows a catalog in a table widget, and opens one when there is none. The image of the catalog becomes the active one.
+     *
+     * @throws A `ScriptingError` when there is no such catalog.
+     */
+    showCatalogTable = (catalogId: number): ScriptingWidget => {
+        return showCatalogTable(this.appStore, catalogId);
+    };
+
+    /**
+     * Opens a scatter plot or a histogram of the columns of a catalog in a new widget. The image of the catalog becomes the active one.
+     *
+     * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when a setting is not valid.
+     */
+    showCatalogPlot = (catalogId: number, settings: CatalogPlotSettings): ScriptingWidget => {
+        return showCatalogPlot(this.appStore, catalogId, settings);
     };
 
     /**
@@ -1005,6 +1065,11 @@ export class ScriptingStore {
         listAdded: {params: [], job: false},
         removeAdded: {params: ["kinds"], job: false},
         introduce: {params: ["name"], job: false},
+        addCatalogTable: {params: ["fileId", "settings"], job: false},
+        getCatalogRows: {params: ["catalogId", "options"], job: false},
+        selectCatalogRows: {params: ["catalogId", "rows", "options"], job: false},
+        showCatalogTable: {params: ["catalogId"], job: false},
+        showCatalogPlot: {params: ["catalogId", "settings"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

@@ -45,6 +45,9 @@ export class CatalogOnlineQueryProfileStore extends AbstractCatalogProfileStore 
                     isDisplayed = true;
                 } else if (this.catalogType === CatalogType.VIZIER && (CatalogOnlineQueryProfileStore.VizierInitialedColumnsKeyWords.includes(header.name) || index < PreferenceStore.Instance.catalogDisplayedColumnSize)) {
                     isDisplayed = true;
+                } else if (this.catalogType === CatalogType.TABLE) {
+                    // A script chose the columns, so the user wants to see all of them.
+                    isDisplayed = true;
                 }
                 const controlHeader: ControlHeader = {columnIndex: header.columnIndex, dataIndex: index, display: isDisplayed, filter: "", columnWidth: null};
                 controlHeaders.set(header.name, controlHeader);
