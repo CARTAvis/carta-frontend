@@ -7,7 +7,7 @@ import {observer} from "mobx-react";
 
 import {TaskProgressDialogComponent} from "components/Dialogs";
 import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, ResizeDetector, SafeNumericInput, ScrollShadow} from "components/Shared";
-import {HelpType, ImageType, PlotType, RegionId} from "enums";
+import {HelpType, ImageType, LinePlotSelectingMode, PlotType, RegionId} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type FrameStore, RenderConfigStore} from "stores/Frame";
 import {type HistogramAxis} from "stores/RegionAnalysis/HistogramAxes";
@@ -356,6 +356,11 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                     linePlotProps.yMin = 0.5;
                 }
             }
+        }
+
+        const setSelectedRange = appStore.maskEditor.receiverOf(frame, frame.requiredStokes, this.plotData);
+        if (setSelectedRange) {
+            Object.assign(linePlotProps, {selectingMode: LinePlotSelectingMode.HORIZONTAL, setSelectedRange, graphClicked: undefined, graphRightClicked: undefined});
         }
 
         if (frame.renderConfig) {

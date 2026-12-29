@@ -115,6 +115,7 @@ import {
     requestShapeOf
 } from "stores/ImageGeneration/ImageGenerationRequests";
 import {maskRangeMessageOf, regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
+import {ImageMaskEditorStore} from "stores/ImageMaskEditor/ImageMaskEditorStore";
 import {LastSessionStore} from "stores/LastSession/LastSessionStore";
 import {ClipRegionFollower} from "stores/RegionAnalysis/ClipRegionFollower";
 import {ClipRuleApplier} from "stores/RegionAnalysis/ClipRuleApplier";
@@ -376,6 +377,7 @@ export class AppStore {
     @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<string, ShownHistogram>>> = new Map();
     readonly regionAnalyses = new RegionAnalysisStore(this);
     readonly sessionRestore = new SessionRestoreStore(this);
+    readonly maskEditor = new ImageMaskEditorStore(this);
 
     /** Whether the images are being restored after a reconnect. */
     get isResumingSession(): boolean {
@@ -2754,6 +2756,7 @@ export class AppStore {
             setInterval(this.regionAnalyses.refresh, AppStore.RequirementsCheckInterval);
             this.regionAnalyses.followImages();
             new ClipRegionFollower(this).follow();
+            this.maskEditor.follow();
             new ClipRuleApplier(this).follow();
         }
 

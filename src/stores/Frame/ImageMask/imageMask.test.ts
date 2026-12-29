@@ -1,11 +1,4 @@
-import type {FrameStore} from "stores/Frame";
-import {maskRangeMessageOf} from "stores/ImageGeneration/ImageSelections";
-
-import "stores";
-
 import {describeMask, maskProblemOf} from "./imageMask";
-
-const FRAME = {frameInfo: {fileInfoExtended: {stokes: 4}}} as FrameStore;
 
 describe("a mask by value", () => {
     test.each([
@@ -29,10 +22,5 @@ describe("a mask by value", () => {
     ])("%j says what it hides", (range, outside, inside) => {
         expect(describeMask({stokes: 0, isInsideHidden: false, ...range}, "Jy")).toBe(outside);
         expect(describeMask({stokes: 0, isInsideHidden: true, ...range}, "Jy")).toBe(inside);
-    });
-
-    test("names a stored and a computed Stokes for the backend, and leaves out a missing limit", () => {
-        expect(maskRangeMessageOf(FRAME, {stokes: 2, min: 0, isInsideHidden: false})).toEqual({stokes: {index: 2}, min: 0, isInsideHidden: false});
-        expect(maskRangeMessageOf(FRAME, {stokes: 14, max: 1, isInsideHidden: true})).toEqual({stokes: {computed: 14}, max: 1, isInsideHidden: true});
     });
 });

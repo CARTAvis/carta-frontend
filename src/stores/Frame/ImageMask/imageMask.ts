@@ -1,4 +1,4 @@
-import {formatNumber, withUnit} from "utilities";
+import {formatNumber, withUnit} from "utilities/units/numberFormat";
 
 /** Hides pixels of one Stokes of an image by their value, in the unit of the image. A hidden pixel is NaN in all calculations. */
 export interface ImageMask {
