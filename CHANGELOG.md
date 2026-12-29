@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added opening, drawing, styling and closing catalogs, and querying SIMBAD and VizieR, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
+* Fixed the channel map going back to an earlier channel when the user moved on within half a second.
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
 * Fixed dashed contours having longer or shorter dashes in 200% and 400% image exports than on the screen ([#3152](https://github.com/CARTAvis/carta-frontend/issues/3152)).

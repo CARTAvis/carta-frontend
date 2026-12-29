@@ -35,6 +35,7 @@ test("a delayed channel change does not reach the image that the user switches t
     expect(frames[0].setChannel).toHaveBeenCalledWith(3);
 
     frames[0].setChannel.mockClear();
+    frames[0].requiredChannel = 0;
     store.setStartChannel(5);
     store.setStartChannel(0);
     rs.advanceTimersByTime(200);
@@ -75,5 +76,25 @@ test("a delayed channel change does not overwrite a channel chosen on the new pa
     rs.advanceTimersByTime(200);
 
     expect(frame.setChannel).not.toHaveBeenCalledWith(4);
+    rs.useRealTimers();
+});
+
+test("an earlier channel that is shown late does not move the map, and the channel that the user asks for does", () => {
+    rs.useFakeTimers();
+    const frame = observable({channel: 0, requiredChannel: 0, frameInfo: {fileInfoExtended: {depth: 12}}, setChannel: (channel: number) => runInAction(() => (frame.requiredChannel = channel))});
+    const imageViewConfigStore = observable({visibleImages: [{type: ImageType.FRAME, store: frame}]}, {}, {deep: false});
+    Object.assign(AppStore.Instance, {imageViewConfigStore});
+    const store = new ChannelMapStore();
+    store.setChannelMapEnabled(true);
+
+    frame.setChannel(3);
+    store.setStartChannel(6);
+    rs.advanceTimersByTime(200);
+    expect(frame.requiredChannel).toBe(6);
+    runInAction(() => (frame.channel = 3));
+    expect(store.startChannel).toBe(6);
+
+    frame.setChannel(1);
+    expect(store.startChannel).toBe(1);
     rs.useRealTimers();
 });
