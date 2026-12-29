@@ -37,8 +37,6 @@ uniform float uBias;
 uniform float uContrast;
 
 out vec4 v_colour;
-out vec2 v_location;
-out float v_length;
 
 #define PI radians(180.0)
 
@@ -72,8 +70,6 @@ void main() {
     vec2 offset = getOffsetFromId(gl_VertexID);
     float featherWidth = uFeatherWidth;
     offset = vec2((lineWidth + featherWidth) * offset.x, (lineLength + featherWidth) * offset.y);
-    // location vertex attribute is in line space before rotation
-    v_location = offset;
     // Build a screen-space rectangle from the image-space direction. This keeps the
     // edges perpendicular while allowing anisotropic zoom to change the line slope.
     vec2 referenceDirection = rotate2D(vec2(0.0, 1.0), angle + uRotationAngle);
@@ -91,7 +87,6 @@ void main() {
     vec2 adjustedPosition = (posRefSpace * uRangeScale + uRangeOffset) * 2.0 - 1.0;
 
     gl_Position = vec4(adjustedPosition.x, adjustedPosition.y, 0, 1);
-    v_length = lineLength;
 
     if (uCmapEnabled > 0) {
         float x = calculateScaledIntensity(data.z);

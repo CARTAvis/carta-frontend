@@ -59,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the list of HiPS surveys being empty ([#3136](https://github.com/CARTAvis/carta-frontend/issues/3136)).
 * Fixed the mask of moment images being inaccurate when the factor of the intensity unit differs between channels ([#3219](https://github.com/CARTAvis/carta-frontend/issues/3219)).
 * Fixed gaps in closed contours ([#3145](https://github.com/CARTAvis/carta-frontend/issues/3145)).
-* Fixed seams in the blocks of vector overlays, and the lines being wider than set ([#3143](https://github.com/CARTAvis/carta-frontend/issues/3143)).
+* Fixed bright seams inside the blocks and lines of vector overlays ([#3143](https://github.com/CARTAvis/carta-frontend/issues/3143)).
 * Fixed an export of an image view that is too large for the browser giving an empty image without a message ([#3109](https://github.com/CARTAvis/carta-frontend/issues/3109)).
 * Fixed the Region List showing world coordinates when the overlay shows image coordinates ([#3087](https://github.com/CARTAvis/carta-frontend/issues/3087)).
 * Fixed catalog sources without a size being drawn on Windows.
