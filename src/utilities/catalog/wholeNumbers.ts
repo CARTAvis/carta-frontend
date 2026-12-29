@@ -50,8 +50,19 @@ function toBigInt(value: unknown): bigint {
     return typeof value === "number" && Number.isFinite(value) ? BigInt(value) : BigInt(0);
 }
 
-/** Reads a decimal whole number, such as "-12". Returns undefined for anything else. */
+/** Reads a decimal number without rounding if it is whole, such as "-12", "12.0" or "1.2e1". Returns undefined for anything else. */
 export function parseWholeNumber(text: string): bigint | undefined {
-    const trimmed = text.trim();
-    return /^[+-]?\d+$/.test(trimmed) ? BigInt(trimmed.replace("+", "")) : undefined;
+    const [, sign, whole, fraction = "", exponent = "0"] = /^([+-]?)(\d*)\.?(\d*)(?:e([+-]?\d+))?$/i.exec(text.trim()) ?? [];
+    const digits = `${whole ?? ""}${fraction}`;
+    const numZeros = Number(exponent) - fraction.length;
+    // Integers of catalogs have at most 20 digits.
+    if (!digits || numZeros > 20) {
+        return undefined;
+    }
+    const numDecimals = Math.max(-numZeros, 0);
+    if (/[1-9]/.test(digits.slice(Math.max(digits.length - numDecimals, 0)))) {
+        return undefined;
+    }
+    const magnitude = BigInt((digits.slice(0, Math.max(digits.length - numDecimals, 0)) || "0") + "0".repeat(Math.max(numZeros, 0)));
+    return sign === "-" ? -magnitude : magnitude;
 }
