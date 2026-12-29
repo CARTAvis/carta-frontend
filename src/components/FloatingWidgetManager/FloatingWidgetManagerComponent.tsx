@@ -34,7 +34,7 @@ import {
 } from "components";
 import {ImageType} from "enums";
 import {canPopoutWidget} from "models/Layout/FlexLayoutModelFactory";
-import {AppStore, CatalogStore, type WidgetConfig, type WidgetProps, WidgetsStore} from "stores";
+import {AppStore, type WidgetConfig, type WidgetProps, WidgetsStore} from "stores";
 
 type FloatingWidgetRenderer = (widgetConfig: WidgetConfig) => React.ReactNode;
 
@@ -53,55 +53,6 @@ export class FloatingWidgetManagerComponent extends React.Component {
     private floatingSettingType = "floating-settings";
     private floatingWidgetContentRenderers?: Map<string, FloatingWidgetRenderer>;
     private floatingWidgetSettingsRenderers?: Map<string, FloatingWidgetRenderer>;
-
-    private removeFloatingWidget = (widgetId: string) => {
-        WidgetsStore.Instance.removeFloatingWidget(widgetId);
-    };
-
-    private getPreviewFrameIndex = (widgetId: string) => {
-        return parseInt(widgetId.split("-")[2]);
-    };
-
-    private removeCatalogOverlayWidget = (componentId?: string) => {
-        if (!componentId) {
-            return;
-        }
-
-        const widgetsStore = WidgetsStore.Instance;
-        widgetsStore.removeFloatingWidgetComponent(componentId);
-        widgetsStore.deleteCatalogWidget(componentId);
-    };
-
-    private removeCatalogPlotWidget = (componentId?: string) => {
-        if (!componentId) {
-            return;
-        }
-
-        const widgetsStore = WidgetsStore.Instance;
-        widgetsStore.removeFloatingWidgetComponent(componentId);
-        CatalogStore.Instance.widgetBindings.closeComponent(componentId);
-    };
-
-    private removeLayerListSettingsWidget = (widget: WidgetConfig) => {
-        if (widget.parentId) {
-            WidgetsStore.Instance.layerListWidgets.get(widget.parentId)?.resetSelectedFrameIndex();
-        }
-
-        this.removeFloatingWidget(widget.id);
-    };
-
-    private removePvPreviewWidget = (widget: WidgetConfig) => {
-        if (widget.parentId) {
-            WidgetsStore.Instance.pvGeneratorWidgets.get(widget.parentId)?.removePreviewFrame(this.getPreviewFrameIndex(widget.parentId));
-        }
-
-        this.removeFloatingWidget(widget.id);
-    };
-
-    private removePvGeneratorWidget = (widgetId: string) => {
-        WidgetsStore.Instance.pvGeneratorWidgets.get(widgetId)?.removePreviewFrame(this.getPreviewFrameIndex(widgetId));
-        this.removeFloatingWidget(widgetId);
-    };
 
     private getFloatingWidgetId = (widget: WidgetConfig) => {
         return widget.componentId ? widget.componentId : widget.id;
@@ -154,29 +105,6 @@ export class FloatingWidgetManagerComponent extends React.Component {
         // rearrange will cause a bug of empty table, change to zIndex
         const zIndexManager = AppStore.Instance.zIndexManager;
         zIndexManager.updateIndexOnSelect(this.getFloatingWidgetId(widget));
-    };
-
-    onFloatingWidgetClosed = (widget: WidgetConfig) => {
-        switch (widget.type) {
-            case CatalogOverlayComponent.WidgetConfig.type:
-                this.removeCatalogOverlayWidget(widget.componentId);
-                break;
-            case CatalogPlotComponent.WidgetConfig.type:
-                this.removeCatalogPlotWidget(widget.componentId);
-                break;
-            case LayerListSettingsPanelComponent.WidgetConfig.type:
-                this.removeLayerListSettingsWidget(widget);
-                break;
-            case PvPreviewComponent.WidgetConfig.type:
-                this.removePvPreviewWidget(widget);
-                break;
-            case PvGeneratorComponent.WidgetConfig.type:
-                this.removePvGeneratorWidget(widget.id);
-                break;
-            default:
-                this.removeFloatingWidget(widget.id);
-                break;
-        }
     };
 
     private getWidgetContent(widgetConfig: WidgetConfig) {
@@ -241,7 +169,7 @@ export class FloatingWidgetManagerComponent extends React.Component {
                                 zIndex={zIndex}
                                 shouldShowPinButton={shouldShowPinButton}
                                 onSelected={() => this.onFloatingWidgetSelected(w)}
-                                onClosed={() => this.onFloatingWidgetClosed(w)}
+                                onClosed={() => WidgetsStore.Instance.closeFloatingWidget(w)}
                                 shouldShowFloatingSettingsButton={shouldShowSettingsButton}
                                 canPopout={canPopout}
                                 floatingWidgets={widgetConfigs.length}
