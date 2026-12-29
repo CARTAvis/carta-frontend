@@ -58,7 +58,7 @@ function polarizationIndexOf({stokes, polarizations, frameInfo}: FrameStore): nu
 }
 
 export function animationStateOf({animatorStore, activeFrame, activeImageIndex}: AppStore): AnimationState {
-    // The required channel does not follow an animation, and the shown channel follows a change of the user a moment later.
+    // Give the channel on the screen while an animation plays. Otherwise the image shows the channel that it is set to a moment later.
     const channel = activeFrame && (animatorStore.isAnimationActive ? activeFrame.channel : activeFrame.requiredChannel);
     return {
         isPlaying: animatorStore.isAnimationActive,
@@ -271,8 +271,14 @@ export class AnimationJob extends ScriptingJob {
         }
         if (!this.isRunning) {
             this.onEnd();
+        } else if (!animatorStore.isAnimationActive) {
+            this.fail("request_failed", "The animation did not start");
         }
-        await started;
+        try {
+            await started;
+        } catch (err) {
+            this.failRequest(err);
+        }
     }
 
     /** Shows the first position of the range. */
@@ -303,9 +309,12 @@ export class AnimationJob extends ScriptingJob {
         }
     }
 
-    /** The user, another script or the backend stopped the animation. */
+    /** The backend refused the animation, or the user, another script or the animator stopped it. */
     private onStop(round: OneRound | undefined) {
-        if (round) {
+        const {startError} = this.appStore.animatorStore;
+        if (startError) {
+            this.failRequest(startError);
+        } else if (round) {
             this.end("cancelled");
         } else {
             this.complete();

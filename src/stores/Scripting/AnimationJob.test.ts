@@ -35,6 +35,7 @@ describe("animation jobs", () => {
         const animator = observable(
             {
                 isAnimationActive: false,
+                startError: undefined as unknown,
                 isFrontendAnimationMode: false,
                 animationMode: AnimationMode.CHANNEL,
                 playMode: PlayMode.FORWARD,
@@ -133,6 +134,18 @@ describe("animation jobs", () => {
         const lost = await store.startAnimation({});
         runInAction(() => (appStore.backendService.connectionStatus = ConnectionStatus.CLOSED));
         expect(store.getJob(lost.id)).toMatchObject({status: "failed", reason: "connection_lost"});
+    });
+
+    test.each([false, true])("fail when the backend refuses the animation, or when none starts, with loop %s", async shouldLoop => {
+        const {store, animator} = createSession();
+        const refused = await store.startAnimation({loop: shouldLoop});
+        runInAction(() => Object.assign(animator, {startError: new Error("No such channel"), isAnimationActive: false}));
+        expect(store.getJob(refused.id)).toMatchObject({status: "failed", reason: "request_failed", error: expect.stringContaining("No such channel")});
+
+        animator.startAnimation.mockImplementation(async () => {});
+        Object.assign(animator, {startError: undefined});
+        const {id} = await store.startAnimation({loop: shouldLoop});
+        expect(store.getJob(id)).toMatchObject({status: "failed", reason: "request_failed", error: expect.stringContaining("did not start")});
     });
 
     test("show the first image for the time of a frame, and end at the last one", async () => {

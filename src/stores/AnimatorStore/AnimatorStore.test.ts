@@ -218,6 +218,9 @@ describe("AnimatorStore channel playback", () => {
         replies[0].reject(new Error("failed"));
         await start;
         expect(store.isAnimationActive).toBe(false);
+        expect(store.startError).toMatchObject({message: "failed"});
+        void store.startAnimation();
+        expect(store.startError).toBeUndefined();
     });
 
     test.each(["reject", "resolve"] as const)("ignores a stale server animation %s after switching to frame playback", async outcome => {

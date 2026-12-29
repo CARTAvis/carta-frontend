@@ -115,7 +115,11 @@ export class AnimatorStore {
         this.numericInputType = type;
     };
 
+    /** Why the backend refused the last start, for a caller that waits for the animation. */
+    startError: unknown = undefined;
+
     @flow.bound *startAnimation() {
+        this.startError = undefined;
         if (this.shouldStartAnimationDisable) {
             return;
         }
@@ -200,6 +204,7 @@ export class AnimatorStore {
         } catch (err) {
             console.error(err);
             if (!isStale()) {
+                this.startError = err;
                 this.isAnimationActive = false;
             }
             return;
