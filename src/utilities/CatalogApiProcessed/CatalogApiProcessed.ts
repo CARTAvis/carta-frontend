@@ -128,6 +128,11 @@ export class CatalogApiProcessing {
         }
     }
 
+    /**
+     * Returns the tables of an answer of VizieR. It has none when nothing was found.
+     *
+     * @throws The error in the answer when it has no tables. A mirror that cannot reach its database also answers with the HTTP status 200.
+     */
     public static processVizierData(data: string): Map<string, VizierResource> {
         const resources: Map<string, VizierResource> = new Map();
         const parser = new DOMParser();
@@ -158,6 +163,13 @@ export class CatalogApiProcessing {
                         resources.set(name, res);
                     }
                 }
+            }
+        }
+        if (!resources.size) {
+            const errors = [...dom.documentElement.getElementsByTagName("INFO")].filter(info => info.getAttribute("name") === "Error");
+            const message = errors.map(info => info.getAttribute("value")?.trim()).find(value => value);
+            if (message) {
+                throw new Error(`VizieR answered with an error: ${message}`);
             }
         }
         return resources;
