@@ -74,13 +74,13 @@ export class MultiPlotProps {
     isHidden?: boolean;
     followingData?: string[];
     shouldNotExport?: boolean;
-    /** The half length of the error bar of each point. Undefined for a point without one */
-    errors?: (number | undefined)[];
+    /** The lower and the upper end of the error bar of each point. Undefined for a point without one */
+    errorRanges?: ([number, number] | undefined)[];
     /** The color of each point. Left out for that of the line */
     pointColors?: string[];
 }
 
-type DatasetWithErrors = ChartDataset<"scatter"> & Pick<MultiPlotProps, "errors">;
+type DatasetWithErrors = ChartDataset<"scatter"> & Pick<MultiPlotProps, "errorRanges">;
 
 function* isolatedSampleIndices(line: LineElement) {
     if (!line.options.segment) {
@@ -169,9 +169,9 @@ const ISOLATED_SAMPLES: Plugin = {
 const ERROR_BARS: Plugin = {
     id: "errorBars",
     beforeDatasetDraw({ctx, chartArea, data}, {meta, index}) {
-        const {errors, data: values} = data.datasets[index] as DatasetWithErrors;
+        const {errorRanges, data: values} = data.datasets[index] as DatasetWithErrors;
         const {xScale, yScale} = meta;
-        if (!errors || !xScale || !yScale) {
+        if (!errorRanges || !xScale || !yScale) {
             return;
         }
         const colors = (data.datasets[index] as DatasetWithErrors).pointBackgroundColor;
@@ -180,13 +180,12 @@ const ERROR_BARS: Plugin = {
         const cap = spacing < 8 ? 0 : 3;
         clipArea(ctx, chartArea);
         ctx.lineWidth = 1;
-        errors.forEach((error, i) => {
-            const {x, y} = values[i] as {x: number; y: number};
-            if (error === undefined || !isFinite(y)) {
+        errorRanges.forEach((range, i) => {
+            if (!range?.every(isFinite)) {
                 return;
             }
-            const pixelX = xScale.getPixelForValue(x);
-            const [bottom, top] = [yScale.getPixelForValue(y - error), yScale.getPixelForValue(y + error)];
+            const pixelX = xScale.getPixelForValue((values[i] as {x: number}).x);
+            const [bottom, top] = range.map(end => yScale.getPixelForValue(end));
             ctx.strokeStyle = Array.isArray(colors) ? colors[i] : (colors as string);
             ctx.beginPath();
             ctx.moveTo(pixelX, bottom);
@@ -789,8 +788,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     multiPlotDatasetConfig.pointBackgroundColor = props.pointColors;
                     multiPlotDatasetConfig.pointBorderColor = "rgba(0, 0, 0, 0)";
                 }
-                if (props.errors) {
-                    (multiPlotDatasetConfig as DatasetWithErrors).errors = props.errors;
+                if (props.errorRanges) {
+                    (multiPlotDatasetConfig as DatasetWithErrors).errorRanges = props.errorRanges;
                     multiPlotDatasetConfig.pointBackgroundColor ??= currentLineColor;
                 }
 

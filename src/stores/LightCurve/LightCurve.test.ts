@@ -52,7 +52,7 @@ const MakeFrame = (id: number, mjd: number, {regions = [MakeRegion()] as ReturnT
     polarizations,
     requiredPolarization: polarizations[0],
     coordinateOptionsZ: polarizations.map(polarization => ({value: `${CARTA.PolarizationType[polarization]}z`, label: `Stokes ${CARTA.PolarizationType[polarization]}`})),
-    regionSet: {focusedRegion: regions[0], regions},
+    regionSet: {focusedRegion: regions[0] ?? {...MakeRegion(RegionId.CURSOR, CARTA.RegionType.POINT)}, regions},
     spatialReference: null,
     getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
     getRegionProperties: () => ["circle"]
@@ -306,6 +306,17 @@ describe("LightCurve", () => {
         expect(curve.polarizationName).toBe("Stokes I");
     });
 
+    test("a new curve takes the polarization on the screen by its name, unless the user or a workspace chose another", () => {
+        const {I: stokesI, Q: stokesQ} = CARTA.PolarizationType;
+        show([MakeFrame(1, 59000)]);
+        const [curve, current] = [new LightCurve(1, "auto-blue"), new LightCurve(2, "auto-blue", {coordinate: "z"})];
+        curve.update();
+        expect(curve.coordinate).toBe("z");
+        show([MakeFrame(2, 59000, {polarizations: [stokesQ, stokesI]})]);
+        [curve, current].forEach(each => each.update());
+        expect([curve.coordinate, current.coordinate]).toEqual(["Qz", "z"]);
+    });
+
     test("the times of a cube can be its channels", () => {
         show([MakeFrame(1, 59000, {times: [0, 1, 2], isChannelAxis: true})], false);
         const curve = new LightCurve(1, "auto-blue");
@@ -419,6 +430,21 @@ describe("LightCurve", () => {
             expect(widget.zoom.yMin).toBe(3);
             widget.changeCurve({method: LightCurveMethod.Statistics});
             expect(widget.zoom).toEqual({xMin: 1, xMax: 2, yMin: undefined, yMax: undefined});
+        });
+
+        test("says in the summary what a pale point is", () => {
+            expect(open([source(1), source(0.2)]).widget.summary).toMatch(/pale: below 3 sigma/);
+            expect(open([source(1)]).widget.summary).not.toMatch(/pale/);
+        });
+
+        test("shows all times again if none is left in the zoomed range", () => {
+            const {widget} = open([source(1), source(2)]);
+            widget.setZoom({xMin: 58990, xMax: 59010, yMin: 1, yMax: 2});
+            widget.dropEmptyZoom();
+            expect(widget.zoom.xMin).toBe(58990);
+            show([MakeFrame(5, 60000)]);
+            widget.dropEmptyZoom();
+            expect(widget.zoom).toEqual({xMin: undefined, xMax: undefined, yMin: 1, yMax: 2});
         });
 
         test("shows the times as dates, days since the first one, or numbers", () => {
