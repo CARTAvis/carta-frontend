@@ -514,12 +514,14 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                                     <Tooltip
                                         position={tooltipPosition}
                                         content={
-                                            <span>
-                                                Export image ({exportHotkey}: 100% PNG){this.exportImageTooltip()}
-                                            </span>
+                                            appStore.exportBlocker ?? (
+                                                <span>
+                                                    Export image ({exportHotkey}: 100% PNG){this.exportImageTooltip()}
+                                                </span>
+                                            )
                                         }
                                     >
-                                        <AnchorButton disabled={appStore.isExportingImage} icon="floppy-disk" data-testid="export-image-view-button" />
+                                        <AnchorButton disabled={!appStore.canExportImage} icon="floppy-disk" data-testid="export-image-view-button" />
                                     </Tooltip>
                                 </PopoverNext>
                             </>

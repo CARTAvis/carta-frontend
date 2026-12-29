@@ -6,6 +6,7 @@ import {ContourWebGLService} from "services";
 import {ContourStore, getContourSourceVertices} from "./ContourStore";
 
 rs.mock("services", () => ({ContourWebGLService: Object.defineProperty({}, "Instance", {configurable: true, get: () => ({gl: null})})}));
+rs.mock("models", () => ({}));
 rs.mock("utilities", () => ({GL2: {ARRAY_BUFFER: 34962, STATIC_DRAW: 35044}}));
 
 /**
@@ -84,8 +85,8 @@ describe("ContourStore", () => {
             const store = new ContourStore();
             const first = new Float32Array([1, 2, 3, 4, 5, 6]);
             const second = new Float32Array([7, 8, 9, 10]);
-            store.addContourData(new Int32Array([0]), first, 0.5);
-            store.addContourData(new Int32Array([0]), second, 1);
+            store.addPart({level: 1, indexOffsets: new Int32Array([0]), coordinates: first}, {}, 0.5);
+            store.addPart({level: 1, indexOffsets: new Int32Array([0]), coordinates: second}, {part: 1, isLast: true}, 1);
             // The store does not hold on to the arrays it was given.
             first.fill(0);
             second.fill(0);
@@ -110,7 +111,7 @@ describe("ContourStore", () => {
         const service = rs.spyOn(ContourWebGLService, "Instance", "get").mockReturnValue({gl} as never);
         try {
             const store = new ContourStore();
-            store.addContourData(new Int32Array([0]), new Float32Array([1, 2, 3, 4]), 1);
+            store.addPart({level: 1, indexOffsets: new Int32Array([0]), coordinates: new Float32Array([1, 2, 3, 4])}, {isLast: true}, 1);
             store.clearData();
             expect(store.hasValidData).toBe(false);
             expect(store.getExportChunks()).toEqual([]);
@@ -123,7 +124,7 @@ describe("ContourStore", () => {
     test("keeps the vertices on the CPU when there is no WebGL context", () => {
         const store = new ContourStore();
         const vertices = new Float32Array([1, 2, 3, 4]);
-        store.addContourData(new Int32Array([0]), vertices, 1);
+        store.addPart({level: 1, indexOffsets: new Int32Array([0]), coordinates: vertices}, {isLast: true}, 1);
         expect(store.getExportChunks()).toEqual([{vertices, indexOffsets: new Int32Array([0])}]);
     });
 });

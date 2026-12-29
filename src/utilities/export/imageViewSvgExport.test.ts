@@ -53,6 +53,7 @@ describe("getPanelSvg", () => {
             renderWidth: 100,
             renderHeight: 80,
             zoomLevel: 2,
+            effectiveZoomLevel: {x: 2, y: 2},
             spatialReference: null,
             spatialTransform: null,
             overlayStore: {viewWidth: 120, viewHeight: 100, padding},
@@ -75,9 +76,10 @@ describe("getPanelSvg", () => {
             beamProperties: null,
             // The mock has one beam for every channel.
             getBeamProperties() {
-                return this.beamProperties;
+                return this.beamProperties && {...this.beamProperties, overlayBeamSettings: this.overlayBeamSettings};
             },
             overlayBeamSettings: {isVisible: false},
+            overlayScaleBarSettings: {isVisible: false},
             contourConfig: {
                 isVisible: true,
                 color: {r: 255, g: 255, b: 0, a: 1},
@@ -717,7 +719,7 @@ describe("getPanelSvg", () => {
     ])("honors color-blending contour (%s) and vector (%s) visibility without exporting beams", (isContourVisible, isVectorOverlayVisible) => {
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 10, y: 6, angle: 0};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
         const panel = getPanelSvg(0, 0, 100, {type: ImageType.COLOR_BLENDING, store: {baseFrame: frame, isContourVisible, isVectorOverlayVisible}} as never);
 
         expect(panel?.querySelectorAll("#contours path")).toHaveLength(isContourVisible ? 1 : 0);
@@ -780,7 +782,7 @@ describe("getPanelSvg", () => {
         mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 10, y: 6, angle: 0};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
 
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
         const cells = panelSvg?.querySelectorAll("#beams > g");
@@ -796,7 +798,7 @@ describe("getPanelSvg", () => {
         frame.renderHeight = frame.channelMapInnerOverlayStore.renderHeight;
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 200, y: 200, angle: 0};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
 
         const panel = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
         const cell = panel?.querySelector("#beams > g");
@@ -813,8 +815,8 @@ describe("getPanelSvg", () => {
         mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], numColumns: 2, numRows: 2};
         frame.hasVisibleBeam = true;
         frame.shouldShowBeamForAllChannels = true;
-        frame.getBeamProperties = ({channel}: {channel: number}) => ({x: 4 + 2 * channel, y: 4, angle: 0});
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.getBeamProperties = ({channel}: {channel: number}) => ({x: 4 + 2 * channel, y: 4, angle: 0, overlayBeamSettings: frame.overlayBeamSettings});
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
 
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
         const cells = [...(panelSvg?.querySelectorAll("#beams > g") ?? [])];
@@ -891,7 +893,7 @@ describe("getPanelSvg", () => {
         frame.hasVisibleBeam = true;
         frame.effectiveZoomLevel = {x: 4, y: 2};
         frame.beamProperties = {x: 10, y: 6, angle: 45};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
         const beam = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#beam-profile");
         const x = 2 * Math.sqrt((10 * 10) / 2 + (6 * 6) / 2) + 10;
         const y = 80 - Math.sqrt((10 * 10) / 2 + (6 * 6) / 2) - 10;
@@ -973,7 +975,7 @@ describe("getPanelSvg", () => {
     test("renders vector overlays in front of the beam", () => {
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 10, y: 6, angle: 0};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
 
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
         const children = [...(panelSvg?.children ?? [])];
@@ -985,7 +987,7 @@ describe("getPanelSvg", () => {
     test("stacks the layers in the screen's order", () => {
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 10, y: 6, angle: 0};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
         const astOverlay = document.createElementNS("http://www.w3.org/2000/svg", "g");
         astOverlay.id = "ast-overlay";
         renderAstOverlayToSvgMock.mockReturnValue(astOverlay);
@@ -1008,7 +1010,7 @@ describe("getPanelSvg", () => {
     test("renders contours in front of the beam", () => {
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 10, y: 6, angle: 0};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
 
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
         const children = [...(panelSvg?.children ?? [])];
@@ -1021,7 +1023,7 @@ describe("getPanelSvg", () => {
         mockAppStore.pixelRatio = 2;
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 10, y: 6, angle: 0};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
 
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);
         const beam = panelSvg?.querySelector("#beam-profile ellipse");
@@ -1042,11 +1044,11 @@ describe("getPanelSvg", () => {
         panelElement.id = `image-panel-${column}-0`;
         frame.hasVisibleBeam = true;
         frame.beamProperties = {x: 200, y: 200, angle: 0};
-        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, shiftX: 0, shiftY: 0};
+        frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
 
         const panel = getPanelSvg(column, 0, 100, {type: ImageType.FRAME, store: frame} as never);
         const ellipse = panel?.querySelector("#beam-profile ellipse");
-        expect(Number(ellipse?.getAttribute("cx")) - Number(ellipse?.getAttribute("rx"))).toBeLessThan(0);
+        expect(Number(ellipse?.getAttribute("cx")) + Number(ellipse?.getAttribute("rx"))).toBeGreaterThan(100 * pixelRatio);
         expect(panel?.querySelector("#beams")).toHaveAttribute("clip-path", `url(#beam-clip-${column}-0)`);
         const clip = panel?.querySelector(`#beam-clip-${column}-0 rect`);
         expect(clip).toHaveAttribute("x", "0");

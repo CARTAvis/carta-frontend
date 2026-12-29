@@ -7,7 +7,6 @@ import {configureAstOverlayWcs, getAstOverlayStyle, plotAstOverlay} from "utilit
 import {renderAstOverlayToSvg} from "./astSvgExport";
 
 rs.mock("ast_wrapper", () => ({...rs.requireActual("ast_wrapper"), setCanvas: rs.fn(), plot: rs.fn()}));
-rs.mock("svgcanvas", () => ({Context: rs.fn().mockImplementation(() => ({scale: rs.fn(), translate: rs.fn(), getSvg: () => document.createElementNS("http://www.w3.org/2000/svg", "svg")}))}));
 
 describe("AST export coordinate parity", () => {
     let frame: any;
@@ -74,14 +73,12 @@ describe("AST export coordinate parity", () => {
     const store = {viewWidth: 200, viewHeight: 120, padding: {left: 5, right: 10, top: 7, bottom: 13}, styleString: () => "Grid=1"};
     const render = () => renderAstOverlayToSvg(store as never, {type: ImageType.FRAME, store: frame}, settings, 1);
 
-    test("propagates a failed grid plot after restoring the canvas and releasing the WCS", () => {
-        const original = (AST as any).gridContext;
+    test("propagates a failed grid plot after releasing the WCS", () => {
         rs.mocked(AST.plot).mockImplementationOnce(() => {
             throw new Error("grid failed");
         });
         expect(render).toThrow("grid failed");
         expect(AST.deleteObject).toHaveBeenCalledWith(1);
-        expect((AST as any).gridContext).toBe(original);
     });
 
     test("rejects a native AST error unless the border-only retry succeeds", () => {

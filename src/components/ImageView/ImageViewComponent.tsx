@@ -5,7 +5,7 @@ import {observer} from "mobx-react";
 
 import {ResizeDetector} from "components/Shared";
 import {HelpType, ImageType} from "enums";
-import {type Point2D, Zoom} from "models";
+import {type Point2D} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {toFixed} from "utilities";

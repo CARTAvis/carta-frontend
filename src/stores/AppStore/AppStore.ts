@@ -142,9 +142,9 @@ import {
     scriptingMapToObject
 } from "utilities";
 import * as Utils from "utilities";
-import {histogramOf} from "utilities/histogram/histogram";
-import {messageOf, RefusedRequestError} from "utilities/scripting/errors";
 import {downloadBlob, downloadSvg} from "utilities/export/svgExport";
+import {histogramOf} from "utilities/histogram/histogram";
+import {RefusedRequestError} from "utilities/scripting/errors";
 
 import GitCommit from "../../static/gitInfo";
 
@@ -4155,6 +4155,11 @@ export class AppStore {
         return !this.isExportingImage && !this.animatorStore.isAnimationActive;
     }
 
+    /** Why the user cannot start an image export, for the tooltips of the disabled buttons */
+    @computed get exportBlocker(): string | undefined {
+        return this.animatorStore.isAnimationActive ? "Stop the playback to export the image" : undefined;
+    }
+
     private canExportActiveImage = (): boolean => {
         return Boolean(this.activeFrame && this.imageViewConfigStore.visibleFrames.includes(this.activeFrame));
     };
@@ -4298,6 +4303,14 @@ export class AppStore {
             pending.push("contours");
         }
         if (frames.some(frame => (isChannelKnown ? frame.isWaitingForVectorOverlay : isPending(frame.vectorOverlayStore.progress)))) {
+            pending.push("vectorOverlay");
+        }
+        // An image on another page can be matched to a shown one, which then draws its contours and vectors.
+        const sources = (overlayFrames: Map<FrameStore, FrameStore[]>) => frames.flatMap(frame => overlayFrames.get(frame) ?? []).filter(source => !frames.includes(source));
+        if (!pending.includes("contours") && sources(this.contourFrames).some(source => isPending(source.contourProgress))) {
+            pending.push("contours");
+        }
+        if (!pending.includes("vectorOverlay") && sources(this.vectorOverlayFrames).some(source => isPending(source.vectorOverlayStore.progress))) {
             pending.push("vectorOverlay");
         }
         if (this.catalogStore.isLoadingShownCatalog) {

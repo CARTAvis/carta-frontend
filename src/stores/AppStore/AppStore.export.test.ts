@@ -5,7 +5,6 @@ import * as imageView from "components/ImageView/ImageViewComponent";
 import {AppToaster} from "components/Shared";
 import {ImageType} from "enums/imageView";
 import {AppStore} from "stores";
-import {VectorOverlayStore} from "stores/Frame";
 import * as svgExport from "utilities/export/imageViewSvgExport";
 import * as svgDownload from "utilities/export/svgExport";
 
@@ -25,10 +24,10 @@ describe("AppStore image export lifecycle", () => {
     beforeEach(() => {
         oldImage = store.activeImage;
         runInAction(() => {
-            store.activeImage = {type: ImageType.FRAME, store: {overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}}} as any;
+            store.activeImage = {type: ImageType.FRAME, store: {frameInfo: {fileId: 1}, overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}, vectorOverlayStore: {}}} as any;
         });
         rs.spyOn(store as any, "canExportActiveImage").mockReturnValue(true);
-        rs.spyOn(store, "waitForImageData").mockResolvedValue();
+        rs.spyOn(store, "waitForExportData").mockResolvedValue();
         rs.spyOn(store as any, "getExportFilename").mockImplementation((extension: unknown) => `test.${extension}`);
         // A failed export shows a toast. The real toaster would render after the test ends.
         rs.spyOn(AppToaster, "show").mockReturnValue("toast");
@@ -99,102 +98,65 @@ describe("AppStore image export lifecycle", () => {
         expect(store.isExportingImage).toBe(false);
     });
 
-    test.each(["vector", "contour"])("waits for a matched %s source outside the current page", async layer => {
-        rs.mocked(store.waitForImageData).mockRestore();
-        rs.useFakeTimers();
-        const source = observable({
-            vectorOverlayConfig: {isEnabled: true, isVisible: true},
+    test.each(["vectorOverlay", "contours"])("waits for the %s of a matched image outside the current page", layer => {
+        const source = {
             contourConfig: {isEnabled: true, isVisible: true},
-            vectorOverlayStore: {isComplete: layer !== "vector"},
-            contourProgress: layer === "contour" ? 0.5 : 1
-        });
-        rs.spyOn(store as any, "spatialGroup").mockReturnValue([
-            source,
-            {
-                vectorOverlayConfig: {isEnabled: true, isVisible: false},
-                contourConfig: {isEnabled: true, isVisible: false},
-                vectorOverlayStore: {isComplete: false},
-                contourProgress: 0
-            }
-        ]);
+            vectorOverlayConfig: {isEnabled: true, isVisible: true},
+            contourProgress: layer === "contours" ? 0.5 : 1,
+            vectorOverlayStore: {progress: layer === "contours" ? 1 : 0.5}
+        };
+        rs.spyOn(store as any, "spatialGroup").mockReturnValue([source]);
         store.imageViewConfigStore.addFrame(store.activeFrame!);
         try {
-            const ready = rs.fn();
-            const pending = store.waitForImageData().then(ready);
-            await rs.advanceTimersByTimeAsync(2000);
-            expect(ready).not.toHaveBeenCalled();
-            runInAction(() => {
-                source.vectorOverlayStore.isComplete = true;
-                source.contourProgress = 1;
-            });
-            await rs.advanceTimersByTimeAsync(2000);
-            await pending;
-            expect(ready).toHaveBeenCalledOnce();
+            expect(store.pendingDrawing).toEqual([layer]);
         } finally {
             store.imageViewConfigStore.removeFrame(store.activeFrame!.id);
         }
     });
 
-    describe("with a vector overlay that is still streaming", () => {
-        let source: {vectorOverlayConfig: object; contourConfig: object; vectorOverlayStore: VectorOverlayStore; contourProgress: number};
-        const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(new Float32Array([1, 2, 3, 4]).buffer)};
+    describe("while data arrives", () => {
+        const frame = observable({frameInfo: {fileId: 1}, overlayStore: {}, isWaitingForVectorOverlay: true, contourProgress: -1, vectorOverlayStore: {progress: 0.5}});
         beforeEach(() => {
-            rs.mocked(store.waitForImageData).mockRestore();
+            runInAction(() => {
+                frame.isWaitingForVectorOverlay = true;
+                frame.vectorOverlayStore.progress = 0.5;
+                store.activeImage = {type: ImageType.FRAME, store: frame} as any;
+            });
+            rs.spyOn(store as any, "spatialGroup").mockReturnValue([]);
+            store.imageViewConfigStore.addFrame(store.activeFrame!);
+            rs.mocked(store.waitForExportData).mockRestore();
             // The wait watches the progress, so use MobX's own reaction here.
             rs.mocked(reaction).mockImplementation(rs.requireActual<{reaction: typeof reaction}>("mobx").reaction);
             rs.useFakeTimers();
-            source = {
-                vectorOverlayConfig: {isEnabled: true, isVisible: true},
-                contourConfig: {isEnabled: false, isVisible: false},
-                vectorOverlayStore: new VectorOverlayStore({} as never),
-                contourProgress: -1
-            };
-            source.vectorOverlayStore.setData([tile], [tile], 0.5);
-            rs.spyOn(store as any, "spatialGroup").mockReturnValue([source]);
-            store.imageViewConfigStore.addFrame(store.activeFrame!);
         });
         afterEach(() => {
             store.imageViewConfigStore.removeFrame(store.activeFrame!.id);
             rs.mocked(reaction).mockImplementation(rs.fn(() => rs.fn()) as never);
         });
 
-        test("waits for the overlay to complete", async () => {
+        test("waits as long as more of it arrives", async () => {
             const ready = rs.fn();
-            const pending = store.waitForImageData().then(ready);
-            await rs.advanceTimersByTimeAsync(2000);
-            expect(ready).not.toHaveBeenCalled();
-            source.vectorOverlayStore.addData([tile], [tile], 1);
-            await rs.advanceTimersByTimeAsync(2000);
-            await pending;
-            expect(ready).toHaveBeenCalledOnce();
-        });
-
-        test("keeps waiting while more of the overlay arrives", async () => {
-            const ready = rs.fn();
-            const pending = store.waitForImageData().then(ready);
+            const wait = store.waitForExportData().then(ready);
             for (const progress of [0.6, 0.7, 0.8]) {
                 await rs.advanceTimersByTimeAsync(20000);
-                source.vectorOverlayStore.addData([tile], [tile], progress);
+                runInAction(() => (frame.vectorOverlayStore.progress = progress));
             }
             await rs.advanceTimersByTimeAsync(20000);
             expect(ready).not.toHaveBeenCalled();
-            source.vectorOverlayStore.addData([tile], [tile], 1);
+            runInAction(() => (frame.isWaitingForVectorOverlay = false));
             await rs.advanceTimersByTimeAsync(2000);
-            await pending;
+            await wait;
             expect(ready).toHaveBeenCalledOnce();
         });
 
-        test("fails the export when the rest of the overlay never arrives", async () => {
+        test("fails the export when the rest never arrives, and says what is missing", async () => {
             rs.spyOn(svgExport, "getImageViewSvg").mockReturnValue(null);
             const result = store.exportSvgImage(2).catch((error: Error) => error);
             await rs.advanceTimersByTimeAsync(31000);
-            const error = await result;
-            expect(error).toBeInstanceOf(Error);
-            expect((error as Error).message).toMatch(/no image data arrived for 30 s/);
+            expect(((await result) as Error).message).toBe("no image data arrived for 30 s. Still missing: vector overlays.");
             expect(svgExport.getImageViewSvg).not.toHaveBeenCalled();
             expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({intent: "danger", message: expect.stringMatching(/^Failed to export the image as SVG: no image data arrived/)}));
-            expect(store.isExportingImage).toBe(false);
-            expect(store.imageRatio).toBe(1);
+            expect([store.isExportingImage, store.imageRatio]).toEqual([false, 1]);
         });
     });
 
@@ -222,7 +184,7 @@ describe("AppStore image export lifecycle", () => {
             await expect(exportImage()).rejects.toThrow("Stop the animation");
 
             expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({message: `Failed to export the image as ${format}: Stop the animation to export the image.`}));
-            expect(store.waitForImageData).not.toHaveBeenCalled();
+            expect(store.waitForExportData).not.toHaveBeenCalled();
             expect(store.isExportingImage).toBe(false);
             expect(store.imageRatio).toBe(1);
         } finally {
@@ -274,7 +236,7 @@ describe("AppStore image export lifecycle", () => {
         rs.spyOn(svgExport, "getImageViewSvg").mockReturnValue(null);
         rs.spyOn(svgDownload, "downloadBlob").mockImplementation(() => {});
         const ratios: number[] = [];
-        rs.mocked(store.waitForImageData).mockImplementation(async () => {
+        rs.mocked(store.waitForExportData).mockImplementation(async () => {
             ratios.push(store.imageRatio);
         });
         await exportImage();
@@ -292,7 +254,7 @@ describe("AppStore image export lifecycle", () => {
 
     test("ignores overlapping exports without changing the pending request's resolution or state", async () => {
         let release!: () => void;
-        rs.mocked(store.waitForImageData).mockImplementation(
+        rs.mocked(store.waitForExportData).mockImplementation(
             () =>
                 new Promise(resolve => {
                     release = resolve;
@@ -304,12 +266,12 @@ describe("AppStore image export lifecycle", () => {
         await store.exportPdfImage(2);
         expect(store.imageRatio).toBe(4);
         expect(store.isExportingImage).toBe(true);
-        expect(store.waitForImageData).toHaveBeenCalledTimes(1);
+        expect(store.waitForExportData).toHaveBeenCalledTimes(1);
         release();
         await first;
         expect(render).toHaveBeenCalledTimes(1);
         expect(store.isExportingImage).toBe(false);
-        rs.mocked(store.waitForImageData).mockResolvedValue();
+        rs.mocked(store.waitForExportData).mockResolvedValue();
         await store.exportSvgImage(1);
         expect(render).toHaveBeenCalledTimes(2);
     });

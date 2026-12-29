@@ -35,7 +35,7 @@ test("retains only the valid vector vertices in sparse tile buffers", () => {
         const store = new VectorOverlayStore({} as never);
         const values = new Float32Array([1, NaN, NaN, 4]);
         const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
-        store.addData([tile], [], 1);
+        store.addPart({intensityTiles: [tile], angleTiles: [], part: {isLast: true}, progress: 1});
         expect(store.tiles).toHaveLength(1);
         expect(store.tiles[0].numVertices).toBe(2);
         expect(store.tiles[0].vertexData).toEqual(new Float32Array([0, 0, 1, 0, 1, 1, 4, 0]));
@@ -56,7 +56,7 @@ test("retains dense source planes and rebuilds interleaved export points on dema
         const angle = new Float32Array([5, 6, 7, 8]);
         const tile = {width: 2, height: 2, x: 1, y: 2, mip: 3, imageData: new Uint8Array(intensity.buffer)};
         const angleTile = {...tile, imageData: new Uint8Array(angle.buffer)};
-        store.addData([tile], [angleTile], 1);
+        store.addPart({intensityTiles: [tile], angleTiles: [angleTile], part: {isLast: true}, progress: 1});
 
         expect(store.tiles[0].vertexData).toBeUndefined();
         expect(store.tiles[0].sourceIntensityData).toEqual(intensity);
@@ -69,7 +69,7 @@ test("retains dense source planes and rebuilds interleaved export points on dema
 test("a dense intensity-only tile keeps at most two floats per pixel", () => {
     const store = new VectorOverlayStore({} as never);
     const values = new Float32Array([1, 2, 3, 4]);
-    store.addData([{width: 2, height: 2, imageData: new Uint8Array(values.buffer)}], [], 1);
+    store.addPart({intensityTiles: [{width: 2, height: 2, imageData: new Uint8Array(values.buffer)}], angleTiles: [], part: {isLast: true}, progress: 1});
     const tile = store.tiles[0];
     const bytes = (tile.vertexData?.byteLength ?? 0) + (tile.sourceIntensityData?.byteLength ?? 0) + (tile.sourceAngleData?.byteLength ?? 0);
     expect(bytes).toBeLessThanOrEqual(2 * values.byteLength);
@@ -83,11 +83,11 @@ test("tells observers when a streamed overlay completes", async () => {
         expect(store.isComplete).toBe(false);
         const values = new Float32Array([1, 2, 3, 4]);
         const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
-        store.setData([tile], [tile], 0.5);
+        store.addPart({intensityTiles: [tile], angleTiles: [tile], part: {}, progress: 0.5});
         const completed = rs.fn();
         const dispose = reaction(() => store.isComplete, completed);
         try {
-            store.addData([tile], [tile], 1);
+            store.addPart({intensityTiles: [tile], angleTiles: [tile], part: {part: 1, isLast: true}, progress: 1});
             expect(completed).toHaveBeenCalledWith(true, false, expect.anything());
             expect(store.isComplete).toBe(true);
         } finally {
@@ -148,7 +148,7 @@ describe("with float textures that can be read back", () => {
             const intensity = new Float32Array([1, 2, 3, NaN, 5, 6]);
             const angle = new Float32Array([7, 8, 9, 10, 11, 12]);
             const tile = {width: 3, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(intensity.buffer)};
-            store.addData([tile], [{...tile, imageData: new Uint8Array(angle.buffer)}], 1);
+            store.addPart({intensityTiles: [tile], angleTiles: [{...tile, imageData: new Uint8Array(angle.buffer)}], part: {isLast: true}, progress: 1});
 
             const [stored] = store.tiles;
             expect([stored.vertexData, stored.sourceIntensityData, stored.sourceAngleData]).toEqual([undefined, undefined, undefined]);
@@ -167,7 +167,7 @@ describe("with float textures that can be read back", () => {
             const store = new VectorOverlayStore({} as never);
             const values = new Float32Array([1, 2]);
             const tile = {width: 2, height: 1, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
-            store.addData([tile], [{...tile}], 1);
+            store.addPart({intensityTiles: [tile], angleTiles: [{...tile}], part: {isLast: true}, progress: 1});
 
             expect(() => store.getExportVertexData(store.tiles[0])).toThrow("Could not read the vector overlay back from the GPU");
             expect(gl.bindFramebuffer).toHaveBeenLastCalledWith(gl.FRAMEBUFFER, null);
@@ -183,7 +183,7 @@ describe("with float textures that can be read back", () => {
             const store = new VectorOverlayStore({} as never);
             const values = new Float32Array([1, NaN, NaN, 4]);
             const tile = {width: 2, height: 2, x: 0, y: 0, mip: 1, imageData: new Uint8Array(values.buffer)};
-            store.addData([tile], [], 1);
+            store.addPart({intensityTiles: [tile], angleTiles: [], part: {isLast: true}, progress: 1});
             expect(store.tiles[0].vertexData).toEqual(new Float32Array([0, 0, 1, 0, 1, 1, 4, 0]));
             expect(store.getExportVertexData(store.tiles[0])).toBe(store.tiles[0].vertexData);
         } finally {

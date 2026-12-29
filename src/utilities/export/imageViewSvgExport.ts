@@ -1,22 +1,22 @@
-import {Colors} from "@blueprintjs/core";
-
+import {getBeamPlotProps} from "components/ImageView/BeamProfileOverlay/BeamProfileOverlayComponent";
+import {getContourDashLength} from "components/ImageView/ContourView/ContourViewComponent";
 import {AstFonts} from "components/Shared";
 import {BeamOverlayMode, BeamType, ContourDashMode, ImageType, VectorOverlaySource} from "enums";
 import {type ImageViewItem, type Point2D} from "models";
 import {AppStore, type CatalogDisplayStore, type OverlayColorbarSettings, type OverlaySettings, type Padding} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {ceilToPower, clamp, getChannelMapCell, getColorForTheme} from "utilities";
+import {clamp, getChannelMapCell, getColorForTheme} from "utilities";
 import {getColorbarStagePosition} from "utilities/colorbarLayout";
-import {getBeamGeometry} from "utilities/region/beam";
 
 import {renderAstOverlayToSvg} from "./astSvgExport";
-import {type BeamPlotProps, renderBeamToSvg} from "./beamSvgExport";
+import {type BeamPlotProps as BeamSvgProps, renderBeamToSvg} from "./beamSvgExport";
 import {buildCatalogSvg, type CatalogMappedArrays} from "./catalogLayerSvgExport";
 import {renderColorbarToSvg} from "./colorbarSvgExport";
 import {renderContoursToSvg} from "./contourSvgExport";
 import {findElementInAllDocuments, getChannelMapLabelBounds} from "./imageExportDom";
 import {createImageToCanvasMapper, createOverlayPointTransform, getDestinationFrameView} from "./imageViewSvgGeometry";
 import {renderRegionsToSvg} from "./regionSvgExport";
+import {renderScaleBarToSvg} from "./scaleBarSvgExport";
 import {sampleSvgColormapColor} from "./svgColor";
 import {alignSvgTextBaselines, buildSvgDocument, createSvgElement, createSvgText, createSvgUse, embedRasterAsSvgImage, namespaceSvgIds, preserveSvgTextSpaces, svgGroupFromLayer} from "./svgExport";
 import {renderVectorOverlayToSvg} from "./vectorOverlaySvgExport";
@@ -55,8 +55,6 @@ export function getImageViewSvg(backgroundColor: string = "rgba(255, 255, 255, 0
     return svgDoc;
 }
 
-const DEFAULT_CONTOUR_DASH_LENGTH = 8;
-
 function rgbColorToCss(color: {r: number; g: number; b: number; a?: number} | undefined): string {
     if (!color) {
         return "rgba(255, 255, 255, 1)";
@@ -69,21 +67,14 @@ function getContourStrokeWidth(sourceFrame: FrameStore, pixelRatio: number): num
     return pixelRatio * sourceFrame.contourConfig.thickness;
 }
 
-/**
- * Returns the dash length in export pixels. The contour shader measures dashes
- * along the line in pixels of the image that the contours belong to. So one
- * dash covers more of the view when that image has larger pixels than the
- * spatial reference, whichever panel shows it.
- */
-function getContourDashLength(destinationFrame: FrameStore, contourFrame: FrameStore, dashMode: ContourDashMode, level: number, pixelRatio: number): number {
+/** Returns the dash length in export pixels, or 0 for a solid line. The contour shader measures dashes in pixels of the image that the contours belong to. */
+function getDashLength(destinationFrame: FrameStore, contourFrame: FrameStore, dashMode: ContourDashMode, level: number): number {
     if (dashMode !== ContourDashMode.Dashed && !(dashMode === ContourDashMode.NegativeOnly && level < 0)) {
         return 0;
     }
-
-    const zoomLevel = destinationFrame.spatialReference ? destinationFrame.spatialReference.zoomLevel : destinationFrame.zoomLevel;
+    const {zoomLevel} = destinationFrame.spatialReference ?? destinationFrame;
     const contourScale = contourFrame.spatialReference ? (contourFrame.spatialTransform?.scale ?? 1) : 1;
-    const dashFactor = ceilToPower(1.0 / zoomLevel, 3.0);
-    return pixelRatio * DEFAULT_CONTOUR_DASH_LENGTH * dashFactor * zoomLevel * contourScale;
+    return getContourDashLength(zoomLevel, devicePixelRatio, AppStore.Instance.imageRatio) * zoomLevel * contourScale;
 }
 
 function getContourStrokeColor(frame: FrameStore, level: number, minLevel: number, maxLevel: number): string {
@@ -175,7 +166,7 @@ function buildContoursSvg(frame: FrameStore, padding: Padding, pixelRatio: numbe
                 contourStore.getExportChunks(),
                 getContourStrokeColor(contourFrame, level, minLevel, maxLevel),
                 lineWidth,
-                getContourDashLength(frame, contourFrame, contourFrame.contourConfig.dashMode, level, pixelRatio),
+                getDashLength(frame, contourFrame, contourFrame.contourConfig.dashMode, level),
                 padding.left * pixelRatio,
                 padding.top * pixelRatio,
                 point => {
@@ -397,6 +388,14 @@ export function getPanelSvg(column: number, row: number, viewHeight: number, ima
     const beamGroup = isColorBlending ? null : buildBeamsSvg(frame, padding, pixelRatio);
     appendClippedLayer(beamGroup, "beam", isChannelMap ? undefined : {x: 0, y: 0, width: frame.renderWidth * pixelRatio, height: frame.renderHeight * pixelRatio});
 
+    // The scale bar has the place of the beam, as on the screen.
+    const scaleBars = isColorBlending ? null : buildScaleBarsSvg(frame, padding, pixelRatio);
+    if (isPdfExport && containsUnsupportedPdfText(scaleBars) && appendRasterizedCanvases(panelElement, ".scale-bar-stage canvas", ".scale-bar-stage", pixelRatio, panelGroup)) {
+        // Keep a label with other letters readable.
+    } else {
+        appendClippedLayer(scaleBars, "scale-bar", isChannelMap ? undefined : localBounds);
+    }
+
     // 4. Contour — vector SVG from store data
     const contoursSvg = isChannelMap || colorBlendingStore?.isContourVisible === false ? null : buildContoursSvg(frame, padding, pixelRatio);
     appendClippedLayer(contoursSvg, "contour", rasterBounds);
@@ -500,7 +499,7 @@ function buildColorbarSvg(frame: FrameStore, colorbarSettings: OverlayColorbarSe
     const isThinTick = colorbarSettings.tickWidth * appStore.imageRatio <= 1;
     const tickLinePositions = positions.map((p: number) => (isThinTick ? Math.floor(p) + 0.5 / devicePixelRatio : p) * pixelRatio);
 
-    const frameUnit = frame.requiredUnit === undefined || !frame.requiredUnit.length ? "arbitrary units" : frame.requiredUnit;
+    const frameUnit = frame.shownUnit || "arbitrary units";
     const labelText = colorbarSettings.isLabelVisible ? (colorbarSettings.hasLabelCustomText ? (frame.colorbarLabelCustomText ?? "") : frameUnit) : "";
 
     return renderColorbarToSvg({
@@ -550,44 +549,34 @@ function buildColorbarSvg(frame: FrameStore, colorbarSettings: OverlayColorbarSe
     });
 }
 
-function getBeamPlotProps(frame: FrameStore, basePosition?: Point2D, channel?: number): BeamPlotProps | null {
-    // A channel map cell draws the beam of its own channel, as `BeamProfileOverlayComponent` does.
-    const beamProperties = channel === undefined ? (frame.hasVisibleBeam ? frame.beamProperties : null) : frame.getBeamProperties({channel});
-    if (!beamProperties || !frame.overlayBeamSettings?.isVisible) {
-        return null;
-    }
+/** The space between a beam or a scale bar and the edges of its panel, as in the panels on the screen */
+const CORNER_PADDING = 10;
 
-    const appStore = AppStore.Instance;
-    const beamSettings = frame.overlayBeamSettings;
-    const geometry = getBeamGeometry(frame, {imageRatio: appStore.imageRatio, devicePixelRatio, padding: 10, basePosition}, beamProperties);
-    if (!geometry) return null;
-    const color = getColorForTheme(beamSettings.color);
-    const axisColor = beamSettings.type === BeamType.Solid ? Colors.WHITE : color;
-    const strokeWidth = beamSettings.width;
-
-    const isFilled = beamSettings.type === BeamType.Solid;
-
-    return {
-        position: geometry.position,
-        scale: {x: geometry.scale.x / geometry.scale.y, y: 1},
-        semiMajor: geometry.a * geometry.scale.y,
-        semiMinor: geometry.b * geometry.scale.y,
-        rotationDegrees: (geometry.theta * 180.0) / Math.PI,
-        color,
-        axisColor,
-        strokeWidth,
-        isFilled
-    };
+function getBeamSvgProps(frame: FrameStore, basePosition?: Point2D, channel?: number): BeamSvgProps | null {
+    const plot = getBeamPlotProps(frame, CORNER_PADDING, channel, basePosition);
+    return (
+        plot && {
+            position: plot.position,
+            scale: {x: plot.scale.x / plot.scale.y, y: 1},
+            semiMajor: plot.a * plot.scale.y,
+            semiMinor: plot.b * plot.scale.y,
+            rotationDegrees: (plot.theta * 180) / Math.PI,
+            color: plot.color,
+            axisColor: plot.axisColor,
+            strokeWidth: plot.strokeWidth,
+            isFilled: plot.type === BeamType.Solid
+        }
+    );
 }
 
 /** Adds the beam of `frame` and the beams of its contour frames, at the place of the first beam. */
 function appendBeams(target: SVGGElement, frame: FrameStore, contourFrames: FrameStore[] | undefined, pixelRatio: number, channel?: number) {
-    const basePlot = getBeamPlotProps(frame, undefined, channel);
+    const basePlot = getBeamSvgProps(frame, undefined, channel);
     if (basePlot) {
         target.appendChild(renderBeamToSvg(basePlot, pixelRatio));
     }
     contourFrames?.forEach(contourFrame => {
-        const plotProps = getBeamPlotProps(contourFrame, basePlot?.position);
+        const plotProps = getBeamSvgProps(contourFrame, basePlot?.position);
         if (plotProps) {
             target.appendChild(renderBeamToSvg(plotProps, pixelRatio));
         }
@@ -609,13 +598,31 @@ function buildBeamsSvg(frame: FrameStore, padding: Padding, pixelRatio: number):
         return group.childNodes.length ? group : null;
     }
 
-    // Draw a beam in each cell that `ChannelMapViewComponent` draws one in, and
-    // clip it to the cell.
+    const isInAllCells = frame.shouldShowBeamForAllChannels || frame.overlayBeamSettings?.channelMapMode === BeamOverlayMode.AllPanels;
+    return drawInChannelMapCells(group, frame, "beam-cell-clip", isInAllCells, pixelRatio, (cell, channel) => appendBeams(cell, frame, contourFrames, pixelRatio, channel));
+}
+
+function buildScaleBarsSvg(frame: FrameStore, padding: Padding, pixelRatio: number): SVGGElement | null {
+    const scaleBar = renderScaleBarToSvg(frame, CORNER_PADDING, pixelRatio);
+    if (!scaleBar) {
+        return null;
+    }
+    const group = svgGroupFromLayer("scale-bars");
+    if (!AppStore.Instance.channelMapStore.isChannelMapEnabled) {
+        group.setAttribute("transform", `translate(${padding.left * pixelRatio},${padding.top * pixelRatio})`);
+        group.appendChild(scaleBar);
+        return group;
+    }
+    const isInAllCells = frame.overlayScaleBarSettings.channelMapMode === BeamOverlayMode.AllPanels;
+    return drawInChannelMapCells(group, frame, "scale-bar-cell-clip", isInAllCells, pixelRatio, cell => cell.appendChild(scaleBar.cloneNode(true)));
+}
+
+/** Draws in the cells that `ChannelMapViewComponent` draws in, and clips each drawing to its cell. */
+function drawInChannelMapCells(group: SVGGElement, frame: FrameStore, clipId: string, isInAllCells: boolean, pixelRatio: number, draw: (cell: SVGGElement, channel: number) => void): SVGGElement | null {
+    const {channelMapStore} = AppStore.Instance;
     const inner = frame.channelMapInnerOverlayStore;
     const channelMapLayout = getFrameChannelMapLayout(frame);
     const lastRow = getChannelMapCell(channelMapStore.channelArray.length - 1, channelMapLayout).row;
-    const isInAllCells = frame.shouldShowBeamForAllChannels || frame.overlayBeamSettings?.channelMapMode === BeamOverlayMode.AllPanels;
-    const clipId = "beam-cell-clip";
     const defs = createSvgElement("defs", {});
     const clip = createSvgElement("clipPath", {id: clipId});
     clip.appendChild(createSvgElement("rect", {x: 0, y: 0, width: inner.renderWidth * pixelRatio, height: inner.renderHeight * pixelRatio}));
@@ -627,7 +634,7 @@ function buildBeamsSvg(frame: FrameStore, padding: Padding, pixelRatio: number):
         const isBottomLeft = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
         if (!isInAllCells && !isBottomLeft) return;
         const cell = createSvgElement("g", {transform: `translate(${left * pixelRatio},${top * pixelRatio})`, "clip-path": `url(#${clipId})`}) as SVGGElement;
-        appendBeams(cell, frame, contourFrames, pixelRatio, channel);
+        draw(cell, channel);
         if (cell.childNodes.length) group.appendChild(cell);
     });
 

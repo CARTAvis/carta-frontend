@@ -635,15 +635,15 @@ export const HotkeysRegistrar = () => {
     React.useEffect(() => {
         // macOS may report Option+E as a dead key or accent, so match the physical key that types "e"
         // in the current layout. Browsers without the Keyboard API fall back to its QWERTY position.
-        let exportKeyCode = "KeyE";
-        let isDisposed = false;
-        getLayoutKeyCode("e").then(code => {
-            if (code && !isDisposed) exportKeyCode = code;
+        let letters = new Map<string, string>();
+        getLayoutLetters().then(layout => {
+            letters = layout;
         });
+        const letterOf = (code: string) => (letters.size ? letters.get(code) : code.match(/^Key(.)$/)?.[1].toLowerCase());
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (isEditableTarget(event.target)) return;
-            if (AppStore.Instance.modifierString.trim() === "alt +" && event.code === exportKeyCode && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+            if (AppStore.Instance.modifierString.trim() === "alt +" && letterOf(event.code) === "e" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
                 event.preventDefault();
                 event.stopPropagation();
                 ExportImageAtDefaultResolution();
@@ -652,9 +652,10 @@ export const HotkeysRegistrar = () => {
 
             // On macOS, Option with some letters, such as E, is a dead key, which waits for a letter to put an accent on. Blueprint does not find
             // the hotkey then. So send the letter of the key instead.
-            if (event.altKey && event.key === "Dead" && event.code.startsWith("Key")) {
+            const deadLetter = event.altKey && event.key === "Dead" ? letterOf(event.code) : undefined;
+            if (deadLetter) {
                 event.stopImmediatePropagation();
-                const letterEvent = new KeyboardEvent(event.type, {...getForwardedKeyboardEventInit(event), key: event.code.slice("Key".length).toLowerCase()});
+                const letterEvent = new KeyboardEvent(event.type, {...getForwardedKeyboardEventInit(event), key: deadLetter});
                 if (!(event.target ?? document).dispatchEvent(letterEvent)) {
                     event.preventDefault();
                 }
@@ -673,7 +674,6 @@ export const HotkeysRegistrar = () => {
 
         document.addEventListener("keydown", onKeyDown, true);
         return () => {
-            isDisposed = true;
             document.removeEventListener("keydown", onKeyDown, true);
         };
     }, []);
@@ -685,21 +685,15 @@ interface KeyboardLayoutApi {
     getLayoutMap: () => Promise<ReadonlyMap<string, string>>;
 }
 
-/**
- * Returns the code of the physical key that types the given character in the current keyboard layout,
- * or undefined when the browser does not tell, as Firefox and Safari do not.
- */
-async function getLayoutKeyCode(character: string): Promise<string | undefined> {
+/** Returns the character of each physical key in the current keyboard layout. It is empty when the browser does not tell, as Firefox and Safari do not. */
+async function getLayoutLetters(): Promise<Map<string, string>> {
     const keyboard = (navigator as Navigator & {keyboard?: KeyboardLayoutApi}).keyboard;
     try {
-        const layout = await keyboard?.getLayoutMap?.();
-        for (const [code, key] of layout ?? []) {
-            if (key === character) return code;
-        }
+        return new Map((await keyboard?.getLayoutMap?.()) ?? []);
     } catch {
         // The Keyboard API may be unavailable, such as in an iframe without permission.
+        return new Map();
     }
-    return undefined;
 }
 
 function getForwardedKeyboardEventInit(event: KeyboardEvent): KeyboardEventInit {
