@@ -95,6 +95,15 @@ describe("AST export coordinate parity", () => {
         expect(AST.plot).toHaveBeenCalledWith(1, 10, 380, 26, 226, 400, 240, 10, 20, 14, 26, expect.any(String));
     });
 
+    test("shows complete dates on one line, without the unit of the times", () => {
+        frame.timeOrigins = [undefined, {zeroMjd: 59000, unit: "s", digits: 3}];
+        configureAstOverlayWcs(1 as never, frame, settings, 1);
+        expect(rs.mocked(AST.set).mock.calls.at(-1)).toEqual([1, "Format(2)=iso.3T"]);
+        const style = getAstOverlayStyle("Grid=1", frame, settings, {filename: "a"});
+        expect(style).toContain("LabelUnits(2)=0, Abbrev(2)=0");
+        expect(style).not.toContain("Abbrev(1)");
+    });
+
     test("shares title escaping and invalid-WCS formatting cleanup", () => {
         frame.isValidWcs = false;
         frame.isOffsetCoord = true;

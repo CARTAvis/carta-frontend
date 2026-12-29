@@ -2,9 +2,12 @@ import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 // The mock of AST has no dates.
-rs.mock("utilities/time/time", () => ({formatMjdUtcAsIso: (mjd: number, digits: number) => new Date(Math.round((mjd - 40587) * 86400 * 10 ** digits) * 10 ** (3 - digits)).toISOString().slice(0, digits ? 20 + digits : 19)}));
+rs.mock("utilities/time/time", () => ({
+    formatMjdUtcAsIso: (mjd: number, digits: number) => new Date(Math.round((mjd - 40587) * 86400 * 10 ** digits) * 10 ** (3 - digits)).toISOString().slice(0, digits ? 20 + digits : 19),
+    parseIsoUtcToMjdUtc: (iso: string) => Date.parse(`${iso}Z`) / 86400000 + 40587
+}));
 
-import {formatChannelAxisValue, getDateTicks, otherChannelAxisOf, positionInValues} from "./channelAxis";
+import {findPlaceOfText, formatChannelAxisValue, getDateTicks, otherChannelAxisOf, positionInValues} from "./channelAxis";
 
 describe("otherChannelAxisOf", () => {
     const {AXIS_TIME: time, AXIS_LINEAR: linear, AXIS_LONGITUDE: longitude} = CARTA.AxisKind;
@@ -42,6 +45,22 @@ describe("positionInValues", () => {
         [[7], [3], [0]]
     ])("in %j", (values, inputs, positions) => {
         expect(inputs.map(value => positionInValues(values, value))).toEqual(positions);
+    });
+});
+
+describe("findPlaceOfText", () => {
+    const place = (axis: CARTA.ImageAxis.$Properties, text: string) => findPlaceOfText(otherChannelAxisOf(axis), text);
+
+    test("takes the nearest value, also of values in no order", () => {
+        const energies = {type: "ENERGY", unit: "keV", length: 4, values: [0.5, 8, 2, 1]};
+        expect(["1.2 keV", " 7 ", "-3", "1e3", "high", ""].map(text => place(energies, text))).toEqual([3, 1, 0, 1, undefined, undefined]);
+        expect(place({type: "X", length: 3}, "1.8")).toBe(2);
+    });
+
+    test("takes a date with or without its time", () => {
+        const hours = {kind: CARTA.AxisKind.AXIS_TIME, type: "TIME", unit: "h", length: 5, referencePixel: 0, referenceValue: 0, increment: 1, zeroMjd: 59000};
+        const texts = ["2020-05-31 02:00:00", "2020-05-31T02:40", "2020-05-31", "2021-01-01 00:00 UTC", "2020-05-31T03:00:00.4Z", "3", "2020-13-45"];
+        expect(texts.map(text => place(hours, text))).toEqual([2, 3, 0, 4, 3, undefined, undefined]);
     });
 });
 
