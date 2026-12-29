@@ -57,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
 * Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).
+* Fixed images with a large offset losing their structure at the default compression quality, such as velocity maps in m/s ([carta-backend#1447](https://github.com/CARTAvis/carta-backend/issues/1447)).
 * Fixed catalog sources getting the same color, size or orientation when the values of the column are large and differ little, such as dates.
 * Fixed values of images with 64-bit pixels losing digits in the cursor information, profiles and statistics. The cursor information and the profilers show more digits when the values differ little.
 * Fixed the RMS in the spatial and spectral profilers being wrong for large values that differ little, such as dates.
