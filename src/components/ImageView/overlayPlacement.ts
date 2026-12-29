@@ -28,12 +28,13 @@ function isTopCorner(corner: OverlayCorner | undefined): boolean {
 /**
  * Returns the top left of a box at a corner of a panel. A missing corner is the bottom left.
  * The box keeps a padding from the edges, and moves by the shift toward the center. It stays inside the panel.
+ * @param coveredTop - The height that the cursor information covers at the top of the panel. A box at a top corner stays below it.
  */
-export function getCornerPosition(placement: Partial<CornerPlacement>, size: {width: number; height: number}, panel: {width: number; height: number}, padding: number): Point2D {
+export function getCornerPosition(placement: Partial<CornerPlacement>, size: {width: number; height: number}, panel: {width: number; height: number}, padding: number, coveredTop: number = 0): Point2D {
     const shiftX = placement.shiftX ?? 0;
     const shiftY = placement.shiftY ?? 0;
     const x = isRightCorner(placement.corner) ? panel.width - padding - shiftX - size.width : padding + shiftX;
-    const y = isTopCorner(placement.corner) ? padding + shiftY : panel.height - padding - shiftY - size.height;
+    const y = isTopCorner(placement.corner) ? padding + Math.max(shiftY, coveredTop) : panel.height - padding - shiftY - size.height;
     return {
         x: Math.max(0, Math.min(x, panel.width - size.width)),
         y: Math.max(0, Math.min(y, panel.height - size.height))
@@ -43,8 +44,9 @@ export function getCornerPosition(placement: Partial<CornerPlacement>, size: {wi
 /**
  * Returns the corner that is nearest to a box, and the shift of the box from that corner.
  * It reverses `getCornerPosition`. A shift is not negative, so a box inside the padding moves to the padding.
+ * A box that touches the covered part at the top has no shift from it. So it goes back to the edge when nothing covers it.
  */
-export function getCornerPlacement(box: ScreenBox, panel: {width: number; height: number}, padding: number): CornerPlacement {
+export function getCornerPlacement(box: ScreenBox, panel: {width: number; height: number}, padding: number, coveredTop: number = 0): CornerPlacement {
     const isRight = box.left + box.width / 2 > panel.width / 2;
     const isTop = box.top + box.height / 2 < panel.height / 2;
     let corner: OverlayCorner;
@@ -54,7 +56,8 @@ export function getCornerPlacement(box: ScreenBox, panel: {width: number; height
         corner = isRight ? OverlayCorner.BottomRight : OverlayCorner.BottomLeft;
     }
     const shiftX = isRight ? panel.width - padding - box.left - box.width : box.left - padding;
-    const shiftY = isTop ? box.top - padding : panel.height - padding - box.top - box.height;
+    const topShift = box.top - padding > coveredTop ? box.top - padding : 0;
+    const shiftY = isTop ? topShift : panel.height - padding - box.top - box.height;
     return {corner, shiftX: Math.max(0, shiftX), shiftY: Math.max(0, shiftY)};
 }
 

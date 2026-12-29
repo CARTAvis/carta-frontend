@@ -17,6 +17,8 @@ interface ScaleBarOverlayComponentProps {
     top: number;
     left: number;
     padding?: number;
+    /** The height that the cursor information covers at the top of the panel. */
+    coveredTop?: number;
 }
 
 /** The space between the label and the bar, in screen pixels. */
@@ -32,7 +34,7 @@ export interface ScaleBarLayout {
 }
 
 /** Returns where the scale bar of a frame is drawn, or undefined if it is hidden. */
-export function getScaleBarLayout(frame: FrameStore, padding: number = 0): ScaleBarLayout | undefined {
+export function getScaleBarLayout(frame: FrameStore, padding: number = 0, coveredTop: number = 0): ScaleBarLayout | undefined {
     const settings = frame.overlayScaleBarSettings;
     if (!settings.isVisible) {
         return undefined;
@@ -45,7 +47,7 @@ export function getScaleBarLayout(frame: FrameStore, padding: number = 0): Scale
     const labelHeight = label ? settings.fontSize * label.split("\n").length + LABEL_GAP : 0;
     const capHeight = Math.max(settings.fontSize / 2, settings.width * 2);
     const size = {width: geometry.barWidth, height: labelHeight + capHeight};
-    const position = getCornerPosition(settings, size, {width: frame.renderWidth, height: frame.renderHeight}, padding);
+    const position = getCornerPosition(settings, size, {width: frame.renderWidth, height: frame.renderHeight}, padding, coveredTop);
     return {geometry, box: {left: position.x, top: position.y, ...size}, label, labelHeight, capHeight};
 }
 
@@ -73,7 +75,7 @@ export class ScaleBarOverlayComponent extends React.Component<ScaleBarOverlayCom
     render() {
         const frame = this.props.frame;
         const settings = frame.overlayScaleBarSettings;
-        const layout = getScaleBarLayout(frame, this.props.padding ?? 0);
+        const layout = getScaleBarLayout(frame, this.props.padding ?? 0, this.props.coveredTop);
         if (!layout) {
             return null;
         }

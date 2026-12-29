@@ -21,6 +21,8 @@ interface BeamProfileOverlayComponentProps {
     left: number;
     channel?: number;
     padding?: number;
+    /** The height that the cursor information covers at the top of the panel. */
+    coveredTop?: number;
 }
 
 export interface BeamPlotProps {
@@ -45,8 +47,9 @@ export interface BeamPlotProps {
  * @param padding - The space between the beam and the edges of the panel, in pixels.
  * @param channel - The channel of the beam. It is the current channel if undefined.
  * @param basePosition - The center to use instead of the corner of the panel.
+ * @param coveredTop - The height that the cursor information covers at the top of the panel.
  */
-export function getBeamPlotProps(frame: FrameStore, padding: number, channel?: number, basePosition?: Point2D): BeamPlotProps | null {
+export function getBeamPlotProps(frame: FrameStore, padding: number, channel?: number, basePosition?: Point2D, coveredTop: number = 0): BeamPlotProps | null {
     const id = frame.frameInfo.fileId;
     const zoomFrame = frame.spatialReference ?? frame;
     const transformScale = frame.spatialTransform?.scale ?? 1;
@@ -81,7 +84,7 @@ export function getBeamPlotProps(frame: FrameStore, padding: number, channel?: n
 
     // Place the beam at its corner, inside the panel
     const size = {width: boundingBox.x, height: boundingBox.y};
-    const topLeft = basePosition ? {x: basePosition.x - size.width / 2, y: basePosition.y - size.height / 2} : getCornerPosition(beamSettings, size, {width: frame.renderWidth, height: frame.renderHeight}, paddingOffset);
+    const topLeft = basePosition ? {x: basePosition.x - size.width / 2, y: basePosition.y - size.height / 2} : getCornerPosition(beamSettings, size, {width: frame.renderWidth, height: frame.renderHeight}, paddingOffset, coveredTop);
     const position = {x: topLeft.x + size.width / 2, y: topLeft.y + size.height / 2};
     const box = {left: topLeft.x, top: topLeft.y, ...size};
 
@@ -97,7 +100,7 @@ export class BeamProfileOverlayComponent extends React.Component<BeamProfileOver
     }
 
     private getPlotProps = (frame: FrameStore, basePosition?: Point2D): BeamPlotProps | null => {
-        return getBeamPlotProps(frame, this.props.padding ?? 0, frame === this.props.frame ? this.props.channel : undefined, basePosition);
+        return getBeamPlotProps(frame, this.props.padding ?? 0, frame === this.props.frame ? this.props.channel : undefined, basePosition, this.props.coveredTop);
     };
 
     private plotBeam(plotProps: BeamPlotProps | null): React.JSX.Element | null {

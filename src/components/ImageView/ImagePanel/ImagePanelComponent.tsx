@@ -11,6 +11,7 @@ import {BeamProfileOverlayComponent} from "../BeamProfileOverlay/BeamProfileOver
 import {CatalogViewGLComponent} from "../CatalogView/CatalogViewGLComponent";
 import {ColorbarComponent} from "../Colorbar/ColorbarComponent";
 import {ContourViewComponent} from "../ContourView/ContourViewComponent";
+import {CursorInfoSpace} from "../CursorOverlay/CursorInfoSpace";
 import {CursorOverlayComponent} from "../CursorOverlay/CursorOverlayComponent";
 import {OverlayComponent} from "../Overlay/OverlayComponent";
 import {RasterViewComponent} from "../RasterView/RasterViewComponent";
@@ -33,6 +34,7 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
     @observable pixelHighlightValue: number = NaN;
     @observable isImageToolbarVisible: boolean = false;
 
+    private readonly cursorInfoSpace = new CursorInfoSpace();
     private regionViewRef: RegionViewComponent;
 
     @action setPixelHighlightValue = (val: number) => {
@@ -161,6 +163,7 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
                 }
             }
 
+            const coveredTop = this.cursorInfoSpace.inPanel();
             const shouldShowRaster = !isColorBlending || (isColorBlending && (this.props.image.store as ColorBlendingStore).isRasterVisible);
             const shouldShowContour = !isColorBlending || (isColorBlending && (this.props.image.store as ColorBlendingStore).isContourVisible);
             const shouldShowVector = !isColorBlending || (isColorBlending && (this.props.image.store as ColorBlendingStore).isVectorOverlayVisible);
@@ -187,11 +190,12 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
                             currentStokes={frame.requiredPolarizationInfo}
                             hasCursorValueToPercentage={frame.requiredUnit === "%"}
                             isPreview={frame.isPreview}
+                            onSizeChanged={this.cursorInfoSpace.setSize}
                         />
                     )}
                     {appStore.overlaySettings.colorbar.isVisible && !isColorBlending && <ColorbarComponent frame={frame} onCursorHoverValueChanged={this.setPixelHighlightValue} />}
-                    {!isColorBlending && <BeamProfileOverlayComponent frame={frame} top={frame.overlayStore.padding.top} left={frame.overlayStore.padding.left} docked={this.props.docked} padding={10} />}
-                    {!isColorBlending && <ScaleBarOverlayComponent frame={frame} top={frame.overlayStore.padding.top} left={frame.overlayStore.padding.left} docked={this.props.docked} padding={10} />}
+                    {!isColorBlending && <BeamProfileOverlayComponent frame={frame} top={frame.overlayStore.padding.top} left={frame.overlayStore.padding.left} docked={this.props.docked} padding={10} coveredTop={coveredTop} />}
+                    {!isColorBlending && <ScaleBarOverlayComponent frame={frame} top={frame.overlayStore.padding.top} left={frame.overlayStore.padding.left} docked={this.props.docked} padding={10} coveredTop={coveredTop} />}
                     <CatalogViewGLComponent frame={frame} docked={this.props.docked} />
                     <RegionViewComponent
                         ref={this.getRegionViewRef}
@@ -203,7 +207,7 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
                         onClickToCenter={this.onClickToCenter}
                         dragPanningEnabled={appStore.preferenceStore.isDragPanning}
                         docked={this.props.docked && activeLayer !== ImageViewLayer.Catalog}
-                        overlays={isColorBlending ? undefined : {padding: 10, isBeamShown: true, isScaleBarShown: true}}
+                        overlays={isColorBlending ? undefined : {padding: 10, isBeamShown: true, isScaleBarShown: true, coveredTop}}
                     />
                     {!(appStore.animatorStore.isAnimationActive && appStore.animatorStore.isFrontendAnimationMode) && (
                         <ToolbarComponent

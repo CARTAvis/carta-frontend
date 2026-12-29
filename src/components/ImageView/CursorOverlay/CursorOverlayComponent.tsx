@@ -27,10 +27,40 @@ class CursorOverlayProps {
     hasCursorValueToPercentage?: boolean;
     isPreview?: boolean;
     isVisible?: boolean;
+    /** Called with the size of the shown information when it changes, and with 0 when it is hidden or removed. */
+    onSizeChanged?: (width: number, height: number) => void;
 }
 
 @observer
 export class CursorOverlayComponent extends React.Component<CursorOverlayProps> {
+    private readonly divRef = React.createRef<HTMLDivElement>();
+    private resizeObserver: ResizeObserver | undefined;
+
+    componentDidMount() {
+        this.reportSize();
+        if (this.divRef.current && typeof ResizeObserver !== "undefined") {
+            this.resizeObserver = new ResizeObserver(this.reportSize);
+            this.resizeObserver.observe(this.divRef.current);
+        }
+    }
+
+    componentDidUpdate(prevProps: CursorOverlayProps) {
+        if (prevProps.isVisible !== this.props.isVisible) {
+            this.reportSize();
+        }
+    }
+
+    componentWillUnmount() {
+        this.resizeObserver?.disconnect();
+        this.props.onSizeChanged?.(0, 0);
+    }
+
+    private reportSize = () => {
+        const div = this.divRef.current;
+        const isShown = div && this.props.isVisible !== false;
+        this.props.onSizeChanged?.(isShown ? div.offsetWidth : 0, isShown ? div.offsetHeight : 0);
+    };
+
     render() {
         const cursorInfo = this.props.cursorInfo;
         const posImageSpace = cursorInfo?.posImageSpace;
@@ -104,7 +134,7 @@ export class CursorOverlayComponent extends React.Component<CursorOverlayProps> 
             );
 
         return (
-            <div className={className} style={{...styleProps, visibility: this.props.isVisible === false ? "hidden" : "visible"}} data-testid="viewer-cursor-info-bar">
+            <div ref={this.divRef} className={className} style={{...styleProps, visibility: this.props.isVisible === false ? "hidden" : "visible"}} data-testid="viewer-cursor-info-bar">
                 {infoContent}
             </div>
         );
