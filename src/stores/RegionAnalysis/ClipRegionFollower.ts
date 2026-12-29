@@ -6,6 +6,11 @@ import type {FrameStore} from "stores/Frame";
 
 import {histogramKey} from "./RegionAnalysisStore";
 
+/** Whether a region has pixels with a value, and is not outside the image */
+export function hasPixels({bins}: CARTA.Histogram.$Properties): boolean {
+    return !!bins?.some(count => count > 0);
+}
+
 /** Gives the histogram of the clip region to each image that has one, also while the region is dragged. `RegionAnalysisStore` asks the backend for it. */
 export class ClipRegionFollower {
     constructor(private readonly appStore: AppStore) {}
@@ -39,7 +44,6 @@ export class ClipRegionFollower {
             return undefined;
         }
         const shown = this.appStore.regionHistograms.get(frame.frameInfo.fileId)?.get(clipRegionId)?.get(histogramKey(frame.stokes));
-        // A region without pixels of the image has no bins.
-        return shown?.channel === frame.channel && shown.histogram.bins?.length ? shown.histogram : undefined;
+        return shown?.channel === frame.channel && hasPixels(shown.histogram) ? shown.histogram : undefined;
     }
 }

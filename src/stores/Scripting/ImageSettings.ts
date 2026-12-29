@@ -6,6 +6,7 @@ import {type Point2D, SPECTRAL_DEFAULT_UNIT} from "models";
 import {type AppStore, ChannelMapStore} from "stores";
 import {type FrameStore, RenderConfigStore} from "stores/Frame";
 import {requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {hasPixels} from "stores/RegionAnalysis/ClipRegionFollower";
 import {DEFAULT_HISTOGRAM} from "stores/RegionAnalysis/RegionRequirements";
 import {CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, SUPPORTED_SCALING_TYPES} from "utilities";
 
@@ -211,7 +212,7 @@ async function applyClipRegion(appStore: AppStore, frame: FrameStore, regionId: 
     } catch (err) {
         throw new ScriptingError("request_failed", `The pixels of region ${regionId} could not be read: ${(err as Error).message}`);
     }
-    if (!histogram.bins?.length) {
+    if (!hasPixels(histogram)) {
         throw new ScriptingError("unsupported_region", `Region ${regionId} has no pixels with a value`, "settings.regionId");
     }
     if (renderConfig.clipRegionId === regionId && frame.channel === channel && frame.stokes === stokes) {

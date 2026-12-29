@@ -41,13 +41,14 @@ function createSession() {
             renderConfig.updateChannelHistogram(histogramOf(0, 1000));
         });
     const showRegion = (channel: number, min: number, max: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, histogram: histogramOf(min, max)}));
+    const showEmptyRegion = (channel: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, histogram: {bins: [0], binWidth: 0, firstBinCenter: 0}}));
     const range = () => [renderConfig.scaleMinVal, renderConfig.scaleMaxVal];
-    return {frame, renderConfig, regions, animatorStore, calculate, showImage, showRegion, range, stop: () => stops.forEach(stop => stop())};
+    return {frame, renderConfig, regions, animatorStore, calculate, showImage, showRegion, showEmptyRegion, range, stop: () => stops.forEach(stop => stop())};
 }
 
 describe("a clip range from a region", () => {
     test("follows the region and the channel, and goes back to the image", () => {
-        const {renderConfig, showImage, showRegion, range, stop} = createSession();
+        const {renderConfig, showImage, showRegion, showEmptyRegion, range, stop} = createSession();
         showImage(2);
         expect(range()).toEqual([0, 1000]);
         renderConfig.setClipRegion(5);
@@ -60,6 +61,9 @@ describe("a clip range from a region", () => {
         showImage(3);
         expect(range()).toEqual([10, 30]);
         showRegion(3, 20, 40);
+        expect(range()).toEqual([20, 40]);
+        // It moves out of the image.
+        showEmptyRegion(3);
         expect(range()).toEqual([20, 40]);
         renderConfig.setClipRegion(null);
         expect(range()).toEqual([0, 1000]);

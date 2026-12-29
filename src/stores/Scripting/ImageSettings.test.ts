@@ -134,7 +134,7 @@ describe("setClip", () => {
     });
 
     test("refuses a region without pixels", async () => {
-        const {store} = createSession({bins: []});
+        const {store} = createSession({bins: [0]});
         await expect(store.setClip(3, {percentile: 99, regionId: 5})).rejects.toMatchObject({reason: "unsupported_region", parameter: "settings.regionId"});
     });
 
