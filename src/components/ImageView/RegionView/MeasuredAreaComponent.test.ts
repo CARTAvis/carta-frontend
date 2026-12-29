@@ -23,7 +23,7 @@ describe("ellipseOfBeam", () => {
         ["east, which is to the left", 90, 102, 90],
         ["northeast", 45, 110 - 8 / Math.SQRT2, 90 + 8 / Math.SQRT2]
     ])("a beam of 2 arcsec has its major axis toward %s, 8 pixels away at twice the FWHM", (_name, pa, x, y) => {
-        const points = ellipseOfBeam({wcsInfo: {} as any}, {x: 110, y: 90}, {majorAxis: 2, minorAxis: 1, pa}, 2);
+        const points = ellipseOfBeam({} as any, {x: 110, y: 90}, {majorAxis: 2, minorAxis: 1, pa}, 2);
         const far = farthest(points);
         // The other end of the axis is as far away.
         const isOtherEnd = Math.hypot(far.x - x, far.y - y) > 8;

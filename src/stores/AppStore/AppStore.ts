@@ -3083,6 +3083,7 @@ export class AppStore {
         if (hasChanged) {
             this.tileService.forgetPixels(fileId);
             renderConfig.updateCubeHistogram(null, 0);
+            this.widgetsStore.lightCurveWidgets.forEach(({curves}) => curves.forEach(curve => curve.forget(frame)));
         }
         if (frame.axisPlaces.isMoving) {
             // Chosen while the image was opened

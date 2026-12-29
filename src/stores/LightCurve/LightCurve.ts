@@ -1,9 +1,9 @@
 import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable, runInAction} from "mobx";
 
-import {RegionId} from "enums";
-import {FULL_POLARIZATIONS} from "models";
-import {BackendService, RequestError} from "services";
+import {ConnectionStatus, Polarizations, RegionId} from "enums";
+import {FULL_POLARIZATIONS, POLARIZATION_LABELS} from "models";
+import {BackendService, IsCancelledRequest} from "services";
 import {AppStore, TimeSeriesStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {regionShapeMessageOf, stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
@@ -43,6 +43,8 @@ export interface LightCurveSample {
     info?: LightCurveImageInfo;
     point?: CARTA.LightCurvePoint.$Properties;
     statistics?: BasicValues;
+    /** Whether it was measured before the last change of the region or the settings, and is measured again now */
+    isOutdated?: boolean;
 }
 
 const JANSKY_PREFIXES: Record<string, number> = {"": 1, m: 1e-3, u: 1e-6, µ: 1e-6, μ: 1e-6, n: 1e-9, k: 1e3, M: 1e6};
@@ -67,11 +69,17 @@ interface Measured {
     info?: LightCurveImageInfo;
     point?: CARTA.LightCurvePoint.$Properties;
     problem?: string;
+    /** The key of the wish that it answers */
+    key: string;
 }
 
 interface Wish {
     /** The same text means the same result. */
     key: string;
+    /** What the curve is about. Points of another subject are not shown any more. */
+    subject: string;
+    /** The image whose pixels the region is in */
+    owner: FrameStore;
     images: ImageOfRequest[];
     message: CARTA.LightCurveCalculation.$Properties;
 }
@@ -94,7 +102,10 @@ export class LightCurve {
     @observable private readonly measured = observable.map<string, Measured>({}, {deep: false});
     /** The request whose results are taken */
     private request: {id: number; wish: Wish; received: Set<string>; infos: Map<number, LightCurveImageInfo>} | undefined;
-    private measuredKey: string | undefined;
+    @observable private measuredKey: string | undefined = undefined;
+    private subject: string | undefined;
+    /** The region that was active last. The curve keeps it while the user looks at another image that has no active region. */
+    @observable.ref private lastActive: {region: RegionStore; owner: FrameStore} | undefined = undefined;
 
     constructor(
         readonly id: number,
@@ -111,22 +122,50 @@ export class LightCurve {
 
     /** The region that is measured, in the pixels of `owner` */
     @computed get region(): {region: RegionStore; owner: FrameStore} | undefined {
-        const frame = AppStore.Instance.activeFrame;
-        const region = this.regionId === RegionId.ACTIVE ? frame?.regionSet?.focusedRegion : frame?.getRegion(this.regionId);
-        return frame && region && isMeasurable(region) ? {region, owner: frame.spatialReference ?? frame} : undefined;
+        const {activeFrame, frames} = AppStore.Instance;
+        if (!activeFrame) {
+            return undefined;
+        }
+        if (this.regionId !== RegionId.ACTIVE) {
+            // No two regions of the session have the same number, also in different images.
+            const frame = [activeFrame, ...frames].find(({regionSet}) => regionSet?.regions.some(({regionId}) => regionId === this.regionId));
+            const region = frame?.getRegion(this.regionId);
+            return region && isMeasurable(region) ? {region, owner: frame!.spatialReference ?? frame!} : undefined;
+        }
+        const region = activeFrame.regionSet?.focusedRegion;
+        if (region) {
+            return isMeasurable(region) ? {region, owner: activeFrame.spatialReference ?? activeFrame} : undefined;
+        }
+        const {lastActive} = this;
+        const isElsewhere = lastActive && lastActive.owner.regionSet !== activeFrame.regionSet && frames.includes(lastActive.owner);
+        return isElsewhere && lastActive.owner.regionSet.regions.includes(lastActive.region) ? lastActive : undefined;
     }
 
     get regionName(): string {
         return this.region?.region.nameString ?? "No region";
     }
 
+    /** The polarizations that the user can choose. Undefined if no image has any */
+    @computed get polarizationOptions(): {value: string; label: string}[] | undefined {
+        const {activeFrame} = AppStore.Instance;
+        const measuredFrames = new Set(TimeSeriesStore.Instance.measurableElements.map(({frame}) => frame));
+        return [...(activeFrame ? [activeFrame] : []), ...measuredFrames].find(({hasStokes}) => hasStokes)?.coordinateOptionsZ;
+    }
+
     /** Such as "Stokes I". Empty for images without polarizations */
     @computed get polarizationName(): string {
-        const frame = AppStore.Instance.activeFrame;
-        if (!frame?.hasStokes) {
+        if (!this.polarizationOptions) {
             return "";
         }
-        return frame.coordinateOptionsZ.find(({value}) => value === this.effectiveCoordinate)?.label ?? "";
+        const name = this.effectiveCoordinate === "z" ? "I" : this.effectiveCoordinate.slice(0, -1);
+        return POLARIZATION_LABELS.get(name) ?? name;
+    }
+
+    /** The unit of a computed polarization that has not that of the image */
+    private get ownUnit(): string | undefined {
+        const name = this.effectiveCoordinate.slice(0, -1);
+        const isMeant = (polarization: Polarizations) => FULL_POLARIZATIONS.get(polarization) === name;
+        return isMeant(Polarizations.Pangle) ? "degree" : isMeant(Polarizations.PFtotal) || isMeant(Polarizations.PFlinear) ? "%" : undefined;
     }
 
     private get effectiveCoordinate(): string {
@@ -146,7 +185,7 @@ export class LightCurve {
             return "Open an image with a time axis, or add images to the time series in the Animator.";
         }
         if (!this.region) {
-            return this.regionId === RegionId.ACTIVE ? "Select a region." : "The active image does not have this region.";
+            return this.regionId === RegionId.ACTIVE ? "Select a region." : "The region does not exist any more.";
         }
         const {region, owner} = this.region;
         if (!region.isValid || region.isCreating) {
@@ -172,7 +211,29 @@ export class LightCurve {
         }
         const shape = regionShapeMessageOf(region, owner);
         const method = this.method === LightCurveMethod.PointSource ? {pointSource: {fitRadius: this.fitRadius, isBackgroundFitted: this.isBackgroundFitted}} : {statistics: {}};
-        return {key: JSON.stringify([keys, shape, method]), images, message: {images: images.map(({message}) => message), region: shape, ...method}};
+        const subject = JSON.stringify([region.regionId, this.method, this.effectiveCoordinate]);
+        return {key: JSON.stringify([keys, shape, method]), subject, owner, images, message: {images: images.map(({message}) => message), region: shape, ...method}};
+    }
+
+    /** Whether the backend has the images of the wish. It has none while the connection is lost. */
+    @computed get isAvailable(): boolean {
+        const {wish} = this;
+        return typeof wish === "string" || (BackendService.Instance.connectionStatus === ConnectionStatus.ACTIVE && [wish.owner, ...wish.images.map(({frame}) => frame)].every(frame => AppStore.Instance.isImageAvailable(frame)));
+    }
+
+    /** Whether `update` would ask the backend now */
+    get isUpdateNeeded(): boolean {
+        const {wish} = this;
+        return typeof wish !== "string" && this.isAvailable && this.measuredKey !== wish.key;
+    }
+
+    /** Measures again if it has points of an image whose pixels are others now. */
+    @action forget(frame: FrameStore) {
+        const {wish} = this;
+        if (typeof wish !== "string" && wish.images.some(image => image.frame === frame)) {
+            this.cancel();
+            this.measuredKey = undefined;
+        }
     }
 
     /** Asks the backend for the points if it was not asked for the same before. A calculation that is not needed any more is stopped. */
@@ -185,10 +246,17 @@ export class LightCurve {
             this.error = wish;
             return;
         }
-        if (this.measuredKey === wish.key) {
+        if (this.regionId === RegionId.ACTIVE) {
+            this.lastActive = this.region;
+        }
+        if (!this.isUpdateNeeded) {
             return;
         }
         this.cancel();
+        if (this.subject !== wish.subject) {
+            this.subject = wish.subject;
+            this.measured.clear();
+        }
         this.error = undefined;
         this.measuredKey = wish.key;
         let sent: ReturnType<BackendService["requestLightCurve"]>;
@@ -225,8 +293,9 @@ export class LightCurve {
         }
         request.infos.set(info.image ?? 0, info);
         if (info.outcome?.code) {
-            for (const element of TimeSeriesStore.Instance.measurableElements.filter(({frame}) => frame === image.frame)) {
-                this.receive(request.received, keyOfElement(element), {info, problem: info.outcome.message || "The image could not be measured"});
+            const lastTime = image.message.times?.bounds?.max ?? 0;
+            for (let timeIndex = 0; timeIndex <= lastTime; timeIndex++) {
+                this.receive(request.received, keyOfElement({frame: image.frame, timeIndex}), {info, problem: info.outcome.message || "The image could not be measured", key: request.wish.key});
             }
         }
     }
@@ -239,7 +308,7 @@ export class LightCurve {
         }
         for (const point of points ?? []) {
             const problem = point.outcome?.code ? point.outcome.message || "It could not be measured" : undefined;
-            this.receive(request.received, keyOfElement({frame: image.frame, timeIndex: point.timeIndex ?? 0}), {info: request.infos.get(index ?? 0), point, problem});
+            this.receive(request.received, keyOfElement({frame: image.frame, timeIndex: point.timeIndex ?? 0}), {info: request.infos.get(index ?? 0), point, problem, key: request.wish.key});
         }
     }
 
@@ -266,21 +335,27 @@ export class LightCurve {
 
     private fail(error: unknown) {
         runInAction(() => {
-            this.measured.clear();
             this.request = undefined;
             this.progress = undefined;
-            this.error = error instanceof RequestError || error instanceof Error ? error.message : `${error}`;
+            // An image was closed, or the connection is lost. The points stay, and the rest is measured when that is possible again.
+            if (IsCancelledRequest(error) || !this.isAvailable) {
+                this.measuredKey = undefined;
+                return;
+            }
+            this.measured.clear();
+            this.error = error instanceof Error ? error.message : `${error}`;
         });
     }
 
     /** The measurements in the order of the time slider */
     @computed get samples(): LightCurveSample[] {
+        const {effectiveCoordinate, ownUnit, measuredKey} = this;
+        const framesWithout = new Set(Array.from(new Set(TimeSeriesStore.Instance.measurableElements.map(({frame}) => frame))).filter(frame => stokesOfName(frame, effectiveCoordinate) === undefined));
         return TimeSeriesStore.Instance.measurableElements.map(element => {
-            const {info, point, problem} = this.measured.get(keyOfElement(element)) ?? {};
-            const sample = {element, info, point, unit: ""};
+            const {info, point, problem, key} = this.measured.get(keyOfElement(element)) ?? {};
+            const sample = {element, info, point, unit: "", ...(key !== undefined && key !== measuredKey ? {isOutdated: true} : {})};
             if (problem || !point) {
-                const hasPolarization = stokesOfName(element.frame, this.effectiveCoordinate) !== undefined;
-                return {...sample, problem: problem ?? (hasPolarization ? undefined : "The image does not have this polarization")};
+                return {...sample, problem: problem ?? (framesWithout.has(element.frame) ? "The image does not have this polarization" : undefined)};
             }
             if (point.pointSource) {
                 const {flux, fluxError, peak, peakError} = point.pointSource;
@@ -291,14 +366,18 @@ export class LightCurve {
                 return {...sample, value: (peak ?? NaN) * scaled.value, error: peakError == null ? undefined : peakError * scaled.value, unit: scaled.unit};
             }
             const statistics = point.statistics ? basicValuesOf(point.statistics as CARTA.BasicStatistics) : undefined;
-            const value = statistics && basicStatistic(this.statistic, statistics);
+            const value = statistics && basicStatistic(this.statistic, statistics, ownUnit === "degree");
             if (value === undefined || !isFinite(value)) {
                 const problem = this.statistic === CARTA.StatsType.FluxDensity && statistics?.validPixelCount ? "The image has no unit of a flux density" : "No pixel of the region has a value";
                 return {...sample, statistics, problem};
             }
-            const unit = this.statistic === CARTA.StatsType.FluxDensity ? (info?.fluxUnit ?? "") : (info?.imageUnit ?? "");
+            const unit = this.statistic === CARTA.StatsType.FluxDensity || ownUnit === undefined ? this.unitOf(info) : ownUnit;
             return {...sample, statistics, ...withoutJanskyPrefix(value, unit)};
         });
+    }
+
+    private unitOf(info: LightCurveImageInfo | undefined): string {
+        return (this.statistic === CARTA.StatsType.FluxDensity ? info?.fluxUnit : info?.imageUnit) ?? "";
     }
 }
 

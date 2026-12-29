@@ -1,5 +1,6 @@
 import React from "react";
 import {Line} from "react-konva";
+import * as AST from "ast_wrapper";
 import {observer} from "mobx-react";
 import type {Point2D} from "models";
 
@@ -28,9 +29,8 @@ interface BeamShape {
     pa?: number | null;
 }
 
-/** Returns the points at some FWHM of the beam from a position, in the pixels of the image. The position angle is from north to east. */
-export function ellipseOfBeam(frame: Pick<FrameStore, "wcsInfo">, center: Point2D, {majorAxis, minorAxis, pa}: BeamShape, radius: number): Point2D[] {
-    const wcs = frame.wcsInfo!;
+/** Returns the points at some FWHM of the beam from a position, in the pixels of the image. The position angle is from the north of `wcs` to its east. */
+export function ellipseOfBeam(wcs: AST.FrameSet, center: Point2D, {majorAxis, minorAxis, pa}: BeamShape, radius: number): Point2D[] {
     const sky = transformPoint(wcs, center);
     const angle = ((pa ?? 0) * Math.PI) / 180;
     return Array.from({length: POINT_COUNT}, (_, i) => {
@@ -47,12 +47,25 @@ export function ellipseOfBeam(frame: Pick<FrameStore, "wcsInfo">, center: Point2
 @observer
 export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponentProps> {
     render() {
-        const {frame, width, height, stageRef} = this.props;
+        const {frame} = this.props;
         const appStore = AppStore.Instance;
-        if (appStore.isExportingImage || frame.isDisposed || !frame.wcsInfo || !frame.isValidWcs) {
+        if (appStore.isExportingImage || frame.isDisposed || !frame.isValidWcs) {
             return null;
         }
-        return Array.from(appStore.widgetsStore?.lightCurveWidgets?.entries() ?? [], ([id, {selectedCurve}]) => {
+        const wcs = frame.copyDefaultSkyFrameSet();
+        if (!wcs) {
+            return null;
+        }
+        try {
+            return this.renderAreas(wcs);
+        } finally {
+            AST.deleteObject(wcs);
+        }
+    }
+
+    private renderAreas(wcs: AST.FrameSet) {
+        const {frame, width, height, stageRef} = this.props;
+        return Array.from(AppStore.Instance.widgetsStore?.lightCurveWidgets?.entries() ?? [], ([id, {selectedCurve}]) => {
             if (selectedCurve.method !== LightCurveMethod.PointSource) {
                 return null;
             }
@@ -65,7 +78,7 @@ export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponent
             const center = {x: position.x ?? 0, y: position.y ?? 0};
             const color = getColorForTheme(selectedCurve.color);
             return [selectedCurve.fitRadius, ...NOISE_RING].map((radius, i) => {
-                const points = ellipseOfBeam(frame, center, beam, radius).map(point => transformedImageToCanvasPos(point, frame, width, height, stageRef.current));
+                const points = ellipseOfBeam(wcs, center, beam, radius).map(point => transformedImageToCanvasPos(point, frame, width, height, stageRef.current));
                 const isShown = points.every(({x, y}) => isFinite(x) && isFinite(y));
                 return (
                     isShown && (
