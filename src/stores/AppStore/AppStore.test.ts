@@ -1618,6 +1618,24 @@ describe("AppStore.waitForImageData", () => {
         expect(appStore.pendingDrawing).toEqual([]);
     });
 
+    test.each([
+        [[], []],
+        [["contours", "pvPreview"], ["The exported image may be incomplete, because loading took too long. Still missing: contours, the PV preview."]]
+    ])("Export image tells the user what is missing: %j", async (pending, messages) => {
+        const frame = showImage();
+        rs.spyOn(appStore, "activeFrame", "get")
+            .mockReturnValueOnce(frame as never)
+            .mockReturnValueOnce(frame as never)
+            .mockReturnValue(null);
+        rs.spyOn(appStore, "setImageRatio").mockImplementation(() => {});
+        rs.spyOn(appStore, "waitForImageData").mockResolvedValue(pending);
+        const show = rs.spyOn(AppToaster, "show").mockImplementation(async () => {});
+        appStore.exportImage(1);
+        await new Promise(resolve => setTimeout(resolve));
+        expect(show.mock.calls.map(([toast]) => toast.message)).toEqual(messages);
+        expect(appStore.isExportingImage).toBe(false);
+    });
+
     test("returns when the canvas has redrawn", async () => {
         rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(() => appStore.setIsCanvasUpdated(true));
         await expect(appStore.waitForImageData(5000)).resolves.toEqual([]);

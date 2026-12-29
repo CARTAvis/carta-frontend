@@ -144,6 +144,16 @@ const VELOCITY_UNITS = ["km/s", "km s-1", "km s^-1", "km.s-1"];
 const EXPORT_IMAGE_DELAY = 500;
 // The shortest wait for the canvas to be drawn. The canvas counts as drawn after 500 ms without a redraw.
 const CANVAS_MIN_WAIT_MS = 1000;
+/** What `waitForImageData` can still wait for, as the user reads it */
+const PENDING_DRAWING_NAMES: Record<string, string> = {
+    tiles: "image tiles",
+    channel: "the selected channel or polarization",
+    contours: "contours",
+    vectorOverlay: "vector overlays",
+    catalogs: "catalog sources",
+    pvPreview: "the PV preview",
+    canvas: "the last changes of the view"
+};
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -4049,7 +4059,10 @@ export class AppStore {
 
             this.setIsExportingImage(true);
             this.setImageRatio(imageRatio);
-            this.waitForImageData().then(() => {
+            this.waitForImageData().then(pending => {
+                if (pending.length) {
+                    AppToaster.show(WarningToast(`The exported image may be incomplete, because loading took too long. Still missing: ${pending.map(item => PENDING_DRAWING_NAMES[item] ?? item).join(", ")}.`));
+                }
                 const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
                 if (this.activeFrame) {
                     const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
