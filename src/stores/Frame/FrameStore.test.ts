@@ -887,6 +887,17 @@ describe("FrameStore", () => {
             configureFrameSetIndexMocks();
         });
 
+        test.each([
+            ["a line with a rest frequency", "FREQ", "Hz", 1420405750, SpectralType.VRAD, SpectralUnit.KMS],
+            ["an infrared spectrum without one", "WAVE", "um", undefined, SpectralType.WAVE, SpectralUnit.UM],
+            ["a velocity axis without one", "VRAD", "m/s", undefined, SpectralType.VRAD, SpectralUnit.KMS]
+        ])("shows a velocity on a plane with an offset axis only if it has a meaning: %s", (_name, type, unit, restFreq, spectralType, spectralUnit) => {
+            const {description} = pvFrameInfo.fileInfoExtended;
+            const [offset, spectral] = description!.axes!;
+            const frame = new FrameStore({...pvFrameInfo, fileInfoExtended: {...pvFrameInfo.fileInfoExtended, description: {...description, axes: [offset, {...spectral, type, unit}], restFreq}}} as any);
+            expect([frame.isPVImage, frame.spectralType, frame.spectralUnit]).toEqual([true, spectralType, spectralUnit]);
+        });
+
         test("defaults PV shift input to radio radial velocity", () => {
             const frame = new FrameStore(pvFrameInfo);
 
