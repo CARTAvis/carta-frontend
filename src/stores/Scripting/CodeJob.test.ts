@@ -22,8 +22,8 @@ describe("code jobs", () => {
 
     test("fail with the error of the code, or when the result cannot be JSON", async () => {
         const store = createStore();
-        expect(await store.startCode("await null; throw new RangeError('too far');", {waitMs: 1000})).toMatchObject({status: "failed", code: "code_failed", error: "RangeError: too far"});
-        expect(await store.startCode("return {f: () => 1};", {waitMs: 1000})).toMatchObject({status: "failed", code: "invalid_result", errorCode: "ERROR_UNSUPPORTED", error: expect.stringContaining("result.f is a function")});
+        expect(await store.startCode("await null; throw new RangeError('too far');", {waitMs: 1000})).toMatchObject({status: "failed", reason: "code_failed", error: "RangeError: too far"});
+        expect(await store.startCode("return {f: () => 1};", {waitMs: 1000})).toMatchObject({status: "failed", reason: "invalid_result", code: "ERROR_UNSUPPORTED", error: expect.stringContaining("result.f is a function")});
     });
 
     test("run nothing when code snippets are off, or when the code cannot be read", () => {

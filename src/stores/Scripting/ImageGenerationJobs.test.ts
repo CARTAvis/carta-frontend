@@ -236,7 +236,7 @@ describe("ImageGenerationJobs", () => {
             const state = store.getJob(id);
             expect(state).toMatchObject({
                 status: "done",
-                result: {images: [{fileId: 11}], failedMoments: [{moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, error: "There is not enough memory.", errorCode: "ERROR_OUT_OF_MEMORY"}]}
+                result: {images: [{fileId: 11}], failedMoments: [{moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, error: "There is not enough memory.", code: "ERROR_OUT_OF_MEMORY"}]}
             });
             expect(state.notes).toEqual(["The rest frequency is not known.", expect.stringContaining("There is not enough memory.")]);
         });
@@ -261,7 +261,7 @@ describe("ImageGenerationJobs", () => {
             const jobId = (await store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]})).id;
             moments.reject(new ImageRequestCancelledError());
             await settle();
-            expect(store.getJob(jobId)).toEqual(expect.objectContaining({status: "cancelled", error: null, errorCode: "ERROR_CANCELLED"}));
+            expect(store.getJob(jobId)).toEqual(expect.objectContaining({status: "cancelled", error: null, code: "ERROR_CANCELLED"}));
         });
 
         test("fail when the image is closed or a workspace loads", async () => {

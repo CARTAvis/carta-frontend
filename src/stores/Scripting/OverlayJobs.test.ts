@@ -107,7 +107,7 @@ describe("overlay jobs", () => {
 
         const failed = await store.startContours(7, {levels: [5]});
         sendContours(5, failure);
-        expect(store.getJob(failed.id)).toMatchObject({status: "failed", error: "Too many points", errorCode: "ERROR_UNSUPPORTED"});
+        expect(store.getJob(failed.id)).toMatchObject({status: "failed", error: "Too many points", code: "ERROR_UNSUPPORTED"});
     });
 
     test("vectors end when all parts are there, or fail with the message of the backend", async () => {
@@ -122,7 +122,7 @@ describe("overlay jobs", () => {
         const failed = await store.startVectorOverlay(7, {threshold: null});
         expect(frame.vectorOverlayConfig.isThresholdEnabled).toBe(false);
         sendVectors({outcome: {code: ErrorCode.ERROR_OUT_OF_MEMORY, message: "No memory"}});
-        expect(store.getJob(failed.id)).toMatchObject({status: "failed", errorCode: "ERROR_OUT_OF_MEMORY"});
+        expect(store.getJob(failed.id)).toMatchObject({status: "failed", code: "ERROR_OUT_OF_MEMORY"});
     });
 
     test("fail when the image closes, or when another channel or other settings replace the drawing", async () => {
@@ -130,7 +130,7 @@ describe("overlay jobs", () => {
         const codeAfter = async (change: () => void, smoothingFactor: number) => {
             const {id} = await store.startContours(7, {levels: [1], smoothingFactor});
             runInAction(change);
-            return store.getJob(id).code;
+            return store.getJob(id).reason;
         };
         expect(await codeAfter(() => (frame.requiredChannel = 1), 2)).toBe("channel_changed");
         expect(await codeAfter(() => frame.contourConfig.setContourConfiguration([4], CARTA.SmoothingMode.NoSmoothing, 1), 3)).toBe("overlay_changed");

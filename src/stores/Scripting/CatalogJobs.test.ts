@@ -115,7 +115,7 @@ describe("catalog scripting", () => {
         const {store, backendService, state} = createSession();
         backendService.loadCatalogFile.mockRejectedValueOnce(new RequestError("Cannot read file.", CARTA.ErrorCode.ERROR_READ_FAILED));
         const refused = await store.startLoadCatalog(3, {directory: "", filename: "bad.xml"}, {waitMs: 1000});
-        expect(refused).toEqual(expect.objectContaining({status: "failed", code: "request_failed", errorCode: "ERROR_READ_FAILED", error: "Cannot read file"}));
+        expect(refused).toEqual(expect.objectContaining({status: "failed", reason: "request_failed", code: "ERROR_READ_FAILED", error: "Cannot read file"}));
 
         let finish: (value: unknown) => void = () => {};
         const ack = await backendService.loadCatalogFile();
@@ -130,7 +130,7 @@ describe("catalog scripting", () => {
         backendService.loadCatalogFile.mockReturnValueOnce(new Promise(() => {}));
         const lost = await store.startLoadCatalog(3, {directory: "", filename: "stars.xml"});
         runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
-        expect(store.getJob(lost.id).code).toBe("connection_lost");
+        expect(store.getJob(lost.id).reason).toBe("connection_lost");
     });
 
     test("plot a catalog with the filters and the row limit, as a workspace restore does", async () => {
@@ -177,7 +177,7 @@ describe("catalog scripting", () => {
 
         const failed = await store.startCatalogOverlay(catalogId, {xColumn: "RA", yColumn: "DEC"}, {waitMs: 1000});
 
-        expect(failed).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: "The catalog request could not be sent"}));
+        expect(failed).toEqual(expect.objectContaining({status: "failed", reason: "request_failed", error: "The catalog request could not be sent"}));
         expect(errorOf(() => store.startCatalogOverlay(9, {xColumn: "RA", yColumn: "DEC"}))).toMatchObject({reason: "unknown_catalog"});
         expect(errorOf(() => store.startCatalogOverlay(catalogId, {xColumn: "RA", yColumn: "NONE"}))).toMatchObject({reason: "invalid_settings"});
         expect(errorOf(() => store.startCatalogOverlay(catalogId, {xColumn: "RA", yColumn: "DEC", system: "B1950"}))).toMatchObject({reason: "invalid_settings"});
@@ -194,12 +194,12 @@ describe("catalog scripting", () => {
 
         const lost = await store.startCatalogOverlay(catalogId, {xColumn: "RA", yColumn: "DEC"});
         runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
-        expect(store.getJob(lost.id)).toEqual(expect.objectContaining({status: "failed", code: "connection_lost"}));
+        expect(store.getJob(lost.id)).toEqual(expect.objectContaining({status: "failed", reason: "connection_lost"}));
 
         runInAction(() => (state.connectionStatus = ConnectionStatus.ACTIVE));
         const closed = await store.startCatalogOverlay(catalogId, {xColumn: "RA", yColumn: "DEC"});
         runInAction(() => catalogStore.catalogProfileStores.delete(catalogId));
-        expect(store.getJob(closed.id)).toEqual(expect.objectContaining({status: "failed", code: "catalog_closed"}));
+        expect(store.getJob(closed.id)).toEqual(expect.objectContaining({status: "failed", reason: "catalog_closed"}));
     });
 
     test("change only the given style keys, and refuse a column that the catalog does not have", async () => {
@@ -272,11 +272,11 @@ describe("catalog scripting", () => {
             const service = CatalogApiService.Instance;
             rs.spyOn(service, "resolveSimbadObject").mockResolvedValue(undefined);
             const unknown = await store.startQueryCatalog(3, {database: "simbad", objectName: "nowhere", radius: 1}, {waitMs: 1000});
-            expect(unknown).toEqual(expect.objectContaining({status: "failed", code: "not_found", parameter: "settings.objectName", error: 'SIMBAD does not know the object "nowhere"'}));
+            expect(unknown).toEqual(expect.objectContaining({status: "failed", reason: "not_found", parameter: "settings.objectName", error: 'SIMBAD does not know the object "nowhere"'}));
 
             rs.spyOn(service, "searchVizierTables").mockRejectedValue(new Error("Request failed with status code 500"));
             const failed = await store.startSearchVizierTables({center: {ra: 1, dec: 2}, radius: 1}, {waitMs: 1000});
-            expect(failed).toEqual(expect.objectContaining({kind: "vizierTableSearch", status: "failed", code: "request_failed", error: "VizieR: Request failed with status code 500"}));
+            expect(failed).toEqual(expect.objectContaining({kind: "vizierTableSearch", status: "failed", reason: "request_failed", error: "VizieR: Request failed with status code 500"}));
 
             rs.spyOn(navigator, "onLine", "get").mockReturnValue(false);
             expect(errorOf(() => store.startSearchVizierTables({center: {ra: 1, dec: 2}, radius: 1}))).toMatchObject({reason: "offline"});

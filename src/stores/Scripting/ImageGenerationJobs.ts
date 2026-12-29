@@ -102,7 +102,7 @@ export interface ImageGenerationResult {
     /** The images that the job made. For a moment image, `moment` is the moment that it shows. */
     images: {fileId: number; moment?: CARTA.Moment}[];
     /** The moments that have no image, although others have one. Only for moment jobs. */
-    failedMoments?: {moment: CARTA.Moment; error: string; errorCode: string}[];
+    failedMoments?: {moment: CARTA.Moment; error: string; code: string}[];
     /**
      * Whether the image is still busy with the job. After a cancel it stays true until the backend
      * has stopped. Another job of the same kind can start on the image only when it is false.
@@ -208,7 +208,7 @@ export class ImageGenerationJob extends ScriptingJob {
             const moment = output?.moment as CARTA.Moment;
             const name = MOMENT_TEXT.get(moment)?.text ?? "Moment";
             if (outcome?.code) {
-                this.failedMoments.push({moment, error: outcome.message ?? "", errorCode: CARTA.ErrorCode[outcome.code]});
+                this.failedMoments.push({moment, error: outcome.message ?? "", code: CARTA.ErrorCode[outcome.code]});
                 this.notes.push(`${name}: ${outcome.message}`);
             }
             this.notes.push(...(outcome?.notes ?? []).map(note => `${name}: ${note}`));

@@ -104,10 +104,10 @@ export interface ScriptingJobState {
     progress: number;
     /** Why the job failed, or null. */
     error: string | null;
-    /** Why the job failed, as one of the reasons, such as "image_closed", or null. */
-    code: ScriptingErrorReason | null;
     /** The name of the `ErrorCode` of the protocol, such as "ERROR_OUT_OF_MEMORY". It is null for a job that runs or is done. */
-    errorCode: string | null;
+    code: string | null;
+    /** Why the job failed, in more detail than the code, such as "image_closed", or null. */
+    reason: ScriptingErrorReason | null;
     /** The argument that is wrong, such as "settings.objectName", or null when the job did not fail because of one. */
     parameter: string | null;
     /** What the user should know about the work, although it was done. */
@@ -126,7 +126,7 @@ export abstract class ScriptingJob {
     @observable status: ScriptingJobStatus = "running";
     private error: string | null = null;
     private reason: ScriptingErrorReason | null = null;
-    private errorCode: CARTA.ErrorCode | null = null;
+    private code: CARTA.ErrorCode | null = null;
     private parameter: string | null = null;
     protected notes: string[] = [];
     /** Resolves when the job ends. */
@@ -153,11 +153,11 @@ export abstract class ScriptingJob {
     abstract cancel(): void;
 
     /** Ends a running job as failed. Does nothing when the job has already ended. */
-    fail(reason: ScriptingErrorReason, message: string, errorCode: CARTA.ErrorCode = ERROR_CODES[reason]) {
+    fail(reason: ScriptingErrorReason, message: string, code: CARTA.ErrorCode = ERROR_CODES[reason]) {
         if (this.isRunning) {
             this.error = message;
             this.reason = reason;
-            this.errorCode = errorCode;
+            this.code = code;
             this.end("failed");
         }
     }
@@ -182,7 +182,7 @@ export abstract class ScriptingJob {
         }
         this.status = status;
         if (status === "cancelled") {
-            this.errorCode = CARTA.ErrorCode.ERROR_CANCELLED;
+            this.code = CARTA.ErrorCode.ERROR_CANCELLED;
         }
         try {
             this.onEnd();
@@ -203,8 +203,8 @@ export abstract class ScriptingJob {
         return {
             ...this.summary,
             error: this.error,
-            code: this.reason,
-            errorCode: this.errorCode === null ? null : CARTA.ErrorCode[this.errorCode],
+            code: this.code === null ? null : CARTA.ErrorCode[this.code],
+            reason: this.reason,
             parameter: this.parameter,
             notes: [...this.notes],
             result: this.result,

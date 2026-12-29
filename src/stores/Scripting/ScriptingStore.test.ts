@@ -220,7 +220,7 @@ describe("ScriptingStore", () => {
             answer(1, {statistics: STATISTICS});
             await settle();
             const done = store.getJob(state.id);
-            expect(done).toMatchObject({status: "done", progress: 1, error: null, code: null, errorCode: null, notes: []});
+            expect(done).toMatchObject({status: "done", progress: 1, error: null, reason: null, code: null, notes: []});
             const result = done.result as RegionStatisticsResult;
             expect(result).toMatchObject({fileId: 1, regionId: CLOSED_REGION, channel: 1, stokes: "Q", values: {NumPixels: 2, NanCount: 1, Sum: 8, Mean: 4, FluxDensity: 4, Extrema: 5}});
             expect(result.units).toMatchObject({NumPixels: "pixel(s)", Mean: "Jy/beam", SumSq: "(Jy/beam)^2", FluxDensity: "Jy"});
@@ -297,7 +297,7 @@ describe("ScriptingStore", () => {
             const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
             answer(1, {outcome: {code: ErrorCode.ERROR_OUT_OF_MEMORY, message: "There is not enough memory."}});
             await settle();
-            expect(store.getJob(id)).toMatchObject({status: "failed", error: "There is not enough memory", code: "request_failed", errorCode: "ERROR_OUT_OF_MEMORY"});
+            expect(store.getJob(id)).toMatchObject({status: "failed", error: "There is not enough memory", reason: "request_failed", code: "ERROR_OUT_OF_MEMORY"});
         });
 
         test("tells a closed image, a workspace and a lost connection apart, and stops the request", async () => {
@@ -310,7 +310,7 @@ describe("ScriptingStore", () => {
                 const {store, state} = createSession();
                 const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
                 runInAction(() => change(state));
-                expect(store.getJob(id)).toMatchObject({status: "failed", code, errorCode: "ERROR_CANCELLED", progress: 0});
+                expect(store.getJob(id)).toMatchObject({status: "failed", reason: code, code: "ERROR_CANCELLED", progress: 0});
             }
         });
 
@@ -322,7 +322,7 @@ describe("ScriptingStore", () => {
             expect(backendService.cancelRequest).toHaveBeenCalledWith(1);
             answer(1, {statistics: STATISTICS});
             await settle();
-            expect(store.getJob(id)).toMatchObject({status: "cancelled", errorCode: "ERROR_CANCELLED", result: null});
+            expect(store.getJob(id)).toMatchObject({status: "cancelled", code: "ERROR_CANCELLED", result: null});
             expect(store.listJobs()).toEqual([{id, kind: "regionStatistics", status: "cancelled", progress: 0}]);
             store.deleteJob(id);
             expect(store.listJobs()).toEqual([]);
@@ -503,7 +503,7 @@ describe("ScriptingStore", () => {
             expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {count: 1}))).toMatchObject({reason: "image_busy"});
             fits[0].reject(new RequestError("The fit did not converge.", ErrorCode.ERROR_UNSUPPORTED));
             await settle();
-            expect(store.getJob(id)).toMatchObject({status: "failed", error: "The fit did not converge", errorCode: "ERROR_UNSUPPORTED"});
+            expect(store.getJob(id)).toMatchObject({status: "failed", error: "The fit did not converge", code: "ERROR_UNSUPPORTED"});
             expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {}))).toMatchObject({reason: "invalid_settings"});
             expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {count: 1, solver: "toString"}))).toMatchObject({reason: "invalid_settings"});
             expect(errorOf(() => store.startImageFitting(1, TEXT_REGION, {count: 1}))).toMatchObject({reason: "unsupported_region"});
@@ -650,14 +650,14 @@ describe("ScriptingStore", () => {
             workspaceState.isLoading = false;
             loads[0].resolve(false);
             await settle();
-            expect(store.getJob(failed.id)).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: 'Could not load workspace "figure"'}));
+            expect(store.getJob(failed.id)).toEqual(expect.objectContaining({status: "failed", reason: "request_failed", error: 'Could not load workspace "figure"'}));
 
             const replaced = await store.startLoadWorkspace("figure");
             workspaceState.lastLoad = undefined;
             workspaceState.isLoading = false;
             loads[1].resolve(false);
             await settle();
-            expect(store.getJob(replaced.id)).toEqual(expect.objectContaining({status: "failed", code: "workspace_loaded"}));
+            expect(store.getJob(replaced.id)).toEqual(expect.objectContaining({status: "failed", reason: "workspace_loaded"}));
 
             const cancelled = await store.startLoadWorkspace("figure");
             store.cancelJob(cancelled.id);
@@ -687,7 +687,7 @@ describe("ScriptingStore", () => {
             loads[0].resolve(false);
             await settle();
 
-            expect(store.getJob(job.id)).toEqual(expect.objectContaining({status: "failed", code: "workspace_loaded"}));
+            expect(store.getJob(job.id)).toEqual(expect.objectContaining({status: "failed", reason: "workspace_loaded"}));
         });
 
         test("are imported with the same checks as a stored workspace, without a stored name", async () => {
@@ -711,7 +711,7 @@ describe("ScriptingStore", () => {
             const {store, state: session} = createWorkspaceSession();
             const {id} = await store.startLoadWorkspace("figure");
             runInAction(() => (session.connectionStatus = ConnectionStatus.CLOSED));
-            expect(store.getJob(id)).toMatchObject({status: "failed", code: "connection_lost", errorCode: "ERROR_CANCELLED"});
+            expect(store.getJob(id)).toMatchObject({status: "failed", reason: "connection_lost", code: "ERROR_CANCELLED"});
         });
     });
 
@@ -746,8 +746,8 @@ describe("ScriptingStore", () => {
             saveFile.mockRejectedValueOnce(new RequestError("Cannot save image: forbidden path.", ErrorCode.ERROR_NO_PERMISSION));
             const exists = await store.startSaveFile(1, {directory: "", filename: "cube.image"}, {waitMs: 1000});
             const forbidden = await store.startSaveFile(1, {directory: "..", filename: "cube.image"}, {waitMs: 1000});
-            expect(exists).toMatchObject({status: "failed", code: "file_exists", errorCode: "ERROR_FILE_EXISTS"});
-            expect(forbidden).toMatchObject({status: "failed", code: "request_failed", errorCode: "ERROR_NO_PERMISSION", error: "Cannot save image: forbidden path"});
+            expect(exists).toMatchObject({status: "failed", reason: "file_exists", code: "ERROR_FILE_EXISTS"});
+            expect(forbidden).toMatchObject({status: "failed", reason: "request_failed", code: "ERROR_NO_PERMISSION", error: "Cannot save image: forbidden path"});
         });
 
         test("refuse settings that are not valid, a nonlinear spectral axis and read-only mode", () => {
@@ -771,7 +771,7 @@ describe("ScriptingStore", () => {
             });
             const lost = await store.startSaveFile(1, {directory: "", filename: "a"});
             runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
-            expect(store.getJob(lost.id)).toMatchObject({status: "failed", code: "connection_lost"});
+            expect(store.getJob(lost.id)).toMatchObject({status: "failed", reason: "connection_lost"});
 
             runInAction(() => (state.connectionStatus = ConnectionStatus.ACTIVE));
             const cancelled = await store.startSaveFile(1, {directory: "out", filename: "b"});
@@ -849,7 +849,7 @@ describe("ScriptingStore", () => {
             const {store} = createSession();
             const query = rs.spyOn(SplatalogueService.Instance, "query").mockRejectedValueOnce(new Error("Request failed with status code 502"));
             const failed = await store.startLineSearch({frequencyMin: 1, frequencyMax: 2}, {waitMs: 1000});
-            expect(failed).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: "Splatalogue: Request failed with status code 502"}));
+            expect(failed).toEqual(expect.objectContaining({status: "failed", reason: "request_failed", error: "Splatalogue: Request failed with status code 502"}));
 
             let signal: AbortSignal | undefined;
             query.mockImplementationOnce((_min, _max, _limit, abortSignal) => {
@@ -860,7 +860,7 @@ describe("ScriptingStore", () => {
             store.cancelJob(running.id);
             await settle();
             expect(signal?.aborted).toBe(true);
-            expect(store.getJob(running.id)).toEqual(expect.objectContaining({status: "cancelled", code: null, result: null}));
+            expect(store.getJob(running.id)).toEqual(expect.objectContaining({status: "cancelled", reason: null, result: null}));
         });
 
         test("refuse settings that are not valid, and an offline browser", () => {

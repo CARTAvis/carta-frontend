@@ -204,19 +204,19 @@ describe("PV preview scripting", () => {
         const {id} = await refused.store.startPvPreview(1, {regionId: LINE_REGION});
         refused.requests[0].fail(new RequestError("Not enough memory.", CARTA.ErrorCode.ERROR_OUT_OF_MEMORY));
         await settle();
-        expect(refused.store.getJob(id)).toMatchObject({status: "failed", error: "Not enough memory", errorCode: "ERROR_OUT_OF_MEMORY"});
+        expect(refused.store.getJob(id)).toMatchObject({status: "failed", error: "Not enough memory", code: "ERROR_OUT_OF_MEMORY"});
         expect(refused.store.listPvPreviews()).toEqual([]);
 
         const lost = createSession();
         const lostJob = await lost.store.startPvPreview(1, {regionId: LINE_REGION});
         runInAction(() => (lost.state.connectionStatus = ConnectionStatus.CLOSED));
-        expect(lost.store.getJob(lostJob.id).code).toBe("connection_lost");
+        expect(lost.store.getJob(lostJob.id).reason).toBe("connection_lost");
         expect(lost.generators.size).toBe(0);
 
         const closed = createSession();
         const closedJob = await closed.store.startPvPreview(1, {regionId: LINE_REGION});
         runInAction(() => (closed.state.isImageOpen = false));
-        expect(closed.store.getJob(closedJob.id).code).toBe("image_closed");
+        expect(closed.store.getJob(closedJob.id).reason).toBe("image_closed");
         expect(closed.generators.size).toBe(0);
     });
 
