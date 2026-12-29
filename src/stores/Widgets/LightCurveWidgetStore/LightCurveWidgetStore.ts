@@ -1,10 +1,25 @@
+import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {PlotType} from "enums";
-import {TimeSeriesStore} from "stores";
-import {keyOfElement, LightCurve, LightCurveMethod, type LightCurveSample} from "stores/LightCurve/LightCurve";
+import {LineSettings, PlotType, RegionId} from "enums";
+import {
+    type ConfigurableStore,
+    type Persisted,
+    REGION_NOT_RESTORED,
+    VALID_COORDINATES,
+    type WorkspaceConfigurableWidget,
+    type WorkspaceIdReader,
+    type WorkspaceIdWriter,
+    type WorkspaceLayoutConfigurable,
+    type WorkspaceLightCurve,
+    type WorkspaceLightCurveWidgetConfig
+} from "models";
+import {AppStore, TimeSeriesStore} from "stores";
+import {keyOfElement, LightCurve, LightCurveMethod, type LightCurveSample, MAX_FIT_RADIUS, MIN_FIT_RADIUS} from "stores/LightCurve/LightCurve";
 import {formatMjdUtcAsIso, toFixed} from "utilities";
 import {getDateTicks} from "utilities/axis/channelAxis";
+
+import {isWorkspaceRange} from "../WorkspacePlotRange";
 
 export enum LightCurveTimeFormat {
     Date = "date",
@@ -44,7 +59,32 @@ export interface LightCurvePlotPoint {
     sample: LightCurveSample;
 }
 
-export class LightCurveWidgetStore {
+const METHOD_NAMES: readonly {name: WorkspaceLightCurve["method"]; method: LightCurveMethod; statistic?: CARTA.StatsType}[] = [
+    {name: "point-source", method: LightCurveMethod.PointSource},
+    {name: "flux-density", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.FluxDensity},
+    {name: "sum", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Sum},
+    {name: "mean", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean},
+    {name: "maximum", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Max}
+];
+
+/** What a regular layout saves of a light curve widget */
+export interface LightCurveWidgetConfig {
+    timeFormat: LightCurveTimeFormat;
+    plotType: PlotType;
+    linePlotPointSize: number;
+    lineWidth: number;
+}
+
+export interface LightCurveWorkspaceLayoutConfig extends LightCurveWidgetConfig {
+    widgetId: string;
+}
+
+const IsWithin = (value: unknown, min: number, max: number): value is number => typeof value === "number" && value >= min && value <= max;
+
+export class LightCurveWidgetStore
+    implements ConfigurableStore<LightCurveWidgetConfig, Persisted<LightCurveWidgetConfig>>, WorkspaceLayoutConfigurable<LightCurveWorkspaceLayoutConfig>, WorkspaceConfigurableWidget<WorkspaceLightCurveWidgetConfig>
+{
+    widgetId: string = "";
     /** Never empty */
     @observable.shallow curves: LightCurve[] = [];
     @observable selectedCurveId: number = 1;
@@ -130,6 +170,101 @@ export class LightCurveWidgetStore {
 
     @action showAll = () => {
         this.hiddenKeys.clear();
+    };
+
+    toConfig = (): LightCurveWidgetConfig => ({timeFormat: this.timeFormat, plotType: this.plotType, linePlotPointSize: this.pointSize, lineWidth: this.lineWidth});
+
+    @action applyConfig = (config: Persisted<LightCurveWidgetConfig>) => {
+        const {timeFormat, plotType, linePlotPointSize, lineWidth} = config ?? {};
+        if (Object.values(LightCurveTimeFormat).includes(timeFormat as LightCurveTimeFormat)) {
+            this.timeFormat = timeFormat as LightCurveTimeFormat;
+        }
+        if (Object.values(PlotType).includes(plotType as PlotType)) {
+            this.plotType = plotType as PlotType;
+        }
+        if (IsWithin(linePlotPointSize, LineSettings.MIN_POINT_SIZE, LineSettings.MAX_POINT_SIZE)) {
+            this.pointSize = linePlotPointSize;
+        }
+        if (IsWithin(lineWidth, LineSettings.MIN_WIDTH, LineSettings.MAX_WIDTH)) {
+            this.lineWidth = lineWidth;
+        }
+    };
+
+    toWorkspaceLayoutConfig = (): LightCurveWorkspaceLayoutConfig => ({...this.toConfig(), widgetId: this.widgetId});
+
+    applyWorkspaceLayoutConfig = (config: Persisted<LightCurveWorkspaceLayoutConfig>) => {
+        this.applyConfig(config);
+        if (typeof config?.widgetId === "string" && config.widgetId) {
+            this.widgetId = config.widgetId;
+        }
+    };
+
+    toWorkspaceConfig = (ids: WorkspaceIdWriter): WorkspaceLightCurveWidgetConfig => {
+        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted}) => ({
+            ...(regionId > 0 ? {regionId} : {}),
+            method: METHOD_NAMES.find(entry => entry.method === method && (entry.statistic === undefined || entry.statistic === statistic))!.name,
+            coordinate,
+            fitRadius,
+            backgroundFitted: isBackgroundFitted
+        }));
+        const hiddenTimes = Array.from(this.hiddenKeys).flatMap(key => {
+            const [frameId, timeIndex] = key.split(":").map(Number);
+            const frame = AppStore.Instance.frames.find(({id}) => id === frameId);
+            const imageId = frame && ids.imageIdOf(frame.frameInfo.fileId);
+            return imageId === undefined ? [] : [{imageId, timeIndex}];
+        });
+        const {xMin, xMax, yMin, yMax} = this.zoom;
+        return {
+            curves,
+            selectedCurve: this.curves.indexOf(this.selectedCurve),
+            ...(hiddenTimes.length ? {hiddenTimes} : {}),
+            ...(isWorkspaceRange(xMin, xMax) ? {minX: xMin, maxX: xMax} : {}),
+            ...(isWorkspaceRange(yMin, yMax) ? {minY: yMin, maxY: yMax} : {})
+        };
+    };
+
+    @action applyWorkspaceBinding = ({curves}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
+        if (!curves?.length) {
+            return [];
+        }
+        const problems = new Set<string>();
+        this.curves.forEach(curve => curve.cancel());
+        this.curves = [];
+        for (const {regionId, method, coordinate, fitRadius, backgroundFitted: isBackgroundFitted} of curves.slice(0, MAX_LIGHT_CURVES)) {
+            const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
+            if (regionId !== undefined && restoredId === undefined) {
+                problems.add(REGION_NOT_RESTORED);
+            }
+            const entry = METHOD_NAMES.find(({name}) => name === method) ?? METHOD_NAMES[0];
+            this.curves.push(
+                this.newCurve({
+                    regionId: restoredId ?? RegionId.ACTIVE,
+                    method: entry.method,
+                    ...(entry.statistic === undefined ? {} : {statistic: entry.statistic}),
+                    ...(VALID_COORDINATES.includes(coordinate ?? "") ? {coordinate} : {}),
+                    ...(IsWithin(fitRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? {fitRadius} : {}),
+                    isBackgroundFitted: isBackgroundFitted === true
+                })
+            );
+        }
+        return Array.from(problems);
+    };
+
+    @action applyWorkspaceConfig = ({selectedCurve, hiddenTimes}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
+        this.selectedCurveId = (this.curves[selectedCurve ?? 0] ?? this.curves[0]).id;
+        this.hiddenKeys.clear();
+        for (const {imageId, timeIndex} of hiddenTimes ?? []) {
+            const fileId = ids.fileIdOf(imageId);
+            const frame = fileId === undefined ? undefined : AppStore.Instance.getFrame(fileId);
+            if (frame) {
+                this.hiddenKeys.add(keyOfElement({frame, timeIndex}));
+            }
+        }
+        return [];
+    };
+
+    applyWorkspaceView = ({minX, maxX, minY, maxY}: WorkspaceLightCurveWidgetConfig) => {
+        this.setZoom({...(isWorkspaceRange(minX, maxX) ? {xMin: minX, xMax: maxX} : {}), ...(isWorkspaceRange(minY, maxY) ? {yMin: minY, yMax: maxY} : {})});
     };
 
     /** Whether each time has a date. If not, only the values of the file and the index can be shown. */

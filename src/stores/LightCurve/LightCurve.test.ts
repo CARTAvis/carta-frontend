@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
@@ -59,6 +60,13 @@ const MakeFrame = (id: number, mjd: number, {regions = [MakeRegion()] as ReturnT
 
 type TestFrame = ReturnType<typeof MakeFrame>;
 
+/** Returns the problems of a value with a definition of a schema, or null */
+function validate(schema: string, definition: string, value: unknown) {
+    const {definitions} = require(`carta-schemas/${schema}.json`);
+    const check = new Ajv({strict: false}).compile({definitions, $ref: `#/definitions/${definition}`});
+    return check(value) ? null : check.errors;
+}
+
 describe("LightCurve", () => {
     let answers: {finish: () => void; fail: (error: Error) => void}[];
     let request: ReturnType<typeof rs.spyOn>;
@@ -68,7 +76,7 @@ describe("LightCurve", () => {
     const show = (frames: TestFrame[], isSeries = true) => {
         [activeFrame] = frames;
         TimeSeriesStore.Instance.clearMembers();
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeImage: {type: ImageType.FRAME, store: activeFrame}, activeFrame} as any);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeImage: {type: ImageType.FRAME, store: activeFrame}, activeFrame, frames, getFrame: (fileId: number) => frames.find(({id}) => id === fileId)} as any);
         if (isSeries) {
             TimeSeriesStore.Instance.setMembers(frames as any, true);
         }
@@ -280,6 +288,42 @@ describe("LightCurve", () => {
             expect(widget.timeLabel).toMatch(/^Time since .*\(d\)$/);
             expect(places(LightCurveTimeFormat.Jd)[0]).toBe(2459000.5);
             expect(places(LightCurveTimeFormat.Index)).toEqual([0, 1, 2]);
+        });
+
+        test("a workspace saves what is measured, by the IDs of the workspace, and a layout only the look", () => {
+            const {widget, curve} = open([source(1), source(2)]);
+            curve.set({regionId: 1, method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
+            widget.addCurve();
+            widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, isBackgroundFitted: true});
+            widget.toggleHidden(curve.samples[1]);
+            widget.setZoom({xMin: 1, xMax: 2});
+            widget.setTimeFormat(LightCurveTimeFormat.Mjd);
+            widget.setZoom({yMin: 1, yMax: 2});
+            const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId + 10});
+            expect(saved).toEqual({
+                curves: [
+                    {regionId: 1, method: "mean", coordinate: "Iz", fitRadius: 1.5, backgroundFitted: false},
+                    {method: "point-source", coordinate: "Iz", fitRadius: 2, backgroundFitted: true}
+                ],
+                selectedCurve: 1,
+                hiddenTimes: [{imageId: 12, timeIndex: 0}],
+                minY: 1,
+                maxY: 2
+            });
+            const layout = widget.toConfig();
+            expect(layout).toEqual({timeFormat: "mjd", plotType: "Points", linePlotPointSize: 3, lineWidth: 1});
+            expect(validate("layout_schema_2", "light-curve", {type: "component", id: "light-curve", widgetSettings: layout})).toBeNull();
+            expect(validate("workspace_schema_100", "layout-light-curve", {type: "component", id: "light-curve", widgetSettings: {...widget.toWorkspaceLayoutConfig(), widgetId: "a"}})).toBeNull();
+            expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
+
+            const restored = new LightCurveWidgetStore();
+            restored.applyConfig({...layout, linePlotPointSize: 1000});
+            expect([restored.timeFormat, restored.pointSize]).toEqual(["mjd", 3]);
+            const ids = {fileIdOf: (imageId: number) => imageId - 10, regionIdOf: (_: unknown, regionId: number) => regionId, wasActiveImageRestored: () => true};
+            expect([restored.applyWorkspaceBinding(saved, ids), restored.applyWorkspaceConfig(saved, ids)]).toEqual([[], []]);
+            restored.applyWorkspaceView(saved);
+            expect(restored.toWorkspaceConfig({imageIdOf: fileId => fileId + 10})).toEqual(saved);
+            expect(new LightCurveWidgetStore().applyWorkspaceBinding(saved, {...ids, regionIdOf: () => undefined})).toHaveLength(1);
         });
 
         test("has one to ten curves, and a new one has the settings of the selected one", () => {

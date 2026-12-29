@@ -3,6 +3,7 @@ import {
     type WorkspaceCatalogOverlayConfig,
     type WorkspaceCatalogPlotConfig,
     type WorkspaceHistogramWidgetConfig,
+    type WorkspaceLightCurveWidgetConfig,
     type WorkspacePvGeneratorWidgetConfig,
     type WorkspaceRenderConfigWidgetConfig,
     type WorkspaceSpatialProfileWidgetConfig,
@@ -25,6 +26,7 @@ export interface WidgetWorkspaceConfigs {
     "spatial-profiler": WorkspaceSpatialProfileWidgetConfig;
     "spectral-profiler": WorkspaceSpectralProfileWidgetConfig;
     histogram: WorkspaceHistogramWidgetConfig;
+    "light-curve": WorkspaceLightCurveWidgetConfig;
     "pv-generator": WorkspacePvGeneratorWidgetConfig;
     "spectral-line-query": WorkspaceSpectralLineQueryWidgetConfig;
     stats: WorkspaceStatsWidgetConfig;

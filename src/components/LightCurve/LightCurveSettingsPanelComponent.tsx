@@ -5,7 +5,7 @@ import {observer} from "mobx-react";
 import {PlotTypeSelectorComponent, SafeNumericInput} from "components/Shared";
 import {HelpType, LineSettings, PlotType} from "enums";
 import {type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
-import {LightCurveMethod} from "stores/LightCurve/LightCurve";
+import {LightCurveMethod, MAX_FIT_RADIUS, MIN_FIT_RADIUS} from "stores/LightCurve/LightCurve";
 import {LightCurveTimeFormat} from "stores/Widgets";
 
 import "./LightCurveSettingsPanelComponent.scss";
@@ -57,12 +57,12 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                 <FormGroup label="Fit radius" labelInfo="(beams)" inline={true} disabled={!isPointSource}>
                     <SafeNumericInput
                         value={selectedCurve.fitRadius}
-                        min={0.5}
-                        max={5}
+                        min={MIN_FIT_RADIUS}
+                        max={MAX_FIT_RADIUS}
                         stepSize={0.5}
                         minorStepSize={0.1}
                         disabled={!isPointSource}
-                        onValueChange={value => value >= 0.5 && value <= 5 && selectedCurve.set({fitRadius: value})}
+                        onValueChange={value => value >= MIN_FIT_RADIUS && value <= MAX_FIT_RADIUS && selectedCurve.set({fitRadius: value})}
                         data-testid="light-curve-fit-radius"
                     />
                 </FormGroup>

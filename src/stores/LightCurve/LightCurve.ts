@@ -25,6 +25,8 @@ export const LIGHT_CURVE_STATISTICS: readonly {value: CARTA.StatsType; label: st
 
 /** The radius in which a point source is fitted, in FWHM of the beam */
 export const DEFAULT_FIT_RADIUS = 1.5;
+export const MIN_FIT_RADIUS = 0.5;
+export const MAX_FIT_RADIUS = 5;
 
 export type LightCurveImageInfo = CARTA.LightCurveImageInfo.$Properties;
 
