@@ -11,7 +11,7 @@ import {FormatIntensityUnit} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {histogramKey, type ShownHistogram, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {HistogramWidgetStore} from "stores/Widgets";
-import {binarySearchByX, formatNumber, getColorForTheme, getHistogramPlotData, type HistogramPlotData} from "utilities";
+import {binarySearchByX, formatNumber, getColorForTheme, getHistogramPlotData, type HistogramPlotData, withUnit} from "utilities";
 
 import {HistogramToolbarComponent} from "./HistogramToolbarComponent/HistogramToolbarComponent";
 
@@ -154,9 +154,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
                 if (nearest?.point) {
                     let xValueLabel = formatNumber(nearest.point.x, (this.widgetStore.effectiveFrame?.pixelValueDecimals(nearest.point.x) ?? 5) + 1);
                     let yValueLabel = `${nearest.point.y !== 0.5 ? nearest.point.y : 0}`;
-                    if (unit) {
-                        xValueLabel += ` ${unit}`;
-                    }
+                    xValueLabel = withUnit(xValueLabel, unit);
                     if (nearest.point.y <= 1) {
                         yValueLabel += ` Count`;
                     } else {

@@ -724,8 +724,8 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
 
         widgetStore.fittingStore.fitData();
 
-        expect(widgetStore.fittingStore.resultString).toContain("Amplitude = 2.000000 (Jy/beam (rest frame))");
-        expect(widgetStore.fittingStore.resultString).toContain("Integral = 20.000000 (Jy/beam (rest frame) * GHz (rest frame))");
+        expect(widgetStore.fittingStore.resultString).toContain("Amplitude = 2 (Jy/beam (rest frame))");
+        expect(widgetStore.fittingStore.resultString).toContain("Integral = 20 (Jy/beam (rest frame) * GHz (rest frame))");
         expect(widgetStore.fittingStore.resultLog).toBe("Amplitude = (Jy/beam (rest frame))\nIntegral = (Jy/beam (rest frame) * GHz (rest frame))");
     });
 

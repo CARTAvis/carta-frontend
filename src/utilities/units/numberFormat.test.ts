@@ -1,6 +1,6 @@
 import {NumberNotation} from "enums";
 
-import {formatNumber, getTickDigits, setNumberFormatSource} from "./numberFormat";
+import {formatFittedValue, formatNumber, getTickDigits, setNumberFormatSource, withUnit} from "./numberFormat";
 
 function format(value: number, automaticDigits: number, digits = 0, notation = NumberNotation.Automatic) {
     setNumberFormatSource(() => ({digits, notation, extraCoordinateDigits: 0}));
@@ -22,6 +22,8 @@ describe("formatNumber", () => {
         [Math.fround(1590000025600), 9, "1.59000009e+12"],
         [Math.fround(16777216), 6, "16777216"],
         [-0, 6, "0"],
+        [3e15, 6, "3e+15"],
+        [10000000000, 6, "10000000000"],
         [123456.7, 6, "1.23457e+5"],
         [0, 6, "0"],
         [NaN, 6, "NaN"],
@@ -52,4 +54,14 @@ test("ticks have as many digits as they need to differ", () => {
 test("values that must differ keep their digits, whatever number the user has chosen", () => {
     setNumberFormatSource(() => ({digits: 2, notation: NumberNotation.Automatic, extraCoordinateDigits: 0}));
     expect([formatNumber(59000.125, 8), formatNumber(59000.125, 8, 8)]).toEqual(["59000", "59000.125"]);
+});
+
+test("a small value of a fit keeps its digits", () => {
+    setNumberFormatSource(() => ({digits: 0, notation: NumberNotation.Automatic, extraCoordinateDigits: 0}));
+    expect([230.5380001, 2, 1.23456789e-8, 0, NaN].map(formatFittedValue)).toEqual(["230.538", "2", "1.23457e-8", "0", "NaN"]);
+});
+
+test("a factor of the unit does not run into an exponent", () => {
+    const unit = "×10⁻¹⁷ erg/s/cm²/Å";
+    expect([withUnit("1.2e-5", unit), withUnit("0.12", unit), withUnit("1.2e-5", "Jy/beam"), withUnit("3", undefined)]).toEqual([`(1.2e-5) ${unit}`, `0.12 ${unit}`, "1.2e-5 Jy/beam", "3"]);
 });

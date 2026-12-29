@@ -23,17 +23,23 @@ export function getNumberFormat(): NumberFormat {
 /** From here, a decimal number is as short as one with an exponent. */
 const SMALLEST_DECIMAL = 1e-3;
 const LARGEST_DECIMAL = 1e5;
-/** All whole numbers up to here are exact. */
-const LARGEST_INTEGER = Number.MAX_SAFE_INTEGER;
+/** Whole numbers, such as pixels of an integer image, have all of their digits up to here. */
+const LARGEST_INTEGER = 1e10;
 const MAX_DIGITS = 16;
 
-/** Whether a whole number is written with all of its digits. A pixel of 32 bits has no more than 9 of them. */
-function isExactInteger(value: number): boolean {
-    if (!Number.isInteger(value) || Math.abs(value) > LARGEST_INTEGER) {
+/**
+ * Whether a whole number is written with all of its digits. A larger one is so if an exponent would hide digits that it has. A pixel of 32 bits
+ * has no more than 9 digits.
+ */
+function isWrittenWhole(value: number, numDigits: number): boolean {
+    if (!Number.isSafeInteger(value)) {
         return false;
     }
-    const numDigits = String(Math.abs(value)).replace(/0+$/, "").length;
-    return numDigits <= (Math.fround(value) === value ? 9 : MAX_DIGITS);
+    const size = Math.abs(value);
+    if (size <= LARGEST_INTEGER) {
+        return true;
+    }
+    return Math.fround(value) !== value && String(size).replace(/0+$/, "").length > numDigits;
 }
 
 /** Removes the zeros at the end of the decimals, and not those of the exponent. */
@@ -57,7 +63,7 @@ export function formatNumber(value: number, automaticDigits: number, minDigits: 
     const {digits, notation} = readFormat();
     const numDigits = Math.min(Math.max(digits || automaticDigits, minDigits), MAX_DIGITS);
     const size = Math.abs(value);
-    const isWhole = isExactInteger(value);
+    const isWhole = isWrittenWhole(value, numDigits);
     if (notation === NumberNotation.Automatic && isWhole) {
         return String(value + 0);
     }
@@ -77,4 +83,18 @@ export function getTickDigits(value: number, step: number): number {
         return 3;
     }
     return Math.max(Math.floor(Math.log10(Math.abs(value))) - Math.floor(Math.log10(step)) + 2, 1);
+}
+
+/** Writes a value of a fit, with six decimals or, when it is small, six digits. */
+export function formatFittedValue(value: number): string {
+    const exponent = value === 0 ? 0 : Math.floor(Math.log10(Math.abs(value)));
+    return formatNumber(value, Math.max(exponent + 7, 6));
+}
+
+/** Puts a unit after a number. An exponent before a unit with a factor, such as "×10⁻¹⁷ erg/s/cm²", stands in parentheses. */
+export function withUnit(number: string, unit: string | undefined): string {
+    if (!unit) {
+        return number;
+    }
+    return unit.startsWith("×") && number.includes("e") ? `(${number.trim()}) ${unit}` : `${number} ${unit}`;
 }

@@ -1,6 +1,8 @@
 import * as React from "react";
 import {Colors} from "@blueprintjs/core";
 
+import {formatNumber, getTickDigits} from "utilities/units/numberFormat";
+
 export interface ScatterColorbarProps {
     /** The values of the first and of the last color. The first can be the higher one. */
     from: number;
@@ -28,10 +30,13 @@ export function getColorbarTicks(min: number, max: number): {value: number; text
     const rough = (max - min) / 6;
     const power = Math.pow(10, Math.floor(Math.log10(rough)));
     const step = [1, 2, 5].map(factor => factor * power).find(value => value >= rough) ?? 10 * power;
-    const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
     const first = Math.ceil(min / step - 1e-9);
     const last = Math.floor(max / step + 1e-9);
-    return Array.from({length: last - first + 1}, (_, i) => ({value: (first + i) * step, text: ((first + i) * step + 0).toFixed(digits)}));
+    return Array.from({length: last - first + 1}, (_, i) => {
+        const value = Number(((first + i) * step + 0).toPrecision(12));
+        const numDigits = getTickDigits(value, step);
+        return {value, text: formatNumber(value, numDigits, numDigits)};
+    });
 }
 
 /** Returns the width of the colorbar with its numbers and its label, in pixels of the page. */

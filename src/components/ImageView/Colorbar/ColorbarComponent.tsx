@@ -6,7 +6,7 @@ import {observer} from "mobx-react";
 import {AstFonts, ProfilerInfoComponent} from "components/Shared";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {clamp, formatNumber, getColorForTheme} from "utilities";
+import {clamp, formatNumber, getColorForTheme, withUnit} from "utilities";
 
 import "./ColorbarComponent.scss";
 
@@ -282,7 +282,7 @@ export class ColorbarComponent extends React.Component<ColorbarComponentProps> {
         const hoverInfo =
             colorbarSettings.isInteractive && this.isHovering ? (
                 <div className={"colorbar-info"}>
-                    <ProfilerInfoComponent info={[`Colorscale: ${this.hoverInfoText} ${frame.shownUnit ?? ""}`.trimEnd()]} />
+                    <ProfilerInfoComponent info={[`Colorscale: ${withUnit(this.hoverInfoText, frame.shownUnit)}`]} />
                 </div>
             ) : null;
 

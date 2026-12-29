@@ -14,7 +14,7 @@ import {type HistogramAxis} from "stores/RegionAnalysis/HistogramAxes";
 import {histogramKey} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {DEFAULT_HISTOGRAM} from "stores/RegionAnalysis/RegionRequirements";
 import {RenderConfigWidgetStore} from "stores/Widgets";
-import {CLIP_RULE_TEXTS, formatNumber, getColorForTheme, getHistogramPlotData, type HistogramPlotData, isClipRule, scaleValue} from "utilities";
+import {CLIP_RULE_TEXTS, formatNumber, getColorForTheme, getHistogramPlotData, type HistogramPlotData, isClipRule, scaleValue, withUnit} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -246,7 +246,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             const frame = AppStore.Instance.activeFrame;
             let numberString = formatNumber(cursorX, (frame?.pixelValueDecimals(cursorX) ?? 5) + 1);
             if (frame?.requiredUnit) {
-                numberString += ` ${frame.shownUnit}`;
+                numberString = withUnit(numberString, frame.shownUnit);
             }
 
             profilerInfo.push(`Cursor: ${numberString}`);

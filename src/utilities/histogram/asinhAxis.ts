@@ -1,3 +1,5 @@
+import {formatNumber} from "../units/numberFormat";
+
 /** An axis that is not linear in the unit of the values. All functions of a plot take and give values, and only the drawing uses the positions. */
 export interface NonlinearAxis {
     toPosition: (value: number) => number;
@@ -58,9 +60,9 @@ export function getRoundValue(min: number, max: number): number {
 }
 
 function labelOf(value: number): string {
-    const size = Math.abs(value);
-    const text = String(Number(value.toPrecision(10)));
-    return size === 0 || (size >= 1e-3 && size < 1e5) ? text : Number(value.toPrecision(10)).toExponential();
+    const rounded = Number(value.toPrecision(10));
+    const numDigits = rounded.toExponential().split("e")[0].replace(/\D/g, "").length;
+    return formatNumber(rounded, numDigits, numDigits);
 }
 
 export function createAsinhAxis({center, width}: AsinhSettings): NonlinearAxis {

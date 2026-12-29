@@ -4,7 +4,7 @@ import classNames from "classnames";
 import {observer} from "mobx-react";
 import type {CursorInfo, SpectralInfo} from "models";
 
-import {formatNumber, getNumberFormat, isAstBadPoint, toFixed} from "utilities";
+import {formatNumber, getNumberFormat, isAstBadPoint, toFixed, withUnit} from "utilities";
 
 import "./CursorOverlayComponent.scss";
 
@@ -48,7 +48,7 @@ export class CursorOverlayComponent extends React.Component<CursorOverlayProps> 
             const {cursorValue, decimals, unit, hasCursorValueToPercentage} = this.props;
             // The space keeps the place of a minus sign.
             const number = `${cursorValue >= 0 ? " " : ""}${formatNumber(cursorValue, decimals + 1)}`;
-            let valueString = `Value: ${hasCursorValueToPercentage ? `${toFixed(cursorValue, 1)} %` : unit ? `${number} ${unit}` : number}`;
+            let valueString = `Value: ${hasCursorValueToPercentage ? `${toFixed(cursorValue, 1)} %` : withUnit(number, unit)}`;
             if (isNaN(this.props.cursorValue)) {
                 valueString = "NaN";
             }
