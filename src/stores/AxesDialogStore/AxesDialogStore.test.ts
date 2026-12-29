@@ -43,6 +43,19 @@ describe("AxesDialogStore", () => {
         await store.open();
         expect(appendFile).toHaveBeenCalledWith("data", "turned.fits", "1", false, true, false, {...description.selectedAxes, positions: [{axis: 3, index: 2}]});
 
+        // The pixel under the cursor is the place on the axes that are not shown any more.
+        store.showImage({...frame, cursorInfo: {posImageSpace: {x: 3.6, y: 1.2}}} as unknown as FrameStore);
+        store.applyPreset(store.presets.find(({label}) => label === "Waterfall (frequency and time)")!);
+        await store.open();
+        expect(appendFile.mock.lastCall?.[6]).toEqual({
+            x: 0,
+            y: 3,
+            positions: [
+                {axis: 1, index: 1},
+                {axis: 2, index: 2}
+            ]
+        });
+
         const canShow = (settings: object) => store.canShowImage({...frame, ...settings} as FrameStore);
         expect(canShow({})).toBe(true);
         expect(canShow({frameInfo: {...frameInfo, generated: true}})).toBe(false);

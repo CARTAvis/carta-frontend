@@ -2,12 +2,21 @@
 
 .axes-dialog {
     .#{$ns}-dialog-body {
-        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
 
     .axes-presets {
+        flex: none;
         flex-wrap: wrap;
         margin-bottom: 12px;
+    }
+
+    // The sentence below stays in view when a file has many axes.
+    .axes-table-container {
+        flex: 0 1 auto;
+        overflow: auto;
     }
 
     .axes-table {
@@ -32,6 +41,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        white-space: nowrap;
 
         .#{$ns}-input {
             width: 64px;
@@ -39,6 +49,7 @@
     }
 
     .axes-summary {
+        flex: none;
         margin: 14px 0 0;
     }
 }

@@ -62,24 +62,26 @@ export class AxesDialogComponent extends React.Component {
         };
 
         return (
-            <DraggableDialogComponent dialogProps={dialogProps} helpType={HelpType.AXES} minWidth={460} minHeight={320} defaultWidth={600} defaultHeight={450} isResizingEnabled={true} dialogId={DialogId.Axes}>
+            <DraggableDialogComponent dialogProps={dialogProps} helpType={HelpType.AXES} minWidth={460} minHeight={360} defaultWidth={640} defaultHeight={520} isResizingEnabled={true} dialogId={DialogId.Axes}>
                 <div className={Classes.DIALOG_BODY}>
                     <ButtonGroup className="axes-presets">
                         {presets.map(preset => (
                             <Button key={preset.label} text={preset.label} active={preset === activePreset} onClick={() => axesDialog.applyPreset(preset)} />
                         ))}
                     </ButtonGroup>
-                    <HTMLTable compact={true} className="axes-table">
-                        <thead>
-                            <tr>
-                                <th>Axis</th>
-                                <th className="axis-length">Length</th>
-                                <th>Use</th>
-                                <th>Place, from 0</th>
-                            </tr>
-                        </thead>
-                        <tbody>{axes.map((_, i) => this.renderRow(i))}</tbody>
-                    </HTMLTable>
+                    <div className="axes-table-container">
+                        <HTMLTable compact={true} className="axes-table">
+                            <thead>
+                                <tr>
+                                    <th>Axis</th>
+                                    <th className="axis-length">Length</th>
+                                    <th>Use</th>
+                                    <th>Place, from 0</th>
+                                </tr>
+                            </thead>
+                            <tbody>{axes.map((_, i) => this.renderRow(i))}</tbody>
+                        </HTMLTable>
+                    </div>
                     <p className="axes-summary" data-testid="axes-dialog-summary">
                         {axes.length > 1 && describeUses(axes, uses)}
                     </p>

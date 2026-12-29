@@ -3,6 +3,7 @@ import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
 import {DialogId} from "enums";
+import {type Point2D} from "models";
 import type {AppStore} from "stores/AppStore/AppStore";
 import {DialogStore} from "stores/DialogStore/DialogStore";
 import {type FrameStore} from "stores/Frame";
@@ -15,6 +16,8 @@ export interface AxesDialogTarget {
     description: CARTA.ImageDescription.$Properties;
     /** "Load" closes the open images, and "Append" keeps them. */
     actionText: "Load" | "Append";
+    /** The pixel under the cursor of an open image, for its shown axes if they get fixed */
+    cursor?: Point2D;
     open: (axes: CARTA.ImageAxesSelection.$Properties) => Promise<unknown>;
 }
 
@@ -56,13 +59,14 @@ export class AxesDialogStore {
     }
 
     /** Shows the axes of an open image, at the places that it has now. The image stays open beside the new one. */
-    showImage({frameInfo, axisPlaces, filename}: FrameStore) {
+    showImage({frameInfo, axisPlaces, filename, cursorInfo}: FrameStore) {
         const {directory, openedFilename, fileInfo, hdu, fileInfoExtended} = frameInfo;
         const description = fileInfoExtended.description!;
         this.show({
             filename,
             description: {...description, selectedAxes: axisPlaces.selection ?? description.selectedAxes},
             actionText: "Append",
+            cursor: cursorInfo?.posImageSpace,
             open: async axes => {
                 await this.appStore.appendFile(directory, openedFilename ?? fileInfo.name, hdu, frameInfo.lelExpr, true, false, axes);
             }
@@ -72,6 +76,10 @@ export class AxesDialogStore {
     @action show(target: AxesDialogTarget) {
         this.target = target;
         this.uses = usesOfSelection(this.axes, target.description.selectedAxes);
+        const {cursor} = target;
+        if (cursor) {
+            this.uses.forEach(({role}, axis) => (role === "x" || role === "y") && this.setIndex(axis, Math.round(cursor[role])));
+        }
         DialogStore.Instance.showDialog(DialogId.Axes);
     }
 

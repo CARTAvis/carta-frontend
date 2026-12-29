@@ -44,11 +44,12 @@ export function hasOtherUses(axes: Axes): boolean {
     return axes.filter(axis => lengthOf(axis) > 1).length > 2;
 }
 
+/** Returns the use of each axis. An axis of the sky that gets fixed starts at the center of the image, because its first pixel often has no data. */
 export function usesOfSelection(axes: Axes, selection: CARTA.ImageAxesSelection.$Properties | null | undefined): AxisUse[] {
     const positions = new Map((selection?.positions ?? []).map(({axis, index}) => [axis ?? 0, index ?? 0]));
     const {x = 0, y = 1, channel, stokes} = selection ?? {};
     const roleOf = (i: number): AxisRole => (i === x ? "x" : i === y ? "y" : i === channel ? "channel" : i === stokes ? "polarization" : "fixed");
-    return axes.map((_, i) => ({role: roleOf(i), index: positions.get(i) ?? 0}));
+    return axes.map((axis, i) => ({role: roleOf(i), index: positions.get(i) ?? (axis.kind === CARTA.AxisKind.AXIS_LONGITUDE || axis.kind === CARTA.AxisKind.AXIS_LATITUDE ? Math.floor(lengthOf(axis) / 2) : 0)}));
 }
 
 export function selectionOfUses(axes: Axes, uses: readonly AxisUse[]): CARTA.ImageAxesSelection.$Properties {
@@ -131,10 +132,13 @@ export function presetsOf(axes: Axes): AxisPreset[] {
     return presets;
 }
 
-/** Returns the value at a place of an axis for the user, such as "2020-05-31T00:00:00" or "30 s", or nothing if the file has none. */
+/** Returns the value at a place of an axis for the user, such as "2020-05-31 00:00:00 UTC" or "30 s", or nothing if the file has none. */
 export function valueAtPlace(axis: CARTA.ImageAxis.$Properties, index: number): string {
     const channels = otherChannelAxisOf(axis);
-    return channels.unit || channels.isDate ? formatChannelAxisValue(channels, channels.values[index]) : "";
+    if (channels.isDate) {
+        return `${formatChannelAxisValue(channels, channels.values[index]).replace("T", " ")} UTC`;
+    }
+    return channels.unit ? formatChannelAxisValue(channels, channels.values[index]) : "";
 }
 
 /** Tells in words what the image will show. */
