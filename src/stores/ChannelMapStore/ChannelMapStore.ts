@@ -3,8 +3,9 @@ import {action, autorun, computed, makeObservable, observable, reaction} from "m
 
 import {ImageType} from "enums";
 import {type ImageViewItem} from "models";
-import {TileService} from "services";
+import {NO_CHANNEL, TileService} from "services";
 import {AppStore, type FrameStore} from "stores";
+import {getTransformedChannelList} from "utilities";
 
 export class ChannelMapStore {
     private static staticInstance: ChannelMapStore;
@@ -28,15 +29,14 @@ export class ChannelMapStore {
         autorun(() => {
             if (this.displayedFrame?.requiredFrameView && this.isChannelMapEnabled) {
                 /* eslint-disable @typescript-eslint/no-unused-vars */
-                const channels = this.channelArray;
+                const views = this.streamedFrames.map(frame => [this.channelsOf(frame), frame.requiredTiles]);
                 const center = this.displayedFrame.center;
                 const requiredFrameView = this.displayedFrame.requiredFrameView;
-                const requiredTiles = this.displayedFrame.requiredTiles;
                 const zoomLevel = this.displayedFrame.zoomLevel;
                 const spatialReference = this.displayedFrame.spatialReference;
                 const channel = this.displayedFrame.channel;
 
-                this.throttledRequestChannels(this.displayedFrame);
+                this.throttledRequestChannels();
             }
         });
 
@@ -96,7 +96,7 @@ export class ChannelMapStore {
     /** The custom color used for rendering the channel map label. */
     @observable color: string = ChannelMapStore.DEFAULT_LABEL_COLOR;
 
-    private throttledRequestChannels = throttle((frame: FrameStore) => this.requestChannels(frame), 100);
+    private throttledRequestChannels = throttle(() => this.requestChannels(), 100);
     private debouncedSetActiveChannel = debounce((frame: FrameStore, channel: number) => {
         // The user can switch to another image during the delay.
         if (frame === this.displayedFrame && !this.channelArray.includes(frame.requiredChannel)) {
@@ -104,15 +104,18 @@ export class ChannelMapStore {
         }
     }, 200);
 
-    /** Asks for the tiles of the channels in view. */
-    requestChannels = (frame: FrameStore) => {
+    /** Asks for the tiles of the channels in view, of all images that the map shows. */
+    requestChannels = () => {
         // A throttled request can run after the map is closed.
         if (!this.isChannelMapEnabled) {
             return;
         }
-        const [tiles, focusPoint] = frame.requiredTiles;
-        TileService.Instance.hideChannelMap([frame.frameInfo.fileId]);
-        TileService.Instance.requestChannelMapTiles(frame, {tiles, focusPoint, quality: AppStore.Instance.preferenceStore.imageCompressionQuality}, this.channelArray);
+        const frames = this.streamedFrames;
+        TileService.Instance.hideChannelMap(frames.map(frame => frame.frameInfo.fileId));
+        for (const frame of frames) {
+            const [tiles, focusPoint] = frame.requiredTiles;
+            TileService.Instance.requestChannelMapTiles(frame, {tiles, focusPoint, quality: AppStore.Instance.preferenceStore.imageCompressionQuality}, this.channelsOf(frame));
+        }
     };
 
     /**
@@ -304,6 +307,47 @@ export class ChannelMapStore {
         }
 
         return null;
+    }
+
+    /** The images whose raster the map draws: the displayed image, or the visible layers of a color blending. */
+    @computed get streamedFrames(): FrameStore[] {
+        const image = this.displayedImage;
+        if (image?.type === ImageType.COLOR_BLENDING) {
+            return image.store.isRasterVisible ? image.store.frames.filter(frame => frame.renderConfig.isVisible) : [];
+        }
+        return this.displayedFrame ? [this.displayedFrame] : [];
+    }
+
+    @computed private get matchedChannels(): Map<FrameStore, number[]> {
+        const base = this.displayedFrame;
+        const channels = this.channelArray;
+        const matched = new Map<FrameStore, number[]>();
+        const matchingType = AppStore.Instance.spectralMatchingType;
+        for (const frame of base?.spectralSiblings ?? []) {
+            const {depth} = frame.frameInfo.fileInfoExtended;
+            // The list is empty when the images are matched by the number of the channel.
+            const transformed = getTransformedChannelList(base!.wcsInfo3D, frame.wcsInfo3D, matchingType, this.startChannel, this.endChannel);
+            matched.set(
+                frame,
+                channels.map(channel => {
+                    const nearest = Math.round(transformed.length ? transformed[channel - this.startChannel] : channel);
+                    // -0.4 is rounded to -0, which is not the 0 of other channels in every comparison.
+                    return nearest >= 0 && nearest < depth ? Math.abs(nearest) : NO_CHANNEL;
+                })
+            );
+        }
+        return matched;
+    }
+
+    /**
+     * Returns the channel of an image in each panel. An image that is spectrally matched to the displayed one has its nearest channel, or
+     * `NO_CHANNEL` in a panel outside of its range. Any other image has its own channel in all panels.
+     */
+    channelsOf(frame: FrameStore): number[] {
+        if (frame === this.displayedFrame) {
+            return this.channelArray;
+        }
+        return this.matchedChannels.get(frame) ?? this.channelArray.map(() => frame.requiredChannel);
     }
 
     /** The number of channels of the displayed image. Returns 1 if the information is unavailable. */

@@ -5,7 +5,7 @@ import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
 import {AutoColorPickerComponent, fontSelect, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
-import {HelpType} from "enums";
+import {HelpType, ImageType} from "enums";
 import {AppStore, ChannelMapStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {clamp, getDiscreteSliderTicks, SWATCH_COLORS} from "utilities";
 
@@ -104,7 +104,17 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                         disabled={!channelMapSettings.isChannelMapEnabled || channelMapSettings.totalChannelNum <= 1}
                     />
                 </FormGroup>
-                <FormGroup className="channel-map-control-label" inline={true} label="Image" disabled={!channelMapSettings.isChannelMapEnabled}>
+                <FormGroup
+                    className="channel-map-control-label"
+                    inline={true}
+                    label="Image"
+                    disabled={!channelMapSettings.isChannelMapEnabled}
+                    helperText={
+                        channelMapSettings.displayedImage?.type === ImageType.COLOR_BLENDING
+                            ? `The channels are those of ${displayedFrame?.filename}. Spectrally matched layers show their nearest channel, and other layers show the same channel in all panels.`
+                            : undefined
+                    }
+                >
                     <HTMLSelect
                         value={channelMapSettings.displayedImage ? appStore.imageViewConfigStore.getImageListIndex(channelMapSettings.displayedImage.type, channelMapSettings.displayedImage.store.id) : -1}
                         options={AppStore.Instance.imageViewConfigStore.imageNames.map((name, index) => ({value: index, label: `${index}: ${name}`}))}

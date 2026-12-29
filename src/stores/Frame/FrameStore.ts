@@ -1809,8 +1809,8 @@ export class FrameStore {
                 () => this.stokes,
                 () => {
                     const channelMapStore = AppStore.Instance.channelMapStore;
-                    if (this.requiredFrameView && channelMapStore.isChannelMapEnabled) {
-                        channelMapStore.requestChannels(this);
+                    if (this.requiredFrameView && channelMapStore.isChannelMapEnabled && channelMapStore.streamedFrames.includes(this)) {
+                        channelMapStore.requestChannels();
                     }
                 }
             )
