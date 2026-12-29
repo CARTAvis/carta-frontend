@@ -1,6 +1,6 @@
 import * as React from "react";
-import {Button, Classes, MenuItem, PopoverNext, type PopoverProps} from "@blueprintjs/core";
-import {type ItemRenderer, Select} from "@blueprintjs/select";
+import {Button, Classes, Menu, MenuDivider, MenuItem, PopoverNext, type PopoverProps} from "@blueprintjs/core";
+import {type ItemListRenderer, type ItemRenderer, Select} from "@blueprintjs/select";
 import Sketch from "@uiw/react-color-sketch";
 import classNames from "classnames";
 import * as _ from "lodash";
@@ -9,7 +9,7 @@ import allMaps from "static/allmaps.png";
 
 import {AppStore} from "stores";
 import {RenderConfigStore} from "stores/Frame";
-import {COLOR_MAPS_ALL, COLOR_MAPS_MONO, COLOR_MAPS_SELECTED} from "utilities";
+import {COLOR_MAP_GROUPS, COLOR_MAPS_ALL, COLOR_MAPS_MONO, CYCLIC_COLOR_MAPS} from "utilities";
 
 import "./ColormapComponent.scss";
 
@@ -23,6 +23,8 @@ interface ColormapComponentProps {
     onCustomColorSelect?: (selected: string) => void;
     onCustomColorStartSelect?: (selected: string) => void;
     enableAdditionalColor?: boolean;
+    /** Whether the values are angles. Then the cyclic colormaps come first. */
+    isAngle?: boolean;
     selectedCustomColor?: string;
     customColorStart?: string;
 }
@@ -30,12 +32,34 @@ interface ColormapComponentProps {
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const ColorMapSelect = Select<string>;
 const COLORMAP_POPOVER_PROPS: Partial<PopoverProps> = {minimal: true, position: "auto-end", popoverClassName: "colormap-select-popover"};
-const CUSTOM_COLOR_MAP_OPTIONS = [...COLOR_MAPS_SELECTED, ...COLOR_MAPS_MONO.keys(), RenderConfigStore.COLOR_MAPS_CUSTOM, RenderConfigStore.COLOR_MAPS_PANEL];
+const ADDITIONAL_COLOR_MAPS = [...COLOR_MAPS_MONO.keys(), RenderConfigStore.COLOR_MAPS_CUSTOM, RenderConfigStore.COLOR_MAPS_PANEL];
+
+/** Returns the colormaps of the menu, in groups. The cyclic ones come first for angles. */
+function getColormapGroups(isAngle: boolean, hasAdditionalColor: boolean) {
+    const groups: {title?: string; colormaps: string[]}[] = isAngle ? [CYCLIC_COLOR_MAPS, ...COLOR_MAP_GROUPS.filter(group => group !== CYCLIC_COLOR_MAPS)] : [...COLOR_MAP_GROUPS];
+    if (hasAdditionalColor) {
+        groups.push({colormaps: ADDITIONAL_COLOR_MAPS});
+    }
+    return {groups, items: groups.flatMap(({colormaps}) => colormaps)};
+}
 
 export const ColormapComponent: React.FC<ColormapComponentProps> = props => {
     const [activeItem, setActiveItem] = React.useState(props.selectedColormap);
     const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
-    const items = props.enableAdditionalColor ? CUSTOM_COLOR_MAP_OPTIONS : COLOR_MAPS_SELECTED;
+    // Keep the lists between renders. A new list makes the menu preview its first colormap.
+    const {isAngle = false, enableAdditionalColor: hasAdditionalColor = false} = props;
+    const {groups, items} = React.useMemo(() => getColormapGroups(isAngle, hasAdditionalColor), [isAngle, hasAdditionalColor]);
+
+    const renderColormapList: ItemListRenderer<string> = ({renderItem, itemsParentRef, menuProps}) => (
+        <Menu role="listbox" {...menuProps} ulRef={itemsParentRef}>
+            {groups.map(({title, colormaps}, i) => (
+                <React.Fragment key={i}>
+                    {(title || i > 0) && <MenuDivider title={title} />}
+                    {colormaps.map(colormap => renderItem(colormap, items.indexOf(colormap)))}
+                </React.Fragment>
+            ))}
+        </Menu>
+    );
 
     React.useEffect(() => {
         if (!isDropdownOpen) {
@@ -129,6 +153,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = props => {
             items={items}
             onItemSelect={props.onColormapSelect}
             itemRenderer={renderColormapSelectItem}
+            itemListRenderer={renderColormapList}
         >
             <Button disabled={props.disabled} text={colormapBlock} endIcon="double-caret-vertical" alignText={"right"} data-testid="colormap-dropdown" />
         </ColorMapSelect>

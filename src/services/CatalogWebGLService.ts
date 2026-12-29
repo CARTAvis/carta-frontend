@@ -1,5 +1,5 @@
 import {CatalogTextureType} from "enums";
-import {createTextureFromArray, getShaderProgram, GL2, initWebGL2, loadImageTexture} from "utilities";
+import {createTextureFromArray, getShaderProgram, GL2, initWebGL2, loadImageTexture, NUM_TEXTURE_COLOR_MAPS} from "utilities";
 
 import allMaps from "../static/allmaps.png";
 
@@ -254,7 +254,7 @@ export class CatalogWebGLService {
         }
 
         this.positionArrays = new Map<number, Float32Array>();
-        this.gl.uniform1i(this.shaderUniforms.NumCmaps, 79);
+        this.gl.uniform1i(this.shaderUniforms.NumCmaps, NUM_TEXTURE_COLOR_MAPS);
         this.gl.uniform1i(this.shaderUniforms.CmapTexture, 0);
         this.positionTextures = new Map<number, WebGLTexture>();
         this.sizeTextures = new Map<number, WebGLTexture>();

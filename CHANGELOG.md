@@ -56,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Widgets that a script opens no longer cover the image: they are docked in the largest other panel, or float over the other panels when that one is too small. A script can also move, resize and dock widgets ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added conversions to Jy for more intensity units in the Spectral Profiler: flux density per wavelength, such as `1E-17 erg/s/cm^2/Angstrom/spaxel`, and other spellings, such as `mJy/arcsec2` and `W/m2/Hz/sr` ([#2890](https://github.com/CARTAvis/carta-frontend/issues/2890), [#3206](https://github.com/CARTAvis/carta-frontend/issues/3206)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
+* Added the colormaps turbo, cividis, berlin, managua, vanimo and RdYlBu, and the cyclic colormaps twilight, twilight_shifted and hsv for angles. The colormap menu has groups, and shows the cyclic colormaps first for polarization angles ([carta#247](https://github.com/CARTAvis/carta/issues/247), [#2284](https://github.com/CARTAvis/carta-frontend/issues/2284)).
+
 ### Fixed
 * Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).
 * Fixed images with a large offset losing their structure at the default compression quality, such as velocity maps in m/s ([carta-backend#1447](https://github.com/CARTAvis/carta-backend/issues/1447)).
