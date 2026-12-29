@@ -145,6 +145,10 @@ export class LastSessionStore {
         const left = free.filter(({isClosed}) => !isClosed);
         runInAction(() => (this.previousSession = ofTab ?? left[0]));
 
+        const mode = this.appStore.preferenceStore.lastSessionMode;
+        if (mode === LastSessionMode.Never) {
+            return undefined;
+        }
         if (ofTab) {
             if (isBrowserReload && !ofTab.claimedBy && !hasTarget) {
                 return ofTab;
@@ -152,8 +156,7 @@ export class LastSessionStore {
             AppToaster.show({icon: "history", message: "Your previous session is still available.", timeout: NOTICE_TIMEOUT, action: {text: "Restore", onClick: this.restorePrevious}});
             return undefined;
         }
-        const mode = this.appStore.preferenceStore.lastSessionMode;
-        if (hasTarget || this.isInUse || !left.length || mode === LastSessionMode.Never) {
+        if (hasTarget || this.isInUse || !left.length) {
             return undefined;
         }
         if (mode === LastSessionMode.Always) {

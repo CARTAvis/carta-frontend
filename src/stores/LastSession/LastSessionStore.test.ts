@@ -102,6 +102,13 @@ describe("LastSessionStore", () => {
         expect(showToast).toHaveBeenCalledWith(expect.objectContaining({action: expect.objectContaining({text: "Restore"})}));
     });
 
+    test("shows no notice to a user who never wants a session back", async () => {
+        const {store} = makeStore(new FakeSessions(SESSION), {mode: LastSessionMode.Never, previousId: "old"});
+        expect(await store.start(false)).toBe(false);
+        expect(showToast).not.toHaveBeenCalled();
+        expect(store.previousSession?.id).toBe("old");
+    });
+
     test("restores a tab that the browser had unloaded, also if other windows took it for closed", async () => {
         const {appStore, store} = makeStore(new FakeSessions({...SESSION, isClosed: true}), {previousId: "old", isBrowserReload: true});
         expect(await store.start(false)).toBe(true);
