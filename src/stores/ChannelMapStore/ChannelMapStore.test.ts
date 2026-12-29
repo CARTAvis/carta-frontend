@@ -76,9 +76,10 @@ describe("ChannelMapStore", () => {
             expect(store.channelArray).toEqual([1, 2, 3, 4]);
         });
 
-        it("skips when the new start is out of range", () => {
+        it("stops at the first channel", () => {
             store.setPrevPage();
-            expect(store.startChannel).toBe(1);
+            expect(store.startChannel).toBe(0);
+            store.setStartChannel(1);
         });
     });
 
@@ -98,6 +99,48 @@ describe("ChannelMapStore", () => {
         it("skips when the new start is out of range", () => {
             store.setNextPage();
             expect(store.startChannel).toBe(9);
+        });
+    });
+
+    describe("setChannelStep", () => {
+        afterEach(() => {
+            store.setChannelStep(1);
+            store.setStartChannel(9);
+        });
+
+        it("displays every nth channel, up to the end of the image", () => {
+            store.setStartChannel(1);
+            store.setChannelStep(3);
+            expect([store.channelArray, store.endChannel]).toEqual([[1, 4, 7, 10], 10]);
+            store.setChannelStep(5);
+            expect([store.channelArray, store.endChannel]).toEqual([[1, 6, 11], 11]);
+            store.setChannelStep(11);
+            expect([store.channelArray, store.endChannel]).toEqual([[1], 1]);
+        });
+
+        it("skips an invalid step", () => {
+            store.setChannelStep(2);
+            [0, -1, 1.5, NaN, 12].forEach(store.setChannelStep);
+            expect([store.channelStep, store.maxChannelStep]).toEqual([2, 11]);
+        });
+
+        it("moves by the step, and not before the first channel", () => {
+            store.setStartChannel(1);
+            store.setChannelStep(2);
+            store.setNextChannel();
+            expect(store.startChannel).toBe(3);
+            store.setNextPage();
+            expect(store.channelArray).toEqual([11]);
+            store.setPrevPage();
+            expect(store.channelArray).toEqual([3, 5, 7, 9]);
+            store.setPrevChannel();
+            store.setPrevChannel();
+            expect(store.startChannel).toBe(0);
+        });
+
+        it("gives the channel of the next panel, or the same one at the ends of the image", () => {
+            store.setChannelStep(5);
+            expect([store.getAdjacentChannel(5, 1), store.getAdjacentChannel(5, -1), store.getAdjacentChannel(10, 1), store.getAdjacentChannel(0, -1)]).toEqual([10, 0, 10, 0]);
         });
     });
 

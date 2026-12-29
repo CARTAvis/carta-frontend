@@ -130,12 +130,10 @@ describe("AnimatorComponent", () => {
             }),
             setChannels: rs.fn((channel: number) => {
                 selectedChannel = channel;
-            }),
-            incrementChannels: rs.fn((delta: number) => {
-                selectedChannel = (selectedChannel + delta + 100) % 100;
             })
         };
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, animatorStore: {animationMode: AnimationMode.CHANNEL}, channelMapStore: {isChannelMapEnabled: true}} as any);
+        const showAdjacentChannel = (direction: number) => (selectedChannel += direction);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, animatorStore: {animationMode: AnimationMode.CHANNEL}, channelMapStore: {isChannelMapEnabled: true}, showAdjacentChannel} as any);
         const component = new AnimatorComponent({} as any);
         component.onChannelChanged(10);
         rs.advanceTimersByTime(20);
