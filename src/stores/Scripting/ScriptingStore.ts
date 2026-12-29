@@ -20,7 +20,7 @@ import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
-import {type ChannelMapSettings, setChannelMap} from "./ImageSettings";
+import {type ChannelMapSettings, type RasterScalingSettings, setChannelMap, setRasterScaling} from "./ImageSettings";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
@@ -354,6 +354,15 @@ export class ScriptingStore {
         setChannelMap(this.appStore, settings);
     };
 
+    /**
+     * Sets the scaling of the raster image, with its alpha or gamma.
+     *
+     * @throws A `ScriptingError` when the image is not open, or when a setting is not valid. Then nothing has changed.
+     */
+    setRasterScaling = (fileId: number, settings: RasterScalingSettings): void => {
+        setRasterScaling(this.appStore, fileId, settings);
+    };
+
     /** Lists the open widgets, docked and floating. */
     listWidgets = (): ScriptingWidget[] => {
         return listWidgets(this.appStore);
@@ -666,6 +675,7 @@ export class ScriptingStore {
         showWidget: {params: ["type", "options"], job: false},
         closeWidget: {params: ["widgetId"], job: false},
         setChannelMap: {params: ["settings"], job: false},
+        setRasterScaling: {params: ["fileId", "settings"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

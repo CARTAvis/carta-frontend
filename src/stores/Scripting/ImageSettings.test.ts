@@ -1,7 +1,7 @@
 import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
-import {ImageType} from "enums";
+import {FrameScaling, ImageType} from "enums";
 import {AppStore, ChannelMapStore, ScriptingStore} from "stores";
 
 function errorOf(call: () => unknown): unknown {
@@ -49,5 +49,36 @@ describe("setChannelMap", () => {
         expect(errorOf(() => store.setChannelMap({startChannel: 0}))).toMatchObject({reason: "image_not_open", parameter: "settings.startChannel"});
         expect(errorOf(() => store.setChannelMap({step: 2}))).toMatchObject({message: "The step must be a whole number from 1 to 1, because no image is open"});
         expect(errorOf(() => store.setChannelMap({step: 1, rows: 3}))).toBeUndefined();
+    });
+});
+
+describe("setRasterScaling", () => {
+    function createSession() {
+        const renderConfig = {scaling: FrameScaling.LOG, setScaling: rs.fn(), setAlpha: rs.fn(), setGamma: rs.fn()};
+        const store = new ScriptingStore({frames: [{frameInfo: {fileId: 3}, renderConfig}]} as unknown as AppStore);
+        const calls = () => [renderConfig.setScaling, renderConfig.setAlpha, renderConfig.setGamma].map(setter => setter.mock.calls.flat());
+        return {store, renderConfig, calls};
+    }
+
+    test("sets what is given, with the alpha of the scaling that will be used", () => {
+        const {store, calls} = createSession();
+        store.setRasterScaling(3, {scaling: FrameScaling.SINH, alpha: 3, gamma: 0.01});
+        store.setRasterScaling(3, {alpha: 1000000});
+        expect(calls()).toEqual([[FrameScaling.SINH], [3, 1000000], [0.01]]);
+    });
+
+    test("names the value that is not valid, and changes nothing then", () => {
+        const {store, renderConfig, calls} = createSession();
+        const check = (settings: object, parameter: string, message: string) => expect(errorOf(() => store.setRasterScaling(3, settings))).toMatchObject({parameter, message: expect.stringContaining(message)});
+        check({alpha: 0.05}, "settings.alpha", "The alpha of the LOG scaling must be a number from 0.1 to 1000000");
+        check({scaling: FrameScaling.SINH, alpha: 5}, "settings.alpha", "from 0.05 to 3");
+        check({scaling: FrameScaling.GAMMA, alpha: 1}, "settings.alpha", "The GAMMA scaling does not use an alpha value");
+        check({scaling: FrameScaling.SQRT, gamma: 20}, "settings.gamma", "from 0.01 to 10");
+        check({scaling: FrameScaling.CUSTOM}, "settings.scaling", "no scaling");
+        check({gamma: null}, "settings.gamma", "must be a number");
+        renderConfig.scaling = FrameScaling.LINEAR;
+        check({alpha: 5}, "settings.alpha", "The LINEAR scaling does not use an alpha value");
+        expect(calls()).toEqual([[], [], []]);
+        expect(errorOf(() => store.setRasterScaling(4, {gamma: 1}))).toMatchObject({reason: "image_not_open", parameter: undefined});
     });
 });
