@@ -3395,7 +3395,8 @@ export class FrameStore {
             fileId: this.frameInfo.fileId,
             referenceFileId: this.frameInfo.fileId,
             smoothingMode: this.contourConfig.smoothingMode,
-            smoothingFactor: this.contourConfig.smoothingFactor,
+            // An int32. A script or a workspace may set a fraction, which the encoding would cut anyway.
+            smoothingFactor: Math.trunc(this.contourConfig.smoothingFactor),
             levels: this.contourConfig.levels,
             imageBounds: {
                 xMin: 0,
@@ -3449,8 +3450,9 @@ export class FrameStore {
             threshold: config.isThresholdEnabled ? config.threshold : NaN,
             thresholdOption: config.isThresholdEnabled ? config.thresholdOption : NaN,
             debiasing: config.isDebiasing,
-            qError: config.qError,
-            uError: config.uError,
+            // The backend ignores the errors without debiasing, so they must not make the parameters differ.
+            qError: config.isDebiasing ? config.qError : 0,
+            uError: config.isDebiasing ? config.uError : 0,
             stokesIntensity: config.intensitySource,
             stokesAngle: config.angularSource,
             compressionType: CARTA.CompressionType.NONE,

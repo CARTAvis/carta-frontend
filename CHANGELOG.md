@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 * Added annulus regions and annotations. They have the outer and the inner axes of an ellipse ([#1486](https://github.com/CARTAvis/carta-frontend/issues/1486)).
+* Added selectable image views export backgrounds: auto, black, white, and transparent. Auto, the default, follows the theme, and is transparent when NaN pixels are transparent. The "Transparent image background" preference is renamed "Transparent plot background", as image views now follow the export background ([#2050](https://github.com/CARTAvis/carta-frontend/issues/2050)).
+* Added support for exporting image views as SVG or PDF vector graphics ([#1007](https://github.com/CARTAvis/carta-frontend/issues/1007)).
 * Added Astropy-style sinh and asinh image scaling options with hover previews in the scaling dropdown ([#1992](https://github.com/CARTAvis/carta-frontend/issues/1992)).
 * Added colormap inversion controls for image rendering, contours, and vector overlays, including preferences and workspace support ([#2030](https://github.com/CARTAvis/carta-frontend/issues/2030)).
 * Added beam area, number of beams, and pixels in beam to the Statistics widget ([#1509](https://github.com/CARTAvis/carta-frontend/issues/1509)).
@@ -71,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added color blending to the channel map. Each panel shows all layers, and spectrally matched layers show their nearest channel ([#2944](https://github.com/CARTAvis/carta-frontend/issues/2944)).
 
 ### Fixed
+* Fixed vectors of matched images with different pixel sizes, which were thicker in one panel than in the other.
 * Fixed the channel map when it is turned on during playback. The playback stops now. Before, it could not be stopped, moved the map, and most panels were drawn only when it came to their channels.
 * Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).
 * Fixed images with a large offset losing their structure at the default compression quality, such as velocity maps in m/s ([carta-backend#1447](https://github.com/CARTAvis/carta-backend/issues/1447)).

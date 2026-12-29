@@ -178,8 +178,8 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
 
         this.gl.uniform1i(shaderUniforms.DataTexture, 0);
         this.gl.uniform1f(shaderUniforms.CanvasSpaceLineWidth, appStore.pixelRatio * frame.vectorOverlayConfig.thickness);
-        const baseScale = baseFrame.spatialTransform?.scale ?? 1.0;
-        this.gl.uniform1f(shaderUniforms.FeatherWidth, appStore.pixelRatio / baseScale);
+        // In screen pixels, as the line width, so that the vectors have the same size in the panels of matched images
+        this.gl.uniform1f(shaderUniforms.FeatherWidth, appStore.pixelRatio);
         if (isFinite(frame.vectorOverlayConfig.rotationOffset)) {
             this.gl.uniform1f(shaderUniforms.RotationOffset, (frame.vectorOverlayConfig.rotationOffset * Math.PI) / 180.0);
         } else {

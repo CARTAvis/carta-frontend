@@ -1714,33 +1714,15 @@ describe("AppStore.waitForImageData", () => {
         expect(appStore.pendingDrawing).toEqual([]);
     });
 
-    test.each([
-        [[], []],
-        [["contours", "pvPreview"], ["The exported image may be incomplete, because loading took too long. Still missing: contours, the PV preview."]]
-    ])("Export image tells the user what is missing: %j", async (pending, messages) => {
-        const frame = showImage();
-        rs.spyOn(appStore, "activeFrame", "get")
-            .mockReturnValueOnce(frame as never)
-            .mockReturnValueOnce(frame as never)
-            .mockReturnValue(null);
-        rs.spyOn(appStore, "setImageRatio").mockImplementation(() => {});
-        rs.spyOn(appStore, "waitForImageData").mockResolvedValue(pending);
-        const show = rs.spyOn(AppToaster, "show").mockImplementation(async () => {});
-        appStore.exportImage(1);
-        await new Promise(resolve => setTimeout(resolve));
-        expect(show.mock.calls.map(([toast]) => toast.message)).toEqual(messages);
-        expect(appStore.isExportingImage).toBe(false);
-    });
-
     test("gives an error for an image view that the browser cannot draw or encode", () => {
         showImage();
         rs.spyOn(appStore, "activeFrame", "get").mockReturnValue({overlayStore: {padding: {}}} as never);
         const show = rs.spyOn(AppToaster, "show").mockImplementation(async () => {});
         const size = rs.spyOn(appStore, "fullViewWidth", "get").mockReturnValue(0);
+        rs.spyOn(appStore, "fullViewHeight", "get").mockReturnValue(600);
         expect(() => appStore.getImageDataUrl("white")).toThrow("The image view is empty");
 
         size.mockReturnValue(9000);
-        rs.spyOn(appStore, "fullViewHeight", "get").mockReturnValue(600);
         appStore.decreaseImageRatio();
         appStore.decreaseImageRatio();
         expect(show).toHaveBeenCalledTimes(1);

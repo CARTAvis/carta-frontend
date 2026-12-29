@@ -45,7 +45,9 @@ export default defineConfig({
         distPath: {
             root: "build"
         },
-        assetPrefix: "auto"
+        assetPrefix: "auto",
+        // The licence of the font that PDF exports embed
+        copy: [{from: "./node_modules/@expo-google-fonts/arimo/LICENSE_FONT", to: "static/assets/Arimo-LICENSE.txt"}]
     },
     server: {
         open: true,
@@ -75,6 +77,14 @@ export default defineConfig({
             node: {
                 __filename: false,
                 __dirname: false,
+            },
+            resolve: {
+                // jsPDF needs these only to draw HTML and SVG by itself, which the image export does not use
+                alias: {
+                    canvg: false,
+                    dompurify: false,
+                    html2canvas$: false,
+                },
             },
             resolveLoader: {
                 alias: {

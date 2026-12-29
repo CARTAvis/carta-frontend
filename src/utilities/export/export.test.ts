@@ -2,7 +2,9 @@ import {Classes} from "@blueprintjs/core";
 import {type Mock, rs} from "@rstest/core";
 import html2canvas from "html2canvas-pro";
 
-import {exportScreenshot, exportTsvFile, getExportFileName} from "./export";
+import {ExportBackgroundColor} from "enums";
+
+import {exportScreenshot, exportTsvFile, GetExportBackgroundColor, getExportFileName} from "./export";
 
 rs.mock("html2canvas-pro", () => rs.fn());
 
@@ -126,5 +128,25 @@ describe("exportScreenshot", () => {
 
         const captures = (html2canvas as unknown as Mock).mock.calls.map(([element]) => element);
         expect(captures).toEqual([document.querySelector(".App"), document.querySelector("#alert"), document.querySelector("#toasts")]);
+    });
+});
+
+describe("export background colour", () => {
+    const transparent = "rgba(255, 255, 255, 0)";
+
+    test("auto follows the theme", () => {
+        expect(GetExportBackgroundColor(ExportBackgroundColor.AUTO, true)).toBe("rgba(0, 0, 0, 1)");
+        expect(GetExportBackgroundColor(ExportBackgroundColor.AUTO, false)).toBe("#FFFFFF");
+    });
+
+    test("auto is transparent when NaN pixels are, so they stay transparent", () => {
+        expect(GetExportBackgroundColor(ExportBackgroundColor.AUTO, true, true)).toBe(transparent);
+        expect(GetExportBackgroundColor(ExportBackgroundColor.AUTO, false, true)).toBe(transparent);
+    });
+
+    test("a chosen colour holds whatever the NaN colour is", () => {
+        expect(GetExportBackgroundColor(ExportBackgroundColor.BLACK, false, true)).toBe("rgba(0, 0, 0, 1)");
+        expect(GetExportBackgroundColor(ExportBackgroundColor.WHITE, true, true)).toBe("#FFFFFF");
+        expect(GetExportBackgroundColor(ExportBackgroundColor.TRANSPARENT, true, false)).toBe(transparent);
     });
 });

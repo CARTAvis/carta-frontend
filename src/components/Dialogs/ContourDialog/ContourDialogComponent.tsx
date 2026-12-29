@@ -530,6 +530,7 @@ export class ContourDialogComponent extends React.Component {
                 <FormGroup inline={true} label="Smoothing factor">
                     <SafeNumericInput
                         placeholder="Smoothing factor"
+                        intOnly={true}
                         min={1}
                         max={33}
                         value={this.smoothingFactor}

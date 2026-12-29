@@ -11,6 +11,9 @@ import {getNextRegionOpacity} from "utilities";
 
 import "./HotkeyWrapper.scss";
 
+const DEFAULT_EXPORT_IMAGE_RATIO = 1;
+const ExportImageAtDefaultResolution = () => AppStore.Instance.exportImage(DEFAULT_EXPORT_IMAGE_RATIO).catch(console.error);
+
 @observer
 export class HotkeyService extends React.Component<{}> {
     public render() {
@@ -549,7 +552,7 @@ export class HotkeyService extends React.Component<{}> {
             {combo: `${modString}W`, label: "Close image", onKeyDown: () => appStore.closeCurrentFile(true)},
             {combo: `${modString}S`, label: "Save image", onKeyDown: () => appStore.fileBrowserStore.showFileBrowser(BrowserMode.SaveFile, false)},
             {combo: `${modString}G`, label: "Import catalog", onKeyDown: () => appStore.fileBrowserStore.showFileBrowser(BrowserMode.Catalog, false)},
-            {combo: `${modString}E`, label: "Export image", onKeyDown: () => appStore.exportImage(1)}
+            {combo: `${modString}E`, label: "Export image", onKeyDown: ExportImageAtDefaultResolution}
         ];
         return items.map(item => ({...base, ...item}));
     }
@@ -628,19 +631,31 @@ export const HotkeysRegistrar = () => {
 
     useHotkeys(hotkeys);
 
-    // Directly handle Shift+? to open custom hotkeys dialog, and dead keys
+    // Directly handle Shift+? to open custom hotkeys dialog, the export of an image, and dead keys
     React.useEffect(() => {
+        // macOS may report Option+E as a dead key or accent, so match the physical key that types "e"
+        // in the current layout. Browsers without the Keyboard API fall back to its QWERTY position.
+        let letters = new Map<string, string>();
+        getLayoutLetters().then(layout => {
+            letters = layout;
+        });
+        const letterOf = (code: string) => (letters.size ? letters.get(code) : code.match(/^Key(.)$/)?.[1].toLowerCase());
+
         const onKeyDown = (event: KeyboardEvent) => {
-            // Only handle if not in an editable element
-            if (isEditableTarget(event.target)) {
+            if (isEditableTarget(event.target)) return;
+            if (AppStore.Instance.modifierString.trim() === "alt +" && letterOf(event.code) === "e" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                event.preventDefault();
+                event.stopPropagation();
+                ExportImageAtDefaultResolution();
                 return;
             }
 
             // On macOS, Option with some letters, such as E, is a dead key, which waits for a letter to put an accent on. Blueprint does not find
             // the hotkey then. So send the letter of the key instead.
-            if (event.altKey && event.key === "Dead" && event.code.startsWith("Key")) {
+            const deadLetter = event.altKey && event.key === "Dead" ? letterOf(event.code) : undefined;
+            if (deadLetter) {
                 event.stopImmediatePropagation();
-                const letterEvent = new KeyboardEvent(event.type, {...getForwardedKeyboardEventInit(event), key: event.code.slice("Key".length).toLowerCase()});
+                const letterEvent = new KeyboardEvent(event.type, {...getForwardedKeyboardEventInit(event), key: deadLetter});
                 if (!(event.target ?? document).dispatchEvent(letterEvent)) {
                     event.preventDefault();
                 }
@@ -658,11 +673,28 @@ export const HotkeysRegistrar = () => {
         };
 
         document.addEventListener("keydown", onKeyDown, true);
-        return () => document.removeEventListener("keydown", onKeyDown, true);
+        return () => {
+            document.removeEventListener("keydown", onKeyDown, true);
+        };
     }, []);
 
     return null;
 };
+
+interface KeyboardLayoutApi {
+    getLayoutMap: () => Promise<ReadonlyMap<string, string>>;
+}
+
+/** Returns the character of each physical key in the current keyboard layout. It is empty when the browser does not tell, as Firefox and Safari do not. */
+async function getLayoutLetters(): Promise<Map<string, string>> {
+    const keyboard = (navigator as Navigator & {keyboard?: KeyboardLayoutApi}).keyboard;
+    try {
+        return new Map((await keyboard?.getLayoutMap?.()) ?? []);
+    } catch {
+        // The Keyboard API may be unavailable, such as in an iframe without permission.
+        return new Map();
+    }
+}
 
 function getForwardedKeyboardEventInit(event: KeyboardEvent): KeyboardEventInit {
     return {
@@ -682,7 +714,21 @@ function getForwardedKeyboardEventInit(event: KeyboardEvent): KeyboardEventInit 
 
 function isEditableTarget(target: EventTarget | null): boolean {
     const element = target as Element | null;
-    return Boolean(element && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element.closest?.("input, textarea, [contenteditable]")));
+    if ((element as HTMLElement | null)?.isContentEditable) return true;
+    const editable = element?.closest?.("input, textarea, [contenteditable]") as HTMLElement | null;
+    if (!editable) {
+        return false;
+    }
+    if (editable.getAttribute("contenteditable")?.toLowerCase() === "false") return false;
+
+    if (editable.tagName.toLowerCase() === "input") {
+        const inputType = editable.getAttribute("type")?.toLowerCase();
+        if (inputType === "checkbox" || inputType === "radio") {
+            return false;
+        }
+    }
+
+    return !("readOnly" in editable && Boolean((editable as HTMLInputElement | HTMLTextAreaElement).readOnly));
 }
 
 export const PopoutKeyboardForwarder = ({popoutWindow}: {popoutWindow: Window}) => {
