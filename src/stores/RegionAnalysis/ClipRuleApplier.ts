@@ -4,12 +4,14 @@ import type {QuantileValues} from "utilities";
 
 import {type AppStore} from "stores";
 import type {FrameStore} from "stores/Frame";
+import {requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
 /** What the clip range of an image is chosen from */
 interface Plane {
     rule: string;
     channel: number;
     stokes: number;
+    regionId: number | null;
     /** The lowest and the highest value come from it. A new one means that the pixels can be others. */
     histogram: CARTA.Histogram.$Properties;
 }
@@ -43,16 +45,20 @@ export class ClipRuleApplier {
     /** Returns nothing while there is no rule, or while the range has to stay as it is. An animation would flicker with another range for each channel. */
     private planeOf(frame: FrameStore): Plane | undefined {
         const {appStore} = this;
-        const {clipRule: rule, isUsingCubeHistogram, cubeHistogram, cubeHistogramProgress, channelHistogram} = frame.renderConfig;
+        const {clipRule: rule, isUsingCubeHistogram, cubeHistogram, cubeHistogramProgress, channelHistogram, clipRegionId, clipRegionHistogram} = frame.renderConfig;
         if (!rule || appStore.animatorStore.isAnimationActive || !appStore.isImageAvailable(frame)) {
             return undefined;
+        }
+        if (clipRegionId !== null) {
+            // A region that moves gives another histogram.
+            return clipRegionHistogram && frame.getRegion(clipRegionId) ? {rule, channel: frame.channel, stokes: frame.stokes, regionId: clipRegionId, histogram: clipRegionHistogram} : undefined;
         }
         if (isUsingCubeHistogram) {
             // The range of a whole cube must not depend on the channel that is shown, so the noise is that of the middle channel.
             const channel = Math.floor((frame.frameInfo.fileInfoExtended.depth || 1) / 2);
-            return cubeHistogram && cubeHistogramProgress >= 1 ? {rule, channel, stokes: frame.stokes, histogram: cubeHistogram} : undefined;
+            return cubeHistogram && cubeHistogramProgress >= 1 ? {rule, channel, stokes: frame.stokes, regionId: null, histogram: cubeHistogram} : undefined;
         }
-        return channelHistogram && {rule, channel: frame.channel, stokes: frame.stokes, histogram: channelHistogram};
+        return channelHistogram && {rule, channel: frame.channel, stokes: frame.stokes, regionId: null, histogram: channelHistogram};
     }
 
     @action private update(frame: FrameStore, plane: Plane | undefined) {
@@ -69,7 +75,7 @@ export class ClipRuleApplier {
         this.planes.set(frame, plane);
         const {renderConfig} = frame;
         renderConfig.markClipRulePending();
-        const {result, cancel} = this.appStore.regionAnalyses.calculate({kind: "quantiles", frame, channel: plane.channel, stokes: plane.stokes});
+        const {result, cancel} = this.appStore.regionAnalyses.calculate({kind: "quantiles", frame, channel: plane.channel, stokes: plane.stokes, region: plane.regionId === null ? undefined : requestShapeOf(frame, plane.regionId)});
         this.cancels.set(frame, cancel);
         const finish = (quantiles?: QuantileValues) => {
             // The image can show another plane by now, or the user has chosen another range.

@@ -1,5 +1,5 @@
 import type {CARTA} from "carta-protobuf";
-import type {ClipRule, SpectralSystem, SpectralType, SpectralUnit} from "enums";
+import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {observable} from "mobx";
 
 import {InvalidWorkspaceError, type Point2D, type Workspace, WorkspaceWriteError} from "models";
@@ -44,7 +44,19 @@ import {type HipsImageSettings, HipsJob} from "./HipsJob";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJob, ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type BeamSettings, getScaleBar, type ScaleBarSettings, type ScaleBarState, setBeam, setScaleBar} from "./ImageOverlays";
-import {type ChannelMapSettings, imageOf, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setClipRule, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
+import {
+    type ChannelMapSettings,
+    type ClipSettings,
+    imageOf,
+    type OffsetCoordinateSettings,
+    type RasterScalingSettings,
+    setChannelMap,
+    setClip,
+    setOffsetCoordinates,
+    setRasterScaling,
+    setSpectralCoordinate,
+    setSpectralSystem
+} from "./ImageSettings";
 import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
@@ -504,12 +516,13 @@ export class ScriptingStore {
     };
 
     /**
-     * Chooses the scaling and the clip range of the raster image by a rule, also for the planes that it shows later.
+     * Chooses the clip range of the raster image by a rule or a percentile, such as `{percentile: 99.9, regionId: 1}`, also for the planes that
+     * it shows later.
      *
-     * @returns after the rule is applied. An image that is not shown yet, or that is in an animation, gets its range later.
-     * @throws A `ScriptingError` when the image is not open, or when there is no such rule. Then nothing has changed.
+     * @returns after the range is applied. An image that is not shown yet, or that is in an animation, gets its range later.
+     * @throws A `ScriptingError` when the image is not open, or when a setting is not valid. Then nothing has changed.
      */
-    setClipRule = (fileId: number, rule: ClipRule): Promise<void> => setClipRule(this.appStore, fileId, rule);
+    setClip = (fileId: number, settings: ClipSettings): Promise<void> => setClip(this.appStore, fileId, settings);
 
     /**
      * Sets the spectral system of an image, and of the images that are spectrally matched to it.
@@ -1181,7 +1194,7 @@ export class ScriptingStore {
         resetPreferences: {params: ["names", "options"], job: false},
         setChannelMap: {params: ["settings"], job: false},
         setRasterScaling: {params: ["fileId", "settings"], job: false},
-        setClipRule: {params: ["fileId", "rule"], job: false},
+        setClip: {params: ["fileId", "settings"], job: false},
         setSpectralSystem: {params: ["fileId", "system"], job: false},
         setSpectralCoordinate: {params: ["fileId", "type", "unit"], job: false},
         setOffsetCoordinates: {params: ["fileId", "settings"], job: false},

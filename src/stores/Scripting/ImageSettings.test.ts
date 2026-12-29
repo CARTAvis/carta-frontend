@@ -84,21 +84,33 @@ describe("setRasterScaling", () => {
     });
 });
 
-describe("setClipRule", () => {
-    function createSession() {
-        const renderConfig = observable({clipRule: null as ClipRule | null, isClipRulePending: false, histogram: {} as object | undefined, setClipRule: rs.fn()});
-        renderConfig.setClipRule = rs.fn((rule: ClipRule) => runInAction(() => Object.assign(renderConfig, {clipRule: rule, isClipRulePending: true}))) as never;
+describe("setClip", () => {
+    function createSession(histogram: object = {bins: [1]}) {
+        const renderConfig = observable({clipRule: null as ClipRule | null, clipRegionId: null as number | null, isClipRulePending: false, histogram: {} as object | undefined});
+        const setClipRegion = rs.fn((id: number | null) => runInAction(() => (renderConfig.clipRegionId = id)));
+        const setClipRule = rs.fn((rule: ClipRule) => runInAction(() => Object.assign(renderConfig, {clipRule: rule, isClipRulePending: true})));
+        const setters = {setClipRegion, setClipRule, setPercentileRank: rs.fn(), setClipRegionHistogram: rs.fn()};
+        Object.assign(renderConfig, setters);
         const animatorStore = observable({isAnimationActive: false});
-        const frame = observable({frameInfo: {fileId: 3}, renderConfig, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0}, {}, {deep: false});
-        const store = new ScriptingStore({frames: [frame], imageViewConfigStore: {visibleFrames: [frame]}, animatorStore, backendService: {connectionStatus: ConnectionStatus.ACTIVE}} as unknown as AppStore);
-        return {frame, renderConfig, animatorStore, store};
+        const region = {regionId: 5, isClosedRegion: true, regionType: 3, controlPoints: [], rotation: 0};
+        const getRegion = (id: number) => [region, {...region, regionId: 6, isClosedRegion: false}].find(({regionId}) => regionId === id);
+        const frame = observable({frameInfo: {fileId: 3}, renderConfig, getRegion, regionSet: {regions: [region]}, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0}, {}, {deep: false});
+        const calculate = rs.fn(() => ({result: Promise.resolve({result: histogram})}));
+        const store = new ScriptingStore({
+            frames: [frame],
+            imageViewConfigStore: {visibleFrames: [frame]},
+            animatorStore,
+            backendService: {connectionStatus: ConnectionStatus.ACTIVE},
+            regionAnalyses: {calculate}
+        } as unknown as AppStore);
+        return {frame, renderConfig, setters, animatorStore, calculate, store};
     }
 
     test("ends after the rule is applied", async () => {
         const {frame, renderConfig, store} = createSession();
         runInAction(() => (frame.requiredChannel = 5));
         let isDone = false;
-        const done = store.setClipRule(3, ClipRule.AUTO).then(() => (isDone = true));
+        const done = store.setClip(3, {rule: ClipRule.AUTO}).then(() => (isDone = true));
         await Promise.resolve();
         expect([renderConfig.clipRule, isDone]).toEqual([ClipRule.AUTO, false]);
         // The rule was applied to the channel before the one that the script has just set.
@@ -109,21 +121,42 @@ describe("setClipRule", () => {
         await done;
     });
 
+    test("uses the region as it is now, and the image without one", async () => {
+        const {setters, calculate, store} = createSession();
+        await store.setClip(3, {percentile: 99, regionId: 5});
+        expect(calculate).toHaveBeenCalledWith(expect.objectContaining({kind: "histogram", channel: 0}));
+        expect(setters.setClipRegionHistogram).toHaveBeenCalledWith({bins: [1]});
+        expect(setters.setPercentileRank.mock.calls).toEqual([[99]]);
+        // The GUI has no button for this one.
+        await store.setClip(3, {percentile: 97});
+        expect(setters.setClipRegion.mock.calls).toEqual([[5], [null]]);
+        expect(setters.setPercentileRank.mock.calls).toEqual([[99], [97], [-1]]);
+    });
+
+    test("refuses a region without pixels", async () => {
+        const {store} = createSession({bins: []});
+        await expect(store.setClip(3, {percentile: 99, regionId: 5})).rejects.toMatchObject({reason: "unsupported_region", parameter: "settings.regionId"});
+    });
+
     test("does not wait for an image that is not shown, or for an animation", async () => {
         const hidden = createSession();
         runInAction(() => (hidden.renderConfig.histogram = undefined));
-        await hidden.store.setClipRule(3, ClipRule.AUTO);
+        await hidden.store.setClip(3, {rule: ClipRule.AUTO});
         const animated = createSession();
         runInAction(() => (animated.animatorStore.isAnimationActive = true));
-        await animated.store.setClipRule(3, ClipRule.ZSCALE);
-        expect(animated.renderConfig.clipRule).toBe(ClipRule.ZSCALE);
+        await animated.store.setClip(3, {rule: ClipRule.ZSCALE, regionId: 5});
+        expect([animated.renderConfig.clipRule, animated.renderConfig.clipRegionId]).toEqual([ClipRule.ZSCALE, 5]);
     });
 
     test("names what is not valid, and changes nothing then", async () => {
-        const {renderConfig, store} = createSession();
-        await expect(store.setClipRule(3, "percentile" as ClipRule)).rejects.toMatchObject({reason: "invalid_settings", parameter: "rule", message: "CARTA has no clip rule percentile. It has: auto, zscale"});
-        await expect(store.setClipRule(4, ClipRule.AUTO)).rejects.toMatchObject({reason: "image_not_open"});
-        expect(renderConfig.clipRule).toBeNull();
+        const {setters, store} = createSession();
+        await expect(store.setClip(3, {rule: "percentile" as ClipRule})).rejects.toMatchObject({parameter: "settings.rule", message: "CARTA has no clip rule percentile. It has: auto, zscale"});
+        await expect(store.setClip(3, {percentile: 101})).rejects.toMatchObject({parameter: "settings.percentile"});
+        await expect(store.setClip(3, {percentile: 99, regionId: 6})).rejects.toMatchObject({reason: "unsupported_region", parameter: "settings.regionId"});
+        await expect(store.setClip(3, {percentile: 99, rule: ClipRule.AUTO})).rejects.toMatchObject({reason: "invalid_settings"});
+        await expect(store.setClip(3, {regionId: 5})).rejects.toMatchObject({reason: "invalid_settings"});
+        await expect(store.setClip(4, {rule: ClipRule.AUTO})).rejects.toMatchObject({reason: "image_not_open"});
+        Object.values(setters).forEach(setter => expect(setter).not.toHaveBeenCalled());
     });
 });
 

@@ -466,9 +466,14 @@ export class RegionAnalysisStore {
             // The user has to start the histogram of a cube.
             if (axis && !activeFrame.renderConfig.isUsingCubeHistogram) {
                 const histogram = {...DEFAULT_HISTOGRAM, asinh: axis.settings};
-                add("histogram", activeFrame.frameInfo.fileId, RegionId.IMAGE, histogram.coordinate, {histogram});
+                add("histogram", activeFrame.frameInfo.fileId, activeFrame.renderConfig.clipRegionId ?? RegionId.IMAGE, histogram.coordinate, {histogram});
             }
         }
+        this.appStore.frames.forEach(({frameInfo, renderConfig: {clipRegionId}}) => {
+            if (clipRegionId !== null) {
+                add("histogram", frameInfo.fileId, clipRegionId, DEFAULT_HISTOGRAM.coordinate, {histogram: DEFAULT_HISTOGRAM});
+            }
+        });
         widgetsStore.histogramWidgets.forEach(widget => {
             const {effectiveFrame: frame, coordinate, isLogScaleX} = widget;
             const stokes = isLogScaleX && frame && this.appStore.frames.includes(frame) && this.appStore.isImageAvailable(frame) ? stokesOfCoordinate(frame, coordinate) : undefined;

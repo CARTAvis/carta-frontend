@@ -389,7 +389,7 @@ export class ScriptActivity {
                 stokes => !isAnimated() && this.record("stokesChanged", target, {stokes})
             ),
             on("colorMapChanged", () => ({colorMap: renderConfig.colorMap, isInverted: renderConfig.isInverted})),
-            on("scalingChanged", () => ({scaling: renderConfig.scaling, percentile: renderConfig.clipRule ? -1 : renderConfig.selectedPercentileVal, clipRule: renderConfig.clipRule})),
+            on("scalingChanged", () => ({scaling: renderConfig.scaling, percentile: renderConfig.clipRule ? -1 : renderConfig.selectedPercentileVal, clipRule: renderConfig.clipRule, clipRegionId: renderConfig.clipRegionId})),
             on("biasContrastChanged", () => ({bias: renderConfig.bias, contrast: renderConfig.contrast})),
             on("spectralAxisChanged", () => ({type: frame.spectralType, unit: frame.spectralUnit, system: frame.spectralSystem})),
             on("spatialMatchChanged", () => ({referenceId: frame.spatialReference?.frameInfo.fileId ?? null})),

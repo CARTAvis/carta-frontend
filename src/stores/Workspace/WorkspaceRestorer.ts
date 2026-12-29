@@ -3492,6 +3492,15 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (this.appStore.rasterScalingReference) {
             this.appStore.rasterScalingReference.renderConfig.updateSiblings();
         }
+        // The clip region of a matched image belongs to its reference image.
+        for (const [workspaceFileId, {renderConfig, references}] of this.images) {
+            const savedId = renderConfig?.clipRegionId;
+            const frame = this.frameOf(workspaceFileId);
+            const regionId = typeof savedId === "number" ? this.regionIdOf(references?.spatial ?? workspaceFileId, savedId) : undefined;
+            if (frame && regionId !== undefined && frame.getRegion(regionId)?.isClosedRegion) {
+                frame.renderConfig.setClipRegion(regionId, true);
+            }
+        }
     }
 
     /** The frame a workspace image ID now refers to, if it was restored. */
