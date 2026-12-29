@@ -1,4 +1,4 @@
-import type {CARTA} from "carta-protobuf";
+import {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, makeObservable, observable, runInAction} from "mobx";
 
@@ -26,9 +26,6 @@ function reasonOf(error: unknown): string {
     return IsCancelledRequest(error) ? CANCELLED_REASON : error instanceof Error ? error.message : `${error}`;
 }
 
-/** The type of a Zarr image in `FileInfo`. `CARTA.FileType` does not have it yet. */
-const ZARR_FILE_TYPE = 7;
-
 interface FileVersion {
     type?: number | null;
     size?: unknown;
@@ -37,7 +34,7 @@ interface FileVersion {
 
 /** Whether a file is not the same as before. One that has the same size and date is. The size of a Zarr image is an estimate, so only its date counts. */
 function isOtherFile(before: FileVersion | null | undefined, now: FileVersion | null | undefined): boolean {
-    const hasOtherSize = now?.type !== ZARR_FILE_TYPE && Number(before?.size ?? 0) !== Number(now?.size ?? 0);
+    const hasOtherSize = now?.type !== CARTA.FileType.ZARR && Number(before?.size ?? 0) !== Number(now?.size ?? 0);
     return hasOtherSize || Number(before?.date ?? 0) !== Number(now?.date ?? 0);
 }
 

@@ -1,9 +1,10 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import Long from "long";
-import type {BrowserFileList} from "stores";
+import {runInAction} from "mobx";
 
-import {BrowserMode, FileFilteringType} from "enums";
+import {BrowserMode, FileFilteringType, FileFilterMode, PreferenceKeys} from "enums";
+import {AppStore, type BrowserFileList} from "stores";
 
 import {FileListTableComponent, type FileListTableComponentProps} from "./FileListTableComponent";
 
@@ -114,6 +115,33 @@ describe("FileListTableComponent sorting", () => {
             if (entry.isFile) {
                 expect(typeof entry.size).toBe("number");
             }
+        }
+    });
+});
+
+describe("FileListTableComponent file types", () => {
+    it("names Zarr and ASDF images, also a Zarr folder when all files are listed", () => {
+        const fileList: BrowserFileList = {
+            directory: "/images",
+            parent: "/",
+            subdirectories: [{name: "cube.zarr", type: CARTA.FileType.ZARR, size: Long.fromNumber(MB_75), date: Long.fromNumber(0), HDUList: ["SKY"]}],
+            files: [
+                {name: "cube2.zarr", type: CARTA.FileType.ZARR, size: Long.fromNumber(MB_75), date: Long.fromNumber(0), HDUList: ["SKY"]},
+                {name: "roman.asdf", type: CARTA.FileType.ASDF, size: Long.fromNumber(MB_75), date: Long.fromNumber(0), HDUList: ["data"]}
+            ]
+        };
+        const {preferences} = AppStore.Instance.preferenceStore;
+        const mode = preferences.get(PreferenceKeys.GLOBAL_FILE_FILTER_MODE);
+        runInAction(() => preferences.set(PreferenceKeys.GLOBAL_FILE_FILTER_MODE, FileFilterMode.All));
+        try {
+            const entries = MakeComponent(fileList, "+filename").tableEntries;
+            expect(entries.map(entry => [entry.filename, entry.typeInfo?.type, entry.isFile])).toEqual([
+                ["cube.zarr", "Zarr", true],
+                ["cube2.zarr", "Zarr", true],
+                ["roman.asdf", "ASDF", true]
+            ]);
+        } finally {
+            runInAction(() => preferences.set(PreferenceKeys.GLOBAL_FILE_FILTER_MODE, mode));
         }
     });
 });
