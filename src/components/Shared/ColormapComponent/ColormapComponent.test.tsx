@@ -53,6 +53,16 @@ describe("ColormapComponent hover preview", () => {
     });
 });
 
+test("does not preview a colormap when the groups change their order while the menu is closed", () => {
+    const onColormapHover = rs.fn();
+    const menu = (isAngle: boolean) => <ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} onColormapHover={onColormapHover} isAngle={isAngle} />;
+    const {rerender} = render(menu(false));
+
+    rerender(menu(true));
+
+    expect(onColormapHover).not.toHaveBeenCalled();
+});
+
 describe("ColormapComponent groups", () => {
     const namesOf = (props: {isAngle?: boolean; enableAdditionalColor?: boolean}) => {
         const {unmount} = render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} {...props} />);

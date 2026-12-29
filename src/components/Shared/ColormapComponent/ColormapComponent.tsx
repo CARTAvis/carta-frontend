@@ -68,7 +68,8 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = props => {
     }, [isDropdownOpen, props.selectedColormap]);
 
     const handleActiveItemChange = (colormap: string | null) => {
-        if (colormap === null) {
+        // The list also makes its first colormap active when its order changes, such as for another polarization, although the menu is closed.
+        if (colormap === null || !isDropdownOpen) {
             return;
         }
         setActiveItem(colormap);
