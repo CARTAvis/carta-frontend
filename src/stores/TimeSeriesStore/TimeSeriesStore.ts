@@ -134,16 +134,18 @@ export class TimeSeriesStore {
         });
     }
 
-    /** An element whose image is not on the screen, and goes to its time first. `from` is the image that is active until then. */
+    /** An element of another image, which goes to its time first. `from` is the image that is active until then. */
     @observable.ref private coming: {element: TimeSeriesElement; from: FrameStore | undefined} | undefined = undefined;
 
-    /** The index of the image and the time that the user chose, or -1 when the active item is not in the series. */
+    /** The index that was chosen last. It is ahead of `currentIndex` while the image of the chosen time is not active yet. */
+    private get chosenIndex(): number {
+        const {coming, elements} = this;
+        return coming && coming.from === this.activeFrame ? elements.findIndex(({frame, timeIndex}) => frame === coming.element.frame && timeIndex === coming.element.timeIndex) : this.currentIndex;
+    }
+
+    /** The index of the active image at the time that was chosen for it, or -1 when the active item is not in the series. */
     @computed get currentIndex(): number {
         const frame = this.activeFrame;
-        const {coming} = this;
-        if (coming && coming.from === frame) {
-            return this.elements.findIndex(element => element.frame === coming.element.frame && element.timeIndex === coming.element.timeIndex);
-        }
         return this.elements.findIndex(element => element.frame === frame && (element.timeIndex === undefined || element.timeIndex === frame.requiredTimeIndex));
     }
 
@@ -154,8 +156,11 @@ export class TimeSeriesStore {
 
     /** Whether the image view shows the time that was chosen last. An ordinary image counts as shown. */
     get isCurrentShown(): boolean {
+        if (this.coming && this.coming.from === this.activeFrame) {
+            return false;
+        }
         const {currentElement} = this;
-        return currentElement?.timeIndex === undefined || (currentElement.frame === this.activeFrame && AppStore.Instance.isChosenPlaneShown(currentElement.frame));
+        return currentElement?.timeIndex === undefined || AppStore.Instance.isChosenPlaneShown(currentElement.frame);
     }
 
     /** Switches the active image, and its time, to the given element of the series. */
@@ -172,14 +177,14 @@ export class TimeSeriesStore {
         if (this.activeFrame === frame) {
             return;
         }
-        if (timeIndex === undefined || AppStore.Instance.imageViewConfigStore.visibleFrames.includes(frame)) {
+        if (timeIndex === undefined) {
             AppStore.Instance.setActiveImageById(ImageType.FRAME, frame.id);
         } else {
             this.activateWhenShown(element);
         }
     };
 
-    /** Makes an image active when it has the plane of its new time. Otherwise the last time that it had would show for a moment. */
+    /** Makes an image active when it has the plane of its new time. Otherwise the slider would tell this time while the picture is of the last one. */
     private activateWhenShown(element: TimeSeriesElement) {
         const coming = {element, from: this.activeFrame};
         this.coming = coming;
@@ -229,14 +234,14 @@ export class TimeSeriesStore {
     @action next = () => {
         const count = this.elements.length;
         if (count > 0) {
-            this.setIndex((this.currentIndex + 1) % count);
+            this.setIndex((this.chosenIndex + 1) % count);
         }
     };
 
     @action prev = () => {
         const count = this.elements.length;
         if (count > 0) {
-            const index = this.currentIndex <= 0 ? count - 1 : this.currentIndex - 1;
+            const index = this.chosenIndex <= 0 ? count - 1 : this.chosenIndex - 1;
             this.setIndex(index);
         }
     };
