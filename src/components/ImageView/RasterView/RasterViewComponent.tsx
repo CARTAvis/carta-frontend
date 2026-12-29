@@ -28,12 +28,18 @@ export class RasterViewComponentProps {
     channel?: number[];
 }
 
-/** The pixels that the raster shader draws. The others are transparent. The shader has the same numbers. */
+/** What the raster shader draws. It has the same numbers. */
 enum PixelSelection {
+    /** The colors of the values, and the NaN color */
     All = 0,
+    /** Black for the pixels with a value, and nothing for the others */
     WithValue = 1,
+    /** The NaN color, and nothing for the pixels with a value */
     NaN = 2,
-    NaNAsBlack = 3
+    /** The colors of the values, and black for NaN */
+    NaNAsBlack = 3,
+    /** Black for NaN, and nothing for the pixels with a value */
+    BlackForNaN = 4
 }
 
 @observer
@@ -43,8 +49,6 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
     private gl: WebGL2RenderingContext;
     private updateCanvasFrame: number | undefined;
     private static readonly Float32Max = 3.402823466e38;
-    /** Where a color blending collects the pixels without a value, and those with one. */
-    private readonly maskCanvases = [document.createElement("canvas"), document.createElement("canvas")];
 
     @observable private channels: number[] | undefined;
     @observable private image: ImageItem | undefined;
@@ -114,9 +118,9 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         });
     };
 
-    private renderMultipleCanvas = (frame: FrameStore) => {
+    private renderMultipleCanvas = (frame: FrameStore, shouldKeepPixels: boolean) => {
         const channels = AppStore.Instance.channelMapStore.channelsOf(frame);
-        this.gl.clear(GL2.COLOR_BUFFER_BIT | GL2.DEPTH_BUFFER_BIT);
+        this.gl.clear(shouldKeepPixels ? GL2.DEPTH_BUFFER_BIT : GL2.COLOR_BUFFER_BIT | GL2.DEPTH_BUFFER_BIT);
 
         if (!channels.length) {
             return;
@@ -127,7 +131,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                 return;
             }
             const {x, y} = getPanelOffset(frame, index, this.gl.canvas.height);
-            this.renderCanvas(frame, x, y, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), channel);
+            this.renderCanvas(frame, x, y, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), channel, shouldKeepPixels);
         });
     };
 
@@ -176,71 +180,82 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        const render = (frame: FrameStore, selection: PixelSelection): boolean => {
+        const render = (frame: FrameStore, selection: PixelSelection, shouldKeepPixels = false): boolean => {
             const histStokesIndex = frame.renderConfig.stokesIndex;
             const histChannel = frame.renderConfig.histChannel;
             // The histogram of a channel is set when the frame of the channel is complete. Until then, the canvas keeps the last picture.
             const isReady = (frame.channel === histChannel || frame.isPreview || AppStore.Instance.channelMapStore.isChannelMapEnabled) && (frame.stokes === histStokesIndex || frame.polarizations.indexOf(frame.stokes) === histStokesIndex);
             if (isReady) {
                 this.updateUniforms(frame, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), this.props.pixelHighlightValue, selection);
+                this.setBlending(selection);
                 if (channel && isFinite((channel as number[]).length)) {
-                    this.renderMultipleCanvas(frame);
+                    this.renderMultipleCanvas(frame, shouldKeepPixels);
                 } else {
-                    this.renderCanvas(frame, xOffset, yOffset, renderWidth, renderHeight, frame.channel);
+                    this.renderCanvas(frame, xOffset, yOffset, renderWidth, renderHeight, frame.channel, shouldKeepPixels);
                 }
+                this.gl.disable(GL2.BLEND);
             }
             return isReady;
         };
-        const copyTo = (target: CanvasRenderingContext2D) => target.drawImage(this.gl.canvas, column * w, row * h, w, h, 0, 0, w, h);
+        const copy = () => ctx.drawImage(this.gl.canvas, column * w, row * h, w, h, 0, 0, w, h);
 
         if (image?.type === ImageType.COLOR_BLENDING) {
-            this.drawColorBlending(ctx, image.store, render, copyTo);
+            this.drawColorBlending(ctx, image.store, render, copy, tinycolor(AppStore.Instance.imageViewConfigStore.nanColor).getAlpha());
         } else {
             render(baseFrame, PixelSelection.All);
-            copyTo(ctx);
+            copy();
         }
     };
 
-    /** Adds up the layers. A pixel without a value adds nothing, and has the NaN color only where no visible layer has a value. */
-    private drawColorBlending(ctx: CanvasRenderingContext2D, {frames, alpha}: ColorBlendingStore, render: (frame: FrameStore, selection: PixelSelection) => boolean, copyTo: (target: CanvasRenderingContext2D) => void) {
-        const {width, height} = ctx.canvas;
-        const [nanPixels, valuePixels] = this.maskCanvases.map(canvas => {
-            const context = canvas.getContext("2d");
-            if (canvas.width !== width || canvas.height !== height) {
-                Object.assign(canvas, {width, height});
-            } else {
-                context?.clearRect(0, 0, width, height);
-            }
-            return context;
-        });
+    /** Sets how the pixels of a layer change those that are already in the shared canvas. */
+    private setBlending(selection: PixelSelection) {
+        if (selection === PixelSelection.WithValue) {
+            // Removes what is there
+            this.gl.enable(GL2.BLEND);
+            this.gl.blendEquation(GL2.FUNC_ADD);
+            this.gl.blendFunc(GL2.ZERO, GL2.ONE_MINUS_SRC_ALPHA);
+        } else if (selection === PixelSelection.NaN || selection === PixelSelection.BlackForNaN) {
+            // The same color from several layers stays the same.
+            this.gl.enable(GL2.BLEND);
+            this.gl.blendEquation(GL2.MAX);
+        } else {
+            this.gl.disable(GL2.BLEND);
+        }
+    }
+
+    /**
+     * Adds up the layers. A pixel without a value adds nothing, and has the NaN color only where no visible layer has a value.
+     *
+     * Copies from the shared canvas are slow. So the places without a value in all layers are found in the shared canvas, and copied once.
+     */
+    private drawColorBlending(ctx: CanvasRenderingContext2D, {frames, alpha}: ColorBlendingStore, render: (frame: FrameStore, selection: PixelSelection, shouldKeepPixels?: boolean) => boolean, copy: () => void, nanAlpha: number) {
+        const layers: FrameStore[] = [];
         ctx.globalCompositeOperation = "lighter";
         frames.forEach((frame, index) => {
             const opacity = alpha[index];
-            if (!frame || !(opacity > 0)) {
-                return;
-            }
             // Black adds no color, and keeps the background from shining through a layer that is not opaque.
-            if (!render(frame, PixelSelection.NaNAsBlack)) {
-                return;
-            }
-            ctx.globalAlpha = opacity;
-            copyTo(ctx);
-            if (nanPixels && valuePixels) {
-                render(frame, PixelSelection.WithValue);
-                copyTo(valuePixels);
-                render(frame, PixelSelection.NaN);
-                copyTo(nanPixels);
+            if (frame && opacity > 0 && render(frame, PixelSelection.NaNAsBlack)) {
+                layers.push(frame);
+                ctx.globalAlpha = opacity;
+                copy();
             }
         });
         ctx.globalAlpha = 1;
-        if (nanPixels && valuePixels) {
-            nanPixels.globalCompositeOperation = "destination-out";
-            nanPixels.drawImage(valuePixels.canvas, 0, 0);
-            nanPixels.globalCompositeOperation = "source-over";
-            ctx.globalCompositeOperation = "destination-in";
-            ctx.drawImage(valuePixels.canvas, 0, 0);
-            ctx.globalCompositeOperation = "lighter";
-            ctx.drawImage(nanPixels.canvas, 0, 0);
+
+        const drawWhereAllAreNaN = (selection: PixelSelection, operation: GlobalCompositeOperation) => {
+            layers.forEach((frame, index) => render(frame, selection, index > 0));
+            layers.forEach(frame => render(frame, PixelSelection.WithValue, true));
+            ctx.globalCompositeOperation = operation;
+            copy();
+        };
+        if (layers.length) {
+            if (nanAlpha < 1) {
+                // The black must not be behind a color that is not opaque.
+                drawWhereAllAreNaN(PixelSelection.BlackForNaN, "destination-out");
+            }
+            if (nanAlpha > 0) {
+                drawWhereAllAreNaN(PixelSelection.NaN, "source-over");
+            }
         }
         ctx.globalCompositeOperation = "source-over";
     }
@@ -325,7 +340,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         }
     }
 
-    private renderCanvas(frame: FrameStore, xOffset: number, yOffset: number, renderWidth: number, renderHeight: number, channel: number) {
+    private renderCanvas(frame: FrameStore, xOffset: number, yOffset: number, renderWidth: number, renderHeight: number, channel: number, shouldKeepPixels = false) {
         if (frame?.isRenderable) {
             const appStore = AppStore.Instance;
             const pixelRatio = devicePixelRatio * appStore.imageRatio;
@@ -336,7 +351,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             // Clear a scissored rectangle limited to the current frame
             this.gl.enable(GL2.SCISSOR_TEST);
             this.gl.scissor(xOffset, yOffset, renderWidth * pixelRatio, renderHeight * pixelRatio);
-            this.gl.clear(GL2.COLOR_BUFFER_BIT | GL2.DEPTH_BUFFER_BIT);
+            this.gl.clear(shouldKeepPixels ? GL2.DEPTH_BUFFER_BIT : GL2.COLOR_BUFFER_BIT | GL2.DEPTH_BUFFER_BIT);
             this.gl.disable(GL2.SCISSOR_TEST);
 
             // Skip rendering if frame is hidden

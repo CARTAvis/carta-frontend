@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 * Added choosing the axes of an image, going to other places on the axes that are not shown, and saving a part of them, for scripts.
+* Added the position angle on the sky, from north to east, to the results of an image fit. The angle in the image is still shown.
 * Added masks by value: pixels outside or inside a range count as NaN in the image and in all calculations ([#1034](https://github.com/CARTAvis/carta-frontend/issues/1034)).
 * Added annulus regions and annotations. They have the outer and the inner axes of an ellipse ([#1486](https://github.com/CARTAvis/carta-frontend/issues/1486)).
 * Added selectable image views export backgrounds: auto, black, white, and transparent. Auto, the default, follows the theme, and is transparent when NaN pixels are transparent. The "Transparent image background" preference is renamed "Transparent plot background", as image views now follow the export background ([#2050](https://github.com/CARTAvis/carta-frontend/issues/2050)).
@@ -80,7 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 * Fixed color blending adding the NaN color of a layer to the other layers. The NaN color is shown only where no visible layer has a value.
-* Fixed the size and the angle on the sky of an image fit, and the size on the sky of ellipses, for pixels that are not square.
+* Fixed the size on the sky of an image fit and of ellipses for pixels that are not square.
 * Fixed the regions of an image fit losing their angle when the pixels are not square. They are polygons then.
 * Fixed the frequencies of images with a time axis before the frequency axis.
 * Fixed the message when an image without sky coordinates cannot be matched. It names the image now.
