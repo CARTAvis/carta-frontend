@@ -252,14 +252,13 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         expect(config.colorbar.isLabelVisible).not.toBe(preferences.isColorbarLabelVisible);
     });
 
-    test("accepts grid and axis widths up to 30, as the workspace schema and the settings panel do", () => {
+    test("accepts grid and axis widths above 30, as the settings panel does", () => {
         const overlay = createOverlay();
 
-        overlay.applyConfig({grid: {width: 30}, axes: {width: 30}});
-        expect([overlay.grid.width, overlay.axes.width]).toEqual([30, 30]);
-
         overlay.applyConfig({grid: {width: 40}, axes: {width: 45}});
-        expect([overlay.grid.width, overlay.axes.width]).toEqual([1, 1]);
+
+        expect(overlay.grid.width).toBe(40);
+        expect(overlay.axes.width).toBe(45);
     });
 
     test("does not change the user's preferences", () => {

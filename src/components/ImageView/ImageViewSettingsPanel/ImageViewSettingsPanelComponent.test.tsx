@@ -201,10 +201,6 @@ describe("ImageViewSettingsPanelComponent limits of the overlay settings", () =>
     function renderPanel() {
         rs.spyOn(axios, "get").mockResolvedValue({data: []});
         const {overlaySettings, preferenceStore, imageViewConfigStore} = AppStore.Instance;
-        runInAction(() => {
-            overlaySettings.grid.setVisible(true);
-            overlaySettings.axes.setVisible(true);
-        });
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: undefined,
             overlaySettings,
@@ -218,20 +214,7 @@ describe("ImageViewSettingsPanelComponent limits of the overlay settings", () =>
             isDarkTheme: false
         } as unknown as AppStore);
         render(React.createElement(ImageViewSettingsPanelComponent, {} as any));
-        return overlaySettings;
     }
-
-    test.each(["Grids", "Axes"] as const)("a line width in %s can be up to 30, as a workspace can save", tab => {
-        const overlaySettings = renderPanel();
-        const settings = tab === "Grids" ? overlaySettings.grid : overlaySettings.axes;
-        fireEvent.click(screen.getByRole("tab", {name: tab}));
-        const input = within(screen.getByRole("tabpanel", {name: tab})).getByPlaceholderText("Width");
-
-        fireEvent.change(input, {target: {value: "30"}});
-        expect(settings.width).toBe(30);
-        fireEvent.change(input, {target: {value: "40"}});
-        expect(settings.width).toBe(30);
-    });
 
     test("every numeric input has the limits of its setting", () => {
         renderPanel();

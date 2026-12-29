@@ -65,6 +65,6 @@ test("a setting takes only the values of its rule", () => {
 });
 
 test("an input gets only the limits that its setting has", () => {
-    expect(limitsOf(OVERLAY_SETTING_RULES.grid.width)).toEqual({min: 0.001, max: 30});
-    expect(limitsOf(OVERLAY_SETTING_RULES.grid.gapX as NumberRule)).toEqual({min: 0.001});
+    expect(limitsOf(OVERLAY_SETTING_RULES.border.width)).toEqual({min: 0.5, max: 30});
+    expect(limitsOf(OVERLAY_SETTING_RULES.grid.width as NumberRule)).toEqual({min: 0.001});
 });

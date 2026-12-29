@@ -34,7 +34,7 @@ const FONT_SIZE = {kind: "number", min: 7, max: 96} as const;
 
 /**
  * What each setting of the WCS overlay can be, by section, in one place: the controls take their limits from here, and so does the
- * restore of a workspace. The workspace schema has the same limits, and a test compares them.
+ * restore of a workspace. The workspace schema follows these limits and must not be stricter. A test compares them.
  */
 export const OVERLAY_SETTING_RULES = {
     global: {
@@ -48,13 +48,13 @@ export const OVERLAY_SETTING_RULES = {
         isVisible: SWITCH,
         hasCustomColor: SWITCH,
         color: COLOR,
-        width: {kind: "number", min: 0.001, max: 30},
+        width: {kind: "number", min: 0.001},
         hasCustomGap: SWITCH,
         gapX: {kind: "number", min: 0.001},
         gapY: {kind: "number", min: 0.001}
     },
     border: {isVisible: SWITCH, hasCustomColor: SWITCH, color: COLOR, width: {kind: "number", min: 0.5, max: 30}},
-    axes: {isVisible: SWITCH, hasCustomColor: SWITCH, color: COLOR, width: {kind: "number", min: 0.001, max: 30}},
+    axes: {isVisible: SWITCH, hasCustomColor: SWITCH, color: COLOR, width: {kind: "number", min: 0.001}},
     ticks: {
         shouldDrawAll: SWITCH,
         hasCustomDensity: SWITCH,
