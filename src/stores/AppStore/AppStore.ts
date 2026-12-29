@@ -4122,10 +4122,11 @@ export class AppStore {
         if (isChannelKnown && frames.some(frame => frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
             pending.push("channel");
         }
-        if (frames.some(frame => isPending(frame.contourProgress))) {
+        // The contours and vectors of a channel map or an animation are not of the plane that the image is set to.
+        if (frames.some(frame => (isChannelKnown ? frame.isWaitingForContours : isPending(frame.contourProgress)))) {
             pending.push("contours");
         }
-        if (frames.some(frame => isPending(frame.vectorOverlayStore.progress))) {
+        if (frames.some(frame => (isChannelKnown ? frame.isWaitingForVectorOverlay : isPending(frame.vectorOverlayStore.progress)))) {
             pending.push("vectorOverlay");
         }
         if (this.catalogStore.isLoadingShownCatalog) {

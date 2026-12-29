@@ -24,4 +24,21 @@ describe("ResultInParts", () => {
         const result = new ResultInParts();
         expect(parts.map(part => result.accept(part))).toEqual(actions);
     });
+
+    test("is answered by the first part or a failure of what was asked for last, not by a cancel", () => {
+        const plane = {fileId: 0, channel: 1, stokes: 0};
+        const result = new ResultInParts();
+        expect(result.isAnswered(plane)).toBe(false);
+        result.accept(partOf(1, 0));
+        expect([result.isAnswered(plane), result.isAnswered({...plane, channel: 2})]).toEqual([true, false]);
+
+        result.expectNew();
+        // What still comes of the earlier calculation
+        result.accept(partOf(1, 1));
+        expect(result.isAnswered(plane)).toBe(false);
+        result.accept(partOf(1, 2, CARTA.ErrorCode.ERROR_CANCELLED));
+        expect(result.isAnswered(plane)).toBe(false);
+        result.accept(partOf(1, 0, CARTA.ErrorCode.ERROR_OUT_OF_MEMORY));
+        expect(result.isAnswered(plane)).toBe(true);
+    });
 });

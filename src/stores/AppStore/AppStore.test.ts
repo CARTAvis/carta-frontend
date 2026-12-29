@@ -1596,7 +1596,7 @@ describe("AppStore.waitForImageData", () => {
 
     /** Shows an image that has reached its channel, and returns it. */
     function showImage() {
-        const frame = observable({frameInfo: {fileId: 99}, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0, contourProgress: -1, vectorOverlayStore: {progress: -1}});
+        const frame = observable({frameInfo: {fileId: 99}, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0, isWaitingForContours: false, isWaitingForVectorOverlay: false});
         rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as never);
         return frame;
     }
@@ -1606,14 +1606,14 @@ describe("AppStore.waitForImageData", () => {
         expect(appStore.pendingDrawing).toEqual([]);
         runInAction(() => {
             frame.requiredChannel = 3;
-            frame.contourProgress = 0.5;
-            frame.vectorOverlayStore.progress = 0;
+            frame.isWaitingForContours = true;
+            frame.isWaitingForVectorOverlay = true;
         });
         expect(appStore.pendingDrawing).toEqual(["channel", "contours", "vectorOverlay"]);
         runInAction(() => {
             frame.channel = 3;
-            frame.contourProgress = 1;
-            frame.vectorOverlayStore.progress = 1;
+            frame.isWaitingForContours = false;
+            frame.isWaitingForVectorOverlay = false;
         });
         expect(appStore.pendingDrawing).toEqual([]);
     });

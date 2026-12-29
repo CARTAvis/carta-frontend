@@ -1283,6 +1283,31 @@ export class FrameStore {
         return (this.renderHeight * AppStore.Instance.pixelRatio) / imageHeight;
     }
 
+    /** The plane that the image shows */
+    private get shownPlane() {
+        return {fileId: this.frameInfo.fileId, channel: this.channel, stokes: this.stokes};
+    }
+
+    /** Whether contours of the shown plane are still on their way, such as after new settings or another channel. The contours from before stay until then. */
+    @computed get isWaitingForContours(): boolean {
+        const {isEnabled, levels} = this.contourConfig;
+        return isEnabled && !!levels?.length && levels.some(level => !this.contourStores.get(level)?.isCompleteFor(this.shownPlane));
+    }
+
+    /** Whether the vector overlay of the shown plane is still on its way. */
+    @computed get isWaitingForVectorOverlay(): boolean {
+        return this.vectorOverlayConfig.isEnabled && !this.vectorOverlayStore.isCompleteFor(this.shownPlane);
+    }
+
+    /** What the backend was asked for last, to know whether it answers. It sends nothing when it is asked for the same again. */
+    private contourRequestKey: string | undefined;
+    private vectorOverlayRequestKey: string | undefined;
+
+    /** A new connection knows nothing of the requests of the earlier one. */
+    private requestKeyOf(message: object): string {
+        return `${this.backendService.connectionNumber} ${JSON.stringify(message)}`;
+    }
+
     @computed get contourProgress(): number {
         // Use -1 when there are no contours required
         if (!this.contourConfig.levels || !this.contourConfig.levels.length || !this.contourConfig.isEnabled) {
@@ -3265,7 +3290,11 @@ export class FrameStore {
             compressionLevel: preferenceStore.contourCompressionLevel,
             contourChunkSize: preferenceStore.contourChunkSize
         };
-        this.backendService.setContourParameters(contourParameters);
+        const requestKey = this.requestKeyOf(contourParameters);
+        if (this.backendService.setContourParameters(contourParameters) && requestKey !== this.contourRequestKey) {
+            this.contourRequestKey = requestKey;
+            this.contourStores.forEach(contourStore => contourStore.expectNew());
+        }
     };
 
     @action clearContours = (shouldUpdateBackend: boolean = true) => {
@@ -3279,6 +3308,7 @@ export class FrameStore {
                 referenceFileId: this.frameInfo.fileId
             };
             this.backendService.setContourParameters(contourParameters);
+            this.contourRequestKey = undefined;
         }
         this.contourConfig.setEnabled(false);
     };
@@ -3312,7 +3342,11 @@ export class FrameStore {
             compressionType: CARTA.CompressionType.NONE,
             compressionQuality: preferenceStore.contourCompressionLevel
         };
-        this.backendService.setVectorOverlayParameters(parameters);
+        const requestKey = this.requestKeyOf(parameters);
+        if (this.backendService.setVectorOverlayParameters(parameters) && requestKey !== this.vectorOverlayRequestKey) {
+            this.vectorOverlayRequestKey = requestKey;
+            this.vectorOverlayStore.expectNew();
+        }
     };
 
     @action clearVectorOverlay = (shouldUpdateBackend: boolean = true) => {
@@ -3327,6 +3361,7 @@ export class FrameStore {
                 stokesIntensity: -1
             };
             this.backendService.setVectorOverlayParameters(parameters);
+            this.vectorOverlayRequestKey = undefined;
         }
         this.vectorOverlayConfig.setEnabled(false);
     };

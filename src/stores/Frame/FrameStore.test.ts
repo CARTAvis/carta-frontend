@@ -1869,3 +1869,73 @@ describe("setFile", () => {
         expect([frame.titleCustomText, frame.defaultTitleText]).toEqual([expected, "moved.fits"]);
     });
 });
+
+describe("FrameStore contours and vectors that are on their way", () => {
+    const fileId = STOKES_CUBEFRAME_INFO.fileId;
+    const {backendService} = AppStore.Instance;
+    const partOf = (channel: number, more: CARTA.PartOfResult.$Properties = {}): CARTA.PartOfResult.$Properties => ({plane: {fileId, channel, stokes: {index: 0}}, part: 0, isLast: true, outcome: {}, ...more});
+    let frame: FrameStore;
+
+    beforeEach(() => {
+        rs.spyOn(console, "log").mockImplementation(() => {});
+        frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        rs.spyOn(backendService, "setContourParameters").mockReturnValue(true);
+        rs.spyOn(backendService, "setVectorOverlayParameters").mockReturnValue(true);
+        runInAction(() => {
+            frame.channel = 0;
+            frame.stokes = 0;
+        });
+    });
+
+    afterEach(() => rs.restoreAllMocks());
+
+    const sendContours = (part: CARTA.PartOfResult.$Properties) => frame.updateFromContourData({fileId, contourSets: [{level: 1, part}], progress: 1});
+    const sendVectors = (part: CARTA.PartOfResult.$Properties) => frame.updateFromVectorOverlayData({fileId, part, progress: 1});
+
+    test("contours wait for new settings and for another channel, but not for the same settings", () => {
+        frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.GaussianBlur, 4);
+        expect(frame.isWaitingForContours).toBe(false);
+        frame.applyContours();
+        expect(frame.isWaitingForContours).toBe(true);
+        sendContours(partOf(0));
+        expect(frame.isWaitingForContours).toBe(false);
+
+        frame.applyContours();
+        expect(frame.isWaitingForContours).toBe(false);
+
+        frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.GaussianBlur, 6);
+        frame.applyContours();
+        // The contours from before stay until the new ones come.
+        expect([frame.isWaitingForContours, frame.contourProgress]).toEqual([true, 1]);
+        sendContours(partOf(0));
+        expect(frame.isWaitingForContours).toBe(false);
+
+        runInAction(() => (frame.channel = 1));
+        expect(frame.isWaitingForContours).toBe(true);
+        sendContours(partOf(1, {outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY}}));
+        expect(frame.isWaitingForContours).toBe(false);
+    });
+
+    test("vectors wait from the first request on, and again after a clear", () => {
+        expect(frame.isWaitingForVectorOverlay).toBe(false);
+        frame.applyVectorOverlay();
+        expect([frame.isWaitingForVectorOverlay, frame.vectorOverlayStore.progress]).toEqual([true, undefined]);
+        sendVectors(partOf(0, {isLast: false}));
+        expect(frame.isWaitingForVectorOverlay).toBe(true);
+        sendVectors(partOf(0, {part: 1}));
+        expect(frame.isWaitingForVectorOverlay).toBe(false);
+
+        frame.clearVectorOverlay();
+        expect(frame.isWaitingForVectorOverlay).toBe(false);
+        frame.applyVectorOverlay();
+        expect(frame.isWaitingForVectorOverlay).toBe(true);
+    });
+
+    test("the same settings are sent anew to another connection", () => {
+        frame.applyVectorOverlay();
+        sendVectors(partOf(0));
+        backendService.connectionNumber++;
+        frame.applyVectorOverlay();
+        expect(frame.isWaitingForVectorOverlay).toBe(true);
+    });
+});

@@ -3,6 +3,7 @@ import type {CARTA} from "carta-protobuf";
 import {action, makeObservable, observable} from "mobx";
 
 import {ContourWebGLService} from "services";
+import {type PlaneOfImage} from "services/PlaneFrames";
 import {PartAction, progressOfPart, ResultInParts} from "stores/Frame/ResultInParts";
 import {GL2, type ProcessedContourSet} from "utilities";
 
@@ -33,6 +34,16 @@ export class ContourStore {
     constructor() {
         makeObservable(this);
         this.gl = ContourWebGLService.Instance.gl;
+    }
+
+    /** Marks that the backend was asked for new contours. */
+    expectNew() {
+        this.parts.expectNew();
+    }
+
+    /** Whether the contours of this plane that were asked for last are all here, or cannot come. */
+    isCompleteFor(plane: PlaneOfImage): boolean {
+        return this.progress >= 1 && this.parts.isAnswered(plane);
     }
 
     /** Adds a part of the contours. The first part removes the contours that were there, and so does a failure. */

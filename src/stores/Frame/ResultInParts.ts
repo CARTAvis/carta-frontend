@@ -1,6 +1,7 @@
 import {CARTA} from "carta-protobuf";
+import {action, makeObservable, observable} from "mobx";
 
-import {planeKeyOf, planeOf} from "services/PlaneFrames";
+import {planeKeyOf, planeOf, type PlaneOfImage} from "services/PlaneFrames";
 
 /** What to do with a part of the contours of a level, or of the vectors. */
 export enum PartAction {
@@ -16,18 +17,37 @@ export enum PartAction {
 /** Puts together a result that comes in parts. The parts of one plane belong together. */
 export class ResultInParts {
     private planeKey: string | undefined;
+    /** The plane whose data is here or on its way, or that failed. */
+    @observable private answeredPlaneKey: string | undefined;
 
-    accept({plane, part, outcome}: CARTA.PartOfResult.$Properties): PartAction {
+    constructor() {
+        makeObservable(this);
+    }
+
+    /** Marks that new data was asked for, such as with other settings. The data that is here stays until the new data comes. */
+    @action expectNew() {
+        this.answeredPlaneKey = undefined;
+    }
+
+    /** Whether the first part of the data that was asked for last has come for this plane, or why it cannot come. */
+    isAnswered(plane: PlaneOfImage): boolean {
+        return this.answeredPlaneKey === planeKeyOf(plane);
+    }
+
+    @action accept({plane, part, outcome}: CARTA.PartOfResult.$Properties): PartAction {
         const key = planeKeyOf(planeOf(plane));
         if (outcome?.code === CARTA.ErrorCode.ERROR_CANCELLED && this.planeKey !== undefined && key !== this.planeKey) {
             return PartAction.Skip;
         }
         if (outcome?.code) {
             this.planeKey = undefined;
+            // Newer data follows a cancelled calculation.
+            this.answeredPlaneKey = outcome.code === CARTA.ErrorCode.ERROR_CANCELLED ? undefined : key;
             return PartAction.Clear;
         }
         if (!part) {
             this.planeKey = key;
+            this.answeredPlaneKey = key;
             return PartAction.Replace;
         }
         return key === this.planeKey ? PartAction.Append : PartAction.Skip;
