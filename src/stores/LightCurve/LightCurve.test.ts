@@ -277,6 +277,8 @@ describe("LightCurve", () => {
             curve.handlePoints(answers.length, {image: 0, points: [{timeIndex: 0, ...source(1)}]});
             expect(curve.samples[0].value).toBe(1);
             curve.set(change);
+            // At once, and not only after the request
+            expect(curve.samples[0].value).toBeUndefined();
             curve.update();
             expect([change, curve.samples[0].value, curve.error]).toEqual([change, undefined, undefined]);
         }

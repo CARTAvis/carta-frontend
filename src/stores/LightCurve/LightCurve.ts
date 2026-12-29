@@ -104,7 +104,7 @@ export class LightCurve {
     /** The request whose results are taken */
     private request: {id: number; wish: Wish; received: Set<string>; infos: Map<number, LightCurveImageInfo>} | undefined;
     @observable private measuredKey: string | undefined = undefined;
-    private subject: string | undefined;
+    @observable private subject: string | undefined = undefined;
     private hasChosenCoordinate: boolean;
     /** The region that was active last. The curve keeps it while the user looks at another image that has no active region. */
     @observable.ref private lastActive: {region: RegionStore; owner: FrameStore} | undefined = undefined;
@@ -362,10 +362,12 @@ export class LightCurve {
 
     /** The measurements in the order of the time slider */
     @computed get samples(): LightCurveSample[] {
-        const {effectiveCoordinate, ownUnit, measuredKey} = this;
+        const {effectiveCoordinate, ownUnit, measuredKey, wish, subject} = this;
+        // After a change of the method, the old points would have the new name until the curve is measured again.
+        const isOther = typeof wish !== "string" && wish.subject !== subject;
         const framesWithout = new Set(Array.from(new Set(TimeSeriesStore.Instance.measurableElements.map(({frame}) => frame))).filter(frame => stokesOfName(frame, effectiveCoordinate) === undefined));
         return TimeSeriesStore.Instance.measurableElements.map(element => {
-            const {info, point, problem, key} = this.measured.get(keyOfElement(element)) ?? {};
+            const {info, point, problem, key} = (isOther ? undefined : this.measured.get(keyOfElement(element))) ?? {};
             const sample = {element, info, point, unit: "", ...(key !== undefined && key !== measuredKey ? {isOutdated: true} : {})};
             if (problem || !point) {
                 return {...sample, problem: problem ?? (framesWithout.has(element.frame) ? "The image does not have this polarization" : undefined)};
