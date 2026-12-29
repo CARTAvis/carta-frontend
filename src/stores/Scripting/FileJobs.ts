@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
-import {makeObservable, observable, reaction, runInAction} from "mobx";
+import {makeObservable, observable, runInAction} from "mobx";
 
-import {ConnectionStatus, RegionId} from "enums";
+import {RegionId} from "enums";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {type OwnedRegionShape} from "stores/ImageGeneration/ImageGenerationRequests";
@@ -9,6 +9,7 @@ import {regionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 import {analysisRegionOf, AREA_TYPES, openFrameOf, type ScriptingShape, scriptingShapeOf} from "./AnalysisJobs";
+import {watchConnection} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
 /** The file types that an image can be saved as. */
@@ -135,10 +136,7 @@ export class SaveFileJob extends ScriptingJob {
 
     private async run(appStore: AppStore) {
         const {backendService} = appStore;
-        this.disposeWatch = reaction(
-            () => backendService.connectionStatus === ConnectionStatus.ACTIVE,
-            isConnected => !isConnected && this.fail("connection_lost", "the connection to the backend was lost")
-        );
+        this.disposeWatch = watchConnection(appStore, (reason, message) => this.fail(reason, message));
         const {directory, filename, fileType, channels, stokes, restFreq, dropDegenerateAxes: shouldDropAxes, overwrite: shouldOverwrite} = this.saveSettings;
         const fileId = this.frame.frameInfo.fileId;
         const region = this.region && regionShapeMessageOf(this.region.shape, this.region.owner);

@@ -1,10 +1,10 @@
-import {makeObservable, observable, reaction, runInAction} from "mobx";
+import {makeObservable, observable, runInAction} from "mobx";
 
-import {ConnectionStatus} from "enums";
 import {NewerWorkspaceError, type Workspace, type WorkspaceIssue} from "models";
 import {ApiService} from "services";
 import {type AppStore, WorkspaceRestorer, type WorkspaceRestoreReport} from "stores";
 
+import {watchConnection} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
 /** A workspace issue as a script reads it. */
@@ -118,11 +118,7 @@ export class WorkspaceLoadJob extends ScriptingJob {
     }
 
     private async run(workspace: Workspace) {
-        const {backendService} = this.appStore;
-        this.disposeWatch = reaction(
-            () => backendService.connectionStatus === ConnectionStatus.ACTIVE,
-            isConnected => !isConnected && this.fail("connection_lost", "the connection to the backend was lost")
-        );
+        this.disposeWatch = watchConnection(this.appStore, (reason, message) => this.fail(reason, message));
         // An imported workspace has no stored name, so the restore does not offer to write new
         // locations back to it.
         // The load claims its generation before its first wait.

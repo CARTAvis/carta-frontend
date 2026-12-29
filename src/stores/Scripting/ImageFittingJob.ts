@@ -10,7 +10,8 @@ import {type FrameStore} from "stores/Frame";
 import {fittingCalculationOf, type FittingImageRequest, type OwnedRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
-import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf, watchImage} from "./AnalysisJobs";
+import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
+import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
 /** The solvers that a fit can use, by the names that the Image Fitting dialog shows. */

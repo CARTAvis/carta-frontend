@@ -1,5 +1,5 @@
 import {CARTA} from "carta-protobuf";
-import {comparer, makeObservable, observable, reaction, runInAction} from "mobx";
+import {makeObservable, observable, runInAction} from "mobx";
 
 import {ConnectionStatus, Polarizations, RegionId} from "enums";
 import {FULL_POLARIZATIONS} from "models/PolarizationDefinition/PolarizationDefinition";
@@ -23,7 +23,8 @@ import {
 import {pixelToFluxDensityUnit} from "utilities/units/units";
 
 import {channelRangeOf, type ChannelSettings} from "./ChannelRange";
-import {ScriptingError, type ScriptingErrorReason, ScriptingJob, type ScriptingJobKind} from "./ScriptingJob";
+import {watchImage} from "./JobWatch";
+import {ScriptingError, ScriptingJob, type ScriptingJobKind} from "./ScriptingJob";
 
 /** The basic statistics that a statistics job returns. The positions (Blc, Trc, MinPos, MaxPos) are left out. */
 export const SCRIPTING_STATS_TYPES: CARTA.StatsType[] = [
@@ -231,31 +232,6 @@ export function channelOf(frame: FrameStore, channel: number | null | undefined)
         throw new ScriptingError("invalid_settings", `The channel must be from 0 to ${last}`);
     }
     return channel;
-}
-
-/**
- * Follows what makes the work on an image useless: a lost connection, a workspace that loads, or the end of the image.
- *
- * @returns a function that stops following.
- */
-export function watchImage(appStore: AppStore, frame: FrameStore, onLost: (reason: ScriptingErrorReason, message: string) => void): () => void {
-    return reaction(
-        () => ({
-            isOpen: appStore.frames.includes(frame),
-            isLoadingWorkspace: appStore.isLoadingWorkspace,
-            isConnected: appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE
-        }),
-        ({isOpen, isLoadingWorkspace, isConnected}) => {
-            if (!isConnected) {
-                onLost("connection_lost", "the connection to the backend was lost");
-            } else if (isLoadingWorkspace) {
-                onLost("workspace_loaded", "a workspace was loaded");
-            } else if (!isOpen) {
-                onLost("image_closed", "the image was closed");
-            }
-        },
-        {equals: comparer.structural}
-    );
 }
 
 /**

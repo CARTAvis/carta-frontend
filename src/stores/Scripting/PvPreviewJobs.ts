@@ -6,9 +6,10 @@ import {type AppStore, PreferenceStore, PvGeneratorWidgetStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
-import {openFrameOf, stokesChoiceOf, watchImage} from "./AnalysisJobs";
+import {openFrameOf, stokesChoiceOf} from "./AnalysisJobs";
 import {channelRangeOf} from "./ChannelRange";
 import {type PvJobSettings} from "./ImageGenerationJobs";
+import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
 /** The widget type of the PV generator, whose store makes and shows a preview. */
