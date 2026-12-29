@@ -23,6 +23,7 @@ import {getScaleBarLayout} from "../ScaleBarOverlay/ScaleBarOverlayComponent";
 import {CompassAnnotation, RulerAnnotation} from "./CompassAndRulerAnnotationComponent";
 import {CursorRegionComponent} from "./CursorRegionComponent";
 import {LineSegmentRegionComponent} from "./LineSegmentRegionComponent";
+import {MeasuredAreaComponent} from "./MeasuredAreaComponent";
 import {PointRegionComponent} from "./PointRegionComponent";
 import {isRegionInSelectionRect} from "./regionSelectionCanvasGeometry";
 import {adjustPosToMutatedStage, canvasToImagePos, canvasToTransformedImagePos, getEffectiveZoomLevel, getWheelDelta, getZoomAxisForWheel, imageToCanvasPos, transformedImageToCanvasPos} from "./shared";
@@ -1231,6 +1232,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
                             stageScale={this.stageScale}
                             shouldSuppressSelect={this.shouldSuppressRegionSelection}
                         />
+                        <MeasuredAreaComponent frame={frame} width={this.props.width} height={this.props.height} stageRef={this.stageRef} />
                         <CursorRegionComponent frame={frame} width={this.props.width} height={this.props.height} stageRef={this.stageRef} />
                         {creatingLine}
                         {selectionBox}

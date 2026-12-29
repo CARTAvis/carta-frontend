@@ -1,0 +1,34 @@
+import {rs} from "@rstest/core";
+
+// An image at a declination of 60 degrees with pixels of 0.5 arcsec. East is to the left, and pixel 100, 100 is at a right ascension of 1.
+rs.mock("utilities", () => ({
+    getColorForTheme: (color: string) => color,
+    transformPoint: (_wcs: unknown, {x, y}: {x: number; y: number}, isForward = true) => {
+        const pixel = (0.5 * Math.PI) / 648000;
+        const declination = Math.PI / 3;
+        return isForward ? {x: 1 - ((x - 100) * pixel) / Math.cos(declination), y: declination + (y - 100) * pixel} : {x: 100 - ((x - 1) * Math.cos(declination)) / pixel, y: 100 + (y - declination) / pixel};
+    }
+}));
+rs.mock("stores", () => ({AppStore: {Instance: {}}}));
+rs.mock("stores/LightCurve/LightCurve", () => ({LightCurveMethod: {PointSource: "point-source"}}));
+rs.mock("./shared", () => ({}));
+
+import {ellipseOfBeam} from "./MeasuredAreaComponent";
+
+describe("ellipseOfBeam", () => {
+    const farthest = (points: {x: number; y: number}[]) => points.reduce((far, point) => (Math.hypot(point.x - 110, point.y - 90) > Math.hypot(far.x - 110, far.y - 90) + 1e-6 ? point : far));
+
+    test.each([
+        ["north", 0, 110, 98],
+        ["east, which is to the left", 90, 102, 90],
+        ["northeast", 45, 110 - 8 / Math.SQRT2, 90 + 8 / Math.SQRT2]
+    ])("a beam of 2 arcsec has its major axis toward %s, 8 pixels away at twice the FWHM", (_name, pa, x, y) => {
+        const points = ellipseOfBeam({wcsInfo: {} as any}, {x: 110, y: 90}, {majorAxis: 2, minorAxis: 1, pa}, 2);
+        const far = farthest(points);
+        // The other end of the axis is as far away.
+        const isOtherEnd = Math.hypot(far.x - x, far.y - y) > 8;
+        expect(isOtherEnd ? 220 - far.x : far.x).toBeCloseTo(x, 3);
+        expect(isOtherEnd ? 180 - far.y : far.y).toBeCloseTo(y, 3);
+        expect(Math.min(...points.map(point => Math.hypot(point.x - 110, point.y - 90)))).toBeCloseTo(4, 3);
+    });
+});

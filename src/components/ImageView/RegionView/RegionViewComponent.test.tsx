@@ -33,6 +33,7 @@ rs.mock("stores", () => ({
 }));
 
 // The scale bar spans 88 by 20 pixels at the bottom right, and the beam 20 by 20 pixels at the bottom left, of an 800 by 600 panel.
+rs.mock("./MeasuredAreaComponent", () => ({MeasuredAreaComponent: () => null}));
 rs.mock("../ScaleBarOverlay/ScaleBarOverlayComponent", () => ({
     getScaleBarLayout: (frame: any) => (frame.overlayScaleBarSettings ? {box: {left: 702, top: 570, width: 88, height: 20}} : undefined)
 }));
