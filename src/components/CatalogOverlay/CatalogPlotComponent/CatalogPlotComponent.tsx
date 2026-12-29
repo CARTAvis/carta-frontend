@@ -33,6 +33,8 @@ import {
     getExportFileName,
     isPointInPolygon,
     minMaxArray,
+    PendingElementFrame,
+    requestElementFrame,
     toExponential,
     toFixed
 } from "utilities";
@@ -66,7 +68,8 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     private cursorNearestScatterYData: ArrayLike<number> | undefined;
     private readonly scatterSpatialIndex = new CatalogScatterSpatialIndex();
     private pendingScatterCursor: {x: number; y: number} | undefined;
-    private scatterCursorFrame: number | undefined;
+    private readonly scatterPlotRef = React.createRef<HTMLDivElement>();
+    private readonly scatterCursorFrame = new PendingElementFrame();
     private histogramHoverPixel: {x: number; y: number} | undefined;
     private histogramHoverBinIndex: number | undefined;
     private histogramHoverData: object | undefined;
@@ -189,9 +192,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         this.disposers.length = 0;
         this.histogramInteraction.stopTracking();
         this.onHistogramContainerRef(null);
-        if (this.scatterCursorFrame !== undefined) {
-            window.cancelAnimationFrame(this.scatterCursorFrame);
-        }
+        this.scatterCursorFrame.cancel();
         clearTimeout(this.pendingHistogramClickHandle);
     }
 
@@ -489,7 +490,6 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     };
 
     private updateScatterCursor = () => {
-        this.scatterCursorFrame = undefined;
         const cursor = this.pendingScatterCursor;
         this.pendingScatterCursor = undefined;
         if (!cursor) {
@@ -516,9 +516,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
 
     private onScatterCursorMoved = (x: number, y: number) => {
         this.pendingScatterCursor = {x, y};
-        if (this.scatterCursorFrame === undefined) {
-            this.scatterCursorFrame = window.requestAnimationFrame(this.updateScatterCursor);
-        }
+        this.scatterCursorFrame.request(this.scatterPlotRef.current, this.updateScatterCursor);
     };
 
     private getNearestScatterPoint = (x: number, y: number) => {
@@ -801,7 +799,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         }
         clearTimeout(this.pendingHistogramClickHandle);
         this.pendingHistogramClickHandle = undefined;
-        requestAnimationFrame(() => {
+        requestElementFrame(event.currentTarget, () => {
             const didDoubleClickBar = this.hasHistogramBarDoubleClickHandled;
             this.hasHistogramBarDoubleClickHandled = false;
             if (!didDoubleClickBar) {
@@ -1400,7 +1398,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
                     {renderYSelect}
                     {renderStatisticSelect}
                 </div>
-                <div className="catalog-chart-container" data-testid="catalog-scatter-plot">
+                <div className="catalog-chart-container" data-testid="catalog-scatter-plot" ref={this.scatterPlotRef}>
                     <ScatterPlotComponent
                         data={[]}
                         xMin={border?.xMin}
