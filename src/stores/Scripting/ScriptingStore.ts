@@ -5,6 +5,7 @@ import {type FrameStore} from "stores/Frame";
 
 import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
 import {CodeJob} from "./CodeJob";
+import {ContourJob, type ContourJobSettings} from "./ContourJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 
@@ -104,6 +105,18 @@ export class ScriptingStore implements AnalysisNeedHost {
     };
 
     /**
+     * Starts a job that sets and draws the contours of an image, in the channel that the image shows.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startContours = (fileId: number, settings: ContourJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        if (Array.from(this.jobs.values()).some(job => job instanceof ContourJob && job.isRunning && job.fileId === fileId)) {
+            throw new ScriptingError("image_busy", `Image ${fileId} already makes contours`);
+        }
+        return this.waitFor(this.add(ContourJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
      * Starts a job that runs JavaScript in the page. The code is the body of an async function, as in
      * the snippet editor, and what it returns is the result of the job. The snippet editor does not
      * change. `cancelJob` drops the result, but it cannot stop the code.
@@ -133,8 +146,9 @@ export class ScriptingStore implements AnalysisNeedHost {
 
     /**
      * Cancels a running job and undoes what it asked the backend for. Images that the backend still
-     * makes for a moment or PV job are closed without being shown. The code of a code job cannot be
-     * stopped, so only its result is dropped. Does nothing when the job has ended.
+     * makes for a moment or PV job are closed without being shown, and the contours of a contour job
+     * are removed. The code of a code job cannot be stopped, so only its result is dropped. Does
+     * nothing when the job has ended.
      *
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
      */
@@ -283,6 +297,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         startPv: {params: ["fileId", "settings", "options"], job: true},
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startContours: {params: ["fileId", "settings", "options"], job: true},
         startCode: {params: ["code", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},

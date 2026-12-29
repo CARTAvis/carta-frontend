@@ -1,6 +1,7 @@
 import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
 
 import {AppToaster, WarningToast} from "components/Shared";
@@ -282,6 +283,10 @@ export class FrameStore {
     @observable currentFrameView: FrameView | null = null;
     @observable currentCompressionQuality: number = 100;
     @observable contourStores: Map<number, ContourStore> = new Map();
+    /** The contour settings that the backend got last. It does not answer the same settings again. */
+    private sentContourParameters: CARTA.SetContourParameters.$Properties | undefined;
+    /** The channel and the Stokes parameter of the contours that arrived last, for each level. */
+    private readonly contourPlanes = new Map<number, {channel: number; stokes: number}>();
     @observable isMoving: boolean = false;
     @observable isZooming: boolean = false;
 
@@ -3228,6 +3233,7 @@ export class FrameStore {
                     contourStore = new ContourStore();
                     this.contourStores.set(contourSet.level, contourStore);
                 }
+                this.contourPlanes.set(contourSet.level, {channel: this.channel, stokes: this.stokes});
 
                 if (processedData.progress != null) {
                     if (!contourSet.coordinates) {
@@ -3666,16 +3672,36 @@ export class FrameStore {
             return;
         }
 
-        const preferenceStore = PreferenceStore.Instance;
         this.contourConfig.setEnabled(true);
+        const contourParameters = this.contourParameters();
+        if (this.backendService.setContourParameters(contourParameters)) {
+            this.sentContourParameters = contourParameters;
+        }
+    };
 
+    /**
+     * The contour levels that have fully arrived for the present contour settings and channel. The
+     * backend does not send these again when `applyContours` sends the same settings.
+     */
+    get arrivedContourLevels(): number[] {
+        if (!this.sentContourParameters || !isEqual(this.sentContourParameters, this.contourParameters())) {
+            return [];
+        }
+        return this.contourConfig.levels.filter(level => {
+            const plane = this.contourPlanes.get(level);
+            return plane?.channel === this.requiredChannel && plane.stokes === this.requiredStokes && this.contourStores.get(level)?.isComplete;
+        });
+    }
+
+    private contourParameters(): CARTA.SetContourParameters.$Properties {
+        const preferenceStore = PreferenceStore.Instance;
         // TODO: Allow a different reference frame
-        const contourParameters: CARTA.SetContourParameters.$Properties = {
+        return {
             fileId: this.frameInfo.fileId,
             referenceFileId: this.frameInfo.fileId,
             smoothingMode: this.contourConfig.smoothingMode,
             smoothingFactor: this.contourConfig.smoothingFactor,
-            levels: this.contourConfig.levels,
+            levels: this.contourConfig.levels.slice(),
             imageBounds: {
                 xMin: 0,
                 xMax: this.frameInfo.fileInfoExtended.width,
@@ -3686,13 +3712,14 @@ export class FrameStore {
             compressionLevel: preferenceStore.contourCompressionLevel,
             contourChunkSize: preferenceStore.contourChunkSize
         };
-        this.backendService.setContourParameters(contourParameters);
-    };
+    }
 
     @action clearContours = (shouldUpdateBackend: boolean = true) => {
         // Clear up GPU resources
         this.contourStores.forEach(contourStore => contourStore.clearData());
         this.contourStores.clear();
+        this.contourPlanes.clear();
+        this.sentContourParameters = undefined;
         if (shouldUpdateBackend) {
             // Send empty contour parameter message to the backend, to prevent contours from being automatically updated
             const contourParameters: CARTA.SetContourParameters.$Properties = {
