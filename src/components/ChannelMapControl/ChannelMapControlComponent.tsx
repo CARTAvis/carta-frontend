@@ -55,6 +55,7 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
         const numChannels = displayedFrame ? channelMapSettings.totalChannelNum : 10;
         const isIconOnly = this.width < 300;
 
+        const otherAxis = displayedFrame?.otherChannelAxis;
         const channelMapControl = (
             <div className="channel-map-control-container">
                 <FormGroup className="channel-map-control-label" inline={true} label="Enable channel map mode">
@@ -166,7 +167,7 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                         <Switch checked={channelMapSettings.shouldShowChannelString} onChange={ev => channelMapSettings.setShowChannelString(ev.currentTarget.checked)} disabled={!channelMapSettings.isChannelMapEnabled} />
                     </div>
                 </FormGroup>
-                <FormGroup className="channel-map-control-label" inline={true} label="Show frequency string" disabled={!channelMapSettings.isChannelMapEnabled}>
+                <FormGroup className="channel-map-control-label" inline={true} label={otherAxis ? `Show ${otherAxis.name} string` : "Show frequency string"} disabled={!channelMapSettings.isChannelMapEnabled}>
                     <div style={{display: "flex", alignItems: "center"}}>
                         <Switch checked={channelMapSettings.shouldShowFrequencyString} onChange={ev => channelMapSettings.setShowFrequencyString(ev.currentTarget.checked)} disabled={!channelMapSettings.isChannelMapEnabled} />
                         {channelMapSettings.shouldShowFrequencyString && (
@@ -180,20 +181,22 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                         )}
                     </div>
                 </FormGroup>
-                <FormGroup className="channel-map-control-label" inline={true} label="Show velocity string" disabled={!channelMapSettings.isChannelMapEnabled}>
-                    <div style={{display: "flex", alignItems: "center"}}>
-                        <Switch checked={channelMapSettings.shouldShowVelocityString} onChange={ev => channelMapSettings.setShowVelocityString(ev.currentTarget.checked)} disabled={!channelMapSettings.isChannelMapEnabled} />
-                        {channelMapSettings.shouldShowVelocityString && (
-                            <Checkbox
-                                checked={channelMapSettings.shouldShowVelocityStringUnit}
-                                onChange={(ev: React.ChangeEvent<HTMLInputElement>) => channelMapSettings.setShowVelocityStringUnit(ev.currentTarget.checked)}
-                                label="Show unit"
-                                style={{marginLeft: "10px"}}
-                                disabled={!channelMapSettings.isChannelMapEnabled}
-                            />
-                        )}
-                    </div>
-                </FormGroup>
+                {!otherAxis && (
+                    <FormGroup className="channel-map-control-label" inline={true} label="Show velocity string" disabled={!channelMapSettings.isChannelMapEnabled}>
+                        <div style={{display: "flex", alignItems: "center"}}>
+                            <Switch checked={channelMapSettings.shouldShowVelocityString} onChange={ev => channelMapSettings.setShowVelocityString(ev.currentTarget.checked)} disabled={!channelMapSettings.isChannelMapEnabled} />
+                            {channelMapSettings.shouldShowVelocityString && (
+                                <Checkbox
+                                    checked={channelMapSettings.shouldShowVelocityStringUnit}
+                                    onChange={(ev: React.ChangeEvent<HTMLInputElement>) => channelMapSettings.setShowVelocityStringUnit(ev.currentTarget.checked)}
+                                    label="Show unit"
+                                    style={{marginLeft: "10px"}}
+                                    disabled={!channelMapSettings.isChannelMapEnabled}
+                                />
+                            )}
+                        </div>
+                    </FormGroup>
+                )}
                 <Collapse isOpen={isChannelMapLabelVisible}>
                     <FormGroup className={classNames("channel-map-control-label", "font-group")} inline={true} label="Font" disabled={!channelMapSettings.isChannelMapEnabled}>
                         {fontSelect(channelMapSettings.isChannelMapEnabled, channelMapSettings.font, channelMapSettings.setFont)}

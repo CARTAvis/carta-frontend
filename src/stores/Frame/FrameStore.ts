@@ -101,6 +101,7 @@ import {
     toFixed,
     transformPoint
 } from "utilities";
+import {formatChannelAxisValue, type OtherChannelAxis, otherChannelAxisOf, positionInValues} from "utilities/axis/channelAxis";
 import {type TimeOfAxis, timesOfAxis} from "utilities/time/timeAxis";
 
 import type {ImageMask} from "./ImageMask/imageMask";
@@ -801,6 +802,17 @@ export class FrameStore {
             return ceil - value < value - floor ? ceil : floor;
         };
 
+        if (this.otherChannelAxis) {
+            const {values} = this.otherChannelAxis;
+            return {
+                fromWCS: true,
+                indexes,
+                values,
+                getChannelIndexWCS: value => (isFinite(value) ? getChannelIndexSimple(positionInValues(values, value)) : 0),
+                getChannelIndexSimple
+            };
+        }
+
         if (this.spectralAxis && this.wcsInfo3D) {
             const values = this.getSpectralValuesInNativeWcs(indexes);
 
@@ -947,7 +959,24 @@ export class FrameStore {
         return config;
     };
 
+    /** What the channels are if they are not spectral, such as times. Undefined for spectral channels, and if a shown axis is spectral. */
+    @computed get otherChannelAxis(): OtherChannelAxis | undefined {
+        const channel = this.imageDescription?.selectedAxes?.channel;
+        const axis = channel == null ? undefined : this.imageDescription?.axes?.[channel];
+        const isOther = axis && channel != null && !this.isSpectralAxis(channel + 1) && !this.renderedAxesNumbers.some(number => this.isSpectralAxis(number)) && this.frameInfo.fileInfoExtended.depth > 1;
+        return isOther ? otherChannelAxisOf(axis) : undefined;
+    }
+
+    /** Returns the value of a channel for the user, such as a date, if the channels are not spectral. */
+    formatOtherChannelValue(value: number): string {
+        return this.otherChannelAxis ? formatChannelAxisValue(this.otherChannelAxis, value) : "";
+    }
+
     getFreqWithChannel(channel: number) {
+        if (this.otherChannelAxis) {
+            const {name, values, isDate} = this.otherChannelAxis;
+            return {spectralString: values[channel] === undefined ? "" : `${name}${isDate ? " (UTC)" : ""}: ${this.formatOtherChannelValue(values[channel])}`, velocityString: "", freqString: ""};
+        }
         const result: {spectralString: string; velocityString: string; freqString: string} = {spectralString: "", velocityString: "", freqString: ""};
         const spectralType = this.spectralAxis?.type;
         if (!spectralType?.name || !this.channelInfo) {
@@ -1098,8 +1127,9 @@ export class FrameStore {
         return (this.spectral === 1 && (this.dirX === 2 || this.dirY === 2)) || (this.spectral === 2 && (this.dirX === 1 || this.dirY === 1));
     }
 
+    /** Whether the channels have values: spectral ones, or others such as times. */
     get isSpectralChannel(): boolean {
-        return this.spectral === 3;
+        return this.spectral === 3 || !!this.otherChannelAxis;
     }
 
     get channelType(): string {
@@ -1117,7 +1147,7 @@ export class FrameStore {
             }
             return dirName;
         }
-        return "Channel";
+        return this.otherChannelAxis?.name ?? "Channel";
     }
 
     /** The observation time as MJD in UTC, or undefined if the file has none. */
@@ -1221,6 +1251,10 @@ export class FrameStore {
     }
 
     @computed get spectralAxis(): {valid: boolean; type: SpectralTypeSet; ctype: string; specsys: string; value: number} | undefined {
+        if (this.otherChannelAxis) {
+            const {name, type, unit, values} = this.otherChannelAxis;
+            return {valid: false, type: {name, code: type, unit}, ctype: type, specsys: "", value: values[0]};
+        }
         if (!this.imageDescription || this.spectralNumber <= 0) {
             return undefined;
         }
@@ -2612,7 +2646,7 @@ export class FrameStore {
             return undefined;
         }
         const native = this.isNativeSpectralValue(type, unit, system) ? x : AST.transformSpectralPoint(this.spectralFrame, type, unit, system, x, false);
-        const position = isAstBad(native) ? NaN : this.getSpectralIndexFromNativeWcs(native);
+        const position = isAstBad(native) ? NaN : this.otherChannelAxis ? positionInValues(this.otherChannelAxis.values, native) : this.getSpectralIndexFromNativeWcs(native);
         return isAstBad(position) ? undefined : position;
     };
 
@@ -3815,7 +3849,7 @@ export class FrameStore {
         }
         console.log(`Setting spectral reference for file ${this.frameInfo.fileId} to ${frame.frameInfo.fileId}`);
 
-        if (!this.wcsInfo3D || !frame.wcsInfo3D || this.dirX !== frame.dirX || this.dirY !== frame.dirY || this.spectral !== frame.spectral) {
+        if (this.otherChannelAxis || frame.otherChannelAxis || !this.wcsInfo3D || !frame.wcsInfo3D || this.dirX !== frame.dirX || this.dirY !== frame.dirY || this.spectral !== frame.spectral) {
             console.log(`Error creating spectral transform between files ${this.frameInfo.fileId} and ${frame.frameInfo.fileId}. One of the files is missing spectral information, or at least one of axis numbers is not matched.`);
             this.spectralReference = null;
             return false;

@@ -1655,6 +1655,26 @@ describe("FrameStore coordinates from the backend", () => {
         expect(open({x: 4, y: 1, channel: 2, stokes: 3}).timeAxis).toBeUndefined();
     });
 
+    test("shows the times of its channels instead of frequencies, and finds the channel of a time", () => {
+        const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
+        const kinds = [longitude, latitude, spectral, stokes, time];
+        const axes = ctypesWithTime.map((type, i) => ({type, kind: kinds[i], length: 3, unit: "s", values: i === 4 ? [0, 10, 30] : []}));
+        const open = (selectedAxes: CARTA.ImageAxesSelection.$Properties) =>
+            new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, depth: 3, description: {axes, selectedAxes}, axesNumbers: cubeOfTimes, astFrameSet: ""}} as unknown as FrameInfo);
+        const frame = open({x: 0, y: 1, channel: 4, stokes: 3});
+        expect([frame.channelType, frame.isSpectralChannel, frame.spectralLabel, frame.spectralUnitStr]).toEqual(["Time", true, "Time (s)", "s"]);
+        expect(frame.getFreqWithChannel(1)).toEqual({spectralString: "Time: 10 s", velocityString: "", freqString: ""});
+        expect(frame.channelValues).toEqual([0, 10, 30]);
+        expect(Array.from(frame.spectralCoordsSupported?.keys() ?? [])).toEqual(["Time (s)", "Channel"]);
+        expect([4, 21, 99].map(value => frame.findChannelIndexInCoordinate(value, null, null, null))).toEqual([0, 2, 2]);
+        expect(frame.findChannelPositionInCoordinate(20, null, null, null)).toBe(1.5);
+        expect(frame.setSpectralReference(open({x: 0, y: 1, channel: 4, stokes: 3}))).toBe(false);
+
+        expect(open({x: 0, y: 1, channel: 2, stokes: 3}).otherChannelAxis).toBeUndefined();
+        // The frequency is on the screen, so the channel axis is the declination, as in a cube that was turned.
+        expect(open({x: 0, y: 2, channel: 1, stokes: 3}).otherChannelAxis).toBeUndefined();
+    });
+
     test.each([
         ["the usual ones", {x: 0, y: 1, channel: 2, stokes: 3, positions: [{axis: 4, index: 3}]}, 5, [1, 2, 3], [[5, 4]], [1, 2, 3]],
         [
