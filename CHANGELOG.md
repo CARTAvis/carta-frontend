@@ -78,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for saving the channel map in workspaces: whether it is shown, its grid, channels and labels ([#3036](https://github.com/CARTAvis/carta-frontend/issues/3036)).
 
 ### Fixed
+* Fixed icons of the main toolbar and the image toolbar that stood between two pixels and looked blurred at times.
 * Fixed color blending adding the NaN color of a layer to the other layers. The NaN color is shown only where no visible layer has a value.
 * Fixed the size on the sky of an image fit and of ellipses for pixels that are not square.
 * Fixed the regions of an image fit losing their angle when the pixels are not square. They are polygons then.

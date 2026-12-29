@@ -7,7 +7,7 @@ import {observer} from "mobx-react";
 import type {Point2D} from "models";
 
 import {ImageViewComponent, OffsetCoordinateControlsComponent} from "components";
-import {AnnotationMenuComponent, ExportImageMenuComponent} from "components/Shared";
+import {AnnotationMenuComponent, ExportImageMenuComponent, WholePixelText} from "components/Shared";
 import {ImageViewLayer, NumberFormatType, RegionMode, SystemType} from "enums";
 import {CustomIcon, type CustomIconName} from "icons/CustomIcons";
 import {AppStore} from "stores";
@@ -497,7 +497,7 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                                             </span>
                                         }
                                     >
-                                        <AnchorButton disabled={!frame.isValidWcs} text={ToolbarComponent.CoordinateSystemName.get(coordinateSystem)} data-testid="overlay-coordinate-button" />
+                                        <AnchorButton disabled={!frame.isValidWcs} text={<WholePixelText text={ToolbarComponent.CoordinateSystemName.get(coordinateSystem)} />} data-testid="overlay-coordinate-button" />
                                     </Tooltip>
                                 </PopoverNext>
                             </>
