@@ -5,7 +5,21 @@ import type {ConfigurableStore, WorkspaceRenderConfig} from "models";
 import {FrameScaling, PreferenceKeys} from "enums";
 import {AppStore, type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {clamp, COLOR_MAPS_ALL, COLOR_MAPS_MONO, COLOR_MAPS_SELECTED, getColorsForValues, getColorsFromHex, getPercentiles, isSupportedFrameScaling, sanitizeScalingParameter, scaleValueInverse, SUPPORTED_SCALING_TYPES} from "utilities";
+import {
+    clamp,
+    COLOR_MAPS_ALL,
+    COLOR_MAPS_CYCLIC,
+    COLOR_MAPS_MONO,
+    COLOR_MAPS_SELECTED,
+    getColorsForValues,
+    getColorsFromHex,
+    getPercentiles,
+    isSupportedFrameScaling,
+    NUM_TEXTURE_COLOR_MAPS,
+    sanitizeScalingParameter,
+    scaleValueInverse,
+    SUPPORTED_SCALING_TYPES
+} from "utilities";
 
 export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfig> {
     public static readonly SCALING_TYPES = SUPPORTED_SCALING_TYPES;
@@ -93,7 +107,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     }
 
     public static isColormapValid(colormap: string): boolean {
-        return COLOR_MAPS_SELECTED.includes(colormap);
+        return COLOR_MAPS_SELECTED.includes(colormap) || COLOR_MAPS_CYCLIC.includes(colormap);
     }
 
     public static isPercentileValid(percentile: number): boolean {
@@ -148,7 +162,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         let colorsForValues: {color: Uint8ClampedArray; size: number} | undefined;
         if (this.colorMapIndex === RenderConfigStore.CUSTOM_COLOR_MAP_INDEX) {
             colorsForValues = this.customColorGradient;
-        } else if (this.colorMapIndex >= 79 && this.colorMapIndex < COLOR_MAPS_ALL.length) {
+        } else if (this.colorMapIndex >= NUM_TEXTURE_COLOR_MAPS && this.colorMapIndex < COLOR_MAPS_ALL.length) {
             const monoColorHex = this.monoColormapHex;
             if (monoColorHex) {
                 colorsForValues = getColorsFromHex(monoColorHex);

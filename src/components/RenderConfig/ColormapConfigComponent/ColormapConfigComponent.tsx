@@ -6,7 +6,7 @@ import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
 
 import {BiasContrastSelectComponent, ColormapComponent, ColorPickerComponent, ScalingParameterControlComponent, ScalingSelectComponent} from "components/Shared";
-import {FrameScaling, PreferenceKeys} from "enums";
+import {FrameScaling, Polarizations, PreferenceKeys} from "enums";
 import {AppStore} from "stores";
 import {RenderConfigStore} from "stores/Frame";
 import {getScalingParameterConfig, SWATCH_COLORS} from "utilities";
@@ -163,6 +163,7 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
                         onColormapHover={this.handleColormapHovered}
                         onDropdownOpenChange={this.handleColormapDropdownOpenChange}
                         enableAdditionalColor={true}
+                        isAngle={appStore.activeFrame?.requiredPolarization === Polarizations.Pangle}
                         onCustomColorSelect={renderConfig.setCustomHexEnd}
                         onCustomColorStartSelect={renderConfig.setCustomHexStart}
                         selectedCustomColor={renderConfig.customColormapHexEnd}

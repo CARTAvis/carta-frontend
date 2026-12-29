@@ -88,8 +88,12 @@ export const COLOR_MAPS_SELECTED: string[] = [
     ColorMap.Seismic,
     ColorMap.Spectral,
     ColorMap.Tab10,
+    ColorMap.Turbo,
     ColorMap.Viridis
 ];
+
+/** The colormaps whose two ends have the same color, for angles and phases. */
+export const COLOR_MAPS_CYCLIC: string[] = [ColorMap.Twilight, ColorMap.TwilightShifted, ColorMap.Hsv];
 
 /**
  * Some commonly used single-color gradients.
@@ -104,3 +108,6 @@ export const COLOR_MAPS_MONO = new Map<string, string>([
     [ColorMap.Violet, "#7f00ff"],
     [ColorMap.Magenta, "#ff00ff"]
 ]);
+
+/** The number of colormaps in the texture. The colormaps of one color are calculated instead. */
+export const NUM_TEXTURE_COLOR_MAPS = COLOR_MAPS_ALL.length - COLOR_MAPS_MONO.size;
