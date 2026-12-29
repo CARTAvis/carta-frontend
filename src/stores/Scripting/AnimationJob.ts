@@ -6,10 +6,11 @@ import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
 import {openFrameOf} from "./AnalysisJobs";
+import {axisIndicesOf, axisNameOf, sliderAxisOf} from "./ImageAxes";
 import {watchConnection} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
-const MODES = {channel: AnimationMode.CHANNEL, stokes: AnimationMode.STOKES, image: AnimationMode.FRAME, timeSeries: AnimationMode.TIME_SERIES} as const;
+const MODES = {channel: AnimationMode.CHANNEL, stokes: AnimationMode.STOKES, image: AnimationMode.FRAME, timeSeries: AnimationMode.TIME_SERIES, axis: AnimationMode.AXIS} as const;
 const PLAY_MODES = {forward: PlayMode.FORWARD, backward: PlayMode.BACKWARD, bouncing: PlayMode.BOUNCING, blink: PlayMode.BLINK} as const;
 
 type ModeName = keyof typeof MODES;
@@ -17,8 +18,13 @@ type PlayModeName = keyof typeof PLAY_MODES;
 
 /** The settings of an animation. A setting that is left out keeps the value of the animator, which the GUI shows too. */
 export interface AnimationSettings {
-    /** What changes: the channel or the polarization of the active image, the active image itself, or the time of a time series. */
+    /**
+     * What changes: the channel, the polarization or another axis of the active image, the active image itself, or the time. The time is that
+     * of a time series, or of the active image if it is in none.
+     */
     mode?: ModeName;
+    /** The name of the axis for the mode "axis", such as "energy". It must have a slider in the animator. */
+    axis?: string;
     /** The first and the last channel. For the mode "channel" only. */
     channels?: [number, number];
     step?: number;
@@ -34,6 +40,8 @@ export interface AnimationState {
     isPlaying: boolean;
     /** Null when the open images have nothing to animate. */
     mode: ModeName | null;
+    /** The name of the axis in the mode "axis". */
+    axis: string | null;
     playMode: PlayModeName;
     step: number;
     frameRate: number;
@@ -45,6 +53,8 @@ export interface AnimationState {
     channel: number | null;
     /** The name of the polarization that is shown, or null when the image has none. */
     stokes: string | null;
+    /** The places that are shown on the axes with a slider, by their names. */
+    axisIndices: Record<string, number>;
     imageIndex: number;
 }
 
@@ -63,6 +73,7 @@ export function animationStateOf({animatorStore, activeFrame, activeImageIndex}:
     return {
         isPlaying: animatorStore.isAnimationActive,
         mode: nameOf(MODES, animatorStore.animationMode) ?? null,
+        axis: (activeFrame && animatorStore.animatedAxis !== undefined && axisNameOf(activeFrame, animatorStore.animatedAxis)) || null,
         playMode: nameOf(PLAY_MODES, animatorStore.playMode) ?? "forward",
         step: animatorStore.step,
         frameRate: animatorStore.frameRate,
@@ -70,6 +81,7 @@ export function animationStateOf({animatorStore, activeFrame, activeImageIndex}:
         channels: activeFrame ? [activeFrame.animationChannelRange[0], activeFrame.animationChannelRange[1]] : null,
         channel: channel ?? null,
         stokes: (activeFrame && FULL_POLARIZATIONS.get(activeFrame.polarizations[polarizationIndexOf(activeFrame)])) ?? null,
+        axisIndices: activeFrame ? axisIndicesOf(activeFrame, activeFrame.axisPlaces?.shown) : {},
         imageIndex: activeImageIndex
     };
 }
@@ -88,6 +100,16 @@ function wholeNumberOf(value: unknown, parameter: string, min: number, max: numb
         throw new ScriptingError("invalid_settings", `The ${parameter} must be a whole number from ${min} to ${max}`, `settings.${parameter}`);
     }
     return value as number;
+}
+
+/** Whether the image of an element has the pixels of its time. An image without a time axis has only one. */
+function isAtTime(element: {frame: FrameStore; timeIndex?: number} | undefined): boolean {
+    const {frame, timeIndex} = element ?? {};
+    const timeAxis = frame?.timeAxis;
+    if (!frame || !timeAxis || timeIndex === undefined) {
+        return true;
+    }
+    return timeIndex === (timeAxis.isChannelAxis ? frame.channel : frame.axisPlaces.shown.get(timeAxis.axis));
 }
 
 /** Follows the positions of an animation that plays its range once, and tells when it is at the end. */
@@ -137,7 +159,7 @@ export class AnimationJob extends ScriptingJob {
     private constructor(
         id: number,
         private readonly appStore: AppStore,
-        readonly settings: Required<Omit<AnimationSettings, "channels">> & {channels: [number, number] | null}
+        readonly settings: Required<Omit<AnimationSettings, "channels" | "axis">> & {channels: [number, number] | null; axis: string | null}
     ) {
         super(id, "animation");
         makeObservable(this);
@@ -164,7 +186,8 @@ export class AnimationJob extends ScriptingJob {
         if (channelMapStore.isChannelMapEnabled) {
             throw new ScriptingError("channel_map_shown", "The channel map cannot be animated. Hide it first");
         }
-        const mode = settings.mode === undefined ? animatorStore.animationMode : choiceOf(MODES, settings.mode, "mode");
+        const {mode, axis} = AnimationJob.modeOf(appStore, frame, settings);
+        const slider = axis === undefined ? undefined : frame.sliderAxes.find(other => other.axis === axis);
         const playMode = settings.playMode === undefined ? animatorStore.playMode : choiceOf(PLAY_MODES, settings.playMode, "playMode");
         const step = wholeNumberOf(settings.step ?? animatorStore.step, "step", animatorStore.minStep, animatorStore.maxStep);
         const frameRate = wholeNumberOf(settings.frameRate ?? animatorStore.frameRate, "frameRate", animatorStore.minFrameRate, animatorStore.maxFrameRate);
@@ -178,11 +201,15 @@ export class AnimationJob extends ScriptingJob {
             [AnimationMode.STOKES, (frame.frameInfo.fileInfoExtended.stokes ?? 1) > 1 ? frame.polarizations.length : 1],
             [AnimationMode.FRAME, imageViewConfigStore.imageNum],
             // A script can play the series also when another image is active.
-            [AnimationMode.TIME_SERIES, Math.max(timeSeriesStore.elements.length, timeSeriesStore.source ? 0 : timeSeriesStore.seriesElements.length)]
+            [AnimationMode.TIME_SERIES, Math.max(timeSeriesStore.elements.length, timeSeriesStore.source ? 0 : timeSeriesStore.seriesElements.length)],
+            [AnimationMode.AXIS, slider?.length ?? 1]
         ]);
         const count = counts.get(mode) ?? 0;
         if (count < 2) {
             const [name, message] = [nameOf(MODES, mode), "There is nothing to animate"];
+            if (settings.axis !== undefined) {
+                throw new ScriptingError("nothing_to_animate", `The axis ${settings.axis} has only one place`, "settings.axis");
+            }
             throw settings.mode === undefined ? new ScriptingError("nothing_to_animate", message) : new ScriptingError("nothing_to_animate", `${message} in the mode ${name}`, "settings.mode");
         }
         let [first, last] = [0, count - 1];
@@ -198,6 +225,7 @@ export class AnimationJob extends ScriptingJob {
 
         const job = new AnimationJob(id, appStore, {
             mode: nameOf(MODES, mode) ?? "channel",
+            axis: (axis !== undefined && axisNameOf(frame, axis)) || null,
             playMode: nameOf(PLAY_MODES, playMode) ?? "forward",
             channels: mode === AnimationMode.CHANNEL ? [first, last] : null,
             step,
@@ -208,7 +236,7 @@ export class AnimationJob extends ScriptingJob {
             if (mode === AnimationMode.TIME_SERIES && !timeSeriesStore.source) {
                 timeSeriesStore.ensureActiveElement();
             }
-            animatorStore.setAnimationMode(mode);
+            animatorStore.setAnimationMode(mode, slider?.name);
             animatorStore.setPlayMode(playMode);
             animatorStore.setStep(step);
             animatorStore.setFrameRate(frameRate);
@@ -217,8 +245,34 @@ export class AnimationJob extends ScriptingJob {
             }
         });
         const round = new OneRound(first, last, step, playMode);
-        void job.run(frame, mode, round.startPosition, shouldLoop ? undefined : round);
+        void job.run(frame, mode, axis, round.startPosition, shouldLoop ? undefined : round);
         return job;
+    }
+
+    /**
+     * Returns the mode, and the number of the axis for the mode of an axis. The time of an image has its own mode.
+     *
+     * @throws A `ScriptingError` when the image has no slider for the axis.
+     */
+    private static modeOf({animatorStore, timeSeriesStore}: AppStore, frame: FrameStore, settings: AnimationSettings): {mode: AnimationMode; axis?: number} {
+        const mode: AnimationMode = settings.mode === undefined ? animatorStore.animationMode : choiceOf(MODES, settings.mode, "mode");
+        if (settings.axis !== undefined && settings.mode !== "axis") {
+            throw new ScriptingError("invalid_settings", "The axis is for the mode axis only", "settings.axis");
+        }
+        if (mode !== AnimationMode.AXIS) {
+            return {mode};
+        }
+        if (settings.mode === undefined) {
+            return {mode, axis: animatorStore.animatedAxis};
+        }
+        const axis = sliderAxisOf(frame, settings.axis, "settings.axis");
+        if (axis !== frame.timeAxis?.axis) {
+            return {mode, axis};
+        }
+        if (timeSeriesStore.source === "series") {
+            throw new ScriptingError("invalid_settings", "The image belongs to a time series, which has the slider of the time. Use the mode of the time series", "settings.axis");
+        }
+        return {mode: AnimationMode.TIME_SERIES};
     }
 
     /** @throws A `ScriptingError` when the range does not have two channels of the image. */
@@ -230,7 +284,7 @@ export class AnimationJob extends ScriptingJob {
         return [range[0], range[1]];
     }
 
-    private async run(frame: FrameStore, mode: AnimationMode, start: number, round: OneRound | undefined) {
+    private async run(frame: FrameStore, mode: AnimationMode, axis: number | undefined, start: number, round: OneRound | undefined) {
         const {appStore} = this;
         const {animatorStore, timeSeriesStore} = appStore;
         const position = () => {
@@ -241,13 +295,28 @@ export class AnimationJob extends ScriptingJob {
                     return polarizationIndexOf(frame);
                 case AnimationMode.FRAME:
                     return appStore.activeImageIndex;
+                case AnimationMode.AXIS:
+                    return frame.axisPlaces.shown.get(axis ?? -1) ?? 0;
                 default:
-                    return timeSeriesStore.currentIndex;
+                    // The index is the time that was chosen. The image has it a moment later.
+                    return isAtTime(timeSeriesStore.elements[timeSeriesStore.currentIndex]) ? timeSeriesStore.currentIndex : -1;
             }
         };
         this.disposers.push(watchConnection(appStore, (reason, message) => this.fail(reason, message)));
         if (round) {
-            this.goTo(frame, mode, start);
+            if (mode === AnimationMode.AXIS && axis !== undefined) {
+                // Wait for the place. The old one can be the end of the range.
+                try {
+                    await appStore.setAxisPositions(frame, new Map([[axis, start]]));
+                } catch (err) {
+                    this.failRequest(err);
+                }
+                if (!this.isRunning) {
+                    return;
+                }
+            } else {
+                this.goTo(frame, mode, start);
+            }
             if (animatorStore.isFrontendAnimationMode) {
                 // The animator leaves the present image at once, so show it for the time of a frame first.
                 await new Promise(resolve => setTimeout(resolve, animatorStore.frameInterval));

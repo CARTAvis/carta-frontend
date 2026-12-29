@@ -301,14 +301,31 @@ export function getAxisValues(appStore: AppStore, fileId: number, name: string):
     return {unit: axis.unit || null, values, zeroMjd: axis.kind === CARTA.AxisKind.AXIS_TIME ? (axis.zeroMjd ?? null) : null};
 }
 
-/** Returns the places that a calculation gets if it is sent now, by the names of the axes. It has only axes with more than one place. */
-export function axisIndicesOf({axisPlaces, frameInfo}: FrameStore): Record<string, number> {
+/** Returns places by the names of the axes, which have more than one place. The default is what a calculation gets if it is sent now. */
+export function axisIndicesOf({axisPlaces, frameInfo}: FrameStore, places = axisPlaces?.sent): Record<string, number> {
     const description = frameInfo.fileInfoExtended.description;
-    if (!axisPlaces?.sent.size || !description) {
+    if (!places?.size || !description) {
         return {};
     }
     const names = namesOf(description);
-    return Object.fromEntries(Array.from(axisPlaces.sent, ([axis, index]) => [names[axis], index]));
+    return Object.fromEntries(Array.from(places, ([axis, index]) => [names[axis], index]));
+}
+
+/** Returns the name of an axis by its number, from 0. */
+export function axisNameOf({frameInfo}: FrameStore, axis: number): string | undefined {
+    return namesOf(frameInfo.fileInfoExtended.description ?? {})[axis];
+}
+
+/** Returns the number of an axis, from 0, that has a slider in the animator. */
+export function sliderAxisOf(frame: FrameStore, name: unknown, parameter: string): number {
+    const description = descriptionOf(frame.frameInfo.fileInfoExtended);
+    const axis = axisNumberOf(description, name, parameter);
+    const role = roleOf(roleAxesOf(description), axis);
+    if (role) {
+        const hint = role === "channel" || role === "polarization" ? `it is used for the ${role}s. Use the mode of the ${role}s` : "it is shown";
+        throw new ScriptingError("invalid_settings", `The axis ${namesOf(description)[axis]} has no slider, because ${hint}`, parameter);
+    }
+    return axis;
 }
 
 /**
