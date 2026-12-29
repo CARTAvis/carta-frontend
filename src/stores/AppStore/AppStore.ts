@@ -3143,6 +3143,19 @@ export class AppStore {
         return (await Promise.all([answer, isSet, isBack]))[0];
     }
 
+    private readonly framesWithCoordinateWarning = new WeakSet<FrameStore>();
+
+    /** Tells the user, once for each image, that its coordinates do not follow a new place, if they depend on it. */
+    private warnAboutCoordinates(frame: FrameStore) {
+        if (!frame.hasCoordinatesOfOnePlace || this.framesWithCoordinateWarning.has(frame)) {
+            return;
+        }
+        this.framesWithCoordinateWarning.add(frame);
+        const message = `The coordinates of ${frame.filename} change along an axis that is not shown. They stay those of the first place on that axis that was shown.`;
+        this.logStore.addWarning(message, ["ast"]);
+        AppToaster.show(WarningToast(message));
+    }
+
     private isOpenOnBackend(frame: FrameStore): boolean {
         return this.getFrame(frame.frameInfo.fileId) === frame && this.isImageAvailable(frame);
     }
@@ -3162,9 +3175,7 @@ export class AppStore {
             send: changed => this.backendService.setAxisPositions(frame.frameInfo.fileId, axisPositionMessagesOf(changed)),
             show: action(({beamTable}) => {
                 frame.frameInfo.beamTable = beamTable ?? [];
-                if (frame.hasCoordinatesOfOnePlace) {
-                    this.logStore.addWarning(`The coordinates of ${frame.filename} change along an axis that is not shown. They are still those of the place that it was opened with.`, ["ast"]);
-                }
+                this.warnAboutCoordinates(frame);
                 this.expectNewResults(frame);
                 // The old place stays on the screen until the tiles and the histogram of the new one are here.
                 this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);

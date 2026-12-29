@@ -7,7 +7,8 @@ const MOCK_APP_STORE = rs.hoisted(() => ({
     updateChannels: rs.fn(),
     animatorStore: {stopAnimation: rs.fn()},
     logStore: {addError: rs.fn()},
-    tileService: {isPlaneShown: rs.fn(() => true)}
+    imageViewConfigStore: {visibleFrames: [] as unknown[]},
+    tileService: {isPlaneShown: rs.fn(() => true), frameStream: {subscribe: rs.fn()}}
 }));
 
 rs.mock("stores", () => ({
@@ -64,6 +65,7 @@ describe("TimeSeriesStore", () => {
         store.clearMembers();
         MOCK_APP_STORE.activeImage = null;
         MOCK_APP_STORE.setActiveImageById.mockClear();
+        MOCK_APP_STORE.imageViewConfigStore.visibleFrames = [];
         for (const mock of [MOCK_APP_STORE.setAxisPositions, MOCK_APP_STORE.updateChannels, MOCK_APP_STORE.animatorStore.stopAnimation]) {
             mock.mockReset();
         }
@@ -186,10 +188,50 @@ describe("TimeSeriesStore", () => {
         test("are the channels of a member that has time as its channel axis", () => {
             const [cube, image] = [MakeTimeCube(1, 59000, {isChannelAxis: true}), MakeMockFrame(2, 58000)];
             mockMembers([image, cube], image);
+            MOCK_APP_STORE.updateChannels.mockImplementation(() => (cube.channel = cube.requiredChannel));
             store.setIndex(2);
             expect(MOCK_APP_STORE.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
             expect(MOCK_APP_STORE.updateChannels).toHaveBeenCalledWith([expect.objectContaining({frame: cube, channel: 1})]);
             expect(MOCK_APP_STORE.setAxisPositions).not.toHaveBeenCalled();
+        });
+
+        test("of an image that is not on the screen come first, and then the image", () => {
+            const [cube, image] = [MakeTimeCube(1, 59000), MakeMockFrame(2, 58000)];
+            mockMembers([image, cube], image);
+            const unsubscribe = rs.fn();
+            let complete = () => {};
+            MOCK_APP_STORE.tileService.frameStream.subscribe.mockImplementation((listener: () => void) => {
+                complete = listener;
+                return {unsubscribe};
+            });
+            MOCK_APP_STORE.setAxisPositions.mockImplementation(async () => {
+                cube.requiredTimeIndex = 2;
+                cube.axisPlaces.isMoving = true;
+            });
+            store.setIndex(3);
+            expect([store.currentIndex, store.isCurrentShown]).toEqual([3, false]);
+            complete();
+            expect(MOCK_APP_STORE.setActiveImageById).not.toHaveBeenCalled();
+            cube.axisPlaces.isMoving = false;
+            complete();
+            expect(MOCK_APP_STORE.setActiveImageById.mock.calls).toEqual([[ImageType.FRAME, 1]]);
+            expect(unsubscribe).toHaveBeenCalledTimes(1);
+
+            // The user goes to another image in the meantime.
+            cube.axisPlaces.isMoving = true;
+            store.setIndex(2);
+            MOCK_APP_STORE.activeImage = {type: ImageType.FRAME, store: MakeMockFrame(7, 58500)};
+            expect(store.currentIndex).toBe(-1);
+            cube.axisPlaces.isMoving = false;
+            complete();
+            expect(MOCK_APP_STORE.setActiveImageById).toHaveBeenCalledTimes(1);
+
+            // An image on the screen becomes active at once. It keeps its old time on the screen until the new one is there.
+            mockMembers([image, cube], image);
+            cube.axisPlaces.isMoving = true;
+            MOCK_APP_STORE.imageViewConfigStore.visibleFrames = [cube];
+            store.setIndex(1);
+            expect(MOCK_APP_STORE.setActiveImageById).toHaveBeenCalledTimes(2);
         });
 
         test("stop the playback when the backend refuses one, and say why", async () => {

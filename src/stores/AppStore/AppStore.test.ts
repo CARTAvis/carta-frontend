@@ -1952,6 +1952,16 @@ describe("AppStore after a reconnect", () => {
             expect(requestTiles.mock.calls.map(([image, , isNewPlane]) => [image.axisPlaces.placeKey, isNewPlane])).toEqual([["3:2", true]]);
         });
 
+        test("tells once on the screen that the coordinates stay those of the first place, if they depend on it", async () => {
+            const frame = createTimeCube();
+            Object.defineProperty(frame, "hasCoordinatesOfOnePlace", {value: true});
+            openImages(frame);
+            await appStore.setAxisPositions(frame, new Map([[3, 2]]));
+            await appStore.setAxisPositions(frame, new Map([[3, 1]]));
+            const texts = rs.mocked(AppToaster.show).mock.calls.map(([{message}]) => message);
+            expect(texts.filter(text => `${text}`.includes("coordinates"))).toEqual([expect.stringContaining("The coordinates of image0.fits change along an axis that is not shown")]);
+        });
+
         test("a moment of an earlier place is made there, and the image goes back and asks for its tiles again", async () => {
             const frame = createTimeCube();
             openImages(frame);

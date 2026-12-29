@@ -1,4 +1,4 @@
-import {action, computed, makeObservable, observable} from "mobx";
+import {action, computed, makeObservable, observable, runInAction} from "mobx";
 
 import {AppToaster, ErrorToast} from "components/Shared";
 import {ImageType} from "enums";
@@ -135,9 +135,16 @@ export class TimeSeriesStore {
         });
     }
 
-    /** The index of the active image at the time that the user chose, or -1 when the active item is not in the series. */
+    /** An element whose image is not on the screen, and goes to its time first. `from` is the image that is active until then. */
+    @observable.ref private coming: {element: TimeSeriesElement; from: FrameStore | undefined} | undefined = undefined;
+
+    /** The index of the image and the time that the user chose, or -1 when the active item is not in the series. */
     @computed get currentIndex(): number {
         const frame = this.activeFrame;
+        const {coming} = this;
+        if (coming && coming.from === frame) {
+            return this.elements.findIndex(element => element.frame === coming.element.frame && element.timeIndex === coming.element.timeIndex);
+        }
         return this.elements.findIndex(element => element.frame === frame && (element.timeIndex === undefined || element.timeIndex === frame.requiredTimeIndex));
     }
 
@@ -149,10 +156,11 @@ export class TimeSeriesStore {
     /** Whether the image view shows the time that was chosen last. An ordinary image counts as shown. */
     get isCurrentShown(): boolean {
         const {currentElement} = this;
-        if (currentElement?.timeIndex === undefined) {
-            return true;
-        }
-        const {frame} = currentElement;
+        return currentElement?.timeIndex === undefined || (currentElement.frame === this.activeFrame && this.isShown(currentElement.frame));
+    }
+
+    /** Whether the backend has sent the plane that was chosen last for an image. */
+    private isShown(frame: FrameStore): boolean {
         return !frame.axisPlaces.isMoving && frame.channel === frame.requiredChannel && AppStore.Instance.tileService.isPlaneShown(frame.frameInfo.fileId);
     }
 
@@ -163,13 +171,41 @@ export class TimeSeriesStore {
             return;
         }
         const {frame, timeIndex} = element;
+        this.coming = undefined;
         if (timeIndex !== undefined && timeIndex !== frame.requiredTimeIndex) {
             this.goToTime(frame, timeIndex);
         }
-        if (this.activeFrame !== frame) {
+        if (this.activeFrame === frame) {
+            return;
+        }
+        if (timeIndex === undefined || AppStore.Instance.imageViewConfigStore.visibleFrames.includes(frame)) {
             AppStore.Instance.setActiveImageById(ImageType.FRAME, frame.id);
+        } else {
+            this.activateWhenShown(element);
         }
     };
+
+    /** Makes an image active when it has the plane of its new time. Otherwise the last time that it had would show for a moment. */
+    private activateWhenShown(element: TimeSeriesElement) {
+        const coming = {element, from: this.activeFrame};
+        this.coming = coming;
+        const {tileService} = AppStore.Instance;
+        const activate = action(() => {
+            if (this.coming === coming && coming.from === this.activeFrame && !this.isShown(element.frame)) {
+                return false;
+            }
+            if (this.coming === coming) {
+                this.coming = undefined;
+                if (coming.from === this.activeFrame) {
+                    AppStore.Instance.setActiveImageById(ImageType.FRAME, element.frame.id);
+                }
+            }
+            return true;
+        });
+        if (!activate()) {
+            const subscription = tileService.frameStream.subscribe(() => activate() && subscription.unsubscribe());
+        }
+    }
 
     private goToTime(frame: FrameStore, timeIndex: number) {
         const appStore = AppStore.Instance;
@@ -181,6 +217,7 @@ export class TimeSeriesStore {
             return;
         }
         appStore.setAxisPositions(frame, new Map([[axis, timeIndex]])).catch(error => {
+            runInAction(() => (this.coming = undefined));
             appStore.animatorStore.stopAnimation();
             const message = `Could not go to another time of ${frame.filename}: ${error.message}`;
             appStore.logStore.addError(message, ["server-sent"]);
