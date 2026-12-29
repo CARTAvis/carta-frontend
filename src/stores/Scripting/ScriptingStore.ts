@@ -6,6 +6,7 @@ import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfi
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
@@ -151,6 +152,15 @@ export class ScriptingStore {
      */
     startSaveFile = (fileId: number, settings: SaveFileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that searches Splatalogue for the spectral lines in a range of rest frequencies. The browser sends the query.
+     *
+     * @throws A `ScriptingError` when the settings are not valid, or when the browser is offline.
+     */
+    startLineSearch = (settings: LineSearchSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(LineSearchJob.start(this.nextId++, settings)), options);
     };
 
     /**
@@ -420,6 +430,7 @@ export class ScriptingStore {
         startLoadWorkspace: {params: ["name", "settings", "options"], job: true},
         startImportWorkspace: {params: ["workspace", "settings", "options"], job: true},
         startSaveFile: {params: ["fileId", "settings", "options"], job: true},
+        startLineSearch: {params: ["settings", "options"], job: true},
         screenshot: {params: ["options"], job: false}
     };
 }

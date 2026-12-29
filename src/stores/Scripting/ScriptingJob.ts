@@ -4,7 +4,7 @@ import {action, makeObservable, observable} from "mobx";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 /** The kinds of work that a script can start as a job. */
-export type ScriptingJobKind = "moment" | "pv" | "imageFitting" | "regionStatistics" | "spectralProfile" | "spatialProfile" | "histogram" | "workspaceLoad" | "saveFile";
+export type ScriptingJobKind = "moment" | "pv" | "imageFitting" | "regionStatistics" | "spectralProfile" | "spatialProfile" | "histogram" | "workspaceLoad" | "saveFile" | "lineSearch";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -35,6 +35,7 @@ const ERROR_CODES = {
     newer_workspace: CARTA.ErrorCode.ERROR_UNSUPPORTED,
     file_exists: CARTA.ErrorCode.ERROR_FILE_EXISTS,
     unsupported_image: CARTA.ErrorCode.ERROR_UNSUPPORTED,
+    offline: CARTA.ErrorCode.ERROR_INTERNAL,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 
