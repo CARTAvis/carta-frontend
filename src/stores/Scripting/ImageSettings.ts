@@ -1,10 +1,10 @@
-import {runInAction} from "mobx";
+import {runInAction, when} from "mobx";
 
-import {FrameScaling, type SpectralSystem, SpectralType, type SpectralUnit} from "enums";
+import {type ClipRule, ConnectionStatus, FrameScaling, type SpectralSystem, SpectralType, type SpectralUnit} from "enums";
 import {type Point2D, SPECTRAL_DEFAULT_UNIT} from "models";
 import {type AppStore, ChannelMapStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {getScalingParameterConfig, SUPPORTED_SCALING_TYPES} from "utilities";
+import {CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, SUPPORTED_SCALING_TYPES} from "utilities";
 
 import {ScriptingError} from "./ScriptingJob";
 
@@ -133,6 +133,30 @@ export function setRasterScaling(appStore: AppStore, fileId: number, settings: R
             renderConfig.setGamma(gamma);
         }
     });
+}
+
+/**
+ * Chooses the scaling and the clip range of the raster image by a rule, also for the planes that it shows later.
+ *
+ * @returns after the rule is applied. An image that is not shown yet, or that is in an animation, gets its range later.
+ * @throws A `ScriptingError` when the image is not open, or when there is no such rule. Then nothing has changed.
+ */
+export async function setClipRule(appStore: AppStore, fileId: number, rule: ClipRule): Promise<void> {
+    const frame = imageOf(appStore, fileId);
+    if (!isClipRule(rule)) {
+        throw new ScriptingError("invalid_settings", `CARTA has no clip rule ${rule}. It has: ${[...CLIP_RULE_TEXTS.keys()].join(", ")}`, "rule");
+    }
+    const {renderConfig} = frame;
+    renderConfig.setClipRule(rule);
+    await when(
+        () =>
+            !renderConfig.isClipRulePending ||
+            renderConfig.clipRule !== rule ||
+            !renderConfig.histogram ||
+            !appStore.frames.includes(frame) ||
+            appStore.animatorStore.isAnimationActive ||
+            appStore.backendService.connectionStatus !== ConnectionStatus.ACTIVE
+    );
 }
 
 /**

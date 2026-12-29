@@ -6,6 +6,7 @@ import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {
     BeamType,
+    type ClipRule,
     ColorMap,
     ContourGeneratorType,
     CursorInfoVisibility,
@@ -42,6 +43,7 @@ import {
     ZoomPoint
 } from "models";
 import {ApiService} from "services";
+import {isClipRule} from "utilities/scaling/clipRules";
 import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
 
 import {SESSION_PREFERENCES} from "./SessionPreferences";
@@ -437,6 +439,12 @@ export class PreferenceStore {
 
     @computed get percentile(): number {
         return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_PERCENTILE) ?? DEFAULTS.RENDER_CONFIG.percentile;
+    }
+
+    /** The rule for the clip range of new images, or null for the percentile */
+    @computed get clipRule(): ClipRule | null {
+        const rule = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_CLIP_RULE);
+        return isClipRule(rule) ? rule : null;
     }
 
     @computed get scalingAlphaLog(): number {
@@ -1008,6 +1016,7 @@ export class PreferenceStore {
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START,
             PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX,
             PreferenceKeys.RENDER_CONFIG_PERCENTILE,
+            PreferenceKeys.RENDER_CONFIG_CLIP_RULE,
             PreferenceKeys.RENDER_CONFIG_SCALING,
             PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_LEGACY,
             PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_LOG,

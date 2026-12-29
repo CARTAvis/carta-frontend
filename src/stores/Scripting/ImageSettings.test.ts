@@ -1,7 +1,7 @@
 import {rs} from "@rstest/core";
-import {runInAction} from "mobx";
+import {observable, runInAction} from "mobx";
 
-import {FrameScaling, ImageType, SpectralSystem, SpectralType, SpectralUnit} from "enums";
+import {ClipRule, ConnectionStatus, FrameScaling, ImageType, SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {SPECTRAL_COORDS_SUPPORTED} from "models/Spectral/SpectralDefinition";
 import {AppStore, ChannelMapStore, ScriptingStore} from "stores";
 
@@ -81,6 +81,43 @@ describe("setRasterScaling", () => {
         check({alpha: 5}, "settings.alpha", "The LINEAR scaling does not use an alpha value");
         expect(calls()).toEqual([[], [], []]);
         expect(errorOf(() => store.setRasterScaling(4, {gamma: 1}))).toMatchObject({reason: "image_not_open", parameter: undefined});
+    });
+});
+
+describe("setClipRule", () => {
+    function createSession() {
+        const renderConfig = observable({clipRule: null as ClipRule | null, isClipRulePending: false, histogram: {} as object | undefined, setClipRule: rs.fn()});
+        renderConfig.setClipRule = rs.fn((rule: ClipRule) => runInAction(() => Object.assign(renderConfig, {clipRule: rule, isClipRulePending: true}))) as never;
+        const animatorStore = observable({isAnimationActive: false});
+        const store = new ScriptingStore({frames: [{frameInfo: {fileId: 3}, renderConfig}], animatorStore, backendService: {connectionStatus: ConnectionStatus.ACTIVE}} as unknown as AppStore);
+        return {renderConfig, animatorStore, store};
+    }
+
+    test("ends after the rule is applied", async () => {
+        const {renderConfig, store} = createSession();
+        let isDone = false;
+        const done = store.setClipRule(3, ClipRule.AUTO).then(() => (isDone = true));
+        await Promise.resolve();
+        expect([renderConfig.clipRule, isDone]).toEqual([ClipRule.AUTO, false]);
+        runInAction(() => (renderConfig.isClipRulePending = false));
+        await done;
+    });
+
+    test("does not wait for an image that is not shown, or for an animation", async () => {
+        const hidden = createSession();
+        runInAction(() => (hidden.renderConfig.histogram = undefined));
+        await hidden.store.setClipRule(3, ClipRule.AUTO);
+        const animated = createSession();
+        runInAction(() => (animated.animatorStore.isAnimationActive = true));
+        await animated.store.setClipRule(3, ClipRule.ZSCALE);
+        expect(animated.renderConfig.clipRule).toBe(ClipRule.ZSCALE);
+    });
+
+    test("names what is not valid, and changes nothing then", async () => {
+        const {renderConfig, store} = createSession();
+        await expect(store.setClipRule(3, "percentile" as ClipRule)).rejects.toMatchObject({reason: "invalid_settings", parameter: "rule", message: "CARTA has no clip rule percentile. It has: auto, zscale"});
+        await expect(store.setClipRule(4, ClipRule.AUTO)).rejects.toMatchObject({reason: "image_not_open"});
+        expect(renderConfig.clipRule).toBeNull();
     });
 });
 

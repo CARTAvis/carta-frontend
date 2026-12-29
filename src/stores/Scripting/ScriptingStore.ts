@@ -1,5 +1,5 @@
 import type {CARTA} from "carta-protobuf";
-import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
+import type {ClipRule, SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {observable} from "mobx";
 
 import {InvalidWorkspaceError, type Workspace, WorkspaceWriteError} from "models";
@@ -43,7 +43,7 @@ import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {type HipsImageSettings, HipsJob} from "./HipsJob";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJob, ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
-import {type ChannelMapSettings, imageOf, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
+import {type ChannelMapSettings, imageOf, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setClipRule, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
 import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
@@ -501,6 +501,14 @@ export class ScriptingStore {
     setRasterScaling = (fileId: number, settings: RasterScalingSettings): void => {
         setRasterScaling(this.appStore, fileId, settings);
     };
+
+    /**
+     * Chooses the scaling and the clip range of the raster image by a rule, also for the planes that it shows later.
+     *
+     * @returns after the rule is applied. An image that is not shown yet, or that is in an animation, gets its range later.
+     * @throws A `ScriptingError` when the image is not open, or when there is no such rule. Then nothing has changed.
+     */
+    setClipRule = (fileId: number, rule: ClipRule): Promise<void> => setClipRule(this.appStore, fileId, rule);
 
     /**
      * Sets the spectral system of an image, and of the images that are spectrally matched to it.
@@ -1138,6 +1146,7 @@ export class ScriptingStore {
         resetPreferences: {params: ["names", "options"], job: false},
         setChannelMap: {params: ["settings"], job: false},
         setRasterScaling: {params: ["fileId", "settings"], job: false},
+        setClipRule: {params: ["fileId", "rule"], job: false},
         setSpectralSystem: {params: ["fileId", "system"], job: false},
         setSpectralCoordinate: {params: ["fileId", "type", "unit"], job: false},
         setOffsetCoordinates: {params: ["fileId", "settings"], job: false},

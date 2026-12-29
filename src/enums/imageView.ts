@@ -26,6 +26,12 @@ export enum WCSMatchingType {
     RASTER = 4
 }
 
+/** The rules that choose the scaling and the clip range of an image */
+export enum ClipRule {
+    AUTO = "auto",
+    ZSCALE = "zscale"
+}
+
 export enum FrameScaling {
     LINEAR = 0,
     LOG = 1,

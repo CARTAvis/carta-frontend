@@ -4,6 +4,7 @@ import tinycolor from "tinycolor2";
 import {FrameScaling, ImagePanelMode, PasteOffsetUnit, PreferenceKeys, RestFrameShiftMode, VelocityConvention} from "enums";
 // Import from the modules, not from "utilities". Its color module imports the stores, which import this module.
 import {COLOR_MAPS_ALL, SUPPORTED_AUTO_COLORS_REGEX} from "utilities/color/constants";
+import {isClipRule} from "utilities/scaling/clipRules";
 import {isSupportedFrameScaling} from "utilities/scaling/scaling";
 
 import {type PreferenceStore} from "./PreferenceStore";
@@ -20,6 +21,9 @@ interface SessionPreference {
 
 /** The name of the custom colormap, as RenderConfigStore.COLOR_MAPS_CUSTOM. That store imports the stores, which import this module. */
 const CUSTOM_COLORMAP = "custom";
+
+/** The value of the preference for the clip rule that clips to the percentile */
+export const PERCENTILE_CLIP = "percentile";
 
 function isBoolean(value: unknown): boolean {
     return typeof value === "boolean";
@@ -77,6 +81,8 @@ export const SESSION_PREFERENCES: Partial<Record<PreferenceKeys, SessionPreferen
     [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX]: {label: "Render: color of a custom colormap", valueOf: p => p.colormapHex, isValid: isColor},
     [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START]: {label: "Render: start color of a custom colormap", valueOf: p => p.colormapHexStart, isValid: isColor},
     [PreferenceKeys.RENDER_CONFIG_PERCENTILE]: {label: "Render: default percentile ranks", valueOf: p => p.percentile},
+    // The stores use null for a percentile. A preference cannot be null.
+    [PreferenceKeys.RENDER_CONFIG_CLIP_RULE]: {label: "Render: default percentile ranks", valueOf: p => p.clipRule ?? PERCENTILE_CLIP, isValid: value => value === PERCENTILE_CLIP || isClipRule(value)},
     // Save the value in effect of each scaling, so that an old preference of one alpha for log and power is not needed.
     [PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_LOG]: {label: "Render: alpha of log scaling", valueOf: p => p.getScalingParameter(FrameScaling.LOG)},
     [PreferenceKeys.RENDER_CONFIG_SCALING_ALPHA_POWER]: {label: "Render: alpha of power scaling", valueOf: p => p.getScalingParameter(FrameScaling.POWER)},

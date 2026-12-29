@@ -11,7 +11,7 @@ import {HelpType, ImageType, PlotType} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {RenderConfigStore} from "stores/Frame";
 import {RenderConfigWidgetStore} from "stores/Widgets";
-import {getColorForTheme, getHistogramPlotData, type HistogramPlotData, scaleValue, toExponential, toFixed} from "utilities";
+import {CLIP_RULE_TEXTS, getColorForTheme, getHistogramPlotData, type HistogramPlotData, isClipRule, scaleValue, toExponential, toFixed} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -159,7 +159,13 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
     };
 
     handlePercentileRankSelectChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        AppStore.Instance.activeFrame?.renderConfig.setPercentileRank(+event.currentTarget.value);
+        const {value} = event.currentTarget;
+        const renderConfig = AppStore.Instance.activeFrame?.renderConfig;
+        if (isClipRule(value)) {
+            renderConfig?.setClipRule(value);
+        } else {
+            renderConfig?.setPercentileRank(+value);
+        }
     };
 
     setCustomPercentileRank = () => {
@@ -395,12 +401,11 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                 </Button>
             );
             percentileRankButtons.unshift(
-                <Tooltip key="auto" content="Choose the scaling and the clip range from the noise and the peak">
-                    <Button size="small" active={frame.renderConfig.clipRule === "auto"} text="Auto" data-testid="clip-button-auto" />
-                </Tooltip>,
-                <Tooltip key="zscale" content="Linear, around the median, similar to zscale of DS9">
-                    <Button size="small" active={frame.renderConfig.clipRule === "zscale"} text="ZScale" data-testid="clip-button-zscale" />
-                </Tooltip>
+                ...[...CLIP_RULE_TEXTS].map(([rule, {name, description}]) => (
+                    <Tooltip key={rule} content={description}>
+                        <Button size="small" active={frame.renderConfig.clipRule === rule} onClick={() => frame.renderConfig.setClipRule(rule)} text={name} data-testid={`clip-button-${rule}`} />
+                    </Tooltip>
+                ))
             );
             percentileButtonsDiv = (
                 <div className="percentile-buttons">
@@ -410,11 +415,11 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         } else {
             const percentileRankOptions: OptionProps[] = RenderConfigStore.PERCENTILE_RANKS.map(rank => ({label: `${rank}%`, value: rank}));
             percentileRankOptions.push({label: "Custom", value: -1});
-            percentileRankOptions.unshift({label: "Auto", value: -2}, {label: "ZScale", value: -3});
+            percentileRankOptions.unshift(...[...CLIP_RULE_TEXTS].map(([rule, {name}]) => ({label: name, value: rule})));
             percentileSelectDiv = (
                 <div className="percentile-select">
                     <FormGroup label="Clip Percentile" inline={true}>
-                        <HTMLSelect options={percentileRankOptions} value={frame.renderConfig.selectedPercentileVal} onChange={this.handlePercentileRankSelectChanged} />
+                        <HTMLSelect options={percentileRankOptions} value={frame.renderConfig.clipRule ?? frame.renderConfig.selectedPercentileVal} onChange={this.handlePercentileRankSelectChanged} />
                     </FormGroup>
                 </div>
             );

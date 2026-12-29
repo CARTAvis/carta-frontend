@@ -31,7 +31,7 @@ const ACTION_TEXTS: readonly [RegExp, string][] = [
     [/^setCursorPosition/, "Moved the cursor"],
     // Setting a color map also sets whether it is inverted.
     [/^setInverted|^setColor[Mm]ap|^applyColormapSet/, "Changed a color map"],
-    [/^(setRasterScaling$|setPercentileRank|setCustomScale|setAlpha|setBias|setContrast|resetBias|resetContrast)/, "Changed how an image is rendered"],
+    [/^(setRasterScaling$|setClipRule|setPercentileRank|setCustomScale|setAlpha|setBias|setContrast|resetBias|resetContrast)/, "Changed how an image is rendered"],
     [/Matching|(set|clear|make)(Spatial|Spectral|RasterScaling)Reference/, "Matched images"],
     [/^setSpectral|^setOffsetCoordinates|^setWcsOverlay|^restoreDefaults/, "Changed the coordinates or the axes"],
     [/^addRegion/, "Added a region"],

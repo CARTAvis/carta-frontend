@@ -31,6 +31,9 @@ function createRenderConfig(scaling: FrameScaling, colorMap: string = "inferno")
         setScaling: rs.fn((newScaling: FrameScaling) => {
             renderConfig.scaling = newScaling;
         }),
+        previewScaling: rs.fn((newScaling: FrameScaling) => {
+            renderConfig.scaling = newScaling;
+        }),
         setColorMap: rs.fn((newColorMap: string) => {
             renderConfig.colorMap = newColorMap;
         }),
@@ -89,6 +92,8 @@ describe("ColormapConfigComponent scaling preview", () => {
         component.componentWillUnmount();
 
         expect(renderConfig.scaling).toBe(FrameScaling.LINEAR);
+        // A preview must not end the rule for the clip range, as a selection does.
+        expect(renderConfig.setScaling).not.toHaveBeenCalled();
     });
 });
 
