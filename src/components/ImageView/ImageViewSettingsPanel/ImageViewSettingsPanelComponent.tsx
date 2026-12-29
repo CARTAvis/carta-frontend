@@ -29,6 +29,8 @@ import {type FrameStore, getScaleBarGeometry, SCALE_BAR_SETTING_RULES} from "sto
 import {ANGULAR_SCALE_BAR_UNITS, formatScaleBarLabel, NUMBER_FORMAT_LABEL, PHYSICAL_SCALE_BAR_UNITS, restFrameShiftValidationMessage, SWATCH_COLORS, toFixed} from "utilities";
 import {limitsOf} from "utilities/settings/settingRules";
 
+import {ImageMaskPanelComponent} from "./ImageMaskPanelComponent";
+
 import "./ImageViewSettingsPanelComponent.scss";
 
 const CORNER_OPTIONS = [
@@ -1144,6 +1146,16 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     <Tab id={ImageViewSettingsPanelTabs.COLORBAR} title={ImageViewSettingsPanelTabs.COLORBAR} panel={<ScrollShadow>{colorbarPanel}</ScrollShadow>} />
                     <Tab id={ImageViewSettingsPanelTabs.BEAM} title={ImageViewSettingsPanelTabs.BEAM} panel={<ScrollShadow>{beamPanel}</ScrollShadow>} disabled={appStore.frameNum <= 0} />
                     <Tab id={ImageViewSettingsPanelTabs.SCALE_BAR} title={ImageViewSettingsPanelTabs.SCALE_BAR} panel={<ScrollShadow>{scaleBarPanel}</ScrollShadow>} disabled={appStore.frameNum <= 0} />
+                    <Tab
+                        id={ImageViewSettingsPanelTabs.MASK}
+                        title={ImageViewSettingsPanelTabs.MASK}
+                        panel={
+                            <ScrollShadow>
+                                <ImageMaskPanelComponent />
+                            </ScrollShadow>
+                        }
+                        disabled={appStore.frameNum <= 0}
+                    />
                     <Tab id={ImageViewSettingsPanelTabs.CONVERSION} title={ImageViewSettingsPanelTabs.CONVERSION} panel={<ScrollShadow>{spectralPanel}</ScrollShadow>} disabled={!isPVImage} />
                 </Tabs>
             </div>

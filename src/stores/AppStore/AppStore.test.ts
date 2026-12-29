@@ -1773,6 +1773,7 @@ describe("AppStore after a reconnect", () => {
             vectorOverlayConfig: {isEnabled: false},
             applyContours: rs.fn(),
             applyVectorOverlay: rs.fn(),
+            masks: [],
             ...properties
         }) as FrameStore;
     const openImages = (...frames: FrameStore[]) => runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store}))));
@@ -1826,6 +1827,72 @@ describe("AppStore after a reconnect", () => {
             [0, 0],
             [1, 1]
         ]);
+    });
+
+    describe("with another mask", () => {
+        const mask = {stokes: 0, min: 0.5, isInsideHidden: false};
+        const createMaskedFrame = (properties: object = {}) =>
+            createFrame(0, {
+                renderConfig: {updateCubeHistogram: rs.fn(), isUsingCubeHistogram: false, isUsingCubeHistogramContours: false},
+                contourStores: new Map([[1, {expectNew: rs.fn()}]]),
+                vectorOverlayStore: {expectNew: rs.fn()},
+                setMasks(this: {masks: unknown}, masks: unknown) {
+                    this.masks = masks;
+                },
+                ...properties
+            });
+        let setImageMask: MockInstance<typeof backendService.setImageMask>;
+        let forgetTiles: MockInstance;
+
+        beforeEach(() => {
+            setStatus(ConnectionStatus.ACTIVE);
+            setImageMask = rs.spyOn(backendService, "setImageMask").mockResolvedValue({outcome: {}});
+            forgetTiles = rs.spyOn(tileService, "forgetTiles").mockImplementation(() => {});
+            rs.spyOn(appStore.regionAnalyses, "forgetMaskedResults").mockImplementation(() => {});
+        });
+
+        test.each([true, false])("an image forgets what it has, and asks for its tiles again. Its plane is shown: %s", async isPlaneShown => {
+            const frame = createMaskedFrame();
+            openImages(frame);
+            rs.spyOn(tileService, "isPlaneShown").mockReturnValue(isPlaneShown);
+            rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame]);
+
+            await appStore.applyMasks(frame, [mask]);
+
+            expect(setImageMask).toHaveBeenCalledWith(0, [{stokes: {index: 0}, min: 0.5, isInsideHidden: false}]);
+            expect(frame.masks).toEqual([mask]);
+            expect(forgetTiles).toHaveBeenCalledWith(0);
+            expect(appStore.regionAnalyses.forgetMaskedResults).toHaveBeenCalledWith(frame);
+            expect(frame.contourStores.get(1)?.expectNew).toHaveBeenCalled();
+            // The backend sends the histogram of the shown plane by itself.
+            expect(requestTiles.mock.calls.map(([, , isNewPlane]) => !!isNewPlane)).toEqual([!isPlaneShown]);
+        });
+
+        test("an image keeps its mask when the backend refuses the new one", async () => {
+            const frame = createMaskedFrame();
+            openImages(frame);
+            setImageMask.mockRejectedValue(new Error("no memory"));
+            await expect(appStore.applyMasks(frame, [mask])).rejects.toThrow("no memory");
+            expect([frame.masks, forgetTiles.mock.calls]).toEqual([[], []]);
+        });
+
+        test("a moment of an earlier mask is made with it, and the image gets its own mask back", async () => {
+            const frame = createMaskedFrame({masks: [mask]});
+            openImages(frame);
+            const sent: unknown[] = [];
+            setImageMask.mockImplementation(async (_fileId, ranges) => {
+                sent.push(ranges.map(({min}) => min));
+                return {};
+            });
+            const send = async () => sent.push("moment");
+            await appStore.sendWithMasks(frame, [], send);
+            expect(sent).toEqual([[], "moment", [0.5]]);
+            expect(forgetTiles).toHaveBeenCalledTimes(1);
+
+            sent.length = 0;
+            await appStore.sendWithMasks(frame, [{...mask}], send);
+            expect(sent).toEqual(["moment"]);
+        });
     });
 
     test("asks for no view of an image that is not there again", async () => {

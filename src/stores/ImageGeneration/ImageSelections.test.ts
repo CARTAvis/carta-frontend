@@ -5,7 +5,7 @@ import {type FrameStore} from "stores/Frame";
 
 import "stores";
 
-import {regionShapeMessageOf, shownRegionShapeMessageOf, stokesSelectionOf} from "./ImageSelections";
+import {maskRangeMessageOf, regionShapeMessageOf, shownRegionShapeMessageOf, stokesSelectionOf} from "./ImageSelections";
 
 const REGION = {
     regionType: CARTA.RegionType.RECTANGLE,
@@ -72,4 +72,10 @@ describe("the Stokes of a request", () => {
             expect(CARTA.PolarizationType[name]).toBe(Polarizations[name]);
         }
     });
+});
+
+test("a mask names a stored and a computed Stokes for the backend, and leaves out a missing limit", () => {
+    const frame = {frameInfo: {fileInfoExtended: {stokes: 4}}} as FrameStore;
+    expect(maskRangeMessageOf(frame, {stokes: 2, min: 0, isInsideHidden: false})).toEqual({stokes: {index: 2}, min: 0, isInsideHidden: false});
+    expect(maskRangeMessageOf(frame, {stokes: 14, max: 1, isInsideHidden: true})).toEqual({stokes: {computed: 14}, max: 1, isInsideHidden: true});
 });

@@ -10,9 +10,16 @@ import {ResizeDetector} from "components/Shared";
 import {HelpType, ImageType, LayerListSettingsTabs} from "enums";
 import {type ImageItem} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {describeMask, type FrameStore, type ImageMask} from "stores/Frame";
 import {DEFAULT_LAYER_LIST_COLUMN_WIDTHS} from "stores/Widgets";
 
 import "./LayerListComponent.scss";
+
+/** Says what a mask of an image hides, with the polarization if the image has several. */
+function describeMaskOf(frame: FrameStore, mask: ImageMask): string {
+    const text = describeMask(mask, frame.shownUnitOf(mask.stokes));
+    return frame.stokesNumbers.length > 1 ? `${text} (${frame.polarizationInfo[frame.stokesNumbers.indexOf(mask.stokes)]})` : text;
+}
 
 @observer
 export class LayerListComponent extends React.Component<WidgetProps> {
@@ -132,6 +139,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
         const isRasterVisible = isColorBlending ? image.store.isRasterVisible : frame.renderConfig.isVisible;
         const toggleRasterVisible = isColorBlending ? image.store.toggleRasterVisible : frame.renderConfig.toggleVisibility;
 
+        const maskedFrame = !isColorBlending && frame.isMasked ? frame : undefined;
         const shouldShowContourButton = isColorBlending ? image.store.frames.map(f => f.contourConfig.isEnabled).includes(true) : frame.contourConfig.isEnabled;
         const isContourVisible = isColorBlending ? image.store.isContourVisible : frame.contourConfig.isVisible;
         const toggleContourVisible = isColorBlending ? image.store.toggleContourVisible : frame.contourConfig.toggleVisibility;
@@ -160,6 +168,24 @@ export class LayerListComponent extends React.Component<WidgetProps> {
                             R
                         </AnchorButton>
                     </Tooltip>
+                    {maskedFrame && (
+                        <Tooltip
+                            position={"bottom"}
+                            content={
+                                <span>
+                                    Hides pixels {maskedFrame.masks.map(mask => describeMaskOf(maskedFrame, mask)).join(", ")}
+                                    <br />
+                                    <i>
+                                        <small>Click to change the mask</small>
+                                    </i>
+                                </span>
+                            }
+                        >
+                            <AnchorButton variant="minimal" size="small" active={true} intent="warning" onClick={() => appStore.maskEditor.open(maskedFrame)} data-testid="image-list-mask-button">
+                                M
+                            </AnchorButton>
+                        </Tooltip>
+                    )}
                     {shouldShowContourButton && (
                         <Tooltip
                             position={"bottom"}
@@ -520,7 +546,9 @@ export class LayerListComponent extends React.Component<WidgetProps> {
         const currentRasterScalingReference = appStore.rasterScalingReference;
         const timeSeriesMembership = appStore.frames.map(frame => appStore.timeSeriesStore.isMember(frame));
         const isAnimationActive = appStore.animatorStore.isAnimationActive;
+        const masks = appStore.frames.map(f => f.masks);
         const cellRendererDependencies = [
+            masks,
             frameChannels,
             frameStokes,
             activeImageIndex,

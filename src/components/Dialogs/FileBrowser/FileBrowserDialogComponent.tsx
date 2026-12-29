@@ -297,7 +297,18 @@ export class FileBrowserDialogComponent extends React.Component {
             throw new Error("No directory selected");
         }
 
-        await appStore.saveFile(directory, filename, fileBrowserStore.saveFileType, fileBrowserStore.saveRegionId, saveChannels, saveStokes, fileBrowserStore.shouldDropDegenerateAxes, restFreq, shouldOverwrite);
+        await appStore.saveFile(
+            directory,
+            filename,
+            fileBrowserStore.saveFileType,
+            fileBrowserStore.saveRegionId,
+            saveChannels,
+            saveStokes,
+            fileBrowserStore.shouldDropDegenerateAxes,
+            restFreq,
+            shouldOverwrite,
+            fileBrowserStore.isSaveMaskIgnored
+        );
     };
 
     private handleSaveFileClicked = async () => {

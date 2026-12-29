@@ -61,6 +61,7 @@ import {
     type WorkspaceRegion,
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
+import type {WorkspaceMask} from "models/Workspace";
 import {CatalogApiService, MirrorTimeoutError} from "services";
 import {
     AppStore,
@@ -79,8 +80,10 @@ import {
     BEAM_SETTING_RULES,
     type FrameStore,
     getWorkspaceAnnotationStyles,
+    type ImageMask,
     LINE_REGION_SAMPLE_WIDTH_MAX,
     LINE_REGION_SAMPLE_WIDTH_MIN,
+    maskProblemOf,
     type OverlayBeamStore,
     type OverlayScaleBarStore,
     RegionStore,
@@ -251,6 +254,13 @@ function withReason(sentence: string, reason: string | undefined): string {
 /** Returns the text with its first letter in upper case, such as "The moment images of cube.fits". */
 function capitalized(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Returns the saved masks that an image can have. */
+function masksOf(saved: WorkspaceMask[], frame: FrameStore): ImageMask[] {
+    const limit = (value: unknown) => (typeof value === "number" ? value : undefined);
+    const masks = saved.map(({stokes, min, max, hides}) => ({stokes, min: limit(min), max: limit(max), isInsideHidden: hides === "inside"}));
+    return masks.filter((mask, index) => frame.stokesNumbers.includes(mask.stokes) && !maskProblemOf(mask) && masks.findIndex(({stokes}) => stokes === mask.stokes) === index);
 }
 
 /**
@@ -1356,7 +1366,32 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             this.repointed.images.set(fileInfo.id, {from: fileInfo.source, to: source});
         }
         this.adoptImage(fileInfo, frame);
+        yield* this.restoreMasks([fileInfo]);
         return "done";
+    }
+
+    /** Hides the pixels that the images hid, before anything is made from them. */
+    private *restoreMasks(images: WorkspaceFile[]): Generator<Promise<unknown>, void, any> {
+        for (const fileInfo of images) {
+            const frame = this.frameOf(fileInfo.id);
+            if (!frame || !fileInfo.masks?.length) {
+                continue;
+            }
+            const masks = masksOf(fileInfo.masks, frame);
+            const imageName = this.nameOf(fileInfo);
+            if (masks.length < fileInfo.masks.length) {
+                this.report(WorkspaceItemKind.Image, imageName, `Left out ${countOf(fileInfo.masks.length - masks.length, "mask")} of ${imageName} that this version cannot use`);
+            }
+            try {
+                yield* awaited(this.appStore.applyMasks(frame, masks));
+            } catch (err) {
+                console.error(err);
+                this.report(WorkspaceItemKind.Image, imageName, withReason(`Could not mask ${imageName}`, reasonOf(err)));
+            }
+            if (!this.isCurrent) {
+                return;
+            }
+        }
     }
 
     /**
@@ -1890,6 +1925,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             return "done";
         }
         this.restoreRestFrequencies(images);
+        yield* this.restoreMasks(images);
         yield* awaited(Promise.resolve());
         if (!this.isCurrent) {
             return "done";
@@ -1954,7 +1990,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             isStillWanted: () => !waiting.isSkipped && this.isCurrent,
             regionShape: region?.shape,
             regionShapeOwner: region?.owner,
-            plane: WorkspaceRestorer.savedPlaneOf(request)
+            plane: WorkspaceRestorer.savedPlaneOf(request),
+            masks: Array.isArray(generated.masks) ? masksOf(generated.masks, source) : undefined
         });
         const {images} = generated;
 

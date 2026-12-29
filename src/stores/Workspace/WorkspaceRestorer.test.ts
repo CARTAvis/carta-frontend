@@ -2355,6 +2355,33 @@ describe("WorkspaceRestorer", () => {
             expect(overlayBeamSettings).toMatchObject(placement);
         });
 
+        test("masks an image before it is drawn, and reports masks that it cannot have", async () => {
+            frameOverrides = {stokesNumbers: [0, 1, 14]};
+            const {appStore} = createSession();
+            const applyMasks = rs.fn(async (_frame: unknown, _masks: unknown) => {});
+            Object.assign(appStore, {applyMasks});
+            const masks = [
+                {stokes: 0, min: 0.5, hides: "outside" as const},
+                {stokes: 14, max: 3, hides: "inside" as const},
+                {stokes: 0, max: 9, hides: "outside" as const},
+                {stokes: 3, max: 9, hides: "outside" as const},
+                {stokes: 1, hides: "outside" as const}
+            ];
+
+            const problems = await restore(createWorkspace({files: [{...IMAGE, masks}]}));
+
+            expect(applyMasks.mock.calls).toEqual([
+                [
+                    appStore.frames[0],
+                    [
+                        {stokes: 0, min: 0.5, isInsideHidden: false},
+                        {stokes: 14, max: 3, isInsideHidden: true}
+                    ]
+                ]
+            ]);
+            expect(problems).toEqual(["Left out 3 masks of image.fits that this version cannot use"]);
+        });
+
         test("ignores the settings of a scale bar no control would set, and reports one that the image cannot have", async () => {
             const overlayScaleBarSettings = new OverlayScaleBarStore();
             const before = {...overlayScaleBarSettings};

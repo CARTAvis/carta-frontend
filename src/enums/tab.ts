@@ -52,6 +52,7 @@ export enum ImageViewSettingsPanelTabs {
     LABELS = "Labels",
     BEAM = "Beam",
     SCALE_BAR = "Scale bar",
+    MASK = "Mask",
     COLORBAR = "Colorbar",
     CONVERSION = "Conversion"
 }

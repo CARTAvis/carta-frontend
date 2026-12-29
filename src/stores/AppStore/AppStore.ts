@@ -92,6 +92,7 @@ import {
     type FrameInfo,
     FrameStore,
     type ImageGenerationRequest,
+    type ImageMask,
     type PointAnnotationStore,
     type RegionStore,
     type RulerAnnotationStore,
@@ -113,7 +114,8 @@ import {
     requestPlaneOf,
     requestShapeOf
 } from "stores/ImageGeneration/ImageGenerationRequests";
-import {regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
+import {maskRangeMessageOf, regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
+import {ImageMaskEditorStore} from "stores/ImageMaskEditor/ImageMaskEditorStore";
 import {LastSessionStore} from "stores/LastSession/LastSessionStore";
 import {ClipRegionFollower} from "stores/RegionAnalysis/ClipRegionFollower";
 import {ClipRuleApplier} from "stores/RegionAnalysis/ClipRuleApplier";
@@ -375,6 +377,7 @@ export class AppStore {
     @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<string, ShownHistogram>>> = new Map();
     readonly regionAnalyses = new RegionAnalysisStore(this);
     readonly sessionRestore = new SessionRestoreStore(this);
+    readonly maskEditor = new ImageMaskEditorStore(this);
 
     /** Whether the images are being restored after a reconnect. */
     get isResumingSession(): boolean {
@@ -1222,7 +1225,18 @@ export class AppStore {
     }
 
     @flow.bound
-    *saveFile(directory: string, filename: string, fileType: CARTA.FileType, regionId?: number, channels?: number[], stokes?: number[], shouldDropDegenerateAxes?: boolean, restFreq?: number, shouldOverwrite: boolean = false) {
+    *saveFile(
+        directory: string,
+        filename: string,
+        fileType: CARTA.FileType,
+        regionId?: number,
+        channels?: number[],
+        stokes?: number[],
+        shouldDropDegenerateAxes?: boolean,
+        restFreq?: number,
+        shouldOverwrite: boolean = false,
+        isMaskIgnored: boolean = false
+    ) {
         if (!this.activeFrame) {
             throw new Error("No active image");
         }
@@ -1233,7 +1247,7 @@ export class AppStore {
         const fileId = this.activeFrame.frameInfo.fileId;
         try {
             const region = regionId === undefined ? undefined : shownRegionShapeMessageOf(this.activeFrame, regionId);
-            const ack = yield this.backendService.saveFile(fileId, directory, filename, fileType, region, channels, stokes, !shouldDropDegenerateAxes, restFreq, shouldOverwrite);
+            const ack = yield this.backendService.saveFile(fileId, directory, filename, fileType, region, channels, stokes, !shouldDropDegenerateAxes, restFreq, shouldOverwrite, isMaskIgnored);
             AppToaster.show({icon: "saved", message: `${filename} saved.`, intent: "success", timeout: 3000});
             this.fileBrowserStore.hideFileBrowser();
             this.endFileSaving();
@@ -1854,6 +1868,7 @@ export class AppStore {
         }
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
+        const masks = options.masks ?? frame.masks;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -1873,7 +1888,7 @@ export class AppStore {
 
         const momentImages: FrameStore[] = [];
         try {
-            const ack: CARTA.MomentCalculationAck.$Properties = yield this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId));
+            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWithMasks(frame, masks, () => this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId)));
             options.onAnswer?.(ack);
             const made = (ack.images ?? []).filter(({image, outcome}) => image && !outcome?.code);
             if (!isStillWanted()) {
@@ -1891,7 +1906,8 @@ export class AppStore {
                     restFreq: message.restFreq,
                     regionShape: region?.shape,
                     regionShapeOwner: region?.owner,
-                    plane
+                    plane,
+                    masks
                 };
                 for (const {image, output} of made) {
                     if (this.addFrame(CARTA.OpenFileAck.create(image!), "", false, "", true)) {
@@ -1982,6 +1998,7 @@ export class AppStore {
         }
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
+        const masks = options.masks ?? frame.masks;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -1998,7 +2015,7 @@ export class AppStore {
 
         let pvImage: FrameStore | undefined;
         try {
-            const ack: CARTA.PvCalculationAck.$Properties = yield this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId));
+            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWithMasks(frame, masks, () => this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId)));
             options.onAnswer?.(ack);
             const {image} = ack;
             if (!image) {
@@ -2019,7 +2036,8 @@ export class AppStore {
                             reverse: message.reverse,
                             regionShape: region?.shape,
                             regionShapeOwner: region?.owner,
-                            plane
+                            plane,
+                            masks
                         }
                     };
                     pvImage = newPVImage;
@@ -2144,6 +2162,7 @@ export class AppStore {
     /**
      * Adds the model and residual images of a fit to the session.
      *
+     * @param masks - the masks that the image had when the fit was sent.
      * @param isReplacedByNextFit - whether the next fit of the Image Fitting dialog closes the images.
      */
     @action addFittingImages(
@@ -2152,6 +2171,7 @@ export class AppStore {
         {modelImage, residualImage}: CARTA.FittingCalculationAck.$Properties,
         region: OwnedRegionShape | undefined,
         plane: WorkspaceImagePlane | undefined,
+        masks: readonly ImageMask[],
         isReplacedByNextFit: boolean = true
     ): FrameStore[] {
         const request: ImageGenerationRequest = {
@@ -2165,7 +2185,8 @@ export class AppStore {
             solver: message.solver,
             regionShape: region?.shape,
             regionShapeOwner: region?.owner,
-            plane
+            plane,
+            masks
         };
         const images: FrameStore[] = [];
         for (const [image, fittingImage] of [
@@ -2236,14 +2257,15 @@ export class AppStore {
             }
             const region = requestShapeOf(frame, message.regionId, options);
             const plane = requestPlaneOf(frame, options.plane);
+            const masks = options.masks ?? frame.masks;
             const request = fittingCalculationOf(message, frame, region, plane, this.reserveFileId);
             this.imageFittingStore.sentRequest = request;
-            const ack: CARTA.FittingCalculationAck.$Properties = yield this.backendService.requestFitting(request);
+            const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWithMasks(frame, masks, () => this.backendService.requestFitting(request));
             if (!isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else {
                 this.imageFittingStore.setResultString(frame, message, ack);
-                fittingImages.push(...this.addFittingImages(frame, message, ack, region, plane));
+                fittingImages.push(...this.addFittingImages(frame, message, ack, region, plane, masks));
             }
             const madeCount = ack.resultValues?.length ?? 0;
             if (madeCount < message.initialValues.length && !isRestoring) {
@@ -2734,6 +2756,7 @@ export class AppStore {
             setInterval(this.regionAnalyses.refresh, AppStore.RequirementsCheckInterval);
             this.regionAnalyses.followImages();
             new ClipRegionFollower(this).follow();
+            this.maskEditor.follow();
             new ClipRuleApplier(this).follow();
         }
 
@@ -3017,6 +3040,74 @@ export class AppStore {
             this.requestCubeHistogram(fileId);
         }
     };
+
+    /**
+     * Replaces the masks of an image, and shows it with the new ones.
+     *
+     * @throws the error of the backend. Then the image keeps its masks.
+     */
+    applyMasks = async (frame: FrameStore, masks: readonly ImageMask[]): Promise<void> => {
+        this.animatorStore.stopAnimation();
+        await this.sendMasks(frame, masks);
+        if (this.getFrame(frame.frameInfo.fileId) === frame) {
+            this.showMasked(frame, masks);
+        }
+    };
+
+    /** Tells the backend the masks of an image, and changes nothing here. */
+    sendMasks(frame: FrameStore, masks: readonly ImageMask[] = frame.masks) {
+        return this.backendService.setImageMask(
+            frame.frameInfo.fileId,
+            masks.map(mask => maskRangeMessageOf(frame, mask))
+        );
+    }
+
+    /**
+     * Sends a request that makes images from `frame`, with the masks that they were made with before. The image gets its own masks back.
+     * The backend handles the messages in their order, and a calculation keeps the masks that it began with.
+     */
+    async sendWithMasks<T>(frame: FrameStore, masks: readonly ImageMask[] | undefined, send: () => Promise<T>): Promise<T> {
+        if (!masks || _.isEqual(masks, frame.masks)) {
+            return send();
+        }
+        const own = frame.masks;
+        const [, answer] = await Promise.all([
+            this.sendMasks(frame, masks),
+            send(),
+            this.sendMasks(frame, own).then(() => {
+                // Some tiles can have come with the other masks.
+                if (this.getFrame(frame.frameInfo.fileId) === frame && this.isImageAvailable(frame)) {
+                    this.showMasked(frame, own);
+                }
+            })
+        ]);
+        return answer;
+    }
+
+    /** The backend sends the histogram, the live analyses, the contours and the vectors again. The tiles have to be asked for. */
+    @action private showMasked(frame: FrameStore, masks: readonly ImageMask[]) {
+        const {renderConfig} = frame;
+        const {fileId} = frame.frameInfo;
+        frame.setMasks(masks);
+        this.tileService.forgetTiles(fileId);
+        this.regionAnalyses.forgetMaskedResults(frame);
+        renderConfig.updateCubeHistogram(null, 0);
+        frame.contourStores.forEach(contourStore => contourStore.expectNew());
+        if (frame.vectorOverlayConfig.isEnabled) {
+            frame.vectorOverlayStore.expectNew();
+        }
+        if (!this.tileService.isPlaneShown(fileId)) {
+            // The backend has cancelled the frame of the new plane.
+            this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
+        } else if (!this.channelMapStore.isChannelMapEnabled && this.imageViewConfigStore.visibleFrames.includes(frame)) {
+            const [tiles, focusPoint] = frame.requiredTiles;
+            this.updateViews([{frame, tiles, focusPoint}]);
+        }
+        this.channelMapStore.requestChannels();
+        if (renderConfig.isUsingCubeHistogram || renderConfig.isUsingCubeHistogramContours) {
+            this.requestCubeHistogram(fileId);
+        }
+    }
 
     /** Names the images and catalogs that a reconnect could not bring back. */
     showRestoreFailure(message: string, isCancelled: boolean) {

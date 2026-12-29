@@ -1,7 +1,7 @@
 import type {CARTA} from "carta-protobuf";
 
 import {COMPUTED_POLARIZATIONS, type Point2D} from "models";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, type ImageMask} from "stores/Frame";
 
 /** The shape of a region in pixels, with the rotation in degrees. A region of the session has these fields too. */
 export interface ShapeInPixels {
@@ -41,6 +41,11 @@ export function shownRegionShapeMessageOf(frame: FrameStore, regionId: number): 
 export function stokesSelectionOf(frame: FrameStore, stokes: number = frame.requiredStokes): CARTA.StokesSelection.$Properties {
     const isStored = stokes < (frame.frameInfo?.fileInfoExtended?.stokes ?? 0);
     return !isStored && COMPUTED_POLARIZATIONS.has(stokes) ? {computed: stokes as CARTA.PolarizationType} : {index: stokes};
+}
+
+/** Returns a mask as `SetImageMask` sends it. */
+export function maskRangeMessageOf(frame: FrameStore, {stokes, min, max, isInsideHidden}: ImageMask): CARTA.MaskRange.$Properties {
+    return {stokes: stokesSelectionOf(frame, stokes), ...(min === undefined ? {} : {min}), ...(max === undefined ? {} : {max}), isInsideHidden};
 }
 
 /** Returns the number that the frontend uses for a Stokes: the index in the file, or the type of a computed polarization. */

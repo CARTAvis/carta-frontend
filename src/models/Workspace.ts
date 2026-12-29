@@ -388,6 +388,14 @@ export interface WorkspaceScaleBar extends WorkspaceOverlayPlacement {
     fontSize: number;
 }
 
+/** Hides pixels of one Stokes by their value. Both limits belong to the range. A limit that is left out is no limit. */
+export interface WorkspaceMask {
+    stokes: number;
+    min?: number;
+    max?: number;
+    hides: "outside" | "inside";
+}
+
 export interface WorkspaceFile {
     id: number;
     source?: WorkspaceImageSource;
@@ -427,6 +435,8 @@ export interface WorkspaceFile {
     beam?: {visible: boolean; color: string; type: BeamType; width: number} & WorkspaceOverlayPlacement;
     /** The scale bar settings of an image that has a pixel size on the sky. */
     scaleBar?: WorkspaceScaleBar;
+    /** The masks by value, at most one for each Stokes. */
+    masks?: WorkspaceMask[];
     /**
      * The offset coordinates, once the image has an offset center. Saves the center in image pixels, whether the center is the origin
      * or the pole, and whether they are shown. A workspace that leaves out `shown` shows them.
@@ -599,6 +609,8 @@ export interface WorkspaceGeneratedFile extends Omit<WorkspaceFile, "source" | "
  */
 export interface WorkspaceGeneratedImages {
     request: WorkspaceGenerationRequest;
+    /** The masks that the image of the request had when the request was made. Left out when they are those that it has now. */
+    masks?: WorkspaceMask[];
     images: WorkspaceGeneratedFile[];
 }
 

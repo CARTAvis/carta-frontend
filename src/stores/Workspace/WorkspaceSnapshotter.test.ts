@@ -894,6 +894,25 @@ describe("WorkspaceSnapshotter", () => {
             expect(validate.errors).toBeNull();
         });
 
+        test("saves the masks of an image, and those of a moment image that was made with others", () => {
+            const {appStore, frame} = createSession();
+            const [old, now] = [[{stokes: 0, max: 5, isInsideHidden: true}], [{stokes: 0, min: 0.5, isInsideHidden: false}]];
+            Object.assign(frame, {masks: now});
+            appStore.frames.push(
+                createMomentImage(3, {...momentRequestOf(frame, -1), masks: old}, CARTA.Moment.MAX_OF_THE_SPECTRUM) as never,
+                createMomentImage(4, {...momentRequestOf(frame, -1), masks: []}, CARTA.Moment.MAX_OF_THE_SPECTRUM) as never,
+                createMomentImage(5, {...momentRequestOf(frame, -1), masks: [...now]}, CARTA.Moment.MAX_OF_THE_SPECTRUM) as never
+            );
+
+            const {workspace} = new WorkspaceSnapshotter().capture();
+
+            expect(workspace.files?.[0].masks).toEqual([{stokes: 0, min: 0.5, hides: "outside"}]);
+            expect(workspace.generatedImages?.map(({masks}) => masks)).toEqual([[{stokes: 0, max: 5, hides: "inside"}], [], undefined]);
+            const validate = new Ajv().compile(WORKSPACE_SCHEMA);
+            validate(workspace);
+            expect(validate.errors).toBeNull();
+        });
+
         test.each([
             ["moment", (source: unknown) => momentRequestOf(source)],
             ["pv", (source: unknown) => ({type: "pv", source, regionId: 5, width: 3, reverse: false})],

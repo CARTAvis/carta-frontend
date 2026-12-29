@@ -252,6 +252,23 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             expect(sent()).toHaveLength(2);
         });
+
+        test("is not used after another mask. The backend calculates the live results again by itself", async () => {
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            const {result} = store.calculate({kind: "quantiles", frame: frame as never, channel: 0, stokes: 0});
+            store.forgetMaskedResults(frame as never);
+            expect([store.cache.size, cancelled(), sent().length]).toEqual([0, [], 2]);
+
+            answer(1, {statistics: {...STATISTICS, sum: 3}});
+            expect(shown(StatsType.Sum)).toBe(3);
+            const {size} = store.cache;
+            // This one began before the mask.
+            answer(2, {quantiles: {}});
+            await result;
+            expect(store.cache.size).toBe(size);
+        });
     });
 
     test("a result is shown once, and again after another channel", () => {

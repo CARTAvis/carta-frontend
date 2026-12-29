@@ -20,6 +20,7 @@ import {
     type WorkspaceImagePlane,
     type WorkspaceImageSource,
     type WorkspaceIssue,
+    type WorkspaceMask,
     type WorkspaceOverlayPlacement,
     type WorkspaceRegionShape,
     type WorkspaceScaleBar,
@@ -27,7 +28,7 @@ import {
 } from "models";
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
-import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
+import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
@@ -53,6 +54,10 @@ function captureScaleBar(scaleBar: OverlayScaleBarStore): WorkspaceScaleBar {
         fontSize: scaleBar.fontSize,
         ...placementOf(scaleBar)
     };
+}
+
+function savedMasksOf(masks: readonly ImageMask[]): WorkspaceMask[] {
+    return masks.map(({stokes, min, max, isInsideHidden}) => ({stokes, ...(min === undefined ? {} : {min}), ...(max === undefined ? {} : {max}), hides: isInsideHidden ? "inside" : "outside"}));
 }
 
 /** What a capture produced, and what it could not take with it. */
@@ -248,7 +253,7 @@ export class WorkspaceSnapshotter {
 
         for (const [frame, id] of this.closedImageIds) {
             if (!frame.frameInfo.generated) {
-                this.workspace.files.push({id, source: WorkspaceSnapshotter.imageSourceOf(frame), closed: true, aipsBeamSupport: frame.hasAipsBeamSupport});
+                this.workspace.files.push({id, source: WorkspaceSnapshotter.imageSourceOf(frame), closed: true, aipsBeamSupport: frame.hasAipsBeamSupport, ...(frame.masks?.length ? {masks: savedMasksOf(frame.masks)} : {})});
             }
         }
 
@@ -553,6 +558,9 @@ export class WorkspaceSnapshotter {
                 workspaceFile.scaleBar = scaleBar;
             }
         }
+        if (frame.masks?.length) {
+            workspaceFile.masks = savedMasksOf(frame.masks);
+        }
         if (frame.titleCustomText !== frame.defaultTitleText) {
             workspaceFile.titleCustomText = frame.titleCustomText;
         }
@@ -691,11 +699,22 @@ export class WorkspaceSnapshotter {
                 const image = this.captureImage(frame, workspaceImageId, undefined);
                 return [{...image, ...origin}];
             });
-            return images.length ? [{request: workspaceRequest, images}] : [];
+            return images.length ? [{request: workspaceRequest, ...this.maskFieldOf(request), images}] : [];
         });
         if (generatedImages.length) {
             this.workspace.generatedImages = generatedImages;
         }
+    }
+
+    /** Returns the masks that the source of a request had then, or no field when they are those that the workspace saves for it. */
+    private maskFieldOf(request: ImageGenerationRequest): {masks?: WorkspaceMask[]} {
+        if (request.type === "hips" || !request.masks) {
+            return {};
+        }
+        // A closed generated image is saved without its masks.
+        const {source, masks} = request;
+        const isSavedWithoutMasks = this.closedImageIds.has(source) && source.frameInfo.generated;
+        return isEqual(masks, isSavedWithoutMasks ? [] : source.masks) ? {} : {masks: savedMasksOf(masks)};
     }
 
     /** Returns a request as the workspace saves it, with its image and region named by their workspace IDs. */
