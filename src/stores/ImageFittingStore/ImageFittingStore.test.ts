@@ -3,6 +3,7 @@ import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
+import {AppToaster} from "components/Shared";
 import {CoordinateMode, NumberFormatType} from "enums";
 import {AppStore, ImageFittingStore, OverlaySettings} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -168,8 +169,23 @@ describe("ImageFittingStore ellipse regions", () => {
         expect(await createRegionOf({})).toEqual({center: {x: 4, y: 6}, size: {x: 2, y: 1}, rotation: 10});
     });
 
-    test("stay upright where CARTA cannot rotate a region", async () => {
-        expect((await createRegionOf({hasSquarePixels: false})).rotation).toBe(0);
+    test("become polygons where CARTA cannot rotate a region", async () => {
+        const show = rs.spyOn(AppToaster, "show").mockReturnValue(undefined as any);
+        const addRegionAsync = rs.fn(async (_type: CARTA.RegionType, _points: {x: number; y: number}[], _rotation: number, _name: string) => undefined);
+        const center = {x: 4, y: 6};
+        const fittingResultRegionParams = [10, 90, 0].map(rotation => ({points: [center, {x: 2, y: 1}], rotation}));
+        const frame = {fittingResultRegionParams, hasSquarePixels: false, regionSet: {addRegionAsync}} as unknown as FrameStore;
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, frames: [frame]} as unknown as AppStore);
+        await new ImageFittingStore().createRegions();
+
+        const [tilted, turned, upright] = addRegionAsync.mock.calls;
+        expect(tilted[0]).toBe(CARTA.RegionType.POLYGON);
+        expect(tilted[1]).toHaveLength(64);
+        // The first corner is at the end of the axis along the angle, which goes from y to the left.
+        expect(tilted[1][0]).toEqual({x: expect.closeTo(4 - 2 * Math.sin(Math.PI / 18)), y: expect.closeTo(6 + 2 * Math.cos(Math.PI / 18))});
+        expect(turned.slice(0, 3)).toEqual([CARTA.RegionType.ELLIPSE, [center, {x: 1, y: 2}], 0]);
+        expect(upright.slice(0, 3)).toEqual([CARTA.RegionType.ELLIPSE, [center, {x: 2, y: 1}], 0]);
+        expect(JSON.stringify(show.mock.calls)).toContain("Created 3 ellipse regions. 1 of them is a polygon");
     });
 
     test("use the pixels of the spatial reference of a matched image", async () => {
@@ -224,7 +240,8 @@ describe("ImageFittingStore center errors", () => {
         rs.restoreAllMocks();
     });
 
-    const getErrors = (toOffsets: (x: number, y: number) => {x: number; y: number}, error: {x: number; y: number}) => {
+    let shownResults = "";
+    const getErrors = (toOffsets: (x: number, y: number) => {x: number; y: number}, error: {x: number; y: number}, shape = {fwhm: {x: 2, y: 2}, pa: 0}) => {
         const declination = Math.PI / 3;
         // An image centered at RA 0 and declination 60 degrees, with pixels of 3.6 arcsec. AST gives an RA from 0 to a full turn.
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => {
@@ -246,9 +263,10 @@ describe("ImageFittingStore center errors", () => {
         } as unknown as FrameStore;
         const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
-        const value = {center: {x: 0, y: 0}, amp: 1, fwhm: {x: 2, y: 2}, pa: 0};
+        const value = {center: {x: 0, y: 0}, amp: 1, ...shape};
         new ImageFittingStore().setResultString(frame, REQUEST, {resultValues: [value], resultErrors: [{...value, center: error}]});
-        const lines = setFittingResult.mock.calls[0][0].split("\n");
+        shownResults = setFittingResult.mock.calls[0][0];
+        const lines = shownResults.split("\n");
         return ["Center X", "Center Y"].map(name => Number(lines.find(line => line.startsWith(name))?.match(/\u00b1 ([\d.]+)/)?.[1]));
     };
 
@@ -257,6 +275,14 @@ describe("ImageFittingStore center errors", () => {
         // 3.6 arcsec / cos(60 deg) / 15 in seconds of time
         expect(x).toBeCloseTo(0.48, 4);
         expect(y).toBeCloseTo(1.8, 4);
+    });
+
+    test("come with the angle in the image and the one from north to east", () => {
+        // North is on the left, and east at the top.
+        getErrors((x, y) => ({x: -y, y: -x}), {x: 1, y: 0.5}, {fwhm: {x: 3, y: 2}, pa: 30});
+        const lines = shownResults.split("\n");
+        expect(lines.find(line => line.startsWith("Angle (image)"))).toContain("= 30 ");
+        expect(lines.find(line => line.startsWith("P.A. (N to E)"))).toContain("= 60 ");
     });
 
     test("combine both pixel axes in a rotated image", () => {

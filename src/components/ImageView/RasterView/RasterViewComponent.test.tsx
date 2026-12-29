@@ -50,3 +50,72 @@ describe("RasterViewComponent PV preview", () => {
         expect(calls).toEqual(["draw", "delete texture1", "draw", "delete texture2"]);
     });
 });
+
+describe("RasterViewComponent color blending", () => {
+    // Each pixel is the list of what was drawn on it, or empty.
+    type Pixels = string[][];
+
+    /** Draws layers. A layer has the value 1, NaN, or undefined outside the image. */
+    function draw(layers: (number | undefined)[][], alpha: number[], nanAlpha = 1) {
+        const target = {
+            pixels: layers[0].map(() => []) as Pixels,
+            globalAlpha: 1,
+            globalCompositeOperation: "source-over"
+        };
+        let shared: Pixels = [];
+        let copyCount = 0;
+        // What the shader and the blending of WebGL do for each selection
+        const render = ({index}: {index: number}, selection: number, shouldKeepPixels = false) => {
+            const drawn = layers[index].map((value, i) => {
+                const before = shouldKeepPixels ? shared[i] : [];
+                if (value === undefined) {
+                    return before;
+                }
+                const hasNoValue = isNaN(value);
+                switch (selection) {
+                    case 1:
+                        return hasNoValue ? before : [];
+                    case 2:
+                    case 4:
+                        return hasNoValue ? [selection === 2 ? "nan" : "black"] : before;
+                    default:
+                        return [hasNoValue ? "black" : `layer${index}`];
+                }
+            });
+            shared = drawn;
+            return true;
+        };
+        const copy = () => {
+            copyCount++;
+            target.pixels = target.pixels.map((drawn, i) => {
+                const added = shared[i].map(color => `${color} ${target.globalAlpha}`);
+                if (!added.length) {
+                    return drawn;
+                }
+                return target.globalCompositeOperation === "lighter" ? [...drawn, ...added] : target.globalCompositeOperation === "destination-out" ? [] : nanAlpha < 1 ? [...drawn, ...added] : added;
+            });
+        };
+        Object.create(RasterViewComponent.prototype).drawColorBlending(target, {frames: layers.map((_, index) => ({index})), alpha}, render, copy, nanAlpha);
+        return {pixels: target.pixels.map(drawn => drawn.join(" + ")), copyCount};
+    }
+
+    const layerValues = [
+        [1, 1, NaN, NaN, undefined, undefined],
+        [1, NaN, 1, NaN, NaN, undefined]
+    ];
+    const sums = ["layer0 1 + layer1 0.5", "layer0 1 + black 0.5", "black 1 + layer1 0.5"];
+
+    test("a pixel without a value adds nothing, and has the NaN color only if no layer has a value", () => {
+        expect(draw(layerValues, [1, 0.5])).toEqual({pixels: [...sums, "nan 1", "nan 1", ""], copyCount: 3});
+    });
+
+    test("nothing is behind a NaN color that is not opaque", () => {
+        expect(draw(layerValues, [1, 0.5], 0.5)).toEqual({pixels: [...sums, "nan 1", "nan 1", ""], copyCount: 4});
+        expect(draw(layerValues, [1, 0.5], 0)).toEqual({pixels: [...sums, "", "", ""], copyCount: 3});
+    });
+
+    test("a layer with the alpha 0 is not visible, so its values do not count", () => {
+        expect(draw([[NaN], [1]], [1, 0]).pixels).toEqual(["nan 1"]);
+        expect(draw([[1], [NaN]], [0, 0]).pixels).toEqual([""]);
+    });
+});

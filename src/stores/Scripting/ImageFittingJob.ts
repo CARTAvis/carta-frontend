@@ -8,6 +8,7 @@ import {IsCancelledRequest} from "services";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {fittingCalculationOf, type FittingImageRequest, type OwnedRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {type GaussianInPixels, type GaussianOnSky, gaussianOnSky} from "utilities/fitting/gaussianOnSky";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
 import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
@@ -26,8 +27,9 @@ export interface FittingComponentSettings {
     center: {x: number; y: number};
     amplitude: number;
     fwhm: {x: number; y: number};
-    pa: number;
-    /** Whether to keep each parameter fixed: center x, center y, amplitude, FWHM x, FWHM y and P.A. The default fits all of them. */
+    /** The angle of the first axis of `fwhm`, in degrees, counterclockwise from the y axis of the image */
+    angle: number;
+    /** Whether to keep each parameter fixed: center x, center y, amplitude, FWHM x, FWHM y and the angle. The default fits all of them. */
     fixed?: boolean[];
 }
 
@@ -59,11 +61,13 @@ export interface FittedComponent {
     /** The center in world coordinates, formatted as the WCS overlay shows them. Null for an image without a celestial WCS. */
     centerWorld: {x: string; y: string} | null;
     amplitude: number | null;
-    /** The FWHM along the major and minor axes, in pixels. */
+    /** The FWHM along `angle` and across it, in pixels. */
     fwhm: {x: number | null; y: number | null};
-    /** The FWHM in arcsec. Null for an image without a celestial WCS. */
+    /** In degrees, counterclockwise from the y axis of the image. */
+    angle: number | null;
+    /** The FWHM along the major and the minor axis on the sky, in arcsec. Null for an image without a celestial WCS. */
     fwhmArcsec: {x: number | null; y: number | null} | null;
-    /** The position angle, in degrees. */
+    /** The position angle of the major axis on the sky, in degrees from north to east, from 0 to below 180. Null for an image without a celestial WCS. */
     pa: number | null;
 }
 
@@ -75,13 +79,13 @@ export interface ImageFittingResult {
     /** The name of the Stokes parameter, such as "I" or "Ptotal". It is null when the image has no Stokes axis. */
     stokes: string | null;
     /** The initial values that the backend used, also those that it found itself. */
-    initialValues: {center: {x: number | null; y: number | null}; amplitude: number | null; fwhm: {x: number | null; y: number | null}; pa: number | null}[];
+    initialValues: {center: {x: number | null; y: number | null}; amplitude: number | null; fwhm: {x: number | null; y: number | null}; angle: number | null}[];
     /** The fitted components, each with its errors. Errors of fixed parameters are 0. */
     components: {values: FittedComponent; errors: Omit<FittedComponent, "centerWorld">}[];
     /** The integrated flux of each component, when the backend computes it (for Jy/beam and Jy/pixel images). */
     integratedFlux: {value: number | null; error: number | null; unit: string}[];
     offset: {value: number | null; error: number | null};
-    units: {amplitude: string; offset: string; center: string; fwhm: string; pa: string};
+    units: {amplitude: string; offset: string; center: string; fwhm: string; angle: string; pa: string};
     /** The file IDs of the model and residual images, or null. */
     modelImage: number | null;
     residualImage: number | null;
@@ -135,12 +139,12 @@ function initialValuesOf(settings: ImageFittingSettings): {initialValues: CARTA.
             isFinitePoint(component.fwhm) &&
             component.fwhm.x > 0 &&
             component.fwhm.y > 0 &&
-            isFiniteNumber(component.pa) &&
+            isFiniteNumber(component.angle) &&
             (component.fixed === undefined || (Array.isArray(component.fixed) && component.fixed.length === 6 && component.fixed.every(isFixed => typeof isFixed === "boolean")));
         if (!isValid) {
-            throw new ScriptingError("invalid_settings", `Component ${index} needs a center {x, y}, an amplitude, a positive FWHM {x, y}, a P.A., and optionally 6 fixed flags`, `settings.components[${index}]`);
+            throw new ScriptingError("invalid_settings", `Component ${index} needs a center {x, y}, an amplitude, a positive FWHM {x, y}, an angle, and optionally 6 fixed flags`, `settings.components[${index}]`);
         }
-        initialValues.push({center: {...component.center}, amp: component.amplitude, fwhm: {...component.fwhm}, pa: component.pa});
+        initialValues.push({center: {...component.center}, amp: component.amplitude, fwhm: {...component.fwhm}, pa: component.angle});
         fixedParams.push(...(component.fixed ?? [false, false, false, false, false, false]));
     });
     if (fixedParams.every(isFixed => isFixed) && settings.offsetFixed !== false) {
@@ -155,7 +159,7 @@ function valuesOf(component: CARTA.GaussianComponent.$Properties | undefined) {
         center: {x: finiteOrNull(component?.center?.x), y: finiteOrNull(component?.center?.y)},
         amplitude: finiteOrNull(component?.amp),
         fwhm: {x: finiteOrNull(component?.fwhm?.x), y: finiteOrNull(component?.fwhm?.y)},
-        pa: finiteOrNull(component?.pa)
+        angle: finiteOrNull(component?.pa)
     };
 }
 
@@ -286,21 +290,16 @@ export class ImageFittingJob extends ScriptingJob {
         const frame = this.frame;
         const wcs = frame.wcsInfoForTransformation;
         const hasCelestialWcs = !!wcs && !!frame.pixelUnitSizeArcsec;
-        const arcsecOf = (size: CARTA.DoublePoint.$Properties | null | undefined) => {
-            if (!hasCelestialWcs || !size) {
-                return null;
-            }
-            const arcsec = frame.getWcsSizeInArcsec(size as Point2D);
-            return arcsec ? {x: finiteOrNull(arcsec.x), y: finiteOrNull(arcsec.y)} : null;
-        };
-        const componentOf = (component: CARTA.GaussianComponent.$Properties | undefined) => ({...valuesOf(component), fwhmArcsec: arcsecOf(component?.fwhm)});
+        const shapeOf = (component: CARTA.GaussianComponent.$Properties | undefined): GaussianInPixels => ({fwhm: {x: component?.fwhm?.x ?? NaN, y: component?.fwhm?.y ?? NaN}, angle: component?.pa ?? NaN});
+        const skyOf = (shape: GaussianOnSky | undefined) => ({fwhmArcsec: shape ? {x: finiteOrNull(shape.fwhm.x), y: finiteOrNull(shape.fwhm.y)} : null, pa: shape ? finiteOrNull(shape.pa) : null});
         const values = ack.resultValues ?? [];
         const errors = ack.resultErrors ?? [];
         const components = values.map((value, index) => {
             const world = hasCelestialWcs && wcs && isFinitePoint(value.center) ? getFormattedWCSPoint(wcs, value.center as Point2D) : null;
+            const onSky = hasCelestialWcs && wcs && isFinitePoint(value.center) ? gaussianOnSky(shapeOf(value), shapeOf(errors[index]), wcs, value.center, frame.isYX) : undefined;
             return {
-                values: {...componentOf(value), centerWorld: world ? {x: String(world.x), y: String(world.y)} : null},
-                errors: componentOf(errors[index])
+                values: {...valuesOf(value), ...skyOf(onSky?.values), centerWorld: world ? {x: String(world.x), y: String(world.y)} : null},
+                errors: {...valuesOf(errors[index]), ...skyOf(onSky?.errors)}
             };
         });
         const fluxValues = ack.integratedFluxValues ?? [];
@@ -315,7 +314,7 @@ export class ImageFittingJob extends ScriptingJob {
             components,
             integratedFlux: fluxValues.length === values.length ? fluxValues.map((value, index) => ({value: finiteOrNull(value), error: finiteOrNull(fluxErrors[index]), unit: ack.integratedFluxUnit ?? ""})) : [],
             offset: {value: finiteOrNull(ack.offsetValue), error: finiteOrNull(ack.offsetError)},
-            units: {amplitude: unit, offset: unit, center: "px", fwhm: "px", pa: "deg"},
+            units: {amplitude: unit, offset: unit, center: "px", fwhm: "px", angle: "deg", pa: "deg"},
             modelImage,
             residualImage,
             log: ack.log ?? "",

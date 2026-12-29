@@ -34,7 +34,7 @@ import {
     transformPoint,
     translateRegionPoints
 } from "utilities";
-import {getLineAngle, isAnnulusRegionType, isAnnulusShape} from "utilities/region/region";
+import {getLineAngle, isAnnulusRegionType, isAnnulusShape, isEllipseShapeType} from "utilities/region/region";
 
 export const CURSOR_REGION_ID = 0;
 /** The widths in pixels that a spatial profile along a line region can sample. */
@@ -293,7 +293,7 @@ export class RegionStore {
         if (!this.size || !frame?.isValidWcs) {
             return {x: 0, y: 0};
         }
-        const wcsSize = isAnnulusRegionType(this.regionType) ? frame.getAnnulusWcsSizeInArcsec(this.size, this.rotation) : frame.getWcsSizeInArcsec(this.size);
+        const wcsSize = isEllipseShapeType(this.regionType) ? frame.getAnnulusWcsSizeInArcsec(this.size, this.rotation) : frame.getWcsSizeInArcsec(this.size);
         return IsValidWcsPoint(wcsSize) ? wcsSize : {x: 0, y: 0};
     }
 
