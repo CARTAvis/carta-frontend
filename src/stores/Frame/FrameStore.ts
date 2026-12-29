@@ -1040,17 +1040,30 @@ export class FrameStore {
 
     // X direction axis number in the AST frame set
     get dirX(): number {
-        return this.stokesNumber > 0 && this.stokesNumber < this.dirXNumber ? this.dirXNumber - 1 : this.dirXNumber;
+        return this.toFrameSetAxis(this.dirXNumber);
+    }
+
+    /** The axes that the AST frame set leaves out: Stokes, and any other axis that is not shown and comes before one that is, such as time */
+    private get skippedAxes(): number[] {
+        const {dirXNumber, dirYNumber, stokesNumber} = this;
+        const shownAxes = [dirXNumber, dirYNumber, this.spectralNumber, this.depthNumber];
+        const axes = Array.from({length: Math.max(...shownAxes)}, (_, i) => i + 1);
+        const otherAxes = dirXNumber > 0 && dirYNumber > 0 ? axes.filter(axis => !shownAxes.includes(axis)) : [];
+        return Array.from(new Set([stokesNumber, ...otherAxes])).filter(axis => axis > 0);
+    }
+
+    private toFrameSetAxis(axisNumber: number): number {
+        return axisNumber - this.skippedAxes.filter(axis => axis < axisNumber).length;
     }
 
     // Y direction axis number in the AST frame set
     get dirY(): number {
-        return this.stokesNumber > 0 && this.stokesNumber < this.dirYNumber ? this.dirYNumber - 1 : this.dirYNumber;
+        return this.toFrameSetAxis(this.dirYNumber);
     }
 
     // Spectral axis number in the AST frame set
     get spectral(): number {
-        return this.stokesNumber > 0 && this.stokesNumber < this.spectralNumber ? this.spectralNumber - 1 : this.spectralNumber;
+        return this.toFrameSetAxis(this.spectralNumber);
     }
 
     get isXY(): boolean {
@@ -2217,13 +2230,13 @@ export class FrameStore {
     };
 
     /**
-     * Reads the coordinates of the first pixel axes of the file, without the Stokes axis. The pixels start at 0.
+     * Reads the coordinates of the first pixel axes of the file, without {@link skippedAxes}. The pixels start at 0.
      *
      * @param axisCount - the number of axes to read
      * @param options - `isWithoutSpectral` leaves out the spectral axis too, and `isOnlySky` gives null if the coordinates are not on the sky
      */
     private readFrameSet = (axisCount: number, options: {isWithoutSpectral?: boolean; isOnlySky?: boolean} = {}): AST.FrameSet | null => {
-        const skippedAxes = [this.stokesNumber, ...(options.isWithoutSpectral ? [this.spectralNumber] : [])];
+        const skippedAxes = [...this.skippedAxes, ...(options.isWithoutSpectral ? [this.spectralNumber] : [])];
         return AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, axisCount, skippedAxes, options.isOnlySky);
     };
 
@@ -3587,8 +3600,15 @@ export class FrameStore {
 
     /** Returns a sentence for the user about why this image cannot be matched to a reference image by sky coordinates. */
     public getSpatialMatchingError(reference: FrameStore): string {
+        const withoutSky = [this, reference].filter(frame => !frame.isValidWcs).map(frame => frame.filename);
+        if (withoutSky.length) {
+            return `${withoutSky.join(" and ")} ${withoutSky.length > 1 ? "have" : "has"} no sky coordinates.`;
+        }
         const names = [this, reference].filter(frame => isFinite(frame.framePixelRatio) && !frame.hasSquarePixels).map(frame => frame.filename);
-        return names.length ? `The pixels of ${names.join(" and ")} are not square.` : "No valid transform was found.";
+        if (names.length) {
+            return `The pixels of ${names.join(" and ")} are not square.`;
+        }
+        return "No valid transform was found.";
     }
 
     // Spatial WCS Matching

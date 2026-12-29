@@ -1496,7 +1496,7 @@ describe("FrameStore.genRegionWcsProperties output", () => {
             )
         ).toMatchInlineSnapshot(`"Line (wcs:ICRS) [[10.5deg, 20.25deg], [30.5deg, 40.25deg]]"`);
         expect(frame.genRegionWcsProperties(CARTA.RegionType.RECTANGLE, [center, {x: 4, y: 6}], 15)).toMatchInlineSnapshot(`"rotbox(wcs:ICRS)[[10.5deg, 20.25deg], [8.0000000000", 18.0000000000"], 15.000000deg]"`);
-        expect(frame.genRegionWcsProperties(CARTA.RegionType.ELLIPSE, [center, {x: 4, y: 6}], 30)).toMatchInlineSnapshot(`"ellipse(wcs:ICRS)[[10.5deg, 20.25deg], [8.0000000000", 18.0000000000"], 30.000000deg]"`);
+        expect(frame.genRegionWcsProperties(CARTA.RegionType.ELLIPSE, [center, {x: 4, y: 6}], 30)).toMatchInlineSnapshot(`"ellipse(wcs:ICRS)[[10.5deg, 20.25deg], [11.1355287257", 13.7477270849"], 30.000000deg]"`);
         expect(
             frame.genRegionWcsProperties(
                 CARTA.RegionType.POLYGON,
@@ -1549,7 +1549,7 @@ describe("FrameStore.genRegionWcsProperties output", () => {
                 ],
                 30
             )
-        ).toMatchInlineSnapshot(`"ellipse(wcs:ICRS)[[10.5, 20.25], [8.0000000000", 18.0000000000"], 30.000000deg]"`);
+        ).toMatchInlineSnapshot(`"ellipse(wcs:ICRS)[[10.5, 20.25], [11.1355287257", 13.7477270849"], 30.000000deg]"`);
         frame.pixelUnitSizeArcsec = null as unknown as {x: number; y: number};
         expect(
             frame.genRegionWcsProperties(
@@ -1604,7 +1604,7 @@ describe("FrameStore.genRegionWcsProperties output", () => {
                 ],
                 30
             )
-        ).toBe('ellipse(wcs:GALACTIC)[[10.5deg, 20.25deg], [8.0000000000", 18.0000000000"], 30.000000deg]');
+        ).toBe('ellipse(wcs:GALACTIC)[[10.5deg, 20.25deg], [11.1355287257", 13.7477270849"], 30.000000deg]');
     });
 });
 
@@ -1625,11 +1625,11 @@ describe("FrameStore coordinates from the backend", () => {
             10,
             ["DEC--SIN", "RA---SIN", "FREQ"],
             [
-                ["text", 3, [0], true],
-                ["text", 2, [0, 3], undefined]
+                ["text", 3, [], true],
+                ["text", 2, [3], undefined]
             ]
         ],
-        ["a cube with the spectral axis in the image", {spatialX: 1, spatialY: 3, spectral: 2, stokes: 0, depth: 3}, 10, ["RA---SIN", "FREQ", "DEC--SIN"], [["text", 3, [0], undefined]]]
+        ["a cube with the spectral axis in the image", {spatialX: 1, spatialY: 3, spectral: 2, stokes: 0, depth: 3}, 10, ["RA---SIN", "FREQ", "DEC--SIN"], [["text", 3, [], undefined]]]
     ])("reads the axes of %s without the Stokes axis", (_name, axesNumbers, depth, ctypes, calls) => {
         makeFrame(axesNumbers, depth, ctypes);
         expect(readFrameSet.mock.calls).toEqual(calls);
@@ -1962,17 +1962,44 @@ describe("FrameStore with points outside the sky", () => {
     });
 });
 
+describe("the axes of the frame set", () => {
+    // The numbers of the axes in the file, and those in the frame set, which has no Stokes and no time.
+    test.each([
+        ["RA, DEC, FREQ", {spatialX: 1, spatialY: 2, spectral: 3, depth: 3}, [1, 2, 3]],
+        ["RA, DEC, STOKES, FREQ", {spatialX: 1, spatialY: 2, spectral: 4, stokes: 3, depth: 4}, [1, 2, 3]],
+        ["RA, DEC, TIME, FREQ", {spatialX: 1, spatialY: 2, spectral: 4, depth: 4}, [1, 2, 3]],
+        ["RA, DEC, STOKES, TIME, FREQ", {spatialX: 1, spatialY: 2, spectral: 5, stokes: 3, depth: 5}, [1, 2, 3]],
+        ["RA, DEC, FREQ, STOKES, TIME", {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3}, [1, 2, 3]],
+        ["FREQ, STOKES, RA, DEC", {spatialX: 3, spatialY: 4, spectral: 1, stokes: 2, depth: 4}, [2, 3, 1]],
+        ["RA, DEC, TIME as channels", {spatialX: 1, spatialY: 2, spectral: 0, depth: 3}, [1, 2, 0]],
+        ["OFFSET, FREQ", {spatialX: 0, spatialY: 0, spectral: 2, depth: 0}, [0, 0, 2]],
+        ["RA, DEC", {spatialX: 1, spatialY: 2, spectral: 0, depth: 0}, [1, 2, 0]]
+    ])("of %s", (_name, axesNumbers, expected) => {
+        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileInfoExtended: {axesNumbers}}}) as FrameStore;
+        expect([frame.dirX, frame.dirY, frame.spectral]).toEqual(expected);
+    });
+
+    test("leaves out the axes that are not shown", () => {
+        const readFrameSet = AST.readFrameSet as unknown as ReturnType<typeof rs.fn>;
+        readFrameSet.mockClear();
+        const axesNumbers = {spatialX: 1, spatialY: 2, spectral: 5, stokes: 3, depth: 5};
+        new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, axesNumbers}} as any);
+        expect(readFrameSet.mock.calls.map(call => call[2])).toContainEqual([3, 4]);
+    });
+});
+
 describe("getSpatialMatchingError", () => {
     test.each([
         {ratio: 1.008, referenceRatio: 1, expected: "The pixels of a.fits are not square."},
         {ratio: 1, referenceRatio: 0.9988, expected: "The pixels of b.fits are not square."},
         {ratio: 1.008, referenceRatio: 0.9988, expected: "The pixels of a.fits and b.fits are not square."},
-        // Square pixels, but no coordinates in one of them
-        {ratio: 1, referenceRatio: NaN, expected: "No valid transform was found."}
+        {ratio: NaN, referenceRatio: 1, expected: "a.fits has no sky coordinates."},
+        {ratio: 1, referenceRatio: NaN, expected: "b.fits has no sky coordinates."},
+        {ratio: NaN, referenceRatio: NaN, expected: "a.fits and b.fits have no sky coordinates."}
     ])("says which image has the pixels that are not square, for $ratio and $referenceRatio", ({ratio, referenceRatio, expected}) => {
         const makeFrame = (name: string, framePixelRatio: number) => {
             const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfo: {...STOKES_CUBEFRAME_INFO.fileInfo, name}});
-            return Object.assign(frame, {framePixelRatio}) as FrameStore;
+            return Object.assign(frame, {framePixelRatio, isValidWcs: isFinite(framePixelRatio)}) as FrameStore;
         };
         const frame = makeFrame("a.fits", ratio);
         const reference = makeFrame("b.fits", referenceRatio);

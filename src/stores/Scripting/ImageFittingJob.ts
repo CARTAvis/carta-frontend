@@ -8,6 +8,7 @@ import {IsCancelledRequest} from "services";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {fittingCalculationOf, type FittingImageRequest, type OwnedRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {gaussianOnSky, type GaussianShape} from "utilities/fitting/gaussianOnSky";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
 import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
@@ -61,10 +62,12 @@ export interface FittedComponent {
     amplitude: number | null;
     /** The FWHM along the major and minor axes, in pixels. */
     fwhm: {x: number | null; y: number | null};
-    /** The FWHM in arcsec. Null for an image without a celestial WCS. */
+    /** The FWHM on the sky, in arcsec. Null for an image without a celestial WCS. */
     fwhmArcsec: {x: number | null; y: number | null} | null;
-    /** The position angle, in degrees. */
+    /** The angle of the first axis of `fwhm`, in degrees, in pixels. */
     pa: number | null;
+    /** The angle of the first axis of `fwhmArcsec`, in degrees from the y axis of the image, with x and y drawn at the same scale. It is `pa` for square pixels. Null for an image without a celestial WCS. */
+    paSky: number | null;
 }
 
 /** What an image fitting job returns. */
@@ -286,21 +289,16 @@ export class ImageFittingJob extends ScriptingJob {
         const frame = this.frame;
         const wcs = frame.wcsInfoForTransformation;
         const hasCelestialWcs = !!wcs && !!frame.pixelUnitSizeArcsec;
-        const arcsecOf = (size: CARTA.DoublePoint.$Properties | null | undefined) => {
-            if (!hasCelestialWcs || !size) {
-                return null;
-            }
-            const arcsec = frame.getWcsSizeInArcsec(size as Point2D);
-            return arcsec ? {x: finiteOrNull(arcsec.x), y: finiteOrNull(arcsec.y)} : null;
-        };
-        const componentOf = (component: CARTA.GaussianComponent.$Properties | undefined) => ({...valuesOf(component), fwhmArcsec: arcsecOf(component?.fwhm)});
+        const shapeOf = (component: CARTA.GaussianComponent.$Properties | undefined): GaussianShape => ({fwhm: {x: component?.fwhm?.x ?? NaN, y: component?.fwhm?.y ?? NaN}, pa: component?.pa ?? NaN});
+        const skyOf = (shape: GaussianShape | undefined) => ({fwhmArcsec: shape ? {x: finiteOrNull(shape.fwhm.x), y: finiteOrNull(shape.fwhm.y)} : null, paSky: shape ? finiteOrNull(shape.pa) : null});
         const values = ack.resultValues ?? [];
         const errors = ack.resultErrors ?? [];
         const components = values.map((value, index) => {
             const world = hasCelestialWcs && wcs && isFinitePoint(value.center) ? getFormattedWCSPoint(wcs, value.center as Point2D) : null;
+            const onSky = hasCelestialWcs && frame.pixelUnitSizeArcsec ? gaussianOnSky(shapeOf(value), shapeOf(errors[index]), frame.pixelUnitSizeArcsec) : undefined;
             return {
-                values: {...componentOf(value), centerWorld: world ? {x: String(world.x), y: String(world.y)} : null},
-                errors: componentOf(errors[index])
+                values: {...valuesOf(value), ...skyOf(onSky?.values), centerWorld: world ? {x: String(world.x), y: String(world.y)} : null},
+                errors: {...valuesOf(errors[index]), ...skyOf(onSky?.errors)}
             };
         });
         const fluxValues = ack.integratedFluxValues ?? [];

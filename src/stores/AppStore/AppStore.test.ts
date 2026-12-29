@@ -1292,7 +1292,7 @@ describe("AppStore.handleFrameStream", () => {
 
 describe("AppStore contours and vectors", () => {
     const appStore = AppStore.Instance;
-    const frame = {filename: "a.fits", updateFromContourData: rs.fn(), updateFromVectorOverlayData: rs.fn()} as any;
+    const frame = {filename: "a.fits", updateFromContourData: rs.fn(), updateFromVectorOverlayData: rs.fn(), contourConfig: {}} as any;
     const contours = (part: CARTA.PartOfResult.$Properties) => ({fileId: 7, contourSets: [{level: 1, part}]}) as unknown as CARTA.ContourImageData;
 
     beforeEach(() => {
@@ -1325,6 +1325,24 @@ describe("AppStore contours and vectors", () => {
         appStore.handleContourImageStream(contours({outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY, message: "Too many lines"}}));
         appStore.handleContourImageStream(contours({outcome: {code: CARTA.ErrorCode.ERROR_CANCELLED}}));
         expect(addError.mock.calls).toEqual([["The contours of a.fits failed: Too many lines", ["server-sent"]]]);
+    });
+
+    test("tell the user why they are missing, once for each reason and setting, also for the channels of a map", () => {
+        const showToast = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+        rs.spyOn(appStore.logStore, "addError").mockImplementation(() => {});
+        const failed = contours({outcome: {code: CARTA.ErrorCode.ERROR_UNSUPPORTED, message: "Level 0 has too many points. Use a higher level."}});
+        const failingFrame = {...frame, contourConfig: {smoothingMode: 0, smoothingFactor: 4}, mapLines: {addContours: rs.fn()}};
+        rs.spyOn(appStore, "getFrame").mockReturnValue(failingFrame);
+        appStore.handleContourImageStream(failed);
+        rs.spyOn(appStore.tileService, "isMapped").mockReturnValue(true);
+        appStore.handleContourImageStream(failed);
+        expect(showToast).toHaveBeenCalledTimes(1);
+        expect(showToast.mock.calls[0][0]).toMatchObject({message: "The contours of a.fits are not complete. Level 0 has too many points. Use a higher level."});
+
+        failingFrame.contourConfig.smoothingFactor = 8;
+        appStore.handleContourImageStream(failed);
+        appStore.handleContourImageStream(contours({outcome: {code: CARTA.ErrorCode.ERROR_CANCELLED}}));
+        expect(showToast).toHaveBeenCalledTimes(2);
     });
 });
 

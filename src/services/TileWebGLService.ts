@@ -19,6 +19,7 @@ interface ShaderUniforms {
     Inverted: WebGLUniformLocation | null;
     NumColors: WebGLUniformLocation | null;
     NaNColor: WebGLUniformLocation | null;
+    PixelSelection: WebGLUniformLocation | null;
     DataTexture: WebGLUniformLocation | null;
     CmapTexture: WebGLUniformLocation | null;
     CmapCustomGradientEnd: WebGLUniformLocation | null;
@@ -92,6 +93,7 @@ export class TileWebGLService {
                 MaxVal: this.gl.getUniformLocation(this.shaderProgram, "uMaxVal"),
                 PixelHighlightVal: this.gl.getUniformLocation(this.shaderProgram, "uPixelHighlightVal"),
                 NaNColor: this.gl.getUniformLocation(this.shaderProgram, "uNaNColor"),
+                PixelSelection: this.gl.getUniformLocation(this.shaderProgram, "uPixelSelection"),
                 Bias: this.gl.getUniformLocation(this.shaderProgram, "uBias"),
                 Contrast: this.gl.getUniformLocation(this.shaderProgram, "uContrast"),
                 UseSmoothedBiasContrast: this.gl.getUniformLocation(this.shaderProgram, "uUseSmoothedBiasContrast"),

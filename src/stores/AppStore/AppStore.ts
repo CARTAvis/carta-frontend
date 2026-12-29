@@ -164,6 +164,8 @@ interface PixelState {
     axisPositions: AxisPositions;
 }
 
+type LinesName = "contours" | "vector overlay";
+
 interface ViewUpdate {
     frame: FrameStore;
     tiles: TileCoordinate[];
@@ -387,6 +389,8 @@ export class AppStore {
     readonly regionAnalyses = new RegionAnalysisStore(this);
     readonly sessionRestore = new SessionRestoreStore(this);
     readonly maskEditor = new ImageMaskEditorStore(this);
+    /** Why lines of an image are missing, as the user was told */
+    private readonly missingLines = new WeakMap<FrameStore, Set<string>>();
 
     /** Whether the images are being restored after a reconnect. */
     get isResumingSession(): boolean {
@@ -2892,20 +2896,23 @@ export class AppStore {
         const parts = contourImageData.contourSets?.map(({part}) => part) ?? [];
         const plane = planeOf(parts[0]?.plane);
         if (this.tileService.isMapped(plane)) {
-            this.getFrame(plane.fileId)?.mapLines.addContours(plane.channel, contourImageData);
+            const frame = this.getFrame(plane.fileId);
+            frame?.mapLines.addContours(plane.channel, contourImageData);
+            this.notifyMissingLines(frame, parts, "contours");
             return;
         }
         this.showWithFrame(contourImageData.fileId, parts, "contours", frame => frame.updateFromContourData(contourImageData));
     };
 
     /** Shows contours or vectors. In an animation, they wait for the tiles of their frame, and else for the plane that they are of. */
-    private showWithFrame(fileId: number, parts: (CARTA.PartOfResult.$Properties | null | undefined)[], name: string, show: (frame: FrameStore) => void) {
+    private showWithFrame(fileId: number, parts: (CARTA.PartOfResult.$Properties | null | undefined)[], name: LinesName, show: (frame: FrameStore) => void) {
         const showNow = () => {
             const frame = this.getFrame(fileId);
             if (!frame) {
                 return;
             }
             show(frame);
+            this.notifyMissingLines(frame, parts, name);
             for (const part of parts) {
                 if (part?.outcome?.code && part.outcome.code !== CARTA.ErrorCode.ERROR_CANCELLED) {
                     this.logStore.addError(`The ${name} of ${frame.filename} failed: ${part.outcome.message}`, ["server-sent"]);
@@ -2916,6 +2923,26 @@ export class AppStore {
         const isHeld = frameId ? this.tileService.holdForFrame(frameId, showNow) : !!plane && this.tileService.holdUntilShown(planeOf(plane), showNow);
         if (!isHeld) {
             showNow();
+        }
+    }
+
+    /**
+     * Tells the user why contours or vectors are missing on the screen. The reason is shown once for each image and each setting of the
+     * lines, because it comes again with every channel.
+     */
+    private notifyMissingLines(frame: FrameStore | null | undefined, parts: (CARTA.PartOfResult.$Properties | null | undefined)[], name: LinesName) {
+        if (!frame) {
+            return;
+        }
+        const reasons = this.missingLines.get(frame) ?? new Set<string>();
+        this.missingLines.set(frame, reasons);
+        const {smoothingMode, smoothingFactor} = frame.contourConfig;
+        for (const {outcome} of parts.filter(part => !!part)) {
+            const key = `${name} ${outcome?.message} ${name === "contours" ? `${smoothingMode} ${smoothingFactor}` : ""}`;
+            if (outcome?.code && outcome.code !== CARTA.ErrorCode.ERROR_CANCELLED && !reasons.has(key)) {
+                reasons.add(key);
+                AppToaster.show(WarningToast(`The ${name} of ${frame.filename} ${name === "contours" ? "are" : "is"} not complete. ${outcome.message}`));
+            }
         }
     }
 
@@ -2960,7 +2987,9 @@ export class AppStore {
     handleVectorTileStream = (vectorTileData: CARTA.VectorOverlayTileData) => {
         const plane = planeOf(vectorTileData.part?.plane);
         if (this.tileService.isMapped(plane)) {
-            this.getFrame(plane.fileId)?.mapLines.addVectors(plane.channel, vectorTileData);
+            const frame = this.getFrame(plane.fileId);
+            frame?.mapLines.addVectors(plane.channel, vectorTileData);
+            this.notifyMissingLines(frame, [vectorTileData.part], "vector overlay");
             return;
         }
         this.showWithFrame(vectorTileData.fileId, [vectorTileData.part], "vector overlay", frame => frame.updateFromVectorOverlayData(vectorTileData));

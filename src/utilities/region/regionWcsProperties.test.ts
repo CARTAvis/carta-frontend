@@ -38,7 +38,7 @@ describe("getRegionWcsProperties", () => {
                 45,
                 context
             )
-        ).toBe('ellipse(wcs:FK5)[[x1, y2], [10.0000", 30.0000"], 45.000000deg]');
+        ).toBe('ellipse(wcs:FK5)[[x1, y2], [12.7475", 25.4951"], 45.000000deg]');
         expect(
             getRegionWcsProperties(
                 CARTA.RegionType.POLYLINE,
