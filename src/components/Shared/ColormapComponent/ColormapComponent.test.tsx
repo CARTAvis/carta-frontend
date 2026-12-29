@@ -40,4 +40,41 @@ describe("ColormapComponent hover preview", () => {
         expect(selectedItem).toHaveClass(Classes.ACTIVE);
         expect(hoveredItem).not.toHaveClass(Classes.ACTIVE);
     });
+
+    test("does not preview another colormap when the menu opens or its parent is drawn again", () => {
+        const onColormapHover = rs.fn();
+        const menu = () => <ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} onColormapHover={onColormapHover} isAngle={true} />;
+        const {rerender} = render(menu());
+
+        fireEvent.click(screen.getByTestId("colormap-dropdown"));
+        rerender(menu());
+
+        expect(onColormapHover.mock.calls.filter(([colormap]) => colormap !== "inferno")).toEqual([]);
+    });
+});
+
+describe("ColormapComponent groups", () => {
+    const namesOf = (props: {isAngle?: boolean; enableAdditionalColor?: boolean}) => {
+        const {unmount} = render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} {...props} />);
+        fireEvent.click(screen.getByTestId("colormap-dropdown"));
+        expect(screen.getByText("Cyclic, for angles")).toBeInTheDocument();
+        const names = screen.getAllByRole("menuitem").map(item => item.textContent);
+        unmount();
+        return names;
+    };
+
+    test("has the cyclic colormaps last, and first for angles", () => {
+        const names = namesOf({});
+        expect(names.slice(-3)).toEqual(["twilight", "twilight_shifted", "hsv"]);
+        expect(names).toContain("turbo");
+
+        const forAngles = namesOf({isAngle: true});
+        expect(forAngles.slice(0, 3)).toEqual(["twilight", "twilight_shifted", "hsv"]);
+        expect(forAngles.slice().sort()).toEqual(names.slice().sort());
+    });
+
+    test("has the colors after the cyclic colormaps", () => {
+        const names = namesOf({enableAdditionalColor: true});
+        expect(names.indexOf("Red")).toBeGreaterThan(names.indexOf("hsv"));
+    });
 });
