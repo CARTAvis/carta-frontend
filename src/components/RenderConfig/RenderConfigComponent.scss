@@ -91,19 +91,28 @@
     }
 
     .histogram-container {
-        flex: 3 3 auto;
+        display: flex;
+        flex-direction: column;
+        flex: 3 3 100%;
         min-width: 150px;
         .histogram-plot {
+            flex: 1 1 0;
+            min-height: 0;
             margin-left: 5px;
-            height: calc(100% - 35px);
             position: relative;
         }
     }
 }
 
 .percentile-buttons {
-    margin: 5px auto auto 5px;
-    height: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 5px auto 5px 5px;
+    .#{$ns}-button {
+        padding: 0 5px;
+        white-space: nowrap;
+    }
 }
 
 .percentile-select {

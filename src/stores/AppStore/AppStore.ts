@@ -123,7 +123,7 @@ import {
 } from "utilities";
 import * as Utils from "utilities";
 import {histogramOf} from "utilities/histogram/histogram";
-import {messageOf} from "utilities/scripting/errors";
+import {messageOf, RefusedRequestError} from "utilities/scripting/errors";
 
 import GitCommit from "../../static/gitInfo";
 
@@ -921,8 +921,12 @@ export class AppStore {
             if (this.preferenceStore.autoWCSMatching & WCSMatchingType.SPATIAL && this.spatialReference !== newFrame) {
                 this.setSpatialMatchingEnabled(newFrame, true);
             }
-            if (this.preferenceStore.autoWCSMatching & WCSMatchingType.RASTER && this.rasterScalingReference !== newFrame) {
-                this.setRasterScalingMatchingEnabled(newFrame, true);
+            if (this.preferenceStore.autoWCSMatching & WCSMatchingType.RASTER && this.rasterScalingReference && this.rasterScalingReference !== newFrame) {
+                if (this.canMatchRasterScaling(newFrame)) {
+                    this.setRasterScalingMatchingEnabled(newFrame, true);
+                } else {
+                    this.logStore.addWarning(this.unmatchedScalingText(newFrame, this.rasterScalingReference), ["render"]);
+                }
             }
         }
 
@@ -4007,7 +4011,12 @@ export class AppStore {
             if (f === frame) {
                 f.clearRasterScalingReference();
             } else if (f.rasterScalingReference) {
-                f.setRasterScalingReference(frame);
+                if (this.canMatchRasterScaling(f)) {
+                    f.setRasterScalingReference(frame);
+                } else {
+                    f.clearRasterScalingReference();
+                    this.logStore.addWarning(this.unmatchedScalingText(f, frame), ["render"]);
+                }
             }
         }
 
@@ -4040,17 +4049,30 @@ export class AppStore {
         }
     };
 
+    /** Whether the clip range of the reference can be given in the unit of an image. */
+    canMatchRasterScaling(frame: FrameStore): boolean {
+        return !this.rasterScalingReference || frame === this.rasterScalingReference || frame.getIntensityFactorFrom(this.rasterScalingReference) !== undefined;
+    }
+
+    /** @throws A `RefusedRequestError` when the units of the image and of the reference cannot be converted. Then nothing has changed. */
     @action setRasterScalingMatchingEnabled = (frame: FrameStore, isEnabled: boolean) => {
         if (!frame || frame === this.rasterScalingReference) {
             return;
         }
 
         if (isEnabled && this.rasterScalingReference) {
+            if (!this.canMatchRasterScaling(frame)) {
+                throw new RefusedRequestError("no_unit_conversion", this.unmatchedScalingText(frame, this.rasterScalingReference));
+            }
             frame.setRasterScalingReference(this.rasterScalingReference);
         } else {
             frame.clearRasterScalingReference();
         }
     };
+
+    private unmatchedScalingText(frame: FrameStore, reference: FrameStore): string {
+        return `The raster scaling of ${frame.filename} cannot be matched to ${reference.filename}, because there is no conversion from ${reference.headerUnit} to ${frame.headerUnit}`;
+    }
 
     @action toggleRasterScalingMatching = (frame: FrameStore) => {
         if (!frame || frame === this.rasterScalingReference) {
@@ -4068,7 +4090,7 @@ export class AppStore {
         const shouldEnable = !this.frames.some(frame => frame !== this.rasterScalingReference && frame.rasterScalingReference);
         const framesToUpdate = this.frames.filter(frame => frame !== this.rasterScalingReference);
         for (const frame of framesToUpdate) {
-            this.setRasterScalingMatchingEnabled(frame, shouldEnable);
+            this.setRasterScalingMatchingEnabled(frame, shouldEnable && this.canMatchRasterScaling(frame));
         }
     };
 

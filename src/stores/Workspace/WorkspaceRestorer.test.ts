@@ -2379,6 +2379,17 @@ describe("WorkspaceRestorer", () => {
             expect(reports[0]).toContain("Could not restore the region Region 1");
         });
 
+        test("restores an annulus and an annulus annotation, but no annulus with inner axes that do not fit", async () => {
+            const {appStore} = createSession();
+            const annulus = (id: number, inner: {x: number; y: number}[], type = CARTA.RegionType.ANNULUS) => ({...region(id), type, points: [{x: 5, y: 6}, {x: 2, y: 4}, ...inner]});
+            const good = annulus(1, [{x: 1, y: 2}]);
+            const annotation = annulus(2, [{x: 0.5, y: 1}], CARTA.RegionType.ANNANNULUS);
+            const wrong = [annulus(3, []), annulus(4, [{x: 2, y: 4}]), annulus(5, [{x: 1, y: 1}]), annulus(6, [{x: 0, y: 0}])];
+            const restorer = await restored(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [good, annotation, ...wrong]}}]}));
+            expect(Array.from((restorer as any).regionIds.get(IMAGE.id).keys())).toEqual([1, 2]);
+            expect(appStore.frames[0].regionSet.addExistingRegions.mock.calls[0][0]).toEqual([good, annotation].map(({points, type}) => expect.objectContaining({points, regionType: type})));
+        });
+
         test("maps each region's saved ID to the one that it has in the session", async () => {
             createSession();
 

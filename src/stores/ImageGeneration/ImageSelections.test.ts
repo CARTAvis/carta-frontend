@@ -34,6 +34,17 @@ describe("the shape of a region in a request", () => {
         expect(shape.referenceFileId ?? undefined).toBeUndefined();
     });
 
+    test("has the center, the outer and the inner axes of an annulus", () => {
+        const controlPoints = [
+            {x: 8, y: 9},
+            {x: 2, y: 4},
+            {x: 1, y: 2}
+        ];
+        const shape = Sent(regionShapeMessageOf({regionType: CARTA.RegionType.ANNULUS, controlPoints, rotation: 30}));
+        expect(shape.regionType).toBe(CARTA.RegionType.ANNULUS);
+        expect(shape.controlPoints.map(({x, y}) => ({x, y}))).toEqual(controlPoints);
+    });
+
     test("names the image whose pixels it is in, also when its file ID is 0", () => {
         const matched = MakeFrame({frameInfo: {fileId: 5}, spatialReference: MakeFrame()});
         expect(Sent(shownRegionShapeMessageOf(matched, 3)!).referenceFileId).toBe(0);

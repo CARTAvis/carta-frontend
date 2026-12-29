@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+* Added annulus regions and annotations. They have the outer and the inner axes of an ellipse ([#1486](https://github.com/CARTAvis/carta-frontend/issues/1486)).
 * Added Astropy-style sinh and asinh image scaling options with hover previews in the scaling dropdown ([#1992](https://github.com/CARTAvis/carta-frontend/issues/1992)).
 * Added colormap inversion controls for image rendering, contours, and vector overlays, including preferences and workspace support ([#2030](https://github.com/CARTAvis/carta-frontend/issues/2030)).
 * Added beam area, number of beams, and pixels in beam to the Statistics widget ([#1509](https://github.com/CARTAvis/carta-frontend/issues/1509)).
@@ -58,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 * Added the colormaps turbo, cividis, berlin, managua, vanimo and RdYlBu, and the cyclic colormaps twilight, twilight_shifted and hsv for angles. The colormap menu has groups, and shows the cyclic colormaps first for polarization angles ([carta#247](https://github.com/CARTAvis/carta/issues/247), [#2284](https://github.com/CARTAvis/carta-frontend/issues/2284)).
 * Added automatic choices of the scaling and the clip range from the noise and the peak of an image: Auto, and ZScale as in DS9. They are in the Render Configuration widget and, for new images, in the preferences ([#3218](https://github.com/CARTAvis/carta-frontend/issues/3218), [carta#49](https://github.com/CARTAvis/carta/issues/49)).
+* Added steps in the colormap of an image: 2 to 64 colors instead of a smooth colormap. Added the colormap bone to the menu ([#1590](https://github.com/CARTAvis/carta-frontend/issues/1590)).
+* Added a colorbar to the QU scatter plot of the Stokes Analysis widget ([#1048](https://github.com/CARTAvis/carta-frontend/issues/1048)).
 
 ### Fixed
 * Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).
@@ -236,6 +239,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed wrong wavelengths for cubes with a wavelength table (`WAVE-TAB`) that cannot be read. Only the channels are shown.
 * Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
 ### Changed
+* Images that are matched in raster scaling have their clip range converted between units, such as from Jy/beam to K. Before, they shared the bare numbers. Images whose units have no conversion can no longer be matched in raster scaling ([carta#261](https://github.com/CARTAvis/carta/issues/261)).
 * Changed the image viewer to show catalogs above contours and vector overlays, as exported images do.
 * Changed the astronomical coordinate library AST to its Rust version 9.6. Ecliptic coordinates can move by up to 0.02 arcsec ([#3221](https://github.com/CARTAvis/carta-frontend/issues/3221)).
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).

@@ -141,7 +141,6 @@ export class RenderConfigSettingsPanelComponent extends React.Component<WidgetPr
             isAutoScaledY: widgetStore.isAutoScaledY,
             clearXYBounds: widgetStore.clearXYBounds,
             isLogScaleY: widgetStore.isLogScaleY,
-            isLogScaleX: true,
             handleLogScaleChanged: this.handleLogScaleChanged,
             isMarkerTextVisible: widgetStore.isMarkerTextVisible,
             handleMarkerTextChanged: this.handleMarkerTextChanged,

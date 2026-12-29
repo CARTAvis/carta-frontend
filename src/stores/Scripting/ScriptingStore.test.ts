@@ -271,6 +271,17 @@ describe("ScriptingStore", () => {
             expect(errorOf(() => store.startRegionStatistics(1, null))).toMatchObject({reason: "unsupported_region"});
         });
 
+        test("use the shape of an annulus, and refuse one whose axes do not fit", async () => {
+            const {store, sent} = createSession();
+            const shapeWith = (inner: object[]) => ({regionType: RegionType.ANNULUS, controlPoints: [{x: 5, y: 5}, {x: 2, y: 4}, ...inner] as {x: number; y: number}[]});
+            const shape = shapeWith([{x: 1, y: 2}]);
+            await store.startRegionStatistics(1, null, {shape});
+            expect(sent()[0].region).toEqual({...shape, rotationDegrees: 0});
+            for (const inner of [[], [{x: 2, y: 4}], [{x: 1, y: 1}]]) {
+                expect(errorOf(() => store.startRegionStatistics(1, null, {shape: shapeWith(inner)}))).toMatchObject({reason: "invalid_settings", parameter: "settings.shape"});
+            }
+        });
+
         test("take a result that is known without a request, and return it within the wait", async () => {
             const {store, answer, sent} = createSession();
             const first = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});

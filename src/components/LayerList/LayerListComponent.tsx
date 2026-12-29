@@ -347,9 +347,13 @@ export class LayerListComponent extends React.Component<WidgetProps> {
             } else {
                 tooltipSubtitle = `Click to ${frame.rasterScalingReference ? "disable" : "enable"} matching to ${appStore.rasterScalingReference.filename}`;
                 const [unit, referenceUnit] = [frame.headerUnit, appStore.rasterScalingReference.headerUnit];
-                if (unit !== referenceUnit) {
-                    canMatchScaling = appStore.rasterScalingReference.getIntensityFactorTo(frame) !== undefined;
-                    tooltipSubtitle = canMatchScaling ? `${tooltipSubtitle}. The clip range is converted from ${referenceUnit} to ${unit}` : `Cannot match: there is no conversion from ${referenceUnit || "no unit"} to ${unit || "no unit"}`;
+                canMatchScaling = appStore.canMatchRasterScaling(frame);
+                if (!canMatchScaling) {
+                    tooltipSubtitle = `Cannot match: there is no conversion from ${referenceUnit} to ${unit}`;
+                } else if (unit && referenceUnit && unit !== referenceUnit) {
+                    tooltipSubtitle += `. The clip range is converted from ${referenceUnit} to ${unit}`;
+                } else if (!unit !== !referenceUnit) {
+                    tooltipSubtitle += ". One image has no unit, so both use the same numbers";
                 }
             }
             renderConfigMatchingButton = (
@@ -370,7 +374,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
                         variant="minimal"
                         size="small"
                         active={!!frame.rasterScalingReference}
-                        disabled={!canMatchScaling}
+                        disabled={!canMatchScaling && !frame.rasterScalingReference}
                         intent={frame.rasterScalingReference ? "success" : "none"}
                         onClick={() => (isRasterScalingReference ? appStore.matchAllRasterScaling() : appStore.toggleRasterScalingMatching(frame))}
                         data-testid={"image-list-" + rowIndex + "-matching-r"}

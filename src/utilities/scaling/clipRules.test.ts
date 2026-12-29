@@ -23,6 +23,10 @@ describe("getClipByRule", () => {
         expect(getClipByRule(ClipRule.AUTO, {...NOISE, min: 50, max: 1000})?.scaling).toBe(FrameScaling.ASINH);
     });
 
+    test("is linear from the lowest value when only negative values are bright", () => {
+        expect(getClipByRule(ClipRule.AUTO, {...NOISE, min: 0, max: 104})).toEqual({scaling: FrameScaling.LINEAR, min: 0, max: 104});
+    });
+
     test("zscale is linear around the median, and stays in the range of the values", () => {
         const clip = getClipByRule(ClipRule.ZSCALE, {...NOISE, min: 0, max: 5000});
         expect(clip?.scaling).toBe(FrameScaling.LINEAR);

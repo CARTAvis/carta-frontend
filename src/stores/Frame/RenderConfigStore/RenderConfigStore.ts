@@ -14,7 +14,9 @@ import {
     getColorsForValues,
     getColorsFromHex,
     getPercentiles,
+    getSteppedPosition,
     isClipRule,
+    isNumColors,
     isSupportedFrameScaling,
     NUM_TEXTURE_COLOR_MAPS,
     type QuantileValues,
@@ -62,7 +64,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable alphaAsinh: number;
     @observable isInverted: boolean = false;
     /** The number of colors, or 0 for a smooth colormap */
-    @observable numColors = 0;
+    @observable numColors: number = 0;
     @observable channelHistogram: CARTA.Histogram.$Properties | undefined = undefined;
     @observable cubeHistogram: CARTA.Histogram.$Properties | null = null;
     @observable isUsingCubeHistogram: boolean = false;
@@ -188,11 +190,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
         const indexArray = Array.from(Array(colorsForValues.size).keys()).map(x => (this.isInverted ? 1 - x / colorsForValues.size : x / colorsForValues.size));
         const scaledArray = indexArray.map(x => 1.0 - scaleValueInverse(x, this.scaling, this.alpha, this.gamma, this.bias, this.contrast, AppStore.Instance?.imageViewConfigStore?.shouldUseSmoothedBiasContrast));
-        const {numColors} = this;
-        const colorIndexOf = (index: number) => (numColors > 1 ? Math.round((Math.min(Math.floor((index / colorsForValues!.size) * numColors), numColors - 1) / (numColors - 1)) * (colorsForValues!.size - 1)) : index);
+        const {color: colors, size} = colorsForValues;
         const rbgString = (step: number): string => {
-            const index = colorIndexOf(step);
-            return `rgb(${colorsForValues!.color[index * 4]}, ${colorsForValues!.color[index * 4 + 1]}, ${colorsForValues!.color[index * 4 + 2]}, ${colorsForValues!.color[index * 4 + 3]})`;
+            const index = Math.round(getSteppedPosition(step / size, this.numColors, step / (size - 1)) * (size - 1)) * 4;
+            return `rgb(${colors[index]}, ${colors[index + 1]}, ${colors[index + 2]}, ${colors[index + 3]})`;
         };
 
         // Fix: Explicitly type colorscale as (number | string)[]
@@ -268,7 +269,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     };
 
-    /** Chooses the scaling and the clip range by a rule, also for the next planes, until the user changes one of them. `AutomaticClip` asks for the quantiles. */
+    /** Chooses the scaling and the clip range by a rule, also for the next planes, until the user changes one of them. `ClipRuleApplier` asks for the quantiles. */
     @action setClipRule = (rule: ClipRule) => {
         this.clipRule = rule;
         this.isClipRulePending = true;
@@ -629,13 +630,18 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      *
      * @param isInverted - True for inverting colormap.
      */
-    @action setNumColors = (numColors: number) => {
-        this.numColors = numColors;
+    @action setInverted = (isInverted: boolean) => {
+        this.isInverted = isInverted;
         this.updateSiblings();
     };
 
-    @action setInverted = (isInverted: boolean) => {
-        this.isInverted = isInverted;
+    /**
+     * Divides the colormap into steps.
+     *
+     * @param numColors - From 2 to {@link MAX_NUM_COLORS}. Any other number makes the colormap smooth.
+     */
+    @action setNumColors = (numColors: number) => {
+        this.numColors = isNumColors(numColors) ? numColors : 0;
         this.updateSiblings();
     };
 
@@ -674,7 +680,12 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     };
 
-    @action updateFrom = (other: RenderConfigStore) => {
+    /**
+     * Takes the settings of a matched image.
+     *
+     * @param reference - The image that both are matched to. A range goes through its unit, so that all matched images agree also when their beams differ.
+     */
+    @action updateFrom = (other: RenderConfigStore, reference: FrameStore = this.frame.rasterScalingReference ?? this.frame) => {
         this.scaling = other.scaling;
         this.alphaLog = sanitizeScalingParameter(FrameScaling.LOG, other.alphaLog, this.alphaLog);
         this.alphaPower = sanitizeScalingParameter(FrameScaling.POWER, other.alphaPower, this.alphaPower);
@@ -683,9 +694,13 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.gamma = sanitizeScalingParameter(FrameScaling.GAMMA, other.gamma, this.gamma);
         this.bias = other.bias;
         this.contrast = other.contrast;
-        const factor = other.frame.getIntensityFactorTo?.(this.frame) ?? 1;
-        this.scaleMin[this.stokesIndex] = other.scaleMinVal * factor;
-        this.scaleMax[this.stokesIndex] = other.scaleMaxVal * factor;
+        const factorOf = (frame: FrameStore) => (frame === reference ? 1 : frame.getIntensityFactorFrom(reference));
+        const [factor, otherFactor] = [factorOf(this.frame), factorOf(other.frame)];
+        // Without a factor, such as in a channel without a beam, the range stays.
+        if (factor && otherFactor) {
+            this.scaleMin[this.stokesIndex] = (other.scaleMinVal * factor) / otherFactor;
+            this.scaleMax[this.stokesIndex] = (other.scaleMaxVal * factor) / otherFactor;
+        }
         this.clipRule = null;
         this.isClipRulePending = false;
         this.selectedPercentile[this.stokesIndex] = -1;
@@ -713,6 +728,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.alphaSinh = sanitizeScalingParameter(FrameScaling.SINH, config.alphaSinh ?? this.alphaSinh, this.alphaSinh);
         this.alphaAsinh = sanitizeScalingParameter(FrameScaling.ASINH, config.alphaAsinh ?? this.alphaAsinh, this.alphaAsinh);
         this.isInverted = config.inverted ?? this.isInverted;
+        this.numColors = isNumColors(config.numColors) ? config.numColors : 0;
         this.isVisible = config.visible ?? this.isVisible;
         this.scaleMin = config.scaleMin ?? this.scaleMin;
         this.scaleMax = config.scaleMax ?? this.scaleMax;
@@ -795,6 +811,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             alphaSinh: this.alphaSinh,
             alphaAsinh: this.alphaAsinh,
             inverted: this.isInverted,
+            numColors: this.numColors || undefined,
             useCubeHistogram: this.isUsingCubeHistogram,
             useCubeHistogramContours: this.isUsingCubeHistogramContours,
             selectedPercentile: this.selectedPercentile,

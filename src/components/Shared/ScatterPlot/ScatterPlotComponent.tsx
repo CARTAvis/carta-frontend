@@ -81,7 +81,10 @@ export class ScatterPlotComponentProps {
     extraPluginOptions?: ChartOptions<"scatter">["plugins"];
     customExportImage?: () => void;
     customExportData?: () => void;
+    /** The room at the right of the exported picture, in its pixels */
     exportRightPadding?: number;
+    /** Draws beside the plot in the exported picture, in pixels of the page, from the left edge of that room. */
+    drawExport?: (ctx: CanvasRenderingContext2D, chartArea: ChartArea) => void;
 }
 
 // Maximum time between double clicks
@@ -399,6 +402,7 @@ export class ScatterPlotComponent extends React.Component<ScatterPlotComponentPr
         const ownerWindow = ownerDocument.defaultView ?? window;
 
         const composedCanvas = ownerDocument.createElement("canvas") as HTMLCanvasElement;
+        const ratio = scatter.currentDevicePixelRatio || 1;
         composedCanvas.width = canvas.width + (this.props.exportRightPadding ?? 0);
         composedCanvas.height = canvas.height;
 
@@ -416,6 +420,14 @@ export class ScatterPlotComponent extends React.Component<ScatterPlotComponentPr
                         ctx.drawImage(c, 0, 0);
                     }
                 });
+            }
+
+            if (this.props.drawExport) {
+                ctx.save();
+                ctx.translate(canvas.width, 0);
+                ctx.scale(ratio, ratio);
+                this.props.drawExport(ctx, scatter.chartArea);
+                ctx.restore();
             }
 
             composedCanvas.toBlob(blob => {

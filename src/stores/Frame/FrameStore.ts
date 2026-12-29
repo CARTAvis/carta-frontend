@@ -2,6 +2,7 @@ import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
+import type {RegionGeometry} from "utilities";
 
 import {AppToaster, WarningToast} from "components/Shared";
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
@@ -18,7 +19,7 @@ import {
     GenCoordinateLabel,
     GetFreqInGHz,
     GetInitialSpectralUnit,
-    GetIntensityConversion,
+    getIntensityFactor,
     GetSpectralTypeCode,
     HasNonlinearSpectralAxis,
     type IntensityConfig,
@@ -64,11 +65,13 @@ import {
     formattedFrequency,
     frequencyFromVelocity,
     getAngleInRad,
+    getAnnulusWcsAxisScale,
     getDefaultWcsFormats,
     getFormattedWCSPoint,
     getPixelSizes,
     getPixelValueDecimals,
     getPixelValueFromWCS,
+    getRegionGeometryFromPoints,
     getRegionPixelProperties,
     getRegionWcsProperties,
     GetRequiredTiles,
@@ -247,6 +250,7 @@ export class FrameStore {
     public spatialTransformAST: AST.Mapping | null = null;
     private cursorMovementHandle: ReturnType<typeof setTimeout> | undefined = undefined;
     private readonly disposers: IReactionDisposer[] = [];
+    private rasterFactorDisposer?: IReactionDisposer;
     @observable public isDisposed = false;
 
     public restFreqStore: RestFreqStore;
@@ -669,20 +673,16 @@ export class FrameStore {
     }
 
     private getBeamsForStokes = (stokes: number): CARTA.Beam.$Properties[] => {
-        const channelNum = this.channelInfo?.indexes?.length;
-        if (!channelNum) {
-            return [];
-        }
-
+        const channels = this.channelInfo?.indexes ?? (this.frameInfo.fileInfoExtended.depth === 1 ? [0] : []);
         const globalBeam = this.frameInfo.beamTable[0];
         if (this.frameInfo.beamTable.length === 1) {
-            return this.channelInfo.indexes.map(() => globalBeam);
+            return channels.map(() => globalBeam);
         }
 
         const hasChannels = this.shouldShowBeamForAllChannels;
         const hasStokes = this.frameInfo.fileInfoExtended.stokes > 1;
         const beamLookup = this.beamLookup;
-        const beams = this.channelInfo.indexes.map(channelIndex => beamLookup.get(this.getBeamKey(channelIndex, stokes, hasChannels, hasStokes)));
+        const beams = channels.map(channelIndex => beamLookup.get(this.getBeamKey(channelIndex, stokes, hasChannels, hasStokes)));
         return beams.filter(beam => beam !== undefined);
     };
 
@@ -845,16 +845,19 @@ export class FrameStore {
         return this.getIntensityConfig();
     }
 
-    /** Draft: returns the factor from the values of this image to those of another one, for its shown channel. Undefined if the units cannot be converted. */
-    getIntensityFactorTo = (other: FrameStore): number | undefined => {
-        const [from, to] = [this.headerUnit, other.headerUnit];
-        if (from === to) {
-            return 1;
+    /** The value of each channel along the spectral axis, in the unit of the file. An image with one channel, such as a continuum image, has that of its header. */
+    private get nativeSpectralValues(): number[] | undefined {
+        if (this.channelInfo) {
+            return this.channelInfo.values;
         }
-        const conversion = GetIntensityConversion(other.intensityConfig, from);
-        const factor = conversion?.(new Float64Array(other.frameInfo.fileInfoExtended.depth || 1).fill(1))[other.requiredChannel];
-        return factor && Number.isFinite(factor) ? 1 / factor : undefined;
-    };
+        const axis = this.frameInfo.fileInfoExtended.depth === 1 && this.spectralNumber > 0 ? this.getImageAxis(this.spectralNumber) : undefined;
+        return axis?.length === 1 && axis.referencePixel === 0 && typeof axis.referenceValue === "number" && isFinite(axis.referenceValue) ? [axis.referenceValue] : undefined;
+    }
+
+    /** Returns the factor from the values of another image to those of this one, for the shown channels. Undefined if their units cannot be converted. */
+    getIntensityFactorFrom(other: FrameStore): number | undefined {
+        return getIntensityFactor({config: other.intensityConfig, channel: other.channel}, {config: this.intensityConfig, channel: this.channel});
+    }
 
     getIntensityConfig = (polarization?: Polarizations): IntensityConfig => {
         const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};
@@ -864,9 +867,9 @@ export class FrameStore {
             config["bmaj"] = beams.map(b => b.majorAxis ?? 0);
             config["bmin"] = beams.map(b => b.minorAxis ?? 0);
             if (this.spectralAxis?.type?.code === "FREQ") {
-                config["freqGHz"] = this.channelInfo?.values.map(x => GetFreqInGHz(this.spectralAxis?.type.unit, x));
+                config["freqGHz"] = this.nativeSpectralValues?.map(x => GetFreqInGHz(this.spectralAxis?.type.unit, x));
             } else if (this.spectralAxis?.type?.code === "VRAD") {
-                config["freqGHz"] = this.channelInfo?.values.map(x => {
+                config["freqGHz"] = this.nativeSpectralValues?.map(x => {
                     const frequency = frequencyFromVelocity(x, this.restFreqStore?.customRestFreq?.value);
                     return GetFreqInGHz(this.restFreqStore?.customRestFreq?.unit, frequency);
                 });
@@ -1813,6 +1816,7 @@ export class FrameStore {
         this.isDisposed = true;
 
         this.disposers.forEach(disposer => disposer());
+        this.rasterFactorDisposer?.();
         this.disposers.length = 0;
         clearTimeout(this.zoomTimeoutHandler);
         this.zoomTimeoutHandler = undefined;
@@ -2383,6 +2387,14 @@ export class FrameStore {
         return {x: NaN, y: NaN};
     }
 
+    public getAnnulusWcsAxisScale(rotation: number): Point2D {
+        return getAnnulusWcsAxisScale(this.pixelUnitSizeArcsec, rotation);
+    }
+
+    public getAnnulusWcsSizeInArcsec(size: Point2D, rotation: number): Point2D {
+        return multiply2D(size, this.getAnnulusWcsAxisScale(rotation));
+    }
+
     public getImageXValueFromArcsec(arcsecValue: number): number {
         if (isFinite(arcsecValue) && this.pixelUnitSizeArcsec && isFinite(this.pixelUnitSizeArcsec.x)) {
             return arcsecValue / this.pixelUnitSizeArcsec.x;
@@ -2473,6 +2485,20 @@ export class FrameStore {
             }
         }
         return propertyString;
+    }
+
+    /**
+     * Returns the center, size, inner size and rotation of a region in the pixels of this image. A region of a matched
+     * image is stored in the pixels of its spatial reference, so it is converted first. It is not valid when a control
+     * point does not convert, such as a point outside the sky of this image: AST then gives its bad value, which is finite.
+     */
+    public getRegionPixelGeometry(region: RegionStore): RegionGeometry & {isValid: boolean} {
+        if (!this.spatialReference || !this.spatialTransformAST) {
+            return {center: region.center, size: region.size, innerSize: region.innerSize, rotation: region.rotation, isValid: true};
+        }
+        const {controlPoints, rotation} = this.getRegionFrameProperties(region);
+        const isValid = controlPoints.length > 0 && controlPoints.every(point => !isAstBadPoint(point));
+        return {...getRegionGeometryFromPoints(controlPoints, region.regionType, rotation), isValid};
     }
 
     private getRegionFrameProperties(region: RegionStore): {controlPoints: Point2D[]; rotation: number} {
@@ -3687,10 +3713,18 @@ export class FrameStore {
         this.secondaryRasterScalingImages = [];
         this.rasterScalingReference = frame;
         this.rasterScalingReference.addSecondaryRasterScalingImage(this);
-        this.renderConfig.updateFrom(frame.renderConfig);
+        this.renderConfig.updateFrom(frame.renderConfig, frame);
+        this.rasterFactorDisposer?.();
+        // The factor between two units can depend on the frequency and on the beam, which differ for each channel.
+        this.rasterFactorDisposer = reaction(
+            () => this.getIntensityFactorFrom(frame),
+            () => this.renderConfig.updateFrom(frame.renderConfig, frame)
+        );
     };
 
     @action clearRasterScalingReference() {
+        this.rasterFactorDisposer?.();
+        this.rasterFactorDisposer = undefined;
         if (this.rasterScalingReference) {
             this.rasterScalingReference.removeSecondaryRasterScalingImage(this);
             this.rasterScalingReference = null;

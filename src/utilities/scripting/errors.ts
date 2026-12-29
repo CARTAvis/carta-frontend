@@ -18,6 +18,18 @@ export class RefusedArgumentError extends Error {
     }
 }
 
+/** Refuses a request that a script makes with a method that is not one of the scripting store, for a reason that is not one of its arguments. */
+export class RefusedRequestError extends Error {
+    readonly code = CARTA.ErrorCode.ERROR_UNSUPPORTED;
+
+    constructor(
+        readonly reason: string,
+        message: string
+    ) {
+        super(message);
+    }
+}
+
 /** Returns the message of an error, without the final period, or "the request failed". */
 export function messageOf(err: unknown): string {
     const text = (err instanceof Error ? err.message : String(err ?? "")).trim().replace(/\.$/, "");

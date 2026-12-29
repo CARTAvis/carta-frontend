@@ -19,9 +19,11 @@ export class ScatterPlotSettingsPanelComponentProps {
     handleEqualAxesValuesChanged: (changeEvent: React.ChangeEvent<HTMLInputElement>) => void;
     handleInvertedColorMapChanged: (changeEvent: React.ChangeEvent<HTMLInputElement>) => void;
     shouldShowReferenceAxes: boolean;
+    isColorbarVisible: boolean;
     referenceAxesThickness: number;
     referenceAxesColor: string;
     setShowReferenceAxes: (val: boolean) => void;
+    setColorbarVisible: (val: boolean) => void;
 }
 
 interface ColormapPreviewSession {
@@ -112,6 +114,9 @@ export class ScatterPlotSettingsPanelComponent extends React.Component<ScatterPl
                         <Switch checked={props.areAxesEqual} onChange={props.handleEqualAxesValuesChanged} />
                     </FormGroup>
                 </React.Fragment>
+                <FormGroup inline={true} label={"Show colorbar"}>
+                    <Switch checked={props.isColorbarVisible} onChange={e => props.setColorbarVisible((e.target as HTMLInputElement).checked)} data-testid="scatter-colorbar-toggle" />
+                </FormGroup>
                 <FormGroup inline={true} label="Reference axes">
                     <Switch checked={props.shouldShowReferenceAxes} onChange={e => props.setShowReferenceAxes((e.target as HTMLInputElement).checked)} />
                 </FormGroup>

@@ -84,8 +84,6 @@ export class LinePlotComponentProps {
     plotName?: string;
     exportTitle?: string;
     tickTypeX?: TickType;
-    /** Replaces the ticks of the x axis, for an axis whose values are not those of the plot */
-    getTicksX?: (min: number, max: number) => {value: number; label: string}[];
     tickTypeY?: TickType;
     markers?: LineMarker[];
     shouldShowTopAxis?: boolean;

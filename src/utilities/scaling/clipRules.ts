@@ -58,7 +58,8 @@ export function getClipByRule(rule: ClipRule, {min, max, median, q1}: PlaneValue
         return {scaling: FrameScaling.LINEAR, min: median - half, max: median + half};
     }
     if (height <= BRIGHT * sigma) {
-        return {scaling: FrameScaling.LINEAR, min: low, max};
+        // Bright only below the median, such as absorption or Stokes Q of one source
+        return {scaling: FrameScaling.LINEAR, min: depth > BRIGHT * sigma ? min : low, max};
     }
     // The scaling is linear up to about the value of alpha, as a part of the range. So the noise is.
     return {scaling: FrameScaling.ASINH, min: low, max, alpha: (NOISE_DEPTH * sigma) / (max - low)};

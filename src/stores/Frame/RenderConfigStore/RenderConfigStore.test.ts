@@ -34,7 +34,7 @@ function createRenderConfig(overrides: Partial<RenderConfigPreferenceOverrides> 
         colormapHexStart: "#000000",
         ...overrides
     } as PreferenceStore;
-    const frame = {polarizations: []} as unknown as FrameStore;
+    const frame = {polarizations: [], getIntensityFactorFrom: () => 1} as unknown as FrameStore;
     return new RenderConfigStore(preference, frame);
 }
 
@@ -405,4 +405,66 @@ describe("the rule for the clip range", () => {
         expect(matched.clipRule).toBeNull();
         expect(rangeOf(matched)).toEqual(rangeOf(renderConfig));
     });
+});
+
+describe("a colormap with steps", () => {
+    test("has only sensible numbers of colors", () => {
+        const renderConfig = createRenderConfig();
+        for (const [given, expected] of [
+            [8, 8],
+            [1, 0],
+            [2, 2],
+            [65, 0],
+            [64, 64],
+            [2.5, 0],
+            [NaN, 0]
+        ]) {
+            renderConfig.setNumColors(given);
+            expect(renderConfig.numColors).toBe(expected);
+        }
+    });
+
+    test("goes into a workspace only with steps, and an old workspace is smooth", () => {
+        const renderConfig = createRenderConfig();
+        expect(JSON.parse(JSON.stringify(renderConfig.toConfig()))).not.toHaveProperty("numColors");
+        renderConfig.setNumColors(5);
+        const restored = createRenderConfig();
+        restored.applyConfig(renderConfig.toConfig());
+        expect(restored.numColors).toBe(5);
+        restored.applyConfig({scaleMin: [0]});
+        expect(restored.numColors).toBe(0);
+        restored.applyConfig({numColors: 1000});
+        expect(restored.numColors).toBe(0);
+    });
+
+    test("is shared with matched images, and shown in the colorbar", () => {
+        const renderConfig = createRenderConfig();
+        renderConfig.setColorMap("custom");
+        renderConfig.setNumColors(4);
+        const colors = renderConfig.colorscaleArray.filter(value => typeof value === "string");
+        expect(new Set(colors)).toEqual(new Set(["rgb(0, 0, 0, 255)", "rgb(85, 85, 85, 255)", "rgb(170, 170, 170, 255)", "rgb(255, 255, 255, 255)"]));
+        const matched = createRenderConfig();
+        matched.updateFrom(renderConfig);
+        expect(matched.numColors).toBe(4);
+    });
+});
+
+test("a matched image takes the range through the unit of the reference", () => {
+    const factors = {reference: 1, first: 10, second: 1000 as number | undefined};
+    const create = (name: "reference" | "first" | "second") => {
+        const renderConfig = createRenderConfig();
+        const frame = {getIntensityFactorFrom: () => factors[name], renderConfig};
+        Object.assign(renderConfig, {frame});
+        return {frame: frame as unknown as FrameStore, renderConfig};
+    };
+    const [reference, first, second] = [create("reference"), create("first"), create("second")];
+    first.renderConfig.setCustomScale(-10, 50);
+    reference.renderConfig.updateFrom(first.renderConfig, reference.frame);
+    second.renderConfig.updateFrom(first.renderConfig, reference.frame);
+    expect([reference.renderConfig.scaleMinVal, reference.renderConfig.scaleMaxVal]).toEqual([-1, 5]);
+    expect([second.renderConfig.scaleMinVal, second.renderConfig.scaleMaxVal]).toEqual([-1000, 5000]);
+    // A channel without a beam has no factor. The range stays as it is.
+    factors.second = undefined;
+    second.renderConfig.updateFrom(createRenderConfig(), reference.frame);
+    expect(second.renderConfig.scaleMaxVal).toBe(5000);
 });

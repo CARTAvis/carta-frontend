@@ -25,7 +25,6 @@ export class LinePlotSettingsPanelComponentProps {
     userSelectedCoordinate?: string;
     profileCoordinateOptions?: any;
     isLogScaleY?: boolean;
-    isLogScaleX?: boolean;
     isMarkerTextVisible?: boolean;
     xMinVal?: number;
     xMaxVal?: number;
@@ -130,13 +129,8 @@ export class LinePlotSettingsPanelComponent extends React.Component<LinePlotSett
                         />
                     </FormGroup>
                     {typeof props.isLogScaleY !== "undefined" && props.handleLogScaleChanged && (
-                        <FormGroup inline={true} label={props.isLogScaleX === undefined ? "Log scale" : "Log scale (Y)"}>
+                        <FormGroup inline={true} label={"Log scale"}>
                             <Switch checked={props.isLogScaleY} onChange={props.handleLogScaleChanged} />
-                        </FormGroup>
-                    )}
-                    {typeof props.isLogScaleX !== "undefined" && (
-                        <FormGroup inline={true} label={"Log scale (X)"}>
-                            <Switch checked={props.isLogScaleX} />
                         </FormGroup>
                     )}
                     {typeof props.isMarkerTextVisible !== "undefined" && props.handleMarkerTextChanged && (

@@ -27,7 +27,6 @@ export class PlotContainerProps {
     opacity?: number;
     isDarkMode?: boolean;
     tickTypeX?: TickType;
-    getTicksX?: (min: number, max: number) => {value: number; label: string}[];
     tickTypeY?: TickType;
     shouldShowTopAxis?: boolean;
     topAxisTickFormatter?: (value: number, index: number, values: Tick[]) => string | number;
@@ -543,13 +542,7 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     position: "bottom",
                     min: this.props.xMin,
                     max: this.props.xMax,
-                    afterBuildTicks: (axis: Scale) => {
-                        if (this.props.getTicksX) {
-                            axis.ticks = this.props.getTicksX(axis.min, axis.max);
-                        } else {
-                            this.filterLinearTicks(axis, false);
-                        }
-                    },
+                    afterBuildTicks: (axis: Scale) => this.filterLinearTicks(axis, false),
                     title: {
                         color: labelColor,
                         display: this.props.shouldShowXAxisLabel === undefined ? true : this.props.shouldShowXAxisLabel,
@@ -560,7 +553,7 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                         display: this.props.shouldShowXAxisTicks === undefined ? true : this.props.shouldShowXAxisTicks,
                         maxRotation: 0,
                         color: labelColor,
-                        callback: this.props.getTicksX ? (_value, index, ticks) => (ticks[index] as {label?: string}).label : PlotContainerComponent.getCallbackForTickType(this.props.tickTypeX ?? TickType.Automatic)
+                        callback: PlotContainerComponent.getCallbackForTickType(this.props.tickTypeX ?? TickType.Automatic)
                     },
                     grid: {
                         z: -1,

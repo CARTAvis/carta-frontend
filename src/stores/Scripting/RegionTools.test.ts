@@ -2,6 +2,7 @@ import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {ConnectionStatus} from "enums";
+import {type Point2D} from "models";
 import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {RegionSetStore} from "stores/Frame/Region/RegionSetStore";
@@ -60,6 +61,45 @@ describe("regions for scripts", () => {
         };
         return {store: new ScriptingStore(appStore as unknown as AppStore), first, exportRegions};
     }
+
+    test("read and change the axes of an annulus", () => {
+        const {store, first} = createSession();
+        const annulus = first.regionSet.addExistingRegion({
+            points: [
+                {x: 10, y: 20},
+                {x: 4, y: 8},
+                {x: 1, y: 2}
+            ],
+            rotation: 0,
+            regionType: RegionType.ANNULUS,
+            name: "ring",
+            color: undefined,
+            lineWidth: undefined,
+            dashes: undefined,
+            requestedId: 80
+        });
+        const regionOf = (id: number) => store.getState(true).images[0].regions?.find(({regionId}) => regionId === id);
+        expect(regionOf(80)).toMatchObject({size: {x: 4, y: 8}, innerSize: {x: 1, y: 2}});
+        expect(regionOf(71)).not.toHaveProperty("innerSize");
+
+        store.setAnnulusAxes(3, 80, {x: 6, y: 6}, {x: 3, y: 3});
+        const points = [
+            {x: 10, y: 20},
+            {x: 6, y: 6},
+            {x: 3, y: 3}
+        ];
+        expect(annulus.controlPoints).toEqual(points);
+
+        // A value that does not fit is refused, not changed to one that fits.
+        const setAxes = (outer: unknown, inner: unknown, regionId = 80) => errorOf(() => store.setAnnulusAxes(3, regionId, outer as Point2D, inner as Point2D));
+        expect(setAxes({x: 6, y: 6}, {x: 7, y: 7})).toMatchObject({reason: "invalid_settings", parameter: "innerSize", message: expect.stringContaining("smaller")});
+        expect(setAxes({x: 6, y: 6}, {x: 3, y: 2})).toMatchObject({reason: "invalid_settings", parameter: "innerSize", message: expect.stringContaining("ratio")});
+        expect(setAxes({x: 0, y: 6}, {x: 3, y: 3})).toMatchObject({reason: "invalid_settings", parameter: "outerSize"});
+        expect(setAxes({x: 6, y: 6}, null)).toMatchObject({reason: "invalid_settings", parameter: "innerSize"});
+        expect(setAxes({x: 6, y: 6}, {x: 3, y: 3}, 71)).toMatchObject({reason: "unsupported_region", parameter: "regionId"});
+        expect(setAxes({x: 6, y: 6}, {x: 3, y: 3}, 99)).toMatchObject({reason: "unknown_region"});
+        expect(annulus.controlPoints).toEqual(points);
+    });
 
     test("read the regions, and select some", () => {
         const {store} = createSession({isMatched: true});

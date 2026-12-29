@@ -1499,23 +1499,84 @@ describe("AppStore closing one image", () => {
         expect(closeWith(frame, frame, false)).toBe(4);
     });
 
+    const rasterFrameOf = (fileId: number) =>
+        new FrameStore({
+            fileId,
+            directory: "",
+            hdu: "",
+            fileInfo: {} as any,
+            fileInfoExtended: {depth: 1, axesNumbers: {spatialX: 1, spatialY: 2, spectral: 0, stokes: 0, depth: 0}, headerEntries: []} as any,
+            fileFeatureFlags: 0,
+            renderMode: 0,
+            beamTable: [],
+            lelExpr: false,
+            generated: false
+        });
+
+    describe("raster scaling in different units", () => {
+        /** Gives a frame a factor from the reference to its unit. */
+        function createFrames(factors: (number | undefined)[]) {
+            const appStore = AppStore.Instance;
+            const frames = factors.map((factor, i) => {
+                const frame = rasterFrameOf(21 + i);
+                const observedFactor = observable.box(factor);
+                Object.assign(frame, {getIntensityFactorFrom: () => observedFactor.get()});
+                return Object.assign(frame, {setFactor: (value: number | undefined) => runInAction(() => observedFactor.set(value))});
+            });
+            runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store}))));
+            appStore.setRasterScalingReference(frames[0]);
+            frames[0].renderConfig.setCustomScale(-1, 2);
+            const rangeOf = ({renderConfig}: FrameStore) => [renderConfig.scaleMinVal, renderConfig.scaleMaxVal];
+            return {appStore, frames, rangeOf};
+        }
+
+        afterEach(() => {
+            AppStore.Instance.clearRasterScalingReference();
+            runInAction(() => (AppStore.Instance.imageViewConfigStore as any).imageList.clear());
+            rs.restoreAllMocks();
+        });
+
+        test("converts the range both ways, and again for a channel with another factor", () => {
+            const {appStore, frames, rangeOf} = createFrames([1, 10]);
+            appStore.setRasterScalingMatchingEnabled(frames[1], true);
+            expect(rangeOf(frames[1])).toEqual([-10, 20]);
+            frames[1].renderConfig.setCustomScale(-20, 40);
+            expect(rangeOf(frames[0])).toEqual([-2, 4]);
+            frames[1].setFactor(5);
+            expect(rangeOf(frames[1])).toEqual([-10, 20]);
+            expect(rangeOf(frames[0])).toEqual([-2, 4]);
+            appStore.setRasterScalingMatchingEnabled(frames[1], false);
+            frames[1].setFactor(1);
+            expect(rangeOf(frames[1])).toEqual([-10, 20]);
+        });
+
+        test("refuses an image without a conversion, and leaves it out when all images are matched", () => {
+            const {appStore, frames, rangeOf} = createFrames([1, 10, undefined]);
+            const before = rangeOf(frames[2]);
+            expect(() => appStore.setRasterScalingMatchingEnabled(frames[2], true)).toThrow(/cannot be matched to .*there is no conversion/);
+            appStore.matchAllRasterScaling();
+            expect(frames.map(frame => frame.rasterScalingReference)).toEqual([null, frames[0], null]);
+            expect(rangeOf(frames[2])).toEqual(before);
+        });
+
+        test("a new reference keeps only the images that can be converted to it", () => {
+            const {appStore, frames, rangeOf} = createFrames([1, 10, 100]);
+            appStore.matchAllRasterScaling();
+            const warning = rs.spyOn(appStore.logStore, "addWarning");
+            frames[0].setFactor(0.1);
+            frames[2].setFactor(undefined);
+            appStore.setRasterScalingReference(frames[1]);
+            expect(frames.map(frame => frame.rasterScalingReference)).toEqual([frames[1], null, null]);
+            expect(rangeOf(frames[1])).toEqual([-10, 20]);
+            expect(rangeOf(frames[0])).toEqual([-1, 2]);
+            expect(warning).toHaveBeenCalledTimes(1);
+        });
+    });
+
     test.each(["a matched image", "the reference"])("removes %s from the images that share a color scale", closedImage => {
         const appStore = AppStore.Instance;
         rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
         rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
-        const rasterFrameOf = (fileId: number) =>
-            new FrameStore({
-                fileId,
-                directory: "",
-                hdu: "",
-                fileInfo: {} as any,
-                fileInfoExtended: {depth: 1, axesNumbers: {spatialX: 1, spatialY: 2, spectral: 0, stokes: 0, depth: 0}, headerEntries: []} as any,
-                fileFeatureFlags: 0,
-                renderMode: 0,
-                beamTable: [],
-                lelExpr: false,
-                generated: false
-            });
         const [reference, second, third] = [rasterFrameOf(11), rasterFrameOf(12), rasterFrameOf(13)];
         const imageList = (appStore.imageViewConfigStore as any).imageList;
         runInAction(() => imageList.replace([reference, second, third].map(store => ({type: ImageType.FRAME, store}))));
