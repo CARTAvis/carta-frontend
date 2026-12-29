@@ -2824,13 +2824,28 @@ export class FrameStore {
         });
     };
 
+    /**
+     * Returns the coordinates of the sky in the system of the file, also while the user looks at other ones. The position angle of a
+     * beam is from the north of that system. The caller deletes the copy. Undefined without coordinates of the sky
+     */
+    copyDefaultSkyFrameSet = (): AST.FrameSet | undefined => {
+        const wcsCopy = this.defaultWcsSystem && this.wcsInfoForTransformation ? AST.copy(this.wcsInfoForTransformation) : null;
+        if (!wcsCopy) {
+            return undefined;
+        }
+        const astString = new ASTSettingsString();
+        astString.add("System", this.defaultWcsSystem);
+        astString.add("Equinox", this.defaultWcsEquinox || undefined);
+        astString.add("Epoch", this.defaultWcsEpoch || undefined);
+        AST.setI(wcsCopy, "Current", 2);
+        AST.set(wcsCopy, astString.toString());
+        return wcsCopy;
+    };
+
     // In IMG display mode the shared WCS frameset keeps whichever world system was last applied, so
     // format a temporary copy in the image's own default system and preference-derived format instead.
     private genRegionWcsPropertiesInDefaultSystem = (regionType: CARTA.RegionType, controlPoints: Point2D[], rotation: number): string | undefined => {
-        if (!this.defaultWcsSystem) {
-            return undefined;
-        }
-        const wcsCopy = AST.copy(this.wcsInfoForTransformation);
+        const wcsCopy = this.copyDefaultSkyFrameSet();
         if (!wcsCopy) {
             return undefined;
         }
@@ -2838,12 +2853,8 @@ export class FrameStore {
         try {
             const formats = getDefaultWcsFormats(PreferenceStore.Instance.wcsType, this.defaultWcsSystem);
             const astString = new ASTSettingsString();
-            astString.add("System", this.defaultWcsSystem);
-            astString.add("Equinox", this.defaultWcsEquinox || undefined);
-            astString.add("Epoch", this.defaultWcsEpoch || undefined);
             astString.add(`Format(${this.dirX})`, `${formats.x}.${WCS_PRECISION}`);
             astString.add(`Format(${this.dirY})`, `${formats.y}.${WCS_PRECISION}`);
-            AST.setI(wcsCopy, "Current", 2);
             AST.set(wcsCopy, astString.toString());
 
             return getRegionWcsProperties(regionType, controlPoints, rotation, {

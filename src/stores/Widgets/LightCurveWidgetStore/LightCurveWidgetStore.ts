@@ -15,7 +15,7 @@ import {
     type WorkspaceLightCurveWidgetConfig
 } from "models";
 import {AppStore, TimeSeriesStore} from "stores";
-import {keyOfElement, LightCurve, LightCurveMethod, type LightCurveSample, MAX_FIT_RADIUS, MIN_FIT_RADIUS} from "stores/LightCurve/LightCurve";
+import {keyOfElement, LIGHT_CURVE_STATISTICS, LightCurve, LightCurveMethod, type LightCurveSample, MAX_FIT_RADIUS, MIN_FIT_RADIUS} from "stores/LightCurve/LightCurve";
 import {formatMjdUtcAsIso, toFixed} from "utilities";
 import {getDateTicks} from "utilities/axis/channelAxis";
 
@@ -155,6 +155,16 @@ export class LightCurveWidgetStore
 
     @action setLineWidth = (width: number) => {
         this.lineWidth = width;
+    };
+
+    /** Changes the settings of the selected curve. The values are others then, so the range that the user zoomed to means nothing any more. */
+    @action changeCurve = (settings: Parameters<LightCurve["set"]>[0]) => {
+        const {method, statistic, coordinate} = this.selectedCurve;
+        this.selectedCurve.set(settings);
+        const {selectedCurve} = this;
+        if (selectedCurve.method !== method || selectedCurve.statistic !== statistic || selectedCurve.coordinate !== coordinate) {
+            this.zoom = {...this.zoom, yMin: undefined, yMax: undefined};
+        }
     };
 
     @action setZoom = (zoom: LightCurveWidgetStore["zoom"]) => {
@@ -321,31 +331,57 @@ export class LightCurveWidgetStore
 
     /** The unit that the curves are drawn in. Curves with another one are not drawn. */
     @computed get unit(): string {
-        const units = [this.selectedCurve, ...this.curves].flatMap(({samples}) => samples.filter(({value}) => value !== undefined).map(({unit}) => unit));
-        return units[0] ?? "";
+        for (const {samples} of [this.selectedCurve, ...this.curves]) {
+            const measured = samples.find(({value}) => value !== undefined);
+            if (measured) {
+                return measured.unit;
+            }
+        }
+        return "";
+    }
+
+    /** What the values of the selected curve are. A point source without a flux density has its peak, in the unit of the image. */
+    get valueLabel(): string {
+        const {method, statistic} = this.selectedCurve;
+        if (method === LightCurveMethod.PointSource) {
+            return this.unit === "" || this.unit === "Jy" ? "Flux density" : "Peak";
+        }
+        return LIGHT_CURVE_STATISTICS.find(({value}) => value === statistic)?.label ?? "";
+    }
+
+    @computed private get points(): Map<LightCurve, LightCurvePlotPoint[]> {
+        return new Map(this.curves.map(curve => [curve, this.findPoints(curve)]));
     }
 
     /** What is drawn of a curve */
     pointsOf(curve: LightCurve): LightCurvePlotPoint[] {
+        return this.points.get(curve) ?? [];
+    }
+
+    private findPoints(curve: LightCurve): LightCurvePlotPoint[] {
+        const isCurveSigned = isSigned(curve);
         return curve.samples.flatMap((sample, index) => {
             const {value, error, unit, element} = sample;
             if (value === undefined || !isFinite(value) || unit !== this.unit || this.hiddenKeys.has(keyOfElement(element))) {
                 return [];
             }
-            return [{x: this.positionOf(element.mjdUtc, index), y: value, error, isDetected: error === undefined || value >= DETECTION_LIMIT * error || isSigned(curve), sample}];
+            return [{x: this.positionOf(element.mjdUtc, index), y: value, error, isDetected: error === undefined || value >= DETECTION_LIMIT * error || isCurveSigned, sample}];
         });
     }
 
     /** How the selected curve is measured, in one line. So a picture of the widget says it too. */
     @computed get summary(): string {
-        const {method, samples, fitRadius, isBackgroundFitted, regionName, polarizationName} = this.selectedCurve;
+        const {method, samples, fitRadius, isBackgroundFitted, region, regionName, polarizationName} = this.selectedCurve;
+        if (!region) {
+            return "";
+        }
         const measured = samples.filter(({value}) => value !== undefined);
         const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz / 1e9]));
-        const [low, high] = [Math.min(...frequencies), Math.max(...frequencies)];
+        const [low, high] = rangeOf(frequencies);
         const frequency = !frequencies.length ? "" : high - low > 1e-4 * low ? `${toFixed(low, 3)} to ${toFixed(high, 3)} GHz` : `${toFixed(low, 3)} GHz`;
         const how =
             method === LightCurveMethod.PointSource
-                ? [`Point source at the center of ${regionName}`, "beam of each image", `fit within ${fitRadius} beams`, isBackgroundFitted ? "background fitted" : "background 0", "errors from the noise nearby"]
+                ? [`Point source at the center of ${regionName}`, "beam of each image", `fit within ${fitRadius} beams`, isBackgroundFitted ? "background fitted" : "background 0", "errors from the noise nearby, without the calibration"]
                 : [`Pixels of ${regionName}`];
         return [...how, polarizationName, frequency, `${measured.length} of ${samples.length} times`].filter(part => part).join(" · ");
     }
@@ -358,8 +394,14 @@ export class LightCurveWidgetStore
         const warnings: string[] = [];
         const warn = (number: number, text: (times: string) => string) => number && warnings.push(text(number === 1 ? "1 time" : `${number} times`));
 
+        warn(
+            count(({isOutdated}) => !!isOutdated),
+            times => `${times} still from before the last change, until the new measurement is done.`
+        );
+
         const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz]));
-        if (frequencies.length && Math.max(...frequencies) > (1 + MAX_FREQUENCY_DIFFERENCE) * Math.min(...frequencies)) {
+        const [lowest, highest] = rangeOf(frequencies);
+        if (highest > (1 + MAX_FREQUENCY_DIFFERENCE) * lowest) {
             warnings.push("The images have different frequencies. The spectrum of the source can look like a change in time.");
         }
         warn(frequencies.length ? measured.length - frequencies.length : 0, times => `The frequency of ${times} is unknown.`);
@@ -383,7 +425,8 @@ export class LightCurveWidgetStore
             );
         } else {
             const beams = measured.flatMap(({point}) => (point?.beam?.majorAxis ? [point.beam.majorAxis * (point.beam.minorAxis ?? 0)] : []));
-            if (beams.length && Math.max(...beams) > 1.2 * Math.min(...beams)) {
+            const [smallest, largest] = rangeOf(beams);
+            if (largest > 1.2 * smallest) {
                 warnings.push("The beams differ. A region has another part of a point source in each image. Use the method Point source for one.");
             }
         }
@@ -395,13 +438,16 @@ export class LightCurveWidgetStore
 
     /** The table of a curve, with everything that is needed to know what was measured */
     tableOf(curve: LightCurve): string {
-        const {method, samples} = curve;
+        const {method} = curve;
+        // A value from before the last change belongs to another region or other settings.
+        const samples = curve.samples.map(sample => (sample.isOutdated ? {element: sample.element, unit: "", problem: "Not measured again yet"} : sample));
         const isPointSource = method === LightCurveMethod.PointSource;
         const columns: [string, (sample: LightCurveSample, index: number) => string | number | null | undefined][] = [
             ["index", (_, index) => index],
             ["image", ({element}) => element.frame.filename],
             ["time_index", ({element}) => element.timeIndex],
-            ["time_utc", ({element}) => element.isoUtc || element.label],
+            ["time_utc", ({element}) => element.isoUtc],
+            ...((this.hasDates ? [] : [["time_in_file", ({element}) => element.label]]) as [string, (sample: LightCurveSample) => string | undefined][]),
             ["mjd_utc", ({element}) => element.mjdUtc],
             ["value", ({value}) => value],
             ...((isPointSource
@@ -438,6 +484,11 @@ export class LightCurveWidgetStore
         const comments = [curve.name, this.summary, ...region, ...this.warnings.map(warning => `Warning: ${warning}`)];
         return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...samples.map((sample, index) => columns.map(([, valueOf]) => cell(valueOf(sample, index))).join("\t")), ""].join("\n");
     }
+}
+
+/** Returns the lowest and the highest value. There can be too many for the arguments of `Math.min`. */
+function rangeOf(values: readonly number[]): [number, number] {
+    return values.reduce<[number, number]>(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
 }
 
 function hasMuchLeft({point}: LightCurveSample): boolean {

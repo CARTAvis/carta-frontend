@@ -86,7 +86,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         );
         this.disposers.push(
             reaction(
-                () => this.widgetStore.curves.map(({id, wish}) => `${id}:${typeof wish === "string" ? wish : wish.key}`).join("\n"),
+                () => this.widgetStore.curves.map(({id, wish, isUpdateNeeded}) => `${id}:${isUpdateNeeded}:${typeof wish === "string" ? wish : wish.key}`).join("\n"),
                 () => this.widgetStore.curves.forEach(curve => curve.update()),
                 {delay: UPDATE_DELAY, fireImmediately: true}
             )
@@ -179,13 +179,15 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const regions = frame?.regionSet?.regions.filter(isMeasurable) ?? [];
         const currentSample = curve.samples[TimeSeriesStore.Instance.currentMeasurableIndex];
         const isHidden = !!currentSample && widgetStore.hiddenKeys.has(keyOfElement(currentSample.element));
-        const change = (settings: Parameters<LightCurve["set"]>[0]) => curve.set(settings);
+        const change = widgetStore.changeCurve;
+        // The region can be one of an image that is not active now.
+        const regionOptions = curve.region && curve.regionId !== RegionId.ACTIVE && !regions.includes(curve.region.region) ? [...regions, curve.region.region] : regions;
         return (
             <div className="light-curve-toolbar">
                 <FormGroup label="Region" inline={true}>
                     <HTMLSelect value={curve.regionId} onChange={ev => change({regionId: parseInt(ev.currentTarget.value)})} data-testid="light-curve-region">
                         <option value={RegionId.ACTIVE}>Active</option>
-                        {regions.map(({regionId, nameString}) => (
+                        {regionOptions.map(({regionId, nameString}) => (
                             <option key={regionId} value={regionId}>
                                 {nameString}
                             </option>
@@ -211,9 +213,9 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                         </optgroup>
                     </HTMLSelect>
                 </FormGroup>
-                {frame?.hasStokes && (
+                {curve.polarizationOptions && (
                     <FormGroup label="Polarization" inline={true}>
-                        <HTMLSelect value={curve.coordinate} onChange={ev => change({coordinate: ev.currentTarget.value})} options={[{value: "z", label: "Current"}, ...frame.coordinateOptionsZ]} data-testid="light-curve-polarization" />
+                        <HTMLSelect value={curve.coordinate} onChange={ev => change({coordinate: ev.currentTarget.value})} options={[{value: "z", label: "Current"}, ...curve.polarizationOptions]} data-testid="light-curve-polarization" />
                     </FormGroup>
                 )}
                 {currentSample && (
@@ -292,7 +294,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         }
         const {measurableElements, currentMeasurableIndex: currentIndex} = TimeSeriesStore.Instance;
         const current = measurableElements[currentIndex];
-        const label = selectedCurve.method === LightCurveMethod.PointSource ? "Flux density" : LIGHT_CURVE_STATISTICS.find(({value}) => value === selectedCurve.statistic)?.label;
+        const label = widgetStore.valueLabel;
         const props: LinePlotComponentProps = {
             xLabel: widgetStore.timeLabel,
             yLabel: unit ? `${label} (${FormatIntensityUnit(unit)})` : label,
