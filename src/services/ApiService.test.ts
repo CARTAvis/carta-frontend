@@ -148,3 +148,34 @@ describe("ApiService reads of a workspace from the server", () => {
         await expect(apiService.getStoredWorkspace("survey")).resolves.toEqual(workspace);
     });
 });
+
+describe("ApiService when the login is lost", () => {
+    const apiService = AppStore.Instance.apiService;
+    const initialUrl = window.location.href;
+    const {accessToken, tokenLifetime} = apiService;
+
+    afterEach(() => {
+        window.history.replaceState(null, "", initialUrl);
+        apiService.setToken(accessToken ?? "", tokenLifetime);
+        ApiService.runtimeConfig = {};
+        rs.restoreAllMocks();
+    });
+
+    // The base64 of the first two has a "+", which a query string reads as a space.
+    test.each(["?file=/a~b.fits", "?file=/scratch3/projects/orcs/LMC_ORC_Jordan_polcal/1010~1060MHz/1644503471_sdp_l0.1010~1060MHz.LMCORC_im_3.image.tt0", "?file=/a%20b%2Bc.fits", ""])(
+        "passes the URL parameters %s to the dashboard unchanged",
+        search => {
+            const open = rs.spyOn(window, "open").mockReturnValue(null);
+            ApiService.runtimeConfig = {dashboardAddress: "/dashboard"};
+            window.history.replaceState(null, "", `/${search}`);
+
+            (apiService as any).handleAuthLost();
+
+            expect(open).toHaveBeenCalledWith(expect.any(String), "_self");
+            const url = new URL(open.mock.calls[0][0] as string, window.location.origin);
+            expect(url.pathname).toBe("/dashboard");
+            // The dashboard of carta-controller reads the parameter this way.
+            expect(atob(url.searchParams.get("redirectParams") ?? "")).toBe(search);
+        }
+    );
+});
