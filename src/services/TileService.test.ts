@@ -159,6 +159,23 @@ describe("TileService", () => {
             expect(lastView().newTiles).toEqual(codesOf(coarse));
         });
 
+        test("asks for the same tiles after another mask, still shows its plane, and ignores the old pixels in a worker", () => {
+            start(view(0, [coarse, right]), [planeMessage(0)])();
+            receive(0, coarse);
+            receive(0, right, {isCompressed: true});
+            service.forgetTiles(fileId);
+            decompressions[0].finish();
+            expect(drawn(0)).toEqual([]);
+            expect(service.isPlaneShown(fileId)).toBe(true);
+
+            view(0, [coarse, right]);
+            expect(lastView()).toMatchObject({newPlane: undefined, newTiles: codesOf(coarse, right)});
+            // The histogram with the mask comes for another request, without tiles.
+            const count = shown.length;
+            start(999, [planeMessage(0)])();
+            expect(shownChannels().slice(count)).toEqual([[0]]);
+        });
+
         test("forgets the tiles that left the view, and tells the backend also without a new tile", () => {
             view(0, [coarse, right]);
             view(0, [coarse]);

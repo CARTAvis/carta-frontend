@@ -315,7 +315,11 @@ class SessionRestoreRound {
         if (known) {
             return known;
         }
-        const restored = (frame.frameInfo.generated ? this.make(frame) : this.count(this.open(frame))).then(() => {
+        const restored = (frame.frameInfo.generated ? this.make(frame) : this.count(this.open(frame))).then(async () => {
+            // Before anything is made from the image
+            if (frame.masks.length) {
+                await this.appStore.sendMasks(frame);
+            }
             this.done.add(frame);
             if (!this.isLost && this.shownImages.includes(frame) && !(this.isCancelled && frame.frameInfo.generated)) {
                 this.store.markRestored(frame, this.changed.has(frame));
@@ -432,7 +436,7 @@ class SessionRestoreRound {
             return missing;
         }
 
-        const {source, regionId, plane} = request;
+        const {source, regionId, plane, masks} = request;
         const region = requestShapeOf(source, regionId, request);
         const nextFileId = () => fileIds.shift()!;
         if (request.type === "moment") {
@@ -445,7 +449,10 @@ class SessionRestoreRound {
             const {channelRange, mask, pixelRange, pixelRangeUnit, restFreq} = request;
             const settings = {fileId: source.frameInfo.fileId, moments: isKnown ? (moments as CARTA.Moment[]) : request.moments, regionId, spectralRange: channelRange, mask, pixelRange, pixelRangeUnit, keep: true, restFreq};
             const message = momentCalculationOf(settings, source, region, plane, nextFileId);
-            const {images} = await send(message, backendService.requestMoment(message));
+            const {images} = await send(
+                message,
+                this.appStore.sendWithMasks(source, masks, () => backendService.requestMoment(message))
+            );
             for (const {output, outcome} of images ?? []) {
                 const frame = outcome?.code ? frames.find(({frameInfo}) => frameInfo.fileId === output?.fileId) : undefined;
                 if (frame) {
@@ -455,7 +462,10 @@ class SessionRestoreRound {
         } else if (request.type === "pv") {
             const {width, channelRange} = request;
             const message = pvCalculationOf({fileId: source.frameInfo.fileId, regionId, width, spectralRange: channelRange ?? null, reverse: request.reverse, keep: true}, source, region, plane, nextFileId);
-            await send(message, backendService.requestPV(message));
+            await send(
+                message,
+                this.appStore.sendWithMasks(source, masks, () => backendService.requestPV(message))
+            );
         } else {
             const {fovInfo, initialValues, fixedParams, offset, solver} = request;
             const model = frames.find(frame => frame.generation?.fittingImage === "model");
@@ -464,7 +474,10 @@ class SessionRestoreRound {
             fileIds.splice(0, fileIds.length, ...[model, residual].filter(frame => !!frame).map(({frameInfo}) => frameInfo.fileId));
             const settings = {fileId: source.frameInfo.fileId, regionId, fovInfo, initialValues, fixedParams, offset, solver, createModelImage: !!model, createResidualImage: !!residual};
             const message = fittingCalculationOf(settings, source, region, plane, nextFileId);
-            await send(message, backendService.requestFitting(message));
+            await send(
+                message,
+                this.appStore.sendWithMasks(source, masks, () => backendService.requestFitting(message))
+            );
         }
         return missing;
     }

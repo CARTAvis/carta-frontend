@@ -87,6 +87,8 @@ export class FileBrowserStore {
     @observable saveRegionId: number = 0;
     @observable saveRestFreq: Freq = {value: 0, unit: FrequencyUnit.MHZ};
     @observable shouldDropDegenerateAxes: boolean = false;
+    /** Whether the pixels that a mask hides are saved with their values, and not as NaN */
+    @observable isSaveMaskIgnored: boolean = false;
 
     /** Counts the requests for file information. Only the latest one is about the selected file. */
     private fileInfoRequestCounter = 0;
@@ -266,6 +268,7 @@ export class FileBrowserStore {
         this.saveRegionId = 0;
         this.setSaveStokesOption(0);
         this.shouldDropDegenerateAxes = false;
+        this.isSaveMaskIgnored = false;
     };
 
     @action hideFileBrowser = () => {

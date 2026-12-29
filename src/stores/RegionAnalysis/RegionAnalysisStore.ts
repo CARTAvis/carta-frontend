@@ -113,6 +113,8 @@ interface SentRequest {
     /** Undefined for what is calculated only once: the histogram of a cube, and what `calculate` asks for */
     live?: LiveAnalysis;
     single?: SingleReceiver;
+    /** Whether the image got another mask after the request. The result is still that of the old mask, so it is not kept. */
+    isOutdated?: boolean;
 }
 
 /** One calculation of one plane, or of a spectrum, that no widget shows */
@@ -286,6 +288,27 @@ export class RegionAnalysisStore {
         this.refresh();
     }
 
+    /** An image has another mask now. The backend calculates the live analyses again by itself. */
+    forgetMaskedResults(frame: FrameStore) {
+        this.cache.clearImage(frame);
+        this.histogramAxes.forget(frame);
+        this.cancelCubeHistogram(frame);
+        this.live.forEach(live => {
+            if (live.wish.shape.images.includes(frame)) {
+                live.shownKey = undefined;
+                if (live.requestId !== undefined) {
+                    this.markUnfinished(live.wish);
+                }
+            }
+        });
+        this.sent.forEach(request => {
+            if (request.single && request.wish.shape.images.includes(frame)) {
+                request.isOutdated = true;
+            }
+        });
+        this.refresh();
+    }
+
     /** Asks for the histogram of all channels, or takes it from the cache. */
     @action requestCubeHistogram(frame: FrameStore, stokes: number) {
         const wish: AnalysisWish = {
@@ -388,7 +411,7 @@ export class RegionAnalysisStore {
         const channel = message.plane?.channel ?? 0;
         const result = resultOf(message);
         const resultKey = this.resultKeyOf(wish, stokes, channel);
-        if (result && isComplete) {
+        if (result && isComplete && !request.isOutdated) {
             this.cache.set(resultKey, result, wish.shape.images);
         }
         if (single) {
