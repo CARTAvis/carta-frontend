@@ -20,6 +20,7 @@ export * from "./math/histogramPlotData";
 export * from "./math/math";
 export * from "./math2d/math2d";
 export * from "./parsing/parsing";
+export * from "./popout/popout";
 export * from "./Processed/Processed";
 export * from "./region/region";
 export * from "./region/simpleShapePointEdit";

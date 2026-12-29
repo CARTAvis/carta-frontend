@@ -32,4 +32,18 @@
     .#{$ns}-overlay-backdrop {
         display: none;
     }
+    &.popped-out {
+        width: 100vw;
+        height: 100vh;
+        .#{$ns}-dialog {
+            border-radius: 0;
+            box-shadow: none;
+            // The opening animation scales the dialog, and a plot that measures its size then stays too small.
+            transform: none !important;
+            transition: none !important;
+        }
+        .#{$ns}-dialog-header {
+            cursor: default;
+        }
+    }
 }

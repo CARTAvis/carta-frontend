@@ -1,8 +1,9 @@
 import {type ReactNode, useEffect, useState} from "react";
-import {AnchorButton, Checkbox, Classes, Dialog, type DialogProps, InputGroup, Intent, Tooltip} from "@blueprintjs/core";
+import {AnchorButton, Checkbox, Classes, type DialogProps, InputGroup, Intent, Tooltip} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 
+import {PopoutModal} from "components/Dialogs/PopoutModal";
 import {DialogId} from "enums";
 import {AppStore} from "stores";
 
@@ -27,6 +28,7 @@ export const ShareWorkspaceDialogComponent = observer(() => {
     const {activeWorkspace} = appStore;
     const className = classNames("share-workspace-dialog", {[Classes.DARK]: appStore.isDarkTheme});
 
+    const title = `Share Workspace: ${activeWorkspace?.name ?? ""}`;
     const dialogProps: DialogProps = {
         icon: "share",
         className: className,
@@ -35,7 +37,7 @@ export const ShareWorkspaceDialogComponent = observer(() => {
         canEscapeKeyClose: true,
         isOpen: isShareWorkspaceDialogVisible ?? false,
         onClose: () => appStore.dialogStore.hideDialog(DialogId.ShareWorkspace),
-        title: `Share Workspace: ${activeWorkspace?.name ?? ""}`
+        title
     };
 
     const handleGenerateClicked = async () => {
@@ -107,7 +109,7 @@ export const ShareWorkspaceDialogComponent = observer(() => {
     }
 
     return (
-        <Dialog {...dialogProps}>
+        <PopoutModal dialogId={DialogId.ShareWorkspace} windowTitle={title} {...dialogProps}>
             <div className={Classes.DIALOG_BODY}>
                 <p>
                     This workspace will be marked as shared, and a shareable link will be generated. Please note that this does not automatically grant other users access to files in the workplace. Please contact your system administrator
@@ -117,6 +119,6 @@ export const ShareWorkspaceDialogComponent = observer(() => {
             <div className={Classes.DIALOG_FOOTER}>
                 <div className={Classes.DIALOG_FOOTER_ACTIONS}>{footer}</div>
             </div>
-        </Dialog>
+        </PopoutModal>
     );
 });
