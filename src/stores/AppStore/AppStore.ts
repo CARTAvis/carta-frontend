@@ -2974,6 +2974,9 @@ export class AppStore {
                 }
                 this.imageFittingStore.setProgress(progress);
                 break;
+            case CARTA.EventType.LIGHT_CURVE_CALCULATION:
+                // The widget shows it.
+                break;
             default:
                 this.fileBrowserStore.updateLoadingState(progress, checkedCount, totalCount);
                 this.fileBrowserStore.showLoadingDialog();
