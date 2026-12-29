@@ -3,7 +3,7 @@ import {action, makeObservable, observable} from "mobx";
 
 import {CatalogUpdateMode} from "enums";
 import {type ControlHeader} from "stores";
-import {filterProcessedColumnData, getInitIndexMap, getSortedIndexMap, type ProcessedColumnData} from "utilities";
+import {filterProcessedColumnData, getComparisonOperatorAndExactValue, getInitIndexMap, getSortedIndexMap, type ProcessedColumnData} from "utilities";
 
 import {type CatalogActiveQuery, type CatalogRowFilters, type CatalogRowSource, NO_ACTIVE_QUERY} from "./CatalogRowSource";
 
@@ -12,6 +12,13 @@ export interface InMemoryRowTable {
     readonly catalogControlHeader: Map<string, ControlHeader>;
     /** Whether any filter text in the table would filter rows. */
     readonly hasFilter: boolean;
+}
+
+/** A numeric filter: how to compare the values of a column, and what with. */
+interface NumericComparison {
+    comparisonOperator: CARTA.ComparisonOperator;
+    value: number | bigint;
+    secondaryValue: number | bigint;
 }
 
 /**
@@ -125,7 +132,7 @@ export class InMemoryRowSource implements CatalogRowSource {
 
     @action applyFilters(filters: CatalogRowFilters): undefined {
         this.activeQuery = {...this.activeQuery, filters};
-        this.filterRows(filters.configs);
+        this.filterRows(filters);
         return undefined;
     }
 
@@ -170,9 +177,9 @@ export class InMemoryRowSource implements CatalogRowSource {
     }
 
     /** Keep the rows that pass every filter on a shown column. Sort them again when a sort order is set. */
-    private filterRows(filterConfigs: CARTA.FilterConfig[]) {
+    private filterRows({configs, texts}: CatalogRowFilters) {
         this.filterIndexMap = getInitIndexMap(this.dataSize);
-        filterConfigs.forEach(filterConfig => {
+        configs.forEach(filterConfig => {
             const header = this.table.catalogControlHeader.get(filterConfig.columnName);
             const dataIndex = header?.dataIndex;
             if (dataIndex === undefined || dataIndex <= -1 || !header?.display) {
@@ -184,6 +191,8 @@ export class InMemoryRowSource implements CatalogRowSource {
                 if (filterConfig.subString !== "") {
                     this.filterIndexMap = this.filterIndexMap.filter(i => values[i]?.includes(filterConfig.subString));
                 }
+            } else if (column?.exactData) {
+                this.filterIndexMap = this.filterNumbers(column.exactData, InMemoryRowSource.getExactComparison(filterConfig, texts.get(filterConfig.columnName)));
             } else {
                 this.filterIndexMap = this.filterNumbers(column?.data as (number | null)[], filterConfig);
             }
@@ -199,19 +208,30 @@ export class InMemoryRowSource implements CatalogRowSource {
         this.sortedIndexMap = getSortedIndexMap(this.table.catalogControlHeader, {columnName: sortColumn, sortingType}, this.sortedIndexMap, this.table.hasFilter, this.visibleRowCount, this.data);
     }
 
-    private filterNumbers(values: (number | null)[], filterConfig: CARTA.FilterConfig): number[] {
-        const {value, secondaryValue} = filterConfig;
+    /** A filter config holds its values as numbers, which rounds large integers. Read them from the filter text instead. */
+    private static getExactComparison(filterConfig: CARTA.FilterConfig, text: string | undefined): NumericComparison {
+        const {operator, values} = getComparisonOperatorAndExactValue(text ?? "");
+        if (operator !== filterConfig.comparisonOperator || !values.length) {
+            return filterConfig;
+        }
+        const [first, second = first] = values;
+        return {comparisonOperator: operator, value: first < second ? first : second, secondaryValue: first < second ? second : first};
+    }
+
+    private filterNumbers(values: (number | bigint | null)[], {comparisonOperator, value, secondaryValue}: NumericComparison): number[] {
         // A comparison reads null as 0. A missing value passes no filter.
-        const passes = (test: (rowValue: number) => boolean) =>
+        const passes = (test: (rowValue: number | bigint) => boolean) =>
             this.filterIndexMap.filter(i => {
                 const rowValue = values[i];
                 return rowValue !== null && rowValue !== undefined && !Number.isNaN(rowValue) && test(rowValue);
             });
-        switch (filterConfig.comparisonOperator) {
+        // `===` is never true between a number and a bigint.
+        const isEqual = (rowValue: number | bigint) => rowValue >= value && rowValue <= value;
+        switch (comparisonOperator) {
             case CARTA.ComparisonOperator.Equal:
-                return passes(rowValue => rowValue === value);
+                return passes(isEqual);
             case CARTA.ComparisonOperator.NotEqual:
-                return passes(rowValue => rowValue !== value);
+                return passes(rowValue => !isEqual(rowValue));
             case CARTA.ComparisonOperator.Lesser:
                 return passes(rowValue => rowValue < value);
             case CARTA.ComparisonOperator.LessorOrEqual:

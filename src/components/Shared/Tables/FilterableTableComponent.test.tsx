@@ -25,3 +25,12 @@ test.each([
     rerender(<FilterableTableComponent {...props} {...next} />);
     await waitFor(() => expect(highlight()).toBeNull());
 });
+
+test("shows every digit of an integer that a number cannot hold", async () => {
+    const ids = ["3462352802052894084", "3462352802052894085"];
+    const dataset = new Map([[0, {dataType: null, data: ids.map(Number), exactData: ids.map(BigInt)}]]);
+    render(<FilterableTableComponent columnHeaders={[{name: "Source", columnIndex: 0}]} dataset={dataset} numVisibleRows={2} />, {wrapper: HotkeysProvider});
+
+    await waitFor(() => expect(screen.getByTestId("filterable-table-0-0")).toHaveTextContent(ids[0]));
+    expect(screen.getByTestId("filterable-table-1-0")).toHaveTextContent(ids[1]);
+});

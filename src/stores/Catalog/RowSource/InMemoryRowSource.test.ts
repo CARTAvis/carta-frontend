@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 
 import {CatalogUpdateMode} from "enums";
 import {type CatalogRowFilters, type ControlHeader, InMemoryRowSource, type InMemoryRowTable} from "stores";
-import {type ProcessedColumnData} from "utilities";
+import {getComparisonOperatorAndValue, type ProcessedColumnData} from "utilities";
 
 const NAMES = ["NAME", "FLUX", "MAG"];
 const FLUX = [3, 1, 4, 1, 5];
@@ -144,5 +144,56 @@ describe("InMemoryRowSource", () => {
 
         expect(source.visibleRowCount).toBe(2);
         expect(source.rowLimit).toBe(2);
+    });
+});
+
+describe("InMemoryRowSource with integers that a number cannot hold", () => {
+    const ids = ["3462352802052894086", "3462352802052894084", "12", "3462352802052894085"];
+
+    function openIds() {
+        const catalogControlHeader = new Map<string, ControlHeader>([["ID", {columnIndex: 0, dataIndex: 0, display: true, filter: "", columnWidth: null}]]);
+        const exactData = ids.map(id => (id === "12" ? 12 : BigInt(id)));
+        const data = new Map<number, ProcessedColumnData>([[0, {dataType: CARTA.ColumnType.Int64, data: ids.map(Number), exactData}]]);
+        return new InMemoryRowSource(ids.length, data, {catalogControlHeader, hasFilter: false});
+    }
+
+    /** The IDs as the table shows them, row by row. */
+    const idsShown = (source: InMemoryRowSource) => (source.tableOrder ?? []).slice(0, source.visibleRowCount).map(i => String(source.data.get(0)?.exactData?.[i]));
+
+    test.each([
+        ["== 3462352802052894085", CARTA.ComparisonOperator.Equal, [ids[3]]],
+        ["!= 3462352802052894085", CARTA.ComparisonOperator.NotEqual, [ids[0], ids[1], ids[2]]],
+        ["> 3462352802052894084", CARTA.ComparisonOperator.Greater, [ids[0], ids[3]]],
+        ["<= 3462352802052894084", CARTA.ComparisonOperator.LessorOrEqual, [ids[1], ids[2]]],
+        ["3462352802052894086 .. 3462352802052894084", CARTA.ComparisonOperator.RangeOpen, [ids[3]]],
+        ["12...3462352802052894084", CARTA.ComparisonOperator.RangeClosed, [ids[1], ids[2]]],
+        ["< 1e3", CARTA.ComparisonOperator.Lesser, [ids[2]]]
+    ])("keeps exactly the rows that pass %s", (text, comparisonOperator, expected) => {
+        const source = openIds();
+
+        // The config holds the values as numbers, so the IDs in it are rounded.
+        const {values} = getComparisonOperatorAndValue(text);
+        source.applyFilters(filters("ID", {comparisonOperator, value: Math.min(...values), secondaryValue: Math.max(...values)}, text));
+
+        expect(idsShown(source)).toEqual(expected);
+    });
+
+    test("takes a saved query with an exact filter and sort order", () => {
+        const source = openIds();
+        const saved = filters("ID", {comparisonOperator: CARTA.ComparisonOperator.GreaterOrEqual, value: Number(ids[3])}, `>= ${ids[3]}`);
+
+        source.setActiveQuery(saved, "ID", CARTA.SortingType.Ascending);
+
+        expect(idsShown(source)).toEqual([ids[3], ids[0]]);
+    });
+
+    test("sorts by the exact values", () => {
+        const source = openIds();
+
+        source.sortBy("ID", CARTA.SortingType.Ascending);
+        expect(idsShown(source)).toEqual([ids[2], ids[1], ids[3], ids[0]]);
+
+        source.sortBy("ID", CARTA.SortingType.Descending);
+        expect(idsShown(source)).toEqual([ids[0], ids[3], ids[1], ids[2]]);
     });
 });

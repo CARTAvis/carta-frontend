@@ -181,6 +181,8 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
             cellContext = cellContext.toString();
         } else if (typeof cellContext === "number" && isNaN(cellContext)) {
             cellContext = "NaN";
+        } else if (typeof cellContext === "bigint") {
+            cellContext = cellContext.toString();
         }
         let cell = cellContext;
         if (this.props.catalogType === CatalogType.SIMBAD) {
@@ -337,7 +339,8 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
         table.columnHeaders?.forEach(header => {
             const columnIndex = header.columnIndex;
             if (columnIndex != null) {
-                const dataArray = tableData.get(columnIndex)?.data;
+                const columnData = tableData.get(columnIndex);
+                const dataArray = columnData?.exactData ?? columnData?.data;
                 const column = header.name === SpectralLineHeaders.LineSelection && this.props.flipRowSelection ? this.renderCheckboxColumn(header, dataArray) : this.renderDataColumnWithFilter(header, dataArray ?? [], simbadObjectBaseUrl);
                 tableColumns.push(column);
                 if (header.name === SpectralLineHeaders.LineSelection) {

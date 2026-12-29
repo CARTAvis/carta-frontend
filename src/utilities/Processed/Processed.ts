@@ -31,6 +31,12 @@ export interface ProcessedContourSet {
 export interface ProcessedColumnData {
     dataType: CARTA.ColumnType | null | undefined;
     data: ColumnArray | TypedArray | null | undefined;
+    /**
+     * The same values as `data`, with a bigint for each integer that a number cannot hold exactly.
+     * Set only when the column has such integers. Use it to show, compare or export values, and use
+     * `data` for arithmetic such as plotting.
+     */
+    exactData?: Array<number | bigint>;
 }
 
 export class ProtobufProcessing {

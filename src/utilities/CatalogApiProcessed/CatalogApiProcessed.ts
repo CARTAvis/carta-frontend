@@ -1,9 +1,9 @@
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
-import type {ProcessedColumnData} from "utilities";
 
 import {CatalogSystemType, DataType, NumberFormatType, SystemType} from "enums";
 import {AppStore} from "stores";
+import {parseExactInteger, type ProcessedColumnData} from "utilities";
 
 export type VizierResource = {
     id: string | null;
@@ -116,7 +116,7 @@ export class CatalogApiProcessing {
             case DataType.SHORT:
                 return CARTA.ColumnType.Int16;
             case DataType.LONG:
-                return CARTA.ColumnType.Int32;
+                return CARTA.ColumnType.Int64;
             case DataType.FLOAT:
                 return CARTA.ColumnType.Float;
             case DataType.DOUBLE:
@@ -197,11 +197,25 @@ export class CatalogApiProcessing {
                     } else if (headers[j]["dataType"] === CARTA.ColumnType.Float || headers[j]["dataType"] === CARTA.ColumnType.Double) {
                         columnData.data[index] = parseFloat(columns[j].textContent ?? "");
                     } else {
-                        columnData.data[index] = parseInt(columns[j].textContent ?? "");
+                        CatalogApiProcessing.setInteger(columnData, index, columns[j].textContent ?? "");
                     }
                 }
             }
         }
         return {headers, dataMap, size};
+    }
+
+    /** Reads one integer cell. Starts `exactData` at the first integer that a number cannot hold exactly. */
+    private static setInteger(column: ProcessedColumnData, row: number, text: string) {
+        const data = column.data as number[];
+        const value = parseInt(text);
+        data[row] = value;
+        const isExact = Number.isNaN(value) || Number.isSafeInteger(value);
+        if (!isExact) {
+            column.exactData ??= data.slice();
+        }
+        if (column.exactData) {
+            column.exactData[row] = isExact ? value : parseExactInteger(text);
+        }
     }
 }
