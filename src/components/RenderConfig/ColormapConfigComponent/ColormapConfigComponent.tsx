@@ -72,7 +72,7 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
         this.scalingPreviewSession = null;
 
         if (session && session.renderConfig.scaling !== session.baseScaling) {
-            session.renderConfig.setScaling(session.baseScaling);
+            session.renderConfig.previewScaling(session.baseScaling);
         }
     };
 
@@ -83,7 +83,7 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
             this.scalingPreviewSession = {renderConfig, baseScaling: renderConfig.scaling};
         }
         if (renderConfig.scaling !== scaling) {
-            renderConfig.setScaling(scaling);
+            renderConfig.previewScaling(scaling);
         }
     };
 

@@ -97,6 +97,7 @@ import {
     requestShapeOf
 } from "stores/ImageGeneration/ImageGenerationRequests";
 import {regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
+import {ClipRuleApplier} from "stores/RegionAnalysis/ClipRuleApplier";
 import {histogramKey, RegionAnalysisStore, type ShownHistogram, type ShownStatistics, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {SessionRestoreStore} from "stores/SessionRestore/SessionRestoreStore";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
@@ -2699,6 +2700,7 @@ export class AppStore {
         if (process.env.NODE_ENV !== "test") {
             setInterval(this.regionAnalyses.refresh, AppStore.RequirementsCheckInterval);
             this.regionAnalyses.followImages();
+            new ClipRuleApplier(this).follow();
         }
 
         // Subscribe to frontend streams

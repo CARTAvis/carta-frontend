@@ -4,7 +4,7 @@ rs.mock("components/Shared", () => ({
     AppToaster: {show: rs.fn()}
 }));
 
-import {FrameScaling} from "enums";
+import {ClipRule, FrameScaling} from "enums";
 import {type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
@@ -295,5 +295,114 @@ describe("RenderConfigStore workspace restore", () => {
 
         expect(renderConfig.selectedPercentileVal).toBe(-1);
         expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([2, 3]);
+    });
+});
+
+describe("the rule for the clip range", () => {
+    /** Values from 0 to 400, and noise with a standard deviation of 1 around 100 */
+    const wideHistogram = {numBins: 4, binWidth: 100, firstBinCenter: 50, bins: [1, 1, 1, 1], mean: 200, stdDev: 1};
+    const quantiles = {median: 100, q1: 100 - 0.6745};
+    const rangeOf = (renderConfig: RenderConfigStore) => [renderConfig.scaleMinVal, renderConfig.scaleMaxVal];
+
+    function createClipped(rule = ClipRule.ZSCALE) {
+        const renderConfig = createRenderConfig();
+        renderConfig.updateChannelHistogram(wideHistogram);
+        renderConfig.setClipRule(rule);
+        renderConfig.applyClipRule(quantiles);
+        return renderConfig;
+    }
+
+    test("sets the scaling, its alpha and the range", () => {
+        const renderConfig = createClipped(ClipRule.AUTO);
+        expect(renderConfig.scaling).toBe(FrameScaling.ASINH);
+        expect(renderConfig.alphaAsinh).toBeCloseTo(3 / 303);
+        expect(renderConfig.scaleMinVal).toBeCloseTo(97);
+        expect(renderConfig.scaleMaxVal).toBe(400);
+        expect(renderConfig.isClipRulePending).toBe(false);
+    });
+
+    test("keeps the range of the last plane until the rule is applied to the next one", () => {
+        const renderConfig = createClipped();
+        const before = rangeOf(renderConfig);
+        renderConfig.updateChannelHistogram({...wideHistogram, firstBinCenter: 1050});
+        expect(rangeOf(renderConfig)).toEqual(before);
+        expect(renderConfig.clipRule).toBe(ClipRule.ZSCALE);
+    });
+
+    test("a new image, and a new polarization, shows the percentile first", () => {
+        const preference = {percentile: 100, clipRule: ClipRule.AUTO, scaling: FrameScaling.LINEAR, colormap: "inferno"} as PreferenceStore;
+        const renderConfig = new RenderConfigStore(preference, {polarizations: [1, 2]} as unknown as FrameStore);
+        expect([renderConfig.clipRule, renderConfig.isClipRulePending]).toEqual([ClipRule.AUTO, true]);
+        renderConfig.updateChannelHistogram(wideHistogram);
+        expect(rangeOf(renderConfig)).toEqual([0, 400]);
+        renderConfig.applyClipRule(quantiles);
+        expect(renderConfig.scaleMinVal).toBeCloseTo(97);
+        renderConfig.setStokesIndex(1);
+        renderConfig.updateChannelHistogram(wideHistogram);
+        expect(rangeOf(renderConfig)).toEqual([0, 400]);
+    });
+
+    test("a plane without noise has the percentile, and the rule stays", () => {
+        const renderConfig = createClipped();
+        renderConfig.applyClipRule({median: 0, q1: 0});
+        expect(renderConfig.scaleMaxVal).toBeGreaterThan(300);
+        expect(renderConfig.clipRule).toBe(ClipRule.ZSCALE);
+        renderConfig.applyClipRule(quantiles);
+        expect(renderConfig.scaleMaxVal).toBeCloseTo(106.8);
+    });
+
+    test.each<[string, (renderConfig: RenderConfigStore) => void]>([
+        ["a custom range", c => c.setCustomScale(1, 2)],
+        ["another scaling", c => c.setScaling(FrameScaling.LOG)],
+        ["the custom percentile", c => c.setPercentileRank(-1)]
+    ])("%s ends it, and the range no longer follows the histogram", (_, change) => {
+        const renderConfig = createClipped();
+        change(renderConfig);
+        const range = rangeOf(renderConfig);
+        expect([renderConfig.clipRule, renderConfig.isClipRulePending, renderConfig.selectedPercentileVal]).toEqual([null, false, -1]);
+        renderConfig.updateChannelHistogram({...wideHistogram, firstBinCenter: 1050});
+        renderConfig.applyClipRule(quantiles);
+        expect(rangeOf(renderConfig)).toEqual(range);
+    });
+
+    test("only the alpha of the scaling in use ends it", () => {
+        const renderConfig = createClipped(ClipRule.AUTO);
+        renderConfig.setGamma(2);
+        renderConfig.previewScaling(FrameScaling.LOG);
+        renderConfig.previewScaling(FrameScaling.ASINH);
+        expect(renderConfig.clipRule).toBe(ClipRule.AUTO);
+        renderConfig.setAlpha(0.5);
+        expect(renderConfig.clipRule).toBeNull();
+    });
+
+    test("a percentile ends it, and the preferences bring it back", () => {
+        const renderConfig = createClipped();
+        renderConfig.setPercentileRank(100);
+        expect([renderConfig.clipRule, renderConfig.selectedPercentileVal, ...rangeOf(renderConfig)]).toEqual([null, 100, 0, 400]);
+        (renderConfig.preference as {clipRule: ClipRule}).clipRule = ClipRule.AUTO;
+        renderConfig.resetClip();
+        expect([renderConfig.clipRule, renderConfig.selectedPercentileVal]).toEqual([ClipRule.AUTO, 99.9]);
+    });
+
+    test("a workspace brings back the rule with its range, or no rule", () => {
+        const config = createClipped().toConfig();
+        const restored = createRenderConfig();
+        restored.applyConfig(JSON.parse(JSON.stringify(config)));
+        restored.updateChannelHistogram(wideHistogram);
+        expect(restored.clipRule).toBe(ClipRule.ZSCALE);
+        expect(restored.scaleMaxVal).toBeCloseTo(106.8);
+        restored.applyConfig({selectedPercentile: [90], scaleMin: [0], scaleMax: [1]});
+        expect(restored.clipRule).toBeNull();
+        restored.applyConfig({clipRule: "other" as ClipRule});
+        expect(restored.clipRule).toBeNull();
+    });
+
+    test("a matched image takes the range and has no rule of its own", () => {
+        const renderConfig = createClipped();
+        const matched = createRenderConfig();
+        matched.setClipRule(ClipRule.AUTO);
+        matched.updateFrom(renderConfig);
+        expect(matched.clipRule).toBeNull();
+        expect(rangeOf(matched)).toEqual(rangeOf(renderConfig));
     });
 });

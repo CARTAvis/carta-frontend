@@ -12,6 +12,7 @@ import {
     type CatalogSizeUnits,
     type CatalogSourceRadiusMode,
     type CatalogSystemType,
+    type ClipRule,
     type ContourDashMode,
     type CoordinateMode,
     type FittingContinuum,
@@ -114,6 +115,8 @@ export interface WorkspaceRenderConfig {
     useCubeHistogram?: boolean;
     useCubeHistogramContours?: boolean;
     selectedPercentile?: number[];
+    /** Left out for a percentile or a custom range */
+    clipRule?: ClipRule;
     scaleMin?: number[];
     scaleMax?: number[];
     visible?: boolean;

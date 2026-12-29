@@ -23,9 +23,9 @@ import {
 } from "components/Shared";
 import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
 import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
-import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCES} from "stores";
+import {AppStore, MirrorSiteStore, PERCENTILE_CLIP, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
-import {clamp, getScalingParameterConfig, SWATCH_COLORS} from "utilities";
+import {clamp, CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, SWATCH_COLORS} from "utilities";
 
 import {colormapSessionKeys, otherScalingParameterKeys, splitSessionKeys} from "./sessionValueKeys";
 
@@ -33,6 +33,11 @@ import "./PreferenceDialogComponent.scss";
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const PercentileSelect = Select<string>;
+
+/** Returns the text of a choice for the clip range of new images: a rule or a percentile. */
+function clipText(value: string): string {
+    return isClipRule(value) ? (CLIP_RULE_TEXTS.get(value)?.name ?? value) : `${value}%`;
+}
 
 const PV_PREVIEW_CUBE_SIZE_LIMIT = 2; //in unit of GB
 
@@ -95,7 +100,7 @@ export class PreferenceDialogComponent extends React.Component {
     private static readonly MinHeight = 300;
 
     private renderPercentileSelectItem = (percentile: string, {handleClick, modifiers, query}) => {
-        return <MenuItem text={percentile + "%"} onClick={handleClick} key={percentile} />;
+        return <MenuItem text={clipText(percentile)} onClick={handleClick} key={percentile} />;
     };
 
     private handleImageCompressionQualityChange = _.throttle((value: number) => {
@@ -331,6 +336,7 @@ export class PreferenceDialogComponent extends React.Component {
             </React.Fragment>
         );
 
+        const defaultClip = preference.clipRule ?? preference.percentile.toString(10);
         const renderConfigPanel = (
             <React.Fragment>
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default scaling", PreferenceKeys.RENDER_CONFIG_SCALING, ...otherScalingKeys)}>
@@ -362,16 +368,23 @@ export class PreferenceDialogComponent extends React.Component {
                         data-testid="preference-render-config-invert-colormap-toggle"
                     />
                 </FormGroup>
-                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default percentile ranks", PreferenceKeys.RENDER_CONFIG_PERCENTILE)}>
+                <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Default percentile ranks", PreferenceKeys.RENDER_CONFIG_PERCENTILE, PreferenceKeys.RENDER_CONFIG_CLIP_RULE)}>
                     <PercentileSelect
-                        activeItem={preference.percentile.toString(10)}
-                        onItemSelect={selected => preference.setPreference(PreferenceKeys.RENDER_CONFIG_PERCENTILE, Number(selected))}
+                        activeItem={defaultClip}
+                        onItemSelect={selected => {
+                            if (isClipRule(selected)) {
+                                preference.setPreference(PreferenceKeys.RENDER_CONFIG_CLIP_RULE, selected);
+                                return;
+                            }
+                            preference.setPreference(PreferenceKeys.RENDER_CONFIG_CLIP_RULE, PERCENTILE_CLIP);
+                            preference.setPreference(PreferenceKeys.RENDER_CONFIG_PERCENTILE, Number(selected));
+                        }}
                         popoverProps={{minimal: true, position: "auto"}}
                         filterable={false}
-                        items={RenderConfigStore.PERCENTILE_RANKS.map(String)}
+                        items={[...CLIP_RULE_TEXTS.keys(), ...RenderConfigStore.PERCENTILE_RANKS.map(String)]}
                         itemRenderer={this.renderPercentileSelectItem}
                     >
-                        <Button text={preference.percentile.toString(10) + "%"} endIcon="double-caret-vertical" alignText={"right"} />
+                        <Button text={clipText(defaultClip)} endIcon="double-caret-vertical" alignText={"right"} />
                     </PercentileSelect>
                 </FormGroup>
                 {this.renderScalingParameterInput(preference, sessionLabel)}

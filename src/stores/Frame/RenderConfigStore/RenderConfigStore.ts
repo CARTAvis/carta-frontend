@@ -2,7 +2,7 @@ import {type CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 import type {ConfigurableStore, WorkspaceRenderConfig} from "models";
 
-import {FrameScaling, PreferenceKeys} from "enums";
+import {type ClipRule, FrameScaling, PreferenceKeys} from "enums";
 import {AppStore, type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {
@@ -10,11 +10,14 @@ import {
     COLOR_MAPS_ALL,
     COLOR_MAPS_MONO,
     COLOR_MAPS_SELECTED,
+    getClipByRule,
     getColorsForValues,
     getColorsFromHex,
     getPercentiles,
+    isClipRule,
     isSupportedFrameScaling,
     NUM_TEXTURE_COLOR_MAPS,
+    type QuantileValues,
     sanitizeScalingParameter,
     scaleValueInverse,
     SUPPORTED_SCALING_TYPES
@@ -46,6 +49,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
     @observable scaling: FrameScaling;
     @observable colorMapIndex: number = 0;
+    /** The rule that chooses the scaling and the clip range. Null for a percentile or a custom range */
+    @observable clipRule: ClipRule | null = null;
+    /** Whether the rule still has to be applied to the shown plane */
+    @observable isClipRulePending = false;
     @observable bias: number = 0;
     @observable contrast: number = 1;
     @observable gamma: number;
@@ -75,6 +82,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable customColormapHexStart: string;
     /** True while a restore waits for the cube histogram. Then the partial results do not change the saved range. */
     private isAwaitingCompleteCubeHistogram = false;
+    /** The polarizations whose range comes from the rule. The others show the percentile until the rule is applied. */
+    private readonly clippedByRule = new Set<number>();
 
     private frame: FrameStore;
 
@@ -86,6 +95,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         const stokesLength = this.frame.polarizations.length !== 0 ? this.frame.polarizations.length : 1;
         const percentile = preference.percentile;
         this.selectedPercentile = new Array<number>(stokesLength).fill(percentile);
+        // The image of a PV preview is not in the backend, so it has no quantiles for a rule.
+        this.clipRule = frame.frameInfo?.preview ? null : (preference.clipRule ?? null);
+        this.isClipRulePending = !!this.clipRule;
         this.alphaLog = sanitizeScalingParameter(FrameScaling.LOG, preference.scalingAlphaLog);
         this.alphaPower = sanitizeScalingParameter(FrameScaling.POWER, preference.scalingAlphaPower);
         this.alphaSinh = sanitizeScalingParameter(FrameScaling.SINH, preference.scalingAlphaSinh);
@@ -241,6 +253,69 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         return this.selectedPercentile[this.stokesIndex];
     }
 
+    /** Uses the preferences for the clip range again. */
+    @action resetClip = () => {
+        this.setPercentileRank(this.preference.percentile);
+        if (this.preference.clipRule) {
+            this.setClipRule(this.preference.clipRule);
+        }
+    };
+
+    /** Chooses the scaling and the clip range by a rule, also for the next planes, until the user changes one of them. `AutomaticClip` asks for the quantiles. */
+    @action setClipRule = (rule: ClipRule) => {
+        this.clipRule = rule;
+        this.isClipRulePending = true;
+    };
+
+    /** The rule must be applied again, because the image shows another plane or histogram. */
+    @action markClipRulePending = () => {
+        this.isClipRulePending = this.clipRule !== null;
+    };
+
+    /**
+     * Applies the rule to the shown plane.
+     *
+     * @param quantiles - Undefined if there are none. Then the image keeps its percentile, as for a plane without noise.
+     */
+    @action applyClipRule = (quantiles: Pick<QuantileValues, "median" | "q1"> | undefined) => {
+        if (!this.clipRule) {
+            return;
+        }
+        this.isClipRulePending = false;
+        const {histogramMin: min, histogramMax: max} = this;
+        const clip = quantiles && min !== undefined && max !== undefined ? getClipByRule(this.clipRule, {...quantiles, min, max}) : undefined;
+        if (!clip) {
+            this.clippedByRule.delete(this.stokesIndex);
+            this.applyPercentile();
+            return;
+        }
+        this.clippedByRule.add(this.stokesIndex);
+        this.scaling = clip.scaling;
+        if (clip.alpha !== undefined) {
+            this.alphaAsinh = sanitizeScalingParameter(FrameScaling.ASINH, clip.alpha, this.alphaAsinh);
+        }
+        this.scaleMin[this.stokesIndex] = clip.min;
+        this.scaleMax[this.stokesIndex] = clip.max;
+        this.updateSiblings();
+    };
+
+    /** The user has changed what the rule had chosen. The range stays as it is. */
+    private endClipRule() {
+        if (this.clipRule) {
+            this.clipRule = null;
+            this.isClipRulePending = false;
+            this.selectedPercentile[this.stokesIndex] = -1;
+        }
+    }
+
+    /** Clips to the selected percentile, unless the range is a custom one or that of a rule. */
+    private applyPercentile() {
+        const rank = this.selectedPercentile[this.stokesIndex];
+        if (rank > 0 && !(this.clipRule && this.clippedByRule.has(this.stokesIndex))) {
+            this.clipToPercentile(rank);
+        }
+    }
+
     /**
      * Set the channel number for the histogram.
      *
@@ -267,9 +342,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @action setUseCubeHistogram = (isUsingCubeHistogram: boolean) => {
         if (isUsingCubeHistogram !== this.isUsingCubeHistogram) {
             this.isUsingCubeHistogram = isUsingCubeHistogram;
-            if (this.selectedPercentile[this.stokesIndex] > 0) {
-                this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
-            }
+            this.applyPercentile();
         }
     };
 
@@ -303,7 +376,13 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      * @returns A boolean for the checking purpose.
      */
     @action setPercentileRank = (rank: number) => {
+        this.clipRule = null;
+        this.isClipRulePending = false;
         this.selectedPercentile[this.stokesIndex] = rank;
+        return this.clipToPercentile(rank);
+    };
+
+    private clipToPercentile(rank: number): boolean {
         // Find max and min if the rank is 100%
         if (rank === 100) {
             if (this.histogramMin !== undefined) {
@@ -333,13 +412,13 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         } else {
             return false;
         }
-    };
+    }
 
     /** @param histogram - Leave it out for a channel that could not be read. */
     @action updateChannelHistogram = (histogram: CARTA.Histogram.$Properties | undefined) => {
         this.channelHistogram = histogram;
-        if (histogram && this.selectedPercentile[this.stokesIndex] > 0 && !this.isUsingCubeHistogram) {
-            this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
+        if (histogram && !this.isUsingCubeHistogram) {
+            this.applyPercentile();
         }
     };
 
@@ -355,8 +434,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             }
             this.isAwaitingCompleteCubeHistogram = false;
         }
-        if (this.selectedPercentile[this.stokesIndex] > 0 && this.isUsingCubeHistogram) {
-            this.setPercentileRank(this.selectedPercentile[this.stokesIndex]);
+        if (this.isUsingCubeHistogram) {
+            this.applyPercentile();
         }
     };
 
@@ -367,6 +446,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      * @param maxVal - The maximum scaling value.
      */
     @action setCustomScale = (minVal: number, maxVal: number) => {
+        this.endClipRule();
         this.scaleMin[this.stokesIndex] = minVal;
         this.scaleMax[this.stokesIndex] = maxVal;
 
@@ -429,9 +509,15 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      */
     @action setScaling = (newScaling: FrameScaling) => {
         if (SUPPORTED_SCALING_TYPES.has(newScaling)) {
-            this.scaling = newScaling;
-            this.updateSiblings();
+            this.endClipRule();
+            this.previewScaling(newScaling);
         }
+    };
+
+    /** Shows a scaling for a moment, such as while the pointer is over it in the menu. The rule for the clip range stays. */
+    @action previewScaling = (newScaling: FrameScaling) => {
+        this.scaling = newScaling;
+        this.updateSiblings();
     };
 
     /**
@@ -457,6 +543,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             return;
         }
 
+        if (scaling === this.scaling) {
+            this.endClipRule();
+        }
         const sanitizedValue = sanitizeScalingParameter(scaling, value);
         switch (scaling) {
             case FrameScaling.GAMMA:
@@ -584,6 +673,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.contrast = other.contrast;
         this.scaleMin[this.stokesIndex] = other.scaleMinVal;
         this.scaleMax[this.stokesIndex] = other.scaleMaxVal;
+        this.clipRule = null;
+        this.isClipRulePending = false;
         this.selectedPercentile[this.stokesIndex] = -1;
         this.colorMapIndex = other.colorMapIndex;
         this.customColormapHexEnd = other.customColormapHexEnd;
@@ -612,6 +703,13 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.scaleMin = config.scaleMin ?? this.scaleMin;
         this.scaleMax = config.scaleMax ?? this.scaleMax;
         this.selectedPercentile = config.selectedPercentile ?? this.selectedPercentile;
+        this.clipRule = isClipRule(config.clipRule) && !this.frame.frameInfo?.preview ? config.clipRule : null;
+        this.isClipRulePending = !!this.clipRule;
+        this.clippedByRule.clear();
+        if (this.clipRule) {
+            // Keep the saved ranges until the rule is applied again.
+            this.scaleMin.forEach((_, stokesIndex) => this.clippedByRule.add(stokesIndex));
+        }
         // Set these values as saved, without asking the backend for anything. The restore asks for the cube histogram itself.
         this.isUsingCubeHistogram = config.useCubeHistogram ?? false;
         this.isUsingCubeHistogramContours = config.useCubeHistogramContours ?? false;
@@ -662,6 +760,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @action keepRangeWithoutCubeHistogram = (stokesIndex: number = this.stokesIndex) => {
         this.isAwaitingCompleteCubeHistogram = false;
         this.isUsingCubeHistogram = false;
+        this.clipRule = null;
+        this.isClipRulePending = false;
         if (this.selectedPercentile[stokesIndex] > 0) {
             this.selectedPercentile[stokesIndex] = -1;
         }
@@ -684,6 +784,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             useCubeHistogram: this.isUsingCubeHistogram,
             useCubeHistogramContours: this.isUsingCubeHistogramContours,
             selectedPercentile: this.selectedPercentile,
+            clipRule: this.clipRule ?? undefined,
             scaleMin: this.scaleMin,
             scaleMax: this.scaleMax,
             visible: this.isVisible
