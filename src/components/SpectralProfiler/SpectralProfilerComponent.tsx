@@ -11,7 +11,7 @@ import {FittingContinuum, HelpType, LinePlotSelectingMode, PlotType, SmoothingTy
 import {type Point2D} from "models";
 import {AnimatorStore, AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type MultiPlotData, SpectralProfileWidgetStore} from "stores/Widgets";
-import {binarySearchByX, clamp, formattedExponential, getColorForTheme, toExponential, toFixed, toFormattedNotationByDiff} from "utilities";
+import {binarySearchByX, clamp, formattedExponential, getColorForTheme, getPixelValueDecimals, toExponential, toFixed, toFormattedNotationByDiff} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -223,15 +223,25 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
             }
             const smoothedXLabel = cursorXUnit === "Channel" ? `${cursorXUnit} ${nearestSmooth?.point.x !== undefined ? toFixed(nearestSmooth.point.x, 0) : ""}` : `${smoothedFloatXStr} ${cursorXUnit}`;
             if (nearestSmooth && this.widgetStore.smoothingStore.isOverlayOn) {
-                cursorInfoString = `(${xLabel}, ${toExponential(nearest.point.y, 2)}), Smoothed: (${smoothedXLabel}, ${toExponential(nearestSmooth.point.y, 2)})`;
+                cursorInfoString = `(${xLabel}, ${this.formatValue(nearest.point.y)}), Smoothed: (${smoothedXLabel}, ${this.formatValue(nearestSmooth.point.y)})`;
             } else if (nearestSmooth) {
-                cursorInfoString = `(${smoothedXLabel}, ${toExponential(nearestSmooth.point.y, 2)})`;
+                cursorInfoString = `(${smoothedXLabel}, ${this.formatValue(nearestSmooth.point.y)})`;
             } else {
-                cursorInfoString = `(${xLabel}, ${toExponential(nearest.point.y, 2)})`;
+                cursorInfoString = `(${xLabel}, ${this.formatValue(nearest.point.y)})`;
             }
         }
         return `${label}: ${cursorInfoString ?? "---"}`;
     };
+
+    /** Returns how many decimals a value needs, so that the differences in the shown profiles can be seen */
+    private valueDecimals(value: number): number {
+        const {yMin, yMax} = this.plotData ?? {};
+        return getPixelValueDecimals(value, yMin === undefined || yMax === undefined ? undefined : yMax - yMin, 2);
+    }
+
+    private formatValue(value: number): string {
+        return toExponential(value, this.valueDecimals(value));
+    }
 
     private genProfilerInfo = (): ProfileInfo[] => {
         const profilerInfo: ProfileInfo[] = [];
@@ -256,7 +266,7 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
                 profilerInfo.push({
                     infoString:
                         this.isMeanRmsVisible && this.plotData.yMean !== undefined && this.plotData.yRms !== undefined
-                            ? `${cursorInfoString}, Mean/RMS: ${formattedExponential(this.plotData.yMean, 2)}/${formattedExponential(this.plotData.yRms, 2)}`
+                            ? `${cursorInfoString}, Mean/RMS: ${formattedExponential(this.plotData.yMean, this.valueDecimals(this.plotData.yMean))}/${formattedExponential(this.plotData.yRms, 2)}`
                             : cursorInfoString
                 });
             } else {

@@ -13,7 +13,7 @@ import {type Point2D, type WCSPoint2D} from "models";
 import {AppStore, type DefaultWidgetConfig, type SpatialProfileStore, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {SpatialProfileWidgetStore} from "stores/Widgets";
-import {ASTSettingsString, binarySearchByX, clamp, formattedExponential, getColorForTheme, isAstBadPoint, isAstBadWCSPoint, setAstStringSystem, toFixed, transformPoint, TRANSPARENT_COLOR} from "utilities";
+import {ASTSettingsString, binarySearchByX, clamp, formattedExponential, getColorForTheme, getPixelValueDecimals, isAstBadPoint, isAstBadWCSPoint, MeanRms, setAstStringSystem, toFixed, transformPoint, TRANSPARENT_COLOR} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -133,9 +133,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             let ySmoothedRms: number = 0;
 
             // Variables for mean and RMS calculations
-            let ySum = 0;
-            let ySum2 = 0;
-            let yCount = 0;
+            const meanRms = new MeanRms();
 
             let values: Array<Point2D> = [];
             let fullResolutionValues: Array<Point2D> = [];
@@ -160,9 +158,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     if (x >= xMin && x <= xMax && isFinite(y)) {
                         yMin = Math.min(yMin, y);
                         yMax = Math.max(yMax, y);
-                        yCount++;
-                        ySum += y;
-                        ySum2 += y * y;
+                        meanRms.add(y);
                         if (startIndex === undefined) {
                             startIndex = i;
                         }
@@ -188,9 +184,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     if (x >= xMin && x <= xMax && isFinite(y)) {
                         yMin = Math.min(yMin, y);
                         yMax = Math.max(yMax, y);
-                        yCount++;
-                        ySum += y;
-                        ySum2 += y * y;
+                        meanRms.add(y);
                     }
                     values[i] = {x, y};
                 }
@@ -213,9 +207,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                             if (x >= xMin && x <= xMax && isFinite(y)) {
                                 yMin = Math.min(yMin, y);
                                 yMax = Math.max(yMax, y);
-                                yCount++;
-                                ySum += y;
-                                ySum2 += y * y;
+                                meanRms.add(y);
                             }
                             values[i] = {x, y};
                         }
@@ -228,9 +220,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                             if (isFinite(val)) {
                                 yMin = Math.min(yMin, val);
                                 yMax = Math.max(yMax, val);
-                                yCount++;
-                                ySum += val;
-                                ySum2 += val * val;
+                                meanRms.add(val);
                             }
                             fullResolutionValues[i] = {x, y: val};
                         }
@@ -240,10 +230,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                 }
             }
 
-            if (yCount > 0) {
-                yMean = ySum / yCount;
-                yRms = Math.sqrt(ySum2 / yCount - yMean * yMean);
-            }
+            yMean = meanRms.result?.mean ?? 0;
+            yRms = meanRms.result?.rms ?? 0;
 
             if (yMin === Number.MAX_VALUE) {
                 yMin = 0;
@@ -257,21 +245,17 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
 
             // Variables for smoothed mean and RMS calculations
             if (smoothingValues && this.widgetStore.smoothingStore.type !== SmoothingType.NONE) {
-                let ySmoothedSum = 0;
-                let ySmoothedSum2 = 0;
-                let ySmoothedCount = 0;
+                const smoothed = new MeanRms();
                 for (let i = 0; i < smoothingValues.length; i++) {
                     const ySmoothed = smoothingValues[i].y;
                     if (isFinite(ySmoothed)) {
-                        ySmoothedCount++;
-                        ySmoothedSum += ySmoothed;
-                        ySmoothedSum2 += ySmoothed * ySmoothed;
+                        smoothed.add(ySmoothed);
                     }
                 }
 
-                if (ySmoothedCount > 0) {
-                    ySmoothedMean = ySmoothedSum / ySmoothedCount;
-                    ySmoothedRms = Math.sqrt(ySmoothedSum2 / ySmoothedCount - ySmoothedMean * ySmoothedMean);
+                if (smoothed.result) {
+                    ySmoothedMean = smoothed.result.mean;
+                    ySmoothedRms = smoothed.result.rms;
                 }
             }
 
@@ -565,9 +549,11 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             }
             if (this.widgetStore.isMeanRmsVisible) {
                 if (this.widgetStore.smoothingStore.type === SmoothingType.NONE) {
-                    profilerInfo.push(` Mean/RMS: ${formattedExponential(this.plotData.yMean, 2) + " / " + formattedExponential(this.plotData.yRms, 2)}`);
+                    profilerInfo.push(` Mean/RMS: ${formattedExponential(this.plotData.yMean, getPixelValueDecimals(this.plotData.yMean, this.plotData.yRms, 2)) + " / " + formattedExponential(this.plotData.yRms, 2)}`);
                 } else if (!this.widgetStore.smoothingStore.isOverlayOn) {
-                    profilerInfo.push(` Mean/RMS: ${formattedExponential(this.plotData.ySmoothedMean, 2) + " / " + formattedExponential(this.plotData.ySmoothedRms, 2)}`);
+                    profilerInfo.push(
+                        ` Mean/RMS: ${formattedExponential(this.plotData.ySmoothedMean, getPixelValueDecimals(this.plotData.ySmoothedMean, this.plotData.ySmoothedRms, 2)) + " / " + formattedExponential(this.plotData.ySmoothedRms, 2)}`
+                    );
                 }
             }
         }
