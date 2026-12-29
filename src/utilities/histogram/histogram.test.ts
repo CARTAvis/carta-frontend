@@ -1,5 +1,9 @@
 import {histogramOf} from "./histogram";
 
+test("the standard deviation of equal pixels is 0, whatever the rounding left", () => {
+    expect(histogramOf({bins: [3], statistics: {validPixelCount: 3, sum: 0.3, squares: 1e-20, min: 0.1, max: 0.1}}).stdDev).toBe(0);
+});
+
 describe("histogramOf", () => {
     test("adds the mean and the standard deviation to the bins", () => {
         const bins = [3_000_000_000, 1];

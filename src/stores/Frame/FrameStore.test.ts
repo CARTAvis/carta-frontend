@@ -1863,7 +1863,8 @@ describe("setFile", () => {
             frame.setTitleCustomText(custom);
         }
         const {fileInfoExtended} = frame.frameInfo;
-        frame.setFile({directory: "other", filename: "moved.fits"}, {name: "moved.fits"} as any, fileInfoExtended);
+        frame.setFile({directory: "other", filename: "moved.fits"}, {name: "moved.fits"} as any, fileInfoExtended, [{majorAxis: 2}]);
+        expect(frame.frameInfo.beamTable).toEqual([{majorAxis: 2}]);
         expect([frame.filename, frame.frameInfo.directory, frame.frameInfo.openedFilename, frame.frameInfo.hdu]).toEqual(["moved.fits", "other", "moved.fits", ""]);
         expect([frame.titleCustomText, frame.defaultTitleText]).toEqual([expected, "moved.fits"]);
     });

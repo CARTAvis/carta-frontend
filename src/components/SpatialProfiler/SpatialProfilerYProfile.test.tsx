@@ -34,8 +34,8 @@ const CreateProfiler = () => {
     const frames = [CreateFrame(0, "cube.fits"), CreateFrame(1, "iquv.fits")];
     const profile = new SpatialProfileStore(0, RegionId.CURSOR);
     const values = Float32Array.from({length: 100}, (_, index) => index);
+    profile.update(0, {x: 2, y: 50, value: 50, profiles: [{}]}, ["y"]);
     profile.setProfile("y", {coordinate: "y", start: 0, end: 100, mip: 1, values} as any);
-    Object.assign(profile, {x: 2, y: 50, value: 50});
     const spatialProfileWidgets = new Map<string, SpatialProfileWidgetStore>();
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
         frames,

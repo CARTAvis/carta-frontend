@@ -25,6 +25,11 @@ function reasonOf(error: unknown): string {
     return IsCancelledRequest(error) ? CANCELLED_REASON : error instanceof Error ? error.message : `${error}`;
 }
 
+/** Whether a file is not the same as before. One that has the same size and date is. */
+function isOtherFile(before: {size?: unknown; date?: unknown} | null | undefined, now: {size?: unknown; date?: unknown} | null | undefined): boolean {
+    return Number(before?.size ?? 0) !== Number(now?.size ?? 0) || Number(before?.date ?? 0) !== Number(now?.date ?? 0);
+}
+
 /** The images that a generated image was made from: its source, and the image that its region is on. */
 function sourcesOf(frame: FrameStore): FrameStore[] {
     const request = frame.frameInfo.generated ? frame.generation?.request : undefined;
@@ -61,6 +66,8 @@ class SessionRestoreRound {
     private readonly made = new Map<ImageGenerationRequest, Promise<Map<FrameStore, string>>>();
     private readonly done = new Set<FrameStore>();
     private readonly failures = new Map<FrameStore, string>();
+    /** The images that can have other pixels than before, because their file is another one, or was written again */
+    private readonly changed = new Set<FrameStore>();
     private readonly catalogs = new Map<number, Promise<void>>();
     private readonly catalogFailures = new Map<number, RestoreFailure>();
     /** The files that the user chose instead of those that could not be opened. */
@@ -73,8 +80,9 @@ class SessionRestoreRound {
     private doneCount = 0;
     private isOver = false;
     isCancelled = false;
+    /** Ends the wait of a pass. What the user asks for again after a cancel is waited for, and can be cancelled too. */
     private stop: () => void = () => {};
-    private readonly stopped = new Promise<"stopped">(resolve => (this.stop = () => resolve("stopped")));
+    private stopped: Promise<void> | undefined;
 
     constructor(
         private readonly appStore: AppStore,
@@ -93,6 +101,7 @@ class SessionRestoreRound {
     async run(): Promise<{failures: RestoreFailure[]; closed: FrameStore[]} | undefined> {
         this.isOver = false;
         while (true) {
+            this.stopped = new Promise(resolve => (this.stop = resolve));
             await Promise.race([this.send(), this.stopped]);
             if (this.isLost) {
                 return undefined;
@@ -125,14 +134,17 @@ class SessionRestoreRound {
         return {failures, closed};
     }
 
-    /** Sends what is not there yet, and waits until all has succeeded or failed. */
+    /** Sends what is not there yet, and waits until that has succeeded or failed. What the user has cancelled is not waited for again. */
     private async send(): Promise<void> {
+        const newImages = this.images.filter(frame => !this.restored.has(frame));
+        const oldCatalogs = new Set(this.catalogs.values());
         // The files come first, because later requests name them.
         this.images.filter(frame => !frame.frameInfo.generated).forEach(frame => this.restore(frame));
         this.images.forEach(frame => this.restore(frame));
         this.openCatalogs();
         const previews = this.remakePreviews();
-        await Promise.all([...this.images.map(frame => this.restore(frame).catch(() => {})), ...this.catalogs.values(), ...previews]);
+        const newCatalogs = Array.from(this.catalogs.values()).filter(catalog => !oldCatalogs.has(catalog));
+        await Promise.all([...newImages.map(frame => this.restore(frame).catch(() => {})), ...newCatalogs, ...(this.isCancelled ? [] : previews)]);
     }
 
     /** The images that are made from some images, also over several steps. */
@@ -296,7 +308,7 @@ class SessionRestoreRound {
         const restored = (frame.frameInfo.generated ? this.make(frame) : this.count(this.open(frame))).then(() => {
             this.done.add(frame);
             if (!this.isLost && this.shownImages.includes(frame) && !(this.isCancelled && frame.frameInfo.generated)) {
-                this.store.markRestored(frame);
+                this.store.markRestored(frame, this.changed.has(frame));
             }
         });
         restored.catch(error => {
@@ -342,13 +354,18 @@ class SessionRestoreRound {
         if (now && (["width", "height", "depth", "stokes"] as const).some(size => now[size] !== before[size])) {
             refuse(location ? `${location.filename} has another size` : "the file has another size now");
         }
-        if (location && ack?.fileInfo && now) {
+        if (frameInfo.lelExpr) {
+            // The files of the expression are not known.
+            this.changed.add(frame);
+        } else if (now && (location || isOtherFile(frameInfo.fileInfo, ack?.fileInfo))) {
             // The image keeps its coordinates and its regions, so they have to fit the file.
             if (now.astFrameSet !== before.astFrameSet || now.description?.unit !== before.description?.unit) {
-                refuse(`${location.filename} has other coordinates or another unit`);
+                refuse(location ? `${location.filename} has other coordinates or another unit` : "the file has other coordinates or another unit now");
             }
+            this.changed.add(frame);
             if (!this.isLost) {
-                frame.setFile(location, ack.fileInfo as CARTA.FileInfo, now as CARTA.FileInfoExtended);
+                const source = {directory, filename: location?.filename ?? frameInfo.openedFilename, hdu};
+                frame.setFile(source, ack?.fileInfo as CARTA.FileInfo, now as CARTA.FileInfoExtended, ack?.beamTable ?? []);
             }
         }
     }
@@ -371,6 +388,9 @@ class SessionRestoreRound {
         const reason = (await answer).get(frame);
         if (reason !== undefined) {
             throw new Error(reason);
+        }
+        if (sourcesOf(frame).some(source => this.changed.has(source))) {
+            this.changed.add(frame);
         }
     }
 
@@ -460,8 +480,9 @@ class SessionRestoreRound {
         if (this.isLost) {
             return;
         }
-        if (location) {
-            // The rows that are loaded stay, so the file has to have the same table.
+        const isOtherCatalog = isOtherFile({size: catalogInfo.fileInfo.fileSize, date: catalogInfo.fileInfo.date}, {size: ack.fileInfo?.fileSize, date: ack.fileInfo?.date});
+        if (location || isOtherCatalog) {
+            // The filters, the plots and the columns that the user chose have to fit the file.
             const columnsOf = (headers: CARTA.CatalogHeader.$Properties[]) =>
                 headers
                     .map(({columnIndex, name, dataType, units}) => `${columnIndex} ${name} ${dataType} ${units}`)
@@ -469,11 +490,15 @@ class SessionRestoreRound {
                     .join();
             if (ack.dataSize !== catalogInfo.dataSize || columnsOf(ack.headers ?? []) !== columnsOf(catalogHeader)) {
                 backendService.closeCatalogFile(fileId);
-                throw new Error(`${location.filename} has other columns or another number of rows`);
+                throw new Error(location ? `${location.filename} has other columns or another number of rows` : "the file has other columns or another number of rows now");
             }
-            runInAction(() => (profileStore.catalogInfo = {...catalogInfo, directory: location.directory, fileInfo: ack.fileInfo ?? {...catalogInfo.fileInfo, name: location.filename}}));
+            runInAction(
+                () => (profileStore.catalogInfo = {...catalogInfo, directory: location?.directory ?? catalogInfo.directory, fileInfo: ack.fileInfo ?? {...catalogInfo.fileInfo, name: location?.filename ?? catalogInfo.fileInfo.name}})
+            );
+            catalogStore.reloadRows(fileId);
+        } else {
+            catalogStore.requestInterruptedRows(fileId);
         }
-        catalogStore.requestInterruptedRows(fileId);
     }
 
     /** Makes the PV previews again when the images that they show are there. A preview whose image was closed stays as it is. */
@@ -534,9 +559,10 @@ export class SessionRestoreStore {
         this.appStore.frames.forEach(frame => this.missingImages.add(frame));
     }
 
-    @action markRestored(frame: FrameStore) {
+    /** @param hasChanged - whether the image can have other pixels than before */
+    @action markRestored(frame: FrameStore, hasChanged: boolean) {
         this.missingImages.delete(frame);
-        this.appStore.showRestoredImage(frame);
+        this.appStore.showRestoredImage(frame, hasChanged);
     }
 
     /** Sends the whole session to a new connection. */

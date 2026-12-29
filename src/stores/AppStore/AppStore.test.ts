@@ -1067,9 +1067,15 @@ describe("AppStore.updateViews", () => {
     test("only tells an animation which tiles are in view", () => {
         const setAnimationView = rs.spyOn(appStore.tileService, "setAnimationView").mockImplementation(() => {});
         runInAction(() => (appStore.animatorStore.isAnimationActive = true));
+        const isAnimated = rs.spyOn(appStore.animatorStore, "isAnimatedByServer").mockReturnValue(true);
         updateViews();
         expect(setAnimationView.mock.calls).toEqual([[3, tiles, appStore.preferenceStore.animationCompressionQuality]]);
         expect(requestTiles).not.toHaveBeenCalled();
+
+        // Another image can be next to the one that plays.
+        isAnimated.mockReturnValue(false);
+        updateViews();
+        expect([setAnimationView.mock.calls.length, requestTiles.mock.calls.length]).toEqual([1, 1]);
     });
 
     test("asks for the histogram of an image that opens in a channel map, but not for its tiles", () => {
@@ -1092,6 +1098,7 @@ describe("AppStore.updateChannels in a channel map", () => {
         rs.spyOn(appStore.channelMapStore, "displayedFrame", "get").mockReturnValue(frame);
         rs.spyOn(appStore.channelMapStore, "requestChannels").mockImplementation(() => calls.push("map"));
         const isShown = rs.spyOn(appStore.tileService, "isChannelMapShown").mockReturnValue(false);
+        rs.spyOn(appStore.tileService, "hasPlane").mockReturnValue(true);
         runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
 
         appStore.updateChannels([{frame, channel: 5, stokes: 0}]);
@@ -1768,6 +1775,10 @@ describe("AppStore.handleProgressStream", () => {
 
         appStore.handleProgressStream({eventType: CARTA.EventType.MOMENT_CALCULATION, request: {selection: {fileId: 4}}, progress});
         appStore.handleProgressStream({eventType: CARTA.EventType.PV_CALCULATION, request: {selection: {fileId: 4}}, progress});
+        const fit = {plane: {fileId: 4}};
+        appStore.imageFittingStore.sentRequest = fit;
+        appStore.handleProgressStream({eventType: CARTA.EventType.FITTING_CALCULATION, request: fit, progress});
+        // The fit of a script
         appStore.handleProgressStream({eventType: CARTA.EventType.FITTING_CALCULATION, request: {plane: {fileId: 4}}, progress});
         appStore.handleProgressStream({eventType: CARTA.EventType.CATALOG_LIST_REQUEST, request: {}, progress});
 

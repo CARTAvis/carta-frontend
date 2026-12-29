@@ -186,6 +186,7 @@ export class AnimatorStore {
         };
 
         this.isAnimationActive = true;
+        this.serverAnimatedFrames = [activeFrame, ...activeFrame.spectralSiblings];
         const playbackId = ++this.lastPlaybackId;
         // The user can stop the animation, and start another one, before the backend answers.
         const isStale = () => !this.isAnimationActive || playbackId !== this.lastPlaybackId;
@@ -284,6 +285,14 @@ export class AnimatorStore {
 
     @computed get frameInterval() {
         return 1000.0 / clamp(this.frameRate, this.minFrameRate, this.maxFrameRate);
+    }
+
+    /** The images that the last animation of the server moves */
+    private serverAnimatedFrames: FrameStore[] = [];
+
+    /** Whether the server moves an image now. Other images can be shown at the same time. */
+    isAnimatedByServer(frame: FrameStore): boolean {
+        return this.isServerAnimationActive && this.serverAnimatedFrames.includes(frame);
     }
 
     @computed get isServerAnimationActive() {

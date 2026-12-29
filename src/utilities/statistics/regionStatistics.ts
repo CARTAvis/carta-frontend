@@ -128,14 +128,23 @@ export function quantileStatistic(type: CARTA.StatsType, {median, q1, q3, mad}: 
     }
 }
 
-/** The basic values of one channel of a spectrum */
-export function basicValuesOfChannel(spectrum: SpectralValues, channel: number): BasicValues {
+/** The basic values of one channel of a spectrum. For a point, the spectrum does not say that its polarization is a computed one. */
+export function basicValuesOfChannel(spectrum: SpectralValues, channel: number, isComputedPolarization: boolean = false): BasicValues {
     const fluxFactor = spectrum.fluxFactors?.[channel];
     const factor = fluxFactor === undefined || isNaN(fluxFactor) ? {} : {fluxFactor};
     if (spectrum.values) {
         const value = spectrum.values[channel];
         const hasValue = !isNaN(value);
-        return {validPixelCount: hasValue ? 1 : 0, regionPixelCount: spectrum.regionPixelCount, sum: hasValue ? value : 0, squares: 0, min: value, max: value, ...factor};
+        return {
+            validPixelCount: hasValue ? 1 : 0,
+            regionPixelCount: spectrum.regionPixelCount,
+            sum: hasValue ? value : 0,
+            squares: 0,
+            min: value,
+            max: value,
+            ...factor,
+            ...(isComputedPolarization && hasValue ? {polarizationOfMeans: value} : {})
+        };
     }
     return {
         validPixelCount: spectrum.validPixelCounts[channel],

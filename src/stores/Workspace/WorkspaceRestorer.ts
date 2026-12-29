@@ -58,6 +58,7 @@ import {
     type WorkspaceIssue,
     type WorkspacePlotWidgetConfig,
     type WorkspacePvGeneratorWidgetConfig,
+    type WorkspaceRegion,
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
 import {CatalogApiService, MirrorTimeoutError} from "services";
@@ -164,6 +165,31 @@ const MAX_SAVED_REGION_ID = 2 ** 30;
 
 /** The widgets that can show the PV preview in front. Each saves its view of the preview when it follows the image in front. */
 const PV_PREVIEW_WIDGET_TYPES: string[] = ["render-config", "histogram", "spatial-profiler"];
+
+/** Whether the points of a saved region make a shape. The backend refuses others, and then no widget could show anything of them. */
+function hasShape(type: CARTA.RegionType, points: Point2D[]): boolean {
+    if (!Array.isArray(points) || !points.every(point => Number.isFinite(point?.x) && Number.isFinite(point?.y))) {
+        return false;
+    }
+    switch (type) {
+        case CARTA.RegionType.POINT:
+        case CARTA.RegionType.ANNPOINT:
+            return points.length === 1;
+        case CARTA.RegionType.LINE:
+        case CARTA.RegionType.ANNLINE:
+        case CARTA.RegionType.ANNVECTOR:
+        case CARTA.RegionType.ANNRULER:
+        case CARTA.RegionType.ANNTEXT:
+            return points.length === 2;
+        case CARTA.RegionType.POLYLINE:
+        case CARTA.RegionType.ANNPOLYLINE:
+        case CARTA.RegionType.POLYGON:
+        case CARTA.RegionType.ANNPOLYGON:
+            return points.length >= 3;
+        default:
+            return points.length === 2 && points[1].x > 0 && points[1].y > 0;
+    }
+}
 
 /** Returns "1 region" or "3 regions". */
 function countOf(count: number, noun: string): string {
@@ -1930,7 +1956,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                             waiting,
                             `Making ${subject}`,
                             () => fittingStore.progress ?? 0,
-                            () => this.appStore.backendService.cancelRequestingFitting(source.frameInfo.fileId)
+                            () => fittingStore.cancelFitting()
                         )
                     );
                 } catch (err) {
@@ -2335,12 +2361,18 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         const regionIds = new Map<number, number>();
         this.regionIds.set(fileInfo.id, regionIds);
         const selectedRegion = fileInfo.regionsSet.selectedRegion;
-        const regionInfos = fileInfo.regionsSet.regions;
         this.takeSessionRegionIds();
         // Add the regions at once. Added one at a time, a few thousand regions take minutes, because
         // the views draw every region again for each one.
         const imageName = this.nameOf(fileInfo);
-        const nameOf = (regionInfo: (typeof regionInfos)[number]) => (regionInfo.name ? `the region ${regionInfo.name}` : `region ${regionInfo.id}`);
+        const nameOf = (regionInfo: WorkspaceRegion) => (regionInfo.name ? `the region ${regionInfo.name}` : `region ${regionInfo.id}`);
+        const regionInfos = fileInfo.regionsSet.regions.filter(regionInfo => {
+            const isValid = hasShape(regionInfo.type, regionInfo.points);
+            if (!isValid) {
+                this.report(WorkspaceItemKind.Image, imageName, `Could not restore ${nameOf(regionInfo)} of ${imageName}: its shape is not valid`);
+            }
+            return isValid;
+        });
         // A style that the workspace did not save is left out. Then the region gets the default of its
         // type from the preferences, such as the annotation color for an annotation.
         const regions = frame.regionSet.addExistingRegions(

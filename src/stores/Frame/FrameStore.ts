@@ -2222,9 +2222,9 @@ export class FrameStore {
     };
 
     /** Takes another file as the source of the image. The file has to have the same size, coordinates and unit. */
-    @action setFile({directory, filename, hdu}: {directory: string; filename: string; hdu?: string}, fileInfo: CARTA.FileInfo, fileInfoExtended: CARTA.FileInfoExtended) {
+    @action setFile({directory, filename, hdu}: {directory: string; filename?: string; hdu?: string}, fileInfo: CARTA.FileInfo, fileInfoExtended: CARTA.FileInfoExtended, beamTable: CARTA.Beam.$Properties[]) {
         const hasDefaultTitle = this.titleCustomText === this.defaultTitleText;
-        Object.assign(this.frameInfo, {directory, openedFilename: filename, hdu: hdu ?? "", fileInfo, fileInfoExtended});
+        Object.assign(this.frameInfo, {directory, openedFilename: filename, hdu: hdu ?? "", fileInfo, fileInfoExtended, beamTable});
         this.defaultTitleText = fileInfo.name;
         if (hasDefaultTitle) {
             this.titleCustomText = this.defaultTitleText;

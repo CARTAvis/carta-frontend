@@ -10,7 +10,7 @@ import {type FrameStore} from "stores/Frame";
 import {fittingCalculationOf, type FittingImageRequest, type OwnedRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
-import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, watchImage} from "./AnalysisJobs";
+import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf, watchImage} from "./AnalysisJobs";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
 /** The solvers that a fit can use, by the names that the Image Fitting dialog shows. */
@@ -180,7 +180,9 @@ export class ImageFittingJob extends ScriptingJob {
         private readonly plane: WorkspaceImagePlane,
         /** The name of the Stokes parameter */
         private readonly stokes: string | null,
-        private readonly solverName: string
+        private readonly solverName: string,
+        /** The unit of the pixels of the fitted polarization. The image can show another one at the end. */
+        private readonly unit: string
     ) {
         super(id, "imageFitting");
         makeObservable(this);
@@ -211,7 +213,7 @@ export class ImageFittingJob extends ScriptingJob {
             throw new ScriptingError("invalid_settings", "The offset must be a number");
         }
         const channel = channelOf(frame, settings.channel);
-        const {name, stokes} = stokesChoiceOf(frame, settings.stokes);
+        const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);
         const isGuiFitting = appStore.imageFittingStore.isFitting && appStore.imageFittingStore.effectiveFrame === frame;
         if (isGuiFitting || hasRunningJob) {
             throw new ScriptingError("image_busy", `Image ${fileId} is already being fitted`);
@@ -227,7 +229,7 @@ export class ImageFittingJob extends ScriptingJob {
             createResidualImage: settings.createResidualImage === true,
             solver: FITTING_SOLVERS[solverName]
         };
-        const job = new ImageFittingJob(id, appStore, frame, message, requestShapeOf(frame, regionId), {channel, stokes}, name, solverName);
+        const job = new ImageFittingJob(id, appStore, frame, message, requestShapeOf(frame, regionId), {channel, stokes}, name, solverName, valueUnitOf(frame, polarization));
         void job.run();
         return job;
     }
@@ -301,7 +303,7 @@ export class ImageFittingJob extends ScriptingJob {
         });
         const fluxValues = ack.integratedFluxValues ?? [];
         const fluxErrors = ack.integratedFluxErrors ?? [];
-        const unit = frame.requiredUnit ?? "";
+        const {unit} = this;
         return {
             fileId: frame.frameInfo.fileId,
             regionId: this.message.regionId,

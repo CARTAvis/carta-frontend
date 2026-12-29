@@ -33,6 +33,8 @@ interface ImageView {
     stokes: number;
     /** Whether the backend was told the plane in this connection. */
     isPlaneSent: boolean;
+    /** The request that asked for the plane. A later request only adds tiles, and its frame can come first. */
+    planeRequestId?: number;
     /** The plane whose frame is complete. Tiles of a later plane are not drawn before their frame is complete. */
     shownPlane?: string;
     visibleTiles: number[];
@@ -115,6 +117,8 @@ export class TileService {
     /** How often a tile could not be decompressed. */
     private readonly failedTiles = new Map<bigint, number>();
     private readonly images = new Map<number, ImageView>();
+    /** Contours and vectors of planes that their images do not show yet, by file ID */
+    private readonly heldUntilShown = new Map<number, {planeKey: string; show: () => void}[]>();
     private channelMap: ChannelMapView | undefined;
     /** Short numbers for the planes in the keys of the caches. */
     private readonly planeNumbers = new Map<string, number>();
@@ -357,6 +361,11 @@ export class TileService {
         const compression = {type: CARTA.CompressionType.ZFP, quality};
         if (shouldSendPlane) {
             this.forgetOwedTiles(owed => owed.fileId === fileId && !this.isMapped(owed));
+            // The backend sends the contours again for a plane that the image comes back to, but not for the same one.
+            this.heldUntilShown.set(
+                fileId,
+                (this.heldUntilShown.get(fileId) ?? []).filter(({planeKey}) => planeKey === planeKeyOf(plane))
+            );
             this.images.set(fileId, {channel, stokes, isPlaneSent: false, shownPlane: known?.shownPlane, visibleTiles: [], compression, failedPlanes: new Set()});
         }
         const image = this.images.get(fileId)!;
@@ -375,6 +384,9 @@ export class TileService {
             return;
         }
         Object.assign(image, {isPlaneSent: true, visibleTiles, compression});
+        if (shouldSendPlane) {
+            image.planeRequestId = requestId;
+        }
         const visible = new Set(visibleTiles);
         this.forgetOwedTiles((owed, tile) => owed.fileId === fileId && !this.isMapped(owed) && !visible.has(tile));
         this.addOwedTiles(plane, newTiles, requestId);
@@ -414,6 +426,10 @@ export class TileService {
         const {stokes} = frame;
         if (this.channelMap && this.channelMap.fileId !== fileId) {
             this.hideChannelMap();
+        }
+        // The backend opens an image with its first Stokes. A map of another one has to come after the plane, or its tiles are dropped.
+        if (!this.hasPlane(fileId)) {
+            this.requestTiles(frame, {tiles: [], focusPoint, quality});
         }
         const previous = this.channelMap;
         const visibleTiles = tiles.map(tile => tile.encode());
@@ -486,6 +502,21 @@ export class TileService {
         }
     }
 
+    /** Forgets the pixels of an image, because its file can be another one now. */
+    forgetPixels(fileId: number) {
+        this.clearCompressedCache(fileId);
+        this.clearGPUCache(fileId);
+        for (const cacheKey of Array.from(this.failedTiles.keys())) {
+            if (this.fileOfPlane.get(TileCoordinate.getPlane(cacheKey)) === fileId) {
+                this.failedTiles.delete(cacheKey);
+            }
+        }
+        const image = this.images.get(fileId);
+        if (image) {
+            image.shownPlane = undefined;
+        }
+    }
+
     /** Forgets what an earlier connection still owed. The next view of each image tells the backend its plane again. */
     forgetConnection() {
         this.clearRequestQueue();
@@ -493,6 +524,7 @@ export class TileService {
         this.pendingPreviews.clear();
         this.decompressingTiles.clear();
         this.frames.clear();
+        this.heldUntilShown.clear();
         this.channelMap = undefined;
         this.images.forEach(image => (image.isPlaneSent = false));
     }
@@ -508,6 +540,7 @@ export class TileService {
             this.channelMap = undefined;
         }
         this.images.delete(fileId);
+        this.heldUntilShown.delete(fileId);
         this.forgetOwedTiles(owed => owed.fileId === fileId);
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
@@ -588,20 +621,47 @@ export class TileService {
         return this.frames.hold(frameId, show);
     }
 
+    /** Keeps a change of the screen until the image shows a plane. Returns false if it shows the plane, or is not on the way to it. */
+    holdUntilShown(plane: PlaneOfImage, show: () => void): boolean {
+        const image = this.images.get(plane.fileId);
+        const planeKey = planeKeyOf(plane);
+        if (!image || image.shownPlane === planeKey || planeKeyOf({...image, fileId: plane.fileId}) !== planeKey) {
+            return false;
+        }
+        this.heldUntilShown.set(plane.fileId, [...(this.heldUntilShown.get(plane.fileId) ?? []), {planeKey, show}]);
+        return true;
+    }
+
     private showFrame = (frame: CompleteFrame, showHeld: () => void) => {
-        for (const plane of frame.planes) {
+        const planes = frame.planes.filter(plane => {
             const image = this.images.get(plane.fileId);
             if (!image || plane.failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {
-                continue;
+                return true;
             }
-            if (frame.requestId === this.backendService.animationRequestId) {
+            const isAnimation = frame.requestId === this.backendService.animationRequestId;
+            if (isAnimation) {
                 Object.assign(image, {channel: plane.channel, stokes: plane.stokes});
             }
-            if (planeKeyOf(plane) === planeKeyOf({...image, fileId: plane.fileId})) {
-                image.shownPlane = planeKeyOf(plane);
+            const key = planeKeyOf(plane);
+            if (key !== planeKeyOf({...image, fileId: plane.fileId})) {
+                return true;
+            }
+            // Tiles that the user moved to can come before the histogram of their plane. They wait for it.
+            if (!isAnimation && frame.requestId !== image.planeRequestId && image.shownPlane !== key) {
+                return false;
+            }
+            image.shownPlane = key;
+            return true;
+        });
+        this.frameStream.next({frame: {...frame, planes}, showHeld});
+        for (const {fileId} of planes) {
+            const held = this.heldUntilShown.get(fileId);
+            const shownPlane = this.images.get(fileId)?.shownPlane;
+            if (held?.some(({planeKey}) => planeKey === shownPlane)) {
+                this.heldUntilShown.delete(fileId);
+                held.filter(({planeKey}) => planeKey === shownPlane).forEach(({show}) => show());
             }
         }
-        this.frameStream.next({frame, showHeld});
         frame.planes.forEach(plane => this.tileStream.next(plane));
         // The backend sends only some frames ahead of this answer. A frame that is not shown needs it too.
         this.backendService.sendFrameReceived(frame.frameId);

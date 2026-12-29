@@ -22,7 +22,7 @@ describe("SpatialProfilerComponent WCS axis labels", () => {
 
     const getLabels = (isXProfile: boolean, ticks: number[], position = 50): string[] => {
         const component = Object.create(SpatialProfilerComponent.prototype);
-        const values = {frame: {wcsInfo: 1}, profileStore: {x: position, y: position}, widgetStore: {isXProfile}, pointInfo: {precision: {x: 1, y: 1}}};
+        const values = {frame: {wcsInfo: 1}, profileStore: {}, profilePoint: {x: position, y: position}, widgetStore: {isXProfile}, pointInfo: {precision: {x: 1, y: 1}}};
         for (const [key, value] of Object.entries(values)) {
             Object.defineProperty(component, key, {value});
         }

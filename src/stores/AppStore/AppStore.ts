@@ -40,7 +40,7 @@ import {
     WorkspaceWriteError
 } from "models";
 import {ApiService, BackendService, IsCancelledRequest, type ProgressOfRequest, ScriptingService, type StreamedMessage, TelemetryService, TileService} from "services";
-import {type CompleteFrame} from "services/PlaneFrames";
+import {type CompleteFrame, planeOf} from "services/PlaneFrames";
 import {
     AlertStore,
     AnimatorStore,
@@ -2146,7 +2146,9 @@ export class AppStore {
             }
             const region = requestShapeOf(frame, message.regionId, options);
             const plane = requestPlaneOf(frame, options.plane);
-            const ack: CARTA.FittingCalculationAck.$Properties = yield this.backendService.requestFitting(fittingCalculationOf(message, frame, region, plane, this.reserveFileId));
+            const request = fittingCalculationOf(message, frame, region, plane, this.reserveFileId);
+            this.imageFittingStore.sentRequest = request;
+            const ack: CARTA.FittingCalculationAck.$Properties = yield this.backendService.requestFitting(request);
             if (!isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else {
@@ -2294,11 +2296,16 @@ export class AppStore {
 
             const quality = this.compressionQualityOf(frame.headerUnit);
             if (this.channelMapStore.isChannelMapEnabled) {
-                // The backend must know the map before the new channel. Otherwise it drops the tiles that it still owes.
-                if (frame === this.channelMapStore.displayedFrame && !this.tileService.isChannelMapShown(frame.frameInfo.fileId)) {
+                // The backend must know the map before the new channel. Otherwise it drops the tiles that it still owes. A map of an
+                // image without a plane, such as after a reconnect, sends the plane first.
+                const {fileId} = frame.frameInfo;
+                const isPlaneKnown = this.tileService.hasPlane(fileId);
+                if (frame === this.channelMapStore.displayedFrame && !this.tileService.isChannelMapShown(fileId)) {
                     this.channelMapStore.requestChannels(frame);
                 }
-                this.tileService.requestTiles(frame, {tiles: [], focusPoint: {x: 0, y: 0}, quality}, true);
+                if (isPlaneKnown || !this.tileService.hasPlane(fileId)) {
+                    this.tileService.requestTiles(frame, {tiles: [], focusPoint: {x: 0, y: 0}, quality}, true);
+                }
             } else if (this.imageViewConfigStore.visibleFrames.includes(frame)) {
                 const [tiles, focusPoint] = frame.requiredTiles;
                 this.tileService.requestTiles(frame, {tiles, focusPoint, quality}, true);
@@ -2345,7 +2352,7 @@ export class AppStore {
                 if (!this.tileService.hasPlane(frame.frameInfo.fileId)) {
                     this.tileService.requestTiles(frame, {tiles: [], focusPoint, quality: this.compressionQualityOf(frame.headerUnit)});
                 }
-            } else if (this.animatorStore.isServerAnimationActive) {
+            } else if (this.animatorStore.isAnimatedByServer(frame)) {
                 this.tileService.setAnimationView(frame.frameInfo.fileId, tiles, this.preferenceStore.animationCompressionQuality);
             } else {
                 this.tileService.requestTiles(frame, {tiles, focusPoint, quality: this.compressionQualityOf(frame.headerUnit)});
@@ -2763,7 +2770,7 @@ export class AppStore {
         this.showWithFrame(contourImageData.fileId, parts, "contours", frame => frame.updateFromContourData(contourImageData));
     };
 
-    /** Shows contours or vectors. In an animation, they wait for the tiles of their frame. */
+    /** Shows contours or vectors. In an animation, they wait for the tiles of their frame, and else for the plane that they are of. */
     private showWithFrame(fileId: number, parts: (CARTA.PartOfResult.$Properties | null | undefined)[], name: string, show: (frame: FrameStore) => void) {
         const showNow = () => {
             const frame = this.getFrame(fileId);
@@ -2777,8 +2784,9 @@ export class AppStore {
                 }
             }
         };
-        const frameId = parts[0]?.frameId;
-        if (!frameId || !this.tileService.holdForFrame(frameId, showNow)) {
+        const {frameId, plane} = parts[0] ?? {};
+        const isHeld = frameId ? this.tileService.holdForFrame(frameId, showNow) : !!plane && this.tileService.holdUntilShown(planeOf(plane), showNow);
+        if (!isHeld) {
             showNow();
         }
     }
@@ -2802,6 +2810,10 @@ export class AppStore {
                 this.getFrame(request.cube.fileId)?.updateRequestingPvProgress(progress);
                 break;
             case CARTA.EventType.FITTING_CALCULATION:
+                // A fit of a script shows its progress to the script.
+                if (request !== this.imageFittingStore.sentRequest) {
+                    return;
+                }
                 this.imageFittingStore.setProgress(progress);
                 break;
             default:
@@ -2895,8 +2907,18 @@ export class AppStore {
         this.backgroundImages.clear();
     }
 
-    /** Asks for all that an image shows, after the backend has the image again. */
-    @action showRestoredImage = (frame: FrameStore) => {
+    /**
+     * Asks for all that an image shows, after the backend has the image again.
+     *
+     * @param hasChanged - whether the image can have other pixels than before
+     */
+    @action showRestoredImage = (frame: FrameStore, hasChanged: boolean) => {
+        const {renderConfig} = frame;
+        const {fileId} = frame.frameInfo;
+        if (hasChanged) {
+            this.tileService.forgetPixels(fileId);
+            renderConfig.updateCubeHistogram(null, 0);
+        }
         this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
         if (frame.contourConfig?.isEnabled) {
             frame.applyContours();
@@ -2905,6 +2927,9 @@ export class AppStore {
             frame.applyVectorOverlay();
         }
         this.regionAnalyses.resume();
+        if (hasChanged && (renderConfig.isUsingCubeHistogram || renderConfig.isUsingCubeHistogramContours)) {
+            this.requestCubeHistogram(fileId);
+        }
     };
 
     /** Names the images and catalogs that a reconnect could not bring back. */

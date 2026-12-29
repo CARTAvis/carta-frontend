@@ -120,6 +120,45 @@ describe("TileService", () => {
             expect(lastView().newPlane).toEqual({fileId, channel: 1, stokes: {computed: 17}});
         });
 
+        test("tiles that the user moved to do not show a new channel before its histogram is there", () => {
+            start(view(0, [coarse]), [planeMessage(0)])();
+            const end = start(view(1, [coarse], true), [planeMessage(1)]);
+            receive(1, coarse);
+            const contour = rs.fn();
+            expect(service.holdUntilShown({fileId, channel: 1, stokes: 0}, contour)).toBe(true);
+            // The frame of the view has the new tile, but not the histogram.
+            const endOfView = start(view(1, [coarse, right]), [planeMessage(1)]);
+            receive(1, right);
+            endOfView();
+            expect(drawn(1)).toEqual([]);
+            expect([shownChannels(), contour.mock.calls.length]).toEqual([[[0], []], 0]);
+            end();
+            expect(shownChannels()).toEqual([[0], [], [1]]);
+            expect(drawn(1)).toEqual([coarse, right]);
+            expect(contour).toHaveBeenCalledTimes(1);
+            expect(service.holdUntilShown({fileId, channel: 1, stokes: 0}, contour)).toBe(false);
+        });
+
+        test("drops the contours of a channel that the image leaves before it is shown", () => {
+            start(view(0, [coarse]), [planeMessage(0)])();
+            view(1, [coarse], true);
+            const contour = rs.fn();
+            service.holdUntilShown({fileId, channel: 1, stokes: 0}, contour);
+            start(view(2, [], true), [planeMessage(2)])();
+            start(view(1, [], true), [planeMessage(1)])();
+            expect(contour).not.toHaveBeenCalled();
+        });
+
+        test("asks for all pixels again after the file has changed", () => {
+            start(view(0, [coarse]), [planeMessage(0)])();
+            receive(0, coarse);
+            expect(drawn(0)).toEqual([coarse]);
+            service.forgetPixels(fileId);
+            expect(drawn(0)).toEqual([]);
+            view(0, [coarse], true);
+            expect(lastView().newTiles).toEqual(codesOf(coarse));
+        });
+
         test("forgets the tiles that left the view, and tells the backend also without a new tile", () => {
             view(0, [coarse, right]);
             view(0, [coarse]);
@@ -352,6 +391,15 @@ describe("TileService", () => {
     describe("channel maps", () => {
         const map = (channels: {min: number; max: number}, tiles = [coarse, right], stokes = 0) => service.requestChannelMapTiles(imageAt(0, stokes), {tiles, focusPoint, quality}, channels);
         const mapViews = () => BACKEND.setChannelMapView.mock.calls.map(([message]) => message as CARTA.SetChannelMapView.$Properties);
+
+        test("of an image without a plane come after the plane, so that the backend knows its Stokes", () => {
+            service.forgetConnection();
+            BACKEND.setImageView.mockClear();
+            service.requestChannelMapTiles(imageAt(0, 1), {tiles: [coarse], focusPoint, quality}, {min: 0, max: 1});
+            expect(lastView()).toMatchObject({newPlane: planeMessage(0, 1), newTiles: []});
+            expect(BACKEND.setImageView.mock.results[0].value).toBeLessThan(BACKEND.setChannelMapView.mock.results.at(-1)!.value);
+            expect(service.remainingTiles).toBe(2);
+        });
 
         test("ask for the tiles that each channel misses", () => {
             view(0, []);

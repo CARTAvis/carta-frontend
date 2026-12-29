@@ -66,6 +66,11 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         return undefined;
     }
 
+    /** The pixel that the shown profile goes through */
+    @computed get profilePoint() {
+        return this.profileStore?.getPoint(this.widgetStore.fullCoordinate);
+    }
+
     @computed get frame(): FrameStore | undefined {
         if (this.widgetStore) {
             return AppStore.Instance.getFrame(this.widgetStore.fileId) || undefined;
@@ -309,8 +314,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
     } | null {
         if (this.plotData) {
             if (this.nearestCursorPoint && this.profileStore && this.frame) {
-                const y = this.profileStore.y;
-                const x = this.profileStore.x;
+                const y = this.profilePoint?.y;
+                const x = this.profilePoint?.x;
                 if (y != null && x != null) {
                     const pixelPoint = this.widgetStore.isXProfile ? {x: this.nearestCursorPoint.x, y} : {x, y: this.nearestCursorPoint.x};
                     return this.frame.getCursorInfo(pixelPoint);
@@ -416,14 +421,14 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         const global = AppStore.Instance.overlaySettings.global;
         setAstStringSystem(astString, global.explicitSystem, global);
 
-        if (this.widgetStore.isXProfile && this.profileStore?.y != null) {
+        if (this.widgetStore.isXProfile && this.profilePoint?.y != null) {
             for (let i = 0; i < ticks.length; i++) {
-                const pointWCS = transformPoint(this.frame.wcsInfo, {x: ticks[i].value, y: this.profileStore.y});
+                const pointWCS = transformPoint(this.frame.wcsInfo, {x: ticks[i].value, y: this.profilePoint?.y});
                 this.cachedFormattedCoordinates[i] = this.formatTick(pointWCS, astString)?.x ?? "";
             }
-        } else if (this.profileStore?.x != null) {
+        } else if (this.profilePoint?.x != null) {
             for (let i = 0; i < ticks.length; i++) {
-                const pointWCS = transformPoint(this.frame.wcsInfo, {x: this.profileStore.x, y: ticks[i].value});
+                const pointWCS = transformPoint(this.frame.wcsInfo, {x: this.profilePoint?.x, y: ticks[i].value});
                 this.cachedFormattedCoordinates[i] = this.formatTick(pointWCS, astString)?.y ?? "";
             }
         }
@@ -492,7 +497,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             global.explicitSystem,
             isXProfile ? numbers.formatStringX : numbers.formatStringY,
             isXProfile ? this.pointInfo?.precision.x : this.pointInfo?.precision.y,
-            isXProfile ? this.profileStore?.y : this.profileStore?.x
+            isXProfile ? this.profilePoint?.y : this.profilePoint?.x
         ].join();
     }
 
@@ -540,10 +545,10 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                 if (this.pointInfo?.posImageSpace) {
                     const wcsLabel = this.pointInfo?.infoWCS ? `WCS: ${this.widgetStore.isXProfile ? this.pointInfo.infoWCS.x : this.pointInfo.infoWCS.y}, ` : "";
                     const imageLabel = `Image: ${toFixed(this.widgetStore.isXProfile ? this.pointInfo.posImageSpace.x : this.pointInfo.posImageSpace.y)} px, `;
-                    const valueLabel = `${this.profileStore?.value != null ? formattedExponential(this.profileStore.value, 5) : ""}`;
+                    const valueLabel = `${this.profilePoint?.value != null ? formattedExponential(this.profilePoint?.value, 5) : ""}`;
 
                     const smoothedProfilerInfo =
-                        this.profileStore && this.plotData?.smoothingValues ? this.genSmoothedProfilerInfo(this.plotData.smoothingValues, (this.widgetStore.isXProfile ? this.profileStore.x : this.profileStore.y) ?? undefined) : null;
+                        this.profileStore && this.plotData?.smoothingValues ? this.genSmoothedProfilerInfo(this.plotData.smoothingValues, (this.widgetStore.isXProfile ? this.profilePoint?.x : this.profilePoint?.y) ?? undefined) : null;
 
                     if (smoothedProfilerInfo && this.widgetStore.smoothingStore.isOverlayOn) {
                         profilerInfo.push(`Data: (${wcsLabel}${imageLabel}${valueLabel}, Smoothed: ${smoothedProfilerInfo})`);
@@ -696,7 +701,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
 
                 const cursorX = {
                     profiler: widgetStore.cursorX,
-                    image: isXProfile ? this.profileStore.x : this.profileStore.y,
+                    image: isXProfile ? this.profilePoint?.x : this.profilePoint?.y,
                     unit: "px"
                 };
                 linePlotProps.markers = [];

@@ -3,7 +3,7 @@ import {throttle} from "lodash";
 import {action, observable, type ObservableMap, reaction} from "mobx";
 
 import {AnimationMode, ConnectionStatus, RegionId} from "enums";
-import {FULL_POLARIZATIONS} from "models";
+import {COMPUTED_POLARIZATIONS, FULL_POLARIZATIONS} from "models";
 import {RequestError, type StreamedMessage, TelemetryService} from "services";
 import {type AppStore, SpatialProfileStore, SpectralProfileStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
@@ -139,6 +139,9 @@ export interface SingleResult {
 
 const DEFAULT_HISTOGRAM: HistogramConfig = {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0};
 
+/** While the user drags a region over a slow connection, a result of an earlier shape can still come. So many requests are kept for it. */
+const MAX_SENT_DRAFTS = 8;
+
 /** The same for all histograms with these settings, whatever their polarization is */
 function settingsKeyOf({isFixedNumBins, numBins, isFixedBounds, minPix, maxPix}: HistogramConfig): string {
     return `${isFixedNumBins ? numBins : "auto"},${isFixedBounds ? `${minPix},${maxPix}` : "auto"}`;
@@ -230,6 +233,7 @@ export class RegionAnalysisStore {
             if (!wishes.has(identity)) {
                 this.stop(live);
                 this.live.delete(identity);
+                this.forgetHistograms(live.wish);
             }
         }
         wishes.forEach((wish, identity) => this.follow(identity, wish));
@@ -247,6 +251,7 @@ export class RegionAnalysisStore {
         this.sent.clear();
         this.cubeRequests.clear();
         this.cache.clear();
+        this.shownParts.clear();
         this.connectionNumber = undefined;
         this.resume();
     }
@@ -515,7 +520,7 @@ export class RegionAnalysisStore {
         const {controlPoints, rotation} = region;
         // The text of a large polygon takes long to make, so it is kept until the region changes.
         const [first, second] = controlPoints;
-        const stamp = [region.modifiedTimestamp, rotation, controlPoints.length, first?.x, first?.y, second?.x, second?.y].join();
+        const stamp = [region.modifiedTimestamp, region.shapeVersion, rotation, controlPoints.length, first?.x, first?.y, second?.x, second?.y].join();
         let known = this.shapes.get(region);
         if (known?.stamp !== stamp) {
             known = {stamp, ...describeShape(region)};
@@ -545,10 +550,11 @@ export class RegionAnalysisStore {
             live = {analysisId: ++this.analysisCount, wish, sentAt: -Infinity, shownRequestId: 0};
             this.live.set(identity, live);
         }
-        // A region that is not finished, or a polygon that crosses itself. What is shown stays.
+        // A region that is not finished. What is shown stays.
         if (wish.region && (!wish.region.isValid || wish.region.isCreating)) {
             return;
         }
+        const isOtherStokes = live.wish.stokes !== wish.stokes;
         live.wish = wish;
         const isDraft = isDragged(wish);
         const requestKey = this.requestKeyOf(wish, isDraft);
@@ -566,6 +572,11 @@ export class RegionAnalysisStore {
             return;
         }
         if (live.requestId !== undefined && live.requestKey === requestKey) {
+            // The backend calculates the spectrum of the new polarization by itself. Until then, the shown one is of the old one.
+            if (isOtherStokes) {
+                live.shownKey = undefined;
+                this.markUnfinished(wish);
+            }
             return;
         }
         if (isDraft && performance.now() - live.sentAt < this.draftIntervalOf(wish)) {
@@ -577,9 +588,31 @@ export class RegionAnalysisStore {
         }
         Object.assign(live, {requestId, requestKey, sentAt: performance.now(), shownKey: undefined});
         this.sent.set(requestId, {wish, isDraft, live});
+        const requestIds = Array.from(this.sent.keys()).filter(id => this.sent.get(id)?.live === live);
+        requestIds.slice(0, -MAX_SENT_DRAFTS).forEach(id => this.sent.delete(id));
+        this.markUnfinished(wish);
+    }
+
+    /** The old spectrum stays until the new one comes, but it says that it is not complete. */
+    private markUnfinished(wish: AnalysisWish) {
         if (wish.kind === "spectrum" || wish.kind === "quantileSpectrum") {
-            // The old profile stays until the new one comes, but it says that it is not complete.
             this.spectralStoreOf(wish).resetProgress(wish.coordinate, wish.statsTypes ?? []);
+        }
+    }
+
+    /** Forgets the shown histograms with settings that no widget has any more. The cache still has them, up to its limit. */
+    private forgetHistograms({kind, frame, regionId, histogram}: AnalysisWish) {
+        const settingsKey = histogram && settingsKeyOf(histogram);
+        // The usual histogram of the shown plane comes with its tiles.
+        if (kind !== "histogram" || !settingsKey || (regionId === RegionId.IMAGE && settingsKey === settingsKeyOf(DEFAULT_HISTOGRAM))) {
+            return;
+        }
+        const isUsed = Array.from(this.live.values()).some(({wish}) => wish.frame === frame && wish.regionId === regionId && wish.histogram && settingsKeyOf(wish.histogram) === settingsKey);
+        const shown = this.appStore.regionHistograms.get(frame.frameInfo.fileId)?.get(regionId);
+        if (shown && !isUsed) {
+            Array.from(shown.keys())
+                .filter(key => key.endsWith(`|${settingsKey}`))
+                .forEach(key => shown.delete(key));
         }
     }
 
@@ -689,7 +722,7 @@ export class RegionAnalysisStore {
             const key = this.resultKeyOf({...wish, kind: wish.kind === "statistics" ? "spectrum" : "quantileSpectrum"}, wish.stokes, channel);
             const spectrum = this.cache.get<SpectralValues | SpectralQuantileValues>(key);
             if (spectrum) {
-                const result = "medians" in spectrum ? quantileValuesOfChannel(spectrum, channel) : basicValuesOfChannel(spectrum, channel);
+                const result = "medians" in spectrum ? quantileValuesOfChannel(spectrum, channel) : basicValuesOfChannel(spectrum, channel, COMPUTED_POLARIZATIONS.has(wish.stokes));
                 return {key: `${key}|${channel}`, result, isFromSpectrum: true};
             }
         }
@@ -740,6 +773,7 @@ export class RegionAnalysisStore {
         }
     }
 
+    /** Shows the statistics with a new part. A part that is given as undefined goes. */
     private showStatistics({frame, regionId, region}: AnalysisWish, part: {basic?: ShownPart<BasicValues>; quantiles?: ShownPart<QuantileValues>}, stokes: number) {
         const {fileId} = frame.frameInfo;
         const partsKey = `${fileId}|${regionId}|${stokes}`;
@@ -747,6 +781,11 @@ export class RegionAnalysisStore {
         this.shownParts.set(partsKey, parts);
 
         const {basic, quantiles} = parts;
+        if (!basic && !quantiles) {
+            this.shownParts.delete(partsKey);
+            this.appStore.regionStats.get(fileId)?.get(regionId)?.delete(stokes);
+            return;
+        }
         const statistics: ShownStatistics["statistics"] = [];
         if (basic) {
             for (const statsType of BASIC_STATISTICS_TYPES) {
@@ -780,7 +819,14 @@ export class RegionAnalysisStore {
         profiles?.forEach(profile => store.setProfile(ProtobufProcessing.processSpectralProfile({...profile, coordinate: wish.coordinate}, progress)));
     }
 
-    private showPoint({frame, regionId, profiles}: AnalysisWish, point: CARTA.PointProfiles, stokes: number, channel: number) {
+    /** What the widgets call the profiles of a wish */
+    private profileNamesOf({frame, profiles}: AnalysisWish, stokes: number): string[] {
+        const polarization = polarizationName(frame, stokes);
+        return profiles?.map(({coordinate, axis, isFollowingStokes}) => (isFollowingStokes ? `${polarization}${axis}` : coordinate)) ?? [];
+    }
+
+    private showPoint(wish: AnalysisWish, point: CARTA.PointProfiles, stokes: number, channel: number) {
+        const {frame, regionId} = wish;
         const {fileId} = frame.frameInfo;
         const key = `${fileId}-${regionId}`;
         let store = this.appStore.spatialProfiles.get(key);
@@ -788,14 +834,12 @@ export class RegionAnalysisStore {
             store = new SpatialProfileStore(fileId, regionId);
             this.appStore.spatialProfiles.set(key, store);
         }
-        const polarization = polarizationName(frame, stokes);
-        const coordinates = profiles?.map(({coordinate, axis, isFollowingStokes}) => (isFollowingStokes ? `${polarization}${axis}` : coordinate)) ?? [];
-        store.update(channel, point, coordinates);
+        store.update(channel, point, this.profileNamesOf(wish, stokes));
 
         // A spatial profiler can show another polarization than the image. A polarization animation gives the value before the image.
         const {animatorStore} = this.appStore;
         const isAnimatingStokes = animatorStore.isServerAnimationActive && animatorStore.animationMode === AnimationMode.STOKES;
-        if (regionId === RegionId.CURSOR && (isAnimatingStokes || stokes === frame.requiredStokes)) {
+        if (regionId === RegionId.CURSOR && ((isAnimatingStokes && wish.isFollowingStokes) || stokes === frame.requiredStokes)) {
             frame.setCursorValue({x: point.x ?? 0, y: point.y ?? 0}, channel, point.value ?? 0);
         }
     }
@@ -848,9 +892,10 @@ export class RegionAnalysisStore {
         const stokes = wish.isFollowingStokes ? frame.requiredStokes : wish.stokes;
         switch (kind) {
             case "statistics":
+                this.showStatistics(wish, {basic: undefined}, stokes);
+                break;
             case "quantiles":
-                this.shownParts.delete(`${fileId}|${regionId}|${stokes}`);
-                this.appStore.regionStats.get(fileId)?.get(regionId)?.delete(stokes);
+                this.showStatistics(wish, {quantiles: undefined}, stokes);
                 break;
             case "histogram":
                 // Without an entry, the widget would keep the last plot.
@@ -861,7 +906,7 @@ export class RegionAnalysisStore {
                 this.spectralStoreOf(wish).removeProfiles(coordinate, wish.statsTypes ?? []);
                 break;
             case "point":
-                this.appStore.spatialProfiles.delete(`${fileId}-${regionId}`);
+                this.appStore.spatialProfiles.get(`${fileId}-${regionId}`)?.remove(this.profileNamesOf(wish, stokes));
                 break;
         }
     }

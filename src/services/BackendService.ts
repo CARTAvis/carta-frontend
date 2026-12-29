@@ -574,10 +574,6 @@ export class BackendService {
         return this.request<CARTA.FittingCalculationAck.$Properties>(CARTA.EventType.FITTING_CALCULATION, CARTA.FittingCalculation, message);
     }
 
-    cancelRequestingFitting(fileId: number) {
-        this.cancelRequests(CARTA.EventType.FITTING_CALCULATION, ({plane}: CARTA.FittingCalculation.$Properties) => plane?.fileId === fileId);
-    }
-
     @action("send scripting response")
     sendScriptingResponse = (message: CARTA.ScriptingResponse.$Properties) => {
         if (this.connectionStatus === ConnectionStatus.ACTIVE) {

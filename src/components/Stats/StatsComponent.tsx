@@ -150,8 +150,9 @@ export class StatsComponent extends React.Component<WidgetProps> {
     };
 
     private getWidgetBeamProperties = () => {
+        // The statistics can be of an earlier channel than the image, such as during an animation.
         const frame = this.widgetStore.effectiveFrame;
-        return frame ? frame.getBeamProperties({stokes: this.getEffectiveStokes(frame)}) : null;
+        return frame ? frame.getBeamProperties({stokes: this.getEffectiveStokes(frame), channel: this.statsData?.channel}) : null;
     };
 
     private formatTableValue = (value: number | null | undefined, unit: string): StatsTableValue => {

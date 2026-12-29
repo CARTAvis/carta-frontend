@@ -5,13 +5,18 @@ import {type ProcessedSpatialProfile, ProtobufProcessing} from "utilities";
 
 type Coordinate = string | null | undefined; // combination of I/Q/U/V stokes & x/y spatial axis, e.g. "Ix", "Qy"
 
+/** The pixel that a profile goes through. Each polarization has its own value. */
+interface ProfilePoint {
+    channel: number;
+    value: number | null | undefined;
+    x: number | null | undefined;
+    y: number | null | undefined;
+}
+
 export class SpatialProfileStore {
     readonly regionId: number;
     readonly fileId: number;
-    @observable channel: number | null | undefined = undefined;
-    @observable value: number | null | undefined = undefined;
-    @observable x: number | null | undefined = undefined;
-    @observable y: number | null | undefined = undefined;
+    @observable private readonly points = new Map<Coordinate, ProfilePoint>();
     @observable profiles: Map<Coordinate, ProcessedSpatialProfile> = new Map<Coordinate, ProcessedSpatialProfile>();
 
     constructor(fileId: number = 0, regionId: number = 0) {
@@ -24,15 +29,30 @@ export class SpatialProfileStore {
         return this.profiles?.get(coordinate);
     };
 
-    /** Takes the value of the point and its profiles. `coordinates` has a name for each profile. */
+    public getPoint = (coordinate: Coordinate): ProfilePoint | undefined => {
+        return this.points.get(coordinate);
+    };
+
+    /**
+     * Takes the value of the point and its profiles. `coordinates` has a name for each profile that was asked for. A point outside
+     * the image has none.
+     */
     @action update(channel: number, {x, y, value, profiles}: CARTA.PointProfiles.$Properties, coordinates: string[]) {
-        this.channel = channel;
-        this.value = value;
-        this.x = x;
-        this.y = y;
-        profiles?.forEach((profile, index) => {
-            const coordinate = coordinates[index];
-            this.setProfile(coordinate, ProtobufProcessing.processSpatialProfile({...profile, coordinate}));
+        coordinates.forEach((coordinate, index) => {
+            const profile = profiles?.[index];
+            if (profile) {
+                this.points.set(coordinate, {channel, value, x, y});
+                this.setProfile(coordinate, ProtobufProcessing.processSpatialProfile({...profile, coordinate}));
+            } else {
+                this.remove([coordinate]);
+            }
+        });
+    }
+
+    @action remove(coordinates: string[]) {
+        coordinates.forEach(coordinate => {
+            this.points.delete(coordinate);
+            this.profiles.delete(coordinate);
         });
     }
 

@@ -108,8 +108,11 @@ export function stokesChoiceOf(frame: FrameStore, name?: string | null): StokesC
     return {name, stokes: index < frame.frameInfo.fileInfoExtended.stokes ? index : polarization, polarization};
 }
 
+/** The most bins that the backend makes */
+const MAX_HISTOGRAM_BINS = 2 ** 20;
+
 /** Returns the unit of the pixel values of a Stokes parameter. */
-function valueUnitOf(frame: FrameStore, polarization: number | undefined): string {
+export function valueUnitOf(frame: FrameStore, polarization: number | undefined): string {
     if (!frame.headerUnit) {
         return "";
     }
@@ -552,8 +555,8 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
     const channel = channelOf(frame, settings.channel);
     const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);
     const bins = settings.bins ?? null;
-    if (bins !== null && !(Number.isInteger(bins) && bins >= 1)) {
-        throw new ScriptingError("invalid_settings", "The number of bins must be a whole number of at least 1");
+    if (bins !== null && !(Number.isInteger(bins) && bins >= 1 && bins <= MAX_HISTOGRAM_BINS)) {
+        throw new ScriptingError("invalid_settings", `The number of bins must be a whole number from 1 to ${MAX_HISTOGRAM_BINS}`);
     }
     const bounds = settings.bounds ?? null;
     if (bounds !== null && !(Array.isArray(bounds) && bounds.length === 2 && bounds.every(value => Number.isFinite(value)) && bounds[0] < bounds[1])) {

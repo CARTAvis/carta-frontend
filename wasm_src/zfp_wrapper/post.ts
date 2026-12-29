@@ -110,6 +110,7 @@ ctx.onmessage = (event => {
                 fileId: eventArgs.fileId,
                 channel: eventArgs.channel,
                 stokes: eventArgs.stokes,
+                compression: eventArgs.compression,
                 connectionNumber: eventArgs.connectionNumber
             }, !imageData], [event.data[1]]);
 

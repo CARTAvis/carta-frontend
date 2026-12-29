@@ -367,6 +367,18 @@ export class CatalogStore {
         }
     }
 
+    /** Asks for all rows again that a catalog has, and draws its overlay with them, because they are of an earlier file. */
+    @action reloadRows(catalogFileId: number): void {
+        const profileStore = this.catalogProfileStores.get(catalogFileId);
+        if (!profileStore?.isFileBasedCatalog) {
+            return;
+        }
+        this.interruptedCatalogs.delete(profileStore);
+        profileStore.setSelectedPointIndices([], false);
+        const overlay = this.getCatalogDisplayStore(catalogFileId)?.toConfig().imageOverlay;
+        void this.restoreCatalogFromWorkspace(catalogFileId, {overlay, loadedRows: profileStore.rows.visibleRowCount});
+    }
+
     /**
      * Open a catalog over an image.
      *

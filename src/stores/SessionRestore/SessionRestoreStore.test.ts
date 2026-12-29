@@ -85,7 +85,7 @@ describe("SessionRestoreStore", () => {
             backendService: {
                 connectionNumber: 1,
                 connectionStatus: ConnectionStatus.ACTIVE,
-                loadFile: rs.fn((_directory: string, name: string, _hdu: string, fileId: number, _isExpression?: boolean) => open(name, fileId)),
+                loadFile: rs.fn((_directory: string, name: string, _hdu: string, fileId: number, _isExpression?: boolean): Promise<object> => open(name, fileId)),
                 loadStokeFiles: rs.fn((_files: unknown, fileId: number) => open("", fileId).then(openFileAck => ({openFileAck}))),
                 loadCatalogFile: rs.fn((_directory: string, name: string, fileId: number) => (failingFiles.has(name) ? Promise.reject(new RequestError("File not found")) : answer(`catalog ${fileId}`))),
                 requestRemoteFile: rs.fn((message: CARTA.RemoteFileRequest.$Properties) => answer(`remote ${message.fileId}`)),
@@ -102,12 +102,13 @@ describe("SessionRestoreStore", () => {
             catalogStore: {
                 catalogProfileStores: new Map<number, object>(),
                 requestInterruptedRows: rs.fn((fileId: number) => log.push(`rows ${fileId}`)),
+                reloadRows: rs.fn((fileId: number) => log.push(`reload ${fileId}`)),
                 imageIdOf: rs.fn((_fileId: number) => 0),
                 close: rs.fn((fileId: number) => appStore.catalogStore.catalogProfileStores.delete(fileId))
             },
             fileBrowserStore: {cancelFilePick: rs.fn()},
             widgetsStore: {pvGeneratorWidgets: new Map<string, object>()},
-            showRestoredImage: rs.fn((frame: FrameStore) => log.push(`show ${frame.frameInfo.fileId}`)),
+            showRestoredImage: rs.fn((frame: FrameStore, _hasChanged: boolean) => log.push(`show ${frame.frameInfo.fileId}`)),
             closeFile: rs.fn((frame: FrameStore) => (frames = frames.filter(other => other !== frame))),
             showRestoreFailure: rs.fn()
         };
@@ -304,9 +305,34 @@ describe("SessionRestoreStore", () => {
         expect([sky.reason, unit.reason]).toEqual(["sky.fits has other coordinates or another unit", "unit.fits has other coordinates or another unit"]);
         expect(log.filter(entry => entry === "close 0")).toHaveLength(3);
         expect(appStore.backendService.loadFile.mock.calls.at(-1)).toEqual(["moved", "moved.fits", "", 0, false, false]);
-        expect((gone.setFile as ReturnType<typeof rs.fn>).mock.calls).toEqual([[{directory: "moved", filename: "moved.fits"}, {name: "moved.fits"}, same]]);
+        expect((gone.setFile as ReturnType<typeof rs.fn>).mock.calls).toEqual([[{directory: "moved", filename: "moved.fits", hdu: ""}, {name: "moved.fits"}, same, []]]);
         expect(log.at(-2)).toBe("moment 2 of 0");
         expect(frames.every(frame => store.isAvailable(frame))).toBe(true);
+    });
+
+    test("an image of a file that was written again has new pixels, and so has what was made from it", async () => {
+        const [same, written, moved] = [makeFrame(0, "same.fits"), makeFrame(1, "written.fits"), makeFrame(3, "moved.fits")];
+        [same, written, moved].forEach(({frameInfo}) => Object.assign(frameInfo.fileInfo, {size: 100, date: 5}));
+        const moment = makeGenerated(2, "moment", {request: MomentRequest(written), moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM});
+        frames = [same, written, moment, moved];
+        const shape = {width: 10, height: 20, depth: 5, stokes: 1};
+        appStore.backendService.loadFile.mockImplementation((_directory, name) =>
+            Promise.resolve({fileInfo: {name, size: 100, date: name === "same.fits" ? 5 : 6}, fileInfoExtended: {...shape, astFrameSet: name === "moved.fits" ? "other" : undefined}, beamTable: [{majorAxis: 1}]})
+        );
+        lose();
+        const restored = reconnect();
+        const [{reason}] = await choose(skip);
+        await restored;
+        expect(reason).toBe("the file has other coordinates or another unit now");
+        expect(new Map(appStore.showRestoredImage.mock.calls.map(([frame, hasChanged]) => [frame.frameInfo.fileId, hasChanged]))).toEqual(
+            new Map([
+                [0, false],
+                [1, true],
+                [2, true]
+            ])
+        );
+        expect(written.setFile).toHaveBeenCalledTimes(1);
+        expect(same.setFile).not.toHaveBeenCalled();
     });
 
     test("asks about a closed source, and a skip closes only what was made from it", async () => {
@@ -457,6 +483,24 @@ describe("SessionRestoreStore", () => {
         expect([frames.length, store.isRunning]).toEqual([1, false]);
     });
 
+    test("what the user asks for again after a cancel is waited for, but not what was cancelled", async () => {
+        const [slow, gone] = [makeFrame(0, "slow.fits"), makeFrame(1, "gone.fits")];
+        frames = [slow, gone];
+        held.set("open 0", new Deferred());
+        failingFiles.add("gone.fits");
+        lose();
+        const restored = reconnect();
+        await flush();
+        store.cancel();
+        failingFiles.clear();
+        held.set("open 1", new Deferred());
+        await choose(retry);
+        expect([store.isRunning, store.recovery]).toEqual([true, undefined]);
+        held.get("open 1")!.resolve(undefined);
+        await restored;
+        expect([store.isRunning, store.isAvailable(gone), store.isAvailable(slow)]).toEqual([false, true, false]);
+    });
+
     test("opens the catalogs that come from files, and asks for the rows that were interrupted", async () => {
         const {catalogProfileStores} = appStore.catalogStore;
         const headers = [{columnIndex: 0, name: "RA", dataType: CARTA.ColumnType.Double, units: "deg"}];
@@ -486,7 +530,8 @@ describe("SessionRestoreStore", () => {
             ["moved", "rows.xml", 3],
             ["moved", "moved.xml", 3]
         ]);
-        expect(log.filter(entry => /rows|close/.test(entry))).toEqual(["rows 1", "close catalog 3", "rows 3"]);
+        expect(log.filter(entry => /rows|close/.test(entry))).toEqual(["rows 1", "close catalog 3"]);
+        expect(log.filter(entry => entry.startsWith("reload"))).toEqual(["reload 3"]);
         expect(gone.catalogInfo).toMatchObject({directory: "moved", fileInfo: {name: "moved.xml"}});
         expect(Array.from(catalogProfileStores.keys())).toEqual([1, 2, 3]);
     });

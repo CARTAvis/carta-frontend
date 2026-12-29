@@ -414,6 +414,31 @@ describe("RegionAnalysisStore", () => {
             expect(sent()).toHaveLength(1);
         });
 
+        test("of the quantiles go alone when they fail", () => {
+            stats = want(5, {coordinate: "z", statsTypes: [StatsType.Median]});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            answer(2, {quantiles: {median: 4}});
+            expect([shown(StatsType.Sum), shown(StatsType.Median)]).toEqual([8, 4]);
+            answer(2, {outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY}});
+            expect([shown(StatsType.Sum), shown(StatsType.Median)]).toEqual([8, undefined]);
+        });
+
+        test("of another polarization mark the shown spectrum as unfinished until they come", () => {
+            spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Sum]});
+            store.refresh();
+            answer(1, {spectrum: SPECTRUM});
+            expect(shownProfile("z", StatsType.Sum)?.progress).toBe(1);
+            frame.requiredStokes = 1;
+            store.refresh();
+            expect(sent()).toHaveLength(1);
+            expect(shownProfile("z", StatsType.Sum)?.progress).toBe(0);
+            // Back at the first one, the cache has its spectrum.
+            frame.requiredStokes = 0;
+            store.refresh();
+            expect(shownProfile("z", StatsType.Sum)?.progress).toBe(1);
+        });
+
         test("of a cancelled analysis change nothing", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
@@ -446,6 +471,19 @@ describe("RegionAnalysisStore", () => {
             answer(1, {statistics: STATISTICS, outcome: undefined});
             expect(shown(StatsType.Sum)).toBeUndefined();
             expect(appStore.logStore.addError).toHaveBeenCalledTimes(1);
+        });
+
+        test("of a histogram go when no widget has its settings any more", () => {
+            const settings = (numBins: number) => ({coordinate: "z", isFixedNumBins: true, numBins, isFixedBounds: false, minPix: 0, maxPix: 0});
+            histograms = want(5, settings(10));
+            store.refresh();
+            answer(1, {histogram: {bins: [1]}});
+            histograms = want(5, settings(20));
+            store.refresh();
+            expect(Array.from(appStore.regionHistograms.get(1).get(5).keys())).toEqual([]);
+            histograms = want(5, settings(10));
+            store.refresh();
+            expect(Array.from(appStore.regionHistograms.get(1).get(5).keys())).toEqual([histogramKey(0, settings(10))]);
         });
 
         test("give the histograms with other settings apart", () => {
@@ -608,7 +646,22 @@ describe("RegionAnalysisStore", () => {
             );
             expect(frame.setCursorValue).not.toHaveBeenCalled();
             const shownProfiles = appStore.spatialProfiles.get("1-0");
-            expect([shownProfiles?.getProfile("Qx")?.values, shownProfiles?.getProfile("Qy")?.values, shownProfiles?.x]).toEqual([Float32Array.of(1, 2), Float32Array.of(3), 1]);
+            expect([shownProfiles?.getProfile("Qx")?.values, shownProfiles?.getProfile("Qy")?.values, shownProfiles?.getPoint("Qx")?.x]).toEqual([Float32Array.of(1, 2), Float32Array.of(3), 1]);
+        });
+
+        test("each polarization has its own value, and a point outside the image has no profile", () => {
+            profiles = want(5, profile("Ix"), profile("Qx"));
+            store.refresh();
+            const point = (value: number) => ({point: {x: 1, y: 2, value, profiles: [{rawValuesFp32: floats(value)}]}});
+            answer(1, point(1));
+            answer(2, point(9), 0, {index: 1});
+            const shownProfiles = appStore.spatialProfiles.get("1-5")!;
+            expect([shownProfiles.getPoint("Ix")?.value, shownProfiles.getPoint("Qx")?.value]).toEqual([1, 9]);
+
+            answer(1, {point: {x: -5, y: 2}});
+            expect([shownProfiles.getProfile("Ix"), shownProfiles.getPoint("Ix"), shownProfiles.getPoint("Qx")?.value]).toEqual([undefined, undefined, 9]);
+            answer(2, {outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY}}, 0, {index: 1});
+            expect(shownProfiles.getProfile("Qx")).toBeUndefined();
         });
 
         test("a profile that follows the image has the name of the polarization in the answer", () => {

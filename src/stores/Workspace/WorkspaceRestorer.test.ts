@@ -1313,7 +1313,15 @@ describe("WorkspaceRestorer", () => {
 
     test("selects again the regions that were selected together, and freezes the cursor where it was frozen", async () => {
         const {appStore} = createSession();
-        const region = (id: number) => ({id, points: [{x: 0, y: 0}], rotation: 0, type: 3});
+        const region = (id: number) => ({
+            id,
+            points: [
+                {x: 0, y: 0},
+                {x: 2, y: 2}
+            ],
+            rotation: 0,
+            type: 3
+        });
 
         await restore(createWorkspace({files: [{...IMAGE, regionsSet: {selectedRegion: 2, selectedRegions: [1, 2, 9], regions: [region(1), region(2)]}}], selectedFile: 1, cursor: {frozen: true, position: {x: 3, y: 4}}}));
 
@@ -2328,7 +2336,33 @@ describe("WorkspaceRestorer", () => {
     });
 
     describe("the regions of an image", () => {
-        const region = (id: number) => ({id, name: `Region ${id}`, points: [{x: id, y: 0}], rotation: 0, type: 3});
+        const region = (id: number) => ({
+            id,
+            name: `Region ${id}`,
+            points: [
+                {x: id, y: 0},
+                {x: 2, y: 2}
+            ],
+            rotation: 0,
+            type: 3
+        });
+
+        test("leaves out a region without a shape, and reports it", async () => {
+            createSession();
+            const flat = {
+                ...region(1),
+                points: [
+                    {x: 1, y: 0},
+                    {x: 0, y: 2}
+                ]
+            };
+            const open = {...region(2), type: CARTA.RegionType.POLYGON};
+            const restorer = await restored(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [flat, open, region(3)]}}]}));
+            expect(Array.from((restorer as any).regionIds.get(IMAGE.id).keys())).toEqual([3]);
+            const reports = (restorer as any).issues.map(({message}: {message: string}) => message).filter((message: string) => message.includes("shape"));
+            expect(reports).toHaveLength(2);
+            expect(reports[0]).toContain("Could not restore the region Region 1");
+        });
 
         test("maps each region's saved ID to the one that it has in the session", async () => {
             createSession();
@@ -2476,7 +2510,15 @@ describe("WorkspaceRestorer", () => {
     });
 
     describe("the image fitting", () => {
-        const savedRegion = {id: 5, type: 3, rotation: 0, points: []};
+        const savedRegion = {
+            id: 5,
+            type: 3,
+            rotation: 0,
+            points: [
+                {x: 1, y: 1},
+                {x: 2, y: 2}
+            ]
+        };
         const imageFitting = {
             imageId: 1,
             regionId: 5,
@@ -2641,7 +2683,15 @@ describe("WorkspaceRestorer", () => {
     });
 
     describe("generated images", () => {
-        const savedRegion = {id: 5, type: 3, rotation: 0, points: []};
+        const savedRegion = {
+            id: 5,
+            type: 3,
+            rotation: 0,
+            points: [
+                {x: 1, y: 1},
+                {x: 2, y: 2}
+            ]
+        };
         const momentRequest = {
             type: "moment" as const,
             sourceImageId: 1,
@@ -2953,7 +3003,15 @@ describe("WorkspaceRestorer", () => {
         });
 
         describe("a PV image", () => {
-            const savedLine = {id: 6, type: CARTA.RegionType.LINE, rotation: 0, points: []};
+            const savedLine = {
+                id: 6,
+                type: CARTA.RegionType.LINE,
+                rotation: 0,
+                points: [
+                    {x: 1, y: 1},
+                    {x: 2, y: 2}
+                ]
+            };
             const pvRequest = {type: "pv" as const, sourceImageId: 1, regionId: 6, width: 3, channelRange: {min: 2, max: 8}, reverse: false};
 
             /** Restores a PV image along a line that the session has at these points, on an image of 100 x 100 pixels. */
@@ -3316,7 +3374,29 @@ describe("WorkspaceRestorer", () => {
                 recovery.continue();
             };
 
-            const restorer = await restored(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [{id: 5, type: 3, rotation: 0, points: []}]}}], catalogs: [CATALOG]}));
+            const restorer = await restored(
+                createWorkspace({
+                    files: [
+                        {
+                            ...IMAGE,
+                            regionsSet: {
+                                regions: [
+                                    {
+                                        id: 5,
+                                        type: 3,
+                                        rotation: 0,
+                                        points: [
+                                            {x: 1, y: 1},
+                                            {x: 2, y: 2}
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    catalogs: [CATALOG]
+                })
+            );
 
             expect(recoveries).toHaveLength(1);
             expect(recoveries[0].stage).toBe("Opening images");

@@ -92,6 +92,8 @@ export class RegionStore {
 
     protected readonly regionApproximationMap: Map<AST.Mapping, Point2D[]>;
     public modifiedTimestamp: number;
+    /** Counts the changes of the shape. Two changes can have the same time. */
+    public shapeVersion = 0;
 
     public static regionTypeString(regionType: CARTA.RegionType): string {
         switch (regionType) {
@@ -599,6 +601,7 @@ export class RegionStore {
         if (index >= 0 && index < this.controlPoints.length && !isAstBadPoint(p) && isFinite(p?.x) && isFinite(p?.y)) {
             this.regionApproximationMap.clear();
             this.modifiedTimestamp = performance.now();
+            this.shapeVersion++;
             this.controlPoints[index] = p;
             if (!this.isEditing && !shouldSkipUpdate) {
                 this.updateRegion();
@@ -629,6 +632,7 @@ export class RegionStore {
 
         this.regionApproximationMap.clear();
         this.modifiedTimestamp = performance.now();
+        this.shapeVersion++;
         this.controlPoints = points;
         if (hasShapeChanged && (this.regionType === CARTA.RegionType.POLYGON || this.regionType === CARTA.RegionType.ANNPOLYGON)) {
             this.simplePolygonTest();

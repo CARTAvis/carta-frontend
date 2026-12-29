@@ -47,13 +47,13 @@ test("decompresses a tile after a larger tile grows the memory", () => {
     expect(Array.from(small)).toEqual([9, 9, 9, 9]);
 });
 
-test.each(["decompress", "preview decompress"])("gives back which connection a tile belongs to (%s)", eventName => {
+test.each(["decompress", "preview decompress"])("gives back the quality of a tile and which connection it belongs to (%s)", eventName => {
     loadPostModule();
     const eventArgs = {width: 1, subsetHeight: 1, subsetLength: 1, compression: 11, nanEncodings: [], tileCoordinate: 5, connectionNumber: 3};
 
     self.onmessage?.({data: [eventName, new Uint8Array([7, 0, 0, 0]).buffer, eventArgs]} as MessageEvent);
 
-    expect(postMessage).toHaveBeenLastCalledWith([eventName, expect.any(ArrayBuffer), expect.objectContaining({tileCoordinate: 5, connectionNumber: 3}), false], expect.anything());
+    expect(postMessage).toHaveBeenLastCalledWith([eventName, expect.any(ArrayBuffer), expect.objectContaining({tileCoordinate: 5, connectionNumber: 3, compression: 11}), false], expect.anything());
 });
 
 test("says that a tile could not be read, and reads the next one", () => {

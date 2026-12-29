@@ -338,18 +338,22 @@ describe("ImageFittingStore while it fits", () => {
         rs.restoreAllMocks();
     });
 
-    test("cancels the first fit before any progress arrives", () => {
-        const cancelRequestingFitting = rs.fn();
+    test("cancels only its own request, before any progress arrives", () => {
+        const cancelMessages = rs.fn();
         const frame = {frameInfo: {fileId: 3}};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, backendService: {cancelRequestingFitting}} as unknown as AppStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, backendService: {cancelMessages}} as unknown as AppStore);
         const store = new ImageFittingStore();
         store.cancelFitting();
-        expect(cancelRequestingFitting).not.toHaveBeenCalled();
+        expect(cancelMessages).not.toHaveBeenCalled();
 
         store.setIsFitting(true);
+        const request = {plane: {fileId: 3}};
+        store.sentRequest = request;
         store.cancelFitting();
 
-        expect(cancelRequestingFitting).toHaveBeenCalledExactlyOnceWith(3);
+        const isMeant = cancelMessages.mock.calls[0][0];
+        // A script can fit the same image.
+        expect([isMeant(request), isMeant({plane: {fileId: 3}})]).toEqual([true, false]);
         expect(store.isCancelling).toBe(true);
     });
 });

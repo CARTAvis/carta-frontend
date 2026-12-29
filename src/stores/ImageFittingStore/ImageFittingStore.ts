@@ -198,8 +198,12 @@ export class ImageFittingStore {
         this.isCancelling = isCancelling;
     };
 
+    /** The request of the dialog, or of a workspace restore, that was sent last. Its identity tells it from the fits of scripts. */
+    sentRequest: CARTA.FittingCalculation.$Properties | undefined;
+
     /** Resets the fitting states and progress. */
     @action resetFittingState = () => {
+        this.sentRequest = undefined;
         this.isFitting = false;
         this.progress = 0;
         this.isCancelling = false;
@@ -399,8 +403,9 @@ export class ImageFittingStore {
     /** Cancels a fitting request and updates the cancelling status. A request that is already done still gives its result. */
     cancelFitting = () => {
         this.setIsCancelling(true);
-        if (this.isFitting && this.effectiveFrame) {
-            AppStore.Instance.backendService?.cancelRequestingFitting(this.effectiveFrame.frameInfo.fileId);
+        const request = this.sentRequest;
+        if (this.isFitting && request) {
+            AppStore.Instance.backendService?.cancelMessages(message => message === request);
         }
     };
 
