@@ -692,7 +692,7 @@ describe("ScriptingStore", () => {
         test("save the image with the settings filled in, and return the path", async () => {
             const {store, saveFile} = createSaveSession();
             const job = await store.startSaveFile(1, {directory: "out/", filename: " cube.fits ", channels: [1, 3, 2], overwrite: true}, {waitMs: 1000});
-            expect(saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 3, 2], [], true, NaN, true);
+            expect(saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 3, 2], [], true, NaN, true, expect.any(Function));
             expect(job).toMatchObject({kind: "saveFile", status: "done", result: {fileId: 1, directory: "out/", filename: "cube.fits", path: "out/cube.fits"}});
         });
 
@@ -730,7 +730,11 @@ describe("ScriptingStore", () => {
 
         test("fail when the connection is lost, and stop only their own request when cancelled", async () => {
             const {store, state, saveFile, backendService} = createSaveSession();
-            saveFile.mockImplementation(() => new Promise(() => {}));
+            const message = {outputFileName: "b"};
+            saveFile.mockImplementation((...args) => {
+                (args[10] as (sent: object) => void)(message);
+                return new Promise(() => {});
+            });
             const lost = await store.startSaveFile(1, {directory: "", filename: "a"});
             runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
             expect(store.getJob(lost.id)).toMatchObject({status: "failed", code: "connection_lost"});
@@ -740,8 +744,8 @@ describe("ScriptingStore", () => {
             store.cancelJob(cancelled.id);
             expect(store.getJob(cancelled.id).status).toBe("cancelled");
             const isMeant = backendService.cancelMessages.mock.lastCall![0];
-            expect(isMeant({fileId: 1, outputFileDirectory: "out", outputFileName: "b"})).toBe(true);
-            expect(isMeant({fileId: 1, outputFileDirectory: "out", outputFileName: "c"})).toBe(false);
+            // Another save of the same file goes on.
+            expect([isMeant(message), isMeant({...message})]).toEqual([true, false]);
         });
     });
 

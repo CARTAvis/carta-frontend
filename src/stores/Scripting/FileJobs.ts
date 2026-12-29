@@ -142,13 +142,11 @@ export class SaveFileJob extends ScriptingJob {
         const {directory, filename, fileType, channels, stokes, restFreq, dropDegenerateAxes: shouldDropAxes, overwrite: shouldOverwrite} = this.saveSettings;
         const fileId = this.frame.frameInfo.fileId;
         const region = this.region && regionShapeMessageOf(this.region.shape, this.region.owner);
-        this.cancelRequest = () =>
-            backendService.cancelMessages(message => {
-                const {fileId: sentId, outputFileDirectory, outputFileName} = message as CARTA.SaveFile.$Properties;
-                return sentId === fileId && outputFileDirectory === directory && outputFileName === filename;
-            });
         try {
-            const ack = await backendService.saveFile(fileId, directory, filename, SAVE_FILE_TYPES[fileType], region, channels, stokes, !shouldDropAxes, restFreq ?? NaN, shouldOverwrite);
+            const ack = await backendService.saveFile(fileId, directory, filename, SAVE_FILE_TYPES[fileType], region, channels, stokes, !shouldDropAxes, restFreq ?? NaN, shouldOverwrite, sent => {
+                // Only this request. Another save can write the same file, and an answered request is not found any more.
+                this.cancelRequest = () => backendService.cancelMessages(message => message === sent);
+            });
             this.notes.push(...(ack.outcome?.notes ?? []));
             runInAction(() => {
                 this.resultValue = {fileId, directory, filename, path: directory ? `${directory.replace(/\/+$/, "")}/${filename}` : filename};
