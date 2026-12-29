@@ -42,7 +42,7 @@ export class ChannelMapStore {
             () => this.channelArray,
             channelArray => {
                 const frame = this.displayedFrame;
-                if (this.isChannelMapEnabled && channelArray.length && frame?.channel !== undefined && !channelArray.includes(frame.channel)) {
+                if (this.isChannelMapEnabled && channelArray.length && frame?.requiredChannel !== undefined && !channelArray.includes(frame.requiredChannel)) {
                     this.debouncedSetActiveChannel(frame, channelArray[0]);
                 } else {
                     this.debouncedSetActiveChannel.cancel();
@@ -50,8 +50,9 @@ export class ChannelMapStore {
             }
         );
 
+        // Not the shown channel: it comes up to half a second later, and would move the map back to where it was.
         reaction(
-            () => this.displayedFrame?.channel,
+            () => this.displayedFrame?.requiredChannel,
             channel => {
                 if (channel === undefined) {
                     this.setStartChannel(0);
