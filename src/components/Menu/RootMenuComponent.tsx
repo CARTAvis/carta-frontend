@@ -329,9 +329,11 @@ export class RootMenuComponent extends React.Component {
                     />
                 </Tooltip>
                 <MenuItem text="Import Catalog" label={`${modString}G`} disabled={appStore.isAppendFileDisabled || appStore.activeFrame?.isPreview} onClick={() => appStore.fileBrowserStore.showFileBrowser(BrowserMode.Catalog, false)} />
-                <MenuItem text="Export Image" disabled={!appStore.activeFrame || appStore.isExportingImage || appStore.activeFrame.isPreview}>
-                    <ExportImageMenuComponent />
-                </MenuItem>
+                <Tooltip content={appStore.exportBlocker} disabled={!appStore.exportBlocker} position={Position.LEFT}>
+                    <MenuItem text="Export Image" disabled={!appStore.activeFrame || !appStore.canExportImage || appStore.activeFrame.isPreview} submenuProps={{style: {minWidth: 100}}}>
+                        <ExportImageMenuComponent />
+                    </MenuItem>
+                </Tooltip>
                 <MenuDivider />
                 <MenuItem text="Open Workspace" disabled={appStore.isOpenFileDisabled} onClick={() => appStore.dialogStore.showDialog(DialogId.Workspace, {mode: WorkspaceDialogMode.Open})} />
                 <Tooltip content={appStore.workspaceSaveBlocker} disabled={!appStore.isWorkspaceStorageReadOnly && !appStore.animatorStore.isAnimationActive} position={Position.LEFT}>

@@ -19,7 +19,7 @@ describe("hotkeys with Option on macOS", () => {
         {name: "the dead key of another letter", init: {key: "Dead", code: "KeyU"}, isExported: false},
         {name: "a dead key that is no letter", init: {key: "Dead", code: "Backquote"}, isExported: false}
     ])("export the image for $name: $isExported", ({init, isExported}) => {
-        const exportImage = rs.spyOn(AppStore.Instance, "exportImage").mockImplementation(() => {});
+        const exportImage = rs.spyOn(AppStore.Instance, "exportImage").mockResolvedValue(undefined);
         render(
             <HotkeysProvider>
                 <HotkeysRegistrar />
@@ -33,7 +33,7 @@ describe("hotkeys with Option on macOS", () => {
     });
 
     test("leave a dead key to an input, to write an accent", () => {
-        const exportImage = rs.spyOn(AppStore.Instance, "exportImage").mockImplementation(() => {});
+        const exportImage = rs.spyOn(AppStore.Instance, "exportImage").mockResolvedValue(undefined);
         const {container} = render(
             <HotkeysProvider>
                 <HotkeysRegistrar />

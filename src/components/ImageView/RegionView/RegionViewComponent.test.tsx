@@ -41,6 +41,7 @@ rs.mock("../BeamProfileOverlay/BeamProfileOverlayComponent", () => ({
 }));
 
 import {OverlayCorner, RegionMode} from "enums";
+import {AppStore} from "stores";
 
 import {RegionComponents, RegionViewComponent} from "./RegionViewComponent";
 import {adjustPosToUnityStage, transformedImageToCanvasPos} from "./shared";
@@ -519,6 +520,19 @@ describe("RegionComponents", () => {
 
     test("draws nothing for a closed image", () => {
         expect(new RegionComponents(makeProps(true)).render()).toBeNull();
+    });
+
+    test("draws a selected region without control points during an export", () => {
+        const props = makeProps(false);
+        props.frame.regionSet.selectedRegionIds.add(1);
+        const appStore = AppStore.Instance as any;
+        expect((new RegionComponents(props).render() as any)[0].props.selected).toBe(true);
+        appStore.isExportingImage = true;
+        try {
+            expect((new RegionComponents(props).render() as any)[0].props.selected).toBe(false);
+        } finally {
+            appStore.isExportingImage = false;
+        }
     });
 });
 

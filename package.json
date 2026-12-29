@@ -136,7 +136,10 @@
         ]
     },
     "dependencies": {
+        "@expo-google-fonts/arimo": "0.4.3",
+        "jspdf": "^4.2.1",
         "starlink-ast": "file:vendor/starlink-ast-0.1.0.tgz",
+        "svg2pdf.js": "^2.8.1",
         "usehooks-ts": "^3.1.1"
     },
     "optionalDependencies": {
