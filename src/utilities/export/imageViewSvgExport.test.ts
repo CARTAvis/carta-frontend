@@ -57,7 +57,7 @@ describe("getPanelSvg", () => {
             spatialReference: null,
             spatialTransform: null,
             overlayStore: {viewWidth: 120, viewHeight: 100, padding},
-            channelMapOuterOverlayStore: {viewWidth: 120, viewHeight: 100, padding},
+            channelMapOuterOverlayStore: {viewWidth: 120, viewHeight: 100, renderHeight: 90, padding},
             channelMapInnerOverlayStore: {
                 viewWidth: 65,
                 viewHeight: 60,

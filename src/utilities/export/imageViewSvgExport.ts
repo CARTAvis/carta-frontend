@@ -127,12 +127,28 @@ function createVectorStyleResolver(sourceFrame: FrameStore, destinationFrame: Fr
 
 /** Draws a kind of lines in all cells of a channel map. */
 function buildChannelMapLinesSvg(name: string, frame: FrameStore, pixelRatio: number, build: (frame: FrameStore, padding: Pick<Padding, "left" | "top">, pixelRatio: number, cellIndex: number) => SVGGElement | null): SVGGElement | null {
-    return drawInChannelMapCells(svgGroupFromLayer(`channel-map-${name}`), frame, `${name}-cell-clip`, true, pixelRatio, (cell, _channel, index) => {
-        const lines = build(frame, {left: 0, top: 0}, pixelRatio, index);
-        if (lines) {
-            cell.appendChild(lines);
-        }
+    // The screen draws the lines of all cells on one canvas, where each cell begins at a whole pixel. See `getPanelOffset`.
+    const {padding, renderHeight} = frame.channelMapOuterOverlayStore;
+    const canvasHeight = Math.floor(renderHeight * pixelRatio);
+    const cellHeight = frame.channelMapInnerOverlayStore.renderHeight * pixelRatio;
+    const placeOf = ({left, top}: {left: number; top: number}) => ({
+        x: padding.left * pixelRatio + Math.round((left - padding.left) * pixelRatio),
+        y: padding.top * pixelRatio + canvasHeight - Math.round(canvasHeight - (top - padding.top) * pixelRatio - cellHeight) - cellHeight
     });
+    return drawInChannelMapCells(
+        svgGroupFromLayer(`channel-map-${name}`),
+        frame,
+        `${name}-cell-clip`,
+        true,
+        pixelRatio,
+        (cell, _channel, index) => {
+            const lines = build(frame, {left: 0, top: 0}, pixelRatio, index);
+            if (lines) {
+                cell.appendChild(lines);
+            }
+        },
+        placeOf
+    );
 }
 
 /** @param cellIndex - The cell of the channel map to draw. Without it, the channel that the images show is drawn. */
@@ -636,7 +652,15 @@ function buildScaleBarsSvg(frame: FrameStore, padding: Padding, pixelRatio: numb
 }
 
 /** Draws in the cells that `ChannelMapViewComponent` draws in, and clips each drawing to its cell. */
-function drawInChannelMapCells(group: SVGGElement, frame: FrameStore, clipId: string, isInAllCells: boolean, pixelRatio: number, draw: (cell: SVGGElement, channel: number, index: number) => void): SVGGElement | null {
+function drawInChannelMapCells(
+    group: SVGGElement,
+    frame: FrameStore,
+    clipId: string,
+    isInAllCells: boolean,
+    pixelRatio: number,
+    draw: (cell: SVGGElement, channel: number, index: number) => void,
+    placeOf = ({left, top}: {left: number; top: number}) => ({x: left * pixelRatio, y: top * pixelRatio})
+): SVGGElement | null {
     const {channelMapStore} = AppStore.Instance;
     const inner = frame.channelMapInnerOverlayStore;
     const channelMapLayout = getFrameChannelMapLayout(frame);
@@ -651,7 +675,8 @@ function drawInChannelMapCells(group: SVGGElement, frame: FrameStore, clipId: st
         const {column, row, left, top} = getChannelMapCell(index, channelMapLayout);
         const isBottomLeft = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
         if (!isInAllCells && !isBottomLeft) return;
-        const cell = createSvgElement("g", {transform: `translate(${left * pixelRatio},${top * pixelRatio})`, "clip-path": `url(#${clipId})`}) as SVGGElement;
+        const {x, y} = placeOf({left, top});
+        const cell = createSvgElement("g", {transform: `translate(${x},${y})`, "clip-path": `url(#${clipId})`}) as SVGGElement;
         draw(cell, channel, index);
         if (cell.childNodes.length) group.appendChild(cell);
     });
