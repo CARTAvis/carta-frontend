@@ -144,7 +144,8 @@ export class LightCurve {
             return region && isMeasurable(region) ? {region, owner: frame!.spatialReference ?? frame!} : undefined;
         }
         const region = activeFrame.regionSet?.focusedRegion;
-        if (region) {
+        // An image without an active region has the one of the cursor.
+        if (region && region.regionId !== RegionId.CURSOR) {
             return isMeasurable(region) ? {region, owner: activeFrame.spatialReference ?? activeFrame} : undefined;
         }
         const {lastActive} = this;

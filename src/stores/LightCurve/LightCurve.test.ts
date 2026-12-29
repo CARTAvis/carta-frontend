@@ -52,7 +52,7 @@ const MakeFrame = (id: number, mjd: number, {regions = [MakeRegion()] as ReturnT
     polarizations,
     requiredPolarization: polarizations[0],
     coordinateOptionsZ: polarizations.map(polarization => ({value: `${CARTA.PolarizationType[polarization]}z`, label: `Stokes ${CARTA.PolarizationType[polarization]}`})),
-    regionSet: {focusedRegion: regions[0], regions},
+    regionSet: {focusedRegion: regions[0] ?? {...MakeRegion(RegionId.CURSOR, CARTA.RegionType.POINT)}, regions},
     spatialReference: null,
     getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
     getRegionProperties: () => ["circle"]
