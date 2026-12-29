@@ -219,13 +219,17 @@ describe("animation jobs", () => {
         });
 
         test("ends at the last time when the image has it", async () => {
-            const {store, animator, appStore, goTo} = createCube();
+            const {store, animator, appStore, frame, goTo} = createCube();
             const job = await store.startAnimation({mode: "axis", axis: "time"});
             await rs.waitFor(() => expect(animator.isAnimationActive).toBe(true));
             const series = appStore.timeSeriesStore;
             runInAction(() => (series.currentIndex = 2));
             expect(store.getJob(job.id).status).toBe("running");
+            // Another image can be active until the time is there.
+            runInAction(() => (appStore.activeFrame = {frameInfo: frame.frameInfo}));
             goTo(2, 4);
+            expect(store.getJob(job.id).status).toBe("running");
+            runInAction(() => (appStore.activeFrame = frame));
             expect(store.getJob(job.id).status).toBe("done");
         });
 

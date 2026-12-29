@@ -102,11 +102,14 @@ function wholeNumberOf(value: unknown, parameter: string, min: number, max: numb
     return value as number;
 }
 
-/** Whether the image of an element has the pixels of its time. An image without a time axis has only one. */
-function isAtTime(element: {frame: FrameStore; timeIndex?: number} | undefined): boolean {
-    const {frame, timeIndex} = element ?? {};
-    const timeAxis = frame?.timeAxis;
-    if (!frame || !timeAxis || timeIndex === undefined) {
+/** Whether the image of the chosen time is active and has the pixels of that time. An image goes to its time before it becomes active. */
+function isAtChosenTime({activeFrame, timeSeriesStore}: AppStore): boolean {
+    const {frame, timeIndex} = timeSeriesStore.elements[timeSeriesStore.currentIndex] ?? {};
+    if (!frame || frame !== activeFrame) {
+        return false;
+    }
+    const {timeAxis} = frame;
+    if (!timeAxis || timeIndex === undefined) {
         return true;
     }
     return timeIndex === (timeAxis.isChannelAxis ? frame.channel : frame.axisPlaces.shown.get(timeAxis.axis));
@@ -299,7 +302,7 @@ export class AnimationJob extends ScriptingJob {
                     return frame.axisPlaces.shown.get(axis ?? -1) ?? 0;
                 default:
                     // The index is the time that was chosen. The image has it a moment later.
-                    return isAtTime(timeSeriesStore.elements[timeSeriesStore.currentIndex]) ? timeSeriesStore.currentIndex : -1;
+                    return isAtChosenTime(appStore) ? timeSeriesStore.currentIndex : -1;
             }
         };
         this.disposers.push(watchConnection(appStore, (reason, message) => this.fail(reason, message)));
