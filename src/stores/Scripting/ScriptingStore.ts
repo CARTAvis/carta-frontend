@@ -3,6 +3,7 @@ import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {observable} from "mobx";
 
 import {InvalidWorkspaceError, type Workspace, WorkspaceWriteError} from "models";
+import {ApiService} from "services";
 import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
 
@@ -27,6 +28,7 @@ import {
     type CatalogPlotSettings,
     type CatalogRowsOptions,
     type CatalogTableSettings,
+    type CatalogWidgetOptions,
     getCatalogRows,
     type ScriptingCatalogRows,
     selectCatalogRows,
@@ -46,6 +48,7 @@ import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
 import {getPreferences, resetPreferences, type ScriptingPreference, setPreference, type SetPreferenceOptions} from "./PreferenceTools";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
+import {showSpectralProfile, type ShowSpectralProfileSettings} from "./ProfileWidget";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
 import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, stateOf, type TextBoxOptions} from "./RegionTools";
 import {type ChangesOptions, isReadingAction, ScriptActivity, type SessionChanges} from "./ScriptActivity";
@@ -53,7 +56,7 @@ import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
 import {type TextBox} from "./TextBox";
-import {closeWidget, listWidgets, type ScriptingWidget, showWidget, type ShowWidgetOptions} from "./WidgetTools";
+import {closeWidget, dockWidget, listWidgets, moveWidget, type ScriptingWidget, showWidget, type ShowWidgetOptions, type WidgetBounds} from "./WidgetTools";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
 /** The options of every `start...` method. */
@@ -408,8 +411,8 @@ export class ScriptingStore {
      *
      * @throws A `ScriptingError` when there is no such catalog.
      */
-    showCatalogTable = (catalogId: number): ScriptingWidget => {
-        return showCatalogTable(this.appStore, catalogId);
+    showCatalogTable = (catalogId: number, options?: CatalogWidgetOptions): ScriptingWidget => {
+        return this.noteWidget(() => showCatalogTable(this.appStore, catalogId, options));
     };
 
     /**
@@ -418,7 +421,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when a setting is not valid.
      */
     showCatalogPlot = (catalogId: number, settings: CatalogPlotSettings): ScriptingWidget => {
-        return showCatalogPlot(this.appStore, catalogId, settings);
+        return this.noteWidget(() => showCatalogPlot(this.appStore, catalogId, settings));
     };
 
     /**
@@ -613,6 +616,15 @@ export class ScriptingStore {
         return measureText(this.appStore, fileId, regionId, options, this.activity.runCall.bind(this.activity));
     };
 
+    /**
+     * Opens a new spectral profiler that shows the profile of a region, and with `settings.fit` also a fit, as `fitProfile` returns it.
+     *
+     * @throws A `ScriptingError` when the widget cannot show the profile, such as in other units than those of the fit.
+     */
+    showSpectralProfile = (fileId: number, regionId: number, settings?: ShowSpectralProfileSettings): ScriptingWidget => {
+        return this.noteWidget(() => showSpectralProfile(this.appStore, fileId, regionId, settings));
+    };
+
     /** Lists the open widgets, docked and floating. */
     listWidgets = (): ScriptingWidget[] => {
         return listWidgets(this.appStore);
@@ -624,12 +636,45 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when CARTA cannot open a widget of this type.
      */
     showWidget = (type: string, options?: ShowWidgetOptions): ScriptingWidget => {
+        return this.noteWidget(() => showWidget(this.appStore, type, options));
+    };
+
+    /** Notes the widget that a script opens. */
+    private noteWidget(show: () => ScriptingWidget): ScriptingWidget {
         const openIds = listWidgets(this.appStore).map(({id}) => id);
-        const widget = showWidget(this.appStore, type, options);
+        const widget = show();
         if (!openIds.includes(widget.id)) {
             this.activity.addedWidgets.add(widget.id);
         }
         return widget;
+    }
+
+    /** Moves a widget to another place. Its ID can change, and it stays a widget of the user or of the script. */
+    private replaceWidget(widgetId: string, move: () => ScriptingWidget): ScriptingWidget {
+        const {addedWidgets} = this.activity;
+        const widget = move();
+        if (widget.id !== widgetId && addedWidgets.delete(widgetId)) {
+            addedWidgets.add(widget.id);
+        }
+        return widget;
+    }
+
+    /**
+     * Makes a floating widget a tab beside the image. It returns the widget, whose ID can have changed.
+     *
+     * @throws A `ScriptingError` when no such widget is open, or when it is in a browser window of its own.
+     */
+    dockWidget = (widgetId: string): ScriptingWidget => {
+        return this.replaceWidget(widgetId, () => dockWidget(this.appStore, widgetId));
+    };
+
+    /**
+     * Moves or resizes a widget above the layout. A docked widget floats first. It returns the widget, whose ID can have changed.
+     *
+     * @throws A `ScriptingError` when no such widget is open, when it cannot float, or when a value is not valid.
+     */
+    moveWidget = (widgetId: string, bounds: WidgetBounds): ScriptingWidget => {
+        return this.replaceWidget(widgetId, () => moveWidget(this.appStore, widgetId, bounds));
     };
 
     /**
@@ -847,6 +892,31 @@ export class ScriptingStore {
         this.throwIfCaptureBlocked();
         const {workspace, issues} = await this.captureWorkspace("exported workspace", options?.thumbnail === true);
         return {workspace, issues: issuesOf(issues)};
+    };
+
+    /**
+     * Shares a stored workspace, as the Share Workspace dialog does. Whoever is signed in to the same server can open it with the link. CARTA
+     * cannot take this back, except by deleting the workspace. It does not give access to the files of the images.
+     *
+     * @returns the link.
+     * @throws A `ScriptingError` when no server keeps the workspaces, when there is no workspace with the name, or when the server does not
+     *         share it.
+     */
+    shareWorkspace = async (name: string): Promise<{name: string; url: string}> => {
+        const workspaceName = workspaceNameOf(name);
+        if (!ApiService.isUserDataOnServer) {
+            throw new ScriptingError("sharing_unavailable", "Workspaces can be shared only when a server keeps them, such as with the CARTA controller");
+        }
+        const list = await this.appStore.apiService.getWorkspaceList();
+        const item = list?.find(other => other.name === workspaceName);
+        if (!item) {
+            throw new ScriptingError("workspace_not_found", `There is no workspace "${workspaceName}"`, "name");
+        }
+        const key = item.id && (await this.appStore.apiService.getSharedWorkspaceKey(item.id));
+        if (!key) {
+            throw new ScriptingError("sharing_unavailable", `The server did not share the workspace "${workspaceName}"`);
+        }
+        return {name: workspaceName, url: `${window.location.href.split("?")[0]}?key=${key}`};
     };
 
     /**
@@ -1068,8 +1138,12 @@ export class ScriptingStore {
         addCatalogTable: {params: ["fileId", "settings"], job: false},
         getCatalogRows: {params: ["catalogId", "options"], job: false},
         selectCatalogRows: {params: ["catalogId", "rows", "options"], job: false},
-        showCatalogTable: {params: ["catalogId"], job: false},
+        showCatalogTable: {params: ["catalogId", "options"], job: false},
         showCatalogPlot: {params: ["catalogId", "settings"], job: false},
+        showSpectralProfile: {params: ["fileId", "regionId", "settings"], job: false},
+        dockWidget: {params: ["widgetId"], job: false},
+        moveWidget: {params: ["widgetId", "bounds"], job: false},
+        shareWorkspace: {params: ["name"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

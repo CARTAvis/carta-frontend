@@ -42,7 +42,7 @@ function createSession() {
         }),
         closeCatalogFile: rs.fn().mockReturnValue(true)
     };
-    const appStore = {frames: [frame], isLoadingWorkspace: false, isImageAvailable: () => true, backendService, catalogStore: CatalogStore.Instance} as unknown as AppStore;
+    const appStore = {frames: [frame], isLoadingWorkspace: false, isImageAvailable: () => true, backendService, catalogStore: CatalogStore.Instance, layoutStore: {}, widgetsStore: WidgetsStore.Instance} as unknown as AppStore;
     rs.spyOn(AppStore.Instance, "getFrame").mockImplementation(((fileId: number) => (fileId === 3 ? frame : undefined)) as never);
     // The tests have no WebGL context for the overlay textures.
     rs.spyOn(CatalogWebGLService.Instance, "clearTexture").mockImplementation(() => {});

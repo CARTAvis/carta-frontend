@@ -8,7 +8,7 @@ import {CatalogTableError, catalogValueOf, isCatalogNumericDataType} from "utili
 import {openFrameOf} from "./AnalysisJobs";
 import {catalogDescriptionOf, catalogOf, checkCatalogIdle, type ScriptingCatalogDescription} from "./CatalogJobs";
 import {ScriptingError} from "./ScriptingJob";
-import {listWidgets, revealWidget, type ScriptingWidget} from "./WidgetTools";
+import {listWidgets, placeBesideImage, revealWidget, type ScriptingWidget} from "./WidgetTools";
 
 /** A table that a script gives. */
 export interface CatalogTableSettings {
@@ -49,7 +49,12 @@ export interface SelectCatalogRowsOptions {
     isCentered?: boolean;
 }
 
-export interface CatalogPlotSettings {
+export interface CatalogWidgetOptions {
+    /** Opens a new widget above the layout, where it can cover the image. By default it is beside the image. */
+    isFloating?: boolean;
+}
+
+export interface CatalogPlotSettings extends CatalogWidgetOptions {
     type: "scatter" | "histogram";
     xColumn: string;
     /** For a scatter plot */
@@ -170,8 +175,8 @@ export function selectCatalogRows(catalogId: number, numbers: number[], {isCente
     profileStore.setSelectedPointIndices(Array.from(selected), isCentered);
 }
 
-/** Runs what opens a widget for a catalog, with the image of the catalog in front, because widgets show the catalogs of that image. */
-function openWidget(appStore: AppStore, catalogId: number, open: () => string | undefined): ScriptingWidget {
+/** Runs what opens a widget for a catalog, and puts a new widget beside the image unless it is to float. It does so with the image of the catalog in front, because widgets show the catalogs of that image. */
+function openWidget(appStore: AppStore, catalogId: number, isFloating: boolean, open: () => string | undefined, onOpen?: (widget: ScriptingWidget) => void): ScriptingWidget {
     const fileId = CatalogStore.Instance.imageIdOf(catalogId);
     if (fileId === undefined) {
         throw new ScriptingError("image_closed", `The image of catalog ${catalogId} is closed`);
@@ -188,19 +193,21 @@ function openWidget(appStore: AppStore, catalogId: number, open: () => string | 
     }
     if (before.has(widget.id)) {
         revealWidget(appStore, widget);
+        return widget;
     }
-    return widget;
+    onOpen?.(widget);
+    return isFloating ? widget : placeBesideImage(appStore, widget);
 }
 
 /**
- * Shows a catalog in a table: in the one that shows it already, else in the first one, else in a new floating one. The image of the
+ * Shows a catalog in a table: in the one that shows it already, else in the first one, else in a new one. The image of the
  * catalog becomes the active one.
  *
  * @throws A `ScriptingError` when there is no such catalog.
  */
-export function showCatalogTable(appStore: AppStore, catalogId: number): ScriptingWidget {
+export function showCatalogTable(appStore: AppStore, catalogId: number, {isFloating = false}: CatalogWidgetOptions = {}): ScriptingWidget {
     catalogOf(catalogId);
-    return openWidget(appStore, catalogId, () => {
+    return openWidget(appStore, catalogId, isFloating, () => {
         const componentId = CatalogStore.Instance.widgetBindings.showInTable(catalogId);
         if (componentId === undefined) {
             appStore.widgetsStore.createFloatingCatalogWidget(catalogId);
@@ -210,7 +217,7 @@ export function showCatalogTable(appStore: AppStore, catalogId: number): Scripti
 }
 
 /**
- * Opens a plot of the columns of a catalog in a new floating widget. A selection in the plot also selects the rows in the table and on the
+ * Opens a plot of the columns of a catalog in a new widget. A selection in the plot also selects the rows in the table and on the
  * image. The image of the catalog becomes the active one.
  *
  * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when a setting is not valid.
@@ -218,7 +225,7 @@ export function showCatalogTable(appStore: AppStore, catalogId: number): Scripti
 export function showCatalogPlot(appStore: AppStore, catalogId: number, settings: CatalogPlotSettings): ScriptingWidget {
     checkCatalogIdle(catalogId);
     const {profileStore, displayStore} = catalogOf(catalogId);
-    const {type, xColumn, yColumn, numBins, isLogScale} = settings ?? {};
+    const {type, xColumn, yColumn, numBins, isLogScale, isFloating} = settings ?? {};
     if (type !== "scatter" && type !== "histogram") {
         throw new ScriptingError("invalid_settings", "The type must be scatter or histogram", "settings.type");
     }
@@ -240,12 +247,19 @@ export function showCatalogPlot(appStore: AppStore, catalogId: number, settings:
         }
     }
     const plotType = isScatter ? CatalogPlotType.D2Scatter : CatalogPlotType.Histogram;
-    const widget = openWidget(appStore, catalogId, () => {
-        CatalogStore.Instance.widgetBindings.openPlot(catalogId, {xColumnName: xColumn, yColumnName: isScatter ? yColumn : undefined, plotType});
-        return undefined;
-    });
-    const plotId = CatalogStore.Instance.widgetBindings.displayedForComponent(widget.id)?.widgetId;
-    const plot = plotId === undefined ? undefined : appStore.widgetsStore.catalogPlotWidgets.get(plotId);
-    plot?.applyConfig({nBinX: numBins, isLogScaleY: isLogScale});
-    return widget;
+    const applySettings = ({id}: ScriptingWidget) => {
+        const plotId = CatalogStore.Instance.widgetBindings.displayedForComponent(id)?.widgetId;
+        const plot = plotId === undefined ? undefined : appStore.widgetsStore.catalogPlotWidgets.get(plotId);
+        plot?.applyConfig({nBinX: numBins, isLogScaleY: isLogScale});
+    };
+    return openWidget(
+        appStore,
+        catalogId,
+        isFloating === true,
+        () => {
+            CatalogStore.Instance.widgetBindings.openPlot(catalogId, {xColumnName: xColumn, yColumnName: isScatter ? yColumn : undefined, plotType});
+            return undefined;
+        },
+        applySettings
+    );
 }
