@@ -76,6 +76,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a notice when contours or vectors are not drawn, such as a contour level with too many points. Before, the reason was only in the Log widget.
 
 ### Fixed
+* Fixed color blending adding the NaN color of a layer to the other layers. The NaN color is shown only where no visible layer has a value.
+* Fixed the size and the angle on the sky of an image fit, and the size on the sky of ellipses, for pixels that are not square.
+* Fixed the frequencies of images with a time axis before the frequency axis.
+* Fixed the message when an image without sky coordinates cannot be matched. It names the image now.
 * Fixed vectors of matched images with different pixel sizes, which were thicker in one panel than in the other.
 * Fixed the channel map when it is turned on during playback. The playback stops now. Before, it could not be stopped, moved the map, and most panels were drawn only when it came to their channels.
 * Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).
