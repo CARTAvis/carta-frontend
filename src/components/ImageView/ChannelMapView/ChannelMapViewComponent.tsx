@@ -154,6 +154,8 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
             onMouseLeave={onMouseLeave}
         >
             <ChannelMapInnerOverlayComponent frame={frame} docked={props.isDocked} />
+            <ContourViewComponent frame={frame} docked={props.isDocked} row={0} column={0} isChannelMap={true} />
+            <VectorOverlayViewComponent frame={frame} docked={props.isDocked} row={0} column={0} isChannelMap={true} />
             {overlayComponents}
             {(!isColorBlending || image.store.isRasterVisible) && (
                 <RasterViewComponent
@@ -168,8 +170,6 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
                     channel={channelMapStore.channelArray}
                 />
             )}
-            <ContourViewComponent frame={frame} docked={props.isDocked} row={0} column={0} isChannelMap={true} />
-            <VectorOverlayViewComponent frame={frame} docked={props.isDocked} row={0} column={0} isChannelMap={true} />
             {!isColorBlending && (
                 <CursorOverlayComponent
                     cursorInfo={frame.cursorInfo}
